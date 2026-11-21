@@ -25,9 +25,10 @@
     let photoUrl='';const file=fd.get('photo');
     if(file instanceof File&&file.size){
      if(file.size>5*1024*1024||!['image/jpeg','image/png','image/webp'].includes(file.type))throw Error('Use a JPG, PNG or WebP photo under 5 MB.');
-     const ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[file.type];
+     let prepared=file,ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[file.type],type=file.type;
+     try{const {prepareProductPhoto}=await import('./product-tools.js');const result=await prepareProductPhoto(file,{removeBackground:true,maxDimension:1200});if(result?.blob){prepared=result.blob;ext='png';type='image/png'}}catch{ /* Preserve original photo if segmentation or processing fails. */ }
      const path=p.id+'/'+crypto.randomUUID()+'.'+ext;
-     const {error:uploadError}=await db.storage.from('product-review-photos').upload(path,file,{upsert:false,contentType:file.type});
+     const {error:uploadError}=await db.storage.from('product-review-photos').upload(path,prepared,{upsert:false,contentType:type});
      if(uploadError)throw uploadError;
      photoUrl=db.storage.from('product-review-photos').getPublicUrl(path).data.publicUrl;
     }
