@@ -1,0 +1,1 @@
+ALTER TABLE public.product_discoveries ADD COLUMN IF NOT EXISTS proposed_sku text, ADD COLUMN IF NOT EXISTS proposed_price numeric(14,2) CHECK(proposed_price>0 AND proposed_price<=200000);

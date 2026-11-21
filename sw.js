@@ -1,5 +1,5 @@
-const CACHE='johairahs-shell-v6';
-const STATIC=['/','/index.html','/style.css?v=6','/app.js?v=6','/icon.svg','/icon-192.png','/icon-512.png','/apple-touch-icon.png','/manifest.webmanifest'];
+const CACHE='johairahs-shell-v7';
+const STATIC=['/','/index.html','/style.css?v=7','/app.js?v=7','/icon.svg','/icon-192.png','/icon-512.png','/apple-touch-icon.png','/manifest.webmanifest'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(STATIC)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',event=>{const url=new URL(event.request.url);if(event.request.method!=='GET'||url.origin!==self.location.origin||url.pathname==='/config.js')return;event.respondWith(fetch(event.request).then(resp=>{if(resp.ok&&STATIC.includes(url.pathname+url.search)){const clone=resp.clone();caches.open(CACHE).then(c=>c.put(event.request,clone))}else if(resp.ok&&STATIC.includes(url.pathname)){const clone=resp.clone();caches.open(CACHE).then(c=>c.put(event.request,clone))}return resp}).catch(()=>caches.match(event.request).then(cached=>cached||caches.match(url.pathname))))});

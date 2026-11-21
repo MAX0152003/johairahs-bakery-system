@@ -1,11 +1,22 @@
-# Johairah's Bakery & Mini Store — V6
+# Johairah's Bakery & Mini Store — V7
 
 A responsive, installable Progressive Web App for Owner and Staff. Built with vanilla JavaScript, CSS, Supabase, and Vercel functions.
 
-**Git-connected app:** https://johairahs-bakery-system.vercel.app  
+**GitHub-connected website:** https://johairahs-bakery-system.vercel.app  
 **Supabase project:** `zeofwszebbvfiemrafjp` (Singapore)
 
-## What changed in V5
+## V7 — Source-backed discoveries and Owner approval
+
+- Every successful **authenticated** public product search or camera-identified search automatically attempts to save matching, source-linked product records to `product_discoveries`. It **never** automatically adds an item to the selling catalog.
+- Data must include a plausible product name, relevant search terms, a recognized provider, and a traceable HTTPS source URL. The system deduplicates matching barcodes/names and stores separate source/price observations and timestamps. Rejected and already-published items will not be resubmitted as pending. An anti-spam limit applies.
+- Public food and price databases are not proof of authenticity; saved candidates remain **unverified drafts** until the Owner checks exact brand, pack size, picture, and price. Unconfirmed AI snippets and old prices must not be presented as current verified retail prices.
+- Owner **Product review** shows pending, published, and rejected items; source links; date and reference price per observation; and editable name, brand, quantity, barcode, unit, category, description, image URL, SKU and proposed selling price.
+- Owner may upload a replacement image to the public `product-review-photos` bucket (5MB JPG/PNG/WebP, write restricted to active Owners), save the draft, reject it, or approve and **publish** atomically with an independently selected final store price.
+- Publication creates a normal `products` record and existing triggers create zero stock, zero average cost and an audited price history entry. It cannot override the approved price of an existing catalog product. Staff cannot see the Owner queue or publish anything.
+- No service-role API key is exposed in frontend code. Only a signed-in, active team member can call the draft-capture RPC; only a signed-in Owner can approve or edit drafts.
+- DB scripts: `supabase/v7_discovery_review.sql` and `supabase/v7b_draft_values.sql`. They are applied on the existing live project; **do not rerun** against an already migrated database.
+
+## Prior improvements (V5)
 
 - Top-header Log out button removed; the action remains in **My profile** and as an accessible sidebar control.
 - My profile compacted into one form. Edit display name, bio, contact number, and photo.
@@ -43,9 +54,9 @@ A responsive, installable Progressive Web App for Owner and Staff. Built with va
 
 ## Deployment
 
-Deploy this folder to Vercel as a static web project with root `index.html` and the `api/` Node function. Vercel project: `johairahs-bakery-mvp`. Client config uses a **publishable** Supabase key, not a service key.
+Deploy this folder to Vercel as a static web project with root `index.html` and the `api/` Node function. Vercel project: `johairahs-bakery-system`. Client config uses a **publishable** Supabase key, not a service key.
 
-**GitHub:** The connected GitHub app can write to existing repositories but cannot create a new repository. A new private `johairahs-bakery-system` repository must first be created by the account owner before code can be pushed without modifying unrelated projects. This repository is not yet connected to Vercel Git deployment.
+**GitHub:** `MAX0152003/johairahs-bakery-system` on `main`, linked to Vercel with auto-deployment on push.
 
 **Production caution:** Vercel Hobby is restricted to personal, non-commercial usage. Use compliant commercial hosting for actual shop operation. Live camera scanning, third-party API coverage, and refunds require testing on your actual devices and business data before production use.
 
@@ -68,5 +79,3 @@ Paid providers are **disabled by default**, require server-side credentials and 
 
 **Further priorities:** current DTI SRP and regional price variation, exact variant comparison, missing-item requests routed to Owner for catalog approval, offline queue for lookup histories, tested customer receipt and refund workflows, staff permissions and audit logs, and real smartphone camera acceptance testing.
 - **OpenAI web search:** optional source-annotated web result extraction (set `OPENAI_API_KEY` server-side); results are marked AI references, not verified retailer prices. Requests consume paid API tokens and web-search calls. The consumer ChatGPT app itself is not a backend API.
-
-Camera photos are resized to a maximum 1,280-pixel dimension before optional cloud recognition. The original preview stays on the device.
