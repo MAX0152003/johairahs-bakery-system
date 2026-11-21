@@ -151,13 +151,7 @@ document.addEventListener('click',event=>{
 document.addEventListener('input',event=>{
  if(event.target?.id!=='scanInput'||!isLookup())return;
  requestNumber++;if(current?.imageUrl)URL.revokeObjectURL(current.imageUrl);
- current=null;updateView();clearTimeout(autoTimer);
- const query=event.target.value.trim();if(query.length<4)return;
- autoTimer=setTimeout(()=>{
-  if(!isLookup()||$('#scanInput')?.value.trim()!==query)return;
-  if(!$('#storeSection')?.hidden)return;
-  void runSearch({query});
- },2100);
+ current=null;updateView();clearTimeout(autoTimer);setStatus('');
 });
 
 
