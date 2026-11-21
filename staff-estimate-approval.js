@@ -26,7 +26,7 @@
   }catch(error){alertUser('Could not submit estimate: '+error.message)}finally{busy=false}
  },true);
  async function mountOwnerQueue(){
-  const catalog=document.querySelector('#productform')?.parentElement;if(!catalog||document.querySelector('#staffEstimateQueue'))return;
+  const productForm=document.querySelector('#productform');const catalog=productForm?.closest('dialog.owner-product-dialog')?.parentElement||productForm?.parentElement;if(!catalog||catalog.matches('dialog')||document.querySelector('#staffEstimateQueue'))return;
   const p=await profile();if(p?.role!=='owner')return;
   const box=document.createElement('section');box.id='staffEstimateQueue';box.className='staff-estimate-queue';box.innerHTML='<div class="staff-estimate-heading"><h3>Staff price estimates</h3><button type="button" id="refreshStaffEstimates">Refresh</button></div><p>Pending staff suggestions. Only the Owner can approve catalog prices.</p><div id="staffEstimateItems">Loading estimates…</div>';
   catalog.insertBefore(box,catalog.firstChild);
@@ -41,7 +41,7 @@
   area.replaceChildren();
   for(const item of data){
    const row=document.createElement('article');row.className='staff-estimate-item';
-   const details=document.createElement('div');details.innerHTML=(item.image_url?'<img class="staff-draft-thumb" src="'+esc(item.image_url)+'" alt="Product photo" loading="lazy"/>':'')+'<strong>'+esc(item.product_name)+'</strong><small>'+esc([item.brand,item.pack_size].filter(Boolean).join(' · ')||'Size unconfirmed')+' · Staff estimate ₱'+Number(item.estimated_price).toFixed(2)+'</small>'+(item.description?'<small>'+esc(item.description)+'</small>':'')+(item.barcode?'<small>Barcode: '+esc(item.barcode)+'</small>':'');
+   const details=document.createElement('div');details.innerHTML=(item.image_url?'<img class="staff-draft-thumb" src="'+esc(item.image_url)+'" alt="Submitted product photo; verify package before approving" loading="lazy"/>':'<span class="staff-estimate-no-photo">Photo missing</span>')+'<strong>'+esc(item.product_name)+'</strong><small>'+esc([item.brand,item.pack_size].filter(Boolean).join(' · ')||'Size unconfirmed')+' · Staff estimate ₱'+Number(item.estimated_price).toFixed(2)+'</small>'+(item.description?'<small>'+esc(item.description)+'</small>':'')+(item.barcode?'<small>Barcode: '+esc(item.barcode)+'</small>':'')+(item.source_url&&/^https:\/\//.test(item.source_url)?'<a class="staff-proposal-source" href="'+esc(item.source_url)+'" target="_blank" rel="noopener noreferrer">Check public source</a>':'')+'<small class="staff-proposal-review-note">Verify packaging, image and estimate before approving.</small>';
    const actions=document.createElement('div');actions.className='staff-estimate-actions';
    const approve=document.createElement('button');approve.type='button';approve.textContent='Approve & add to catalog';
    const reject=document.createElement('button');reject.type='button';reject.textContent='Reject';reject.className='outline';
