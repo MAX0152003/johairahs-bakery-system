@@ -281,7 +281,7 @@ function searchProducts(){return state.search.trim()?smartSearch(state.search,st
 function photo(p,size='medium'){
  const confirmed=state.productPhotos.filter(x=>x.product_id===p?.id).sort((a,b)=>Number(b.is_primary)-Number(a.is_primary)||Number(b.angle==='front')-Number(a.angle==='front'))[0];
  const url=confirmed?db.storage.from('catalog-product-photos').getPublicUrl(confirmed.storage_path).data.publicUrl:String(p?.image_url||'');
- return /^https:\/\/[^\s]+$/i.test(url)?`<img class="item-photo ${size}" src="${html(state.cutoutCache.get(url)||url)}" alt="${html(p.name)} product" loading="lazy" referrerpolicy="no-referrer"/>`:`<span class="item-photo ${size} photo-empty" aria-label="Approved product photo unavailable">${uiIcon('products')}</span>`;
+ return /^https:\/\/[^\s]+$/i.test(url)?`<img class="item-photo ${size}" src="${html(url)}" alt="${html(p.name)} product" loading="lazy" referrerpolicy="no-referrer"/>`:`<span class="item-photo ${size} photo-empty" aria-label="Approved product photo unavailable">${uiIcon('products')}</span>`;
 }
 function photoGallery(product){
  const photos=state.productPhotos.filter(x=>x.product_id===product.id).sort((a,b)=>Number(b.is_primary)-Number(a.is_primary));
@@ -423,13 +423,15 @@ function showPriceDialog(opener){
  dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
  dialog.addEventListener('close',()=>{dialog.remove();opener?.focus({preventScroll:true})},{once:true});
  dialog.showModal();bindEstimateForm(panel);bindApprovedPhotoChoices(panel);
- const ref=selectedPublic()||(state.lookup&&{image_url:selectedApprovedPhoto(state.lookup).url});
+ // Owner-approved images use the conservative photo studio. Never apply a
+ // second uncontrolled cutout that could crop Sprite or transparent packaging.
+ const ref=selectedPublic();
  if(ref)void tryRemoteProductCutout(ref,panel);
 }
 function bindApprovedPhotoChoices(panel=$('#pricePanel')){
  panel?.querySelectorAll('[data-productphoto]').forEach(b=>b.onclick=()=>{
   state.activeProductPhoto=b.dataset.productphoto;panel.innerHTML=priceDetailView();bindApprovedPhotoChoices(panel);
-  void tryRemoteProductCutout({image_url:selectedApprovedPhoto(state.lookup).url},panel);
+  // The product studio observes the new photo and preserves the approved original.
  });
 }
 function bindReferenceChoices(){document.querySelectorAll('[data-reference]').forEach(b=>b.onclick=()=>{
