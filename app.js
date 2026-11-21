@@ -615,7 +615,7 @@ async function searchExternal(q=state.search){
  updateOnlinePanel();
  try{
   const key=q.toLocaleLowerCase('en');
-  let data=publicSearchCache.get(key);if(data&&Date.now()-Number(data._cachedAt||0)>5*60*1000){publicSearchCache.delete(key);data=null;}
+  let data=publicSearchCache.get(key);if(data&&Date.now()-Number(data._cachedAt||0)>(data.source_status==='rate_limited'?30*1000:10*60*1000)){publicSearchCache.delete(key);data=null;}
   if(!data){
    const {data:{session}}=await db.auth.getSession();const response=await fetch('/api/public-search?q='+encodeURIComponent(q),{signal:controller.signal,headers:{Accept:'application/json',...(session?.access_token?{Authorization:'Bearer '+session.access_token}:{})}});
    if(!response.ok)throw Error('Internet product search unavailable');
