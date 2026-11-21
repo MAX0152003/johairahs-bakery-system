@@ -29,3 +29,7 @@
 .staff-catalog-page .staff-product-tile{overflow:hidden!important}
 @media(max-width:600px){.top-profile{flex-basis:38px!important;width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important;max-width:38px!important;max-height:38px!important}.top-actions{gap:6px!important}.lookup-v6 .public-reference-list .public-reference-card{grid-template-columns:56px minmax(0,1fr) 75px!important;gap:8px!important;padding:9px!important}.lookup-v6 .public-reference-list .public-reference-visual{width:56px!important;height:60px!important}.lookup-v6 .public-reference-list .reference-row-price{font-size:12px!important}.staff-catalog-page .store-product-visual{height:154px!important;min-height:154px!important}.staff-catalog-page .store-product-visual .item-photo.small{height:148px!important;max-height:148px!important}}
 @media(prefers-reduced-motion:reduce){.staff-catalog-page .store-product-visual .item-photo.small{transition:none!important}}
+
+/* V20: only scale images that are unusually small inside their source canvas. */
+.staff-catalog-page .store-product-visual .item-photo.small{transform:none!important;object-fit:contain!important;mix-blend-mode:normal!important}
+.staff-catalog-page .store-product-visual .item-photo.small[src*="openfoodfacts"]{transform:scale(1.08)!important}
