@@ -1,0 +1,25 @@
+'use strict';
+/* Limited same-origin access for product photos already displayed in the catalog.
+   Never proxy arbitrary web hosts, private IP addresses or redirected URLs. */
+const cache=new Map();
+const allow=new Set(['down-ph.img.susercontent.com','encrypted-tbn0.gstatic.com','images.openfoodfacts.org','images.openbeautyfacts.org','images.openproductsfacts.org','static.openfoodfacts.org','static.openbeautyfacts.org','static.openproductsfacts.org']);
+const MAX=2_800_000;
+module.exports=async(req,res)=>{
+ const reply=(status,message)=>{res.statusCode=status;res.setHeader('Content-Type','application/json');res.end(JSON.stringify({error:message}))};
+ if(req.method!=='GET')return reply(405,'Only GET allowed');
+ let url;
+ try{url=new URL(String(req.query?.url||''));if(url.protocol!=='https:'||!allow.has(url.hostname)||url.username||url.password||url.port)throw Error('untrusted')}catch{return reply(400,'Untrusted image address')}
+ const key=url.href,existing=cache.get(key);
+ if(existing&&existing.expires>Date.now()){res.statusCode=200;res.setHeader('Content-Type',existing.type);res.setHeader('Cache-Control','public, max-age=300');res.setHeader('X-Content-Type-Options','nosniff');return res.end(existing.bytes)}
+ try{
+  const response=await fetch(url.href,{redirect:'error',signal:AbortSignal.timeout(6500),headers:{Accept:'image/avif,image/webp,image/png,image/jpeg,image/*;q=0.8','User-Agent':'JohairahsBakery/1.0 product-thumbnail'}});
+  const type=(response.headers.get('content-type')||'').split(';')[0].trim().toLowerCase();
+  const length=Number(response.headers.get('content-length')||0);
+  if(!response.ok||!['image/jpeg','image/png','image/webp'].includes(type)||length>MAX)return reply(415,'Image cannot be processed safely');
+  const bytes=Buffer.from(await response.arrayBuffer());
+  if(bytes.length===0||bytes.length>MAX)return reply(413,'Image too large');
+  if(cache.size>=45)cache.delete(cache.keys().next().value);
+  cache.set(key,{bytes,type,expires:Date.now()+300000});
+  res.statusCode=200;res.setHeader('Content-Type',type);res.setHeader('Cache-Control','public, max-age=300');res.setHeader('X-Content-Type-Options','nosniff');return res.end(bytes);
+ }catch{return reply(502,'Image source unavailable')}
+};
