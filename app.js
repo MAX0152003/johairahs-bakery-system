@@ -247,6 +247,8 @@ function packKey(value){
  return String(Math.round(amount*1000)/1000)+unit;
 }
 function withoutPack(value){return norm(String(value||'').replace(/\d+(?:\.\d+)?\s*(?:kg|ml|pcs|pieces|pc|g|l)\b/gi,' '))}
+const searchSynonyms={soda:'softdrink',softdrinks:'softdrink',softdrink:'softdrink',pop:'softdrink',choco:'chocolate',choc:'chocolate',biscuit:'cookies',biscuits:'cookies',cookie:'cookies',cookies:'cookies',sachet:'sachets',sachets:'sachets',powdered:'powder',powder:'powder',litre:'liter',litres:'liter',liter:'liter'};
+function searchTerms(v){return String(v||'').split(' ').filter(Boolean).map(t=>searchSynonyms[t]||t)}
 function scoreProduct(p,q){
  const raw=String(q||'').trim();if(!raw)return 1;
  if(/^\d{8,14}$/.test(raw))return barcodeEquivalent(p.barcode,raw)?1000:0;
@@ -256,15 +258,15 @@ function scoreProduct(p,q){
  const requestPack=packKey(raw),recordPack=packKey(p.pack_size||p.name);
  if(requestPack&&recordPack&&requestPack!==recordPack)return 0;
  const requested=withoutPack(raw);if(!requested)return 0;
- const words=requested.split(' ').filter(Boolean);
+ const words=searchTerms(requested);
  const aliases=(p.aliases||[]).filter(Boolean);
  let best=0;
  for(const alt of [p.name,...aliases]){
   const candidate=withoutPack(alt);if(!candidate)continue;
   if(candidate===requested){best=Math.max(best,900);continue}
   if(candidate.startsWith(requested)&&requested.length>=2){best=Math.max(best,660);continue}
-  const hay=candidate.split(' ').filter(Boolean);
-  if(!words.every(w=>hay.some(h=>h===w||(w.length>=3&&h.startsWith(w))||(w.length>=5&&h.length>=5&&editDistance(h,w)<=1))))continue;
+  const hay=searchTerms(candidate);
+  if(!words.every(w=>hay.some(h=>h===w||(w.length>=3&&h.startsWith(w))||(w.length>=5&&h.length>=5&&editDistance(h,w)<=Math.min(2,Math.floor(w.length/5))))))continue;
   const matchedExact=words.filter(w=>hay.includes(w)).length;
   best=Math.max(best,260+Math.round(250*matchedExact/words.length));
  }
@@ -610,7 +612,7 @@ function schedulePublicSearch(q=state.search,immediate=false){
  if(state.page!=='lookup'||state.offline)return;
  if(q.length<3){state.externalResults=[];state.externalQuery='';state.externalError='';state.externalLoading=false;state.discoverySaveNotice='';updateOnlinePanel();return;}
  state.externalQuery=q;state.externalLoading=true;updateOnlinePanel();
- onlineTimer=setTimeout(()=>searchExternal(q),immediate?0:750);
+ onlineTimer=setTimeout(()=>searchExternal(q),immediate?0:450);
 }
 function lookupCode(code){state.search=String(code||'').trim();state.ocrText='';state.externalResults=[];state.externalError='';state.externalQuery='';state.referenceIndex=null;state.staffEstimate=null;const p=state.products.find(x=>x.active!==false&&(barcodeEquivalent(x.barcode,state.search)||String(x.sku||'').toLowerCase()===state.search.toLowerCase()));if(p){if(state.page==='checkout'){cartAdd(p.id)}else{state.lookup=p;state.activeProductPhoto=null;state.referenceIndex=null;state.staffEstimate=null;render();if(state.page==='lookup')schedulePublicSearch(state.search,true);if(window.innerWidth<=640)window.scrollTo({top:0,behavior:'smooth'});warn('Found '+p.name,true);schedulePublicSearch(state.search,true)}}else{if(state.page==='lookup'){render();warn('Not in the store catalog. Checking public product references…');schedulePublicSearch(state.search,true)}else{render();warn('Not in the store catalog. Cannot sell an unapproved item.')}}}
 async function recognizeLabel(image){const msg=$('#cameraStatus');if(msg)msg.textContent='Reading label text on your device…';warn('Reading printed label text…');let worker;
@@ -724,9 +726,9 @@ async function identifyVisualProduct(image){
 async function scanCamera(){
  if(state.scanning)return;
  if(!navigator.mediaDevices?.getUserMedia)return openImageFallback();
- const modal=document.createElement('div');modal.className='modalcover scan-cover';modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-label','Scan product');modal.innerHTML=`<div class="modal camera-modal"><div class="sectiontop"><div><span class="eyebrow">SMART SCANNER</span><h2>Scan or identify</h2></div><button type="button" class="btn outline small" id="closeScan">Close ✕</button></div><div class="camera-stage"><video autoplay muted playsinline aria-label="Live camera preview"></video><div class="scan-reticle"><i></i><i></i><i></i><i></i></div></div><p class="camera-status" id="cameraStatus">Requesting camera permission…</p><small class="camera-tip">Use the back camera, steady lighting, and a clear barcode or front label.</small><div class="layout-actions"><button type="button" class="btn" id="readLabelNow">${uiIcon('camera')} Identify picture</button><label class="btn outline" style="cursor:pointer">Upload picture<input type="file" id="cameraImageInput" accept="image/*" hidden/></label><button type="button" class="btn light" id="switchCamera">Flip camera</button><a class="btn outline scan-google-lens" href="https://lens.google.com/" target="_blank" rel="noopener noreferrer" title="Open Google Lens separately to upload an image">${uiIcon('web')} Google Lens ↗</a></div><form id="manualBarcodeForm" class="camera-manual-entry"><label for="manualBarcodeInput">Can't scan? Enter barcode or SKU</label><div class="camera-manual-row"><input id="manualBarcodeInput" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="48" placeholder="Barcode number or catalog SKU"/><button type="submit" class="btn outline">Find item</button></div></form></div>`;
+ const modal=document.createElement('div');modal.className='modalcover scan-cover';modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-label','Scan product');modal.innerHTML=`<div class="modal camera-modal"><div class="sectiontop"><div><span class="eyebrow">SMART SCANNER</span><h2>Scan or identify</h2></div><button type="button" class="btn outline small" id="closeScan">Close ✕</button></div><div class="camera-stage"><video autoplay muted playsinline aria-label="Live camera preview"></video><div class="scan-reticle"><i></i><i></i><i></i><i></i></div></div><p class="camera-status" id="cameraStatus">Requesting camera permission…</p><small class="camera-tip">Use the back camera, steady lighting, and a clear barcode or front label.</small><div class="layout-actions"><button type="button" class="btn" id="readLabelNow">${uiIcon('camera')} Identify picture</button><label class="btn outline" style="cursor:pointer">Upload picture<input type="file" id="cameraImageInput" accept="image/*" hidden/></label><button type="button" class="btn light" id="switchCamera">Flip camera</button><button type="button" class="btn light" id="toggleTorch" hidden>Flashlight off</button><a class="btn outline scan-google-lens" href="https://lens.google.com/" target="_blank" rel="noopener noreferrer" title="Open Google Lens separately to upload an image">${uiIcon('web')} Google Lens ↗</a></div><form id="manualBarcodeForm" class="camera-manual-entry"><label for="manualBarcodeInput">Can't scan? Enter barcode or SKU</label><div class="camera-manual-row"><input id="manualBarcodeInput" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="48" placeholder="Barcode number or catalog SKU"/><button type="submit" class="btn outline">Find item</button></div></form></div>`;
  document.body.append(modal);state.scanning=true;
- let stream=null,controls=null,timer=null,closed=false,cameraFacing='environment',lastSeen='',lastAt=0,stableReads=0;
+ let stream=null,controls=null,timer=null,closed=false,cameraFacing='environment',lastSeen='',lastAt=0,stableReads=0,torchOn=false;
  const video=modal.querySelector('video');
  const close=()=>{if(closed)return;closed=true;state.scanning=false;if(timer)clearTimeout(timer);try{controls?.stop()}catch{}if(video)video.srcObject=null;stream?.getTracks().forEach(t=>t.stop());modal.remove()};
  const found=code=>{if(closed)return;code=String(code||'').trim();if(!code)return;
@@ -743,7 +745,7 @@ async function scanCamera(){
   try{controls?.stop();stream?.getTracks().forEach(t=>t.stop());if(timer)clearTimeout(timer);
    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:cameraFacing},width:{ideal:1280},height:{ideal:720}},audio:false});
    if(closed){stream.getTracks().forEach(t=>t.stop());return}
-   video.srcObject=stream;await video.play();modal.querySelector('#cameraStatus').textContent='Hold the barcode steady for two reads, or identify the front label.';
+   video.srcObject=stream;await video.play();const track=stream.getVideoTracks()[0];const torchButton=modal.querySelector('#toggleTorch');const capabilities=track?.getCapabilities?.()||{};torchButton.hidden=!capabilities.torch;torchOn=false;torchButton.textContent='Flashlight off';modal.querySelector('#cameraStatus').textContent='Hold the barcode steady for two reads, or identify the front label.';
    if('BarcodeDetector' in window){
     const supported=await BarcodeDetector.getSupportedFormats?.()||['ean_13','ean_8','upc_a','upc_e','code_128','code_39','itf'];const valid=['ean_13','ean_8','upc_a','upc_e','code_128','code_39','itf','qr_code','data_matrix'].filter(f=>supported.includes(f));if(!valid.length)throw Error('No supported barcode formats');const detector=new BarcodeDetector({formats:valid});
     const loop=async()=>{if(closed)return;if(document.hidden){timer=setTimeout(loop,300);return}try{const results=await detector.detect(video);if(results.length)for(const hit of results){const raw=String(hit.rawValue||'');if(validGtin(raw)||state.products.some(p=>p.sku===raw||p.barcode===raw)){found(raw);break}}}catch{}if(!closed)timer=setTimeout(loop,250)};loop();
@@ -759,6 +761,7 @@ async function scanCamera(){
  };
  modal.querySelector('#readLabelNow').onclick=async()=>{if(!video.videoWidth)return warn('Camera is still starting');const canvas=document.createElement('canvas');canvas.width=video.videoWidth;canvas.height=video.videoHeight;canvas.getContext('2d').drawImage(video,0,0);const blob=await new Promise(r=>canvas.toBlob(r,'image/jpeg',.92));if(!blob)return warn('Could not capture image');close();await identifyVisualProduct(blob)};
  modal.querySelector('#cameraImageInput').onchange=e=>{const file=e.target.files?.[0];if(file){if(file.size>10*1024*1024)return warn('Image too large (10 MB maximum).');close();task(()=>identifyVisualProduct(file))}};
+ modal.querySelector('#toggleTorch').onclick=async()=>{const track=stream?.getVideoTracks?.()[0];if(!track||!track.getCapabilities?.().torch)return;try{torchOn=!torchOn;await track.applyConstraints({advanced:[{torch:torchOn}]});modal.querySelector('#toggleTorch').textContent=torchOn?'Flashlight on':'Flashlight off'}catch{torchOn=false;warn('Flashlight control is not supported on this camera.')}};
  modal.querySelector('#switchCamera').onclick=()=>{cameraFacing=cameraFacing==='environment'?'user':'environment';lastSeen='';stableReads=0;start()};
  start();
 }
