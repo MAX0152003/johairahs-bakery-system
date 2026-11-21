@@ -1,5 +1,9 @@
 # Johairah's Bakery & Mini Store — V8
 
+## Gemini-powered Price Lookup (Supabase Edge Function)
+
+Gemini 2.5 Flash with Google Search Grounding is integrated into the search bar and product-photo camera. The backend is deployed at `supabase/functions/product-search`. **The Owner must add `GEMINI_API_KEY` in Supabase Secrets to activate live Gemini responses.** No Gemini secret is needed in Vercel. Setup: [Gemini configuration guide](docs/GEMINI_SETUP.md). Gemini price estimates are references only, never Owner-approved store prices.
+
 A responsive, installable Progressive Web App for Owner and Staff. Built with vanilla JavaScript, CSS, Supabase, and Vercel functions.
 
 **GitHub-connected website:** https://johairahs-bakery-system.vercel.app  
