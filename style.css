@@ -221,3 +221,24 @@ body:has(.modalcover){overflow:hidden!important;touch-action:pan-x pan-y}
 @media(max-width:390px){.staff-product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.staff-product-tile .item-photo{height:77px!important;flex-basis:77px}.lookup-v6 .lookup-controls{grid-template-columns:minmax(0,1.1fr) minmax(84px,.7fr)}.lookup-v6 .lookup-controls .btn{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.category-chip,.staff-product-tile{transition:none}html{scroll-behavior:auto}}
 .category-suggestion{border:1px solid #d7e8d4;border-radius:10px;background:#f3f8f1;color:#386748;padding:8px 10px;font-size:12px;font-weight:700;display:flex;gap:7px;align-items:center;text-align:left;margin-top:6px}.category-suggestion svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+/* V14 — barcode-first, owner-confirmed imagery, refined interaction surfaces */
+:root{--focus-ring:#ba7c38}
+:where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:3px solid var(--focus-ring)!important;outline-offset:3px}
+:where(button,.btn){-webkit-tap-highlight-color:transparent}
+.lookup-v6 .lookup-controls .camera-cta{display:flex;align-items:center;justify-content:center;gap:9px;box-shadow:0 5px 15px #65462a1d;font-weight:800}
+.lookup-v6 .lookup-controls .btn{min-height:50px}
+.photo-filter{display:inline-flex;align-items:center;gap:8px}
+.photo-filter.is-active{border-color:#397050;background:#edf6ef;color:#276044}
+.photo-proof{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:3px 7px;font-size:10px;letter-spacing:.01em;margin-top:5px;line-height:1.3}
+.photo-proof.verified{color:#246343;background:#eaf4ec}
+.photo-proof.missing{color:#99672d;background:#fff3e2}
+.owner-photo-label{display:inline-flex;align-items:center;gap:6px;background:#eaf4ec;color:#236142;border-radius:999px;padding:7px 12px;font-size:11px;font-weight:800;margin:9px auto 2px}
+.library-guide{color:#695643;font-size:13px;line-height:1.55;padding:12px 14px;background:#f9f4ed;border:1px solid #eadccc;border-radius:12px;margin:10px 0 16px}
+.camera-modal .layout-actions .btn svg,.photo-filter svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.scan-preview{flex-wrap:wrap;gap:12px}.scan-preview #tryAIPhoto{min-height:36px;max-width:100%;font-size:11px;white-space:normal}
+.result-item,.reference-row,.staff-product-tile{border-color:#e9ddcf;transition:border-color .17s,box-shadow .17s,transform .17s}
+.result-item:hover,.reference-row:hover,.staff-product-tile:hover{border-color:#c9ad88;box-shadow:0 8px 24px #422c1712}
+.result-item:active,.reference-row:active{transform:translateY(1px)}
+.panel{scroll-margin-top:20px}
+@media(max-width:700px){.lookup-v6 .lookup-controls .btn{min-height:48px}.scan-preview #tryAIPhoto{width:100%}.photo-filter{width:100%;justify-content:center}.catalog-toolbar{gap:9px}.result-item,.reference-row{min-height:76px}.camera-modal .layout-actions{display:grid;grid-template-columns:1fr 1fr}.camera-modal .layout-actions .btn:first-child{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){.result-item,.reference-row,.staff-product-tile{transition:none}}
