@@ -422,6 +422,23 @@ function staffCatalogResults(){
  if(!items.length)return '<p class="muted">No approved products match this search.</p>';
  return STAFF_CATEGORIES.map(category=>{const matches=items.filter(p=>staffCategory(p)===category);return matches.length?`<section class="staff-category"><h3>${html(category)} <small>${matches.length}</small></h3><div class="staff-products">${matches.map(p=>`<article class="staff-item">${photo(p,'small')}<div><strong>${html(p.name)}</strong><small>${html(p.pack_size||p.unit||'Piece')}</small><b>${peso(p.selling_price)}</b><small>Owner-approved</small></div></article>`).join('')}</div></section>`:''}).join('');
 }
+
+function validReviewCandidates(rows,query){
+ const words=String(query||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').split(' ').filter(x=>x.length>=3);
+ const requestedSize=String(query||'').match(/\b\d+(?:\.\d+)?\s*(?:kg|g|ml|l|pcs)\b/i)?.[0].replace(/\s+/g,'').toLowerCase()||'';
+ return (rows||[]).filter(p=>{
+  const name=String(p.product_name||'').trim(),source=String(p.source_url||'');
+  if(name.length<6||!/^https:\/\//.test(source)||!/\b\d+(?:\.\d+)?\s*(?:kg|g|ml|l|pcs)\b/i.test([p.quantity,name].join(' '))&&!/^\d{8,14}$/.test(String(p.code||'')))return false;
+  if(!['Open Food Facts','PinoyNegosyo','Brave web search','Google Search via Gemini','OpenAI web search'].includes(p.source))return false;
+  if(!p.brands&&!p.image_url&&!p.image_front_small_url&&!p.public_price?.price)return false;
+  const offered=(name+' '+(p.brands||'')).toLowerCase();
+  if(words.length&&words.filter(w=>offered.includes(w)).length<Math.max(1,Math.ceil(words.length*.5)))return false;
+  const size=String(p.quantity||name).match(/\b\d+(?:\.\d+)?\s*(?:kg|g|ml|l|pcs)\b/i)?.[0].replace(/\s+/g,'').toLowerCase()||'';
+  if(requestedSize&&size&&requestedSize!==size)return false;
+  if(state.products.some(x=>x.active!==false&&((p.code&&x.barcode===p.code)||(String(x.name).toLowerCase()===name.toLowerCase()&&String(x.pack_size||'').replace(/\s+/g,'').toLowerCase()===size))))return false;
+  return true;
+ }).slice(0,8);
+}
 function staffCatalogPage(){return `<section class="panel staff-catalog"><div class="sectiontop"><h2>Store catalog</h2><span class="tag">Approved products only</span></div><label class="staff-search">${uiIcon('lookup')}<input id="staffCatalogSearch" placeholder="Search goods, SKU or barcode" value="${html(staffCatalogQuery)}" autocomplete="off"/></label><div class="staff-filters">${['All',...STAFF_CATEGORIES].map(c=>`<button type="button" data-staff-category="${html(c)}" class="${staffCatalogFilter===c?'active':''}">${html(c)}</button>`).join('')}</div><div id="staffCatalogResults">${staffCatalogResults()}</div></section>`;}
 function pageBody(){switch(state.page){case'catalog':return staffCatalogPage();case'discoveries':return discoveriesPage();case'dashboard':return dashboard();case'products':return productsPage();case'suppliers':return suppliersPage();case'receipts':return receiptsPage();case'pricing':return pricingPage();case'inventory':return inventoryPage();case'compare':return comparePage();case'sales':return salesPage();case'lookup':return lookupPage();case'checkout':return checkoutPage();case'transactions':return transactionsPage();case'team':return teamPage();case'profile':return profilePage();default:return dashboard()}}
 
@@ -558,7 +575,7 @@ async function searchExternal(q=state.search){
   }
   if(controller.signal.aborted||state.externalQuery!==q||state.page!=='lookup')return;
   state.externalResults=data.products.slice(0,12);state.publicSources=data.sources||[];state.referenceIndex=null;state.staffEstimate=null;state.discoverySaveNotice='';
-   if(state.externalResults.length && state.profile){const results=state.externalResults;void db.rpc('save_discovered_products',{p_query:q,p_results:results}).then(({data:stored,error})=>{if(state.externalQuery!==q||state.page!=='lookup')return;state.discoverySaveNotice=error?'Could not save product references for review':Number(stored?.saved||0)>0?'Source-backed matches saved for Owner review':stored?.limited?'Review queue limit reached':'';const badge=$('#discoverySaved');if(badge)badge.textContent=state.discoverySaveNotice;}).catch(()=>{if(state.externalQuery===q){state.discoverySaveNotice='References found, but not saved';const badge=$('#discoverySaved');if(badge)badge.textContent=state.discoverySaveNotice;}})};if(state.lookup){const productImg=document.querySelector('.product-display-stage');if(productImg)productImg.innerHTML=photo(state.lookup,'hero');}
+   if(state.externalResults.length && state.profile){const results=validReviewCandidates(state.externalResults,q);if(results.length)void db.rpc('save_discovered_products',{p_query:q,p_results:results}).then(({data:stored,error})=>{if(state.externalQuery!==q||state.page!=='lookup')return;state.discoverySaveNotice=error?'Could not save product references for review':Number(stored?.saved||0)>0?'Source-backed matches saved for Owner review':stored?.limited?'Review queue limit reached':'';const badge=$('#discoverySaved');if(badge)badge.textContent=state.discoverySaveNotice;}).catch(()=>{if(state.externalQuery===q){state.discoverySaveNotice='References found, but not saved';const badge=$('#discoverySaved');if(badge)badge.textContent=state.discoverySaveNotice;}})};if(state.lookup){const productImg=document.querySelector('.product-display-stage');if(productImg)productImg.innerHTML=photo(state.lookup,'hero');}
  }catch(e){if(!controller.signal.aborted&&state.externalQuery===q){state.externalError='Internet search is unavailable right now.';}}
  finally{if(!controller.signal.aborted&&state.externalQuery===q){state.externalLoading=false;updateOnlinePanel();if(selectedPublic()){$('#pricePanel').innerHTML=priceDetailView();bindEstimateForm();}}}
 }
