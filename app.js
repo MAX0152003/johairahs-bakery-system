@@ -7,7 +7,7 @@ const $=s=>document.querySelector(s);
 const html=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const peso=n=>'₱'+(Number(n)||0).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
 const fmtDate=s=>s?new Date(s).toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'}):'—';
-const state={user:null,profile:null,page:'dashboard',products:[],suppliers:[],stock:[],costs:[],purchases:[],purchaseItems:[],sales:[],saleItems:[],saleCosts:[],priceHistory:[],cart:[],search:'',lookup:null,selectedPurchase:null,notice:'',busy:false,scanning:false,setupOpen:null,authTab:'login',authMessage:'',activateType:'owner',team:[],staffInvites:[],newStaffCode:null,externalResults:[],externalLoading:false,externalError:'',externalQuery:'',ocrText:'',aiSuggestions:[],cameraMessage:'',scanPreviewUrl:null,scanPreviewPending:false,mobileNavOpen:false,refunds:[],refundItems:[],refundCodeConfigured:false,referenceIndex:null,staffEstimate:null,publicSources:[],publicStatus:'',discoveries:[],discoverySources:[],discoveryMatches:[],selectedDiscovery:null,discoveryFilter:'pending',discoverySaveNotice:'',reviewLastRead:'2000-01-01T00:00:00Z',offline:false,cacheAsOf:null,productPhotos:[],activeProductPhoto:null,photoProcessing:false,cutoutCache:new Map(),scanIdentity:null};
+const state={user:null,profile:null,page:'dashboard',products:[],suppliers:[],stock:[],costs:[],purchases:[],purchaseItems:[],sales:[],saleItems:[],saleCosts:[],priceHistory:[],cart:[],search:'',lookup:null,selectedPurchase:null,notice:'',busy:false,scanning:false,setupOpen:null,authTab:'login',authMessage:'',activateType:'owner',team:[],staffInvites:[],newStaffCode:null,externalResults:[],externalLoading:false,externalError:'',externalQuery:'',ocrText:'',aiSuggestions:[],cameraMessage:'',scanPreviewUrl:null,scanPreviewPending:false,mobileNavOpen:false,refunds:[],refundItems:[],refundCodeConfigured:false,referenceIndex:null,staffEstimate:null,publicSources:[],publicStatus:'',discoveries:[],discoverySources:[],discoveryMatches:[],selectedDiscovery:null,discoveryFilter:'pending',discoverySaveNotice:'',reviewLastRead:'2000-01-01T00:00:00Z',offline:false,cacheAsOf:null,productPhotos:[],activeProductPhoto:null,photoProcessing:false,cutoutCache:new Map(),scanIdentity:null,aiReference:null};
 const icon={dashboard:'▦',products:'▤',suppliers:'♧',receipts:'▧',pricing:'₱',inventory:'▣',compare:'↗',sales:'▥',lookup:'▦',checkout:'◫',transactions:'◷',team:'♟',profile:'♙'};
 const title={discoveries:'Product review',dashboard:'Overview',products:'Product catalog',suppliers:'Suppliers',receipts:'Supplier receipts',pricing:'Selling prices',inventory:'Inventory',compare:'Supplier comparison',sales:'Sales & profit',lookup:'Price lookup',checkout:'Cashier',transactions:'My transactions',team:'Team & access',profile:'My profile'};
 const navOwner=['lookup','discoveries','dashboard','products','receipts','pricing','inventory','suppliers','compare','sales','team','checkout','profile'];
@@ -320,6 +320,19 @@ function priceDetailView(){
    <div class="reference-warning">Reference only · Not for checkout or catalog pricing</div>
   </div>`;
  }
+ if(state.aiReference&&!p){
+  const a=state.aiReference;
+  const image=state.scanPreviewUrl?`<img class="public-photo hero" src="${html(state.scanPreviewUrl)}" alt="Scanned product"/>`:`<span class="public-photo hero photo-empty" aria-label="No product photo">${uiIcon('products')}</span>`;
+  return `<span class="eyebrow">AI IDENTIFICATION · REFERENCE</span><div class="current-product reference-product">
+   <div class="product-display-stage reference-stage">${image}</div>
+   <h2>${html(a.name)}</h2><p class="reference-size">${html([a.brand,a.size].filter(Boolean).join(' · ')||'Size unconfirmed')}</p>
+   ${a.specs?.length?`<p class="muted">${html(a.specs.join(' · '))}</p>`:''}
+   <div class="approved-price reference-amount">${state.staffEstimate?peso(state.staffEstimate):'Price unavailable'}</div>
+   <p class="approved-caption">${state.staffEstimate?'Staff estimate · not approved':'No verified Philippine price. Choose a public result below if available.'}</p>
+   <form id="estimateReference" class="estimate-form"><label for="estimateAmount">Staff price estimate (₱)</label><div class="estimate-controls"><input type="number" inputmode="decimal" id="estimateAmount" name="amount" min="0.01" max="200000" step="0.01" value="${html(state.staffEstimate||'')}" placeholder="Enter estimate"/><button class="btn light small" type="submit">Apply</button></div></form>
+   <div class="reference-warning">Reference only · Not for checkout</div>
+  </div>`;
+ }
  if(p)return `<span class="eyebrow">OWNER-APPROVED PRICE</span><div class="current-product">${approvalPhotoStage(p)}<h2>${html(p.name)}</h2><p class="reference-size">${html([p.pack_size,p.unit].filter(Boolean).join(' · '))}</p>${p.description?`<p class="muted">${html(p.description)}</p>`:''}<div class="approved-price">${peso(p.selling_price)}</div><p class="approved-caption">Approved store selling price</p></div>`;
  return `<div class="price-placeholder price-v6-placeholder"><div class="placeholder-symbol">₱</div><h2>Search or scan a product</h2></div>`;
 }
@@ -332,8 +345,11 @@ function lookupPage(){
    ${state.scanPreviewUrl?`<section class="scan-preview" aria-label="Scanned product photo"><img src="${html(state.scanPreviewUrl)}" alt="Product photo being analyzed"/><div><strong>${state.scanPreviewPending?'Analyzing photo…':'Photo scanned'}</strong><span class="muted">${state.scanPreviewPending?'Finding matches':'Review results below'}</span></div><button type="button" id="clearScanPreview" class="scan-preview-dismiss" aria-label="Remove photo">✕</button></section>`:''}
    ${state.scanIdentity?`<p class="scan-verification" role="status">${html(state.scanIdentity.reason)} · Confirm the exact product before applying a store price.</p>`:''}
    ${state.aiSuggestions.length?`<div class="ai-suggestions"><div>${state.aiSuggestions.map(a=>`<button class="btn outline small" data-aisearch="${html(a.label)}" type="button">${html(a.label)}</button>`).join('')}</div></div>`:''}
-   <section id="storeSection" class="lookup-result-section" ${hasStoreMatches?'':'hidden'}><div class="sectiontop results-heading" id="storeHeading"><h3>Store matches</h3></div><div id="lookupMatches">${lookupResults()}</div></section>
-   <section id="internetSection" class="lookup-result-section public-list-section" ${publicReady?'':'hidden'}><div class="sectiontop results-heading"><h3>Internet references</h3><span class="tag">Not store prices</span></div><div id="externalResults" aria-live="polite">${externalResultsView()}</div><div id="discoverySaved" class="discovery-saved" role="status">${html(state.discoverySaveNotice||'')}</div></section>
+   <section id="combinedResults" class="combined-results" ${searched||state.scanPreviewUrl?'':'hidden'}><div class="sectiontop results-heading"><h3>Product matches</h3></div>
+   <div id="unifiedAISlot"></div>
+   <section id="storeSection" class="lookup-result-section" ${hasStoreMatches?'':'hidden'}><div class="sectiontop results-heading compact-subheading"><h4>Owner-approved</h4></div><div id="lookupMatches">${lookupResults()}</div></section>
+   <section id="internetSection" class="lookup-result-section public-list-section" ${publicReady?'':'hidden'}><div class="sectiontop results-heading compact-subheading"><h4>Public references</h4></div><div id="externalResults" aria-live="polite">${externalResultsView()}</div><div id="discoverySaved" class="discovery-saved" role="status">${html(state.discoverySaveNotice||'')}</div></section>
+  </section>
   </section><aside class="lookup-side"><section class="panel price-panel price-v6" id="pricePanel">${priceDetailView()}</section></aside></div>`;
 }
 function lookupResults(){
@@ -350,6 +366,7 @@ function externalResultsView(){
 function bindApprovedPhotoChoices(){document.querySelectorAll('[data-productphoto]').forEach(b=>b.onclick=()=>{state.activeProductPhoto=b.dataset.productphoto;const panel=$('#pricePanel');if(panel){panel.innerHTML=priceDetailView();bindApprovedPhotoChoices();}})}
 function bindReferenceChoices(){document.querySelectorAll('[data-reference]').forEach(b=>b.onclick=()=>{state.referenceIndex=Number(b.dataset.reference);state.lookup=null;state.activeProductPhoto=null;state.staffEstimate=null;render();tryRemoteProductCutout(selectedPublic());if(window.innerWidth<=820)document.getElementById('pricePanel')?.scrollIntoView({behavior:'smooth',block:'nearest'})});}
 function updateLookupUI(){
+ const combined=$('#combinedResults');if(combined)combined.hidden=!state.search.trim()&&!state.aiReference&&!state.scanPreviewUrl;
  const section=$('#storeSection');if(section)section.hidden=!state.search.trim()||searchProducts().length===0;
  const online=$('#internetSection');if(online)online.hidden=state.offline||state.search.trim().length<3;
  const matches=$('#lookupMatches');if(matches)matches.innerHTML=lookupResults();
@@ -506,7 +523,7 @@ function schedulePublicSearch(q=state.search,immediate=false){
  state.externalQuery=q;state.externalLoading=true;updateOnlinePanel();
  onlineTimer=setTimeout(()=>searchExternal(q),immediate?0:750);
 }
-function lookupCode(code){state.search=String(code||'').trim();state.ocrText='';state.externalResults=[];state.externalError='';state.externalQuery='';state.referenceIndex=null;state.staffEstimate=null;const p=state.products.find(x=>x.barcode===state.search||x.sku.toLowerCase()===state.search.toLowerCase());if(p){if(state.page==='checkout'){cartAdd(p.id)}else{state.lookup=p;state.referenceIndex=null;state.staffEstimate=null;render();if(state.page==='lookup')schedulePublicSearch(state.search,true);if(window.innerWidth<=640)window.scrollTo({top:0,behavior:'smooth'});warn('Found '+p.name,true);schedulePublicSearch(state.search,true)}}else{if(state.page==='lookup'){render();warn('Not in the store catalog. Checking public product references…');schedulePublicSearch(state.search,true)}else{render();warn('Not in the store catalog. Cannot sell an unapproved item.')}}}
+function lookupCode(code){state.search=String(code||'').trim();state.ocrText='';state.externalResults=[];state.externalError='';state.externalQuery='';state.referenceIndex=null;state.staffEstimate=null;const p=state.products.find(x=>x.barcode===state.search||x.sku.toLowerCase()===state.search.toLowerCase());if(p){if(state.page==='checkout'){cartAdd(p.id)}else{state.lookup=p;state.referenceIndex=null;state.staffEstimate=null;render();if(state.page==='lookup')schedulePublicSearch(state.search,true);if(window.innerWidth<=640)window.scrollTo({top:0,behavior:'smooth'});warn('Found '+p.name,true);schedulePublicSearch(state.search,true)}}else{if(state.page==='lookup'){render();warn('Not in the store catalog. Checking public product references…');schedulePublicSearch(state.search,true);void window.JohairahUnifiedLookup?.searchBarcode?.(code)}else{render();warn('Not in the store catalog. Cannot sell an unapproved item.')}}}
 async function recognizeLabel(image){const msg=$('#cameraStatus');if(msg)msg.textContent='Reading label text on your device…';warn('Reading printed label text…');let worker;
  try{
   const {createWorker}=await import('https://esm.sh/tesseract.js@6.0.1');worker=await createWorker('eng');const result=await worker.recognize(image);const raw=result.data?.text||'';
@@ -549,6 +566,25 @@ async function recognizeWithCloud(image){
   warn('AI suggestion found. Check packaging and size.',true);return true;
  }catch{return false}
 }
+// Shared photo pathway: Lens upload, live-camera capture, and scanner upload.
+window.JohairahUnifiedLookup={
+ identifyPhoto:image=>identifyVisualProduct(image),
+ applyIdentity(a,{fromPhoto=false}={}){
+  if(state.page!=='lookup'||!a||!String(a.name||'').trim())return false;
+  const normalized={name:String(a.name).trim().slice(0,130),brand:String(a.brand||'').trim().slice(0,80),size:String(a.size||'').trim().slice(0,45),specs:Array.isArray(a.specs)?a.specs.map(x=>String(x).slice(0,100)).slice(0,3):[]};
+  state.aiReference=normalized;state.staffEstimate=null;
+  if(fromPhoto){
+   state.search=(normalized.size&&!normalized.name.toLowerCase().includes(normalized.size.toLowerCase())?normalized.name+' '+normalized.size:normalized.name).slice(0,100);
+   state.lookup=null;state.referenceIndex=null;
+   render();schedulePublicSearch(state.search,true);
+  }else{
+   // Don't replace an Owner-approved selection with an AI guess.
+   if(!state.lookup&&!selectedPublic()){const panel=$('#pricePanel');if(panel){panel.innerHTML=priceDetailView();bindEstimateForm();}}
+  }
+  return true;
+ },
+ searchBarcode:code=>window.JohairahUnifiedAI?.runSearch?.({query:String(code),force:true}),
+};
 async function identifyVisualProduct(image){
  if(!image||!image.type?.startsWith('image/'))throw Error('Choose a JPG, PNG, or WebP image.');
  if(image.size>10*1024*1024)throw Error('Image must be under 10 MB.');
@@ -557,8 +593,8 @@ async function identifyVisualProduct(image){
  state.scanPreviewPending=true;state.aiSuggestions=[];state.scanIdentity=null;state.ocrText='';
  render();
  try{
-  const cloudResult=await recognizeWithCloud(image);
-  if(!cloudResult)await recognizeLabel(image);
+  const geminiResult=await window.JohairahUnifiedAI?.analyzePhoto?.(image).catch(()=>false);
+  if(!geminiResult){const cloudResult=await recognizeWithCloud(image);if(!cloudResult)await recognizeLabel(image);}
   if(state.search.trim())schedulePublicSearch(state.search,true);
   // Avoid labeling an ImageNet category as an exact retail product.
   // Optional cloud vision provides a product suggestion only when configured; OCR is the free fallback.
@@ -688,7 +724,7 @@ document.querySelectorAll('[data-stock]').forEach(b=>b.onclick=()=>{let p=produc
 $('#filterProducts')?.addEventListener('input',e=>{state.search=e.target.value;$('#productsTable').innerHTML=productTable();bindProductActions()});
  bindProductActions();
 $('#scanInput')?.addEventListener('input',e=>{
- state.search=e.target.value;state.ocrText='';state.aiSuggestions=[];
+ state.search=e.target.value;state.ocrText='';state.aiSuggestions=[];state.aiReference=null;
  if(state.page==='lookup'){
   state.lookup=null;state.referenceIndex=null;state.staffEstimate=null;
   updateLookupUI();schedulePublicSearch(state.search);
@@ -700,7 +736,7 @@ $('#cameraScan')?.addEventListener('click',scanCamera);
 
  
  document.querySelectorAll('[data-aisearch]').forEach(b=>b.onclick=()=>{state.search=b.dataset.aisearch;state.lookup=null;render();schedulePublicSearch(state.search,true)});
- $('#clearSearch')?.addEventListener('click',()=>{state.search='';state.lookup=null;state.referenceIndex=null;state.staffEstimate=null;state.ocrText='';state.externalQuery='';state.externalResults=[];state.externalLoading=false;onlineController?.abort();if(state.scanPreviewUrl){URL.revokeObjectURL(state.scanPreviewUrl);state.scanPreviewUrl=null;}render();$('#scanInput')?.focus()});
+ $('#clearSearch')?.addEventListener('click',()=>{state.search='';state.aiReference=null;state.lookup=null;state.referenceIndex=null;state.staffEstimate=null;state.ocrText='';state.externalQuery='';state.externalResults=[];state.externalLoading=false;onlineController?.abort();if(state.scanPreviewUrl){URL.revokeObjectURL(state.scanPreviewUrl);state.scanPreviewUrl=null;}render();$('#scanInput')?.focus()});
 $('#clearScanPreview')?.addEventListener('click',()=>{if(state.scanPreviewUrl)URL.revokeObjectURL(state.scanPreviewUrl);state.scanPreviewUrl=null;state.scanPreviewPending=false;state.ocrText='';state.aiSuggestions=[];render();if(state.search.trim())schedulePublicSearch(state.search,true)});
  document.querySelectorAll('[data-refund]').forEach(b=>b.onclick=()=>refundDialog(b.dataset.refund));document.querySelectorAll('[data-saledetail]').forEach(b=>b.onclick=()=>saleDetails(b.dataset.saledetail));
  $('#refundCodeForm')?.addEventListener('submit',e=>{e.preventDefault();const f=form(e.currentTarget);task(async()=>{if(f.code!==f.confirm_code)throw Error('Codes do not match.');const {error}=await db.rpc('set_refund_code',{p_code:f.code});if(error)throw error;warn('Owner refund approval code saved.',true);await load()})});
