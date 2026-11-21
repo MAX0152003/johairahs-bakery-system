@@ -378,7 +378,7 @@ function lookupPage(){
   <div class="sectiontop compact-heading"><div><span class="eyebrow">PRICE LOOKUP</span><h2>Find an item</h2></div></div>
   ${state.offline?`<div class="offline-hint" role="status">${uiIcon('lookup')} Offline lookup · Last synced ${html(state.cacheAsOf?new Date(state.cacheAsOf).toLocaleString('en-PH'):'unknown')} · Prices may have changed. Checkout disabled.</div>`:''}<div class="lookup-entry"><div class="searchbar-wrap"><svg class="search-inline-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="scanInput" class="searchinput" value="${html(state.search)}" placeholder="Search product, brand, weight or barcode" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-label="Search by product name, weight, brand or barcode"/><button type="button" id="clearSearch" class="clear-search" aria-label="Clear search">✕</button></div>
    <div class="lookup-controls"><button type="button" class="btn camera-cta" id="cameraScan"><svg class="scan-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M3 12h18M8 9v6m3-6v6m3-6v6"/></svg> Scan / identify</button><button type="button" class="btn light" id="lookupSubmit">Search</button><button type="button" class="btn outline google-web-cta" id="googleWebSearch" title="Open real Google web results in a new tab">${uiIcon('web')} Search Google</button></div></div>
-   ${state.scanPreviewUrl?`<section class="scan-preview" aria-label="Scanned product photo"><img src="${html(state.scanPreviewUrl)}" alt="Product photo being analyzed"/><div><strong>${state.scanPreviewPending?'Reading barcode / label…':'Photo processed'}</strong><span class="muted">${state.scanPreviewPending?'Checking on-device first':'Review the matches below'}</span></div><button type="button" id="clearScanPreview" class="scan-preview-dismiss" aria-label="Remove photo">✕</button></section>`:''}
+   ${state.scanPreviewUrl?`<section class="scan-preview" aria-label="Scanned product photo"><img src="${html(state.scanPreviewUrl)}" alt="Product photo being analyzed"/><div><strong>${state.scanPreviewPending?'Reading barcode / label…':'Photo processed'}</strong><span class="muted">${state.scanPreviewPending?'Checking on-device first':'Review the matches below'}</span></div>${state.scanPhotoFile&&!state.scanPreviewPending?`<button type="button" id="tryAIPhoto" class="btn outline small try-ai-photo" title="Optional AI identification uses a limited free quota">Try AI on photo</button>`:''}<button type="button" id="clearScanPreview" class="scan-preview-dismiss" aria-label="Remove photo">✕</button></section>`:''}
    ${state.scanIdentity?`<p class="scan-verification" role="status">${html(state.scanIdentity.reason)} · Confirm the exact product before applying a store price.</p>`:''}
    ${state.aiSuggestions.length?`<div class="ai-suggestions"><div>${state.aiSuggestions.map(a=>`<button class="btn outline small" data-aisearch="${html(a.label)}" type="button">${html(a.label)}</button>`).join('')}</div></div>`:''}
    <section id="combinedResults" class="combined-results" ${searched||state.scanPreviewUrl?'':'hidden'}><div class="sectiontop results-heading"><div><span class="eyebrow">CATALOG + FREE INTERNET REFERENCES</span><h3>Product matches</h3></div><span class="tag">${state.externalLoading?'Searching…':state.externalResults.length+' public'}</span></div>
@@ -573,7 +573,7 @@ async function searchExternal(q=state.search){
   }
   if(controller.signal.aborted||state.externalQuery!==q||state.page!=='lookup')return;
   state.externalResults=data.products.slice(0,24);
-  if(fallbackQuery===q&&!searchProducts().length&&!state.externalResults.length&&!/^\d+$/.test(q)){fallbackQuery='';if(state.scanPhotoFile)void window.JohairahUnifiedAI?.analyzePhoto(state.scanPhotoFile);else void window.JohairahUnifiedAI?.runSearch({query:q});}state.publicSources=data.sources||[];state.referenceIndex=null;state.staffEstimate=null;state.discoverySaveNotice='';
+  if(fallbackQuery===q&&!searchProducts().length&&!state.externalResults.length){fallbackQuery='';} // Public search never consumes Gemini quota automatically.state.publicSources=data.sources||[];state.referenceIndex=null;state.staffEstimate=null;state.discoverySaveNotice='';
    if(state.externalResults.length && state.profile){const results=selectReviewCandidates(state.externalResults,q,state.products);if(results.length)void db.rpc('save_discovered_products',{p_query:q,p_results:results}).then(({data:stored,error})=>{if(state.externalQuery!==q||state.page!=='lookup')return;state.discoverySaveNotice=error?'Could not save product references for review':Number(stored?.saved||0)>0?'Complete matches sent to Owner review':stored?.limited?'Review queue limit reached':'';const badge=$('#discoverySaved');if(badge)badge.textContent=state.discoverySaveNotice;}).catch(()=>{if(state.externalQuery===q){state.discoverySaveNotice='References found, but not saved';const badge=$('#discoverySaved');if(badge)badge.textContent=state.discoverySaveNotice;}})};if(state.lookup){const productImg=document.querySelector('.product-display-stage');if(productImg)productImg.innerHTML=photo(state.lookup,'hero');}
  }catch(e){if(!controller.signal.aborted&&state.externalQuery===q){state.externalError='Internet search is unavailable right now.';}}
  finally{if(!controller.signal.aborted&&state.externalQuery===q){state.externalLoading=false;updateOnlinePanel();if(selectedPublic()){$('#pricePanel').innerHTML=priceDetailView();bindEstimateForm();}}}
@@ -687,8 +687,8 @@ async function identifyVisualProduct(image){
   if(code){lookupCode(code);warn('Barcode read from photo. Checking exact catalog and public match.',true);}
   else await recognizeLabel(image); // Free on-device OCR.
   if(!code && state.page==='lookup' && navigator.onLine && state.scanPhotoFile===image){
-   if(!state.search.trim())await window.JohairahUnifiedAI?.analyzePhoto(image);
-   else fallbackQuery=state.search.trim();
+   // No automatic Gemini request: photo recognition is opt-in to preserve free quota.
+   if(state.search.trim())fallbackQuery=state.search.trim();
   }
  }finally{
   state.scanPreviewPending=false;
@@ -827,6 +827,7 @@ $('#scanInput')?.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDef
 $('#lookupSubmit')?.addEventListener('click',findLookup);
  $('#googleWebSearch')?.addEventListener('click',()=>{const term=String($('#scanInput')?.value||state.search||'').trim().slice(0,120);if(!term){warn('Enter a product name or barcode before searching Google.');$('#scanInput')?.focus();return;}window.open(googleWebSearchUrl(term),'_blank','noopener,noreferrer');});
 $('#cameraScan')?.addEventListener('click',scanCamera);
+ $('#tryAIPhoto')?.addEventListener('click',()=>{if(state.scanPhotoFile&&state.page==='lookup')void window.JohairahUnifiedAI?.analyzePhoto(state.scanPhotoFile);});
 
  
  document.querySelectorAll('[data-aisearch]').forEach(b=>b.onclick=()=>{state.search=b.dataset.aisearch;state.lookup=null;render();schedulePublicSearch(state.search,true)});
