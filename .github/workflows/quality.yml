@@ -13,6 +13,7 @@ jobs:
           node-version: '22'
       - name: Validate application JavaScript
         run: |
-          for file in *.js api/*.js; do node --check "$file" || exit 1; done
+          for file in *.js; do node --input-type=module --check < "$file" || exit 1; done
+          for file in api/*.js; do node --check "$file" || exit 1; done
       - name: Run public API regression tests
         run: node --test tests/*.test.cjs
