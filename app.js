@@ -569,10 +569,11 @@ async function recognizeWithCloud(image){
 // Shared photo pathway: Lens upload, live-camera capture, and scanner upload.
 window.JohairahUnifiedLookup={
  identifyPhoto:image=>identifyVisualProduct(image),
- applyIdentity(a,{fromPhoto=false}={}){
+ applyIdentity(a,{fromPhoto=false,forceView=false}={}){
   if(state.page!=='lookup'||!a||!String(a.name||'').trim())return false;
   const normalized={name:String(a.name).trim().slice(0,130),brand:String(a.brand||'').trim().slice(0,80),size:String(a.size||'').trim().slice(0,45),specs:Array.isArray(a.specs)?a.specs.map(x=>String(x).slice(0,100)).slice(0,3):[]};
   state.aiReference=normalized;state.staffEstimate=null;
+  if(forceView){state.lookup=null;state.referenceIndex=null;}
   if(fromPhoto){
    state.search=(normalized.size&&!normalized.name.toLowerCase().includes(normalized.size.toLowerCase())?normalized.name+' '+normalized.size:normalized.name).slice(0,100);
    state.lookup=null;state.referenceIndex=null;
