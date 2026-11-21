@@ -3,7 +3,7 @@ const {FREE_AI_ONLY}=require('./free-ai-policy.js');
 // Third-party references only. No result from this endpoint is an approved store price.
 const cache = new Map();
 const PINOY_URL = 'https://pinoynegosyo.net/sari-sari-store-price-list-1632.html';
-const DATE_PINOY = '2026-01-31';
+const DATE_PINOY = ''; // Publication date not independently verified; never invent freshness.
 const HEADERS = {Accept: 'application/json', 'User-Agent': 'JohairahsBakery/0.6 (https://johairahs-bakery-system.vercel.app; price reference search)'};
 const clean = (v,max=180) => String(v??'').replace(/[\x00-\x1F\x7F]/g,'').trim().slice(0,max);
 const norm = s => clean(s,500).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
@@ -32,7 +32,7 @@ function parsePinoyPriceList(markup,q){
 async function pinoy(q){try{return parsePinoyPriceList(await getHTML(PINOY_URL),q)}catch{return []}}
 async function foodFacts(q){
  const numeric=/^\d{8,14}$/.test(q);
- const fields='code,product_name,generic_name,brands,quantity,categories,image_front_small_url,image_url';
+ const fields='code,product_name,generic_name,brands,quantity,categories,image_front_small_url,image_url,ingredients_text,allergens,labels,last_modified_t';
  const sources=[
   {source:'Open Food Facts',host:'https://world.openfoodfacts.org'},
   {source:'Open Beauty Facts',host:'https://world.openbeautyfacts.org'},
@@ -45,7 +45,9 @@ async function foodFacts(q){
   const data=await getJSON(url,5200);
   const products=numeric?(data.product?[data.product]:[]):(Array.isArray(data.products)?data.products:[]);
   return products.filter(p=>p?.product_name&&(numeric?sameBarcode(p.code,q):score(p.product_name+' '+(p.brands||''),q)>0))
-   .map(p=>({code:clean(p.code,20),product_name:clean(p.product_name),brands:clean(p.brands,100),quantity:clean(p.quantity,48),description:clean(p.generic_name,300),categories:clean(p.categories,150),image_url:httpsUrl(p.image_url),image_front_small_url:httpsUrl(p.image_front_small_url),source:source.source,source_url:/^\d+$/.test(p.code||'')?source.host+'/product/'+p.code:'',public_price:null}));
+   .map(p=>({code:clean(p.code,20),product_name:clean(p.product_name),brands:clean(p.brands,100),quantity:clean(p.quantity,48),description:clean(p.generic_name,300),categories:clean(p.categories,150),image_url:httpsUrl(p.image_url),image_front_small_url:httpsUrl(p.image_front_small_url),source:source.source,source_url:/^\d+$/.test(p.code||'')?source.host+'/product/'+p.code:'',public_price:null,
+      source_facts:{ingredients:clean(p.ingredients_text,340),allergens:clean(p.allergens,170),labels:clean(p.labels,140),source_updated_at:Number.isFinite(Number(p.last_modified_t))&&Number(p.last_modified_t)>0?new Date(Number(p.last_modified_t)*1000).toISOString():null},
+      information_quality:'Community-supplied data · check original package',retrieved_at:new Date().toISOString()}));
  }));
  const raw=results.flatMap(result=>result.status==='fulfilled'?result.value:[]);
  return raw.sort((a,b)=>score(b.product_name+' '+(b.brands||''),q)-score(a.product_name+' '+(a.brands||''),q)).slice(0,25);
@@ -110,7 +112,7 @@ function merge(products,q){
  if(!prior.description&&p.description)prior.description=p.description;
  if(!prior.categories&&p.categories)prior.categories=p.categories;
  const rank={observed:4,suggested:3,snippet:2,ai_reference:1};const a=prior.public_price,b=p.public_price;
- if(b&&(!a||(rank[b.kind]||0)>(rank[a.kind]||0))){prior.public_price=b;prior.source_url=b.source_url}
+ if(b&&(!a||(rank[b.kind]||0)>(rank[a.kind]||0))){prior.public_price=b} // Keep product source URL distinct from the price source URL.
  }
  return [...map.values()].filter(p=>/^\d{8,14}$/.test(q)?sameBarcode(p.code,q):score(p.product_name+' '+(p.brands||''),q)>0).sort((a,b)=>(score(b.product_name+' '+(b.brands||''),q)+((b.image_url||b.image_front_small_url)?15:0)+(b.public_price?25:0))-(score(a.product_name+' '+(a.brands||''),q)+((a.image_url||a.image_front_small_url)?15:0)+(a.public_price?25:0))).slice(0,24);
 }
@@ -136,6 +138,21 @@ module.exports=async(req,res)=>{
   const parts=await Promise.all([process.env.BRAVE_SEARCH_API_KEY?brave(q):Promise.resolve([]),process.env.ENABLE_GEMINI_WEB_SEARCH==='true'&&!hasPublicResults&&process.env.GEMINI_API_KEY?geminiSearch(q):Promise.resolve([]),!hasPublicResults&&process.env.OPENAI_API_KEY?openAISearch(q):Promise.resolve([])]);extra=parts.flat();
  }
  const products=merge([...withPrice,...benchmark,...extra],q);
+ // Match quality is an explanation, not a certification of third-party facts.
+ // A page/name hit never counts as a barcode-confirmed item.
+ for(const p of products){
+  const code=String(p.code||'');
+  const exact=/^\d{8,14}$/.test(q)&&sameBarcode(code,q);
+  const searchedPack=packKey(q),listedPack=packKey(p.quantity||p.product_name);
+  const packMatches=Boolean(searchedPack&&listedPack&&searchedPack===listedPack);
+  p.match_basis=exact?'exact_barcode':packMatches?'name_and_pack':'name_only';
+  p.match_confidence=exact?'Barcode matches searched code · verify packaging':packMatches?'Name and pack size match · verify brand':'Name match only · variant unverified';
+  p.product_source_url=p.source_url||'';
+  p.price_confidence=p.public_price?.kind==='observed'?'Recorded price · check date/location':
+   p.public_price?.kind==='suggested'?'Suggested retail guide · undated':'No independently verified price';
+  p.catalog_approved=false;
+ }
+
  // Enrich image-less price references only when a free public product record
  // matches by exact barcode or strong name + identical package size.
  for(const p of products){
@@ -151,7 +168,7 @@ module.exports=async(req,res)=>{
   });
   if(match){p.image_url=match.image_url;p.image_front_small_url=match.image_front_small_url;p.image_source='Open Food Facts · matched product record';}
  }
- const sources=[...new Set(food.map(x=>x.source).filter(Boolean)),...(benchmark.length?['PinoyNegosyo · Jan 2026']:[]),...(extra.length?[...new Set(extra.map(x=>x.source))]:[])];
+ const sources=[...new Set(food.map(x=>x.source).filter(Boolean)),...(benchmark.length?['PinoyNegosyo · publication date unknown']:[]),...(extra.length?[...new Set(extra.map(x=>x.source))]:[])];
  const source_status=products.length?'ok':'no_match_or_unavailable';
  if(cache.size>100)cache.delete(cache.keys().next().value);
  cache.set(key,{products,sources,source_status,exp:Date.now()+4*60*1000});
