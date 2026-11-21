@@ -1,4 +1,4 @@
-# Johairah's Bakery & Mini Store — Version 13
+# Johairah's Bakery & Mini Store — Version 16
 
 This version adds an authenticated Supabase Edge Function (`product-search`) and Google-Lens-style camera/search controls. **Activation requires the Owner to set `GEMINI_API_KEY` in Supabase.**
 
@@ -10,6 +10,14 @@ A responsive, installable Progressive Web App for Owner and Staff. Built with va
 
 **GitHub-connected website:** https://johairahs-bakery-system.vercel.app  
 **Supabase project:** `zeofwszebbvfiemrafjp` (Singapore)
+
+## V16 — Reliable barcode verification, Owner photo coverage and camera fallback
+
+- **UPC/EAN validation:** Verified UPC-A, EAN-13 and GTIN-14 leading-zero variants are consistently matched in candidate verification. Conflicting sizes or unrelated codes are not accepted.
+- **Owner photo coverage:** The product catalog now shows separate front-package and barcode-photo counts with a front-photo progress bar. Side or back photos do not incorrectly mark the front image as complete.
+- **Scan fallback on all devices:** Camera has an accessible manual field for any valid barcode or existing approved SKU, useful on phones, tablets and Windows computers without working cameras.
+- **Privacy/cost:** Free local scanning and manual input never require a Gemini API call or Google Search Grounding. Owner-approved selling prices and photo permissions remain unchanged.
+- **QA:** The modified application passed syntax checks, barcode tests and simulated browser UX at 375px, 820px and 1440px. Physical camera testing remains necessary.
 
 ## V14 — Barcode-first scanning, local OCR and Owner photo verification
 
