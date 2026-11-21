@@ -1,34 +1,28 @@
-# Johairah's Bakery & Mini Store — Unified Price Lookup V12
+# Johairah's Bakery & Mini Store — Version 13
 
-## V13 — Free-first Price Lookup and staff workflow
+This version adds an authenticated Supabase Edge Function (`product-search`) and Google-Lens-style camera/search controls. **Activation requires the Owner to set `GEMINI_API_KEY` in Supabase.**
 
-- **Free search first:** typing and Search use approved catalog + public product references, without consuming Gemini quota. Optional **Try AI identification** is available on demand; camera **Scan / identify** handles barcode/photo identification. Google Search Grounding remains disabled by default.
-- **AI limits:** free Gemini quota cannot be removed or bypassed; a quota error no longer blocks normal product lookup. Do not advertise live Google prices when only ungrounded AI identification is available.
-- **Staff catalog:** separate read-only Catalog navigation, manual product search, category filters, product photos and Owner-approved PHP prices.
-- **Owner catalog:** category-sorted product table with category filter. Keyword rules suggest categories for display; they are not paid AI classification or automatic database edits.
-- **Review quality:** internet discoveries are filtered for source links, relevant product names, package size/barcode and identifying details before they are submitted to the Owner review queue. Owner approval remains required.
-- **Profile:** photo cropping and zoom before upload; no logout button inside the Profile form (sidebar sign-out remains).
-- **Layout:** consistent icons, scroll containment and responsive Staff product tiles. Test physical cameras and signed-in flows on devices before daily operations.
+Full steps: [`docs/GEMINI_SETUP.md`](docs/GEMINI_SETUP.md). Gemini source summaries are reference-only and cannot set Owner-approved prices.
 
-
-## Unified Free-Tier Price Lookup — text, camera and barcode
-
-- **One search area:** Price Lookup displays Owner-approved matches, free public product references and Gemini identification together. The separate Gemini panel and repeated ungrounded-source warning have been removed.
-- **Both camera controls:** The Lens-style camera icon in the search input and the **Scan / identify** camera use the same Gemini photo-identification pathway. After identification, the app searches the local catalog and available free reference providers using the identified product name/weight. Scanned barcodes still prioritize the local approved catalog.
-- **Free-tier friendly:** Google Search Grounding stays **off** (no new billing or API key). Gemini identifies a product only; real PHP prices and photos come independently from Open Food Facts, Open Prices, PinoyNegosyo and any other configured public provider. No guessed PHP price is presented as a verified retail offer.
-- **Details:** Select a result for a large photo, name, size, source and PHP reference price where available. An AI-only match displays **Price unavailable** and allows a Staff estimate clearly marked as unapproved.
-- **Owner approval:** Existing authenticated public searches save plausible source-linked discoveries into the Owner Review queue. Unverified AI-only identification never creates a sellable product or modifies an Owner-approved price.
-- **Performance:** Camera photos are compressed in the browser before secure Supabase Edge Function submission. Gemini text calls are debounced and automatic only when no approved match exists, with server-side quotas.
-- **Compatibility:** Responsive mobile, tablet, and Windows desktop UI. The merged flow was tested at 375px, 820px and 1440px widths using mocked product and AI responses; physical camera accuracy still needs testing.
-
-## Gemini-powered Price Lookup (Supabase Edge Function)
-
-Gemini **3.5 Flash-Lite** (3.1 Flash-Lite backup) supports product-name/photo identification through the authenticated Supabase `product-search` Edge Function. **Basic AI identification runs without Google Search Grounding by default** so free-tier users do not receive Grounding HTTP 429 errors. The Owner must set `GEMINI_API_KEY` in Supabase Secrets. To enable live Google-grounded store links/prices after Google API billing is active, additionally set `GEMINI_GROUNDING_ENABLED=true` in Supabase Secrets. No Gemini key belongs in Vercel. See [Gemini setup](docs/GEMINI_SETUP.md). Internet references never override Owner-approved prices.
+# Johairah's Bakery & Mini Store — V8
 
 A responsive, installable Progressive Web App for Owner and Staff. Built with vanilla JavaScript, CSS, Supabase, and Vercel functions.
 
 **GitHub-connected website:** https://johairahs-bakery-system.vercel.app  
 **Supabase project:** `zeofwszebbvfiemrafjp` (Singapore)
+
+## V13 — Free-first Price Lookup and Staff Catalog
+
+- **No automatic Gemini charges or quota use:** typing and Search prioritize Owner-approved store records and free public product/price sources. Gemini is optional for manual identification and for camera photos if its free quota allows; the app pauses further AI requests on quota failure without blocking free lookup. Paid web-search integrations are off by default.
+- **One Scan / identify camera button** opens live barcode/photo scanning or image upload. Removed duplicate Google Lens camera icon.
+- **Separate Staff Catalog** contains all active approved products, category tabs, and manual name/SKU/barcode search; staff cannot change prices or review drafts.
+- **Owner product categories:** Drinks, Canned Goods, Noodles, Ingredients, Seasonings and more, with a review-and-apply suggestion tool. Categories use transparent **local classification rules**, not a paid remote AI model.
+- **Stricter Owner Review:** only matching, source-backed products with meaningful size/barcode and identifying details are submitted; existing approved products and irrelevant search hits are excluded. Publishing still requires Owner approval.
+- **Profile photos:** local crop/zoom/drag before uploading. The Profile page's Log out button is removed (sidebar signout remains).
+- **Polished responsive UI:** SVG navigation icons, hidden-but-usable scrollbars, scroll-contained overlays, and improved mobile/tablet/desktop layout.
+- **Tests:** `node tests/free-lookup-v13.test.mjs`, `node tests/public-search-v6.test.cjs`, `node tests/public-search.test.cjs`, `python tests/ux-v13.test.py`.
+
+**Limitations:** Free public sources cannot provide every current Philippine retailer price, and camera accuracy varies with device/browser and packaging. Gemini and Google Search are not unlimited/free clones of Google Lens; we do not fabricate prices or links.
 
 ## V8 — Matching, price comparison, notifications and offline Price Lookup
 
@@ -133,12 +127,14 @@ Paid providers are **disabled by default**, require server-side credentials and 
 For higher scanning accuracy in the future, prioritize: UPC/EAN check digits for numeric-only barcodes, multiple clean label photos under varying light, a small Owner-approved pack-image dataset, exact barcode+weight consistency, product aliases for Filipino spellings, and a reviewable confidence indicator. Price data should carry retailer, Philippine location, captured date and source URL; AI-extracted or historical observations are estimates, never verified current selling prices.
 
 **V9 schema:** `supabase/v9_duplicate_flags.sql` adds persistent read-only Owner match flags and a database trigger. It has been applied to the existing Supabase project. Do not rerun it on the same database. Local schema history is provided only as a reference.
-## Version 10 — Better scanning and product photos
 
-- Owner-only gallery of front, side, back and barcode photos for approved products. Owner selects main image.
-- Uploads are cropped on-device; edge-connected plain backgrounds can become transparent. Busy/background images remain original (no false AI segmentation claim).
-- Staff can switch between approved product views in Price Lookup.
-- GTIN-8/UPC-A/EAN-13/GTIN-14 check digits validated before scanner accepts unknown barcodes; known internal SKUs remain supported.
-- On-device and cloud photo identification are suggestions requiring confirmation; brand and package-size mismatches block exact matching.
-- Public prices show recent/aging/outdated or undated status, while source date and location remain visible to the Owner.
-- Database migration: `supabase/v10_product_photos.sql`; update is deployed at the unchanged URL.
+
+## V10 — Multi-angle photo library and safer scanning
+
+- Owner may upload, crop, and (on uniform plain backgrounds) remove the photo background. Supported views: front, back, side, barcode, other. New primary photo updates approved product images for Staff lookup.
+- GTIN-8/UPC-A/EAN-13/GTIN-14 scanned codes must pass check digits unless they are registered internal SKU codes. Two stable detections remain required.
+- AI/OCR product matching now offers a confirmable suggestion rather than automatically approving a catalog price. Brand and normalized package sizes are checked together.
+- Public PHP price observations show freshness, source, and date. Old and undated observations are not automatically adjusted for inflation.
+- Apply `supabase/v10_product_photos.sql` to an existing backend before deploying V10. Never publish API secrets in client files.
+
+Limits: Cropping and background removal work best with a plain backdrop and good lighting; busy backgrounds and CORS-restricted internet images will remain visible as-is. Accurate standalone full-scene segmentation requires an additional licensed image-vision service.
