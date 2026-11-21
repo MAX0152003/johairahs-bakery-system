@@ -1,36 +1,75 @@
 'use strict';
-/* Free automatic public-reference photo lookup; no invented or generated packaging. */
+/* Free and evidence-based image recovery. Never create a fictional branded pack. */
 const cache=new Map();
-const clean=s=>String(s||'').trim().slice(0,120);
-const norm=s=>clean(s).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
-const size=s=>{const m=String(s||'').match(/(\d+(?:\.\d+)?)\s*(kg|g|ml|l|pcs?|pieces)\b/i);if(!m)return '';let n=Number(m[1]),u=m[2].toLowerCase();if(u==='kg'){n*=1000;u='g'}if(u==='l'){n*=1000;u='ml'}if(u==='pc'||u==='pieces')u='pcs';return n+u};
-const same=(a,b)=>{const x=norm(a).split(' ').filter(x=>x.length>2),y=norm(b).split(' ');return x.length>0&&x.filter(t=>y.includes(t)).length/x.length>=.85};
-const valid=s=>/^https:\/\/[^\s]+$/i.test(s||'');
-module.exports=async(req,res)=>{
- const respond=(status,obj)=>{res.statusCode=status;res.setHeader('Content-Type','application/json');res.setHeader('Cache-Control','public, max-age=120');res.end(JSON.stringify(obj))};
- if(req.method!=='GET')return respond(405,{error:'Method not allowed'});
- const name=clean(req.query?.name),pack=clean(req.query?.pack),barcode=clean(req.query?.barcode);
- if(name.length<4||!/^[\p{L}\p{N} .+&'()\-_/]+$/u.test(name))return respond(400,{error:'Invalid product name'});
- const key=norm(name)+'|'+size(pack)+'|'+barcode;if(cache.has(key)){const v=cache.get(key);if(v.until>Date.now())return respond(200,v.result)}
- let result={image_url:null,image_source:null,match_confidence:'none'};
- try{
-  const fields='code,product_name,brands,quantity,image_url,image_front_url,image_front_small_url';
-  const query=/^\d{8,14}$/.test(barcode)?'https://world.openfoodfacts.org/api/v2/product/'+encodeURIComponent(barcode)+'.json?fields='+fields:'https://world.openfoodfacts.org/api/v2/search?search_terms='+encodeURIComponent(name)+'&page_size=30&fields='+fields;
-  const response=await fetch(query,{headers:{Accept:'application/json','User-Agent':'JohairahsBakery/1.0 (public product image lookup)'},signal:AbortSignal.timeout(6500)});
-  if(response.ok){
-   const data=await response.json(),products=Array.isArray(data.products)?data.products:(data.product?[data.product]:[]);
-   for(const p of products){
-    const url=p.image_front_url||p.image_url||p.image_front_small_url;
-    if(!valid(url))continue;
-    const exactBarcode=/^\d{8,14}$/.test(barcode)&&p.code===barcode;
-    const wantedSize=size(pack)||size(name),foundSize=size(p.quantity)||size(p.product_name);
-    if(!exactBarcode&&(!wantedSize||!foundSize||wantedSize!==foundSize||!same(name,p.product_name)))continue;
-    result={image_url:url,image_source:'Open Food Facts',image_source_url:p.code?'https://world.openfoodfacts.org/product/'+encodeURIComponent(p.code):'https://world.openfoodfacts.org',match_confidence:exactBarcode?'barcode':'name_and_pack_size'};
-    break;
-   }
-  }
- }catch{}
- if(cache.size>300)cache.delete(cache.keys().next().value);
- cache.set(key,{result,until:Date.now()+(result.image_url?3600000:300000)});
- return respond(200,result);
+const SOURCES=[
+  {name:'Open Food Facts',host:'https://world.openfoodfacts.org'},
+  {name:'Open Beauty Facts',host:'https://world.openbeautyfacts.org'},
+  {name:'Open Products Facts',host:'https://world.openproductsfacts.org'}
+];
+const clean=(value,max=130)=>String(value||'').replace(/[\x00-\x1f\x7f]/g,' ').trim().slice(0,max);
+const norm=value=>clean(value).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+const size=value=>{
+ const m=String(value||'').match(/(\d+(?:[.,]\d+)?)\s*(kg|g|ml|l|pcs?|pieces?|sachets?)\b/i);
+ if(!m)return '';
+ let n=Number(m[1].replace(',','.')),unit=m[2].toLowerCase();
+ if(unit==='kg'){n*=1000;unit='g'}else if(unit==='l'){n*=1000;unit='ml'}else if(['pc','piece','pieces'].includes(unit))unit='pcs';
+ else if(unit==='sachet')unit='sachets';
+ return n+unit;
 };
+const sameName=(a,b)=>{
+ const x=norm(a),y=norm(b);
+ if(x.length<5||y.length<5)return false;
+ if(x===y)return true;
+ const tokens=x.split(' ').filter(t=>t.length>2);
+ const other=new Set(y.split(' '));
+ return tokens.length>=2&&tokens.filter(t=>other.has(t)).length/tokens.length>=.86;
+};
+const validUrl=input=>{
+ try{const url=new URL(String(input||''));return url.protocol==='https:'&&/(^|\.)open(food|beauty|products)facts\.org$/i.test(url.hostname)}
+ catch{return false}
+};
+function match(candidate,name,pack,barcode){
+ const image=[candidate.image_front_url,candidate.image_url,candidate.image_front_small_url].find(validUrl);
+ if(!image)return null;
+ const actualBarcode=clean(candidate.code,20),exactBarcode=/^\d{8,14}$/.test(barcode)&&actualBarcode===barcode;
+ const wantedSize=size(pack)||size(name),actualSize=size(candidate.quantity)||size(candidate.product_name);
+ const samePack=Boolean(wantedSize&&actualSize&&wantedSize===actualSize);
+ const exactName=norm(candidate.product_name)===norm(name);
+ if(!exactBarcode&&!(samePack&&sameName(name,candidate.product_name))&&!(exactName&&!wantedSize&&!actualSize))return null;
+ return {image_url:image,match_confidence:exactBarcode?'barcode':samePack?'name_and_pack_size':'exact_name',code:actualBarcode};
+}
+async function sourceLookup(source,name,barcode){
+ const fields='code,product_name,brands,quantity,image_url,image_front_url,image_front_small_url';
+ const byCode=/^\d{8,14}$/.test(barcode);
+ const url=byCode?
+   source.host+'/api/v2/product/'+encodeURIComponent(barcode)+'.json?fields='+fields:
+   source.host+'/api/v2/search?search_terms='+encodeURIComponent(name)+'&page_size=24&fields='+fields;
+ const response=await fetch(url,{headers:{Accept:'application/json','User-Agent':'JohairahsBakery/1.1 (https://johairahs-bakery-system.vercel.app)'},signal:AbortSignal.timeout(5100)});
+ if(!response.ok)return [];
+ const body=await response.json();
+ return Array.isArray(body.products)?body.products:body.product?[body.product]:[];
+}
+module.exports=async(req,res)=>{
+ const send=(status,body)=>{res.statusCode=status;res.setHeader('Content-Type','application/json; charset=utf-8');res.setHeader('Cache-Control','public, max-age=120');res.setHeader('X-Content-Type-Options','nosniff');res.end(JSON.stringify(body))};
+ if(req.method!=='GET')return send(405,{error:'Method not allowed'});
+ const name=clean(req.query?.name),pack=clean(req.query?.pack,65),barcode=clean(req.query?.barcode,20);
+ if(name.length<4&&!/^\d{8,14}$/.test(barcode))return send(400,{error:'Provide a product name or valid barcode'});
+ if(barcode&&!/^\d{8,14}$/.test(barcode))return send(400,{error:'Invalid barcode'});
+ const key=norm(name)+'|'+size(pack)+'|'+barcode;
+ const existing=cache.get(key);if(existing&&existing.expires>Date.now())return send(200,existing.body);
+ const results=await Promise.allSettled(SOURCES.map(async source=>({source,products:await sourceLookup(source,name,barcode)})));
+ const candidates=[];
+ for(const record of results){if(record.status!=='fulfilled')continue;const {source,products}=record.value;
+  for(const product of products){
+   const checked=match(product,name,pack,barcode);
+   if(!checked)continue;
+   candidates.push({...checked,image_source:source.name,image_source_url:product.code?source.host+'/product/'+encodeURIComponent(product.code):source.host});
+  }
+ }
+ candidates.sort((a,b)=>(a.match_confidence==='barcode'?3:a.match_confidence==='name_and_pack_size'?2:1)-(b.match_confidence==='barcode'?3:b.match_confidence==='name_and_pack_size'?2:1)).reverse();
+ const winner=candidates[0]||{image_url:null,image_source:null,image_source_url:null,match_confidence:'none'};
+ if(cache.size>250)cache.delete(cache.keys().next().value);
+ cache.set(key,{body:winner,expires:Date.now()+(winner.image_url?3600000:240000)});
+ send(200,winner);
+};
+module.exports._test={size,sameName,validUrl,match};
