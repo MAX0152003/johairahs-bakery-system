@@ -263,7 +263,7 @@ function approvalPhotoStage(product){
 }
 function priceFreshness(ref){
  if(!ref)return {name:'Price unavailable',kind:'missing'};
- const at=Date.parse(ref.date||'');
+ const source=String(ref.source||'').toLowerCase();const at=Date.parse(ref.date||'');
  if(!at||at>Date.now())return {name:'Undated · verify before estimating',kind:'unknown'};
  const age=Math.floor((Date.now()-at)/86400000);
  if(age<=30)return {name:'Recent · '+age+' days old',kind:'recent'};
@@ -523,7 +523,7 @@ function schedulePublicSearch(q=state.search,immediate=false){
  state.externalQuery=q;state.externalLoading=true;updateOnlinePanel();
  onlineTimer=setTimeout(()=>searchExternal(q),immediate?0:750);
 }
-function lookupCode(code){state.search=String(code||'').trim();state.ocrText='';state.externalResults=[];state.externalError='';state.externalQuery='';state.referenceIndex=null;state.staffEstimate=null;const p=state.products.find(x=>x.barcode===state.search||x.sku.toLowerCase()===state.search.toLowerCase());if(p){if(state.page==='checkout'){cartAdd(p.id)}else{state.lookup=p;state.referenceIndex=null;state.staffEstimate=null;render();if(state.page==='lookup')schedulePublicSearch(state.search,true);if(window.innerWidth<=640)window.scrollTo({top:0,behavior:'smooth'});warn('Found '+p.name,true);schedulePublicSearch(state.search,true)}}else{if(state.page==='lookup'){render();warn('Not in the store catalog. Checking public product references…');schedulePublicSearch(state.search,true);void window.JohairahUnifiedLookup?.searchBarcode?.(code)}else{render();warn('Not in the store catalog. Cannot sell an unapproved item.')}}}
+function lookupCode(code){state.search=String(code||'').trim();state.ocrText='';state.externalResults=[];state.externalError='';state.externalQuery='';state.referenceIndex=null;state.staffEstimate=null;const p=state.products.find(x=>x.barcode===state.search||x.sku.toLowerCase()===state.search.toLowerCase());if(p){if(state.page==='checkout'){cartAdd(p.id)}else{state.lookup=p;state.activeProductPhoto=null;state.referenceIndex=null;state.staffEstimate=null;render();if(state.page==='lookup')schedulePublicSearch(state.search,true);if(window.innerWidth<=640)window.scrollTo({top:0,behavior:'smooth'});warn('Found '+p.name,true);schedulePublicSearch(state.search,true)}}else{if(state.page==='lookup'){render();warn('Not in the store catalog. Checking public product references…');schedulePublicSearch(state.search,true);void window.JohairahUnifiedLookup?.searchBarcode?.(code)}else{render();warn('Not in the store catalog. Cannot sell an unapproved item.')}}}
 async function recognizeLabel(image){const msg=$('#cameraStatus');if(msg)msg.textContent='Reading label text on your device…';warn('Reading printed label text…');let worker;
  try{
   const {createWorker}=await import('https://esm.sh/tesseract.js@6.0.1');worker=await createWorker('eng');const result=await worker.recognize(image);const raw=result.data?.text||'';
@@ -682,6 +682,7 @@ function openMediaDialog(p){
  })};
  modal.querySelector('#mediaForm').onsubmit=e=>{e.preventDefault();const f=form(e.currentTarget),url=f.image_url.trim();if(url&&!/^https:\/\/[^\s]+$/i.test(url))return warn('Use an HTTPS photo link');task(async()=>{const {error}=await db.from('products').update({image_url:url||null,aliases:f.aliases.split(',').map(x=>x.trim()).filter(Boolean)}).eq('id',p.id);if(error)throw error;warn('Product search names saved',true);await load()})};
 }
+
 function bindProductActions(){document.querySelectorAll('[data-editmedia]').forEach(b=>b.onclick=()=>openMediaDialog(productBy(b.dataset.editmedia)));document.querySelectorAll('[data-editprice]').forEach(b=>b.onclick=()=>openPriceDialog(productBy(b.dataset.editprice)))}
 
 function bind(){document.querySelectorAll('#logout,.logoutbtn').forEach(logout=>logout.onclick=async()=>{const userId=state.user?.id;await db.auth.signOut();if(userId)try{localStorage.removeItem(cacheKey(userId))}catch{}state.user=null;state.profile=null;state.cart=[];state.offline=false;render()});$('#loginform')?.addEventListener('submit',e=>{e.preventDefault();task(async()=>{let x=form(e.currentTarget);let{error}=await db.auth.signInWithPassword({email:x.email,password:x.password});if(error)throw error;await refreshAuth()})});
