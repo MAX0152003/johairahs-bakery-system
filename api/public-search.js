@@ -31,17 +31,23 @@ function parsePinoyPriceList(markup,q){
 async function pinoy(q){try{return parsePinoyPriceList(await getHTML(PINOY_URL),q)}catch{return []}}
 async function foodFacts(q){
  const numeric=/^\d{8,14}$/.test(q);
- const fields='code,product_name,brands,quantity,image_front_small_url,image_url';
- const urls=numeric
-  ?[`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(q)}.json?fields=${fields}`]
-  :[`https://world.openfoodfacts.org/api/v2/search?search_terms=${encodeURIComponent(q)}&page_size=24&fields=${fields}`,`https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&action=process&json=1&page_size=24&fields=${fields}`];
- for(const url of urls)try{
-   const data=await getJSON(url,5200); const raw=numeric?(data.product?[data.product]:[]):(Array.isArray(data.products)?data.products:[]);
-   return raw.filter(p=>p?.product_name && (numeric?sameBarcode(p.code,q):score(p.product_name+' '+(p.brands||''),q)>0))
-    .sort((a,b)=>score(b.product_name+' '+(b.brands||''),q)-score(a.product_name+' '+(a.brands||''),q)).slice(0,20)
-    .map(p=>({code:clean(p.code,20),product_name:clean(p.product_name),brands:clean(p.brands,100),quantity:clean(p.quantity,48),image_url:httpsUrl(p.image_url),image_front_small_url:httpsUrl(p.image_front_small_url),source:'Open Food Facts',source_url:/^\d+$/.test(p.code||'')?`https://world.openfoodfacts.org/product/${p.code}`:'',public_price:null}));
-  }catch{}
- return [];
+ const fields='code,product_name,generic_name,brands,quantity,categories,image_front_small_url,image_url';
+ const sources=[
+  {source:'Open Food Facts',host:'https://world.openfoodfacts.org'},
+  {source:'Open Beauty Facts',host:'https://world.openbeautyfacts.org'},
+  {source:'Open Products Facts',host:'https://world.openproductsfacts.org'}
+ ];
+ const results=await Promise.allSettled(sources.map(async source=>{
+  const url=numeric
+   ?source.host+'/api/v2/product/'+encodeURIComponent(q)+'.json?fields='+fields
+   :source.host+'/api/v2/search?search_terms='+encodeURIComponent(q)+'&page_size=20&fields='+fields;
+  const data=await getJSON(url,5200);
+  const products=numeric?(data.product?[data.product]:[]):(Array.isArray(data.products)?data.products:[]);
+  return products.filter(p=>p?.product_name&&(numeric?sameBarcode(p.code,q):score(p.product_name+' '+(p.brands||''),q)>0))
+   .map(p=>({code:clean(p.code,20),product_name:clean(p.product_name),brands:clean(p.brands,100),quantity:clean(p.quantity,48),description:clean(p.generic_name,300),categories:clean(p.categories,150),image_url:httpsUrl(p.image_url),image_front_small_url:httpsUrl(p.image_front_small_url),source:source.source,source_url:/^\d+$/.test(p.code||'')?source.host+'/product/'+p.code:'',public_price:null}));
+ }));
+ const raw=results.flatMap(result=>result.status==='fulfilled'?result.value:[]);
+ return raw.sort((a,b)=>score(b.product_name+' '+(b.brands||''),q)-score(a.product_name+' '+(a.brands||''),q)).slice(0,25);
 }
 async function openPrice(code){
  if(!/^\d{8,14}$/.test(code))return null;
@@ -100,6 +106,8 @@ function merge(products,q){
  if(!prior){map.set(key,p);continue}
  // Prefer real packaging photos and newer observed prices; keep source provenance.
  if(!prior.image_url&&!prior.image_front_small_url&&(p.image_url||p.image_front_small_url)){prior.image_url=p.image_url;prior.image_front_small_url=p.image_front_small_url}
+ if(!prior.description&&p.description)prior.description=p.description;
+ if(!prior.categories&&p.categories)prior.categories=p.categories;
  const rank={observed:4,suggested:3,snippet:2,ai_reference:1};const a=prior.public_price,b=p.public_price;
  if(b&&(!a||(rank[b.kind]||0)>(rank[a.kind]||0))){prior.public_price=b;prior.source_url=b.source_url}
  }
