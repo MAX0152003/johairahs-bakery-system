@@ -1,34 +1,92 @@
-/* V25: automatic public reference image recovery; no AI button or manual step. */
+/* V32: recover missing public product photos in cards AND body-level dialogs.
+   Barcode/name/package matching is performed by the server. Never invent product art. */
 (()=>{
- const cache=new Map(),pending=new Set();
- const safe=s=>String(s||'').trim();
- const jobs=()=>[...document.querySelectorAll('.public-reference-card,.reference-product')].filter(el=>el.querySelector('.photo-empty')&&!el.dataset.imageLookupDone);
- async function fill(el){
-  if(el.dataset.imageLookupDone)return;
-  const name=safe(el.querySelector('.reference-row-copy strong,.reference-product h2')?.textContent);
-  const pack=safe(el.querySelector('.reference-row-copy small,.reference-size')?.textContent).replace(/Variant unconfirmed|Product packaging reference/gi,'').split(' · ').pop().trim();
-  if(name.length<4)return;
-  el.dataset.imageLookupDone='true';
-  const key=name+'|'+pack;
-  if(!cache.has(key)){
-   cache.set(key,(async()=>{try{
-    const r=await fetch('/api/public-image?'+new URLSearchParams({name,pack}),{signal:AbortSignal.timeout(9000)});
-    if(!r.ok)return null;const data=await r.json();return data?.image_url&&/^https:\/\//.test(data.image_url)?data:null;
-   }catch{return null}})());
-  }
-  const data=await cache.get(key);if(!data)return;
-  if(!el.isConnected)return;
-  const empty=el.querySelector('.photo-empty');if(!empty)return;
-  const img=document.createElement('img');img.className=empty.className.replace('photo-empty','').trim();img.src=data.image_url;img.alt=name+' · matched public product photo';img.loading='lazy';img.referrerPolicy='no-referrer';
-  img.onerror=()=>{img.replaceWith(empty);el.dataset.imageLookupDone='failed'};
-  empty.replaceWith(img);
-  if(el.classList.contains('reference-product'))el.querySelector('.reference-stage')?.classList.replace('no-image','has-image');
-  const note=document.createElement('small');note.className='auto-photo-source';note.textContent='Photo matched via '+data.image_source+' · verify packaging';
-  (el.querySelector('.reference-row-copy')||el).append(note);
+ const cache=new Map();
+ const rootSelector='.public-reference-card,.reference-product';
+ const targetSelector='.public-photo';
+ const safe=value=>String(value||'').trim();
+ const https=url=>/^https:\/\/[^\s]+$/i.test(String(url||''));
+ const canSearch=card=>{
+  const slot=card.querySelector(targetSelector);
+  if(!slot||!slot.classList.contains('photo-empty'))return false;
+  const status=card.dataset.publicPhotoState;
+  return status!=='pending'&&status!=='done'&&status!=='no-match'&&status!=='failed';
+ };
+ const evidence=card=>{
+  const slot=card.querySelector(targetSelector);
+  return {
+   name:safe(slot?.dataset.publicName||card.querySelector('.reference-row-copy strong,.reference-product h2')?.textContent),
+   pack:safe(slot?.dataset.publicPack||''),
+   barcode:safe(slot?.dataset.publicBarcode||'')
+  };
+ };
+ async function recover(card){
+  if(!card.isConnected||!canSearch(card))return;
+  const info=evidence(card);
+  if(info.name.length<4&&!/^\d{8,14}$/.test(info.barcode))return;
+  const key=info.barcode+'|'+info.name.toLowerCase()+'|'+info.pack.toLowerCase();
+  card.dataset.publicPhotoState='pending';
+  if(!cache.has(key))cache.set(key,(async()=>{
+   try{
+    const params=new URLSearchParams(info);
+    const r=await fetch('/api/public-image?'+params.toString(),{signal:AbortSignal.timeout(9800),headers:{Accept:'application/json'}});
+    if(!r.ok)return null;
+    const data=await r.json();return https(data?.image_url)?data:null;
+   }catch{return null}
+  })());
+  const data=await cache.get(key);
+  if(!card.isConnected)return;
+  const current=card.querySelector(targetSelector);
+  if(!data||!current?.classList.contains('photo-empty')){card.dataset.publicPhotoState='no-match';return}
+  const img=document.createElement('img');
+  img.className=current.className.replace(/\bphoto-empty\b/g,'').trim();
+  img.src=data.image_url;
+  img.alt=info.name+' — independently matched public product photo';
+  img.loading=card.classList.contains('reference-product')?'eager':'lazy';
+  img.decoding='async';
+  img.referrerPolicy='no-referrer';
+  Object.assign(img.dataset,{publicName:info.name,publicPack:info.pack,publicBarcode:info.barcode,recovered:'yes'});
+  img.addEventListener('error',()=>{
+   if(!img.isConnected)return;
+   const placeholder=document.createElement('span');
+   placeholder.className=current.className;
+   placeholder.setAttribute('aria-label','Public product photo unavailable');
+   Object.assign(placeholder.dataset,{publicName:info.name,publicPack:info.pack,publicBarcode:info.barcode});
+   img.replaceWith(placeholder);
+   card.dataset.publicPhotoState='failed';
+  },{once:true});
+  card.dataset.publicPhotoState='done';
+  current.replaceWith(img);
+  const stage=card.querySelector('.reference-stage');
+  stage?.classList.replace('no-image','has-image');
+  const note=document.createElement('small');
+  note.className='auto-photo-source';
+  note.textContent='Matched photo · '+(data.image_source||'public source')+' · verify packaging';
+  const destination=card.querySelector('.reference-row-copy')||stage||card;
+  if(!destination.querySelector('.auto-photo-source'))destination.append(note);
+ }
+ function scan(){
+  const cards=document.querySelectorAll(rootSelector);
+  let count=0;
+  for(const card of cards){if(count>=12)break;if(canSearch(card)){count++;void recover(card)}}
  }
  let timer;
- const observer=new MutationObserver(()=>{clearTimeout(timer);timer=setTimeout(()=>{for(const el of jobs().slice(0,24))fill(el)},140)});
- observer.observe(document.querySelector('#app')||document.body,{childList:true,subtree:true});
- document.addEventListener('error',e=>{const img=e.target;if(!(img instanceof HTMLImageElement)||!img.matches('.public-reference-card img,.reference-product img'))return;const card=img.closest('.public-reference-card,.reference-product');if(!card||card.dataset.imageLookupDone)return;const placeholder=document.createElement('span');placeholder.className='public-photo photo-empty';placeholder.setAttribute('aria-label','Image unavailable, searching matching public reference');img.replaceWith(placeholder);fill(card)},true);
- for(const el of jobs())fill(el);
+ const observer=new MutationObserver(()=>{clearTimeout(timer);timer=setTimeout(scan,150)});
+ // Product detail dialogs are appended to body, not inside #app.
+ observer.observe(document.body,{subtree:true,childList:true});
+ document.addEventListener('error',event=>{
+  const img=event.target;
+  if(!(img instanceof HTMLImageElement)||!img.matches('.public-photo'))return;
+  const card=img.closest(rootSelector);
+  if(!card)return;
+  if(img.dataset.recovered==='yes'){card.dataset.publicPhotoState='failed';return}
+  const placeholder=document.createElement('span');
+  placeholder.className=img.className+' photo-empty';
+  placeholder.setAttribute('aria-label','Photo loading failed; looking for a matched public photo');
+  Object.assign(placeholder.dataset,{publicName:img.dataset.publicName||'',publicPack:img.dataset.publicPack||'',publicBarcode:img.dataset.publicBarcode||''});
+  img.replaceWith(placeholder);
+  delete card.dataset.publicPhotoState;
+  void recover(card);
+ },true);
+ scan();
 })();
