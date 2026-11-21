@@ -65,7 +65,14 @@ export async function prepareProductPhoto(file,{removeBackground=true,maxDimensi
   const corners=[[2,2],[w-3,2],[2,h-3],[w-3,h-3]].map(([x,y])=>{const i=(Math.max(0,Math.min(h-1,y))*w+Math.max(0,Math.min(w-1,x)))*4;return [px[i],px[i+1],px[i+2]]});
   const rgbDistance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
   const avg=[0,1,2].map(ch=>Math.round(corners.reduce((s,c)=>s+c[ch],0)/4));
-  const plain=corners.every(c=>rgbDistance(c,avg)<25);
+  let agreeing=0,samples=0;
+  for(let step=0;step<=16;step++){
+   const x=Math.round(step*(w-1)/16),y=Math.round(step*(h-1)/16);
+   for(const index of [x,(h-1)*w+x,y*w,y*w+w-1]){
+    const i=index*4;samples++;if(rgbDistance([px[i],px[i+1],px[i+2]],avg)<28)agreeing++;
+   }
+  }
+  const plain=corners.every(c=>rgbDistance(c,avg)<25)&&agreeing/samples>=.92;
   let removed=0,left=w,top=h,right=0,bottom=0;
   if(plain&&removeBackground&&w*h<=3_000_000){
    const mask=new Uint8Array(w*h),queue=new Int32Array(w*h);let head=0,tail=0;
@@ -89,3 +96,4 @@ export async function prepareProductPhoto(file,{removeBackground=true,maxDimensi
   return {blob,transparent:removed>0,width:cut.width,height:cut.height};
  }finally{source.close?.()}
 }
+

@@ -14,13 +14,14 @@ assert.match(app,/window\.JohairahUnifiedAI\?\.analyzePhoto/,'camera scan uses G
 assert.match(app,/save_discovered_products/,'sourced matches preserved for Owner review');
 assert.match(app,/OWNER-APPROVED PRICE/,'catalog prices remain separate');
 assert.match(app,/Staff estimate · not approved/,'estimated prices cannot be approved');
-assert.match(lens,/capture="environment"/,'photo camera input');
+assert.match(app,/input.capture='environment'/,'photo camera input');
 assert.match(lens,/compressImage\(imageFile\)/,'photos compressed');
 assert.match(lens,/window\.JohairahUnifiedAI=\{analyzePhoto,runSearch\}/,'shared scanner');
 assert.doesNotMatch(lens,/geminiResultPanel/,'old separate Gemini panel removed');
 assert.doesNotMatch(lens,/No verifiable Google Search links returned/,'repeated warnings removed');
-assert.match(html,/app\.js\?v=12/,'fresh app asset');
-assert.match(html,/gemini-lookup\.js\?v=12/,'fresh Lens asset');
-assert.match(sw,/johairahs-shell-v12/,'service worker shell cache updated');
+assert.match(html,/app\.js\?v=15/,'fresh app asset');
+assert.match(html,/gemini-lookup\.js\?v=15/,'fresh Lens asset');
+assert.match(sw,/johairahs-shell-v15/,'service worker shell cache updated');
 assert.match(read('gemini-lookup.css'),/combined-results/,'responsive unified results styling');
 console.log('Unified Price Lookup contract tests passed.');
+

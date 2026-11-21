@@ -18,10 +18,23 @@ const rules=[
 const normalize=s=>String(s||'').normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 const terms=s=>normalize(s).split(/\s+/).filter(w=>w.length>=3&&!['the','with','and','for','one','per','pack','pcs','original','classic','regular','philippines','sari'].includes(w));
 const pack=s=>{const m=String(s||'').match(/(\d+(?:[.,]\d+)?)\s*(kg|g|ml|l|pcs?|pieces)\b/i);if(!m)return '';let n=Number(m[1].replace(',','.'));let unit=m[2].toLowerCase();if(unit==='kg'){n*=1000;unit='g'}else if(unit==='l'){n*=1000;unit='ml'}else if(unit==='pc'||unit==='pieces')unit='pcs';return n+unit};
-export function suggestCategory(item){
+export function suggestCategory(item,examples=[]){
  const name=String(item?.product_name||item?.name||'');
  const brand=String(item?.brand||item?.brands||'');
  for(const [category,re] of rules){if(re.test(name+' '+brand))return {category,confidence:'keyword',reason:'Matched product name or brand',source:'local rules'}}
+ // Nearest labeled examples can identify house brands absent from the dictionary.
+ const words=new Set(terms(name+' '+brand).filter(w=>!/[0-9]/.test(w)));
+ const neighbors=[];
+ for(const example of examples){
+  if(example===item||example.active===false||!CATEGORY_ORDER.includes(example.category)||example.category==='Other')continue;
+  const label=new Set(terms(example.name).filter(w=>!/[0-9]/.test(w)));
+  const shared=[...words].filter(w=>label.has(w)).length;
+  const similarity=shared/(words.size+label.size-shared||1);
+  if(shared>=2&&similarity>=.5)neighbors.push({category:example.category,similarity});
+ }
+ neighbors.sort((a,b)=>b.similarity-a.similarity);
+ if(neighbors.length&&neighbors.filter(n=>n.similarity>=neighbors[0].similarity-.1).every(n=>n.category===neighbors[0].category))
+  return {category:neighbors[0].category,confidence:'learned',reason:'Similar owner-labeled products',source:'catalog'};
  const existing=String(item?.category||'').trim();
  if(CATEGORY_ORDER.includes(existing))return {category:existing,confidence:'existing',reason:'Owner-selected category',source:'catalog'};
  return {category:'Other',confidence:'unknown',reason:'No reliable category clue',source:'local rules'};
@@ -49,11 +62,12 @@ export function completeDiscovery(item,query,catalog=[]){
  if(item.source==='PinoyNegosyo'&&!source.startsWith('https://pinoynegosyo.net/sari-sari-store-price-list-1632.html'))return false;
  if(!size&&!/^\d{8,14}$/.test(barcode))return false;
  if(!brand&&!url(picture)&&!item?.public_price?.price)return false;
+ if(item.public_price?.kind==='ai_reference'&&!barcode&&!brand)return false;
  const raw=String(query||'').trim();
  if(/^\d{8,14}$/.test(raw)){if(raw!==barcode)return false}else{
   const wanted=terms(raw),offered=terms(name+' '+brand);
   const overlap=wanted.filter(x=>offered.includes(x)||offered.some(y=>y.startsWith(x)||x.startsWith(y))).length;
-  if(!wanted.length||overlap<Math.max(1,Math.ceil(wanted.length*.45)))return false;
+  if(!wanted.length||overlap<Math.max(1,Math.ceil(wanted.length*.8)))return false;
   const requestedSize=pack(raw);if(requestedSize&&size&&requestedSize!==size)return false;
  }
  if(catalog.some(p=>p?.active!==false&&((barcode&&p.barcode===barcode)||(normalize(p.name)===normalize(name)&&pack(p.pack_size||p.name)===size))))return false;

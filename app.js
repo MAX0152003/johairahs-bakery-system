@@ -76,6 +76,11 @@ function ownerAlerts(){if(!owner())return {unread:0,newDrafts:[],newPrices:[],ch
  return {unread:newDrafts.length+newPrices.length,newDrafts,newPrices,changed};
 }
 
+let fallbackQuery='';
+const catalogObserver=typeof IntersectionObserver==='undefined'?null:new IntersectionObserver(entries=>{
+ for(const {target,isIntersecting} of entries){if(!isIntersecting)continue;catalogObserver.unobserve(target);const src=target.getAttribute('src');if(src.startsWith('https://'))void tryRemoteProductCutout({image_url:src})}
+});
+function observeCatalogPhotos(){catalogObserver?.disconnect();document.querySelectorAll('.staff-product-tile img').forEach(img=>catalogObserver?.observe(img))}
 let onlineTimer=null,onlineController=null,aiVisionModel=null;
 const avatarUrl=(p=state.profile)=>p?.avatar_path?db.storage.from('profile-photos').getPublicUrl(p.avatar_path).data.publicUrl:null;
 const avatarMarkup=(p=state.profile)=>avatarUrl(p)?`<img src="${html(avatarUrl(p))}" alt="Profile photo" loading="lazy"/>`:html((p?.full_name||'J').trim().slice(0,1).toUpperCase());
@@ -145,7 +150,7 @@ async function claimOwner(name,code){
  warn('Owner account created successfully',true);
 }
 
-function uiIcon(key){const p={menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',discoveries:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h4"/><path d="m15 17 2 2 4-5"/>',dashboard:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',lookup:'<circle cx="10" cy="10" r="7"/><path d="m15.5 15.5 5 5"/>',checkout:'<path d="M3 4h2l2 13h12l2-10H6"/><circle cx="9" cy="21" r="1"/><circle cx="18" cy="21" r="1"/>',products:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/>',receipts:'<path d="M5 3h14v18l-3-2-3 2-3-2-3 2-2-2z"/><path d="M9 8h6M9 12h6"/>',pricing:'<circle cx="12" cy="12" r="9"/><path d="M15.5 8H11a3 3 0 0 0 0 6h2a3 3 0 0 1 0 6H8"/>',inventory:'<path d="m3 7 9-5 9 5-9 5zM3 7v10l9 5 9-5V7M12 12v10"/>',suppliers:'<path d="M4 20V8l8-5 8 5v12zM4 11h16M9 16h6"/>',compare:'<path d="M4 19V12M10 19V8M16 19V4M3 21h18"/>',sales:'<path d="M3 3v18h18M6 15l5-5 4 3 5-7"/>',team:'<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M17 7a3 3 0 0 1 0 6M18 16a5 5 0 0 1 3 5"/>',transactions:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',profile:'<circle cx="12" cy="8" r="4"/><path d="M4 22v-2a8 8 0 0 1 16 0v2"/>',camera:'<path d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="4"/>',check:'<path d="m4 12 5 5L20 6"/>',barcode:'<path d="M4 7V4h4M16 4h4v3M4 17v3h4M16 20h4v-3M7 9v6M10 9v6M13 9v6M17 9v6"/>',catalog:'<path d="M4 4h16v16H4zM4 10h16M10 4v16"/>',scan:'<path d="M4 8V5h4M16 5h4v3M20 16v4h-4M8 20H4v-4M4 12h16"/>',logout:'<path d="M10 17l5-5-5-5M15 12H3M13 4h7v16h-7"/>',bakery:'<path d="M5 12c-2-3 1-7 4-6 1-4 6-4 7 0 4-1 6 3 4 6v7H5zM5 13h15M10 13v6M15 13v6"/>'};return `<svg viewBox="0 0 24 24" aria-hidden="true">${p[key]||p.dashboard}</svg>`}
+function uiIcon(key){const p={menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',discoveries:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h4"/><path d="m15 17 2 2 4-5"/>',dashboard:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',lookup:'<circle cx="10" cy="10" r="7"/><path d="m15.5 15.5 5 5"/>',checkout:'<path d="M3 4h2l2 13h12l2-10H6"/><circle cx="9" cy="21" r="1"/><circle cx="18" cy="21" r="1"/>',products:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/>',receipts:'<path d="M5 3h14v18l-3-2-3 2-3-2-3 2-2-2z"/><path d="M9 8h6M9 12h6"/>',pricing:'<path d="M8 21V3h5a5 5 0 0 1 0 10H8M4 6h15M4 9h15"/>',inventory:'<path d="m3 7 9-5 9 5-9 5zM3 7v10l9 5 9-5V7M12 12v10"/>',suppliers:'<path d="M4 20V8l8-5 8 5v12zM4 11h16M9 16h6"/>',compare:'<path d="M4 19V12M10 19V8M16 19V4M3 21h18"/>',sales:'<path d="M3 3v18h18M6 15l5-5 4 3 5-7"/>',team:'<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M17 7a3 3 0 0 1 0 6M18 16a5 5 0 0 1 3 5"/>',transactions:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',profile:'<circle cx="12" cy="8" r="4"/><path d="M4 22v-2a8 8 0 0 1 16 0v2"/>',camera:'<path d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="4"/>',check:'<path d="m4 12 5 5L20 6"/>',barcode:'<path d="M4 7V4h4M16 4h4v3M4 17v3h4M16 20h4v-3M7 9v6M10 9v6M13 9v6M17 9v6"/>',catalog:'<path d="M4 4h16v16H4zM4 10h16M10 4v16"/>',scan:'<path d="M4 8V5h4M16 5h4v3M20 16v4h-4M8 20H4v-4M4 12h16"/>',logout:'<path d="M10 17l5-5-5-5M15 12H3M13 4h7v16h-7"/>',bakery:'<path d="M5 12c-2-3 1-7 4-6 1-4 6-4 7 0 4-1 6 3 4 6v7H5zM5 13h15M10 13v6M15 13v6"/>'};return `<svg viewBox="0 0 24 24" aria-hidden="true">${p[key]||p.dashboard}</svg>`}
 function shell(body){
  const isOwner=owner();
  const items=(isOwner?navOwner:navStaff).map(key=>{
@@ -186,12 +191,13 @@ function catalogPage(){
 }
 function staffCatalogResults(groups=groupCatalog(state.products,state.staffCatalogSearch,state.staffCatalogCategory)){
  if(!groups.length)return empty('No matching products','Try a different product name or category.');
- return groups.map(g=>`<section class="staff-category-group"><div class="staff-category-heading"><h3>${html(g.category)}</h3><span>${g.products.length} items</span></div><div class="staff-product-grid">${g.products.map(p=>`<article class="staff-product-tile">${photo(p,'small')}<div class="staff-product-copy"><strong>${html(p.name)}</strong><small>${html(p.pack_size||p.unit||'Piece')}</small><b>${peso(p.selling_price)}</b><span>Owner-approved${state.productPhotos.some(x=>x.product_id===p.id)?' · Photo verified':''}</span></div></article>`).join('')}</div></section>`).join('');
+ return groups.map(g=>`<section class="staff-category-group"><div class="staff-category-heading"><h3>${html(g.category)}</h3><span>${g.products.length} items</span></div><div class="staff-product-grid">${g.products.map(p=>`<button type="button" class="staff-product-tile" data-catalog-product="${html(p.id)}">${photo(p,'small')}<div class="staff-product-copy"><strong>${html(p.name)}</strong><small>${html(p.pack_size||p.unit||'Piece')}</small><b>${peso(p.selling_price)}</b><span>Owner-approved${state.productPhotos.some(x=>x.product_id===p.id)?' · Photo verified':''}</span></div></button>`).join('')}</div></section>`).join('');
 }
+document.addEventListener('click',e=>{const b=e.target.closest('[data-catalog-product]');if(!b)return;state.lookup=productBy(b.dataset.catalogProduct);state.referenceIndex=null;state.activeProductPhoto=null;showPriceDialog(b)});
 function organizeCatalog(){
  if(!owner()||state.offline)return;
- const candidates=state.products.filter(p=>p.active!==false).map(p=>({p,suggestion:suggestCategory(p)})).filter(x=>x.suggestion.confidence==='keyword'&&x.p.category!==x.suggestion.category);
- const modal=document.createElement('div');modal.className='modalcover';modal.innerHTML=`<section class="modal category-review-modal" role="dialog" aria-modal="true" aria-label="Review category suggestions"><div class="sectiontop"><div><span class="eyebrow">FREE ON-DEVICE SMART SORTING</span><h2>Review category suggestions</h2></div><button type="button" class="btn outline small" id="closeCategoryReview">Close</button></div><p class="muted">Suggestions use product-name rules, not paid AI. No category is changed without your confirmation.</p>${candidates.length?`<form id="applyCategories"><div class="category-review-list">${candidates.slice(0,120).map(({p,suggestion})=>`<label><input type="checkbox" name="product" value="${p.id}" checked/><span><strong>${html(p.name)}</strong><small>${html(p.category||'Grocery')} → <b>${html(suggestion.category)}</b></small></span></label>`).join('')}</div><button type="submit" class="btn">Apply selected categories</button></form>`:empty('Categories look organized','No strong name-based suggestions were found.')}</section>`;
+ const candidates=state.products.filter(p=>p.active!==false).map(p=>({p,suggestion:suggestCategory(p,state.products)})).filter(x=>['keyword','learned'].includes(x.suggestion.confidence)&&x.p.category!==x.suggestion.category);
+ const modal=document.createElement('div');modal.className='modalcover';modal.innerHTML=`<section class="modal category-review-modal" role="dialog" aria-modal="true" aria-label="Review category suggestions"><div class="sectiontop"><div><span class="eyebrow">FREE ON-DEVICE SMART SORTING</span><h2>Review category suggestions</h2></div><button type="button" class="btn outline small" id="closeCategoryReview">Close</button></div><p class="muted">Suggestions use label terms and similar items in your catalog. Select the changes to apply.</p>${candidates.length?`<form id="applyCategories"><div class="category-review-list">${candidates.slice(0,120).map(({p,suggestion})=>`<label><input type="checkbox" name="product" value="${p.id}" checked/><span><strong>${html(p.name)}</strong><small>${html(p.category||'Grocery')} → <b>${html(suggestion.category)}</b></small></span></label>`).join('')}</div><button type="submit" class="btn">Apply selected categories</button></form>`:empty('Categories look organized','No strong name-based suggestions were found.')}</section>`;
  document.body.append(modal);modal.querySelector('#closeCategoryReview').onclick=()=>modal.remove();modal.addEventListener('click',e=>{if(e.target===modal)modal.remove()});
  modal.querySelector('#applyCategories')?.addEventListener('submit',e=>{e.preventDefault();const ids=new Set([...e.currentTarget.querySelectorAll('input[name="product"]:checked')].map(x=>x.value));if(!ids.size)return warn('Select at least one suggestion');task(async()=>{
   const updates=candidates.filter(x=>ids.has(String(x.p.id)));for(let i=0;i<updates.length;i+=8){const batch=updates.slice(i,i+8);const results=await Promise.all(batch.map(({p,suggestion})=>db.from('products').update({category:suggestion.category}).eq('id',p.id)));const failed=results.find(x=>x.error);if(failed)throw failed.error;}
@@ -271,7 +277,7 @@ function smartSearch(search,products=state.products,limit=20){
 function searchProducts(){return state.search.trim()?smartSearch(state.search,state.products,9):[]}
 function photo(p,size='medium'){
  const url=String(p?.image_url||'');
- return /^https:\/\/[^\s]+$/i.test(url)?`<img class="item-photo ${size}" src="${html(url)}" alt="${html(p.name)} product" loading="lazy" referrerpolicy="no-referrer"/>`:`<span class="item-photo ${size} photo-empty" aria-label="Approved product photo unavailable">${uiIcon('products')}</span>`;
+ return /^https:\/\/[^\s]+$/i.test(url)?`<img class="item-photo ${size}" src="${html(state.cutoutCache.get(url)||url)}" alt="${html(p.name)} product" loading="lazy" referrerpolicy="no-referrer"/>`:`<span class="item-photo ${size} photo-empty" aria-label="Approved product photo unavailable">${uiIcon('products')}</span>`;
 }
 function photoGallery(product){
  const photos=state.productPhotos.filter(x=>x.product_id===product.id).sort((a,b)=>Number(b.is_primary)-Number(a.is_primary));
@@ -297,10 +303,12 @@ function priceFreshness(ref){
 }
 function priceFreshnessTag(ref){const f=priceFreshness(ref);return `<span class="price-freshness ${f.kind}">${html(f.name)}</span>`;}
 const cutoutPending=new Set();
-async function tryRemoteProductCutout(ref){
+async function tryRemoteProductCutout(ref,panel){
  if(!ref||state.offline)return;
  const url=String(ref.image_url||ref.image_front_small_url||'');
- if(!/^https:\/\/[^\s]+$/i.test(url)||cutoutPending.has(url)||state.cutoutCache.has(url))return;
+ if(!/^https:\/\/[^\s]+$/i.test(url)||cutoutPending.has(url))return;
+ const img=panel?.querySelector('.product-display-stage img');
+ if(state.cutoutCache.has(url)){const cached=state.cutoutCache.get(url);if(cached){if(img)img.src=cached;else document.querySelectorAll('.staff-product-tile img').forEach(el=>{if(el.getAttribute('src')===url)el.src=cached})}return}
  cutoutPending.add(url);
  try{
   const response=await fetch(url,{mode:'cors',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(9000)});
@@ -310,7 +318,7 @@ async function tryRemoteProductCutout(ref){
   const file=new File([blob],'public-product.jpg',{type:['image/jpeg','image/png','image/webp'].includes(blob.type)?blob.type:'image/jpeg'});
   const result=await prepareProductPhoto(file,{removeBackground:true,maxDimension:900});
   if(result.transparent){const object=URL.createObjectURL(result.blob);state.cutoutCache.set(url,object);
-   if(selectedPublic()?.image_url===url||selectedPublic()?.image_front_small_url===url){const stage=$('.reference-stage img');if(stage)stage.src=object;}
+   document.querySelectorAll('img').forEach(el=>{if(el.getAttribute('src')===url)el.src=object});
   }else state.cutoutCache.set(url,'');
  }catch{state.cutoutCache.set(url,'')}
  finally{cutoutPending.delete(url)}
@@ -362,41 +370,63 @@ function priceDetailView(){
  return `<div class="price-placeholder price-v6-placeholder"><div class="placeholder-symbol">₱</div><h2>Search or scan a product</h2></div>`;
 }
 function lookupPage(){
- const searched=state.search.trim().length>0,hasStoreMatches=searched&&searchProducts().length>0,publicReady=state.search.trim().length>=3&&!state.offline;
+ const searched=state.search.trim().length>0;
  return `<div class="lookup-layout lookup-v6"><section class="panel lookup-workspace">
   <div class="sectiontop compact-heading"><div><span class="eyebrow">PRICE LOOKUP</span><h2>Find an item</h2></div></div>
   ${state.offline?`<div class="offline-hint" role="status">${uiIcon('lookup')} Offline lookup · Last synced ${html(state.cacheAsOf?new Date(state.cacheAsOf).toLocaleString('en-PH'):'unknown')} · Prices may have changed. Checkout disabled.</div>`:''}<div class="lookup-entry"><div class="searchbar-wrap"><svg class="search-inline-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="scanInput" class="searchinput" value="${html(state.search)}" placeholder="Search product, brand, weight or barcode" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-label="Search by product name, weight, brand or barcode"/><button type="button" id="clearSearch" class="clear-search" aria-label="Clear search">✕</button></div>
    <div class="lookup-controls"><button type="button" class="btn camera-cta" id="cameraScan"><svg class="scan-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M3 12h18M8 9v6m3-6v6m3-6v6"/></svg> Scan / identify</button><button type="button" class="btn light" id="lookupSubmit">Search</button></div></div>
-   ${state.scanPreviewUrl?`<section class="scan-preview" aria-label="Scanned product photo"><img src="${html(state.scanPreviewUrl)}" alt="Product photo being analyzed"/><div><strong>${state.scanPreviewPending?'Reading barcode / label…':'Photo processed'}</strong><span class="muted">${state.scanPreviewPending?'Checking on-device first':'Review matches, or request AI identification'}</span>${!state.scanPreviewPending&&!state.offline?'<button type="button" id="tryAIPhoto" class="btn outline small">Try AI on photo</button>':''}</div><button type="button" id="clearScanPreview" class="scan-preview-dismiss" aria-label="Remove photo">✕</button></section>`:''}
+   ${state.scanPreviewUrl?`<section class="scan-preview" aria-label="Scanned product photo"><img src="${html(state.scanPreviewUrl)}" alt="Product photo being analyzed"/><div><strong>${state.scanPreviewPending?'Reading barcode / label…':'Photo processed'}</strong><span class="muted">${state.scanPreviewPending?'Checking on-device first':'Review the matches below'}</span></div><button type="button" id="clearScanPreview" class="scan-preview-dismiss" aria-label="Remove photo">✕</button></section>`:''}
    ${state.scanIdentity?`<p class="scan-verification" role="status">${html(state.scanIdentity.reason)} · Confirm the exact product before applying a store price.</p>`:''}
    ${state.aiSuggestions.length?`<div class="ai-suggestions"><div>${state.aiSuggestions.map(a=>`<button class="btn outline small" data-aisearch="${html(a.label)}" type="button">${html(a.label)}</button>`).join('')}</div></div>`:''}
    <section id="combinedResults" class="combined-results" ${searched||state.scanPreviewUrl?'':'hidden'}><div class="sectiontop results-heading"><h3>Product matches</h3></div>
    <div id="unifiedAISlot"></div>
-   <section id="storeSection" class="lookup-result-section" ${hasStoreMatches?'':'hidden'}><div class="sectiontop results-heading compact-subheading"><h4>Owner-approved</h4></div><div id="lookupMatches">${lookupResults()}</div></section>
-   <section id="internetSection" class="lookup-result-section public-list-section" ${publicReady?'':'hidden'}><div class="sectiontop results-heading compact-subheading"><h4>Public references</h4></div><div id="externalResults" aria-live="polite">${externalResultsView()}</div><div id="discoverySaved" class="discovery-saved" role="status">${html(state.discoverySaveNotice||'')}</div></section>
+   <div id="lookupMatches" class="unified-offers" aria-live="polite">${lookupResults()}</div><div id="discoverySaved" class="discovery-saved" role="status">${html(state.discoverySaveNotice||'')}</div>
   </section>
   </section><aside class="lookup-side"><section class="panel price-panel price-v6" id="pricePanel">${priceDetailView()}</section></aside></div>`;
 }
 function lookupResults(){
  if(!state.search.trim())return '';
- const results=searchProducts();return results.length?resultCards(results):'';
+ const rows=searchProducts().map(p=>({score:scoreProduct(p,state.search),store:true,html:resultCards([p])}));
+ if(!state.offline && state.externalQuery===state.search.trim()){
+  state.externalResults.forEach((p,i)=>{
+   const score=scoreProduct({name:p.product_name,barcode:p.code,pack_size:p.quantity,aliases:[p.brands+' '+p.product_name]},state.search);
+   rows.push({score,store:false,html:`<button type="button" class="external-card reference-row" data-reference="${i}">${publicPhoto(p)}<span class="reference-row-copy"><strong>${html(p.product_name)}</strong><small>${html([p.quantity,p.source].filter(Boolean).join(' · '))}</small></span><span class="reference-row-price">${publicPriceLabel(p)}<small>Public reference</small></span></button>`});
+  });
+ }
+ rows.sort((a,b)=>b.score-a.score||Number(b.store)-Number(a.store));
+ const notice=state.externalLoading?'Searching public references…':state.externalError||(!rows.length&&state.externalQuery?'No match found. Try the brand, package size or barcode.':'');
+ return rows.map(r=>r.html).join('')+(notice?`<p class="online-empty" role="status">${html(notice)}</p>`:'');
 }
-function externalResultsView(){
- if(state.externalLoading)return '<div class="online-progress"><span class="loading-dot"></span> Searching product references…</div>';
- if(state.externalError)return `<div class="online-empty">${html(state.externalError)}</div>`;
- if(!state.externalQuery)return '';
- if(!state.externalResults.length)return `<div class="online-empty">No public reference found. Try another name or barcode.</div>`;
- return `<div class="external-results reference-results">${state.externalResults.map((p,i)=>`<button type="button" class="external-card reference-row ${state.referenceIndex===i?'is-selected':''}" data-reference="${i}" aria-label="View ${html(p.product_name)} reference">${publicPhoto(p)}<span class="reference-row-copy"><strong>${html(p.product_name)}</strong><small>${html(p.quantity||p.brands||'—')}</small></span><span class="reference-row-price">${publicPriceLabel(p)}</span></button>`).join('')}</div>`;
+function showPriceDialog(opener){
+ const dialog=document.createElement('dialog');
+ dialog.className='product-detail-dialog';
+ dialog.setAttribute('aria-label','Product price details');
+ dialog.innerHTML='<button type="button" class="btn outline small close-detail" autofocus>Close</button><section class="panel price-panel price-v6"></section>';
+ document.body.append(dialog);
+ const panel=dialog.querySelector('section');
+ panel.innerHTML=priceDetailView();
+ dialog.querySelector('button').onclick=()=>dialog.close();
+ dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
+ dialog.addEventListener('close',()=>{dialog.remove();opener?.focus({preventScroll:true})},{once:true});
+ dialog.showModal();bindEstimateForm(panel);bindApprovedPhotoChoices(panel);
+ const ref=selectedPublic()||(state.lookup&&{image_url:selectedApprovedPhoto(state.lookup).url});
+ if(ref)void tryRemoteProductCutout(ref,panel);
 }
-function bindApprovedPhotoChoices(){document.querySelectorAll('[data-productphoto]').forEach(b=>b.onclick=()=>{state.activeProductPhoto=b.dataset.productphoto;const panel=$('#pricePanel');if(panel){panel.innerHTML=priceDetailView();bindApprovedPhotoChoices();}})}
-function bindReferenceChoices(){document.querySelectorAll('[data-reference]').forEach(b=>b.onclick=()=>{state.referenceIndex=Number(b.dataset.reference);state.lookup=null;state.activeProductPhoto=null;state.staffEstimate=null;render();tryRemoteProductCutout(selectedPublic());if(window.innerWidth<=820)document.getElementById('pricePanel')?.scrollIntoView({behavior:'smooth',block:'nearest'})});}
+function bindApprovedPhotoChoices(panel=$('#pricePanel')){
+ panel?.querySelectorAll('[data-productphoto]').forEach(b=>b.onclick=()=>{
+  state.activeProductPhoto=b.dataset.productphoto;panel.innerHTML=priceDetailView();bindApprovedPhotoChoices(panel);
+  void tryRemoteProductCutout({image_url:selectedApprovedPhoto(state.lookup).url},panel);
+ });
+}
+function bindReferenceChoices(){document.querySelectorAll('[data-reference]').forEach(b=>b.onclick=()=>{
+ state.referenceIndex=Number(b.dataset.reference);state.lookup=null;state.activeProductPhoto=null;state.staffEstimate=null;
+ showPriceDialog(b);
+});}
 function updateLookupUI(){
  const combined=$('#combinedResults');if(combined)combined.hidden=!state.search.trim()&&!state.aiReference&&!state.scanPreviewUrl;
- const section=$('#storeSection');if(section)section.hidden=!state.search.trim()||searchProducts().length===0;
- const online=$('#internetSection');if(online)online.hidden=state.offline||state.search.trim().length<3;
  const matches=$('#lookupMatches');if(matches)matches.innerHTML=lookupResults();
  const detail=$('#pricePanel');if(detail)detail.innerHTML=priceDetailView();
- bindDelegatedLookup();
+ bindDelegatedLookup();bindReferenceChoices();
 }
 function checkoutPage(){let total=state.cart.reduce((s,x)=>s+Number(productBy(x.id)?.selling_price||0)*x.qty,0);return `<div class="grid2"><section class="panel"><div class="sectiontop"><h2>Choose products</h2><span class="tag">Cashier mode</span></div><div class="field"><label>Barcode or product search</label><input id="scanInput" class="searchinput" value="${html(state.search)}" placeholder="Scan product or type name..."/></div><div class="actions"><button class="btn outline" id="cameraScan">Scan barcode</button></div><div class="divider"></div><div id="lookupMatches">${searchProducts().map(p=>`<div class="cartline"><div><b>${html(p.name)}</b><br><span class="muted">${html(p.sku)}</span></div><div class="actions"><b>${peso(p.selling_price)}</b><button class="btn light small" data-addcart="${p.id}">+ Add</button></div></div>`).join('')||empty('No products','Create or search products first.')}</div></section><section class="panel"><div class="sectiontop"><h2>Current cart</h2><span class="tag">${state.cart.reduce((s,x)=>s+x.qty,0)} pcs</span></div>${state.cart.map(x=>{let p=productBy(x.id);return p?`<div class="cartline"><div><b>${html(p.name)}</b><br><span class="muted">${peso(p.selling_price)} each</span></div><div class="qtyrow"><button data-cartminus="${x.id}">−</button><b>${x.qty}</b><button data-cartplus="${x.id}">+</button></div></div>`:''}).join('')||empty('Cart is empty','Add products to start a checkout.')}<div class="total"><span>Total</span><span>${peso(total)}</span></div><form id="checkoutForm"><div class="field"><label>Payment method</label><select name="method" id="paymentMethod"><option value="cash">Cash</option><option value="gcash">GCash — manually confirmed</option></select></div><div class="field"><label>Cash received (₱)</label><input type="number" step="0.01" min="0" name="received" value="${total.toFixed(2)}" required/></div><button class="btn" style="width:100%" ${state.cart.length?'':'disabled'}>✓ Complete sale & deduct stock</button></form><p class="hints" style="margin-top:12px">Checkout is validated atomically by Supabase. Scanning alone never deducts inventory.</p></section></div>`}
 function profilePage(){return `<div class="profile-layout profile-v5"><section class="panel profile-main"><div class="profile-hero"><div class="profile-avatar">${avatarMarkup()}</div><div><strong>${html(state.profile.full_name)}</strong><small>${html(state.user?.email||'')}</small><span class="tag">${owner()?'Owner':'Staff'}</span></div><label class="btn light small profile-photo-btn">Change photo<input id="avatarUpload" type="file" accept="image/jpeg,image/png,image/webp" hidden/></label></div><form id="updateProfileForm" class="profile-form"><div class="field"><label>Display name</label><input name="full_name" required minlength="2" maxlength="80" autocomplete="name" value="${html(state.profile.full_name||'')}"/></div><div class="field"><label>Bio</label><textarea name="bio" maxlength="280" rows="3" placeholder="About me">${html(state.profile.bio||'')}</textarea></div><div class="field"><label>Contact number</label><input type="tel" name="phone" maxlength="30" autocomplete="tel" value="${html(state.profile.phone||'')}" placeholder="Optional"/></div><div class="profile-actions"><button type="submit" class="btn">Save changes</button></div></form></section></div>`}
@@ -423,7 +453,7 @@ function reviewForm(d){
   <form id="discoveryEditForm" class="review-form stack" data-id="${d.id}">
    <div class="review-pair"><div class="field"><label>Product name</label><input name="product_name" required minlength="3" maxlength="180" value="${html(d.product_name)}" ${editable?'':'disabled'}/></div><div class="field"><label>Brand</label><input name="brand" maxlength="100" value="${html(d.brand||'')}" ${editable?'':'disabled'}/></div></div>
    <div class="review-pair"><div class="field"><label>Pack / Weight</label><input name="pack_size" maxlength="50" value="${html(d.pack_size||'')}" placeholder="60g / 1L" ${editable?'':'disabled'}/></div><div class="field"><label>Barcode</label><input name="barcode" inputmode="numeric" maxlength="20" value="${html(d.barcode||'')}" ${editable?'':'disabled'}/></div></div>
-   <div class="review-pair"><div class="field"><label>Category</label><input name="category" maxlength="80" value="${html(d.category||'Grocery')}" ${editable?'':'disabled'}/>${editable&&suggestCategory(d).confidence==='keyword'?`<button type="button" class="category-suggestion" id="applyDiscoveryCategory" data-suggested-category="${html(suggestCategory(d).category)}">${uiIcon('catalog')} Suggested: ${html(suggestCategory(d).category)}</button>`:''}</div><div class="field"><label>Unit</label><select name="unit" ${editable?'':'disabled'}>${['piece','pack','loaf','kg','bottle','sachet'].map(unit=>`<option value="${unit}" ${d.unit===unit?'selected':''}>${unit}</option>`).join('')}</select></div></div>
+   <div class="review-pair"><div class="field"><label>Category</label><input name="category" maxlength="80" value="${html(d.category||'Grocery')}" ${editable?'':'disabled'}/>${editable&&['keyword','learned'].includes(suggestCategory(d,state.products).confidence)?`<button type="button" class="category-suggestion" id="applyDiscoveryCategory" data-suggested-category="${html(suggestCategory(d,state.products).category)}">${uiIcon('catalog')} Suggested: ${html(suggestCategory(d,state.products).category)}</button>`:''}</div><div class="field"><label>Unit</label><select name="unit" ${editable?'':'disabled'}>${['piece','pack','loaf','kg','bottle','sachet'].map(unit=>`<option value="${unit}" ${d.unit===unit?'selected':''}>${unit}</option>`).join('')}</select></div></div>
    <div class="field"><label>Description</label><textarea name="description" maxlength="400" rows="2" ${editable?'':'disabled'}>${html(d.description||'')}</textarea></div>
    <div class="field"><label>Product photo URL (HTTPS)</label><input name="image_url" type="url" maxlength="700" value="${html(d.image_url||'')}" placeholder="https://…" ${editable?'':'disabled'}/></div>
    ${editable?`<label class="btn outline small review-upload">${uiIcon('products')} Upload a better product picture<input type="file" id="reviewPhotoUpload" accept="image/png,image/jpeg,image/webp" hidden/></label>`:''}
@@ -508,7 +538,7 @@ function bindDiscoveryActions(){
 }
 
 function teamPage(){const staff=state.team.filter(p=>p.role==='staff');const invites=state.staffInvites;return `<div class="team-layout"><section class="panel"><div class="sectiontop"><div><span class="eyebrow">STAFF MEMBERS</span><h2>Team & access</h2></div><span class="tag">${staff.length} Staff account${staff.length===1?'':'s'}</span></div><p class="section-subtitle">Keep supplier costs and profit reports private. Staff can look up prices, complete checkout, and refund their own sales with your approval code.</p>${staff.length?`<div class="team-list">${staff.map(p=>`<div class="team-member"><div class="team-avatar">${html(p.full_name.slice(0,1).toUpperCase())}</div><div class="grow"><b>${html(p.full_name)}</b><small>${p.active?'Active':'Deactivated'} · Joined ${fmtDate(p.created_at)}</small></div><button type="button" class="btn outline small" data-staffactive="${p.user_id}" data-activeto="${!p.active}">${p.active?'Deactivate':'Reactivate'}</button></div>`).join('')}</div>`:empty('No Staff yet','Generate a one-time code and share it privately with a Staff member.')}</section><section class="panel"><span class="eyebrow">SECURE INVITATION</span><h2>Invite Staff</h2><p class="section-subtitle">Each code activates one verified Staff account and expires after 7 days. Never share the Owner setup code.</p><button type="button" id="generateStaffCode" class="btn">+ Generate invitation code</button>${state.newStaffCode?`<div class="invite-result"><label>NEW CODE — COPY NOW</label><div class="invite-code"><code>${html(state.newStaffCode)}</code><button type="button" id="copyStaffCode" class="btn light small">Copy</button></div><small>Share privately. The plaintext code is only shown here until you leave this page.</small></div>`:''}<div class="divider"></div><h3>Invitations</h3>${invites.length?invites.map(x=>{const status=x.used_at?'Used':x.revoked_at?'Revoked':new Date(x.expires_at)<=new Date()?'Expired':'Available';return `<div class="cartline"><div><b>${status}</b><br><span class="muted">Created ${fmtDate(x.created_at)} · Expires ${fmtDate(x.expires_at)}</span></div>${status==='Available'?`<button type="button" class="btn outline small" data-revokeinvite="${x.id}">Revoke</button>`:`<span class="tag ${status==='Used'?'ok':'warn'}">${status}</span>`}</div>`}).join(''):empty('No invitations created','Generate a code to invite your first Staff member.')}</section><section class="panel refund-code-card"><span class="eyebrow">REFUND PERMISSIONS</span><h2>Owner approval code</h2><p class="section-subtitle">Staff must enter this code to refund a sale. Choose a separate strong code (10+ characters with letters and numbers). Never reuse your account password.</p><span class="tag ${state.refundCodeConfigured?'ok':'warn'}">${state.refundCodeConfigured?'Code configured':'Code not set'}</span><form id="refundCodeForm" class="stack" style="margin-top:15px"><div class="field"><label>Set or replace refund approval code</label><input name="code" type="password" minlength="10" maxlength="128" autocomplete="off" required placeholder="Private refund approval code"/></div><div class="field"><label>Confirm code</label><input name="confirm_code" type="password" minlength="10" maxlength="128" required autocomplete="off"/></div><button class="btn" type="submit">Save private refund code</button></form><p class="hints">Code is securely hashed and cannot be viewed after saving. Incorrect attempts are rate-limited.</p></section></div>`}
-function render(){document.querySelector('#app').innerHTML=!state.profile?authView():shell(pageBody());bind();}
+function render(){document.querySelector('#app').innerHTML=!state.profile?authView():shell(pageBody());bind();observeCatalogPhotos();}
 function form(f){return Object.fromEntries(new FormData(f).entries())}
 async function task(fn){if(state.busy)return;state.busy=true;try{await fn()}catch(e){warn(errorMsg(e))}finally{state.busy=false}}
 async function createReceipt(el){const f=form(el);let path=null,ocr='';let file=el.querySelector('input[type=file]').files[0];if(file){if(file.size>10485760)throw Error('Receipt file must be under 10 MB');const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,'_');path=`${state.user.id}/${Date.now()}-${safe}`;let uploaded=await db.storage.from('supplier-receipts').upload(path,file,{upsert:false});if(uploaded.error)throw uploaded.error;if(file.type.startsWith('image/')){try{warn('Running OCR on image...');const {createWorker}=await import('https://esm.sh/tesseract.js@6.0.1');const worker=await createWorker('eng');const result=await worker.recognize(file);ocr=result.data.text;await worker.terminate()}catch(e){warn('Image saved, but OCR could not complete. Enter items manually.')}}}
@@ -535,12 +565,13 @@ async function searchExternal(q=state.search){
    publicSearchCache.set(key,data);
   }
   if(controller.signal.aborted||state.externalQuery!==q||state.page!=='lookup')return;
-  state.externalResults=data.products.slice(0,12);state.publicSources=data.sources||[];state.referenceIndex=null;state.staffEstimate=null;state.discoverySaveNotice='';
+  state.externalResults=data.products.slice(0,12);
+  if(fallbackQuery===q&&!searchProducts().length&&!state.externalResults.length&&!/^\d+$/.test(q)){fallbackQuery='';if(state.scanPhotoFile)void window.JohairahUnifiedAI?.analyzePhoto(state.scanPhotoFile);else void window.JohairahUnifiedAI?.runSearch({query:q});}state.publicSources=data.sources||[];state.referenceIndex=null;state.staffEstimate=null;state.discoverySaveNotice='';
    if(state.externalResults.length && state.profile){const results=selectReviewCandidates(state.externalResults,q,state.products);if(results.length)void db.rpc('save_discovered_products',{p_query:q,p_results:results}).then(({data:stored,error})=>{if(state.externalQuery!==q||state.page!=='lookup')return;state.discoverySaveNotice=error?'Could not save product references for review':Number(stored?.saved||0)>0?'Complete matches sent to Owner review':stored?.limited?'Review queue limit reached':'';const badge=$('#discoverySaved');if(badge)badge.textContent=state.discoverySaveNotice;}).catch(()=>{if(state.externalQuery===q){state.discoverySaveNotice='References found, but not saved';const badge=$('#discoverySaved');if(badge)badge.textContent=state.discoverySaveNotice;}})};if(state.lookup){const productImg=document.querySelector('.product-display-stage');if(productImg)productImg.innerHTML=photo(state.lookup,'hero');}
  }catch(e){if(!controller.signal.aborted&&state.externalQuery===q){state.externalError='Internet search is unavailable right now.';}}
  finally{if(!controller.signal.aborted&&state.externalQuery===q){state.externalLoading=false;updateOnlinePanel();if(selectedPublic()){$('#pricePanel').innerHTML=priceDetailView();bindEstimateForm();}}}
 }
-function updateOnlinePanel(){const area=$('#externalResults');if(area){area.innerHTML=externalResultsView();bindReferenceChoices()}}
+function updateOnlinePanel(){const area=$('#lookupMatches');if(area&&state.page==='lookup'){area.innerHTML=lookupResults();bindReferenceChoices();bindDelegatedLookup()}}
 function schedulePublicSearch(q=state.search,immediate=false){
  clearTimeout(onlineTimer);onlineController?.abort();
  q=String(q||'').trim();
@@ -553,6 +584,7 @@ function lookupCode(code){state.search=String(code||'').trim();state.ocrText='';
 async function recognizeLabel(image){const msg=$('#cameraStatus');if(msg)msg.textContent='Reading label text on your device…';warn('Reading printed label text…');let worker;
  try{
   const {createWorker}=await import('https://esm.sh/tesseract.js@6.0.1');worker=await createWorker('eng');const result=await worker.recognize(image);const raw=result.data?.text||'';
+  if(state.scanPhotoFile!==image)return;
   const lines=raw.split(/\r?\n/).map(x=>x.trim()).filter(x=>x.length>2&&!/^\d+[.,\d\s]*$/.test(x));
   const candidate=[...lines].sort((a,b)=>b.length-a.length)[0]?.slice(0,90)||'';
   state.ocrText=lines.slice(0,5).join(' · ')||'No readable text found';
@@ -562,7 +594,7 @@ async function recognizeLabel(image){const msg=$('#cameraStatus');if(msg)msg.tex
   else if(candidate){state.search=candidate;state.lookup=null;state.aiSuggestions=scores.slice(0,3).map(x=>({label:x.p.name,score:x.score}));warn('Label recognized. Choose a result to confirm the exact variant.')}
   else warn('Could not read the label. Try better lighting or type the product name.');
   render();
-  if(state.page==='lookup'&&state.search.trim())schedulePublicSearch(state.search,true);
+  
  }catch(e){warn('Could not recognize label text: '+errorMsg(e))}finally{try{await worker?.terminate()}catch{}}
 }
 function openImageFallback(){const input=document.createElement('input');input.type='file';input.accept='image/*';input.capture='environment';input.onchange=()=>{const file=input.files?.[0];if(file)task(()=>identifyVisualProduct(file))};input.click();}
@@ -614,17 +646,20 @@ async function readBarcodeFromPhoto(image){
 // Shared photo pathway: Lens upload, live-camera capture, and scanner upload.
 window.JohairahUnifiedLookup={
  identifyPhoto:image=>identifyVisualProduct(image),
+ isCurrentPhoto:file=>state.page==='lookup'&&file===state.scanPhotoFile,
  applyIdentity(a,{fromPhoto=false,forceView=false}={}){
   if(state.page!=='lookup'||!a||!String(a.name||'').trim())return false;
   const normalized={name:String(a.name).trim().slice(0,130),brand:String(a.brand||'').trim().slice(0,80),size:String(a.size||'').trim().slice(0,45),specs:Array.isArray(a.specs)?a.specs.map(x=>String(x).slice(0,100)).slice(0,3):[]};
   state.aiReference=normalized;state.staffEstimate=null;
-  if(forceView){state.lookup=null;state.referenceIndex=null;}
+  if(forceView){state.lookup=null;state.referenceIndex=null;showPriceDialog(document.activeElement);return true;}
   if(fromPhoto){
    state.search=(normalized.size&&!normalized.name.toLowerCase().includes(normalized.size.toLowerCase())?normalized.name+' '+normalized.size:normalized.name).slice(0,100);
    state.lookup=null;state.referenceIndex=null;
    render();schedulePublicSearch(state.search,true);
   }else{
    // Don't replace an Owner-approved selection with an AI guess.
+   const hint=[normalized.name,normalized.size].filter(Boolean).join(' ').trim();
+   if(hint!==state.search && !state.lookup&&!selectedPublic()){state.search=hint.slice(0,90);render();schedulePublicSearch(state.search,true)}
    if(!state.lookup&&!selectedPublic()){const panel=$('#pricePanel');if(panel){panel.innerHTML=priceDetailView();bindEstimateForm();}}
   }
   return true;
@@ -635,18 +670,19 @@ async function identifyVisualProduct(image){
  if(!image||!image.type?.startsWith('image/'))throw Error('Choose a JPG, PNG, or WebP image.');
  if(image.size>10*1024*1024)throw Error('Image must be under 10 MB.');
  if(state.scanPreviewUrl)URL.revokeObjectURL(state.scanPreviewUrl);
+ onlineController?.abort();clearTimeout(onlineTimer);fallbackQuery='';
  state.scanPreviewUrl=URL.createObjectURL(image);
- state.scanPreviewPending=true;state.scanPhotoFile=image;state.aiSuggestions=[];state.scanIdentity=null;state.ocrText='';
+ state.search='';state.lookup=null;state.referenceIndex=null;state.aiReference=null;state.externalResults=[];state.scanPreviewPending=true;state.scanPhotoFile=image;state.aiSuggestions=[];state.scanIdentity=null;state.ocrText='';
  render();
  try{
   const code=await readBarcodeFromPhoto(image);
+  if(state.page!=='lookup'&&state.page!=='checkout'||state.scanPhotoFile!==image)return;
   if(code){lookupCode(code);warn('Barcode read from photo. Checking exact catalog and public match.',true);}
   else await recognizeLabel(image); // Free on-device OCR.
-  // No metered AI service runs automatically on image upload.
-  if(state.search.trim())schedulePublicSearch(state.search,true);
-  // Avoid labeling an ImageNet category as an exact retail product.
-  // Optional cloud vision provides a product suggestion only when configured; OCR is the free fallback.
-  if(!state.search.trim())state.cameraMessage='Try a closer photo of the front label or enter the name.';
+  if(!code && state.page==='lookup' && navigator.onLine && state.scanPhotoFile===image){
+   if(!state.search.trim())await window.JohairahUnifiedAI?.analyzePhoto(image);
+   else fallbackQuery=state.search.trim();
+  }
  }finally{
   state.scanPreviewPending=false;
   render();
@@ -770,10 +806,10 @@ document.querySelectorAll('[data-deleteitem]').forEach(b=>b.onclick=()=>task(asy
 document.querySelectorAll('[data-openreceipt]').forEach(b=>b.onclick=()=>task(async()=>{let p=state.purchases.find(x=>x.id===b.dataset.openreceipt);if(!p?.receipt_path)return;let{data,error}=await db.storage.from('supplier-receipts').createSignedUrl(p.receipt_path,120);if(error)throw error;window.open(data.signedUrl,'_blank','noopener,noreferrer')}));
 document.querySelectorAll('[data-editprice]').forEach(b=>b.onclick=()=>{let p=productBy(b.dataset.editprice);let value=prompt('Set approved selling price for '+p.name,p.selling_price);if(value===null)return;let n=Number(value);if(!Number.isFinite(n)||n<0)return warn('Enter a valid price');task(async()=>{let {error}=await db.from('products').update({selling_price:Math.round(n*100)/100}).eq('id',p.id);if(error)throw error;warn('New selling price approved',true);await load()})});
 document.querySelectorAll('[data-stock]').forEach(b=>b.onclick=()=>{let p=productBy(b.dataset.stock);let raw=prompt('Inventory adjustment for '+p.name+'\nEnter signed units (+5 or -2):','0');if(raw===null)return;let n=Number(raw);if(!Number.isInteger(n)||!n)return warn('Enter non-zero whole-number units');let reason=prompt('Reason for adjustment (required):');if(!reason)return;task(async()=>{let {error}=await db.rpc('adjust_stock',{p_product_id:p.id,p_delta:n,p_reason:reason});if(error)throw error;warn('Inventory adjusted',true);await load()})});
-$('#filterProducts')?.addEventListener('input',e=>{state.search=e.target.value;$('#productsTable').innerHTML=productTable();bindProductActions()});$('#ownerCatalogCategory')?.addEventListener('change',e=>{state.ownerCatalogCategory=e.target.value;$('#productsTable').innerHTML=productTable();bindProductActions()});$('#organizeCatalog')?.addEventListener('click',organizeCatalog);$('#missingPhotoFilter')?.addEventListener('click',()=>{state.ownerMissingPhotosOnly=!state.ownerMissingPhotosOnly;render()});$('#staffCatalogSearch')?.addEventListener('input',e=>{state.staffCatalogSearch=e.target.value;$('#staffCatalogResults').innerHTML=staffCatalogResults()});document.querySelectorAll('[data-catalog-category]').forEach(b=>b.addEventListener('click',()=>{state.staffCatalogCategory=b.dataset.catalogCategory;document.querySelectorAll('[data-catalog-category]').forEach(x=>{x.classList.toggle('selected',x===b);x.setAttribute('aria-pressed',String(x===b))});$('#staffCatalogResults').innerHTML=staffCatalogResults()}));
+$('#filterProducts')?.addEventListener('input',e=>{state.search=e.target.value;$('#productsTable').innerHTML=productTable();bindProductActions()});$('#ownerCatalogCategory')?.addEventListener('change',e=>{state.ownerCatalogCategory=e.target.value;$('#productsTable').innerHTML=productTable();bindProductActions()});$('#organizeCatalog')?.addEventListener('click',organizeCatalog);$('#missingPhotoFilter')?.addEventListener('click',()=>{state.ownerMissingPhotosOnly=!state.ownerMissingPhotosOnly;render()});$('#staffCatalogSearch')?.addEventListener('input',e=>{state.staffCatalogSearch=e.target.value;$('#staffCatalogResults').innerHTML=staffCatalogResults();observeCatalogPhotos()});document.querySelectorAll('[data-catalog-category]').forEach(b=>b.addEventListener('click',()=>{state.staffCatalogCategory=b.dataset.catalogCategory;document.querySelectorAll('[data-catalog-category]').forEach(x=>{x.classList.toggle('selected',x===b);x.setAttribute('aria-pressed',String(x===b))});$('#staffCatalogResults').innerHTML=staffCatalogResults();observeCatalogPhotos()}));
  bindProductActions();
 $('#scanInput')?.addEventListener('input',e=>{
- state.search=e.target.value;state.ocrText='';state.aiSuggestions=[];state.aiReference=null;
+ fallbackQuery='';state.scanPhotoFile=null;state.search=e.target.value;state.ocrText='';state.aiSuggestions=[];state.aiReference=null;
  if(state.page==='lookup'){
   state.lookup=null;state.referenceIndex=null;state.staffEstimate=null;
   updateLookupUI();schedulePublicSearch(state.search);
@@ -782,7 +818,6 @@ $('#scanInput')?.addEventListener('input',e=>{
 $('#scanInput')?.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();findLookup()}});
 $('#lookupSubmit')?.addEventListener('click',findLookup);
 $('#cameraScan')?.addEventListener('click',scanCamera);
-$('#tryAIPhoto')?.addEventListener('click',()=>{if(!state.scanPhotoFile)return warn('Scan or upload a product photo first.');if(!navigator.onLine)return warn('AI needs a connection; barcode and catalog work offline.');void window.JohairahUnifiedAI?.analyzePhoto?.(state.scanPhotoFile)});
 
  
  document.querySelectorAll('[data-aisearch]').forEach(b=>b.onclick=()=>{state.search=b.dataset.aisearch;state.lookup=null;render();schedulePublicSearch(state.search,true)});
@@ -799,12 +834,13 @@ $('#clearScanPreview')?.addEventListener('click',()=>{if(state.scanPreviewUrl)UR
 bindDelegatedLookup();bindReferenceChoices();bindApprovedPhotoChoices();
 bindEstimateForm();bindDiscoveryActions();
 $('#checkoutForm')?.addEventListener('submit',e=>{e.preventDefault();let f=form(e.currentTarget);if(!state.cart.length)return;task(async()=>{if(!confirm('Complete sale for '+peso(state.cart.reduce((s,x)=>s+(Number(productBy(x.id)?.selling_price)||0)*x.qty,0))+'?'))return;let {data,error}=await db.rpc('checkout_sale',{p_items:state.cart.map(x=>({product_id:x.id,quantity:x.qty})),p_payment_method:f.method,p_received:Number(f.received)});if(error)throw error;state.cart=[];state.search='';warn('Sale '+data.transaction_no+' saved · Total '+peso(data.total)+' · Change '+peso(data.change_due),true);await load()})});}
-function bindEstimateForm(){const f=$('#estimateReference');if(!f)return;f.onsubmit=e=>{e.preventDefault();const amount=Number(form(e.currentTarget).amount);if(!Number.isFinite(amount)||amount<=0||amount>200000)return warn('Enter an estimated peso amount.');state.staffEstimate=Math.round(amount*100)/100;const panel=$('#pricePanel');if(panel)panel.innerHTML=priceDetailView();bindEstimateForm();warn('Staff estimate set for reference only',true);};}
-function bindDelegatedLookup(){document.querySelectorAll('[data-lookup]').forEach(b=>b.onclick=()=>{state.lookup=productBy(b.dataset.lookup);state.activeProductPhoto=null;state.referenceIndex=null;state.staffEstimate=null;render();if(state.search.trim())schedulePublicSearch(state.search);if(window.innerWidth<=640)window.scrollTo({top:0,behavior:'smooth'})});document.querySelectorAll('[data-addcart]').forEach(b=>b.onclick=()=>cartAdd(b.dataset.addcart));document.querySelectorAll('[data-cartminus]').forEach(b=>b.onclick=()=>{let x=state.cart.find(i=>i.id===b.dataset.cartminus);if(x){x.qty--;if(!x.qty)state.cart=state.cart.filter(i=>i!==x);render()}});document.querySelectorAll('[data-cartplus]').forEach(b=>b.onclick=()=>{let x=state.cart.find(i=>i.id===b.dataset.cartplus);if(x&&x.qty<9999){x.qty++;render()}})}
-function findLookup(){const q=state.search.trim();if(!q)return warn('Type a product name, SKU, or barcode');const p=searchProducts()[0];if(!p){if(state.page==='lookup')schedulePublicSearch(q,true);return warn('Not in store catalog. Checking public product references.')}if(state.page==='checkout')cartAdd(p.id);else{state.lookup=p;state.activeProductPhoto=null;state.referenceIndex=null;state.staffEstimate=null;render();if(state.page==='lookup')schedulePublicSearch(state.search,true);if(window.innerWidth<=640)window.scrollTo({top:0,behavior:'smooth'})}}
+function bindEstimateForm(panel=$('#pricePanel')){const f=panel?.querySelector('#estimateReference');if(!f)return;f.onsubmit=e=>{e.preventDefault();const amount=Number(form(e.currentTarget).amount);if(!Number.isFinite(amount)||amount<=0||amount>200000)return warn('Enter an estimated peso amount.');state.staffEstimate=Math.round(amount*100)/100;panel.innerHTML=priceDetailView();bindEstimateForm(panel);warn('Staff estimate set for reference only',true);};}
+function bindDelegatedLookup(){document.querySelectorAll('[data-lookup]').forEach(b=>b.onclick=()=>{state.lookup=productBy(b.dataset.lookup);state.activeProductPhoto=null;state.referenceIndex=null;state.staffEstimate=null;showPriceDialog(b)});document.querySelectorAll('[data-addcart]').forEach(b=>b.onclick=()=>cartAdd(b.dataset.addcart));document.querySelectorAll('[data-cartminus]').forEach(b=>b.onclick=()=>{let x=state.cart.find(i=>i.id===b.dataset.cartminus);if(x){x.qty--;if(!x.qty)state.cart=state.cart.filter(i=>i!==x);render()}});document.querySelectorAll('[data-cartplus]').forEach(b=>b.onclick=()=>{let x=state.cart.find(i=>i.id===b.dataset.cartplus);if(x&&x.qty<9999){x.qty++;render()}})}
+function findLookup(){const q=state.search.trim();if(!q)return warn('Type a product name, SKU, or barcode');const p=searchProducts()[0];if(!p){if(state.page==='lookup'){fallbackQuery=q;schedulePublicSearch(q,true);}return warn('Not in store catalog. Checking public product references.')}if(state.page==='checkout')cartAdd(p.id);else{state.lookup=p;state.activeProductPhoto=null;state.referenceIndex=null;state.staffEstimate=null;render();if(state.page==='lookup')schedulePublicSearch(state.search,true);if(window.innerWidth<=640)window.scrollTo({top:0,behavior:'smooth'})}}
 document.addEventListener('error',event=>{
  const element=event.target;
  if(!(element instanceof HTMLImageElement))return;
+ if(element.alt==='Profile photo'){element.replaceWith(document.createTextNode((state.profile?.full_name||'J').trim().slice(0,1).toUpperCase()));return}
  if(!element.matches('.item-photo,.public-photo,.discovery-photo'))return;
  const fallback=document.createElement('span');
  fallback.className=element.className+' photo-empty';

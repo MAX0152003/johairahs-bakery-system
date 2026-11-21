@@ -26,7 +26,9 @@ export async function cropAvatar(file){
   layer.querySelectorAll('[data-closecrop]').forEach(btn=>btn.addEventListener('click',()=>finish(null)));
   const esc=e=>{if(e.key==='Escape'){e.stopPropagation();finish(null)}};layer.addEventListener('keydown',esc);
   layer.querySelector('#saveAvatarCrop').addEventListener('click',async()=>{
-   const output=document.createElement('canvas');output.width=512;output.height=512;output.getContext('2d').drawImage(canvas,0,0,512,512);
+   const output=document.createElement('canvas');output.width=512;output.height=512;const context=output.getContext('2d');context.fillStyle='#fff';context.fillRect(0,0,512,512);
+   const scale=512/320,w=image.naturalWidth*base*zoom,h=image.naturalHeight*base*zoom;
+   context.drawImage(image,((320-w)/2+dx)*scale,((320-h)/2+dy)*scale,w*scale,h*scale);
    const blob=await new Promise(r=>output.toBlob(r,'image/jpeg',0.88));if(!blob)return finish(null,new Error('Could not save the cropped photo.'));
    finish(blob);
   });

@@ -68,22 +68,21 @@ with sync_playwright() as pw:
   page.wait_for_function('window.publicCalls.length>0 && document.querySelectorAll("[data-reference]").length>0',timeout=14000)
   assert page.locator('[data-reference]').count()==1
   assert page.evaluate('window.aiCalls.length')==0,'Gemini must not spend quota for typed search'
-  assert page.locator('#tryGeminiIdentification').is_visible()
+  assert page.locator('#tryGeminiIdentification').count()==0
   page.locator('[data-reference="0"]').click()
-  assert '₱18.50' in page.locator('#pricePanel').inner_text()
+  assert '₱18.50' in page.locator('dialog[open]').inner_text()
+  page.keyboard.press('Escape')
   # Owner-approved match already exists -> do not create another review draft.
   assert page.evaluate("window.dbCalls.filter(x=>x.name==='save_discovered_products').length")==0
-  # Optional explicit AI identification calls Gemini once.
-  page.locator('#tryGeminiIdentification').click()
+  page.evaluate("window.fakePublic={products:[],sources:[]}")
+  page.locator('#scanInput').fill('mystery grocery')
+  page.locator('#lookupSubmit').click()
   page.wait_for_function('window.aiCalls.length===1',timeout=7000)
   # Camera button opens live camera UI (simulate a denied camera and use file upload).
   page.evaluate("Object.defineProperty(navigator,'mediaDevices',{configurable:true,value:{getUserMedia:async()=>{throw Error('permission denied')}}});")
   page.locator('#cameraScan').click()
   page.wait_for_selector('#cameraImageInput',state='attached')
   page.locator('#cameraImageInput').set_input_files({'name':'label.png','mimeType':'image/png','buffer':png})
-  page.wait_for_selector('#tryAIPhoto',timeout=12000)
-  assert page.evaluate('window.aiCalls.filter(c=>c.image).length')==0,'Photo scan must not consume free AI quota automatically'
-  page.locator('#tryAIPhoto').click()
   page.wait_for_function('window.aiCalls.some(c=>c.image)',timeout=7000)
   assert page.locator('#scanInput').input_value().lower().find('lucky')>=0
   page.evaluate("window.testState.page='profile';window.renderApp();")
@@ -107,7 +106,7 @@ with sync_playwright() as pw:
   page.locator('#closeCategoryReview').click()
   assert page.evaluate('document.documentElement.scrollWidth<=window.innerWidth'),(width,page.evaluate('document.documentElement.scrollWidth'))
   assert not errs,(width,errs)
-  print('V14 browser UX passed:',width,'px')
+  print('Store lookup browser UX passed:',width,'px')
   if width in (375,1440):
    page.evaluate("window.testState.profile.role='staff';window.testState.page='catalog';window.renderApp();")
    page.screenshot(path=str(root/'tests'/f'v13_catalog_{width}.png'),full_page=True)
