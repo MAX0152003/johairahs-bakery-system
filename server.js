@@ -1,6 +1,7 @@
 'use strict';
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
 const search=require('./api/public-search.js');
+const hybridDiscovery=require('./api/hybrid-discovery.js');
 const aiWorkforce=require('./api/ai-workforce.js');
 const publicImage=require('./api/public-image.js');
 const imageProxy=require('./api/image-proxy.js');
@@ -16,6 +17,7 @@ http.createServer(async(req,res)=>{
   if(url.pathname==='/api/chatgpt-readiness')return await chatgptReadiness(req,res);
   if(url.pathname==='/api/public-image'){req.query={name:url.searchParams.get('name')||'',pack:url.searchParams.get('pack')||'',barcode:url.searchParams.get('barcode')||''};return await publicImage(req,res)}
   if(url.pathname==='/api/ai-workforce')return await aiWorkforce(req,res);
+  if(url.pathname==='/api/hybrid-discovery'){req.query={q:url.searchParams.get('q')||''};return await hybridDiscovery(req,res)}
   if(url.pathname==='/api/public-search'){
    req.query={q:url.searchParams.get('q')||''};
    return await search(req,res);
