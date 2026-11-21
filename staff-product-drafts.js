@@ -21,10 +21,10 @@
   let lastRequest=0,autoTimer;
   const fillFromPublic=async(manual=false)=>{
    const name=String(getField('product_name').value||'').trim(),barcode=String(getField('barcode').value||'').trim();
-   if(name.length<4&&!/^\\d{8,14}$/.test(barcode))return;
+   if(name.length<4&&!/^\d{8,14}$/.test(barcode))return;
    const request=++lastRequest;autoButton.disabled=true;status.textContent='Finding matching public product information…';
    try{
-    const term=/^\\d{8,14}$/.test(barcode)?barcode:name;
+    const term=/^\d{8,14}$/.test(barcode)?barcode:name;
     const response=await fetch('/api/public-search?q='+encodeURIComponent(term),{signal:AbortSignal.timeout(10000)});
     if(!response.ok)throw Error('Public search unavailable');
     const data=await response.json(),items=Array.isArray(data.products)?data.products:[];
