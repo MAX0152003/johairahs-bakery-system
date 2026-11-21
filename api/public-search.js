@@ -1,4 +1,5 @@
 'use strict';
+const {FREE_AI_ONLY}=require('./free-ai-policy.js');
 // Third-party references only. No result from this endpoint is an approved store price.
 const cache = new Map();
 const PINOY_URL = 'https://pinoynegosyo.net/sari-sari-store-price-list-1632.html';
@@ -131,7 +132,7 @@ module.exports=async(req,res)=>{
  const withPrice=await Promise.all(food.map(async(p,i)=>({...p,public_price:i<3?await openPrice(p.code):null})));
  const hasPublicResults=withPrice.length>0||benchmark.length>0;
  // Paid providers are optional: only signed-in requests and sufficiently specific queries.
- let extra=[];if(process.env.ENABLE_PAID_SEARCH==='true' && key.length>=6 && (process.env.BRAVE_SEARCH_API_KEY||process.env.GEMINI_API_KEY||process.env.OPENAI_API_KEY)&&await premiumAllowed(req)){
+ let extra=[];if(!FREE_AI_ONLY && process.env.ENABLE_PAID_SEARCH==='true' && key.length>=6 && (process.env.BRAVE_SEARCH_API_KEY||process.env.GEMINI_API_KEY||process.env.OPENAI_API_KEY)&&await premiumAllowed(req)){
   const parts=await Promise.all([process.env.BRAVE_SEARCH_API_KEY?brave(q):Promise.resolve([]),process.env.ENABLE_GEMINI_WEB_SEARCH==='true'&&!hasPublicResults&&process.env.GEMINI_API_KEY?geminiSearch(q):Promise.resolve([]),!hasPublicResults&&process.env.OPENAI_API_KEY?openAISearch(q):Promise.resolve([])]);extra=parts.flat();
  }
  const products=merge([...withPrice,...benchmark,...extra],q);
