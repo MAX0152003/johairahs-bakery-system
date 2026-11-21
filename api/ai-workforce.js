@@ -1,4 +1,5 @@
 'use strict';
+const {FREE_AI_ONLY}=require('./free-ai-policy.js');
 const roster=[
  ['AI Systems Architect & Lead Developer','Architecture, API integration and search pipeline'],
  ['AI Data & Pricing Analyst','Product identity, sources, pack sizes and price quality'],
@@ -10,6 +11,7 @@ const instruction=`You are the central AI Workforce for Johairah's Bakery produc
 const send=(res,status,data)=>{res.statusCode=status;res.setHeader('Content-Type','application/json; charset=utf-8');res.setHeader('Cache-Control','no-store');res.end(JSON.stringify(data))};
 module.exports=async(req,res)=>{
  if(req.method!=='POST')return send(res,405,{error:'Method not allowed'});
+ if(FREE_AI_ONLY)return send(res,503,{error:'Hosted AI is disabled in no-billing mode. Free search and product scanning remain available.',free_ai_only:true});
  let raw='';try{for await(const chunk of req){raw+=chunk;if(raw.length>18000)throw Error('Request too large')}}catch{return send(res,413,{error:'Request too large'})}
  let data;try{data=JSON.parse(raw)}catch{return send(res,400,{error:'Invalid JSON'})}
  const message=String(data.message||'').trim().slice(0,1600);
