@@ -11,6 +11,16 @@ A responsive, installable Progressive Web App for Owner and Staff. Built with va
 **GitHub-connected website:** https://johairahs-bakery-system.vercel.app  
 **Supabase project:** `zeofwszebbvfiemrafjp` (Singapore)
 
+## V14 — Barcode-first scanning, local OCR and Owner photo verification
+
+- **Camera reliability:** Native barcode scanning waits for two matching reads, pauses on background tabs, and resets after camera switching.
+- **Verified GTIN matching:** UPC-A / EAN-13 / GTIN-14 leading-zero representations match after check-digit validation; EAN-8 remains distinct. Approved catalog items and their prices take priority.
+- **Free barcode research:** Public Open Food Facts exact-barcode results are retained, including correctly normalized UPC/EAN codes; unrelated codes are rejected.
+- **No surprise Gemini quota:** Scan / identify first tries native barcode scanning, the free ZXing decoder, and on-device OCR. Gemini runs on a photo only after the user chooses **Try AI on photo**. Google Search Grounding stays disabled.
+- **Owner photo library:** The existing Supabase product photo gallery supports Owner-controlled front, barcode, and side views. New **Needs photo** filters and clear verification badges help build a trustworthy store-specific photo set. Staff can see but cannot approve images.
+- **Usability:** Updated camera icons, accessible focus rings, clearer reference/verified labels, touch targets, and responsive styling.
+- **Limits:** These features are free to operate but depend on camera/browser support and third-party data availability. Public price references are not Owner-approved store prices.
+
 ## V13 — Free-first Price Lookup and Staff Catalog
 
 - **No automatic Gemini charges or quota use:** typing and Search prioritize Owner-approved store records and free public product/price sources. Gemini is optional for manual identification and for camera photos if its free quota allows; the app pauses further AI requests on quota failure without blocking free lookup. Paid web-search integrations are off by default.
