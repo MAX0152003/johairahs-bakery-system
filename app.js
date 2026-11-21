@@ -736,9 +736,9 @@ async function scanCamera(){
  if(!navigator.mediaDevices?.getUserMedia)return openImageFallback();
  const modal=document.createElement('div');modal.className='modalcover scan-cover';modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-label','Scan product');modal.innerHTML=`<div class="modal camera-modal"><div class="sectiontop"><div><span class="eyebrow">SMART SCANNER</span><h2>Scan or identify</h2></div><button type="button" class="btn outline small" id="closeScan">Close ✕</button></div><div class="camera-stage"><video autoplay muted playsinline aria-label="Live camera preview"></video><div class="scan-reticle"><i></i><i></i><i></i><i></i></div></div><p class="camera-status" id="cameraStatus">Requesting camera permission…</p><details class="scan-quality-guide" open><summary>Scan quality guide</summary><div class="scan-guide-grid"><span>☀️ Bright, even lighting</span><span>▣ Keep barcode fully visible</span><span>↔ Hold 10–20 cm away</span><span>◎ Keep phone steady</span></div><p id="scanQualityTip" aria-live="polite">Center the barcode inside the guide. Avoid glare and blurry movement.</p></details><div class="layout-actions"><button type="button" class="btn" id="readLabelNow">${uiIcon('camera')} Identify picture</button><label class="btn outline" style="cursor:pointer">Upload picture<input type="file" id="cameraImageInput" accept="image/*" hidden/></label><button type="button" class="btn light" id="switchCamera">Flip camera</button><button type="button" class="btn light" id="toggleTorch" hidden>Flashlight off</button><a class="btn outline scan-google-lens" href="https://lens.google.com/" target="_blank" rel="noopener noreferrer" title="Open Google Lens separately to upload an image">${uiIcon('web')} Google Lens ↗</a></div><form id="manualBarcodeForm" class="camera-manual-entry"><label for="manualBarcodeInput">Can't scan? Enter barcode or SKU</label><div class="camera-manual-row"><input id="manualBarcodeInput" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="48" placeholder="Barcode number or catalog SKU"/><button type="submit" class="btn outline">Find item</button></div></form></div>`;
  document.body.append(modal);state.scanning=true;
- let stream=null,controls=null,timer=null,closed=false,cameraFacing='environment',lastSeen='',lastAt=0,stableReads=0,torchOn=false;
+ let stream=null,controls=null,timer=null,qualityTimer=null,closed=false,cameraFacing='environment',lastSeen='',lastAt=0,stableReads=0,torchOn=false;
  const video=modal.querySelector('video');
- const close=()=>{if(closed)return;closed=true;state.scanning=false;if(timer)clearTimeout(timer);try{controls?.stop()}catch{}if(video)video.srcObject=null;stream?.getTracks().forEach(t=>t.stop());modal.remove()};
+ const close=()=>{if(closed)return;closed=true;state.scanning=false;if(timer)clearTimeout(timer);if(qualityTimer)clearInterval(qualityTimer);try{controls?.stop()}catch{}if(video)video.srcObject=null;stream?.getTracks().forEach(t=>t.stop());modal.remove()};
  const found=code=>{if(closed)return;code=String(code||'').trim();if(!code)return;
   const internal=state.products.some(p=>String(p.sku||'').toLowerCase()===code.toLowerCase()||String(p.barcode||'')===code);
   if(!internal&&!validGtin(code)){const hint=modal.querySelector('#cameraStatus');if(hint)hint.textContent='Barcode failed checksum or unsupported type · try again or search by name.';lastSeen='';stableReads=0;return;}
@@ -750,10 +750,27 @@ async function scanCamera(){
  modal.querySelector('#manualBarcodeForm')?.addEventListener('submit',e=>{e.preventDefault();const code=modal.querySelector('#manualBarcodeInput')?.value?.trim()||'';if(!code)return;const known=state.products.some(p=>p.active!==false&&(barcodeEquivalent(p.barcode,code)||String(p.sku||'').toLowerCase()===code.toLowerCase()));if(!known&&!validGtin(code)){modal.querySelector('#cameraStatus').textContent='Enter a valid barcode, or an existing store SKU.';return;}close();lookupCode(code)});
  modal.addEventListener('click',e=>{if(e.target===modal)close()});
  const start=async()=>{
-  try{controls?.stop();stream?.getTracks().forEach(t=>t.stop());if(timer)clearTimeout(timer);
+  try{controls?.stop();stream?.getTracks().forEach(t=>t.stop());if(timer)clearTimeout(timer);if(qualityTimer)clearInterval(qualityTimer);
    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:cameraFacing},width:{ideal:1280},height:{ideal:720}},audio:false});
    if(closed){stream.getTracks().forEach(t=>t.stop());return}
    video.srcObject=stream;await video.play();const track=stream.getVideoTracks()[0];const torchButton=modal.querySelector('#toggleTorch');const capabilities=track?.getCapabilities?.()||{};torchButton.hidden=!capabilities.torch;torchOn=false;torchButton.textContent='Flashlight off';modal.querySelector('#cameraStatus').textContent='Hold the barcode steady for two reads, or identify the front label.';
+   // Small sampled frame gives useful lighting feedback without uploading camera footage.
+   const qualityCanvas=document.createElement('canvas');qualityCanvas.width=64;qualityCanvas.height=36;
+   const qualityContext=qualityCanvas.getContext('2d',{willReadFrequently:true});
+   qualityTimer=setInterval(()=>{
+    if(closed||document.hidden||stableReads>0||!video.videoWidth||!qualityContext)return;
+    try{
+     qualityContext.drawImage(video,0,0,64,36);
+     const data=qualityContext.getImageData(0,0,64,36).data;
+     let total=0,bright=0;const count=64*36;
+     for(let i=0;i<data.length;i+=4){const value=(data[i]*0.2126+data[i+1]*0.7152+data[i+2]*0.0722);total+=value;if(value>245)bright++}
+     const light=total/count,tip=modal.querySelector('#scanQualityTip');
+     if(!tip)return;
+     if(light<52)tip.textContent='Too dark · use more light or enable your camera flashlight.';
+     else if(bright/count>.38)tip.textContent='Bright reflections detected · tilt the product to reduce glare.';
+     else tip.textContent='Lighting looks usable · fill the scan frame with the barcode and hold steady.';
+    }catch{}
+   },1600);
    if('BarcodeDetector' in window){
     const supported=await BarcodeDetector.getSupportedFormats?.()||['ean_13','ean_8','upc_a','upc_e','code_128','code_39','itf'];const valid=['ean_13','ean_8','upc_a','upc_e','code_128','code_39','itf','qr_code','data_matrix'].filter(f=>supported.includes(f));if(!valid.length)throw Error('No supported barcode formats');const detector=new BarcodeDetector({formats:valid});
     const loop=async()=>{if(closed)return;if(document.hidden){timer=setTimeout(loop,300);return}try{const results=await detector.detect(video);if(!results.length){const quality=modal.querySelector('#scanQualityTip');if(quality)quality.textContent='No barcode detected yet. Move closer, reduce glare or turn on the flashlight.'}if(results.length)for(const hit of results){const raw=String(hit.rawValue||'');if(validGtin(raw)||state.products.some(p=>p.sku===raw||p.barcode===raw)){found(raw);break}}}catch{}if(!closed)timer=setTimeout(loop,250)};loop();
