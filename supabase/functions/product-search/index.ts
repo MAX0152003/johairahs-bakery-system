@@ -140,7 +140,9 @@ Deno.serve(async (req: Request) => {
       return { response, result };
     };
     let activeModel = MODEL;
-    let withSearch = true;
+    // New Gemini projects cannot use Google Search Grounding on the free API tier.
+    // Do basic visual identification until the Owner opts in with an eligible paid plan.
+    let withSearch = Deno.env.get("GEMINI_GROUNDING_ENABLED") === "true";
     let { response, result } = await ask(activeModel, withSearch);
     // New API projects may receive HTTP 404 for older Gemini 2.x models.
     // Keep a second supported, current model as a bounded fallback.
@@ -152,8 +154,8 @@ Deno.serve(async (req: Request) => {
     // rejects the search tool, allow product ID only, but NEVER pass it off as
     // a Google-grounded or current-price lookup.
     const reason = String(result?.error?.message || "").toLowerCase();
-    if (!response.ok && [400, 403].includes(response.status) &&
-        /(grounding|google.?search|search tool|paid tier|billing|free tier)/.test(reason)) {
+    if (!response.ok && withSearch && [400, 403, 429].includes(response.status) &&
+        /(grounding|google.?search|search tool|paid tier|billing|free tier|quota.*search|search.*quota)/.test(reason)) {
       withSearch = false;
       ({ response, result } = await ask(activeModel, false));
       if (response.status === 404 && activeModel !== FALLBACK_MODEL) {
@@ -177,9 +179,13 @@ Deno.serve(async (req: Request) => {
         diagnosticCode = "GEMINI_PROJECT_RESTRICTED";
         message = "Google has restricted this AI Studio project. Check the project's API access status.";
         httpStatus = 503;
-      } else if (/billing|paid tier|payment|not available on the free|free tier|grounding.*(disabled|unsupported|not available)/.test(detail)) {
+      } else if (!withSearch && /free tier.*(not available|unavailable|not supported)|project.*(billing|payment)|billing account required/.test(detail)) {
+        diagnosticCode = "GEMINI_PROJECT_BILLING_REQUIRED";
+        message = "Google rejected even basic Gemini identification for this API project. Check AI Studio project status, free-tier eligibility, or enable billing.";
+        httpStatus = 503;
+      } else if (withSearch && /billing|paid tier|payment|not available on the free|free tier|grounding.*(disabled|unsupported|not available)/.test(detail)) {
         diagnosticCode = "GEMINI_BILLING_OR_GROUNDING";
-        message = "Google Search Grounding is unavailable on this API project's plan or configuration. Check AI Studio billing and grounding access.";
+        message = "Google Search Grounding requires paid-tier access for this API project. Turn off Grounding or check AI Studio billing.";
         httpStatus = 503;
       } else if (response.status === 429 || upstreamStatus === "RESOURCE_EXHAUSTED") {
         diagnosticCode = "GEMINI_QUOTA";
@@ -230,7 +236,7 @@ Deno.serve(async (req: Request) => {
       groundingMetadata: { groundingChunks, ...(searchEntryPoint ? { searchEntryPoint } : {}) },
       groundingChunks, searchEntryPoint, sources,
       grounded: withSearch && sources.length > 0,
-      warning: !withSearch ? "Google Search Grounding is unavailable on this API plan. AI identification only; no verified online prices or stores." : null,
+      warning: !withSearch ? "AI identification only. Live Google Search is off; Google-grounded prices and store links are unavailable." : null,
       // Always disclose the estimate-vs-approved distinction to the UI.
       disclaimer: "AI/web reference only; not a Johairah's approved price. Verify item, size, and source date.",
     });
