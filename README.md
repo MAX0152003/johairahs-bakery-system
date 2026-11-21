@@ -1,3 +1,50 @@
-# Johairah's Bakery & Mini Store
+# Johairah's Bakery & Mini Store — V5
 
-Responsive bakery inventory, product lookup and POS app. Full source is being uploaded to this repository.
+A responsive, installable Progressive Web App for Owner and Staff. Built with vanilla JavaScript, CSS, Supabase, and Vercel functions.
+
+**Development URL:** https://johairahs-bakery-mvp.vercel.app  
+**Supabase project:** `zeofwszebbvfiemrafjp` (Singapore)
+
+## What changed in V5
+
+- Top-header Log out button removed; the action remains in **My profile** and as an accessible sidebar control.
+- My profile compacted into one form. Edit display name, bio, contact number, and photo.
+- Staff Price Lookup prioritizes a single large search field, with a clean barcode-scanner action rather than the camera emoji.
+- Typing 3 or more characters automatically searches the local store catalog AND public product data after a brief debounce. No separate public search button or external website visit is needed.
+- Camera picture identification displays the uploaded/captured photo, reads printed label text via on-device OCR, and optionally makes suggestions through an on-device image classifier. Product search is triggered automatically whenever a name or barcode is recognized. Camera barcode scans prioritize the local catalog.
+- Public product names, brands, packaging, and images are displayed **inside** the app using Open Food Facts. Where available, publicly contributed **PHP-denominated observed prices** are displayed with source location/date using Open Prices. Never treat these as Johairah's Owner-approved price.
+- Public search results are filtered by matching product names/brands to avoid irrelevant products. No match or no observed price shows an honest unavailable state.
+- Owner-approved product images are presented with a subtle perspective/drop-shadow and blend treatment that visually softens white backgrounds; this is **not actual AI background removal or a 3D model**. Missing images use a clean fallback.
+- Responsive layout tested at Windows desktop, iPad/tablet, Android-sized and iPhone-sized screens.
+
+## How price lookup works
+
+1. Staff sign in and land in **Price Lookup**.
+2. Type product name, brand, SKU, or barcode, or use **Scan product**.
+3. The approved catalog is searched immediately. The owner's final selling price is displayed for a selected catalog product.
+4. Public food-product references are queried automatically using `/api/public-search?q=...` in parallel. Public price results are historical, may be missing, and **never create or replace an approved store price**.
+5. Camera photos stay on the user's device for OCR/on-device classification; public query text is sent to Open Food Facts. Third-party image loading from Open Food Facts can expose device IP to that image host.
+6. Unknown items cannot be sold from Cashier mode until the Owner adds and prices them.
+
+## Other business features (from V4)
+
+- Owner: product and supplier catalog, approved selling prices, receipt posting, inventory movements, supplier comparison, sales and gross-profit reports.
+- Staff: price lookup, checkout, payment, own transactions, and refund requests requiring an Owner-defined approval code.
+- Refunds are recorded separately; original transaction records remain auditable. Refunds have server-side permissions and stock rules.
+- Staff invitation signup is one-step (name, email, password, Owner invitation code once; verify email then sign in). Legacy unactivated accounts may still require an activation step.
+- Owner and Staff can edit their profile and sign out.
+
+## Architecture
+
+- `index.html`, `app.js`, `style.css`, `config.js`, `manifest.webmanifest`, `sw.js`, icons: static client app / installable PWA.
+- `api/public-search.js`: serverless endpoint for public Open Food Facts search and optional Open Prices PHP observations. Has input validation, relevance filtering, limited request fanout, timeout, and short caching. Uses no privileged Supabase credentials.
+- `supabase/`: schema/migration backups. The existing Supabase project already has these migrations applied. Do not replay them on it.
+- `tests/public-search.test.cjs`: mock serverless API tests (`node tests/public-search.test.cjs`).
+
+## Deployment
+
+Deploy this folder to Vercel as a static web project with root `index.html` and the `api/` Node function. Vercel project: `johairahs-bakery-mvp`. Client config uses a **publishable** Supabase key, not a service key.
+
+**GitHub:** The connected GitHub app can write to existing repositories but cannot create a new repository. A new private `johairahs-bakery-system` repository must first be created by the account owner before code can be pushed without modifying unrelated projects. This repository is not yet connected to Vercel Git deployment.
+
+**Production caution:** Vercel Hobby is restricted to personal, non-commercial usage. Use compliant commercial hosting for actual shop operation. Live camera scanning, third-party API coverage, and refunds require testing on your actual devices and business data before production use.
