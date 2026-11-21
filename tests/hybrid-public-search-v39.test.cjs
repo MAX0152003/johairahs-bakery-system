@@ -67,3 +67,23 @@ test('paid web providers remain hard-disabled',()=>{
  assert.match(code,/if\(!FREE_AI_ONLY && process\.env\.ENABLE_PAID_SEARCH/);
  assert.ok(code.includes("publication date not independently verified")||code.includes('Publication date not independently verified'));
 });
+
+test('Official Open Facts search uses documented legacy keyword endpoint, not v2 full text',()=>{
+ const api=source('api/public-search.js');
+ assert.ok(api.includes("'/cgi/search.pl?action=process&search_simple=1&json=1&search_terms='"));
+ assert.ok(!api.includes("'/api/v2/search?search_terms='"));
+ assert.ok(api.includes('keywordSearchTimes.length>=2'));
+ assert.ok(api.includes('rate_limited'));
+ assert.ok(api.includes('pinoyDocument.expires'));
+ assert.ok(!api.includes("const DATE_PINOY = '2026-01-31'"));
+});
+test('Remote databases are not called from every search input keystroke',()=>{
+ const app=source('app.js');
+ const start=app.indexOf("$('#scanInput')?.addEventListener('input'");
+ const end=app.indexOf("$('#scanInput')?.addEventListener('keydown'",start);
+ assert.ok(start>0&&end>start);
+ const handler=app.slice(start,end);
+ assert.ok(!handler.includes('schedulePublicSearch(state.search)'));
+ assert.ok(handler.includes("onlineController?.abort()"));
+ assert.ok(app.includes('schedulePublicSearch(q,true)'));
+});
