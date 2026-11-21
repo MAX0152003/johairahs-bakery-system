@@ -108,3 +108,12 @@ Paid providers are **disabled by default**, require server-side credentials and 
 For higher scanning accuracy in the future, prioritize: UPC/EAN check digits for numeric-only barcodes, multiple clean label photos under varying light, a small Owner-approved pack-image dataset, exact barcode+weight consistency, product aliases for Filipino spellings, and a reviewable confidence indicator. Price data should carry retailer, Philippine location, captured date and source URL; AI-extracted or historical observations are estimates, never verified current selling prices.
 
 **V9 schema:** `supabase/v9_duplicate_flags.sql` adds persistent read-only Owner match flags and a database trigger. It has been applied to the existing Supabase project. Do not rerun it on the same database. Local schema history is provided only as a reference.
+## Version 10 — Better scanning and product photos
+
+- Owner-only gallery of front, side, back and barcode photos for approved products. Owner selects main image.
+- Uploads are cropped on-device; edge-connected plain backgrounds can become transparent. Busy/background images remain original (no false AI segmentation claim).
+- Staff can switch between approved product views in Price Lookup.
+- GTIN-8/UPC-A/EAN-13/GTIN-14 check digits validated before scanner accepts unknown barcodes; known internal SKUs remain supported.
+- On-device and cloud photo identification are suggestions requiring confirmation; brand and package-size mismatches block exact matching.
+- Public prices show recent/aging/outdated or undated status, while source date and location remain visible to the Owner.
+- Database migration: `supabase/v10_product_photos.sql`; update is deployed at the unchanged URL.

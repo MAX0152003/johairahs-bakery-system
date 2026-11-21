@@ -1,4 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.90.1';
+import {validGtin, canonicalPack, verifyCandidate, prepareProductPhoto} from './product-tools.js';
 const config=window.JOHAIRAH_CONFIG||{};
 const configured=config.url?.startsWith('https://') && config.publishableKey && !config.publishableKey.startsWith('REPLACE_');
 const db=configured?createClient(config.url,config.publishableKey,{auth:{persistSession:true,autoRefreshToken:true}}):null;
@@ -6,7 +7,7 @@ const $=s=>document.querySelector(s);
 const html=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const peso=n=>'₱'+(Number(n)||0).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
 const fmtDate=s=>s?new Date(s).toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'}):'—';
-const state={user:null,profile:null,page:'dashboard',products:[],suppliers:[],stock:[],costs:[],purchases:[],purchaseItems:[],sales:[],saleItems:[],saleCosts:[],priceHistory:[],cart:[],search:'',lookup:null,selectedPurchase:null,notice:'',busy:false,scanning:false,setupOpen:null,authTab:'login',authMessage:'',activateType:'owner',team:[],staffInvites:[],newStaffCode:null,externalResults:[],externalLoading:false,externalError:'',externalQuery:'',ocrText:'',aiSuggestions:[],cameraMessage:'',scanPreviewUrl:null,scanPreviewPending:false,mobileNavOpen:false,refunds:[],refundItems:[],refundCodeConfigured:false,referenceIndex:null,staffEstimate:null,publicSources:[],publicStatus:'',discoveries:[],discoverySources:[],discoveryMatches:[],selectedDiscovery:null,discoveryFilter:'pending',discoverySaveNotice:'',reviewLastRead:'2000-01-01T00:00:00Z',offline:false,cacheAsOf:null};
+const state={user:null,profile:null,page:'dashboard',products:[],suppliers:[],stock:[],costs:[],purchases:[],purchaseItems:[],sales:[],saleItems:[],saleCosts:[],priceHistory:[],cart:[],search:'',lookup:null,selectedPurchase:null,notice:'',busy:false,scanning:false,setupOpen:null,authTab:'login',authMessage:'',activateType:'owner',team:[],staffInvites:[],newStaffCode:null,externalResults:[],externalLoading:false,externalError:'',externalQuery:'',ocrText:'',aiSuggestions:[],cameraMessage:'',scanPreviewUrl:null,scanPreviewPending:false,mobileNavOpen:false,refunds:[],refundItems:[],refundCodeConfigured:false,referenceIndex:null,staffEstimate:null,publicSources:[],publicStatus:'',discoveries:[],discoverySources:[],discoveryMatches:[],selectedDiscovery:null,discoveryFilter:'pending',discoverySaveNotice:'',reviewLastRead:'2000-01-01T00:00:00Z',offline:false,cacheAsOf:null,productPhotos:[],activeProductPhoto:null,photoProcessing:false,cutoutCache:new Map(),scanIdentity:null};
 const icon={dashboard:'▦',products:'▤',suppliers:'♧',receipts:'▧',pricing:'₱',inventory:'▣',compare:'↗',sales:'▥',lookup:'▦',checkout:'◫',transactions:'◷',team:'♟',profile:'♙'};
 const title={discoveries:'Product review',dashboard:'Overview',products:'Product catalog',suppliers:'Suppliers',receipts:'Supplier receipts',pricing:'Selling prices',inventory:'Inventory',compare:'Supplier comparison',sales:'Sales & profit',lookup:'Price lookup',checkout:'Cashier',transactions:'My transactions',team:'Team & access',profile:'My profile'};
 const navOwner=['lookup','discoveries','dashboard','products','receipts','pricing','inventory','suppliers','compare','sales','team','checkout','profile'];
@@ -80,7 +81,7 @@ const warn=(s,good=false)=>{let n=$('#toast');if(n){n.textContent=s;n.style.back
 const errorMsg=e=>e?.message||String(e);
 const options=(items,choice='')=>items.map(x=>`<option value="${html(x.id)}" ${choice===x.id?'selected':''}>${html(x.name)}</option>`).join('');
 async function query(t,fields='*',opts={}){let q=db.from(t).select(fields);if(opts.order)q=q.order(opts.order,{ascending:false});if(opts.limit)q=q.limit(opts.limit);const {data,error}=await q;if(error)throw error;return data||[]}
-async function load(){if(!state.profile)return;if(state.offline){render();return;}try{const basic=await query('products','*',{order:'created_at'});state.products=basic;
+async function load(){if(!state.profile)return;if(state.offline){render();return;}try{const [basic,productPhotos]=await Promise.all([query('products','*',{order:'created_at'}),query('product_photos','id,product_id,storage_path,angle,is_primary,created_at',{order:'created_at'})]);state.products=basic;state.productPhotos=productPhotos;
  if(owner()){const [suppliers,stock,costs,purchases,items,sales,lines,ct,prices,team,staffInvites,discoveries,discoverySources,discoveryMatches]=await Promise.all([
  query('suppliers'),query('stock_balances'),query('product_costs'),query('purchases','*',{order:'created_at'}),query('purchase_items'),query('sales','*',{order:'created_at'}),query('sale_items'),query('sale_costs'),query('price_history','*',{order:'changed_at'}),query('profiles','user_id,full_name,role,active,created_at'),query('staff_invites','id,created_at,expires_at,used_at,revoked_at',{order:'created_at'}),query('product_discoveries','*',{order:'last_seen',limit:250}),query('product_discovery_sources','*',{order:'last_seen',limit:1000}),query('discovery_match_flags','*',{limit:1000})]);
  Object.assign(state,{suppliers,stock,costs,purchases,purchaseItems:items,sales,saleItems:lines,saleCosts:ct,priceHistory:prices,team,staffInvites,discoveries,discoverySources,discoveryMatches});
@@ -247,11 +248,54 @@ function photo(p,size='medium'){
  const url=String(p?.image_url||'');
  return /^https:\/\/[^\s]+$/i.test(url)?`<img class="item-photo ${size}" src="${html(url)}" alt="${html(p.name)} product" loading="lazy" referrerpolicy="no-referrer"/>`:`<span class="item-photo ${size} photo-empty" aria-label="Approved product photo unavailable">${uiIcon('products')}</span>`;
 }
+function photoGallery(product){
+ const photos=state.productPhotos.filter(x=>x.product_id===product.id).sort((a,b)=>Number(b.is_primary)-Number(a.is_primary));
+ return photos.map(x=>({id:x.id,url:db.storage.from('catalog-product-photos').getPublicUrl(x.storage_path).data.publicUrl,angle:x.angle,primary:x.is_primary}));
+}
+function selectedApprovedPhoto(product){
+ const photos=photoGallery(product);
+ return photos.find(x=>x.id===state.activeProductPhoto)||photos.find(x=>x.primary)||{url:product.image_url||'',angle:'front'};
+}
+function approvalPhotoStage(product){
+ const pics=photoGallery(product),chosen=selectedApprovedPhoto(product);
+ const stage=/^https:\/\/[^\s]+$/i.test(chosen.url)?`<img class="item-photo hero studio-cutout" src="${html(chosen.url)}" alt="${html(product.name)} · ${html(chosen.angle)} view" loading="eager" referrerpolicy="no-referrer"/>`:photo(product,'hero');
+ return `<div class="product-display-stage studio-stage">${stage}</div>${pics.length>1?`<div class="product-angles" aria-label="Product photo views">${pics.map(x=>`<button type="button" class="photo-angle ${chosen.id===x.id?'active':''}" data-productphoto="${x.id}" title="${html(x.angle)} view" aria-label="Show ${html(x.angle)} view"><img src="${html(x.url)}" loading="lazy" alt=""/><span>${html(x.angle)}</span></button>`).join('')}</div>`:''}`;
+}
+function priceFreshness(ref){
+ if(!ref)return {name:'Price unavailable',kind:'missing'};
+ const at=Date.parse(ref.date||'');
+ if(!at||at>Date.now())return {name:'Undated · verify before estimating',kind:'unknown'};
+ const age=Math.floor((Date.now()-at)/86400000);
+ if(age<=30)return {name:'Recent · '+age+' days old',kind:'recent'};
+ if(age<=90)return {name:'Check price · '+age+' days old',kind:'aging'};
+ return {name:'Outdated · '+age+' days old',kind:'stale'};
+}
+function priceFreshnessTag(ref){const f=priceFreshness(ref);return `<span class="price-freshness ${f.kind}">${html(f.name)}</span>`;}
+const cutoutPending=new Set();
+async function tryRemoteProductCutout(ref){
+ if(!ref||state.offline)return;
+ const url=String(ref.image_url||ref.image_front_small_url||'');
+ if(!/^https:\/\/[^\s]+$/i.test(url)||cutoutPending.has(url)||state.cutoutCache.has(url))return;
+ cutoutPending.add(url);
+ try{
+  const response=await fetch(url,{mode:'cors',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(9000)});
+  const type=response.headers.get('content-type')||'';
+  if(!response.ok||!type.startsWith('image/')||Number(response.headers.get('content-length')||0)>4_000_000)throw Error('Not safe to process');
+  const blob=await response.blob();if(blob.size>4_000_000)throw Error('Image too large');
+  const file=new File([blob],'public-product.jpg',{type:['image/jpeg','image/png','image/webp'].includes(blob.type)?blob.type:'image/jpeg'});
+  const result=await prepareProductPhoto(file,{removeBackground:true,maxDimension:900});
+  if(result.transparent){const object=URL.createObjectURL(result.blob);state.cutoutCache.set(url,object);
+   if(selectedPublic()?.image_url===url||selectedPublic()?.image_front_small_url===url){const stage=$('.reference-stage img');if(stage)stage.src=object;}
+  }else state.cutoutCache.set(url,'');
+ }catch{state.cutoutCache.set(url,'')}
+ finally{cutoutPending.delete(url)}
+}
 function resultCards(products,mode='lookup'){return `<div class="result-list">${products.map(p=>`<button type="button" class="result-item" ${mode==='checkout'?`data-addcart="${p.id}"`:`data-lookup="${p.id}"`}>
 ${photo(p)}<span class="result-copy"><strong>${html(p.name)}</strong><small>${html([p.pack_size,p.category,p.sku].filter(Boolean).join(' · '))}${p.barcode?' · '+html(p.barcode):''}</small></span><span class="result-price"><strong>${peso(p.selling_price)}</strong><small>Owner approved</small></span><span class="result-chevron">${mode==='checkout'?'+':'›'}</span></button>`).join('')}</div>`}
 function publicPhoto(p,size='thumb'){
  const u=String(p?.image_url||p?.image_front_small_url||'');
- return /^https:\/\/[^\s]+$/i.test(u)?`<img class="public-photo ${size}" src="${html(u)}" alt="${html(p.product_name||'Product')}" loading="lazy" referrerpolicy="no-referrer"/>`:`<span class="public-photo ${size} photo-empty" aria-label="Photo unavailable">${uiIcon('products')}</span>`;
+ const visual=state.cutoutCache.get(u)||u;
+ return /^https:\/\/[^\s]+$/i.test(u)?`<img class="public-photo ${size}" src="${html(visual)}" alt="${html(p.product_name||'Product')}" loading="lazy" referrerpolicy="no-referrer"/>`:`<span class="public-photo ${size} photo-empty" aria-label="Photo unavailable">${uiIcon('products')}</span>`;
 }
 function publicPriceLabel(p){const price=p?.public_price?.price;return Number.isFinite(Number(price))&&Number(price)>0?peso(price):'—'}
 function publicPriceDescription(p){
@@ -270,13 +314,13 @@ function priceDetailView(){
    <div class="product-display-stage reference-stage">${publicPhoto(ref,'hero')}</div>
    <h2>${html(ref.product_name)}</h2><p class="reference-size">${html([ref.brands,ref.quantity].filter(Boolean).join(' · ')||'Product packaging reference')}</p>
    <div class="approved-price reference-amount">${value}</div>
-   <p class="approved-caption">${state.staffEstimate?'Staff estimate · not approved':publicPriceDescription(ref)}</p>
+   <p class="approved-caption">${state.staffEstimate?'Staff estimate · not approved':publicPriceDescription(ref)}</p>${priceFreshnessTag(ref.public_price)}
    ${source?`<a href="${html(source)}" target="_blank" rel="noopener noreferrer" class="price-source">View source ↗</a>`:''}
    <form id="estimateReference" class="estimate-form"><label for="estimateAmount">Your price estimate (₱)</label><div class="estimate-controls"><input type="number" inputmode="decimal" id="estimateAmount" name="amount" min="0.01" max="200000" step="0.01" value="${html(state.staffEstimate||'')}" placeholder="Enter estimate"/><button class="btn light small" type="submit">Apply</button></div></form>
    <div class="reference-warning">Reference only · Not for checkout or catalog pricing</div>
   </div>`;
  }
- if(p)return `<span class="eyebrow">OWNER-APPROVED PRICE</span><div class="current-product"><div class="product-display-stage">${photo(p,'hero')}</div><h2>${html(p.name)}</h2><p class="reference-size">${html([p.pack_size,p.unit].filter(Boolean).join(' · '))}</p>${p.description?`<p class="muted">${html(p.description)}</p>`:''}<div class="approved-price">${peso(p.selling_price)}</div><p class="approved-caption">Approved store selling price</p></div>`;
+ if(p)return `<span class="eyebrow">OWNER-APPROVED PRICE</span><div class="current-product">${approvalPhotoStage(p)}<h2>${html(p.name)}</h2><p class="reference-size">${html([p.pack_size,p.unit].filter(Boolean).join(' · '))}</p>${p.description?`<p class="muted">${html(p.description)}</p>`:''}<div class="approved-price">${peso(p.selling_price)}</div><p class="approved-caption">Approved store selling price</p></div>`;
  return `<div class="price-placeholder price-v6-placeholder"><div class="placeholder-symbol">₱</div><h2>Search or scan a product</h2></div>`;
 }
 function lookupPage(){
@@ -286,6 +330,7 @@ function lookupPage(){
   ${state.offline?`<div class="offline-hint" role="status">${uiIcon('lookup')} Offline lookup · Last synced ${html(state.cacheAsOf?new Date(state.cacheAsOf).toLocaleString('en-PH'):'unknown')} · Prices may have changed. Checkout disabled.</div>`:''}<div class="lookup-entry"><div class="searchbar-wrap"><svg class="search-inline-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="scanInput" class="searchinput" value="${html(state.search)}" placeholder="Product name, weight or barcode" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-label="Search by product name, weight, brand or barcode"/><button type="button" id="clearSearch" class="clear-search" aria-label="Clear search">✕</button></div>
    <div class="lookup-controls"><button type="button" class="btn camera-cta" id="cameraScan"><svg class="scan-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M3 12h18M8 9v6m3-6v6m3-6v6"/></svg> Scan / identify</button><button type="button" class="btn light" id="lookupSubmit">Search</button></div></div>
    ${state.scanPreviewUrl?`<section class="scan-preview" aria-label="Scanned product photo"><img src="${html(state.scanPreviewUrl)}" alt="Product photo being analyzed"/><div><strong>${state.scanPreviewPending?'Analyzing photo…':'Photo scanned'}</strong><span class="muted">${state.scanPreviewPending?'Finding matches':'Review results below'}</span></div><button type="button" id="clearScanPreview" class="scan-preview-dismiss" aria-label="Remove photo">✕</button></section>`:''}
+   ${state.scanIdentity?`<p class="scan-verification" role="status">${html(state.scanIdentity.reason)} · Confirm the exact product before applying a store price.</p>`:''}
    ${state.aiSuggestions.length?`<div class="ai-suggestions"><div>${state.aiSuggestions.map(a=>`<button class="btn outline small" data-aisearch="${html(a.label)}" type="button">${html(a.label)}</button>`).join('')}</div></div>`:''}
    <section id="storeSection" class="lookup-result-section" ${hasStoreMatches?'':'hidden'}><div class="sectiontop results-heading" id="storeHeading"><h3>Store matches</h3></div><div id="lookupMatches">${lookupResults()}</div></section>
    <section id="internetSection" class="lookup-result-section public-list-section" ${publicReady?'':'hidden'}><div class="sectiontop results-heading"><h3>Internet references</h3><span class="tag">Not store prices</span></div><div id="externalResults" aria-live="polite">${externalResultsView()}</div><div id="discoverySaved" class="discovery-saved" role="status">${html(state.discoverySaveNotice||'')}</div></section>
@@ -302,7 +347,8 @@ function externalResultsView(){
  if(!state.externalResults.length)return `<div class="online-empty">No public reference found. Try another name or barcode.</div>`;
  return `<div class="external-results reference-results">${state.externalResults.map((p,i)=>`<button type="button" class="external-card reference-row ${state.referenceIndex===i?'is-selected':''}" data-reference="${i}" aria-label="View ${html(p.product_name)} reference">${publicPhoto(p)}<span class="reference-row-copy"><strong>${html(p.product_name)}</strong><small>${html(p.quantity||p.brands||'—')}</small></span><span class="reference-row-price">${publicPriceLabel(p)}</span></button>`).join('')}</div>`;
 }
-function bindReferenceChoices(){document.querySelectorAll('[data-reference]').forEach(b=>b.onclick=()=>{state.referenceIndex=Number(b.dataset.reference);state.lookup=null;state.staffEstimate=null;render();if(window.innerWidth<=820)document.getElementById('pricePanel')?.scrollIntoView({behavior:'smooth',block:'nearest'})});}
+function bindApprovedPhotoChoices(){document.querySelectorAll('[data-productphoto]').forEach(b=>b.onclick=()=>{state.activeProductPhoto=b.dataset.productphoto;const panel=$('#pricePanel');if(panel){panel.innerHTML=priceDetailView();bindApprovedPhotoChoices();}})}
+function bindReferenceChoices(){document.querySelectorAll('[data-reference]').forEach(b=>b.onclick=()=>{state.referenceIndex=Number(b.dataset.reference);state.lookup=null;state.activeProductPhoto=null;state.staffEstimate=null;render();tryRemoteProductCutout(selectedPublic());if(window.innerWidth<=820)document.getElementById('pricePanel')?.scrollIntoView({behavior:'smooth',block:'nearest'})});}
 function updateLookupUI(){
  const section=$('#storeSection');if(section)section.hidden=!state.search.trim()||searchProducts().length===0;
  const online=$('#internetSection');if(online)online.hidden=state.offline||state.search.trim().length<3;
@@ -339,7 +385,7 @@ function reviewForm(d){
    <div class="field"><label>Description</label><textarea name="description" maxlength="400" rows="2" ${editable?'':'disabled'}>${html(d.description||'')}</textarea></div>
    <div class="field"><label>Product photo URL (HTTPS)</label><input name="image_url" type="url" maxlength="700" value="${html(d.image_url||'')}" placeholder="https://…" ${editable?'':'disabled'}/></div>
    ${editable?`<label class="btn outline small review-upload">${uiIcon('products')} Upload a better product picture<input type="file" id="reviewPhotoUpload" accept="image/png,image/jpeg,image/webp" hidden/></label>`:''}
-   <div class="review-sources">${comparisonMarkup}<p>Compare exact pack sizes; references are not approved selling prices.</p>${refs.length?refs.map(ref=>`<div class="review-source"><div><b>${html(ref.source_name)}</b><small>${html(ref.price_kind||'Source reference')}${ref.source_location?' · '+html(ref.source_location):''}${ref.price_date?' · '+fmtDate(ref.price_date):' · Undated'}${ref.price_date&&Date.now()-Date.parse(ref.price_date)>60*864e5?' · Older than 60 days':''}</small><a href="${html(ref.price_source_url||ref.source_url)}" rel="noopener noreferrer" target="_blank">View original source</a></div><strong>${ref.reference_price?peso(ref.reference_price):'No PHP price'}</strong></div>`).join(''):'No linked sources.'}</div>
+   <div class="review-sources">${comparisonMarkup}<p>Compare exact pack sizes; references are not approved selling prices.</p>${refs.length?refs.map(ref=>`<div class="review-source"><div><b>${html(ref.source_name)}</b><small>${html(ref.price_kind||'Source reference')}${ref.source_location?' · '+html(ref.source_location):''}${ref.price_date?' · '+fmtDate(ref.price_date):' · Undated'} · ${html(priceFreshness({date:ref.price_date}).name)}${!ref.source_location?' · Location unknown':''}</small><a href="${html(ref.price_source_url||ref.source_url)}" rel="noopener noreferrer" target="_blank">View original source</a></div><strong>${ref.reference_price?peso(ref.reference_price):'No PHP price'}</strong></div>`).join(''):'No linked sources.'}</div>
    ${candidates.length?`<div class="duplicate-candidates"><strong>Possible duplicate discoveries</strong><p>Confirm exact brand and size before merging.</p>${candidates.map(c=>`<div class="duplicate-row">${discoveryPhoto(c.item,'thumb')}<span><b>${html(c.item.product_name)}</b><small>${html(c.item.pack_size||'Unknown size')} · ${c.score}% name match</small></span><button type="button" class="btn outline small" data-mergedraft="${c.item.id}">Merge into this</button></div>`).join('')}</div>`:''}
    ${catalogMatches.length?`<div class="notice warning"><strong>Similar approved catalog items:</strong> ${catalogMatches.map(c=>`${html(c.item.name)}${c.item.pack_size?' ('+html(c.item.pack_size)+')':''}`).join(', ')}. Check before publishing a duplicate.</div>`:''}
    ${matching?`<div class="notice warning">Already resembles <b>${html(matching.name)}</b> in your catalog. Avoid publishing a duplicate.</div>`:''}
@@ -460,7 +506,7 @@ function schedulePublicSearch(q=state.search,immediate=false){
  state.externalQuery=q;state.externalLoading=true;updateOnlinePanel();
  onlineTimer=setTimeout(()=>searchExternal(q),immediate?0:750);
 }
-function lookupCode(code){state.search=String(code||'').trim();state.ocrText='';state.externalResults=[];state.externalError='';state.externalQuery='';state.referenceIndex=null;state.staffEstimate=null;const p=state.products.find(x=>x.barcode===state.search||x.sku.toLowerCase()===state.search.toLowerCase());if(p){if(state.page==='checkout'){cartAdd(p.id)}else{state.lookup=p;state.referenceIndex=null;state.staffEstimate=null;render();if(state.page==='lookup')schedulePublicSearch(q,true);if(window.innerWidth<=640)window.scrollTo({top:0,behavior:'smooth'});warn('Found '+p.name,true);schedulePublicSearch(state.search,true)}}else{if(state.page==='lookup'){render();warn('Not in the store catalog. Checking public product references…');schedulePublicSearch(state.search,true)}else{render();warn('Not in the store catalog. Cannot sell an unapproved item.')}}}
+function lookupCode(code){state.search=String(code||'').trim();state.ocrText='';state.externalResults=[];state.externalError='';state.externalQuery='';state.referenceIndex=null;state.staffEstimate=null;const p=state.products.find(x=>x.barcode===state.search||x.sku.toLowerCase()===state.search.toLowerCase());if(p){if(state.page==='checkout'){cartAdd(p.id)}else{state.lookup=p;state.referenceIndex=null;state.staffEstimate=null;render();if(state.page==='lookup')schedulePublicSearch(state.search,true);if(window.innerWidth<=640)window.scrollTo({top:0,behavior:'smooth'});warn('Found '+p.name,true);schedulePublicSearch(state.search,true)}}else{if(state.page==='lookup'){render();warn('Not in the store catalog. Checking public product references…');schedulePublicSearch(state.search,true)}else{render();warn('Not in the store catalog. Cannot sell an unapproved item.')}}}
 async function recognizeLabel(image){const msg=$('#cameraStatus');if(msg)msg.textContent='Reading label text on your device…';warn('Reading printed label text…');let worker;
  try{
   const {createWorker}=await import('https://esm.sh/tesseract.js@6.0.1');worker=await createWorker('eng');const result=await worker.recognize(image);const raw=result.data?.text||'';
@@ -469,7 +515,7 @@ async function recognizeLabel(image){const msg=$('#cameraStatus');if(msg)msg.tex
   state.ocrText=lines.slice(0,5).join(' · ')||'No readable text found';
   const scores=state.products.map(p=>({p,score:Math.max(...lines.filter(l=>withoutPack(l).split(' ').length>=2).map(l=>scoreProduct(p,l)),0)})).filter(x=>x.score>=260).sort((a,b)=>b.score-a.score);
   const first=scores[0],second=scores[1];
-  if(first&&first.score>=660&&(!second||first.score-second.score>=200)){state.search=first.p.name;state.lookup=first.p;warn('Label matched a catalog product. Confirm pack size before use.',true)}
+  if(first&&first.score>=660&&(!second||first.score-second.score>=200)){state.search=first.p.name;state.lookup=null;state.aiSuggestions=[{label:first.p.name,score:first.score}];warn('Possible catalog match. Select it to confirm exact brand and pack size.');}
   else if(candidate){state.search=candidate;state.lookup=null;state.aiSuggestions=scores.slice(0,3).map(x=>({label:x.p.name,score:x.score}));warn('Label recognized. Choose a result to confirm the exact variant.')}
   else warn('Could not read the label. Try better lighting or type the product name.');
   render();
@@ -495,7 +541,8 @@ async function recognizeWithCloud(image){
   const response=await fetch('/api/vision-search',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify({image:b64,mime_type:sample.type}),signal:AbortSignal.timeout(16000)});
   if(!response.ok)return false;
   const found=await response.json();if(!found.search_query||found.search_query.length<3)return false;
-  state.search=found.search_query;const matches=smartSearch(state.search,state.products,2);state.lookup=found.confidence==='high'&&matches.length===1&&scoreProduct(matches[0],state.search)>=660?matches[0]:null;
+  state.search=found.search_query;const matches=smartSearch(state.search,state.products,2);state.lookup=null;state.scanIdentity=matches.length===1?verifyCandidate({name:found.name,brand:found.brand,size:found.size},matches[0]):null;
+  if(matches.length===1&&state.scanIdentity?.match)state.aiSuggestions=[{label:matches[0].name,score:1}];
   state.referenceIndex=null;state.staffEstimate=null;
   state.ocrText=[found.brand,found.name,found.size].filter(Boolean).join(' · ');
   render();schedulePublicSearch(state.search,true);
@@ -507,7 +554,7 @@ async function identifyVisualProduct(image){
  if(image.size>10*1024*1024)throw Error('Image must be under 10 MB.');
  if(state.scanPreviewUrl)URL.revokeObjectURL(state.scanPreviewUrl);
  state.scanPreviewUrl=URL.createObjectURL(image);
- state.scanPreviewPending=true;state.aiSuggestions=[];state.ocrText='';
+ state.scanPreviewPending=true;state.aiSuggestions=[];state.scanIdentity=null;state.ocrText='';
  render();
  try{
   const cloudResult=await recognizeWithCloud(image);
@@ -531,6 +578,8 @@ async function scanCamera(){
  const video=modal.querySelector('video');
  const close=()=>{if(closed)return;closed=true;state.scanning=false;if(timer)clearTimeout(timer);try{controls?.stop()}catch{}if(video)video.srcObject=null;stream?.getTracks().forEach(t=>t.stop());modal.remove()};
  const found=code=>{if(closed)return;code=String(code||'').trim();if(!code)return;
+  const internal=state.products.some(p=>String(p.sku||'').toLowerCase()===code.toLowerCase());
+  if(!internal&&!validGtin(code)){const hint=modal.querySelector('#cameraStatus');if(hint)hint.textContent='Barcode failed checksum or unsupported type · try again or search by name.';lastSeen='';stableReads=0;return;}
   const now=Date.now();stableReads=code===lastSeen&&now-lastAt<2600?stableReads+1:1;lastSeen=code;lastAt=now;
   const hint=modal.querySelector('#cameraStatus');if(hint)hint.textContent=stableReads<2?'Barcode detected · hold steady to confirm':'Barcode confirmed';
   if(stableReads>=2){close();lookupCode(code)}
@@ -564,7 +613,39 @@ function cartAdd(id){let it=state.cart.find(x=>x.id===id);if(it)it.qty++;else st
 
 async function claimStaff(name,inviteCode){const{error}=await db.rpc('claim_staff_invite',{p_full_name:name.trim(),p_code:inviteCode.trim()});if(error)throw error;state.authMessage='Staff account activated. You can now look up prices.';await refreshAuth();warn('Staff account activated',true)}
 function openPriceDialog(p){if(!p)return;const c=costOf(p.id);const modal=document.createElement('div');modal.className='modalcover';modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.innerHTML=`<div class="modal"><div class="sectiontop"><div><span class="eyebrow">OWNER PRICE APPROVAL</span><h2>Update selling price</h2></div><button type="button" class="btn outline small" id="closePriceModal">✕ Close</button></div><p class="muted">${html(p.name)}</p><div class="subtle" style="margin:14px 0">Recorded average unit cost: <b>${peso(c)}</b></div><form id="setPriceForm"><div class="field"><label>Approved selling price (₱)</label><input type="number" name="price" min="0" step="0.01" required value="${html(p.selling_price)}"/></div><p class="hints">This changes future sales only; historical sale prices are preserved.</p><div class="layout-actions"><button type="submit" class="btn">Approve & save price</button></div></form></div>`;document.body.append(modal);modal.querySelector('#closePriceModal').onclick=()=>modal.remove();modal.addEventListener('click',e=>{if(e.target===modal)modal.remove()});modal.querySelector('form').onsubmit=e=>{e.preventDefault();const value=Number(new FormData(e.currentTarget).get('price'));if(!Number.isFinite(value)||value<0)return warn('Enter a valid price');task(async()=>{const {error}=await db.from('products').update({selling_price:Math.round(value*100)/100}).eq('id',p.id);if(error)throw error;modal.remove();warn('Price approved',true);await load()})}}
-function openMediaDialog(p){if(!p)return;const modal=document.createElement('div');modal.className='modalcover';modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.innerHTML=`<div class="modal"><div class="sectiontop"><h2>Photo & search names</h2><button class="btn outline small" type="button" id="closeMediaModal">✕ Close</button></div><p class="muted">${html(p.name)}</p><form id="mediaForm" class="stack" style="margin-top:18px"><div class="field"><label>Image URL (HTTPS)</label><input type="url" name="image_url" value="${html(p.image_url||'')}" placeholder="https://images.example.com/product.jpg"/></div><div class="field"><label>Other names / aliases (comma-separated)</label><input type="text" name="aliases" value="${html((p.aliases||[]).join(', '))}" placeholder="Brand, nickname, alternate spelling"/></div><p class="hints">Use a product photo you have permission to display. Do not treat unverified web photos as proof of the exact item variant.</p><button class="btn" type="submit">Save product details</button></form></div>`;document.body.append(modal);modal.querySelector('#closeMediaModal').onclick=()=>modal.remove();modal.addEventListener('click',e=>{if(e.target===modal)modal.remove()});modal.querySelector('form').onsubmit=e=>{e.preventDefault();const f=form(e.currentTarget),url=f.image_url.trim();if(url&&!/^https:\/\/[^\s]+$/i.test(url))return warn('Use a secure https:// image URL.');task(async()=>{const{error}=await db.from('products').update({image_url:url||null,aliases:f.aliases.split(',').map(x=>x.trim()).filter(Boolean)}).eq('id',p.id);if(error)throw error;modal.remove();warn('Product photo and search aliases updated',true);await load()})}}
+function openMediaDialog(p){
+ if(!p||!owner())return;
+ const modal=document.createElement('div');modal.className='modalcover';modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-label','Manage product photos');
+ const collection=()=>state.productPhotos.filter(x=>x.product_id===p.id).sort((a,b)=>Number(b.is_primary)-Number(a.is_primary));
+ const gallery=()=>{const photos=collection();return photos.length?photos.map(x=>{
+  const src=db.storage.from('catalog-product-photos').getPublicUrl(x.storage_path).data.publicUrl;
+  return `<div class="library-photo"><div class="library-photo-stage"><img src="${html(src)}" alt="${html(p.name)} ${html(x.angle)}" loading="lazy"/></div><small>${html(x.angle)} ${x.is_primary?'· MAIN PHOTO':''}</small><div class="library-actions"><button type="button" class="btn outline small" data-primaryphoto="${x.id}" ${x.is_primary?'disabled':''}>Use as main</button><button type="button" class="btn light small" data-removephoto="${x.id}">Remove</button></div></div>`;
+ }).join(''):'<p class="muted">Upload a front, side, back, or barcode image to build a photo library.</p>'};
+ modal.innerHTML=`<div class="modal photo-library-modal"><div class="sectiontop"><div><span class="eyebrow">APPROVED PHOTO LIBRARY</span><h2>${html(p.name)}</h2></div><button class="btn outline small" type="button" id="closeMediaModal">Close</button></div>
+ <div class="photo-library-grid" id="productLibrary">${gallery()}</div>
+ <form id="productUploadForm" class="photo-library-upload"><div class="field"><label for="catalogPhoto">Add product photo (JPG, PNG, WebP)</label><input id="catalogPhoto" name="photo" type="file" accept="image/png,image/jpeg,image/webp" capture="environment" required/></div><div class="field"><label for="catalogAngle">View</label><select id="catalogAngle" name="angle"><option value="front">Front</option><option value="back">Back</option><option value="side">Side</option><option value="barcode">Barcode</option><option value="other">Other</option></select></div><label class="library-check"><input type="checkbox" name="cutout" checked/> Crop & remove plain background</label><div class="layout-actions"><button class="btn" type="submit">Add photo</button><span class="muted" id="catalogPhotoStatus" role="status"></span></div></form>
+ <form id="mediaForm" class="stack"><div class="field"><label>External image URL (optional)</label><input type="url" name="image_url" value="${html(p.image_url||'')}" placeholder="https://..."/></div><div class="field"><label>Other search names</label><input name="aliases" value="${html((p.aliases||[]).join(', '))}" placeholder="Alternate name, nickname"/></div><button class="btn outline" type="submit">Save URL and names</button></form></div>`;
+ document.body.append(modal);
+ const reloadLibrary=async()=>{const {data,error}=await db.from('product_photos').select('id,product_id,storage_path,angle,is_primary,created_at').eq('product_id',p.id);if(error)throw error;state.productPhotos=state.productPhotos.filter(x=>x.product_id!==p.id).concat(data||[]);modal.querySelector('#productLibrary').innerHTML=gallery();bindLibrary();};
+ const bindLibrary=()=>{
+  modal.querySelectorAll('[data-primaryphoto]').forEach(b=>b.onclick=()=>task(async()=>{const {error}=await db.rpc('select_product_photo',{p_photo_id:b.dataset.primaryphoto});if(error)throw error;await reloadLibrary();await load();warn('Main product image updated',true)}));
+  modal.querySelectorAll('[data-removephoto]').forEach(b=>b.onclick=()=>task(async()=>{if(!confirm('Remove this product view?'))return;const row=collection().find(x=>x.id===b.dataset.removephoto);const {error}=await db.rpc('remove_product_photo',{p_photo_id:b.dataset.removephoto});if(error)throw error;await reloadLibrary();if(row){const response=await db.storage.from('catalog-product-photos').remove([row.storage_path]);if(response.error)warn('Photo removed from catalog, but storage cleanup was unavailable.');}await load();warn('Photo removed',true)}));
+ };
+ bindLibrary();modal.querySelector('#closeMediaModal').onclick=()=>modal.remove();modal.addEventListener('click',e=>{if(e.target===modal)modal.remove()});
+ modal.querySelector('#productUploadForm').onsubmit=e=>{e.preventDefault();const el=e.currentTarget;task(async()=>{
+  const data=new FormData(el),file=el.querySelector('[name=photo]').files?.[0];if(!file)throw Error('Choose a photo');
+  const status=modal.querySelector('#catalogPhotoStatus');status.textContent='Cropping photo…';
+  const prepared=await prepareProductPhoto(file,{removeBackground:data.has('cutout')});
+  const path=`${state.user.id}/${p.id}/${crypto.randomUUID()}.png`;
+  status.textContent=prepared.transparent?'Transparent background applied; uploading…':'Cropped image ready; uploading…';
+  const {error:uploadError}=await db.storage.from('catalog-product-photos').upload(path,prepared.blob,{upsert:false,contentType:'image/png'});if(uploadError)throw uploadError;
+  const {data:inserted,error}=await db.from('product_photos').insert({product_id:p.id,storage_path:path,angle:data.get('angle')||'front',created_by:state.user.id}).select('id').single();
+  if(error){await db.storage.from('catalog-product-photos').remove([path]);throw error;}
+  if(collection().length===0){const primary=await db.rpc('select_product_photo',{p_photo_id:inserted.id});if(primary.error)throw primary.error;}
+  el.querySelector('[name=photo]').value='';await reloadLibrary();await load();status.textContent=prepared.transparent?'Background removed · Photo saved':'Product crop saved';warn('New product photo uploaded',true);
+ })};
+ modal.querySelector('#mediaForm').onsubmit=e=>{e.preventDefault();const f=form(e.currentTarget),url=f.image_url.trim();if(url&&!/^https:\/\/[^\s]+$/i.test(url))return warn('Use an HTTPS photo link');task(async()=>{const {error}=await db.from('products').update({image_url:url||null,aliases:f.aliases.split(',').map(x=>x.trim()).filter(Boolean)}).eq('id',p.id);if(error)throw error;warn('Product search names saved',true);await load()})};
+}
 function bindProductActions(){document.querySelectorAll('[data-editmedia]').forEach(b=>b.onclick=()=>openMediaDialog(productBy(b.dataset.editmedia)));document.querySelectorAll('[data-editprice]').forEach(b=>b.onclick=()=>openPriceDialog(productBy(b.dataset.editprice)))}
 
 function bind(){document.querySelectorAll('#logout,.logoutbtn').forEach(logout=>logout.onclick=async()=>{const userId=state.user?.id;await db.auth.signOut();if(userId)try{localStorage.removeItem(cacheKey(userId))}catch{}state.user=null;state.profile=null;state.cart=[];state.offline=false;render()});$('#loginform')?.addEventListener('submit',e=>{e.preventDefault();task(async()=>{let x=form(e.currentTarget);let{error}=await db.auth.signInWithPassword({email:x.email,password:x.password});if(error)throw error;await refreshAuth()})});
@@ -629,12 +710,12 @@ $('#clearScanPreview')?.addEventListener('click',()=>{if(state.scanPreviewUrl)UR
  $('#copyStaffCode')?.addEventListener('click',()=>task(async()=>{await navigator.clipboard.writeText(state.newStaffCode);warn('Staff invitation code copied',true)}));
  document.querySelectorAll('[data-staffactive]').forEach(b=>b.onclick=()=>task(async()=>{const active=b.dataset.activeto==='true';if(!confirm((active?'Reactivate':'Deactivate')+' this Staff member?'))return;const {error}=await db.rpc('set_staff_status',{p_user_id:b.dataset.staffactive,p_active:active});if(error)throw error;warn('Staff status updated',true);await load()}));
  document.querySelectorAll('[data-revokeinvite]').forEach(b=>b.onclick=()=>task(async()=>{if(!confirm('Revoke this unused invitation?'))return;const{error}=await db.rpc('revoke_staff_invite',{p_invite_id:b.dataset.revokeinvite});if(error)throw error;warn('Invitation revoked',true);await load()}));
-bindDelegatedLookup();bindReferenceChoices();
+bindDelegatedLookup();bindReferenceChoices();bindApprovedPhotoChoices();
 bindEstimateForm();bindDiscoveryActions();
 $('#checkoutForm')?.addEventListener('submit',e=>{e.preventDefault();let f=form(e.currentTarget);if(!state.cart.length)return;task(async()=>{if(!confirm('Complete sale for '+peso(state.cart.reduce((s,x)=>s+(Number(productBy(x.id)?.selling_price)||0)*x.qty,0))+'?'))return;let {data,error}=await db.rpc('checkout_sale',{p_items:state.cart.map(x=>({product_id:x.id,quantity:x.qty})),p_payment_method:f.method,p_received:Number(f.received)});if(error)throw error;state.cart=[];state.search='';warn('Sale '+data.transaction_no+' saved · Total '+peso(data.total)+' · Change '+peso(data.change_due),true);await load()})});}
 function bindEstimateForm(){const f=$('#estimateReference');if(!f)return;f.onsubmit=e=>{e.preventDefault();const amount=Number(form(e.currentTarget).amount);if(!Number.isFinite(amount)||amount<=0||amount>200000)return warn('Enter an estimated peso amount.');state.staffEstimate=Math.round(amount*100)/100;const panel=$('#pricePanel');if(panel)panel.innerHTML=priceDetailView();bindEstimateForm();warn('Staff estimate set for reference only',true);};}
-function bindDelegatedLookup(){document.querySelectorAll('[data-lookup]').forEach(b=>b.onclick=()=>{state.lookup=productBy(b.dataset.lookup);state.referenceIndex=null;state.staffEstimate=null;render();if(state.search.trim())schedulePublicSearch(state.search);if(window.innerWidth<=640)window.scrollTo({top:0,behavior:'smooth'})});document.querySelectorAll('[data-addcart]').forEach(b=>b.onclick=()=>cartAdd(b.dataset.addcart));document.querySelectorAll('[data-cartminus]').forEach(b=>b.onclick=()=>{let x=state.cart.find(i=>i.id===b.dataset.cartminus);if(x){x.qty--;if(!x.qty)state.cart=state.cart.filter(i=>i!==x);render()}});document.querySelectorAll('[data-cartplus]').forEach(b=>b.onclick=()=>{let x=state.cart.find(i=>i.id===b.dataset.cartplus);if(x&&x.qty<9999){x.qty++;render()}})}
-function findLookup(){const q=state.search.trim();if(!q)return warn('Type a product name, SKU, or barcode');const p=searchProducts()[0];if(!p){if(state.page==='lookup')schedulePublicSearch(q,true);return warn('Not in store catalog. Checking public product references.')}if(state.page==='checkout')cartAdd(p.id);else{state.lookup=p;state.referenceIndex=null;state.staffEstimate=null;render();if(state.page==='lookup')schedulePublicSearch(q,true);if(window.innerWidth<=640)window.scrollTo({top:0,behavior:'smooth'})}}
+function bindDelegatedLookup(){document.querySelectorAll('[data-lookup]').forEach(b=>b.onclick=()=>{state.lookup=productBy(b.dataset.lookup);state.activeProductPhoto=null;state.referenceIndex=null;state.staffEstimate=null;render();if(state.search.trim())schedulePublicSearch(state.search);if(window.innerWidth<=640)window.scrollTo({top:0,behavior:'smooth'})});document.querySelectorAll('[data-addcart]').forEach(b=>b.onclick=()=>cartAdd(b.dataset.addcart));document.querySelectorAll('[data-cartminus]').forEach(b=>b.onclick=()=>{let x=state.cart.find(i=>i.id===b.dataset.cartminus);if(x){x.qty--;if(!x.qty)state.cart=state.cart.filter(i=>i!==x);render()}});document.querySelectorAll('[data-cartplus]').forEach(b=>b.onclick=()=>{let x=state.cart.find(i=>i.id===b.dataset.cartplus);if(x&&x.qty<9999){x.qty++;render()}})}
+function findLookup(){const q=state.search.trim();if(!q)return warn('Type a product name, SKU, or barcode');const p=searchProducts()[0];if(!p){if(state.page==='lookup')schedulePublicSearch(q,true);return warn('Not in store catalog. Checking public product references.')}if(state.page==='checkout')cartAdd(p.id);else{state.lookup=p;state.activeProductPhoto=null;state.referenceIndex=null;state.staffEstimate=null;render();if(state.page==='lookup')schedulePublicSearch(state.search,true);if(window.innerWidth<=640)window.scrollTo({top:0,behavior:'smooth'})}}
 document.addEventListener('error',event=>{
  const element=event.target;
  if(!(element instanceof HTMLImageElement))return;
