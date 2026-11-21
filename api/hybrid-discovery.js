@@ -11,7 +11,8 @@ const esc=q=>encodeURIComponent(String(q).slice(0,125));
 const validHttp=url=>{try{
  const u=new URL(url);
  if(u.protocol!=='https:'||u.username||u.password||u.port)return '';
- if(/^(?:localhost|127\.|0\.|10\.|192\.168\.|169\.254\.|172\.(?:1[6-9]|2\d|3[01])\.|::1|fc00:)/i.test(u.hostname))return '';
+ const hostname=u.hostname.replace(/^\[|\]$/g,'');
+ if(/^(?:localhost(?:\.|$)|127\.|0\.|10\.|192\.168\.|169\.254\.|172\.(?:1[6-9]|2\d|3[01])\.|::1$|fc[0-9a-f]{2}:|fd[0-9a-f]{2}:|fe80:)/i.test(hostname))return '';
  return u.href.slice(0,700);
 }catch{return ''}};
 const stripMarkup=v=>text(String(v||'').replace(/<[^>]*>/g,' ').replace(/&nbsp;|&#160;/gi,' ').replace(/&amp;/gi,'&').replace(/&quot;/gi,'"').replace(/&#39;|&#039;/gi,"'").replace(/\s+/g,' '));
