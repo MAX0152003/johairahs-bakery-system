@@ -155,7 +155,7 @@ async function runSearch({query='',imageFile=null,force=false}={}) {
     }
     if (!isLookup() || (!imageFile && $('.lookup-entry #scanInput')?.value.trim() !== runFor)) return;
     if(key) {if(cache.size>35)cache.delete(cache.keys().next().value);cache.set(key,data);}
-    setStatus(data?.grounded ? 'Google-grounded product reference' : 'AI product reference · verify price and variant');
+    setStatus(data?.warning || (data?.grounded ? 'Google-grounded product reference' : 'AI product reference · verify price and variant'),Boolean(data?.warning));
     renderResult(data);
   } catch(error) {
     setStatus(error?.message || 'Search failed. Public product lookup is still available.',true);
