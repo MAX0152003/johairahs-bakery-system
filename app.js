@@ -644,6 +644,7 @@ async function recognizeLabel(image){const msg=$('#cameraStatus');if(msg)msg.tex
 }
 function openImageFallback(){const input=document.createElement('input');input.type='file';input.accept='image/*';input.capture='environment';input.onchange=()=>{const file=input.files?.[0];if(file)task(()=>identifyVisualProduct(file))};input.click();}
 async function recognizeWithCloud(image){
+ if(window.JOHAIRAH_FREE_AI_ONLY)return false; // Avoid paid cloud provider requests.
  try{
   if(!['image/jpeg','image/png','image/webp'].includes(image.type)||image.size>10*1024*1024)return false;
   const {data:{session}}=await db.auth.getSession();if(!session?.access_token)return false;
