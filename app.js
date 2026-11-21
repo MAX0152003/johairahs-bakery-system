@@ -413,7 +413,7 @@ function lookupResults(){
  if(!state.offline && state.externalQuery===state.search.trim()){
   state.externalResults.forEach((p,i)=>{
    const score=scoreProduct({name:p.product_name,barcode:p.code,pack_size:p.quantity,aliases:[p.brands+' '+p.product_name]},state.search);
-   rows.push({score,store:false,html:`<button type="button" class="external-card reference-row public-reference-card" data-reference="${i}" aria-label="View public reference for ${html(p.product_name)}"><span class="public-reference-visual">${publicPhoto(p)}</span><span class="reference-row-copy"><strong>${html(p.product_name)}</strong><small>${html([p.brands,p.quantity].filter(Boolean).join(' · ')||'Variant unconfirmed')}</small><span class="public-source-label">${html(p.source||'Public database')}</span><span class="public-source-confidence">${uiIcon(p.match_basis==='exact_barcode'?'barcode':'products')} ${html(p.match_confidence||'Unverified public reference')}</span></span><span class="reference-row-price">${p.public_price?publicPriceLabel(p):'Price not listed'}<small>${p.public_price?'Source reference · verify':'Reference · view details'}</small></span></button>`});
+   rows.push({score,store:false,html:`<button type="button" class="external-card reference-row public-reference-card" data-reference="${i}" aria-label="View public reference for ${html(p.product_name)}"><span class="public-reference-visual">${publicPhoto(p)}</span><span class="reference-row-copy"><strong>${html(p.product_name)}</strong><small>${html([p.brands,p.quantity].filter(Boolean).join(' · ')||'Variant unconfirmed')}</small><span class="public-source-label">${html(p.source||'Public database')}</span></span><span class="reference-row-price">${p.public_price?publicPriceLabel(p):'Price not listed'}<small>${p.public_price?'Source reference · verify':'Reference · view details'}</small></span></button>`});
   });
  }
  rows.sort((a,b)=>b.score-a.score||Number(b.store)-Number(a.store));
@@ -421,7 +421,7 @@ function lookupResults(){
  const approved=rows.filter(r=>r.store).map(r=>r.html).join('');
  const publicCards=rows.filter(r=>!r.store).map(r=>r.html).join('');
  return (approved?`<section class="lookup-result-group approved-match-group"><div class="lookup-group-heading"><strong>${uiIcon('check')} Owner-approved catalog</strong><span>${rows.filter(r=>r.store).length} matched</span></div><div class="approved-match-list">${approved}</div></section>`:'')+
- (publicCards?`<section class="lookup-result-group public-match-group"><div class="lookup-group-heading"><strong>${uiIcon('products')} Public product references</strong><span>${rows.filter(r=>!r.store).length} items · unverified</span></div><div class="public-reference-list">${publicCards}</div></section>`:'')+
+ (publicCards?`<section class="lookup-result-group public-match-group"><div class="lookup-group-heading"><strong>${uiIcon('web')} Public product references</strong><span>${rows.filter(r=>!r.store).length} items · unverified</span></div><div class="public-reference-list">${publicCards}</div></section>`:'')+
  (notice?`<p class="online-empty" role="status">${html(notice)}</p>`:'');
 }
 function showPriceDialog(opener){
@@ -626,7 +626,7 @@ async function searchExternal(q=state.search){
   }
   if(controller.signal.aborted||state.externalQuery!==q||state.page!=='lookup')return;
   state.externalResults=data.products.slice(0,24);
-  if(data.source_status==='rate_limited')state.externalError='Public product databases have reached their free search limit. Try again shortly or use the wider web links below.';
+  if(data.source_status==='rate_limited')state.externalError='Product references are temporarily rate-limited. Wait a moment, then search again.';
   if(fallbackQuery===q&&!searchProducts().length&&!state.externalResults.length){fallbackQuery='';}
   // Free search does not invoke the paid Gemini provider. Keep UI source metadata current.
   state.publicSources=data.sources||[];state.referenceIndex=null;state.staffEstimate=null;state.discoverySaveNotice='';
@@ -641,7 +641,7 @@ function schedulePublicSearch(q=state.search,immediate=false){
  if(state.page!=='lookup'||state.offline)return;
  if(q.length<3){state.externalResults=[];state.externalQuery='';state.externalError='';state.externalLoading=false;state.discoverySaveNotice='';updateOnlinePanel();return;}
  state.externalQuery=q;state.externalLoading=true;updateOnlinePanel();
- onlineTimer=setTimeout(()=>searchExternal(q),immediate?0:450);
+ onlineTimer=setTimeout(()=>searchExternal(q),immediate?0:1100);
 }
 function lookupCode(code){state.search=String(code||'').trim();state.ocrText='';state.externalResults=[];state.externalError='';state.externalQuery='';state.referenceIndex=null;state.staffEstimate=null;const p=state.products.find(x=>x.active!==false&&(barcodeEquivalent(x.barcode,state.search)||String(x.sku||'').toLowerCase()===state.search.toLowerCase()));if(p){if(state.page==='checkout'){cartAdd(p.id)}else{state.lookup=p;state.activeProductPhoto=null;state.referenceIndex=null;state.staffEstimate=null;render();if(state.page==='lookup')schedulePublicSearch(state.search,true);if(window.innerWidth<=640)window.scrollTo({top:0,behavior:'smooth'});warn('Found '+p.name,true)}}else{if(state.page==='lookup'){render();warn('Not in the store catalog. Checking public product references…');schedulePublicSearch(state.search,true)}else{render();warn('Not in the store catalog. Cannot sell an unapproved item.')}}}
 async function recognizeLabel(image){const msg=$('#cameraStatus');if(msg)msg.textContent='Reading label text on your device…';warn('Reading printed label text…');let worker;
@@ -913,12 +913,7 @@ $('#scanInput')?.addEventListener('input',e=>{
  fallbackQuery='';state.scanPhotoFile=null;state.search=e.target.value;state.ocrText='';state.aiSuggestions=[];state.aiReference=null;
  if(state.page==='lookup'){
   state.lookup=null;state.referenceIndex=null;state.staffEstimate=null;
-  // Local suggestions update as you type. Remote product databases are
-  // searched only on explicit Search / barcode scan to respect free API limits.
-  clearTimeout(onlineTimer);onlineController?.abort();
-  state.externalResults=[];state.externalQuery='';state.externalLoading=false;
-  state.externalError='';state.discoverySaveNotice='';
-  updateLookupUI();
+  updateLookupUI();schedulePublicSearch(state.search);
  }else{const target=$('#lookupMatches');if(target){target.innerHTML=resultCards(searchProducts(),'checkout');bindDelegatedLookup()}}
 });
 $('#scanInput')?.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();findLookup()}});
