@@ -1,4 +1,4 @@
-# Gemini 2.5 Flash + Google Search Grounding setup
+# Gemini 3.5 Flash-Lite product search setup
 
 **App:** https://johairahs-bakery-system.vercel.app  
 **Supabase project:** `zeofwszebbvfiemrafjp`  
@@ -8,12 +8,12 @@
 
 1. Sign in at https://aistudio.google.com/apikey with the Google account you will use for the bakery.
 2. Choose **Create API key**, select/create the Google Cloud project, and copy the key.
-3. Review the model's Search Grounding access, quotas, and pricing: https://ai.google.dev/gemini-api/docs/pricing . Grounding may have free limits, paid overages, or account-level billing requirements.
+3. Review the model's Search Grounding access, quotas, and pricing: https://ai.google.dev/gemini-api/docs/pricing . For Gemini 3.x, Search Grounding is unavailable on the free API tier; an eligible paid API project is required. The paid plan may include a monthly search allowance.
 4. Do not put the key in the chat, browser, GitHub, Vercel public variables, or `config.js`.
 
 ## 2. Configure your Supabase secret (UI method)
 
-In https://supabase.com/dashboard/project/zeofwszebbvfiemrafjp/functions , open **Secrets** and create `GEMINI_API_KEY` with the key value. The `product-search` function reads it at runtime using `Deno.env.get('GEMINI_API_KEY')`.
+In https://supabase.com/dashboard/project/zeofwszebbvfiemrafjp/functions , open **Secrets** and create `GEMINI_API_KEY` with the key value. The `product-search` function reads it at runtime using `Deno.env.get('GEMINI_API_KEY')`. Without a second setting, it performs basic visual/text identification **without** Google's live Search Grounding tool. Ordinary public catalog/reference searches continue separately.
 
 ## 3. Configure from Supabase CLI
 
@@ -26,6 +26,22 @@ supabase link --project-ref zeofwszebbvfiemrafjp
 supabase secrets set GEMINI_API_KEY='YOUR_KEY_FROM_GOOGLE_AI_STUDIO' --project-ref zeofwszebbvfiemrafjp
 supabase functions deploy product-search --project-ref zeofwszebbvfiemrafjp
 ```
+
+### Optional: enable Google Search Grounding only after billing is active
+
+First enable an eligible paid Gemini API project in Google AI Studio (https://aistudio.google.com/apikey), then set:
+
+```bash
+supabase secrets set GEMINI_GROUNDING_ENABLED=true --project-ref zeofwszebbvfiemrafjp
+```
+
+To turn off Grounding again (for example when running on the free tier), use:
+
+```bash
+supabase secrets set GEMINI_GROUNDING_ENABLED=false --project-ref zeofwszebbvfiemrafjp
+```
+
+The Edge Function defaults to **off** if the setting is absent. On a Grounding-specific HTTP 400, 403, or 429, it retries identification once without the search tool. If Google also blocks the no-search request, check your **Gemini API project's** eligibility/billing rather than changing Vercel settings.
 
 The rate-limit migration (`supabase/v11_gemini_search_quota.sql`) is already applied to the connected database. Do not blindly re-run migrations against this live project. For a new database, migrate schema and functions before deploying.
 
@@ -52,7 +68,7 @@ Supabase function URL: https://zeofwszebbvfiemrafjp.supabase.co/functions/v1/pro
 2. Open **Price Lookup**.
 3. Type a product name and click **Search** to request an AI summary. Ordinary catalog/public search continues separately; for missing-catalog searches, Gemini also runs automatically after a short typing pause, subject to per-user quota.
 4. Click the camera icon in the search field to take or upload a photo. The app compresses it to JPG, previews it, and sends it to the same Edge Function.
-5. Review the Gemini summary and clickable Google grounding source links, and verify the package size, currency, listing date, and actual price at checkout. External estimates never become Owner-approved selling prices.
+5. Review the AI identification summary. Google-grounded store links appear only after Grounding is enabled on an eligible billing plan. Verify package size, source date and actual price. External estimates never become Owner-approved selling prices.
 
 ### JSON request
 
@@ -68,12 +84,13 @@ Supabase function URL: https://zeofwszebbvfiemrafjp.supabase.co/functions/v1/pro
 
 ```json
 {
-  "model": "gemini-2.5-flash",
+  "model": "gemini-3.5-flash-lite",
   "text": "PRODUCT: ...\nBRAND / MODEL: ...\nSIZE: ...\nPHP PRICE: ...\n3 KEY SPECS: ...",
-  "groundingChunks": [{"web":{"title":"Retailer","uri":"https://..."}}],
-  "groundingMetadata": {"groundingChunks": [{"web":{"title":"Retailer","uri":"https://..."}}]},
-  "sources": [{"title":"Retailer","url":"https://..."}],
-  "grounded": true,
+  "groundingChunks": [],
+  "groundingMetadata": {"groundingChunks": []},
+  "sources": [],
+  "grounded": false,
+  "warning": "AI identification only. Live Google Search is off; Google-grounded prices and store links are unavailable.",
   "disclaimer": "AI/web reference only; not a Johairah's approved price. Verify item, size, and source date."
 }
 ```
