@@ -3,12 +3,14 @@ const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
 const search=require('./api/public-search.js');
 const aiWorkforce=require('./api/ai-workforce.js');
 const publicImage=require('./api/public-image.js');
+const imageProxy=require('./api/image-proxy.js');
 const sourceHealth=require('./api/source-health.js');
 const root=__dirname;
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.ico':'image/x-icon','.webmanifest':'application/manifest+json'};
 http.createServer(async(req,res)=>{
  try{
   const url=new URL(req.url,'http://localhost');
+  if(url.pathname==='/api/image-proxy'){req.query={url:url.searchParams.get('url')||''};return await imageProxy(req,res)}
   if(url.pathname==='/api/source-health')return await sourceHealth(req,res);
   if(url.pathname==='/api/public-image'){req.query={name:url.searchParams.get('name')||'',pack:url.searchParams.get('pack')||'',barcode:url.searchParams.get('barcode')||''};return await publicImage(req,res)}
   if(url.pathname==='/api/ai-workforce')return await aiWorkforce(req,res);
