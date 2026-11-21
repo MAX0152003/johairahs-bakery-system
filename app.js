@@ -408,9 +408,11 @@ function lookupResults(){
 }
 function showPriceDialog(opener){
  const dialog=document.createElement('dialog');
- dialog.className='product-detail-dialog';
- dialog.setAttribute('aria-label','Product price details');
- dialog.innerHTML='<button type="button" class="btn outline small close-detail" autofocus>Close</button><section class="panel price-panel price-v6"></section>';
+ const fromCatalog=Boolean(opener?.matches?.('[data-catalog-product]'));
+ dialog.className='product-detail-dialog'+(fromCatalog?' catalog-approved-dialog':'');
+ dialog.setAttribute('aria-label',fromCatalog?'Approved store product details':'Product price details');
+ const detailHeading=fromCatalog?'OWNER-APPROVED PRICE':selectedPublic()?'PUBLIC PRODUCT REFERENCE':state.aiReference&&!state.lookup?'AI IDENTIFICATION':'PRODUCT DETAILS';
+ dialog.innerHTML='<div class="detail-dialog-header"><span>'+detailHeading+'</span><button type="button" class="close-detail" aria-label="Close product details" title="Close product details">✕</button></div><section class="panel price-panel price-v6"></section>';
  document.body.append(dialog);
  const panel=dialog.querySelector('section');
  panel.innerHTML=priceDetailView();
