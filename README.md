@@ -1,6 +1,6 @@
-# Johairah's Bakery & Mini Store — Version 16
+# Johairah's Bakery & Mini Store — Version 17
 
-This version adds an authenticated Supabase Edge Function (`product-search`) and Google-Lens-style camera/search controls. **Activation requires the Owner to set `GEMINI_API_KEY` in Supabase.**
+Free public-product search, Owner-approved prices, and barcode/OCR scanning work without a Gemini key or paid subscription. Optional Gemini photo identification requires `GEMINI_API_KEY` as a Supabase secret and remains subject to Google's free quota. Google Search is an explicit external web-search link, not paid embedded Search Grounding.
 
 Full steps: [`docs/GEMINI_SETUP.md`](docs/GEMINI_SETUP.md). Gemini source summaries are reference-only and cannot set Owner-approved prices.
 
@@ -10,6 +10,18 @@ A responsive, installable Progressive Web App for Owner and Staff. Built with va
 
 **GitHub-connected website:** https://johairahs-bakery-system.vercel.app  
 **Supabase project:** `zeofwszebbvfiemrafjp` (Singapore)
+
+## V17 — Rich public references and free Google search access
+
+- **Public references:** Restore visual cards displaying different matching product variants, photos, brands, sizes, source names and available source-backed peso prices. Open Food Facts searches return up to 20 candidate records and the public API can provide up to 24 distinct results.
+- **Google Web:** A **Search Google** button opens real Google web results in a new tab, using the product name/barcode and Philippine-price terms. It is not an integrated Google API, does not scrape Google results, and requires no paid key. Staff independently verify any retailer's price.
+- **Scanner:** Barcode and local OCR remain first; Google Lens opens separately for manual photo upload when desired. Gemini photo recognition is opt-in through **Try AI on photo** rather than an automatic quota-consuming fallback.
+- **Owner approval:** Public price observations, AI descriptions and staff estimates never overwrite a product's approved selling price or grant Staff catalog publishing rights.
+- **Catalog visuals:** Staff cards prioritize the Owner's own uploaded product images, preserve full packaging proportions, run safe best-effort plain-background cutouts when permitted by CORS, and use light, reduced-motion-aware 2.5D transforms. Actual complex photo background removal is not guaranteed.
+- **Profile:** Header avatar uses contain instead of crop; Profile has a clearly separated logout action at its very bottom.
+- **AI popup:** Improved readable identification display, product details/specs and a free Google verification link; unverified data remains explicitly identified.
+- **Responsive UX:** Accessible icons/targets, 2-column phone reference/catalog grids, no deliberate horizontal scroll; optional AI requests still respect provider quotas.
+- **Regression testing:** Verify UI at phone, tablet and desktop sizes; test text search, camera permission, barcode, owner photo display, Google exit links, modal selection, and signout on physical devices before store use.
 
 ## V16 — Reliable barcode verification, Owner photo coverage and camera fallback
 
