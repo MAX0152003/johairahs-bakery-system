@@ -1,0 +1,26 @@
+/* Gemini Lens — accessible, responsive additions to Price Lookup */
+.gemini-lens-entry .searchbar-wrap{position:relative}
+.gemini-lens-entry .searchbar-wrap .searchinput{padding-right:110px!important}
+.gemini-lens-entry .clear-search{right:58px!important}
+.gemini-lens-camera{position:absolute;right:7px;top:50%;transform:translateY(-50%);width:45px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:12px;color:#7b523d;cursor:pointer;background:#f5eee4;border:1px solid #e6d9c9;transition:background .15s ease}
+.gemini-lens-camera:hover,.gemini-lens-camera:focus-within{background:#eae0d3;outline:2px solid #a37c57;outline-offset:1px}
+.gemini-lens-camera input{position:absolute;opacity:0;width:100%;height:100%;inset:0;cursor:pointer;font-size:0}
+#lookupSubmit{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.gemini-lens-panel{margin:17px 0 6px;padding:15px;border-radius:18px;border:1px solid #dfd0bc;background:linear-gradient(135deg,#fffdf9,#f6f7f7);box-shadow:0 4px 22px rgba(45,40,34,.06);min-width:0}
+.gemini-lens-panel[hidden]{display:none!important}
+.gemini-panel-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}
+.gemini-panel-title{font-weight:800;font-size:14px;letter-spacing:-.01em;color:#554534}
+.gemini-dismiss{background:transparent;border:0;font-size:23px;line-height:1;cursor:pointer;color:#80705f;width:35px;height:35px;border-radius:9px}
+.gemini-dismiss:hover{background:#ede8e0}
+.gemini-progress{display:flex;align-items:center;gap:12px}
+#geminiImagePreview{object-fit:contain;width:76px;height:76px;background:white;border-radius:12px;border:1px solid #eee1d5}
+#geminiImagePreview[hidden]{display:none!important}
+#geminiStatus{font-size:12px;color:#457058;line-height:1.45;margin:6px 0;flex:1}
+#geminiStatus.is-error{color:#a33232}
+.gemini-summary-text{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;color:#39332e;line-height:1.7;padding-top:8px}
+#geminiSources h4{font-size:12px;color:#72604d;margin:14px 0 8px}
+.gemini-source-links{display:flex;flex-wrap:wrap;gap:7px}
+.gemini-source-links a{max-width:100%;padding:8px 10px;border-radius:10px;background:#e8f0ea;color:#24543c;font-size:11px;text-decoration:none;overflow-wrap:anywhere}
+.gemini-source-links a:hover{text-decoration:underline}
+.gemini-reference-note{display:block;font-size:10px;margin-top:14px;color:#896f5c}
+@media(max-width:640px){.gemini-lens-panel{padding:12px}.gemini-lens-camera{width:43px;height:42px}.gemini-lens-entry .searchbar-wrap .searchinput{padding-right:102px!important}.gemini-summary-text{font-size:12px}}
