@@ -1,4 +1,14 @@
-# Johairah's Bakery & Mini Store — V8
+# Johairah's Bakery & Mini Store — Unified Price Lookup V12
+
+## Unified Free-Tier Price Lookup — text, camera and barcode
+
+- **One search area:** Price Lookup displays Owner-approved matches, free public product references and Gemini identification together. The separate Gemini panel and repeated ungrounded-source warning have been removed.
+- **Both camera controls:** The Lens-style camera icon in the search input and the **Scan / identify** camera use the same Gemini photo-identification pathway. After identification, the app searches the local catalog and available free reference providers using the identified product name/weight. Scanned barcodes still prioritize the local approved catalog.
+- **Free-tier friendly:** Google Search Grounding stays **off** (no new billing or API key). Gemini identifies a product only; real PHP prices and photos come independently from Open Food Facts, Open Prices, PinoyNegosyo and any other configured public provider. No guessed PHP price is presented as a verified retail offer.
+- **Details:** Select a result for a large photo, name, size, source and PHP reference price where available. An AI-only match displays **Price unavailable** and allows a Staff estimate clearly marked as unapproved.
+- **Owner approval:** Existing authenticated public searches save plausible source-linked discoveries into the Owner Review queue. Unverified AI-only identification never creates a sellable product or modifies an Owner-approved price.
+- **Performance:** Camera photos are compressed in the browser before secure Supabase Edge Function submission. Gemini text calls are debounced and automatic only when no approved match exists, with server-side quotas.
+- **Compatibility:** Responsive mobile, tablet, and Windows desktop UI. The merged flow was tested at 375px, 820px and 1440px widths using mocked product and AI responses; physical camera accuracy still needs testing.
 
 ## Gemini-powered Price Lookup (Supabase Edge Function)
 
