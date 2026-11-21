@@ -128,9 +128,52 @@ Deno.serve(async (req: Request) => {
     });
     const result = await response.json();
     if (!response.ok) {
-      const code = response.status === 429 ? 429 : response.status === 400 ? 502 : 503;
-      return reply(req, code, {
-        error: response.status === 429 ? "Gemini rate limit or billing quota reached." : "Gemini search unavailable. Check model, API key, and billing settings.",
+      // Return a safe, actionable classification without exposing the API key,
+      // Google project identifiers, or raw upstream response details to Staff.
+      const upstreamStatus = String(result?.error?.status || "UNKNOWN").slice(0, 48);
+      const detail = String(result?.error?.message || "").toLowerCase();
+      let diagnosticCode = "GOOGLE_API_ERROR";
+      let message = "Gemini returned a service error. Check the Google API project in AI Studio.";
+      let httpStatus = 502;
+      if (response.status === 401 || /api.key.invalid|api key not valid|api_key_invalid|invalid api key|invalid authentication/.test(detail)) {
+        diagnosticCode = "GEMINI_INVALID_KEY";
+        message = "Google rejected the Gemini API key. Check GEMINI_API_KEY in Supabase Edge Function Secrets.";
+        httpStatus = 503;
+      } else if (/denied access|blocked project|project has been denied/.test(detail)) {
+        diagnosticCode = "GEMINI_PROJECT_RESTRICTED";
+        message = "Google has restricted this AI Studio project. Check the project's API access status.";
+        httpStatus = 503;
+      } else if (/billing|paid tier|payment|not available on the free|free tier|grounding.*(disabled|unsupported|not available)/.test(detail)) {
+        diagnosticCode = "GEMINI_BILLING_OR_GROUNDING";
+        message = "Google Search Grounding is unavailable on this API project's plan or configuration. Check AI Studio billing and grounding access.";
+        httpStatus = 503;
+      } else if (response.status === 429 || upstreamStatus === "RESOURCE_EXHAUSTED") {
+        diagnosticCode = "GEMINI_QUOTA";
+        message = "Google Gemini quota exceeded. Check AI Studio rate limits and billing.";
+        httpStatus = 429;
+      } else if (response.status === 404 || upstreamStatus === "NOT_FOUND") {
+        diagnosticCode = "GEMINI_MODEL_NOT_FOUND";
+        message = "Google reports gemini-2.5-flash is unavailable for this API key. Check available models in AI Studio.";
+        httpStatus = 503;
+      } else if (response.status === 403) {
+        diagnosticCode = "GEMINI_PERMISSION_DENIED";
+        message = "Google denied the Gemini request (HTTP 403). Check API key restrictions and project permissions.";
+        httpStatus = 503;
+      } else if (response.status === 400) {
+        diagnosticCode = "GEMINI_INVALID_REQUEST";
+        message = "Google rejected this Gemini request (HTTP 400). Check model support and Google Search Grounding access.";
+        httpStatus = 502;
+      } else if (response.status >= 500) {
+        diagnosticCode = "GEMINI_UPSTREAM_UNAVAILABLE";
+        message = "Google Gemini is temporarily unavailable. Retry later.";
+        httpStatus = 503;
+      }
+      console.warn("Gemini upstream failure", { httpStatus: response.status, upstreamStatus, diagnosticCode });
+      return reply(req, httpStatus, {
+        error: message,
+        diagnosticCode,
+        googleStatus: response.status,
+        googleErrorStatus: upstreamStatus,
       });
     }
     const candidate = result?.candidates?.[0];
