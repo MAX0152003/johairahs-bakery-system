@@ -562,14 +562,14 @@ async function searchExternal(q=state.search){
  updateOnlinePanel();
  try{
   const key=q.toLocaleLowerCase('en');
-  let data=publicSearchCache.get(key);
+  let data=publicSearchCache.get(key);if(data&&Date.now()-Number(data._cachedAt||0)>5*60*1000){publicSearchCache.delete(key);data=null;}
   if(!data){
    const {data:{session}}=await db.auth.getSession();const response=await fetch('/api/public-search?q='+encodeURIComponent(q),{signal:controller.signal,headers:{Accept:'application/json',...(session?.access_token?{Authorization:'Bearer '+session.access_token}:{})}});
    if(!response.ok)throw Error('Internet product search unavailable');
    data=await response.json();
    if(!Array.isArray(data.products))throw Error('Invalid product search response');
-   if(publicSearchCache.size>80)publicSearchCache.delete(publicSearchCache.keys().next().value);
-   publicSearchCache.set(key,data);
+   if(publicSearchCache.size>60)publicSearchCache.delete(publicSearchCache.keys().next().value);
+   publicSearchCache.set(key,{...data,_cachedAt:Date.now()});
   }
   if(controller.signal.aborted||state.externalQuery!==q||state.page!=='lookup')return;
   state.externalResults=data.products.slice(0,24);
@@ -705,11 +705,11 @@ async function scanCamera(){
  const video=modal.querySelector('video');
  const close=()=>{if(closed)return;closed=true;state.scanning=false;if(timer)clearTimeout(timer);try{controls?.stop()}catch{}if(video)video.srcObject=null;stream?.getTracks().forEach(t=>t.stop());modal.remove()};
  const found=code=>{if(closed)return;code=String(code||'').trim();if(!code)return;
-  const internal=state.products.some(p=>String(p.sku||'').toLowerCase()===code.toLowerCase());
+  const internal=state.products.some(p=>String(p.sku||'').toLowerCase()===code.toLowerCase()||String(p.barcode||'')===code);
   if(!internal&&!validGtin(code)){const hint=modal.querySelector('#cameraStatus');if(hint)hint.textContent='Barcode failed checksum or unsupported type · try again or search by name.';lastSeen='';stableReads=0;return;}
   const now=Date.now();stableReads=code===lastSeen&&now-lastAt<2600?stableReads+1:1;lastSeen=code;lastAt=now;
   const hint=modal.querySelector('#cameraStatus');if(hint)hint.textContent=stableReads<2?'Barcode detected · hold steady to confirm':'Barcode confirmed';
-  if(stableReads>=2){close();lookupCode(code)}
+  if(stableReads>=2){try{navigator.vibrate?.(45)}catch{}close();lookupCode(code)}
  };
  modal.querySelector('#closeScan').onclick=close;
  modal.querySelector('#manualBarcodeForm')?.addEventListener('submit',e=>{e.preventDefault();const code=modal.querySelector('#manualBarcodeInput')?.value?.trim()||'';if(!code)return;const known=state.products.some(p=>p.active!==false&&(barcodeEquivalent(p.barcode,code)||String(p.sku||'').toLowerCase()===code.toLowerCase()));if(!known&&!validGtin(code)){modal.querySelector('#cameraStatus').textContent='Enter a valid barcode, or an existing store SKU.';return;}close();lookupCode(code)});
@@ -720,8 +720,8 @@ async function scanCamera(){
    if(closed){stream.getTracks().forEach(t=>t.stop());return}
    video.srcObject=stream;await video.play();modal.querySelector('#cameraStatus').textContent='Hold the barcode steady for two reads, or identify the front label.';
    if('BarcodeDetector' in window){
-    const supported=await BarcodeDetector.getSupportedFormats?.()||['ean_13','ean_8','upc_a','upc_e','code_128','code_39','itf'];const valid=['ean_13','ean_8','upc_a','upc_e','code_128','code_39','itf'].filter(f=>supported.includes(f));if(!valid.length)throw Error('No supported barcode formats');const detector=new BarcodeDetector({formats:valid});
-    const loop=async()=>{if(closed)return;if(document.hidden){timer=setTimeout(loop,300);return}try{const results=await detector.detect(video);if(results.length)found(results[0].rawValue)}catch{}if(!closed)timer=setTimeout(loop,250)};loop();
+    const supported=await BarcodeDetector.getSupportedFormats?.()||['ean_13','ean_8','upc_a','upc_e','code_128','code_39','itf'];const valid=['ean_13','ean_8','upc_a','upc_e','code_128','code_39','itf','qr_code','data_matrix'].filter(f=>supported.includes(f));if(!valid.length)throw Error('No supported barcode formats');const detector=new BarcodeDetector({formats:valid});
+    const loop=async()=>{if(closed)return;if(document.hidden){timer=setTimeout(loop,300);return}try{const results=await detector.detect(video);if(results.length)for(const hit of results){const raw=String(hit.rawValue||'');if(validGtin(raw)||state.products.some(p=>p.sku===raw||p.barcode===raw)){found(raw);break}}}catch{}if(!closed)timer=setTimeout(loop,250)};loop();
    }else{
     modal.querySelector('#cameraStatus').textContent='Loading barcode scanner for this browser…';
     const {BrowserMultiFormatReader}=await import('https://esm.sh/@zxing/browser@0.1.5');
