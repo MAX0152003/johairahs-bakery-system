@@ -1,11 +1,13 @@
 'use strict';
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
 const search=require('./api/public-search.js');
+const aiWorkforce=require('./api/ai-workforce.js');
 const root=__dirname;
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.ico':'image/x-icon','.webmanifest':'application/manifest+json'};
 http.createServer(async(req,res)=>{
  try{
   const url=new URL(req.url,'http://localhost');
+  if(url.pathname==='/api/ai-workforce')return await aiWorkforce(req,res);
   if(url.pathname==='/api/public-search'){
    req.query={q:url.searchParams.get('q')||''};
    return await search(req,res);
