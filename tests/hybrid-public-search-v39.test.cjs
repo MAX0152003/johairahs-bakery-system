@@ -48,21 +48,26 @@ test('No invented matches and no paid search are enabled',()=>{
  assert.ok(!api.includes("const DATE_PINOY = '2026-01-31'"));
 });
 
-test('No free source search is triggered from every input keystroke',()=>{
+test('V41 restores old live product list with safe idle delay',()=>{
  const app=content('app.js');
  const start=app.indexOf("$('#scanInput')?.addEventListener('input'");
  const end=app.indexOf("$('#scanInput')?.addEventListener('keydown'",start);
  assert.ok(start>0&&end>start);
  const handler=app.slice(start,end);
- assert.ok(!handler.includes('schedulePublicSearch(state.search)'));
- assert.ok(handler.includes('onlineController?.abort()'));
+ assert.ok(handler.includes('updateLookupUI();schedulePublicSearch(state.search)'));
+ assert.ok(app.includes('onlineTimer=setTimeout(()=>searchExternal(q),immediate?0:1100)'));
  assert.ok(app.includes('schedulePublicSearch(q,true)'));
+ assert.ok(app.includes('public-reference-visual'));
+ assert.ok(app.includes('reference-row-copy'));
+ assert.ok(app.includes('public-source-label'));
+ assert.ok(!app.includes('public-source-confidence'));
+ assert.ok(!app.includes('wider web links below'));
 });
 
 test('Free product source search respects rate limits and caching',()=>{
  const api=content('api/public-search.js');
  assert.ok(api.includes("'/cgi/search.pl?action=process&search_simple=1&json=1&search_terms='"));
- assert.ok(api.includes('keywordSearchTimes.length>=2'));
+ assert.ok(api.includes('keywordSearchTimes.length>=8'));
  assert.ok(api.includes('rate_limited'));
  assert.ok(api.includes('pinoyDocument.expires'));
 });
