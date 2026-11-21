@@ -143,9 +143,15 @@ Deno.serve(async (req: Request) => {
       title: String(chunk.web?.title || "Google Search source").slice(0, 160),
       url: safeWebUrl(chunk.web?.uri),
     })).filter((s: { url: string | null }) => s.url).slice(0, 10);
+    // Google-provided attribution/search suggestions (not synthesized or rewritten).
+    // The frontend renders this only inside a sandboxed iframe.
+    const snippet = candidate?.groundingMetadata?.searchEntryPoint?.renderedContent;
+    const searchEntryPoint = typeof snippet === "string" && snippet.length <= 20_000
+      ? { renderedContent: snippet } : null;
     return reply(req, 200, {
       model: MODEL, text: text || "No product identification was returned.",
-      groundingMetadata: { groundingChunks }, groundingChunks, sources,
+      groundingMetadata: { groundingChunks, ...(searchEntryPoint ? { searchEntryPoint } : {}) },
+      groundingChunks, searchEntryPoint, sources,
       grounded: sources.length > 0,
       // Always disclose the estimate-vs-approved distinction to the UI.
       disclaimer: "AI/web reference only; not a Johairah's approved price. Verify item, size, and source date.",
