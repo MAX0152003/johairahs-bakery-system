@@ -1,0 +1,23 @@
+/* V33: balanced catalog photography and a compact integrated scanner. */
+.staff-catalog-page .store-product-visual,
+.catalog-approved-dialog .product-display-stage{background:#fff!important;isolation:isolate!important}
+.staff-catalog-page .store-product-visual img,
+.catalog-approved-dialog .product-display-stage img{object-fit:contain!important;object-position:center!important;transform:none!important;filter:none!important;mix-blend-mode:normal!important}
+.catalog-approved-dialog .product-display-stage{cursor:zoom-in}
+.catalog-approved-dialog .product-display-stage img{cursor:zoom-in}
+.scan-auto-option{display:flex;align-items:center;gap:8px;margin-top:11px;font-size:11px;font-weight:650;line-height:1.45;color:#635343;cursor:pointer}
+.scan-auto-option input{height:17px;width:17px;accent-color:#73513a;flex:0 0 17px}
+.catalog-photo-lightbox{position:fixed!important;inset:0!important;box-sizing:border-box!important;margin:auto!important;padding:0!important;border:1px solid #e6d9c7!important;border-radius:19px!important;width:min(680px,calc(100vw - 18px))!important;max-width:100%!important;height:min(87dvh,820px)!important;max-height:87dvh!important;overflow:hidden!important;background:#fffdfa!important;color:#3a2c1f!important;box-shadow:0 28px 90px #1f1b15a0}
+.catalog-photo-lightbox:not([open]){display:none!important}
+.catalog-photo-lightbox[open]{display:flex!important;flex-direction:column!important}
+.catalog-photo-lightbox::backdrop{background:#1e1a16c7;backdrop-filter:blur(3px)}
+.catalog-lightbox-header{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:61px;box-sizing:border-box;padding:12px 15px;border-bottom:1px solid #eee2d5}
+.catalog-lightbox-header strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.catalog-lightbox-actions{display:flex;align-items:center;gap:7px;flex:0 0 auto}
+.catalog-lightbox-actions button{background:#f7f1e9;border:1px solid #e2d5c6;border-radius:10px;color:#4d392a;min-height:37px;padding:8px 12px;cursor:pointer;font-size:12px;font-weight:700}
+.catalog-lightbox-actions button:last-child{width:38px;font-size:16px;padding:8px;display:grid;place-items:center}
+.catalog-lightbox-surface{box-sizing:border-box;flex:1;min-height:0;width:100%;display:grid;place-items:center;padding:18px;overflow:auto;overscroll-behavior:contain;background:#fff}
+.catalog-lightbox-surface img{display:block;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;object-position:center;user-select:none;-webkit-user-drag:none}
+.catalog-lightbox-surface img.is-zoomed{transform:scale(1.65);transform-origin:center;cursor:zoom-out}
+@media(max-width:600px){.catalog-photo-lightbox{height:min(83dvh,680px)!important}.catalog-lightbox-header{padding:10px 12px}.catalog-lightbox-surface{padding:10px}.catalog-lightbox-header strong{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.catalog-lightbox-surface img{transition:none!important}}
