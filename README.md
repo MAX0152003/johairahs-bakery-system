@@ -2,7 +2,7 @@
 
 ## Gemini-powered Price Lookup (Supabase Edge Function)
 
-Gemini 2.5 Flash with Google Search Grounding is integrated into the search bar and product-photo camera. The backend is deployed at `supabase/functions/product-search`. **The Owner must add `GEMINI_API_KEY` in Supabase Secrets to activate live Gemini responses.** No Gemini secret is needed in Vercel. Setup: [Gemini configuration guide](docs/GEMINI_SETUP.md). Gemini price estimates are references only, never Owner-approved store prices.
+Gemini **3.5 Flash-Lite** (3.1 Flash-Lite backup) supports product-name/photo identification through the authenticated Supabase `product-search` Edge Function. **Basic AI identification runs without Google Search Grounding by default** so free-tier users do not receive Grounding HTTP 429 errors. The Owner must set `GEMINI_API_KEY` in Supabase Secrets. To enable live Google-grounded store links/prices after Google API billing is active, additionally set `GEMINI_GROUNDING_ENABLED=true` in Supabase Secrets. No Gemini key belongs in Vercel. See [Gemini setup](docs/GEMINI_SETUP.md). Internet references never override Owner-approved prices.
 
 A responsive, installable Progressive Web App for Owner and Staff. Built with vanilla JavaScript, CSS, Supabase, and Vercel functions.
 
