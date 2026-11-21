@@ -27,6 +27,9 @@ module.exports=async(req,res)=>{
   const check=await fetch((process.env.SUPABASE_URL||'https://zeofwszebbvfiemrafjp.supabase.co')+'/auth/v1/user',{headers:{apikey:publicKey,Authorization:'Bearer '+token},signal:AbortSignal.timeout(3700)});
   if(!check.ok)return reply(res,401,{error:'Session expired; please sign in again'});
   const user=await check.json();if(!user.id)return reply(res,401,{error:'Invalid account'});
+  const profile=await fetch((process.env.SUPABASE_URL||'https://zeofwszebbvfiemrafjp.supabase.co')+'/rest/v1/profiles?select=role,active&user_id=eq.'+encodeURIComponent(user.id),{headers:{apikey:publicKey,Authorization:'Bearer '+token},signal:AbortSignal.timeout(3600)});
+  if(!profile.ok)return reply(res,403,{error:'Active team membership required'});
+  const records=await profile.json();if(!Array.isArray(records)||!records.some(x=>x.active&&['owner','staff'].includes(x.role)))return reply(res,403,{error:'Active team membership required'});
  }catch{return reply(res,503,{error:'Could not validate account'});}
  const body=typeof req.body==='string'?(()=>{try{return JSON.parse(req.body)}catch{return null}})():req.body;
  const image=body?.image;const mime=body?.mime_type;

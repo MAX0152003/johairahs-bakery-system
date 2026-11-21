@@ -1,6 +1,6 @@
-const CACHE='johairahs-shell-v8';
-const SCRIPTS='johairahs-scripts-v8';
-const STATIC=['/','/index.html','/style.css?v=8','/app.js?v=8','/config.js','/icon.svg','/icon-192.png','/icon-512.png','/apple-touch-icon.png','/manifest.webmanifest'];
+const CACHE='johairahs-shell-v9';
+const SCRIPTS='johairahs-scripts-v9';
+const STATIC=['/','/index.html','/style.css?v=9','/app.js?v=9','/config.js','/icon.svg','/icon-192.png','/icon-512.png','/apple-touch-icon.png','/manifest.webmanifest'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(STATIC)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>![CACHE,SCRIPTS].includes(k)).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',event=>{

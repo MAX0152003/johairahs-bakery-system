@@ -9,9 +9,10 @@ const norm = s => clean(s,500).toLowerCase().normalize('NFKD').replace(/[\u0300-
 const httpsUrl = s => /^https:\/\/[^\s]+$/i.test(String(s||'')) ? String(s).slice(0,600) : '';
 const money = v => {const n=Number(v);return Number.isFinite(n)&&n>0&&n<200000 ? Math.round(n*100)/100:null;};
 const firstSize = s => clean(String(s||'').match(/\b\d+(?:[.,]\d+)?\s?(?:kg|g|grams?|mg|ml|l|liters?|oz|pcs?|pieces?|sachets?)\b/i)?.[0]||'',40);
+const packKey=s=>{const m=String(s||'').match(/(\d+(?:\.\d+)?)\s*(kg|ml|l|g|pcs|pc|pieces)\b/i);if(!m)return '';let n=Number(m[1]),unit=m[2].toLowerCase();if(unit==='kg'){n*=1000;unit='g'}else if(unit==='l'){n*=1000;unit='ml'}else if(unit==='pc'||unit==='pieces')unit='pcs';return String(n)+unit};
 const getJSON = async (url,ms=6500,headers=HEADERS) => {const r=await fetch(url,{headers,signal:AbortSignal.timeout(ms)});if(!r.ok)throw Error('source_'+r.status);return r.json()};
 const getHTML = async (url,ms=4800)=>{const r=await fetch(url,{headers:{'User-Agent':HEADERS['User-Agent'],Accept:'text/html'},signal:AbortSignal.timeout(ms)});if(!r.ok)throw Error('html_'+r.status);return r.text()};
-function score(name,q){const n=norm(name),s=norm(q);if(!n||!s)return 0;const terms=s.split(' ').filter(t=>t.length>=2);if(!terms.length)return 0;const matched=terms.filter(t=>n.includes(t)).length;if(matched<Math.max(1,terms.length-1))return 0;return (matched===terms.length?80:0)+(n===s?100:0)+(n.startsWith(s)?60:0)+(n.includes(s)?30:0)+matched*12;}
+function score(name,q){const n=norm(name),s=norm(q);if(!n||!s)return 0;if(packKey(q)&&packKey(name)&&packKey(q)!==packKey(name))return 0;const terms=s.split(' ').filter(t=>t.length>=2);if(!terms.length)return 0;const matched=terms.filter(t=>n.includes(t)).length;if(matched<Math.max(1,terms.length-1))return 0;return (matched===terms.length?80:0)+(n===s?100:0)+(n.startsWith(s)?60:0)+(n.includes(s)?30:0)+matched*12;}
 function decodeHTML(s){return String(s||'').replace(/<[^>]*>/g,' ').replace(/&nbsp;|&#160;/gi,' ').replace(/&amp;/gi,'&').replace(/&quot;/gi,'"').replace(/&#039;|&#39;/gi,"'").replace(/&#8369;/g,'₱').replace(/&[a-z]+;/gi,' ').replace(/\s+/g,' ').trim();}
 function parsePinoyPriceList(markup,q){
  const records=[];const rows=String(markup||'').match(/<tr\b[^>]*>[\s\S]*?<\/tr>/gi)||[];
@@ -55,7 +56,7 @@ function parseSnippetPrice(text){
 }
 async function brave(q){
  if(!process.env.BRAVE_SEARCH_API_KEY)return [];
- try{const url='https://api.search.brave.com/res/v1/web/search?'+new URLSearchParams({q:q+' price Philippines ₱ 2026 grocery',country:'PH',search_lang:'en',count:'6'});
+ try{const url='https://api.search.brave.com/res/v1/web/search?'+new URLSearchParams({q:q+' price Philippines ₱ '+new Date().getFullYear()+' grocery',country:'PH',search_lang:'en',count:'6'});
  const data=await getJSON(url,5400,{'x-subscription-token':process.env.BRAVE_SEARCH_API_KEY,Accept:'application/json'});
  return (data.web?.results||[]).filter(x=>httpsUrl(x.url)&&score(x.title+' '+x.description,q)>0).slice(0,5).map(x=>{
   const price=parseSnippetPrice(x.description);
@@ -94,7 +95,7 @@ async function openAISearch(q){
 }
 const reply=(res,status,body,maxage=0)=>{res.statusCode=status;res.setHeader('Content-Type','application/json; charset=utf-8');res.setHeader('Cache-Control',maxage?`public, s-maxage=${maxage}, stale-while-revalidate=300`:'no-store');res.end(JSON.stringify(body));};
 function merge(products,q){
- const map=new Map();for(const p of products){const key=p.code||norm(p.product_name)+'|'+norm(p.quantity);const prior=map.get(key)||[...map.values()].find(x=>norm(x.product_name)===norm(p.product_name)&&(firstSize(x.quantity||x.product_name)===firstSize(p.quantity||p.product_name))); 
+ const map=new Map();for(const p of products){const key=p.code||norm(p.product_name)+'|'+packKey(p.quantity||p.product_name);const prior=map.get(key)||[...map.values()].find(x=>norm(x.product_name)===norm(p.product_name)&&(packKey(x.quantity||x.product_name)===packKey(p.quantity||p.product_name))); 
  if(!prior){map.set(key,p);continue}
  // Prefer real packaging photos and newer observed prices; keep source provenance.
  if(!prior.image_url&&!prior.image_front_small_url&&(p.image_url||p.image_front_small_url)){prior.image_url=p.image_url;prior.image_front_small_url=p.image_front_small_url}
@@ -109,7 +110,9 @@ async function premiumAllowed(req){
  const url=process.env.SUPABASE_URL||'https://zeofwszebbvfiemrafjp.supabase.co';
  const publicKey=process.env.SUPABASE_PUBLISHABLE_KEY||process.env.SUPABASE_ANON_KEY;
  if(!token||!publicKey)return false;
- try{const r=await fetch(url+'/auth/v1/user',{headers:{Authorization:`Bearer ${token}`,apikey:publicKey},signal:AbortSignal.timeout(3200)});if(!r.ok)return false;const data=await r.json();return !!data.id;}catch{return false}
+ try{const r=await fetch(url+'/auth/v1/user',{headers:{Authorization:`Bearer ${token}`,apikey:publicKey},signal:AbortSignal.timeout(3200)});if(!r.ok)return false;const data=await r.json();if(!data.id)return false;
+  const p=await fetch(url+'/rest/v1/profiles?select=role,active&user_id=eq.'+encodeURIComponent(data.id),{headers:{Authorization:`Bearer ${token}`,apikey:publicKey,Accept:'application/json'},signal:AbortSignal.timeout(3200)});
+  if(!p.ok)return false;const records=await p.json();return Array.isArray(records)&&records.some(x=>x.active&&['staff','owner'].includes(x.role));}catch{return false}
 }
 module.exports=async(req,res)=>{
  if(req.method!=='GET'){res.setHeader('Allow','GET');return reply(res,405,{error:'Method not allowed'})}
