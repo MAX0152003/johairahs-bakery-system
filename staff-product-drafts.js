@@ -10,7 +10,7 @@
   const page=document.querySelector('.staff-catalog-page');if(!page||page.querySelector('#staffDraftProduct'))return;
   const user=await account();if(user?.role!=='staff')return;
   const section=document.createElement('section');section.id='staffDraftProduct';section.className='staff-draft-product';
-  section.innerHTML='<button type="button" class="staff-draft-toggle" aria-label="Suggest product" title="Suggest product for Owner approval">＋</button><dialog class="staff-draft-dialog" aria-label="Suggest product for Owner approval"><div class="staff-draft-dialog-head"><div><small>STAFF PROPOSAL</small><h3>Suggest a product</h3></div><button type="button" class="staff-draft-close" aria-label="Close product form">✕</button></div><form class="staff-draft-form"><div class="staff-draft-fields"><label>Product name<input name="product_name" required maxlength="180" placeholder="Exact brand and product name"></label><label>Brand<input name="brand" maxlength="80" placeholder="Brand"></label><label>Pack size<input name="pack_size" maxlength="60" placeholder="e.g. 250 g"></label><label>Barcode<input name="barcode" inputmode="numeric" pattern="[0-9]{8,14}" placeholder="Optional"></label><label>Category<input name="category" maxlength="70" placeholder="General"></label><label>Estimated selling price (₱)<input name="estimated_price" required type="number" min="0.01" max="200000" step="0.01" inputmode="decimal"></label><label class="staff-draft-wide">Product photo<input type="file" name="photo" accept="image/png,image/jpeg,image/webp" capture="environment"></label><div class="staff-draft-wide staff-photo-reader"><button type="button" class="staff-read-label-button">◎ Read product label from photo</button><small>Optional on-device OCR and barcode reading · review suggestions before submitting</small></div><label class="staff-draft-wide">Product details<textarea name="description" maxlength="900" rows="3" placeholder="Description, variant and other details"></textarea></label></div><div class="staff-autofill-bar"><button type="button" class="staff-autofill-button">✦ Find product details & photo</button><small class="staff-autofill-status" role="status" aria-live="polite">Type a name or barcode. Matching fields will fill automatically.</small></div><div class="staff-matched-photo" hidden><img alt="Public reference image for verification" loading="lazy"/><div><strong>Matched public product photo</strong><small class="staff-matched-photo-source"></small><button type="button" class="staff-remove-matched-photo">Remove photo</button></div></div><p>Suggested information must be reviewed. Public prices are references, not approved store prices.</p><button type="submit" class="staff-draft-submit">Send for Owner approval</button></form></dialog>';
+  section.innerHTML='<button type="button" class="staff-draft-toggle" aria-label="Suggest product" title="Suggest product for Owner approval">＋</button><dialog class="staff-draft-dialog" aria-label="Suggest product for Owner approval"><div class="staff-draft-dialog-head"><div><small>STAFF PROPOSAL</small><h3>Suggest a product</h3></div><button type="button" class="staff-draft-close" aria-label="Close product form">✕</button></div><form class="staff-draft-form"><div class="staff-draft-fields"><label>Product name<input name="product_name" required maxlength="180" placeholder="Exact brand and product name"></label><label>Brand<input name="brand" maxlength="80" placeholder="Brand"></label><label>Pack size<input name="pack_size" maxlength="60" placeholder="e.g. 250 g"></label><label>Barcode<input name="barcode" inputmode="numeric" pattern="[0-9]{8,14}" placeholder="Optional"></label><label>Category<input name="category" maxlength="70" placeholder="General"></label><label>Estimated selling price (₱)<input name="estimated_price" required type="number" min="0.01" max="200000" step="0.01" inputmode="decimal"></label><label class="staff-draft-wide">Product photo<input type="file" name="photo" accept="image/png,image/jpeg,image/webp" capture="environment"></label><label class="staff-draft-wide staff-background-choice"><input type="checkbox" id="staffRemoveBackground"/> Remove plain photo background (optional)</label><div class="staff-draft-wide staff-upload-preview" hidden><img alt="Preview of photo before Owner approval"/><div><strong>Original photo</strong><small>Entire product is preserved. Background removal is used only when safe.</small></div></div><div class="staff-draft-wide staff-photo-reader"><button type="button" class="staff-read-label-button">◎ Read product label from photo</button><small>Optional on-device OCR and barcode reading · review suggestions before submitting</small></div><label class="staff-draft-wide">Product details<textarea name="description" maxlength="900" rows="3" placeholder="Description, variant and other details"></textarea></label></div><div class="staff-autofill-bar"><button type="button" class="staff-autofill-button">✦ Find product details & photo</button><small class="staff-autofill-status" role="status" aria-live="polite">Type a name or barcode. Matching fields will fill automatically.</small></div><div class="staff-matched-photo" hidden><img alt="Public reference image for verification" loading="lazy"/><div><strong>Matched public product photo</strong><small class="staff-matched-photo-source"></small><button type="button" class="staff-remove-matched-photo">Remove photo</button></div></div><p>Suggested information must be reviewed. Public prices are references, not approved store prices.</p><button type="submit" class="staff-draft-submit">Send for Owner approval</button></form></dialog>';
   page.insertBefore(section,page.querySelector('.catalog-search-box'));
   const toggle=section.querySelector('.staff-draft-toggle'),form=section.querySelector('form'),dialog=section.querySelector('dialog');
   toggle.onclick=()=>dialog.showModal();
@@ -104,6 +104,43 @@
   }
   dialog.addEventListener('close',()=>{controller?.abort();clearTimeout(timer);requestId++});
   const uploaded=getField('photo'),labelButton=form.querySelector('.staff-read-label-button');
+  const uploadPreview=form.querySelector('.staff-upload-preview'),uploadImage=uploadPreview.querySelector('img');
+  const uploadTitle=uploadPreview.querySelector('strong'),uploadHelp=uploadPreview.querySelector('small');
+  const backgroundChoice=form.querySelector('#staffRemoveBackground');
+  let uploadPreviewUrl='',previewGeneration=0;
+  const clearUploadPreview=()=>{
+   if(uploadPreviewUrl)URL.revokeObjectURL(uploadPreviewUrl);
+   uploadPreviewUrl='';uploadPreview.hidden=true;
+   uploadImage.removeAttribute('src');
+  };
+  const updateUploadPreview=async()=>{
+   const file=uploaded.files?.[0],generation=++previewGeneration;
+   clearUploadPreview();
+   if(!file||!file.type.startsWith('image/'))return;
+   try{
+    let previewBlob=file,wasRemoved=false,reason='original';
+    if(backgroundChoice.checked){
+     uploadTitle.textContent='Checking background…';
+     const {prepareProductPhoto}=await import('./product-tools.js');
+     const result=await prepareProductPhoto(file,{removeBackground:true,maxDimension:950});
+     previewBlob=result.blob;wasRemoved=result.transparent;reason=result.reason||'original';
+    }
+    if(generation!==previewGeneration||!dialog.open)return;
+    uploadPreviewUrl=URL.createObjectURL(previewBlob);
+    uploadImage.src=uploadPreviewUrl;uploadPreview.hidden=false;
+    uploadTitle.textContent=wasRemoved?'Background removed':'Full original product photo';
+    uploadHelp.textContent=wasRemoved?'Preview only · Owner will review the submitted photo.':
+      backgroundChoice.checked?'Removal was not reliable ('+reason+'). Original image preserved.':'No crop or AI editing is applied unless you choose background removal.';
+   }catch{
+    if(generation!==previewGeneration)return;
+    uploadPreviewUrl=URL.createObjectURL(file);uploadImage.src=uploadPreviewUrl;uploadPreview.hidden=false;
+    uploadTitle.textContent='Original photo retained';
+    uploadHelp.textContent='Background processing unavailable. Your photo is safe.';
+   }
+  };
+  backgroundChoice.addEventListener('change',()=>void updateUploadPreview());
+  dialog.addEventListener('close',()=>{previewGeneration++;clearUploadPreview()});
+
   let labelReading=false;
   const scanLabel=async()=>{
    const image=uploaded.files?.[0];
@@ -152,6 +189,7 @@
   };
   labelButton.onclick=scanLabel;
   uploaded.addEventListener('change',()=>{
+   void updateUploadPreview();
    photoPreview.hidden=Boolean(uploaded.files?.length)||!referencePhoto;
    if(uploaded.files?.length){
     status.textContent='Your uploaded photo will take priority over any public image.';
@@ -169,7 +207,7 @@
     if(file instanceof File&&file.size){
      if(file.size>5*1024*1024||!['image/jpeg','image/png','image/webp'].includes(file.type))throw Error('Use a JPG, PNG or WebP photo under 5 MB.');
      let prepared=file,ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[file.type],type=file.type;
-     try{const {prepareProductPhoto}=await import('./product-tools.js');const result=await prepareProductPhoto(file,{removeBackground:true,maxDimension:1200});if(result?.blob){prepared=result.blob;ext='png';type='image/png'}}catch{ /* Preserve original photo if segmentation or processing fails. */ }
+     if(backgroundChoice.checked)try{const {prepareProductPhoto}=await import('./product-tools.js');const result=await prepareProductPhoto(file,{removeBackground:true,maxDimension:1200});if(result?.blob){prepared=result.blob;ext='png';type='image/png'}}catch{ /* Preserve original photo if segmentation or processing fails. */ }
      const path=p.id+'/'+crypto.randomUUID()+'.'+ext;
      const {error:uploadError}=await db.storage.from('product-review-photos').upload(path,prepared,{upsert:false,contentType:type});
      if(uploadError)throw uploadError;
@@ -177,7 +215,7 @@
     }
     const record={submitted_by:p.id,product_name:name,brand:String(fd.get('brand')||'').trim(),pack_size:String(fd.get('pack_size')||'').trim(),barcode:String(fd.get('barcode')||'').trim(),category:String(fd.get('category')||'General').trim()||'General',description:String(fd.get('description')||'').trim(),image_url:photoUrl||referencePhoto,draft_photo_url:photoUrl,source_url:photoUrl?'':referenceSource,estimated_price:price,status:'pending'};
     const {error}=await db.from('staff_price_estimates').insert(record);if(error)throw error;
-    notify('Product draft submitted. Owner approval is required.');form.reset();referencePhoto='';referenceSource='';photoPreview.hidden=true;photoImg.removeAttribute('src');dialog.close();
+    notify('Product draft submitted. Owner approval is required.');form.reset();referencePhoto='';referenceSource='';photoPreview.hidden=true;photoImg.removeAttribute('src');clearUploadPreview();dialog.close();
    }catch(error){notify('Submission failed: '+error.message)}
    finally{busy=false;button.disabled=false;button.textContent='Send for Owner approval'}
   };
