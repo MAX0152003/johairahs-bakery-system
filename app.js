@@ -6,12 +6,66 @@ const $=s=>document.querySelector(s);
 const html=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const peso=n=>'₱'+(Number(n)||0).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
 const fmtDate=s=>s?new Date(s).toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'}):'—';
-const state={user:null,profile:null,page:'dashboard',products:[],suppliers:[],stock:[],costs:[],purchases:[],purchaseItems:[],sales:[],saleItems:[],saleCosts:[],priceHistory:[],cart:[],search:'',lookup:null,selectedPurchase:null,notice:'',busy:false,scanning:false,setupOpen:null,authTab:'login',authMessage:'',activateType:'owner',team:[],staffInvites:[],newStaffCode:null,externalResults:[],externalLoading:false,externalError:'',externalQuery:'',ocrText:'',aiSuggestions:[],cameraMessage:'',scanPreviewUrl:null,scanPreviewPending:false,mobileNavOpen:false,refunds:[],refundItems:[],refundCodeConfigured:false,referenceIndex:null,staffEstimate:null,publicSources:[],publicStatus:'',discoveries:[],discoverySources:[],selectedDiscovery:null,discoveryFilter:'pending',discoverySaveNotice:''};
+const state={user:null,profile:null,page:'dashboard',products:[],suppliers:[],stock:[],costs:[],purchases:[],purchaseItems:[],sales:[],saleItems:[],saleCosts:[],priceHistory:[],cart:[],search:'',lookup:null,selectedPurchase:null,notice:'',busy:false,scanning:false,setupOpen:null,authTab:'login',authMessage:'',activateType:'owner',team:[],staffInvites:[],newStaffCode:null,externalResults:[],externalLoading:false,externalError:'',externalQuery:'',ocrText:'',aiSuggestions:[],cameraMessage:'',scanPreviewUrl:null,scanPreviewPending:false,mobileNavOpen:false,refunds:[],refundItems:[],refundCodeConfigured:false,referenceIndex:null,staffEstimate:null,publicSources:[],publicStatus:'',discoveries:[],discoverySources:[],selectedDiscovery:null,discoveryFilter:'pending',discoverySaveNotice:'',reviewLastRead:'2000-01-01T00:00:00Z',offline:false,cacheAsOf:null};
 const icon={dashboard:'▦',products:'▤',suppliers:'♧',receipts:'▧',pricing:'₱',inventory:'▣',compare:'↗',sales:'▥',lookup:'▦',checkout:'◫',transactions:'◷',team:'♟',profile:'♙'};
 const title={discoveries:'Product review',dashboard:'Overview',products:'Product catalog',suppliers:'Suppliers',receipts:'Supplier receipts',pricing:'Selling prices',inventory:'Inventory',compare:'Supplier comparison',sales:'Sales & profit',lookup:'Price lookup',checkout:'Cashier',transactions:'My transactions',team:'Team & access',profile:'My profile'};
 const navOwner=['lookup','discoveries','dashboard','products','receipts','pricing','inventory','suppliers','compare','sales','team','checkout','profile'];
 const navStaff=['lookup','checkout','transactions','profile'];
 const owner=()=>state.profile?.role==='owner';
+const CACHE_PREFIX='jhb-approved-offline-v8-';
+const cacheKey=id=>CACHE_PREFIX+String(id||'');
+function persistApprovedCache(){
+ if(!state.user?.id||!state.profile||state.offline)return;
+ try{const record={savedAt:new Date().toISOString(),userId:state.user.id,
+  profile:{user_id:state.user.id,full_name:state.profile.full_name,role:state.profile.role,active:true},
+  products:state.products.filter(p=>p.active!==false).map(p=>({id:p.id,name:p.name,sku:p.sku,barcode:p.barcode,aliases:p.aliases||[],pack_size:p.pack_size,unit:p.unit,image_url:p.image_url,description:p.description,selling_price:p.selling_price,active:p.active}))};
+  localStorage.setItem(cacheKey(state.user.id),JSON.stringify(record));state.cacheAsOf=record.savedAt;}catch{}
+}
+function restoreOfflineCache(session){
+ if(!session?.user?.id||!session?.access_token||!session?.expires_at||session.expires_at*1000<=Date.now())return false;
+ try{const c=JSON.parse(localStorage.getItem(cacheKey(session.user.id))||'null');
+  if(!c||c.userId!==session.user.id||!c.profile?.active||!Array.isArray(c.products))return false;
+  state.user=session.user;state.profile=c.profile;state.products=c.products;state.offline=true;state.cacheAsOf=c.savedAt;
+  state.page='lookup';state.search='';state.referenceIndex=null;state.lookup=null;return true;}catch{return false}
+}
+function nameTokens(x){return String(x||'').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,' ').trim().split(/\s+/).filter(Boolean)}
+function variantKey(x){return nameTokens(x).join('')}
+function matchScore(a,b){
+ const ca=String(a.barcode||''),cb=String(b.barcode||'');
+ if(ca&&cb)return ca===cb?100:0;
+ const sa=variantKey(a.pack_size||''),sb=variantKey(b.pack_size||'');
+ if(sa&&sb&&sa!==sb)return 0;
+ const ba=variantKey(a.brand||''),bb=variantKey(b.brand||'');
+ if(ba&&bb&&ba!==bb)return 0;
+ const an=new Set(nameTokens(a.product_name||a.name)),bn=new Set(nameTokens(b.product_name||b.name));
+ if(!an.size||!bn.size)return 0;
+ const common=[...an].filter(t=>bn.has(t)).length;
+ const jaccard=common/(an.size+bn.size-common);
+ return Math.round(jaccard*100)+(sa&&sb?3:0);
+}
+function similarDiscoveryCandidates(d){return state.discoveries.filter(x=>x.id!==d.id&&x.status==='pending')
+ .map(x=>({item:x,score:matchScore(d,x)})).filter(x=>x.score>=68).sort((a,b)=>b.score-a.score).slice(0,4)}
+function catalogDuplicateCandidates(d){return state.products.map(x=>({item:x,score:matchScore(d,x)})).filter(x=>x.score>=73).sort((a,b)=>b.score-a.score).slice(0,3)}
+function priceRefsFor(d,refs){
+ const size=variantKey(d.pack_size),used=refs.filter(r=>Number(r.reference_price)>0&&r.currency!=='USD'&&(!size||!r.observed_pack_size||variantKey(r.observed_pack_size)===size));
+ const observations=used.filter(r=>r.price_kind==='observed');
+ const suggested=used.filter(r=>r.price_kind==='suggested');
+ const dated=observations.filter(r=>r.price_date).sort((a,b)=>String(b.price_date).localeCompare(String(a.price_date)));
+ const first=dated[0],last=dated[dated.length-1];
+ const priceShift=first&&last&&dated.length>1&&Number(last.reference_price)>0
+  ?Math.round((Number(first.reference_price)/Number(last.reference_price)-1)*100):null;
+ return {used,observations,suggested,priceShift,
+  bigChange:priceShift!==null&&Math.abs(priceShift)>=10&&first.price_date!==last.price_date,
+  latest:dated[0]||null};
+}
+function ownerAlerts(){if(!owner())return {unread:0,newDrafts:[],newPrices:[],changed:[]};
+ const seen=Date.parse(state.reviewLastRead||'2000-01-01')||0;
+ const newDrafts=state.discoveries.filter(d=>d.status==='pending'&&Date.parse(d.first_seen)>seen);
+ const newPrices=state.discoverySources.filter(s=>s.reference_price&&Date.parse(s.first_seen)>seen&&state.discoveries.some(d=>d.id===s.discovery_id&&d.status==='pending'));
+ const changed=state.discoveries.filter(d=>d.status==='pending'&&priceRefsFor(d,evidenceFor(d.id)).bigChange);
+ return {unread:newDrafts.length+newPrices.length,newDrafts,newPrices,changed};
+}
+
 let onlineTimer=null,onlineController=null,aiVisionModel=null;
 const avatarUrl=(p=state.profile)=>p?.avatar_path?db.storage.from('profile-photos').getPublicUrl(p.avatar_path).data.publicUrl:null;
 const avatarMarkup=(p=state.profile)=>avatarUrl(p)?`<img src="${html(avatarUrl(p))}" alt="Profile photo" loading="lazy"/>`:html((p?.full_name||'J').trim().slice(0,1).toUpperCase());
@@ -19,16 +73,31 @@ const warn=(s,good=false)=>{let n=$('#toast');if(n){n.textContent=s;n.style.back
 const errorMsg=e=>e?.message||String(e);
 const options=(items,choice='')=>items.map(x=>`<option value="${html(x.id)}" ${choice===x.id?'selected':''}>${html(x.name)}</option>`).join('');
 async function query(t,fields='*',opts={}){let q=db.from(t).select(fields);if(opts.order)q=q.order(opts.order,{ascending:false});if(opts.limit)q=q.limit(opts.limit);const {data,error}=await q;if(error)throw error;return data||[]}
-async function load(){if(!state.profile)return;try{const basic=await query('products','*',{order:'created_at'});state.products=basic;
+async function load(){if(!state.profile)return;if(state.offline){render();return;}try{const basic=await query('products','*',{order:'created_at'});state.products=basic;
  if(owner()){const [suppliers,stock,costs,purchases,items,sales,lines,ct,prices,team,staffInvites,discoveries,discoverySources]=await Promise.all([
  query('suppliers'),query('stock_balances'),query('product_costs'),query('purchases','*',{order:'created_at'}),query('purchase_items'),query('sales','*',{order:'created_at'}),query('sale_items'),query('sale_costs'),query('price_history','*',{order:'changed_at'}),query('profiles','user_id,full_name,role,active,created_at'),query('staff_invites','id,created_at,expires_at,used_at,revoked_at',{order:'created_at'}),query('product_discoveries','*',{order:'last_seen',limit:250}),query('product_discovery_sources','*',{order:'last_seen',limit:1000})]);
  Object.assign(state,{suppliers,stock,costs,purchases,purchaseItems:items,sales,saleItems:lines,saleCosts:ct,priceHistory:prices,team,staffInvites,discoveries,discoverySources});
  }else{const [sales,lines]=await Promise.all([query('sales','*',{order:'created_at'}),query('sale_items')]);state.sales=sales;state.saleItems=lines;}
  const [refunds,refundItems]=await Promise.all([query('sale_refunds','*',{order:'created_at'}),query('sale_refund_items')]);state.refunds=refunds;state.refundItems=refundItems;
  if(owner()){const {data}=await db.rpc('refund_code_status');state.refundCodeConfigured=!!data?.configured;}
+ if(owner()){
+  const {data}=await db.from('owner_review_reads').select('last_read_at').eq('user_id',state.user.id).maybeSingle();
+  state.reviewLastRead=data?.last_read_at||'2000-01-01T00:00:00Z';
+ }
+ persistApprovedCache();
  if(state.lookup)state.lookup=state.products.find(p=>p.id===state.lookup.id)||null;render();}catch(e){warn('Could not load data: '+errorMsg(e));render()}}
-async function refreshAuth(){const{data:{user}}=await db.auth.getUser();state.user=user;if(user){const {data,error}=await db.from('profiles').select('*').eq('user_id',user.id).maybeSingle();if(error){state.profile=null;warn(error.message)}else state.profile=data?.active?data:null;}else state.profile=null;
-if(state.profile){state.page='lookup';await load();}else render();}
+async function refreshAuth(){
+ try{
+  if(!navigator.onLine)throw Error('offline');
+  const {data:{user},error:authError}=await db.auth.getUser();if(authError)throw authError;
+  state.user=user;state.offline=false;
+  if(user){const {data,error}=await db.from('profiles').select('*').eq('user_id',user.id).maybeSingle();if(error)throw error;state.profile=data?.active?data:null;}
+  else state.profile=null;
+  if(state.profile){state.page='lookup';await load();}else render();
+ }catch(e){if(navigator.onLine){warn('Unable to confirm sign-in. Checking the local lookup cache…');}
+  const {data:{session}}=await db.auth.getSession();if(restoreOfflineCache(session))render();else {state.offline=false;state.profile=null;render();}
+ }
+}
 
 function authView(){
  const firstOwner=state.setupOpen===true;
@@ -72,12 +141,12 @@ function shell(body){
  const items=(isOwner?navOwner:navStaff).map(key=>{
   const group={discoveries:'PRODUCT WORKFLOW',dashboard:'OVERVIEW',lookup:'STORE OPERATIONS',checkout:'STORE OPERATIONS',products:'MANAGE PRODUCTS',receipts:'PURCHASING',pricing:'MANAGE PRODUCTS',inventory:'MANAGE PRODUCTS',suppliers:'PURCHASING',compare:'PURCHASING',sales:'INSIGHTS',team:'ADMINISTRATION',transactions:'STORE OPERATIONS',profile:'ACCOUNT'}[key];
   const glyph={dashboard:'▦',lookup:'◎',checkout:'▤',products:'▧',receipts:'▨',pricing:'₱',inventory:'◫',suppliers:'♧',compare:'↗',sales:'▥',team:'♟',transactions:'◷',profile:'♙'}[key];
-  return `<button type="button" data-page="${key}" class="nav-link ${state.page===key?'selected':''}" aria-current="${state.page===key?'page':'false'}" title="${html(title[key])}"><span class="nav-symbol">${uiIcon(key)}</span><span>${html(title[key])}</span>${key==='discoveries'&&state.discoveries.some(d=>d.status==='pending')?`<span class="nav-count">${state.discoveries.filter(d=>d.status==='pending').length}</span>`:''}</button>`;
+  return `<button type="button" data-page="${key}" class="nav-link ${state.page===key?'selected':''}" aria-current="${state.page===key?'page':'false'}" title="${html(title[key])}"><span class="nav-symbol">${uiIcon(key)}</span><span>${html(title[key])}</span>${key==='discoveries'&&state.discoveries.some(d=>d.status==='pending')?`<span class="nav-count">${state.discoveries.filter(d=>d.status==='pending').length}${ownerAlerts().unread?' •':''}</span>`:''}</button>`;
  }).join('');
  const mobile=isOwner?`<button data-page="lookup" class="${state.page==='lookup'?'selected':''}"><span>${uiIcon('lookup')}</span>Lookup</button><button data-page="discoveries" class="${state.page==='discoveries'?'selected':''}"><span>${uiIcon('discoveries')}</span>Review</button><button data-page="products" class="${state.page==='products'?'selected':''}"><span>${uiIcon('products')}</span>Products</button><button type="button" id="openMobileMenu"><span>${uiIcon('menu')}</span>More</button>`:
  `<button data-page="lookup" class="${state.page==='lookup'?'selected':''}"><span>${uiIcon('lookup')}</span>Lookup</button><button data-page="checkout" class="${state.page==='checkout'?'selected':''}"><span>${uiIcon('checkout')}</span>Cashier</button><button data-page="transactions" class="${state.page==='transactions'?'selected':''}"><span>${uiIcon('transactions')}</span>Sales</button><button data-page="profile" class="${state.page==='profile'?'selected':''}"><span>${uiIcon('profile')}</span>Profile</button>`;
  const desc={dashboard:'Your store at a glance',lookup:'Instant, Owner-approved selling prices',checkout:'Record purchases and payments',products:'Manage your product catalog',receipts:'Record and verify supplier purchases',pricing:'Review selling prices and margins',inventory:'Keep stock accurate',suppliers:'Your supplier directory',compare:'Compare historical item costs',sales:'Sales, costs, and gross profit',team:'Invite and manage Staff',transactions:'Your completed transactions',profile:'Update your photo, bio and personal details'};
- return `<div class="shell shell-v3"><aside class="sidebar ${state.mobileNavOpen?'is-open':''}" id="mainSidebar"><div class="brand"><span class="brand-icon">🥐</span><div><b>Johairah's</b><small>BAKERY & MINI STORE</small></div><button type="button" class="close-sidebar" id="closeMobileMenu" aria-label="Close menu">✕</button></div><div class="nav-caption">${isOwner?'OWNER WORKSPACE':'STAFF WORKSPACE'}</div><nav class="nav" aria-label="Main navigation">${items}</nav><div class="sidefoot"><button type="button" data-page="profile" class="user-avatar account-avatar" aria-label="My profile">${avatarMarkup()}</button><div><b>${html(state.profile?.full_name||state.user?.email)}</b><span>${isOwner?'Store Owner':'Staff member'}</span></div><button type="button" class="logoutbtn" title="Log out" aria-label="Log out">⏻</button></div></aside><button class="sidebar-scrim ${state.mobileNavOpen?'visible':''}" id="closeMenuScrim" aria-label="Close menu"></button><main class="content"><header class="topbar"><div class="top-title"><span class="eyebrow">${isOwner?'OWNER WORKSPACE':'STAFF WORKSPACE'} / ${html(title[state.page]||'HOME').toUpperCase()}</span><h1>${html(title[state.page]||'Johairah\'s')}</h1></div><div class="top-actions"><span class="role-pill">${isOwner?'Owner':'Staff'}</span><button type="button" data-page="profile" class="top-profile" title="Edit profile">${avatarMarkup()}</button></div></header>${body}<footer class="app-footer">Johairah's Bakery & Mini Store · All prices in Philippine pesos · Internet required for live business records</footer></main><nav class="bottom-nav" aria-label="Quick navigation">${mobile}</nav></div><div id="toast" role="status" aria-live="polite"></div>`;
+ return `<div class="shell shell-v3"><aside class="sidebar ${state.mobileNavOpen?'is-open':''}" id="mainSidebar"><div class="brand"><span class="brand-icon">🥐</span><div><b>Johairah's</b><small>BAKERY & MINI STORE</small></div><button type="button" class="close-sidebar" id="closeMobileMenu" aria-label="Close menu">✕</button></div><div class="nav-caption">${isOwner?'OWNER WORKSPACE':'STAFF WORKSPACE'}</div><nav class="nav" aria-label="Main navigation">${items}</nav><div class="sidefoot"><button type="button" data-page="profile" class="user-avatar account-avatar" aria-label="My profile">${avatarMarkup()}</button><div><b>${html(state.profile?.full_name||state.user?.email)}</b><span>${isOwner?'Store Owner':'Staff member'}</span></div><button type="button" class="logoutbtn" title="Log out" aria-label="Log out">⏻</button></div></aside><button class="sidebar-scrim ${state.mobileNavOpen?'visible':''}" id="closeMenuScrim" aria-label="Close menu"></button><main class="content"><header class="topbar"><div class="top-title"><span class="eyebrow">${isOwner?'OWNER WORKSPACE':'STAFF WORKSPACE'} / ${html(title[state.page]||'HOME').toUpperCase()}</span><h1>${html(title[state.page]||'Johairah\'s')}</h1></div><div class="top-actions">${state.offline?'<span class="role-pill offline-pill">Offline • cached prices</span>':`<span class="role-pill">${isOwner?'Owner':'Staff'}</span>`}<button type="button" data-page="profile" class="top-profile" title="Edit profile">${avatarMarkup()}</button></div></header>${body}<footer class="app-footer">Johairah's Bakery & Mini Store · All prices in Philippine pesos · ${state.offline?'Offline lookup only — checkout unavailable':'Live inventory and sales require internet'}</footer></main><nav class="bottom-nav" aria-label="Quick navigation">${mobile}</nav></div><div id="toast" role="status" aria-live="polite"></div>`;
 }
 const empty=(heading,subtitle)=>`<div class="empty"><b>${html(heading)}</b>${html(subtitle)}</div>`;
 function productBy(id){return state.products.find(p=>p.id===id)}
@@ -173,10 +242,10 @@ function priceDetailView(){
  return `<div class="price-placeholder price-v6-placeholder"><div class="placeholder-symbol">₱</div><h2>Search or scan a product</h2></div>`;
 }
 function lookupPage(){
- const searched=state.search.trim().length>0,publicReady=state.search.trim().length>=3;
+ const searched=state.search.trim().length>0,publicReady=state.search.trim().length>=3&&!state.offline;
  return `<div class="lookup-layout lookup-v6"><section class="panel lookup-workspace">
   <div class="sectiontop compact-heading"><div><span class="eyebrow">PRICE LOOKUP</span><h2>Find an item</h2></div></div>
-  <div class="lookup-entry"><div class="searchbar-wrap"><svg class="search-inline-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="scanInput" class="searchinput" value="${html(state.search)}" placeholder="Product name, weight or barcode" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-label="Search by product name, weight, brand or barcode"/><button type="button" id="clearSearch" class="clear-search" aria-label="Clear search">✕</button></div>
+  ${state.offline?`<div class="offline-hint" role="status">${uiIcon('lookup')} Offline lookup · Last synced ${html(state.cacheAsOf?new Date(state.cacheAsOf).toLocaleString('en-PH'):'unknown')} · Prices may have changed. Checkout disabled.</div>`:''}<div class="lookup-entry"><div class="searchbar-wrap"><svg class="search-inline-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="scanInput" class="searchinput" value="${html(state.search)}" placeholder="Product name, weight or barcode" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-label="Search by product name, weight, brand or barcode"/><button type="button" id="clearSearch" class="clear-search" aria-label="Clear search">✕</button></div>
    <div class="lookup-controls"><button type="button" class="btn camera-cta" id="cameraScan"><svg class="scan-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M3 12h18M8 9v6m3-6v6m3-6v6"/></svg> Scan / identify</button><button type="button" class="btn light" id="lookupSubmit">Search</button></div></div>
    ${state.scanPreviewUrl?`<section class="scan-preview" aria-label="Scanned product photo"><img src="${html(state.scanPreviewUrl)}" alt="Product photo being analyzed"/><div><strong>${state.scanPreviewPending?'Analyzing photo…':'Photo scanned'}</strong><span class="muted">${state.scanPreviewPending?'Finding matches':'Review results below'}</span></div><button type="button" id="clearScanPreview" class="scan-preview-dismiss" aria-label="Remove photo">✕</button></section>`:''}
    ${state.aiSuggestions.length?`<div class="ai-suggestions"><div>${state.aiSuggestions.map(a=>`<button class="btn outline small" data-aisearch="${html(a.label)}" type="button">${html(a.label)}</button>`).join('')}</div></div>`:''}
@@ -198,7 +267,7 @@ function externalResultsView(){
 function bindReferenceChoices(){document.querySelectorAll('[data-reference]').forEach(b=>b.onclick=()=>{state.referenceIndex=Number(b.dataset.reference);state.lookup=null;state.staffEstimate=null;render();if(window.innerWidth<=820)document.getElementById('pricePanel')?.scrollIntoView({behavior:'smooth',block:'nearest'})});}
 function updateLookupUI(){
  const section=$('#storeSection');if(section)section.hidden=!state.search.trim();
- const online=$('#internetSection');if(online)online.hidden=state.search.trim().length<3;
+ const online=$('#internetSection');if(online)online.hidden=state.offline||state.search.trim().length<3;
  const matches=$('#lookupMatches');if(matches)matches.innerHTML=lookupResults();
  const detail=$('#pricePanel');if(detail)detail.innerHTML=priceDetailView();
  bindDelegatedLookup();
@@ -218,7 +287,11 @@ function reviewForm(d){
  if(!d)return `<div class="review-empty"><span class="review-empty-icon">${uiIcon('discoveries')}</span><h3>No product selected</h3><p>Choose a discovered product to review its picture and sources.</p></div>`;
  const refs=evidenceFor(d.id);const matching=state.products.find(p=>d.barcode&&p.barcode===d.barcode||norm(p.name)===norm(d.product_name)&&norm(p.pack_size||'')===norm(d.pack_size||''));
  const editable=d.status==='pending';
- return `<div class="review-detail-heading"><span class="eyebrow">${d.status==='published'?'PUBLISHED':d.status==='rejected'?'REJECTED':'AWAITING OWNER APPROVAL'}</span><span class="tag">${refs.length} source${refs.length===1?'':'s'}</span></div>
+ const compare=priceRefsFor(d,refs);
+ const candidates=editable?similarDiscoveryCandidates(d):[];
+ const catalogMatches=editable?catalogDuplicateCandidates(d):[];
+ const comparisonMarkup=compare.used.length?`<div class="price-compare-head"><b>Philippine price comparison</b>${compare.observations.length?`<span class="tag">${compare.observations.length} observed</span>`:''}${compare.suggested.length?`<span class="tag">${compare.suggested.length} suggested</span>`:''}</div>${compare.bigChange?`<div class="notice warning">Observed price changed ${compare.priceShift>0?'+':''}${compare.priceShift}% across dated observations. Verify packaging, location and retailer before relying on it.</div>`:''}`:'';
+ return `<div class="review-detail-heading"><span class="eyebrow">${d.status==='published'?'PUBLISHED':d.status==='rejected'?'REJECTED':d.status==='merged'?'MERGED INTO ANOTHER DRAFT':'AWAITING OWNER APPROVAL'}</span><span class="tag">${refs.length} source${refs.length===1?'':'s'}</span></div>
   <div class="review-image-stage" id="reviewPhotoPreview">${discoveryPhoto(d,'large')}</div>
   <form id="discoveryEditForm" class="review-form stack" data-id="${d.id}">
    <div class="review-pair"><div class="field"><label>Product name</label><input name="product_name" required minlength="3" maxlength="180" value="${html(d.product_name)}" ${editable?'':'disabled'}/></div><div class="field"><label>Brand</label><input name="brand" maxlength="100" value="${html(d.brand||'')}" ${editable?'':'disabled'}/></div></div>
@@ -227,21 +300,25 @@ function reviewForm(d){
    <div class="field"><label>Description</label><textarea name="description" maxlength="400" rows="2" ${editable?'':'disabled'}>${html(d.description||'')}</textarea></div>
    <div class="field"><label>Product photo URL (HTTPS)</label><input name="image_url" type="url" maxlength="700" value="${html(d.image_url||'')}" placeholder="https://…" ${editable?'':'disabled'}/></div>
    ${editable?`<label class="btn outline small review-upload">${uiIcon('products')} Upload a better product picture<input type="file" id="reviewPhotoUpload" accept="image/png,image/jpeg,image/webp" hidden/></label>`:''}
-   <div class="review-sources"><strong>Internet price references</strong><p>For comparison only. Check source and package size before approving.</p>${refs.length?refs.map(ref=>`<div class="review-source"><div><b>${html(ref.source_name)}</b><small>${html(ref.price_kind||'Source reference')} ${ref.price_date?' · '+fmtDate(ref.price_date):''}</small><a href="${html(ref.price_source_url||ref.source_url)}" rel="noopener noreferrer" target="_blank">View original source</a></div><strong>${ref.reference_price?peso(ref.reference_price):'No PHP price'}</strong></div>`).join(''):'No linked sources.'}</div>
+   <div class="review-sources">${comparisonMarkup}<p>Compare exact pack sizes; references are not approved selling prices.</p>${refs.length?refs.map(ref=>`<div class="review-source"><div><b>${html(ref.source_name)}</b><small>${html(ref.price_kind||'Source reference')}${ref.source_location?' · '+html(ref.source_location):''}${ref.price_date?' · '+fmtDate(ref.price_date):' · Undated'}${ref.price_date&&Date.now()-Date.parse(ref.price_date)>60*864e5?' · Older than 60 days':''}</small><a href="${html(ref.price_source_url||ref.source_url)}" rel="noopener noreferrer" target="_blank">View original source</a></div><strong>${ref.reference_price?peso(ref.reference_price):'No PHP price'}</strong></div>`).join(''):'No linked sources.'}</div>
+   ${candidates.length?`<div class="duplicate-candidates"><strong>Possible duplicate discoveries</strong><p>Confirm exact brand and size before merging.</p>${candidates.map(c=>`<div class="duplicate-row">${discoveryPhoto(c.item,'thumb')}<span><b>${html(c.item.product_name)}</b><small>${html(c.item.pack_size||'Unknown size')} · ${c.score}% name match</small></span><button type="button" class="btn outline small" data-mergedraft="${c.item.id}">Merge into this</button></div>`).join('')}</div>`:''}
+   ${catalogMatches.length?`<div class="notice warning"><strong>Similar approved catalog items:</strong> ${catalogMatches.map(c=>`${html(c.item.name)}${c.item.pack_size?' ('+html(c.item.pack_size)+')':''}`).join(', ')}. Check before publishing a duplicate.</div>`:''}
    ${matching?`<div class="notice warning">Already resembles <b>${html(matching.name)}</b> in your catalog. Avoid publishing a duplicate.</div>`:''}
    ${editable?`<div class="review-publish"><div class="review-pair"><div class="field"><label>Store SKU</label><input name="sku" pattern="[A-Za-z0-9][A-Za-z0-9_-]+" minlength="2" maxlength="65" value="${html(d.proposed_sku||'WEB-'+d.id.slice(0,8).toUpperCase())}" required/></div><div class="field"><label>Owner selling price (₱)</label><input type="number" inputmode="decimal" min="0.01" max="200000" step="0.01" name="approved_price" value="${html(d.proposed_price??'')}" placeholder="0.00" required/></div></div>
    <label class="review-confirm"><input id="verifyProductBeforePublish" type="checkbox"/> I verified the exact product, pack size and price.</label>
    <div class="review-actions"><button type="button" id="saveDiscoveryDraft" class="btn outline">Save draft</button><button type="button" id="publishDiscovery" class="btn">Approve & publish</button><button type="button" id="rejectDiscovery" class="btn light">Reject</button></div></div>`:
     d.status==='rejected'?`<button type="button" class="btn outline" id="reopenDiscovery">Reopen review</button>`:
-    `<p class="notice success">Published in catalog. ${d.catalog_product_id?'Ready for Owner pricing and inventory.':''}</p>`}
+    `<p class="notice success">${d.status==='merged'?'Merged into another draft; sources kept for review.':'Published in the catalog.'}</p>`}
   </form>`;
 }
 function discoveriesPage(){
  const pending=state.discoveries.filter(d=>d.status==='pending').length;
+ const alerts=ownerAlerts();
+ const alertBar=`<div class="review-alerts"><span>${uiIcon('discoveries')} <b>${alerts.unread} unread updates</b> · ${alerts.newDrafts.length} new drafts · ${alerts.newPrices.length} new priced references${alerts.changed.length?' · '+alerts.changed.length+' notable price changes':''}</span><button type="button" id="ackReviewAlerts" class="btn outline small" ${alerts.unread?'':'disabled'}>Mark read</button></div>`;
  const filtered=state.discoveries.filter(d=>d.status===state.discoveryFilter);
  const current=activeDiscovery();
  return `<div class="discoveries-head"><div><span class="eyebrow">OWNER REVIEW QUEUE</span><h2>Found online, reviewed by you</h2></div><span class="tag ${pending?'warn':'ok'}">${pending} pending</span></div>
-  <div class="discovery-layout"><section class="panel discovery-list-panel"><div class="review-filters">${[['pending','To review'],['published','Published'],['rejected','Rejected']].map(([key,label])=>`<button type="button" class="review-filter ${state.discoveryFilter===key?'active':''}" data-reviewfilter="${key}">${label}</button>`).join('')}</div>
+  ${alertBar}<div class="discovery-layout"><section class="panel discovery-list-panel"><div class="review-filters">${[['pending','To review'],['published','Published'],['rejected','Rejected'],['merged','Merged']].map(([key,label])=>`<button type="button" class="review-filter ${state.discoveryFilter===key?'active':''}" data-reviewfilter="${key}">${label}</button>`).join('')}</div>
   ${filtered.length?`<div class="discovery-list">${filtered.map(d=>`<button type="button" class="discovery-item ${current?.id===d.id?'active':''}" data-discovery="${d.id}">${discoveryPhoto(d,'thumb')}<span class="discovery-copy"><strong>${html(d.product_name)}</strong><small>${html([d.brand,d.pack_size].filter(Boolean).join(' · ')||'Check details')}</small><small>${d.times_seen} search match${d.times_seen===1?'':'es'} · ${fmtDate(d.last_seen)}</small></span><span class="discovery-arrow">›</span></button>`).join('')}</div>`:`<div class="review-empty"><span class="review-empty-icon">${uiIcon('discoveries')}</span><h3>${state.discoveryFilter==='pending'?'Nothing waiting for review':'No products here'}</h3><p>Valid source-linked internet matches appear here automatically.</p></div>`}</section>
   <section class="panel discovery-detail-panel" id="discoveryDetail">${reviewForm(current)}</section></div>`;
 }
@@ -271,6 +348,14 @@ async function uploadDiscoveryPhoto(file){
 function bindDiscoveryActions(){
  document.querySelectorAll('[data-reviewfilter]').forEach(b=>b.onclick=()=>{state.discoveryFilter=b.dataset.reviewfilter;state.selectedDiscovery=null;render()});
  document.querySelectorAll('[data-discovery]').forEach(b=>b.onclick=()=>{state.selectedDiscovery=b.dataset.discovery;render();if(innerWidth<820)$('#discoveryDetail')?.scrollIntoView({behavior:'smooth',block:'start'})});
+ $('#ackReviewAlerts')?.addEventListener('click',()=>task(async()=>{const {data,error}=await db.rpc('mark_review_alerts_read');if(error)throw error;state.reviewLastRead=data;render();warn('Review alerts marked as read',true)}));
+ document.querySelectorAll('[data-mergedraft]').forEach(b=>b.onclick=()=>task(async()=>{
+  const from=activeDiscovery(),to=state.discoveries.find(d=>d.id===b.dataset.mergedraft);
+  if(!from||!to||from.status!=='pending'||to.status!=='pending')throw Error('Choose pending drafts to merge');
+  if(!confirm(`Merge "${from.product_name}" into "${to.product_name}"? Confirm these are the same brand, size and product. This keeps both records for audit.`))return;
+  const {error}=await db.rpc('merge_discovered_products',{p_keep:to.id,p_merge:from.id});if(error)throw error;
+  state.selectedDiscovery=to.id;warn('Duplicates merged. All sources retained.',true);await load();
+ }));
  $('#reviewPhotoUpload')?.addEventListener('change',e=>{const file=e.currentTarget.files?.[0];if(file)task(()=>uploadDiscoveryPhoto(file))});
  $('#discoveryEditForm [name=image_url]')?.addEventListener('input',e=>{const val=e.target.value.trim();const stage=$('#reviewPhotoPreview');if(stage){stage.innerHTML=/^https:\/\/[^\s]+$/i.test(val)?`<img class="discovery-photo large" src="${html(val)}" alt="Product photo preview"/>`:'<div class="review-image-placeholder">No image selected</div>';}});
  $('#saveDiscoveryDraft')?.addEventListener('click',()=>task(async()=>{const f=$('#discoveryEditForm');if(!f)return;await saveDiscoveryFields(f);warn('Draft changes saved',true);await load()}));
@@ -293,6 +378,7 @@ const {data,error}=await db.from('purchases').insert({supplier_id:f.supplier_id,
 const publicSearchCache=new Map();
 async function searchExternal(q=state.search){
  q=String(q||'').trim().slice(0,100);
+ if(state.offline||!navigator.onLine)return;
  if(q.length<3&&!/^\d{8,14}$/.test(q))return;
  onlineController?.abort();onlineController=new AbortController();
  const controller=onlineController;
@@ -319,7 +405,7 @@ function updateOnlinePanel(){const area=$('#externalResults');if(area){area.inne
 function schedulePublicSearch(q=state.search,immediate=false){
  clearTimeout(onlineTimer);onlineController?.abort();
  q=String(q||'').trim();
- if(state.page!=='lookup')return;
+ if(state.page!=='lookup'||state.offline)return;
  if(q.length<3){state.externalResults=[];state.externalQuery='';state.externalError='';state.externalLoading=false;state.discoverySaveNotice='';updateOnlinePanel();return;}
  state.externalQuery=q;state.externalLoading=true;updateOnlinePanel();
  onlineTimer=setTimeout(()=>searchExternal(q),immediate?0:750);
@@ -431,7 +517,7 @@ function openPriceDialog(p){if(!p)return;const c=costOf(p.id);const modal=docume
 function openMediaDialog(p){if(!p)return;const modal=document.createElement('div');modal.className='modalcover';modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.innerHTML=`<div class="modal"><div class="sectiontop"><h2>Photo & search names</h2><button class="btn outline small" type="button" id="closeMediaModal">✕ Close</button></div><p class="muted">${html(p.name)}</p><form id="mediaForm" class="stack" style="margin-top:18px"><div class="field"><label>Image URL (HTTPS)</label><input type="url" name="image_url" value="${html(p.image_url||'')}" placeholder="https://images.example.com/product.jpg"/></div><div class="field"><label>Other names / aliases (comma-separated)</label><input type="text" name="aliases" value="${html((p.aliases||[]).join(', '))}" placeholder="Brand, nickname, alternate spelling"/></div><p class="hints">Use a product photo you have permission to display. Do not treat unverified web photos as proof of the exact item variant.</p><button class="btn" type="submit">Save product details</button></form></div>`;document.body.append(modal);modal.querySelector('#closeMediaModal').onclick=()=>modal.remove();modal.addEventListener('click',e=>{if(e.target===modal)modal.remove()});modal.querySelector('form').onsubmit=e=>{e.preventDefault();const f=form(e.currentTarget),url=f.image_url.trim();if(url&&!/^https:\/\/[^\s]+$/i.test(url))return warn('Use a secure https:// image URL.');task(async()=>{const{error}=await db.from('products').update({image_url:url||null,aliases:f.aliases.split(',').map(x=>x.trim()).filter(Boolean)}).eq('id',p.id);if(error)throw error;modal.remove();warn('Product photo and search aliases updated',true);await load()})}}
 function bindProductActions(){document.querySelectorAll('[data-editmedia]').forEach(b=>b.onclick=()=>openMediaDialog(productBy(b.dataset.editmedia)));document.querySelectorAll('[data-editprice]').forEach(b=>b.onclick=()=>openPriceDialog(productBy(b.dataset.editprice)))}
 
-function bind(){document.querySelectorAll('#logout,.logoutbtn').forEach(logout=>logout.onclick=async()=>{await db.auth.signOut();state.user=null;state.profile=null;state.cart=[];render()});$('#loginform')?.addEventListener('submit',e=>{e.preventDefault();task(async()=>{let x=form(e.currentTarget);let{error}=await db.auth.signInWithPassword({email:x.email,password:x.password});if(error)throw error;await refreshAuth()})});
+function bind(){document.querySelectorAll('#logout,.logoutbtn').forEach(logout=>logout.onclick=async()=>{const userId=state.user?.id;await db.auth.signOut();if(userId)try{localStorage.removeItem(cacheKey(userId))}catch{}state.user=null;state.profile=null;state.cart=[];state.offline=false;render()});$('#loginform')?.addEventListener('submit',e=>{e.preventDefault();task(async()=>{let x=form(e.currentTarget);let{error}=await db.auth.signInWithPassword({email:x.email,password:x.password});if(error)throw error;await refreshAuth()})});
 document.querySelectorAll('[data-authtab]').forEach(b=>b.onclick=()=>{state.authTab=b.dataset.authtab;state.authMessage='';render()});
  document.querySelectorAll('[data-activate]').forEach(b=>b.onclick=()=>{state.activateType=b.dataset.activate;render()});
 
@@ -454,7 +540,7 @@ $('#claimOwnerForm')?.addEventListener('submit',e=>{e.preventDefault();const x=f
  else {state.authTab='login';state.authMessage='Account created. Verify the email once, then sign in here with your password. Your Staff role is already assigned—no more codes or forms.';render();}
  })});
 
- $('#claimStaffForm')?.addEventListener('submit',e=>{e.preventDefault();const x=form(e.currentTarget);task(()=>claimStaff(state.user?.user_metadata?.full_name||state.user?.email?.split('@')[0]||'Staff member',x.invite_code))});document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>{state.page=b.dataset.page;state.search='';state.lookup=null;state.referenceIndex=null;state.staffEstimate=null;state.mobileNavOpen=false;state.newStaffCode=null;state.externalResults=[];state.externalQuery='';state.discoverySaveNotice='';onlineController?.abort();clearTimeout(onlineTimer);if(state.scanPreviewUrl){URL.revokeObjectURL(state.scanPreviewUrl);state.scanPreviewUrl=null;}render();if(['lookup','checkout','dashboard','discoveries'].includes(state.page))load()});
+ $('#claimStaffForm')?.addEventListener('submit',e=>{e.preventDefault();const x=form(e.currentTarget);task(()=>claimStaff(state.user?.user_metadata?.full_name||state.user?.email?.split('@')[0]||'Staff member',x.invite_code))});document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>{if(state.offline&&b.dataset.page!=='lookup'&&b.dataset.page!=='profile')return warn('Offline mode supports approved Price Lookup only. Reconnect for other features.');state.page=b.dataset.page;state.search='';state.lookup=null;state.referenceIndex=null;state.staffEstimate=null;state.mobileNavOpen=false;state.newStaffCode=null;state.externalResults=[];state.externalQuery='';state.discoverySaveNotice='';onlineController?.abort();clearTimeout(onlineTimer);if(state.scanPreviewUrl){URL.revokeObjectURL(state.scanPreviewUrl);state.scanPreviewUrl=null;}render();if(['lookup','checkout','dashboard','discoveries'].includes(state.page))load()});
 $('#openMobileMenu')?.addEventListener('click',()=>{state.mobileNavOpen=true;const side=$('#mainSidebar');side?.classList.add('is-open');$('#closeMenuScrim')?.classList.add('visible')});
  ['#closeMobileMenu','#closeMenuScrim'].forEach(id=>$(id)?.addEventListener('click',()=>{state.mobileNavOpen=false;$('#mainSidebar')?.classList.remove('is-open');$('#closeMenuScrim')?.classList.remove('visible')}));
  $('#toggleProduct')?.addEventListener('click',()=>{$('#productform').hidden=!$('#productform').hidden});
@@ -510,4 +596,6 @@ document.addEventListener('error',event=>{
  element.replaceWith(fallback);
 },true);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+window.addEventListener('offline',()=>{if(state.profile){state.offline=true;state.page='lookup';state.externalResults=[];state.referenceIndex=null;state.cart=[];render();}});
+window.addEventListener('online',()=>{if(state.profile&&state.offline)refreshAuth().catch(()=>{});});
 if(!configured)render();else{render();refreshSetupState();refreshAuth();db.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){state.user=null;state.profile=null;render()}});db.channel('approved-product-prices').on('postgres_changes',{event:'UPDATE',schema:'public',table:'products'},()=>{if(state.profile)load()}).subscribe()}

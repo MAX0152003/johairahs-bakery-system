@@ -130,3 +130,16 @@
 @media(max-width:370px){.review-pair{grid-template-columns:1fr}.review-filters{gap:0}.review-filter{font-size:11px}}
 
 .nav-count{margin-left:auto;border-radius:999px;background:#b1805736;color:#f9deb9;padding:2px 8px;font:800 11px system-ui,sans-serif}.review-upload svg{width:18px;height:18px;flex:0 0 18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* V8 · Review evidence and offline-safe Price Lookup */
+.review-alerts{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border:1px solid #e5d2aa;background:#fff8eb;border-radius:14px;margin:0 0 14px;font-size:13px;color:#62421e}
+.review-alerts span{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.review-alerts svg{width:18px;height:18px}
+.duplicate-candidates{border:1px solid #dce6ed;border-radius:14px;background:#f8fbfc;padding:13px;margin-top:14px}.duplicate-candidates>strong{display:block;font-size:14px}
+.duplicate-candidates>p{font-size:12px;color:#65717c;margin:3px 0 12px}
+.duplicate-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #e2e8ed}
+.duplicate-row span{flex:1;min-width:0;display:flex;flex-direction:column;font-size:12px}
+.duplicate-row span b{font-size:13px;white-space:normal}.duplicate-row span small{color:#6f7c86}
+.duplicate-row button{flex-shrink:0}.price-compare-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.offline-hint{display:flex;align-items:center;gap:9px;background:#f4f4ed;border:1px solid #cdd7c9;border-radius:12px;padding:12px 14px;color:#455847;font-size:12px;margin-bottom:13px}
+.offline-hint svg{width:18px;height:18px;flex-shrink:0}.offline-pill{color:#315f3d!important;background:#edf6e7!important}
+@media(max-width:650px){.review-alerts{flex-direction:column;align-items:stretch}.review-alerts .btn{align-self:flex-end}.duplicate-row{flex-wrap:wrap}.duplicate-row button{margin-left:auto}}

@@ -1,9 +1,18 @@
-# Johairah's Bakery & Mini Store — V7
+# Johairah's Bakery & Mini Store — V8
 
 A responsive, installable Progressive Web App for Owner and Staff. Built with vanilla JavaScript, CSS, Supabase, and Vercel functions.
 
 **GitHub-connected website:** https://johairahs-bakery-system.vercel.app  
 **Supabase project:** `zeofwszebbvfiemrafjp` (Singapore)
+
+## V8 — Matching, price comparison, notifications and offline Price Lookup
+
+- **Duplicate review:** The Owner review panel suggests likely matches across pending discoveries and approved catalog entries. Exact barcodes rank first; incompatible barcodes, brands and package sizes do not match. Owner can explicitly merge matching *pending* discoveries; the server prevents different barcodes, brands and pack sizes, retains source history, and marks the older draft as merged for audit. **No automatic merging or approved-price modification.**
+- **Philippine price observations:** Source entries preserve PHP currency, original link, retailer/location (when supplied), pack-size snapshot, type (observed vs suggested) and observation date. The review panel labels undated references and those older than 60 days. It compares dated *observed* prices for matching package sizes and flags >=10% differences. This is a signal to verify, not a forecast or automatic inflation adjustment. A suggested SRP is not the same as a retail transaction price.
+- **Owner notifications:** The review dashboard displays unread new discoveries and priced observations, plus warnings for notable shifts. Marking alerts as read persists per Owner account in `owner_review_reads`, so it works across devices. Alerts are in-app; no push/SMS/email alerts are sent.
+- **Offline approved-price lookup:** While signed in, the app saves the current approved product catalog, SKU, barcode, aliases, photo URLs and store prices to this device for lookup when connectivity drops. It labels the snapshot with its last-sync time. It never shows internet references offline, writes transactions, approves prices, or changes inventory offline. Signing out removes the cache for that user. Offline reload requires an unexpired existing session and previously cached client modules: **first open the app online, then reload it online once after installation to populate service-worker script caches**. If the session expires while offline, sign in again once internet returns.
+- **Database migration:** `supabase/v8_matching_prices_alerts.sql` is already applied to the linked live Supabase project; do not re-run it. Review permissions are enforced by RLS and Owner-checked RPCs.
+- Tests: `python tests/review-v8.test.py`, `node tests/public-search-v6.test.cjs`, `python tests/review-v7.test.py`.
 
 ## V7 — Source-backed discoveries and Owner approval
 
