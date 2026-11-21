@@ -557,8 +557,9 @@ document.addEventListener('click',async event=>{
  const button=event.target.closest('#proposePublicReference');if(!button)return;
  event.preventDefault();event.stopImmediatePropagation();
  const ref=selectedPublic();if(!ref||!state.user)return warn('Select a public product reference first.');
- const recoveredPhoto=document.querySelector('.product-detail-dialog[open] .reference-stage img.public-photo')?.getAttribute('src')||'';
- const image=String(ref.image_url||ref.image_front_small_url||recoveredPhoto||'');
+ const recoveredImage=document.querySelector('.product-detail-dialog[open] .reference-stage img.public-photo');
+ const recoveredPhoto=recoveredImage?.dataset.recovered==='yes'?recoveredImage.getAttribute('src'):'';
+ const image=String(recoveredPhoto||ref.image_url||ref.image_front_small_url||'');
  const source=String(ref.public_price?.source_url||ref.source_url||'');
  const suggested=Number(ref.public_price?.price)||0;
  const predictedCategory=suggestCategory({product_name:ref.product_name,brand:ref.brands},state.products);
