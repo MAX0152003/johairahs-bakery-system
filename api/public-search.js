@@ -1,69 +1,132 @@
 'use strict';
-// Only third-party public product and price observations. No store pricing is exposed here.
+// Third-party references only. No result from this endpoint is an approved store price.
 const cache = new Map();
-const PRODUCT_FIELDS = 'code,product_name,brands,quantity,image_front_small_url,image_url';
-const HEADERS = { Accept: 'application/json', 'User-Agent': 'JohairahsBakery-PWA/0.5 (https://johairahs-bakery-mvp.vercel.app)' };
-const clean = value => String(value || '').replace(/[\x00-\x1F\x7F]/g,'').trim().slice(0, 180);
-const norm = value => String(value || '').toLocaleLowerCase('en').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
-function relevance(p, query) {
-  const q=norm(query), name=norm(p.product_name), brand=norm(p.brands), hay=name+' '+brand;
-  const terms=q.split(' ').filter(x=>x.length>=2);
-  if(!terms.length)return 0;
-  const matched=terms.filter(t=>hay.includes(t)).length;
-  if(matched!==terms.length)return 0;
-  return (name===q?100:0) + (name.includes(q)?55:0) + (brand.includes(q)?55:0) + terms.reduce((v,t)=>v+(name.includes(t)?12:5),0);
+const PINOY_URL = 'https://pinoynegosyo.net/sari-sari-store-price-list-1632.html';
+const DATE_PINOY = '2026-01-31';
+const HEADERS = {Accept: 'application/json', 'User-Agent': 'JohairahsBakery/0.6 (https://johairahs-bakery-system.vercel.app; price reference search)'};
+const clean = (v,max=180) => String(v??'').replace(/[\x00-\x1F\x7F]/g,'').trim().slice(0,max);
+const norm = s => clean(s,500).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+const httpsUrl = s => /^https:\/\/[^\s]+$/i.test(String(s||'')) ? String(s).slice(0,600) : '';
+const money = v => {const n=Number(v);return Number.isFinite(n)&&n>0&&n<200000 ? Math.round(n*100)/100:null;};
+const firstSize = s => clean(String(s||'').match(/\b\d+(?:[.,]\d+)?\s?(?:kg|g|grams?|mg|ml|l|liters?|oz|pcs?|pieces?|sachets?)\b/i)?.[0]||'',40);
+const getJSON = async (url,ms=6500,headers=HEADERS) => {const r=await fetch(url,{headers,signal:AbortSignal.timeout(ms)});if(!r.ok)throw Error('source_'+r.status);return r.json()};
+const getHTML = async (url,ms=4800)=>{const r=await fetch(url,{headers:{'User-Agent':HEADERS['User-Agent'],Accept:'text/html'},signal:AbortSignal.timeout(ms)});if(!r.ok)throw Error('html_'+r.status);return r.text()};
+function score(name,q){const n=norm(name),s=norm(q);if(!n||!s)return 0;const terms=s.split(' ').filter(t=>t.length>=2);if(!terms.length)return 0;const matched=terms.filter(t=>n.includes(t)).length;if(matched<Math.max(1,terms.length-1))return 0;return (matched===terms.length?80:0)+(n===s?100:0)+(n.startsWith(s)?60:0)+(n.includes(s)?30:0)+matched*12;}
+function decodeHTML(s){return String(s||'').replace(/<[^>]*>/g,' ').replace(/&nbsp;|&#160;/gi,' ').replace(/&amp;/gi,'&').replace(/&quot;/gi,'"').replace(/&#039;|&#39;/gi,"'").replace(/&#8369;/g,'₱').replace(/&[a-z]+;/gi,' ').replace(/\s+/g,' ').trim();}
+function parsePinoyPriceList(markup,q){
+ const records=[];const rows=String(markup||'').match(/<tr\b[^>]*>[\s\S]*?<\/tr>/gi)||[];
+ for(const row of rows){
+  const cells=[...row.matchAll(/<t[dh]\b[^>]*>([\s\S]*?)<\/t[dh]>/gi)].map(m=>decodeHTML(m[1]));
+  if(cells.length<4||!score(cells[0],q))continue;
+  // Published list: Product | Pack Qty | Wholesale Cost | Suggested SRP | Notes.
+  const raw=cells[3].replace(/[₱,\s]/g,'');const p=money(raw);
+  if(!p)continue;
+  const size=firstSize(cells[0]);
+  records.push({code:'',product_name:clean(cells[0]),brands:'',quantity:size,image_url:'',image_front_small_url:'',source:'PinoyNegosyo',source_url:PINOY_URL,public_price:{price:p,currency:'PHP',date:DATE_PINOY,kind:'suggested',source:'PinoyNegosyo',source_url:PINOY_URL,price_per:'UNIT'}});
+ }
+ return records.sort((a,b)=>score(b.product_name,q)-score(a.product_name,q)).slice(0,8);
 }
-const safeUrl = value => /^https:\/\//i.test(String(value || '')) ? String(value).slice(0,500) : '';
-const fetchJson = async (url, ms = 7000) => {
-  const r = await fetch(url, {headers:HEADERS,signal:AbortSignal.timeout(ms)});
-  if (!r.ok) throw Error(`upstream_${r.status}`);
-  return r.json();
-};
-async function getPublicPrice(code) {
-  if (!/^\d{8,14}$/.test(code)) return null;
-  try {
-    const url=`https://prices.openfoodfacts.org/api/v1/prices?product_code=${encodeURIComponent(code)}&currency=PHP&size=12`;
-    const data=await fetchJson(url,4500);
-    const rows=(Array.isArray(data.items)?data.items:[])
-      .filter(p=>p && p.currency==='PHP' && Number.isFinite(Number(p.price)) && Number(p.price)>=0 && !p.duplicate_of)
-      .sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
-    if (!rows.length) return null;
-    const p=rows[0];
-    return {price:Number(p.price),currency:'PHP',price_per:clean(p.price_per || 'UNIT'),date:clean(p.date),location:clean(p.location?.osm_display_name||p.location?.osm_name||p.location?.website_url||'')};
-  } catch { return null; }
+async function pinoy(q){try{return parsePinoyPriceList(await getHTML(PINOY_URL),q)}catch{return []}}
+async function foodFacts(q){
+ const numeric=/^\d{8,14}$/.test(q);
+ const fields='code,product_name,brands,quantity,image_front_small_url,image_url';
+ const urls=numeric
+  ?[`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(q)}.json?fields=${fields}`]
+  :[`https://world.openfoodfacts.org/api/v2/search?search_terms=${encodeURIComponent(q)}&page_size=12&fields=${fields}`,`https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&action=process&json=1&page_size=12&fields=${fields}`];
+ for(const url of urls)try{
+   const data=await getJSON(url,5200); const raw=numeric?(data.product?[data.product]:[]):(Array.isArray(data.products)?data.products:[]);
+   return raw.filter(p=>p?.product_name && (numeric||score(p.product_name+' '+(p.brands||''),q)>0))
+    .sort((a,b)=>score(b.product_name+' '+(b.brands||''),q)-score(a.product_name+' '+(a.brands||''),q)).slice(0,9)
+    .map(p=>({code:clean(p.code,20),product_name:clean(p.product_name),brands:clean(p.brands,100),quantity:clean(p.quantity,48),image_url:httpsUrl(p.image_url),image_front_small_url:httpsUrl(p.image_front_small_url),source:'Open Food Facts',source_url:/^\d+$/.test(p.code||'')?`https://world.openfoodfacts.org/product/${p.code}`:'',public_price:null}));
+  }catch{}
+ return [];
 }
-const responseJSON = (res,status,data,cacheSeconds=0) => {
-  res.statusCode=status;
-  res.setHeader('Content-Type','application/json; charset=utf-8');
-  res.setHeader('Cache-Control',cacheSeconds?`public, s-maxage=${cacheSeconds}, stale-while-revalidate=600`:'no-store');
-  res.end(JSON.stringify(data));
+async function openPrice(code){
+ if(!/^\d{8,14}$/.test(code))return null;
+ try{const data=await getJSON(`https://prices.openfoodfacts.org/api/v1/prices?product_code=${encodeURIComponent(code)}&currency=PHP&size=12`,3900);
+ const rows=(Array.isArray(data.items)?data.items:[]).filter(x=>x?.currency==='PHP'&&money(x.price)&&!x.duplicate_of&&/^\d{4}-\d\d-\d\d$/.test(String(x.date||'')))
+ .sort((a,b)=>String(b.date).localeCompare(String(a.date)));if(!rows.length)return null;
+ const r=rows[0];return {price:money(r.price),currency:'PHP',date:clean(r.date,15),kind:'observed',source:'Open Prices',source_url:`https://prices.openfoodfacts.org/app/prices?product_code=${code}`,price_per:clean(r.price_per||'UNIT',20),location:clean(r.location?.osm_display_name||r.location?.osm_name||'',90)};
+ }catch{return null}
+}
+function parseSnippetPrice(text){
+ const m=String(text||'').match(/(?:₱|PHP\s*)(\d{1,5}(?:,\d{3})*(?:\.\d{1,2})?)/i);
+ return m?money(m[1].replace(/,/g,'')):null;
+}
+async function brave(q){
+ if(!process.env.BRAVE_SEARCH_API_KEY)return [];
+ try{const url='https://api.search.brave.com/res/v1/web/search?'+new URLSearchParams({q:q+' price Philippines ₱ 2026 grocery',country:'PH',search_lang:'en',count:'6'});
+ const data=await getJSON(url,5400,{'x-subscription-token':process.env.BRAVE_SEARCH_API_KEY,Accept:'application/json'});
+ return (data.web?.results||[]).filter(x=>httpsUrl(x.url)&&score(x.title+' '+x.description,q)>0).slice(0,5).map(x=>{
+  const price=parseSnippetPrice(x.description);
+  return {code:'',product_name:clean(x.title,125),brands:'',quantity:firstSize(x.title),image_url:httpsUrl(x.thumbnail?.src),image_front_small_url:'',source:'Brave web search',source_url:httpsUrl(x.url),public_price:price?{price,currency:'PHP',date:clean(x.page_age||'',24),kind:'snippet',source:'Brave web snippet',source_url:httpsUrl(x.url),price_per:'UNIT'}:null};
+ });}catch{return []}
+}
+async function geminiSearch(q){
+ if(!process.env.GEMINI_API_KEY)return [];
+ try{
+  const prompt=`Search Google for Philippine retail prices of EXACT packaged product: "${q}". Prefer trustworthy 2026 seller product listings. Answer with at most 3 lines formatted as: product name | pack size | price PHP number or NA | date YYYY-MM-DD or NA | exact source URL. Do not invent or calculate a price. If source lacks pack size or price use NA. Only relevant identical variants.`;
+  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':process.env.GEMINI_API_KEY},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],tools:[{google_search:{}}],generationConfig:{temperature:0,maxOutputTokens:650}}),signal:AbortSignal.timeout(11000)});
+  if(!r.ok)return [];const data=await r.json();const candidate=data.candidates?.[0];const grounding=(candidate?.groundingMetadata?.groundingChunks||[]).map(x=>x.web?.uri).filter(httpsUrl);
+  if(!grounding.length)return []; // Only display search-grounded results when citations exist.
+  const text=candidate.content?.parts?.map(x=>x.text||'').join('\n')||'';
+  return text.split('\n').slice(0,10).map(line=>{const parts=line.replace(/^[-*\d.)\s]+/,'').split('|').map(x=>x.trim());if(parts.length<5||!score(parts[0],q))return null;
+  const url=httpsUrl(parts[4]);if(!url)return null;
+  // Never claim an AI-extracted price is independently checked; denote as AI reference.
+  const p=money(parts[2]);return {code:'',product_name:clean(parts[0]),brands:'',quantity:clean(parts[1],40),image_url:'',image_front_small_url:'',source:'Google Search via Gemini',source_url:url,public_price:p?{price:p,currency:'PHP',date:/^\d{4}-\d\d-\d\d$/.test(parts[3])?parts[3]:'',kind:'ai_reference',source:'Gemini Google Search',source_url:url,price_per:'UNIT'}:null};
+  }).filter(Boolean).slice(0,3);
+ }catch{return []}
+}
+async function openAISearch(q){
+ if(!process.env.OPENAI_API_KEY)return [];
+ try{
+  const prompt=`Use web search to find online Philippine peso retail prices for EXACT product "${q}" and its pack size. Prefer dated retailer listings within 60 days of today. Provide at most 3 rows each in the format name | pack size | numeric PHP price or NA | YYYY-MM-DD or NA | full matching source URL. Do not invent prices or weight. No discussion.`;
+  const r=await fetch('https://api.openai.com/v1/responses',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+process.env.OPENAI_API_KEY},body:JSON.stringify({model:process.env.OPENAI_SEARCH_MODEL||'gpt-4.1-mini',tools:[{type:'web_search'}],input:prompt,max_output_tokens:500}),signal:AbortSignal.timeout(12500)});
+  if(!r.ok)return [];const data=await r.json();const texts=data.output?.flatMap(x=>x.content||[]).filter(x=>x.type==='output_text')||[];
+  const citations=texts.flatMap(x=>x.annotations||[]).filter(x=>x.type==='url_citation').map(x=>httpsUrl(x.url)).filter(Boolean);
+  if(!citations.length)return [];
+  return texts.map(x=>x.text||'').join('\n').split('\n').slice(0,10).map(line=>{
+   const parts=line.replace(/^[-*\d.)\s]+/,'').split('|').map(t=>t.trim());if(parts.length<5||!score(parts[0],q))return null;
+   const url=httpsUrl(parts[4]);if(!url||!citations.some(c=>c===url||c.startsWith(url)||url.startsWith(c)))return null;
+   const price=money(parts[2]);return {code:'',product_name:clean(parts[0]),brands:'',quantity:clean(parts[1],40),image_url:'',image_front_small_url:'',source:'OpenAI web search',source_url:url,public_price:price?{price,currency:'PHP',date:/^\d{4}-\d\d-\d\d$/.test(parts[3])?parts[3]:'',kind:'ai_reference',source:'OpenAI web search',source_url:url,price_per:'UNIT'}:null};
+  }).filter(Boolean).slice(0,3);
+ }catch{return []}
+}
+const reply=(res,status,body,maxage=0)=>{res.statusCode=status;res.setHeader('Content-Type','application/json; charset=utf-8');res.setHeader('Cache-Control',maxage?`public, s-maxage=${maxage}, stale-while-revalidate=300`:'no-store');res.end(JSON.stringify(body));};
+function merge(products,q){
+ const map=new Map();for(const p of products){const key=p.code||norm(p.product_name)+'|'+norm(p.quantity);const prior=map.get(key)||[...map.values()].find(x=>norm(x.product_name)===norm(p.product_name)&&(firstSize(x.quantity||x.product_name)===firstSize(p.quantity||p.product_name))); 
+ if(!prior){map.set(key,p);continue}
+ // Prefer real packaging photos and newer observed prices; keep source provenance.
+ if(!prior.image_url&&!prior.image_front_small_url&&(p.image_url||p.image_front_small_url)){prior.image_url=p.image_url;prior.image_front_small_url=p.image_front_small_url}
+ const rank={observed:4,suggested:3,snippet:2,ai_reference:1};const a=prior.public_price,b=p.public_price;
+ if(b&&(!a||(rank[b.kind]||0)>(rank[a.kind]||0))){prior.public_price=b;prior.source_url=b.source_url}
+ }
+ return [...map.values()].filter(p=>score(p.product_name+' '+(p.brands||''),q)>0).sort((a,b)=>(score(b.product_name+' '+(b.brands||''),q)+((b.image_url||b.image_front_small_url)?15:0)+(b.public_price?25:0))-(score(a.product_name+' '+(a.brands||''),q)+((a.image_url||a.image_front_small_url)?15:0)+(a.public_price?25:0))).slice(0,12);
+}
+// Auth verification gates paid-provider calls. Free public sources are available without it.
+async function premiumAllowed(req){
+ const token=String(req.headers?.authorization||'').match(/^Bearer\s+([^\s]+)$/i)?.[1];
+ const url=process.env.SUPABASE_URL||'https://zeofwszebbvfiemrafjp.supabase.co';
+ const publicKey=process.env.SUPABASE_PUBLISHABLE_KEY||process.env.SUPABASE_ANON_KEY;
+ if(!token||!publicKey)return false;
+ try{const r=await fetch(url+'/auth/v1/user',{headers:{Authorization:`Bearer ${token}`,apikey:publicKey},signal:AbortSignal.timeout(3200)});if(!r.ok)return false;const data=await r.json();return !!data.id;}catch{return false}
+}
+module.exports=async(req,res)=>{
+ if(req.method!=='GET'){res.setHeader('Allow','GET');return reply(res,405,{error:'Method not allowed'})}
+ const q=clean(req.query?.q,100);if(q.length<3||q.length>90||!/^[\p{L}\p{N} .+&'()\-_/]+$/u.test(q))return reply(res,400,{error:'Enter a product name or barcode.'});
+ const key=norm(q),record=cache.get(key);if(record&&record.exp>Date.now())return reply(res,200,{products:record.products,sources:record.sources,source_status:record.source_status},180);
+ const [food,benchmark]=await Promise.all([foodFacts(q),/^\d{8,14}$/.test(q)?Promise.resolve([]):pinoy(q)]);
+ const withPrice=await Promise.all(food.map(async(p,i)=>({...p,public_price:i<3?await openPrice(p.code):null})));
+ const hasPublicResults=withPrice.length>0||benchmark.length>0;
+ // Paid providers are optional: only signed-in requests and sufficiently specific queries.
+ let extra=[];if(key.length>=6 && (process.env.BRAVE_SEARCH_API_KEY||process.env.GEMINI_API_KEY||process.env.OPENAI_API_KEY)&&await premiumAllowed(req)){
+  const parts=await Promise.all([process.env.BRAVE_SEARCH_API_KEY?brave(q):Promise.resolve([]),!hasPublicResults&&process.env.GEMINI_API_KEY?geminiSearch(q):Promise.resolve([]),!hasPublicResults&&process.env.OPENAI_API_KEY?openAISearch(q):Promise.resolve([])]);extra=parts.flat();
+ }
+ const products=merge([...withPrice,...benchmark,...extra],q);
+ const sources=[...(food.length?['Open Food Facts']:[]),...(benchmark.length?['PinoyNegosyo · Jan 2026']:[]),...(extra.length?[...new Set(extra.map(x=>x.source))]:[])];
+ const source_status=products.length?'ok':'no_match_or_unavailable';
+ if(cache.size>100)cache.delete(cache.keys().next().value);
+ cache.set(key,{products,sources,source_status,exp:Date.now()+4*60*1000});
+ return reply(res,200,{products,sources,source_status},180);
 };
-module.exports = async function handler(req,res) {
-  if(req.method!=='GET'){
-    res.setHeader('Allow','GET');return responseJSON(res,405,{error:'Method not allowed'});
-  }
-  const q=clean(req.query?.q);
-  if(q.length<3||q.length>90||!/^[\p{L}\p{N} .+&'()\-_/]+$/u.test(q)) return responseJSON(res,400,{error:'Enter a product name or barcode (3–90 characters).'});
-  const key=q.toLocaleLowerCase('en');
-  const existing=cache.get(key);
-  if(existing && existing.exp>Date.now())return responseJSON(res,200,{products:existing.products},300);
-  try {
-    const numeric=/^\d{8,14}$/.test(q);
-    const url=numeric
-      ?`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(q)}.json?fields=${PRODUCT_FIELDS}`
-      :`https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&action=process&json=1&page_size=7&fields=${PRODUCT_FIELDS}`;
-    const data=await fetchJson(url,8500);
-    const raw=numeric ? data.product?[data.product]:[] : Array.isArray(data.products)?data.products:[];
-    const products=raw.filter(p=>p&&(p.product_name||p.image_front_small_url||p.image_url)).filter(p=>numeric||relevance(p,q)>0).sort((a,b)=>relevance(b,q)-relevance(a,q)).slice(0,7).map(p=>({
-      code:clean(p.code),product_name:clean(p.product_name||'Unnamed product'),brands:clean(p.brands),quantity:clean(p.quantity),
-      image_front_small_url:safeUrl(p.image_front_small_url),image_url:safeUrl(p.image_url)
-    }));
-    // Price data is sparse. Enrich only a small number of exact barcodes, never fabricate prices.
-    const priced=await Promise.all(products.map(async (p,i)=>({...p,public_price:i<4?await getPublicPrice(p.code):null})));
-    if(cache.size>100)cache.delete(cache.keys().next().value);
-    cache.set(key,{products:priced,exp:Date.now()+4*60*1000});
-    return responseJSON(res,200,{products:priced},240);
-  }catch(e){
-    return responseJSON(res,502,{products:[],error:'Public product service unavailable. Try again later.'});
-  }
-};
+module.exports._test={parsePinoyPriceList,score,merge,firstSize,parseSnippetPrice};

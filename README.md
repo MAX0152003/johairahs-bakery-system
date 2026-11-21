@@ -48,3 +48,23 @@ Deploy this folder to Vercel as a static web project with root `index.html` and 
 **GitHub:** The connected GitHub app can write to existing repositories but cannot create a new repository. A new private `johairahs-bakery-system` repository must first be created by the account owner before code can be pushed without modifying unrelated projects. This repository is not yet connected to Vercel Git deployment.
 
 **Production caution:** Vercel Hobby is restricted to personal, non-commercial usage. Use compliant commercial hosting for actual shop operation. Live camera scanning, third-party API coverage, and refunds require testing on your actual devices and business data before production use.
+
+## V6 — Price Lookup first (21 November 2026)
+
+Staff and Owner can search the bakery catalog only after typing or scanning. Public products appear as compact photo/name/size/PHP-price references. Selecting one opens a large reference product card, with source and dated price evidence. Staff can enter a **temporary manual estimate** on the reference card; this never inserts a product, changes a sale, or establishes an Owner-approved selling price. A product with no reliable public price displays `—`, not an invented number.
+
+### Automatic reference search providers
+
+- **Open Food Facts:** barcode, product names, sizes, packaging photos. These records generally do not contain Philippine retail prices.
+- **Open Prices:** community-recorded prices in PHP by exact barcode when available, with recorded dates. These are not guaranteed to be today's shop prices.
+- **PinoyNegosyo 2026 sari-sari price list:** published suggested SRP, updated **31 January 2026**; reference only, not live quotes. The endpoint reads matching entries from the public price-list page at request time. Do not infer price increases from fuel or inflation headlines. Website access may sometimes be blocked or unavailable.
+- **Brave Search API:** optional broader live web search, configured with `BRAVE_SEARCH_API_KEY` on Vercel; price in snippets is not verified and is labeled accordingly.
+- **Gemini + Google Search:** optional grounded web results, configured with `GEMINI_API_KEY` on Vercel; model-generated references are labeled **AI reference · verify**, not direct shop quotes.
+- **Gemini / OpenAI camera:** optional `POST /api/vision-search` identifies a photographed package using a configured `GEMINI_API_KEY` or `OPENAI_API_KEY`, with on-device OCR as fallback. Full exact-variant recognition is not guaranteed.
+
+Siri is not a general third-party website-price-search API and is not integrated. OpenAI web search is not enabled unless the app has a configured API integration. Do not put API keys in `config.js`, source control or browser code.
+
+Paid providers are **disabled by default**, require server-side credentials and Supabase-authenticated requests. For them to work set `SUPABASE_PUBLISHABLE_KEY` (the existing public client key, **not** a service-role key) and optionally `SUPABASE_URL` in Vercel along with each provider's server-side key. Providers may charge per request and have availability, rate, licensing and quota limits. Use a paid/commercial hosting plan appropriate for real business operation; Vercel Hobby does not authorize commercial production.
+
+**Further priorities:** current DTI SRP and regional price variation, exact variant comparison, missing-item requests routed to Owner for catalog approval, offline queue for lookup histories, tested customer receipt and refund workflows, staff permissions and audit logs, and real smartphone camera acceptance testing.
+- **OpenAI web search:** optional source-annotated web result extraction (set `OPENAI_API_KEY` server-side); results are marked AI references, not verified retailer prices. Requests consume paid API tokens and web-search calls. The consumer ChatGPT app itself is not a backend API.
