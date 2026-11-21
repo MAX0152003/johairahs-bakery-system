@@ -279,7 +279,7 @@ function smartSearch(search,products=state.products,limit=20){
 }
 function searchProducts(){return state.search.trim()?smartSearch(state.search,state.products,9):[]}
 function photo(p,size='medium'){
- const confirmed=state.productPhotos.filter(x=>x.product_id===p?.id).sort((a,b)=>Number(b.angle==='front')-Number(a.angle==='front')||Number(b.is_primary)-Number(a.is_primary))[0];
+ const confirmed=state.productPhotos.filter(x=>x.product_id===p?.id).sort((a,b)=>Number(b.is_primary)-Number(a.is_primary)||Number(b.angle==='front')-Number(a.angle==='front'))[0];
  const url=confirmed?db.storage.from('catalog-product-photos').getPublicUrl(confirmed.storage_path).data.publicUrl:String(p?.image_url||'');
  return /^https:\/\/[^\s]+$/i.test(url)?`<img class="item-photo ${size}" src="${html(state.cutoutCache.get(url)||url)}" alt="${html(p.name)} product" loading="lazy" referrerpolicy="no-referrer"/>`:`<span class="item-photo ${size} photo-empty" aria-label="Approved product photo unavailable">${uiIcon('products')}</span>`;
 }
@@ -289,7 +289,7 @@ function photoGallery(product){
 }
 function selectedApprovedPhoto(product){
  const photos=photoGallery(product);
- return photos.find(x=>x.id===state.activeProductPhoto)||photos.find(x=>x.primary)||{url:product.image_url||'',angle:'front'};
+ return photos.find(x=>x.id===state.activeProductPhoto)||photos.find(x=>x.primary)||photos.find(x=>x.angle==='front')||photos[0]||{url:product.image_url||'',angle:'front'};
 }
 function approvalPhotoStage(product){
  const pics=photoGallery(product),chosen=selectedApprovedPhoto(product);
