@@ -29,5 +29,6 @@
  let timer;
  const observer=new MutationObserver(()=>{clearTimeout(timer);timer=setTimeout(()=>{for(const el of jobs().slice(0,24))fill(el)},140)});
  observer.observe(document.querySelector('#app')||document.body,{childList:true,subtree:true});
+ document.addEventListener('error',e=>{const img=e.target;if(!(img instanceof HTMLImageElement)||!img.matches('.public-reference-card img,.reference-product img'))return;const card=img.closest('.public-reference-card,.reference-product');if(!card||card.dataset.imageLookupDone)return;const placeholder=document.createElement('span');placeholder.className='public-photo photo-empty';placeholder.setAttribute('aria-label','Image unavailable, searching matching public reference');img.replaceWith(placeholder);fill(card)},true);
  for(const el of jobs())fill(el);
 })();
