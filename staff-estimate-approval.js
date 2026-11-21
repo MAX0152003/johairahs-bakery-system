@@ -41,7 +41,7 @@
   area.replaceChildren();
   for(const item of data){
    const row=document.createElement('article');row.className='staff-estimate-item';
-   const details=document.createElement('div');details.innerHTML='<strong>'+esc(item.product_name)+'</strong><small>'+esc(item.pack_size||'Size unconfirmed')+' · Staff estimate ₱'+Number(item.estimated_price).toFixed(2)+'</small>';
+   const details=document.createElement('div');details.innerHTML=(item.image_url?'<img class="staff-draft-thumb" src="'+esc(item.image_url)+'" alt="Product photo" loading="lazy"/>':'')+'<strong>'+esc(item.product_name)+'</strong><small>'+esc([item.brand,item.pack_size].filter(Boolean).join(' · ')||'Size unconfirmed')+' · Staff estimate ₱'+Number(item.estimated_price).toFixed(2)+'</small>'+(item.description?'<small>'+esc(item.description)+'</small>':'')+(item.barcode?'<small>Barcode: '+esc(item.barcode)+'</small>':'');
    const actions=document.createElement('div');actions.className='staff-estimate-actions';
    const approve=document.createElement('button');approve.type='button';approve.textContent='Approve & add to catalog';
    const reject=document.createElement('button');reject.type='button';reject.textContent='Reject';reject.className='outline';
@@ -62,7 +62,7 @@
     const {data:existing}=await db.from('products').select('id').ilike('name',item.product_name).limit(1);
     if(existing?.length)throw Error('A product with this name exists. Review its price in the catalog before approving a duplicate.');
     const sku='STAFF-'+item.id.slice(0,8).toUpperCase();
-    const {data:created,error:createError}=await db.from('products').insert({name:item.product_name,sku,category:'General',unit:'piece',pack_size:item.pack_size||null,selling_price:price,image_url:item.image_url||null}).select('id').single();
+    const {data:created,error:createError}=await db.from('products').insert({name:item.product_name,sku,category:item.category||'General',unit:'piece',pack_size:item.pack_size||null,barcode:item.barcode||null,description:item.description||null,selling_price:price,image_url:item.image_url||null}).select('id').single();
     if(createError)throw createError;productId=created.id;
    }
    const {error}=await db.from('staff_price_estimates').update({status:approve?'approved':'rejected',catalog_product_id:productId,reviewed_by:p.user.id,reviewed_at:new Date().toISOString()}).eq('id',item.id).eq('status','pending');
