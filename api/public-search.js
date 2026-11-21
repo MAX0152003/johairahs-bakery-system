@@ -34,11 +34,11 @@ async function foodFacts(q){
  const fields='code,product_name,brands,quantity,image_front_small_url,image_url';
  const urls=numeric
   ?[`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(q)}.json?fields=${fields}`]
-  :[`https://world.openfoodfacts.org/api/v2/search?search_terms=${encodeURIComponent(q)}&page_size=12&fields=${fields}`,`https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&action=process&json=1&page_size=12&fields=${fields}`];
+  :[`https://world.openfoodfacts.org/api/v2/search?search_terms=${encodeURIComponent(q)}&page_size=24&fields=${fields}`,`https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&action=process&json=1&page_size=24&fields=${fields}`];
  for(const url of urls)try{
    const data=await getJSON(url,5200); const raw=numeric?(data.product?[data.product]:[]):(Array.isArray(data.products)?data.products:[]);
    return raw.filter(p=>p?.product_name && (numeric?sameBarcode(p.code,q):score(p.product_name+' '+(p.brands||''),q)>0))
-    .sort((a,b)=>score(b.product_name+' '+(b.brands||''),q)-score(a.product_name+' '+(a.brands||''),q)).slice(0,9)
+    .sort((a,b)=>score(b.product_name+' '+(b.brands||''),q)-score(a.product_name+' '+(a.brands||''),q)).slice(0,20)
     .map(p=>({code:clean(p.code,20),product_name:clean(p.product_name),brands:clean(p.brands,100),quantity:clean(p.quantity,48),image_url:httpsUrl(p.image_url),image_front_small_url:httpsUrl(p.image_front_small_url),source:'Open Food Facts',source_url:/^\d+$/.test(p.code||'')?`https://world.openfoodfacts.org/product/${p.code}`:'',public_price:null}));
   }catch{}
  return [];
@@ -103,7 +103,7 @@ function merge(products,q){
  const rank={observed:4,suggested:3,snippet:2,ai_reference:1};const a=prior.public_price,b=p.public_price;
  if(b&&(!a||(rank[b.kind]||0)>(rank[a.kind]||0))){prior.public_price=b;prior.source_url=b.source_url}
  }
- return [...map.values()].filter(p=>/^\d{8,14}$/.test(q)?sameBarcode(p.code,q):score(p.product_name+' '+(p.brands||''),q)>0).sort((a,b)=>(score(b.product_name+' '+(b.brands||''),q)+((b.image_url||b.image_front_small_url)?15:0)+(b.public_price?25:0))-(score(a.product_name+' '+(a.brands||''),q)+((a.image_url||a.image_front_small_url)?15:0)+(a.public_price?25:0))).slice(0,12);
+ return [...map.values()].filter(p=>/^\d{8,14}$/.test(q)?sameBarcode(p.code,q):score(p.product_name+' '+(p.brands||''),q)>0).sort((a,b)=>(score(b.product_name+' '+(b.brands||''),q)+((b.image_url||b.image_front_small_url)?15:0)+(b.public_price?25:0))-(score(a.product_name+' '+(a.brands||''),q)+((a.image_url||a.image_front_small_url)?15:0)+(a.public_price?25:0))).slice(0,24);
 }
 // Auth verification gates paid-provider calls. Free public sources are available without it.
 async function premiumAllowed(req){
