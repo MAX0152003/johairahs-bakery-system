@@ -10,7 +10,7 @@
   const page=document.querySelector('.staff-catalog-page');if(!page||page.querySelector('#staffDraftProduct'))return;
   const user=await account();if(user?.role!=='staff')return;
   const section=document.createElement('section');section.id='staffDraftProduct';section.className='staff-draft-product';
-  section.innerHTML='<button type="button" class="staff-draft-toggle" aria-label="Suggest product" title="Suggest product for Owner approval">＋</button><dialog class="staff-draft-dialog" aria-label="Suggest product for Owner approval"><div class="staff-draft-dialog-head"><div><small>STAFF PROPOSAL</small><h3>Suggest a product</h3></div><button type="button" class="staff-draft-close" aria-label="Close product form">✕</button></div><form class="staff-draft-form"><div class="staff-draft-fields"><label>Product name<input name="product_name" required maxlength="180" placeholder="Exact brand and product name"></label><label>Brand<input name="brand" maxlength="80" placeholder="Brand"></label><label>Pack size<input name="pack_size" maxlength="60" placeholder="e.g. 250 g"></label><label>Barcode<input name="barcode" inputmode="numeric" pattern="[0-9]{8,14}" placeholder="Optional"></label><label>Category<input name="category" maxlength="70" placeholder="General"></label><label>Estimated selling price (₱)<input name="estimated_price" required type="number" min="0.01" max="200000" step="0.01" inputmode="decimal"></label><label class="staff-draft-wide">Product photo<input type="file" name="photo" accept="image/png,image/jpeg,image/webp" capture="environment"></label><label class="staff-draft-wide">Product details<textarea name="description" maxlength="900" rows="3" placeholder="Description, variant and other details"></textarea></label></div><div class="staff-autofill-bar"><button type="button" class="staff-autofill-button">✦ Find product details & photo</button><small class="staff-autofill-status" role="status" aria-live="polite">Type a name or barcode. Matching fields will fill automatically.</small></div><div class="staff-matched-photo" hidden><img alt="Public reference image for verification" loading="lazy"/><div><strong>Matched public product photo</strong><small class="staff-matched-photo-source"></small><button type="button" class="staff-remove-matched-photo">Remove photo</button></div></div><p>Suggested information must be reviewed. Public prices are references, not approved store prices.</p><button type="submit" class="staff-draft-submit">Send for Owner approval</button></form></dialog>';
+  section.innerHTML='<button type="button" class="staff-draft-toggle" aria-label="Suggest product" title="Suggest product for Owner approval">＋</button><dialog class="staff-draft-dialog" aria-label="Suggest product for Owner approval"><div class="staff-draft-dialog-head"><div><small>STAFF PROPOSAL</small><h3>Suggest a product</h3></div><button type="button" class="staff-draft-close" aria-label="Close product form">✕</button></div><form class="staff-draft-form"><div class="staff-draft-fields"><label>Product name<input name="product_name" required maxlength="180" placeholder="Exact brand and product name"></label><label>Brand<input name="brand" maxlength="80" placeholder="Brand"></label><label>Pack size<input name="pack_size" maxlength="60" placeholder="e.g. 250 g"></label><label>Barcode<input name="barcode" inputmode="numeric" pattern="[0-9]{8,14}" placeholder="Optional"></label><label>Category<input name="category" maxlength="70" placeholder="General"></label><label>Estimated selling price (₱)<input name="estimated_price" required type="number" min="0.01" max="200000" step="0.01" inputmode="decimal"></label><label class="staff-draft-wide">Product photo<input type="file" name="photo" accept="image/png,image/jpeg,image/webp" capture="environment"></label><div class="staff-draft-wide staff-photo-reader"><button type="button" class="staff-read-label-button">◎ Read product label from photo</button><small>Optional on-device OCR and barcode reading · review suggestions before submitting</small></div><label class="staff-draft-wide">Product details<textarea name="description" maxlength="900" rows="3" placeholder="Description, variant and other details"></textarea></label></div><div class="staff-autofill-bar"><button type="button" class="staff-autofill-button">✦ Find product details & photo</button><small class="staff-autofill-status" role="status" aria-live="polite">Type a name or barcode. Matching fields will fill automatically.</small></div><div class="staff-matched-photo" hidden><img alt="Public reference image for verification" loading="lazy"/><div><strong>Matched public product photo</strong><small class="staff-matched-photo-source"></small><button type="button" class="staff-remove-matched-photo">Remove photo</button></div></div><p>Suggested information must be reviewed. Public prices are references, not approved store prices.</p><button type="submit" class="staff-draft-submit">Send for Owner approval</button></form></dialog>';
   page.insertBefore(section,page.querySelector('.catalog-search-box'));
   const toggle=section.querySelector('.staff-draft-toggle'),form=section.querySelector('form'),dialog=section.querySelector('dialog');
   toggle.onclick=()=>dialog.showModal();
@@ -103,8 +103,61 @@
    input.addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(fillFromPublic,1050)});
   }
   dialog.addEventListener('close',()=>{controller?.abort();clearTimeout(timer);requestId++});
-  const uploaded=getField('photo');
-  uploaded.addEventListener('change',()=>{photoPreview.hidden=Boolean(uploaded.files?.length)||!referencePhoto;if(uploaded.files?.length)status.textContent='Your uploaded photo will be used instead of any public reference photo.'});
+  const uploaded=getField('photo'),labelButton=form.querySelector('.staff-read-label-button');
+  let labelReading=false;
+  const scanLabel=async()=>{
+   const image=uploaded.files?.[0];
+   if(!image){status.textContent='Take or upload a product-label photo first.';return}
+   if(!['image/jpeg','image/png','image/webp'].includes(image.type)||image.size>5*1024*1024){status.textContent='Use a JPEG, PNG or WebP photo under 5 MB.';return}
+   if(labelReading)return;
+   labelReading=true;labelButton.disabled=true;status.textContent='Reading barcode and package label on your device…';
+   let worker=null,readCode='';
+   try{
+    const {validGtin}=await import('./product-tools.js');
+    if('BarcodeDetector' in window&&typeof createImageBitmap==='function'){
+     let bitmap;
+     try{
+      const supported=await BarcodeDetector.getSupportedFormats?.()||[];
+      const formats=['ean_13','ean_8','upc_a','upc_e'].filter(f=>supported.includes(f));
+      if(formats.length){
+       bitmap=await createImageBitmap(image);
+       const detector=new BarcodeDetector({formats});
+       const hits=await detector.detect(bitmap);
+       readCode=hits.map(hit=>String(hit.rawValue||'').replace(/\s/g,'')).find(validGtin)||'';
+      }
+     }catch{}finally{bitmap?.close?.()}
+    }
+    if(readCode&&!getField('barcode').value) getField('barcode').value=readCode;
+    if(!getField('product_name').value.trim()){
+     status.textContent='Reading packaging text locally…';
+     const {createWorker}=await import('https://esm.sh/tesseract.js@6.0.1');
+     worker=await createWorker('eng');
+     const scan=await worker.recognize(image);
+     const text=String(scan?.data?.text||'');
+     if(!readCode){
+      readCode=(text.match(/\b\d{8,14}\b/g)||[]).find(validGtin)||'';
+      if(readCode&&!getField('barcode').value)getField('barcode').value=readCode;
+     }
+     const candidates=text.split(/\r?\n/).map(x=>x.trim()).filter(x=>x.length>=4&&x.length<=80&&/[a-z]{3}/i.test(x)&&!/(nutrition|ingredients|calories|serving|manufactured|expiration|lot number|barcode|net weight|contact|www\.|https?:)/i.test(x));
+     if(candidates.length){
+      const best=candidates.sort((a,b)=>Number(/^[a-z][a-z\s\-]+$/i.test(b))-Number(/^[a-z][a-z\s\-]+$/i.test(a))||a.length-b.length)[0];
+      getField('product_name').value=best.slice(0,80);
+     }
+    }
+    const got=getField('barcode').value||getField('product_name').value;
+    if(got){status.textContent='Label text suggested. Matching with public products for verification…';await fillFromPublic()}
+    else status.textContent='Could not confidently read this label. Type the product name or barcode instead.';
+   }catch{status.textContent='Photo analysis unavailable. You can type product details manually.'}
+   finally{try{await worker?.terminate()}catch{}labelReading=false;labelButton.disabled=false}
+  };
+  labelButton.onclick=scanLabel;
+  uploaded.addEventListener('change',()=>{
+   photoPreview.hidden=Boolean(uploaded.files?.length)||!referencePhoto;
+   if(uploaded.files?.length){
+    status.textContent='Your uploaded photo will take priority over any public image.';
+    if(!getField('product_name').value.trim()&&!getField('barcode').value.trim())void scanLabel();
+   }
+  });
   form.onsubmit=async e=>{
    e.preventDefault();if(busy)return;const p=await account();if(p?.role!=='staff')return notify('Staff sign-in required.');
    const fd=new FormData(form),name=String(fd.get('product_name')||'').trim(),price=Number(fd.get('estimated_price'));
