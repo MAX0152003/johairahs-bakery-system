@@ -76,6 +76,17 @@ function renderResult(data) {
     hint.textContent = 'No verifiable Google Search links returned. Do not treat estimates as checked store prices.';
     sources.append(hint);
   }
+  // Preserve Google's search-suggestion attribution without trusting arbitrary HTML in our page.
+  const htmlSnippet = data?.searchEntryPoint?.renderedContent || data?.groundingMetadata?.searchEntryPoint?.renderedContent;
+  if (typeof htmlSnippet === 'string' && htmlSnippet.length < 20000) {
+    const iframe = document.createElement('iframe');
+    iframe.className = 'gemini-google-suggestions';
+    iframe.setAttribute('title','Google Search suggestions');
+    iframe.setAttribute('sandbox','allow-popups allow-popups-to-escape-sandbox');
+    iframe.setAttribute('referrerpolicy','no-referrer');
+    iframe.srcdoc = htmlSnippet;
+    sources.append(iframe);
+  }
 }
 function loading(query, hasImage) {
   mount();
