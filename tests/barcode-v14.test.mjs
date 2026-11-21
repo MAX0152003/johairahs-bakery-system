@@ -1,0 +1,21 @@
+/** Free-first barcode matching and public results regression tests. */
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {validGtin,barcodeEquivalent} from '../product-tools.js';
+const require=createRequire(import.meta.url);
+const {sameBarcode,merge}=require('../api/public-search.js')._test;
+assert.equal(validGtin('036000291452'),true);
+assert.equal(validGtin('0036000291452'),true);
+assert.equal(validGtin('00036000291452'),true);
+assert.equal(barcodeEquivalent('036000291452','0036000291452'),true);
+assert.equal(barcodeEquivalent('00036000291452','036000291452'),true);
+assert.equal(barcodeEquivalent('036000291452','036000291453'),false);
+assert.equal(barcodeEquivalent('12345678','1234567890123'),false);
+assert.equal(barcodeEquivalent('', ''),false);
+assert.equal(sameBarcode('036000291452','0036000291452'),true);
+assert.equal(sameBarcode('9999999999999','0036000291452'),false);
+const product={code:'0036000291452',product_name:'Example Sugar Free Soda 330ml',brands:'Example',quantity:'330ml',source:'Open Food Facts',source_url:'https://world.openfoodfacts.org/product/0036000291452'};
+assert.equal(merge([product],'036000291452').length,1,'Exact barcode must survive numeric filtering');
+assert.equal(merge([product],'1234567890128').length,0,'Unrelated barcode must not match');
+assert.equal(merge([product],'Example Soda 330ml').length,1);
+console.log('V14 barcode GTIN normalization and free public-search exact matching passed');
