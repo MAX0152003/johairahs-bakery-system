@@ -31,7 +31,7 @@ export function tokens(s){return String(s||'').normalize('NFKD').toLowerCase().r
 /** Never infer exact variant when brand or pack size contradicts. */
 export function verifyCandidate({name='',brand='',size='',barcode=''},product){
  const code=String(barcode||'').trim(),existing=String(product.barcode||'').trim();
- if(code&&existing&&code!==existing)return {match:false,reason:'Different barcodes'};
+ if(code&&existing&&!barcodeEquivalent(code,existing))return {match:false,reason:'Different barcodes'};
  const pSize=canonicalPack(product.pack_size||product.name),vSize=canonicalPack(size||name);
  if(pSize&&vSize&&pSize!==vSize)return {match:false,reason:'Different package sizes'};
  const productName=tokens([product.name,...(product.aliases||[])].join(' '));
@@ -40,7 +40,7 @@ export function verifyCandidate({name='',brand='',size='',barcode=''},product){
  if(brandWords.length&&brandWords.every(x=>!productName.includes(x)))return {match:false,reason:'Brand not confirmed'};
  const overlap=wanted.filter(x=>productName.includes(x)).length;
  const ratio=overlap/Math.max(wanted.length,1);
- const exactBarcode=code&&existing===code&&validGtin(code);
+ const exactBarcode=Boolean(code&&existing&&barcodeEquivalent(code,existing)&&validGtin(code));
  return {match:Boolean(exactBarcode||((ratio>=.76&&overlap>=2)&&(pSize&&vSize&&pSize===vSize))),
    confidence:exactBarcode?'barcode confirmed':ratio>=.76?'name and size consistent':'uncertain',
    reason:exactBarcode?'Verified barcode':pSize&&vSize&&pSize===vSize?'Verify product front label':'Insufficient exact package evidence'};
