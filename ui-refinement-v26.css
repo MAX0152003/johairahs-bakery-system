@@ -1,0 +1,18 @@
+/* V26: compact catalog action, accessible responsive modal */
+.staff-catalog-page{position:relative}
+.staff-draft-product{position:absolute;right:16px;top:16px;z-index:5;margin:0}
+.staff-draft-toggle{width:38px!important;height:38px!important;min-width:38px!important;padding:0!important;display:grid!important;place-items:center!important;border-radius:11px!important;background:#49392e!important;color:#fff!important;border:0!important;font-size:25px!important;line-height:1!important;box-shadow:0 4px 12px #35271822}
+.staff-catalog-page .sectiontop{padding-right:48px}
+.staff-draft-dialog{position:fixed!important;inset:0!important;margin:auto!important;box-sizing:border-box!important;width:min(560px,calc(100vw - 24px))!important;max-height:min(88dvh,760px)!important;overflow-y:auto!important;overflow-x:hidden!important;border:1px solid #e6d6c3!important;border-radius:19px!important;padding:0!important;background:#fffaf5!important;color:#3d3026!important;box-shadow:0 24px 75px #25170b50!important;z-index:9999!important}
+.staff-draft-dialog:not([open]){display:none!important}
+.staff-draft-dialog::backdrop{background:#20170bbd;backdrop-filter:blur(3px)}
+.staff-draft-dialog-head{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 18px;background:#49392e;color:white}
+.staff-draft-dialog-head h3{margin:3px 0 0;font-size:19px}.staff-draft-dialog-head small{font-size:10px;letter-spacing:1.2px;opacity:.75}
+.staff-draft-close{display:grid;place-items:center;width:34px;height:34px;border:0;border-radius:50%;background:#ffffff25;color:white;font-size:16px;cursor:pointer}
+.staff-draft-dialog .staff-draft-form{margin:0;border:0;border-radius:0;padding:16px 18px 20px}
+.staff-draft-dialog .staff-draft-fields input:focus,.staff-draft-dialog .staff-draft-fields textarea:focus{outline:2px solid #b68b60;outline-offset:1px}
+@media(max-width:600px){.staff-draft-product{right:12px;top:12px}.staff-draft-toggle{width:36px!important;height:36px!important}.staff-draft-dialog{max-height:90dvh!important}.staff-draft-dialog .staff-draft-form{padding:14px}}
+@media(prefers-reduced-motion:no-preference){.staff-draft-dialog[open]{animation:staffModalIn .18s ease-out}@keyframes staffModalIn{from{opacity:.5;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}}
+/* Real image backgrounds stay intact when no trustworthy cutout is available. */
+.staff-catalog-page .store-product-visual{background:#faf8f4!important}
+.staff-catalog-page .store-product-visual img{object-fit:contain!important;object-position:center!important;max-width:100%!important;max-height:100%!important;mix-blend-mode:normal!important;filter:none!important}
