@@ -127,6 +127,21 @@ module.exports=async(req,res)=>{
   const parts=await Promise.all([process.env.BRAVE_SEARCH_API_KEY?brave(q):Promise.resolve([]),process.env.ENABLE_GEMINI_WEB_SEARCH==='true'&&!hasPublicResults&&process.env.GEMINI_API_KEY?geminiSearch(q):Promise.resolve([]),!hasPublicResults&&process.env.OPENAI_API_KEY?openAISearch(q):Promise.resolve([])]);extra=parts.flat();
  }
  const products=merge([...withPrice,...benchmark,...extra],q);
+ // Enrich image-less price references only when a free public product record
+ // matches by exact barcode or strong name + identical package size.
+ for(const p of products){
+  if(p.image_url||p.image_front_small_url)continue;
+  const pSize=packKey(p.quantity||p.product_name);
+  const match=withPrice.find(f=>{
+   if(!(f.image_url||f.image_front_small_url))return false;
+   if(p.code&&f.code&&sameBarcode(p.code,f.code))return true;
+   const fSize=packKey(f.quantity||f.product_name);
+   if(!pSize||!fSize||pSize!==fSize)return false;
+   const nameA=norm(p.product_name),nameB=norm(f.product_name);
+   return nameA.length>=7&&nameB.length>=7&&(nameA===nameB||score(nameA,nameB)>=100&&score(nameB,nameA)>=100);
+  });
+  if(match){p.image_url=match.image_url;p.image_front_small_url=match.image_front_small_url;p.image_source='Open Food Facts · matched product record';}
+ }
  const sources=[...(food.length?['Open Food Facts']:[]),...(benchmark.length?['PinoyNegosyo · Jan 2026']:[]),...(extra.length?[...new Set(extra.map(x=>x.source))]:[])];
  const source_status=products.length?'ok':'no_match_or_unavailable';
  if(cache.size>100)cache.delete(cache.keys().next().value);
