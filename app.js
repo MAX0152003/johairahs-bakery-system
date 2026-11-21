@@ -331,9 +331,12 @@ function resultCards(products,mode='lookup'){return `<div class="result-list">${
 ${photo(p)}<span class="result-copy"><strong>${html(p.name)}</strong><small>${html([p.pack_size,p.category,p.sku].filter(Boolean).join(' · '))}${p.barcode?' · '+html(p.barcode):''}</small></span><span class="result-price"><strong>${peso(p.selling_price)}</strong><small>Owner approved</small></span><span class="result-chevron">${mode==='checkout'?'+':'›'}</span></button>`).join('')}</div>`}
 const googleWebSearchUrl = term=>'https://www.google.com/search?q='+encodeURIComponent(String(term||'').trim().slice(0,150)+' Philippines product price');
 function publicPhoto(p,size='thumb'){
- const u=String(p?.image_url||p?.image_front_small_url||'');
- const visual=state.cutoutCache.get(u)||u;
- return /^https:\/\/[^\s]+$/i.test(u)?`<img class="public-photo ${size}" src="${html(visual)}" alt="${html(p.product_name||'Product')}" loading="lazy" referrerpolicy="no-referrer"/>`:`<span class="public-photo ${size} photo-empty" aria-label="Photo unavailable">${uiIcon('products')}</span>`;
+ const url=String(p?.image_url||p?.image_front_small_url||'');
+ const visual=state.cutoutCache.get(url)||url;
+ const metadata=' data-public-name="'+html(p?.product_name||'')+'" data-public-pack="'+html(p?.quantity||'')+'" data-public-barcode="'+html(p?.code||'')+'"';
+ return /^https:\/\/[^\s]+$/i.test(url)
+  ?`<img class="public-photo ${size}" src="${html(visual)}" alt="${html(p.product_name||'Product')}" loading="lazy" referrerpolicy="no-referrer"${metadata}/>`
+  :`<span class="public-photo ${size} photo-empty" aria-label="Photo unavailable"${metadata}>${uiIcon('products')}</span>`;
 }
 function publicPriceLabel(p){const price=p?.public_price?.price;return Number.isFinite(Number(price))&&Number(price)>0?peso(price):'—'}
 function publicPriceDescription(p){
