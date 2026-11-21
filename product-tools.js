@@ -6,6 +6,15 @@ export function validGtin(value){
  for(let i=nums.length-1;i>=0;i--){sum+=nums[i]*weight;weight=weight===3?1:3}
  return (10-(sum%10))%10===check;
 }
+/** Verified UPC-A / EAN-13 / GTIN-14 can have leading-zero representations.
+ * Never compare arbitrary barcode suffixes or invalid check digits. */
+export function barcodeEquivalent(a,b){
+ const x=String(a||'').trim(),y=String(b||'').trim();
+ if(x===y&&x.length>0)return true; // Exact local SKU, including non-GTIN formats.
+ if(!validGtin(x)||!validGtin(y))return false;
+ if(x.length===8||y.length===8)return false; // EAN-8 is a separate namespace.
+ return x.padStart(14,'0')===y.padStart(14,'0');
+}
 export function canonicalPack(value){
  const text=String(value||'').toLowerCase().replace(/,/g,'.').replace(/\s+/g,' ');
  const match=text.match(/(?:^|\b)(\d+(?:\.\d+)?)\s*(kg|g|grams?|ml|millilit(?:er|re)s?|l|lit(?:er|re)s?|pcs?|pieces?)\b/i);
