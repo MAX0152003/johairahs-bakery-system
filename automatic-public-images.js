@@ -65,10 +65,23 @@
   const destination=card.querySelector('.reference-row-copy')||stage||card;
   if(!destination.querySelector('.auto-photo-source'))destination.append(note);
  }
+ // Limit source requests so public lookup stays responsive on mobile data.
+ const waiting=[],queued=new WeakSet();let running=0;
+ function pump(){
+  while(running<3&&waiting.length){
+   const card=waiting.shift();
+   if(!card.isConnected||!canSearch(card))continue;
+   running++;
+   void recover(card).finally(()=>{running--;pump()});
+  }
+ }
  function scan(){
-  const cards=document.querySelectorAll(rootSelector);
-  let count=0;
-  for(const card of cards){if(count>=12)break;if(canSearch(card)){count++;void recover(card)}}
+  for(const card of document.querySelectorAll(rootSelector)){
+   if(!canSearch(card)||queued.has(card))continue;
+   queued.add(card);
+   waiting.push(card);
+  }
+  pump();
  }
  let timer;
  const observer=new MutationObserver(()=>{clearTimeout(timer);timer=setTimeout(scan,150)});
