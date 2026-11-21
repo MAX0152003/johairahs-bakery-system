@@ -1,161 +1,140 @@
-/* Johairah's Bakery — Lens-style Gemini product lookup UI.
-   No Gemini API key is stored or used here. User JWT is sent through Supabase Functions.
-   All model output is rendered as text (not HTML) to prevent injection. */
+/* Johairah's Bakery · one free-tier product lookup pipeline.
+ * Gemini identifies; the existing public-search endpoint supplies evidence/photos/PHP references.
+ * No key or grounded prices in browser. Uploaded photos are compressed before upload.
+ */
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.95.0';
-
-const cfg = window.JOHAIRAH_CONFIG || {};
-const supabase = cfg.url && cfg.publishableKey ? createClient(cfg.url, cfg.publishableKey, {
-  auth: { persistSession: true, autoRefreshToken: false, detectSessionInUrl: false },
-}) : null;
-let pending = null;
-let current = null;
-let requestNumber = 0;
-let previewUrl = null;
-let autoTimer = null;
-let quotaUntil=0;
-let lastQuery = '';
-let lastRunAt = 0;
-const cache = new Map();
-const $ = (selector) => document.querySelector(selector);
-
-const cameraSvg = `<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.8 4H9.2L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.2-3Z"/><circle cx="12" cy="13" r="3.6"/><path d="m19 11 1 0"/></svg>`;
-const searchSvg = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>`;
-function isLookup() { return Boolean($('.lookup-entry #scanInput') && $('#pricePanel') && $('#unifiedAISlot')); }
-
-function setStatus(message,isError=false){
- const node=$('#unifiedAIStatus');if(!node)return;
- node.textContent=message;node.hidden=!message;node.classList.toggle('is-error',isError);
+const config=window.JOHAIRAH_CONFIG||{};
+const db=config.url&&config.publishableKey?createClient(config.url,config.publishableKey,{auth:{persistSession:true,autoRefreshToken:false,detectSessionInUrl:false}}):null;
+const $=s=>document.querySelector(s);
+const searchSvg='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>';
+let current=null,pending=null,lastQuery='',lastRunAt=0,requestNumber=0,quotaUntil=0;
+const cache=new Map();
+function isLookup(){return Boolean($('.lookup-entry #scanInput')&&$('#pricePanel')&&$('#unifiedAISlot'));}
+function compact(text,n=150){return String(text||'').replace(/[\x00-\x1f]/g,'').trim().slice(0,n);}
+function getSection(text,heading){const lines=String(text||'').split(/\r?\n/);const idx=lines.findIndex(l=>new RegExp('^\\s*'+heading+'\\s*:', 'i').test(l));return idx<0?'':compact(lines[idx].replace(/^[^:]*:\s*/,''),140);}
+function parseIdentity(data,query=''){
+ const text=String(data?.text||'');
+ const product=getSection(text,'PRODUCT');
+ const brand=getSection(text,'BRAND\\s*\\/\\s*MODEL');
+ const size=getSection(text,'SIZE');
+ let name=product.replace(/\s*\((?:variant|model|unverified|ambiguous)[^)]*\)\s*/ig,'').trim();
+ if(/^(?:unknown|not identifiable|unable to identify|not visible|unidentified|n\/a|none|no product)/i.test(name))name='';
+ const specsPart=String(text.match(/3\s+KEY\s+SPECS\s*:\s*([^\n]*)/i)?.[1]||'');
+ const specs=specsPart.split(/(?:\s*\d+\.\s*|\s*;\s*)/).map(x=>compact(x,90)).filter(Boolean).slice(0,3);
+ if(!name&&query&&!/^\d{8,14}$/.test(query))name=compact(query,130);
+ if(!name)return null;
+ return {name:compact(name,130),brand:compact(brand,80),size:compact(size,45),specs};
 }
+function errorText(error){return compact(error?.message||'AI unavailable. Free catalog and internet lookup remain available.',150);}
+function status(message,error=false){const el=$('#unifiedAIStatus');if(!el)return;el.textContent=message;el.classList.toggle('is-error',error);el.hidden=!message;}
 function mount(){
  if(!isLookup())return;
- const search=$('#lookupSubmit');
- if(search&&!search.classList.contains('unified-search-button')){
-  search.classList.add('unified-search-button');search.innerHTML=searchSvg+'<span>Search</span>';
+ const button=$('#lookupSubmit');if(button&&!button.classList.contains('unified-search-button')){
+  button.classList.add('unified-search-button');button.innerHTML=searchSvg+'<span>Search</span>';button.title='Search approved products and free public references';
  }
- const slot=$('#unifiedAISlot');
- if(slot&&!$('#unifiedAIStatus')){
-  const s=document.createElement('p');s.id='unifiedAIStatus';s.className='unified-ai-status';s.role='status';s.hidden=true;slot.append(s);
+ const slot=$('#unifiedAISlot');if(slot&&!$('#unifiedAIStatus')){
+  const p=document.createElement('p');p.id='unifiedAIStatus';p.className='unified-ai-status';p.setAttribute('role','status');p.hidden=true;slot.append(p);
   const row=document.createElement('div');row.id='unifiedAIIdentity';slot.append(row);
-  const action=document.createElement('button');action.type='button';action.id='tryGeminiIdentification';action.className='btn outline small';action.textContent='Try AI identification';action.title='Optional free-tier AI; public search does not use AI quota';slot.append(action);
+  const action=document.createElement('button');action.type='button';action.className='btn outline small on-demand-ai';action.id='tryGeminiIdentification';action.textContent='Try AI identification';action.hidden=true;action.title='Optional AI identification uses a limited free quota';slot.append(action);
  }
  updateView();
 }
-function parseIdentity(data,query=''){
- const text=String(data?.text||'');
- const extract=label=>{
-  const m=text.split(/\r?\n/).find(line=>new RegExp('^\\s*'+label+'\\s*:','i').test(line));
-  return String(m||'').replace(/^[^:]*:\s*/,'').trim();
- };
- let name=extract('PRODUCT').replace(/\s*\((?:variant|model|unverified|ambiguous)[^)]*\)\s*/ig,'').trim();
- if(/^(?:unknown|not identifiable|unable to identify|not visible|unidentified|n\/a|none|no product)/i.test(name))name='';
- if(!name&&query&&!/^\d{8,14}$/.test(query))name=query;
- if(!name)return null;
- const specs=extract('3\\s+KEY\\s+SPECS').split(/(?:\s*\d+\.\s*|\s*;\s*)/).map(x=>x.trim().slice(0,100)).filter(Boolean).slice(0,3);
- return {name:name.slice(0,130),brand:extract('BRAND\\s*\\/\\s*MODEL').slice(0,80),size:extract('SIZE').slice(0,45),specs};
-}
 function updateView(){
  const area=$('#unifiedAIIdentity');if(!area)return;
- area.replaceChildren();if(!current?.identity)return;
- const hasMatches=Boolean($('#storeSection:not([hidden]) .result-item, #internetSection:not([hidden]) .reference-row'));
- const row=document.createElement('div');row.className=hasMatches?'unified-ai-match-summary':'unified-ai-identification';
- if(current.imageUrl&&!hasMatches){
-  const img=document.createElement('img');img.src=current.imageUrl;img.alt='Photo used for identification';img.className='unified-ai-photo';row.append(img);
- }
- const info=document.createElement('div');info.className='unified-ai-copy';
- const name=document.createElement('strong');name.textContent=current.identity.name;info.append(name);
- const size=document.createElement('small');size.textContent=[current.identity.brand,current.identity.size].filter(Boolean).join(' · ')||'Confirm exact packaging and size';info.append(size);row.append(info);
- if(!hasMatches){const price=document.createElement('b');price.className='unified-ai-price';price.textContent='Price unavailable';row.append(price)}
- const view=document.createElement('button');view.type='button';view.className='unified-view-identity';view.textContent='View';view.addEventListener('click',()=>{
-  window.JohairahUnifiedLookup?.applyIdentity(current.identity,{fromPhoto:false,forceView:true});
-  if(window.innerWidth<=820)$('#pricePanel')?.scrollIntoView({behavior:'smooth',block:'nearest'});
- });row.append(view);area.append(row);
+ const action=$('#tryGeminiIdentification');if(action)action.hidden=Boolean(current?.identity)||Date.now()<quotaUntil||!$('#scanInput')?.value.trim();
+ area.replaceChildren();
+ if(!current?.identity)return;
+ const hasRows=Boolean($('#storeSection:not([hidden]) .result-item, #internetSection:not([hidden]) .reference-row'));
+ const hint=document.createElement('div');hint.className=hasRows?'unified-ai-match-summary':'unified-ai-identification';
+ if(current.imageUrl&&!hasRows){const image=document.createElement('img');image.src=current.imageUrl;image.alt='Photo used for identification';image.className='unified-ai-photo';hint.append(image)}
+ const details=document.createElement('div');details.className='unified-ai-copy';
+ const name=document.createElement('strong');name.textContent=current.identity.name;details.append(name);
+ const size=document.createElement('small');size.textContent=[current.identity.brand,current.identity.size].filter(Boolean).join(' · ')||'Confirm exact product and size';details.append(size);
+ hint.append(details);
+ if(!hasRows){const price=document.createElement('b');price.textContent='Price unavailable';price.className='unified-ai-price';hint.append(price)}
+ const show=document.createElement('button');show.type='button';show.className='unified-view-identity';show.textContent='View';show.setAttribute('aria-label','View AI product identification');
+ show.addEventListener('click',()=>{
+   window.JohairahUnifiedLookup?.applyIdentity(current.identity,{fromPhoto:false,forceView:true});
+   if(window.innerWidth<=820)$('#pricePanel')?.scrollIntoView({behavior:'smooth',block:'nearest'});
+ });
+ hint.append(show);area.append(hint);
 }
-
-async function compressImage(file) {
-  if (!/^image\//.test(file.type)) throw Error('Choose an image file.');
-  if (file.size > 20 * 1024 * 1024) throw Error('Photo must be under 20 MB.');
-  const objectUrl = URL.createObjectURL(file);
-  try {
-    const img = new Image();
-    img.src = objectUrl;
-    await new Promise((resolve, reject) => {img.onload=resolve;img.onerror=()=>reject(Error('Cannot read this photo. Try JPEG or PNG.'));});
-    const original = Math.max(img.naturalWidth,img.naturalHeight);
-    if (!original) throw Error('Image contains no pixels.');
-    for (const limit of [1400, 1100, 800]) {
-      const ratio = Math.min(1, limit / original);
-      const canvas = document.createElement('canvas');
-      canvas.width = Math.max(1, Math.round(img.naturalWidth * ratio));
-      canvas.height = Math.max(1, Math.round(img.naturalHeight * ratio));
-      canvas.getContext('2d', {alpha:false}).drawImage(img,0,0,canvas.width,canvas.height);
-      const blob = await new Promise(resolve => canvas.toBlob(resolve,'image/jpeg',limit===1400?.79:.7));
-      if (!blob) throw Error('Unable to compress image.');
-      if (blob.size <= 1_800_000) {
-        const base64 = await new Promise((resolve,reject) => {
-          const fr = new FileReader();
-          fr.onload = () => resolve(String(fr.result).split(',')[1]);fr.onerror=()=>reject(Error('Could not read compressed photo.'));
-          fr.readAsDataURL(blob);
-        });
-        return { imageBase64:base64, mimeType:'image/jpeg' };
-      }
-    }
-    throw Error('This photo is still too large. Try a closer photo.');
-  } finally { URL.revokeObjectURL(objectUrl); }
-}
-
-
-async function runSearch({query='',imageFile=null,force=false}={}){
- if(!supabase||!navigator.onLine||!isLookup())return false;
- if(Date.now()<quotaUntil){setStatus('AI free quota is temporarily unavailable. Catalog and public search still work.');return false;}
- query=String(query||'').trim().slice(0,200);
- if(!query&&!imageFile)return false;
- if(pending){if(!imageFile)return false;requestNumber++;try{await pending}catch{}}
- const key=imageFile?null:query.toLocaleLowerCase('en-PH');
- if(!force&&key===lastQuery&&Date.now()-lastRunAt<60000)return false;
- if(!force&&Date.now()-lastRunAt<11000)return false;
- const seq=++requestNumber;lastRunAt=Date.now();lastQuery=key;mount();setStatus(imageFile?'Identifying photo…':'Identifying product…');
- if(key&&cache.has(key)){current={identity:cache.get(key),imageUrl:null};setStatus('');updateView();return true}
+async function compressImage(file){
+ if(!/^image\//.test(file?.type||''))throw Error('Choose an image.');
+ if(file.size>20*1024*1024)throw Error('Photo exceeds 20 MB.');
+ const url=URL.createObjectURL(file);
  try{
-  const {data:{session}}=await supabase.auth.getSession();if(!session?.access_token)throw Error('Sign in to use product identification.');
+  const image=new Image();image.src=url;
+  await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=()=>reject(Error('Cannot open this photo. Try JPG or PNG.'))});
+  const max=Math.max(image.naturalWidth,image.naturalHeight);if(!max)throw Error('Photo is empty.');
+  for(const limit of [1400,1100,800]){
+   const ratio=Math.min(1,limit/max),canvas=document.createElement('canvas');
+   canvas.width=Math.max(1,Math.round(image.naturalWidth*ratio));canvas.height=Math.max(1,Math.round(image.naturalHeight*ratio));
+   canvas.getContext('2d',{alpha:false}).drawImage(image,0,0,canvas.width,canvas.height);
+   const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',limit===1400?.78:.68));
+   if(!blob)throw Error('Cannot compress photo.');if(blob.size>1_800_000)continue;
+   const encoded=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.onerror=()=>reject(Error('Cannot read compressed photo.'));reader.readAsDataURL(blob)});
+   return {imageBase64:encoded,mimeType:'image/jpeg'};
+  }
+  throw Error('Photo is still too large. Try another image.');
+ }finally{URL.revokeObjectURL(url)}
+}
+async function runSearch({query='',imageFile=null,force=false}={}){
+ if(!isLookup()||!db||!navigator.onLine)return false;
+ if(Date.now()<quotaUntil){status('Free AI quota used up. Barcode, catalog and internet lookup still work.');return false;}
+ query=compact(query,200);if(!query&&!imageFile)return false;
+ if(pending)return false;
+ const dedupeKey=imageFile?'':query.toLowerCase();
+ if(!force&&dedupeKey===lastQuery&&Date.now()-lastRunAt<60000)return false;
+ if(!force&&Date.now()-lastRunAt<11000)return false;
+ lastQuery=dedupeKey;lastRunAt=Date.now();const seq=++requestNumber;
+ mount();status(imageFile?'Identifying the photo…':'Identifying product…');
+ if(dedupeKey&&cache.has(dedupeKey)){
+  current={identity:cache.get(dedupeKey),imageUrl:null};status('');updateView();return Boolean(current.identity);
+ }
+ try{
+  const {data:{session}}=await db.auth.getSession();if(!session?.access_token)throw Error('Sign in to identify products.');
   const body={query};if(imageFile)Object.assign(body,await compressImage(imageFile));
-  pending=supabase.functions.invoke('product-search',{body});
+  pending=db.functions.invoke('product-search',{body});
   const {data,error}=await pending;
-  if(error){let message=error.message||'AI identification unavailable',code=error.context?.status;try{const info=await error.context?.json?.();if(info?.error)message=info.error;if(info?.diagnosticCode==='GEMINI_QUOTA')code=429}catch{}if(code===429||/quota|limit reached|resource exhausted/i.test(message)){quotaUntil=Date.now()+3600000;throw Error('AI quota reached. Use free public search or scan a barcode; no subscription required.')}throw Error(message)}
+  if(error){let message=error.message||'Gemini identification unavailable';let statusCode=error.context?.status;try{const info=await error.context?.json?.();if(info?.error)message=info.error;if(info?.diagnosticCode==='GEMINI_QUOTA')statusCode=429}catch{}if(statusCode===429||/quota|limit reached|resource exhausted/i.test(message)){quotaUntil=Date.now()+60*60*1000;throw Error('Free AI quota reached. Use the camera barcode scanner, label OCR, or free public search.')}throw Error(message)}
   const identity=parseIdentity(data,query);
-  if(!identity)throw Error('Cannot identify an exact product. Try a clearer photo or type its name.');
+  if(!identity)throw Error('Could not identify the exact product. Try another photo or a clearer name.');
   if(seq!==requestNumber||!isLookup())return false;
   if(!imageFile&&$('#scanInput')?.value.trim()!==query)return false;
-  if(key){if(cache.size>=30)cache.delete(cache.keys().next().value);cache.set(key,identity)}
+  if(dedupeKey){if(cache.size>=30)cache.delete(cache.keys().next().value);cache.set(dedupeKey,identity)}
   if(current?.imageUrl)URL.revokeObjectURL(current.imageUrl);
   current={identity,imageUrl:imageFile?URL.createObjectURL(imageFile):null};
-  setStatus('');
-  window.JohairahUnifiedLookup?.applyIdentity(identity,{fromPhoto:Boolean(imageFile)});
+  status('');
+  // When a camera scan identifies a product, the existing app automatically
+  // searches local approved items and free internet sources using that identity.
+  if(imageFile)window.JohairahUnifiedLookup?.applyIdentity(identity,{fromPhoto:true});
+  else window.JohairahUnifiedLookup?.applyIdentity(identity,{fromPhoto:false});
   updateView();return true;
  }catch(error){
-  if(seq===requestNumber){setStatus(String(error?.message||'AI identification unavailable; free public lookup remains available.').slice(0,180),true);updateView()}
+  if(seq===requestNumber){status(errorText(error),true);updateView()}
   return false;
  }finally{pending=null}
 }
 async function analyzePhoto(file){return runSearch({query:$('#scanInput')?.value||'',imageFile:file,force:true})}
 window.JohairahUnifiedAI={analyzePhoto,runSearch};
 
-
-
 document.addEventListener('click',event=>{
  if(!isLookup())return;
- if(event.target.closest('#tryGeminiIdentification')){const query=$('#scanInput')?.value.trim();if(query)void runSearch({query,force:true})}
- if(event.target.closest('#clearSearch')){
-  requestNumber++;if(current?.imageUrl)URL.revokeObjectURL(current.imageUrl);
-  current=null;lastQuery='';setStatus('');updateView();
+ if(event.target.closest('#tryGeminiIdentification')){
+  const query=$('#scanInput')?.value.trim();if(query)void runSearch({query,force:true});
  }
+ if(event.target.closest('#clearSearch')){requestNumber++;if(current?.imageUrl)URL.revokeObjectURL(current.imageUrl);current=null;lastQuery='';status('');updateView()}
 });
 document.addEventListener('input',event=>{
  if(event.target?.id!=='scanInput'||!isLookup())return;
- requestNumber++;if(current?.imageUrl)URL.revokeObjectURL(current.imageUrl);
- current=null;updateView();clearTimeout(autoTimer);setStatus('');
+ requestNumber++;if(current?.imageUrl)URL.revokeObjectURL(current.imageUrl);current=null;status('');updateView();
+ // Searching and Enter always use catalog + free public product sources only.
+ // Gemini is an explicit on-demand option or a camera-photo fallback.
 });
-
-
-const appRoot = $('#app');
+// The main app replaces the lookup DOM after selecting products/camera scans.
+// Remount just the small icon + AI identity in the same results list.
+const appRoot=$('#app');
 let mounting=false;
 if(appRoot){new MutationObserver(()=>{
  if(mounting)return;mounting=true;
