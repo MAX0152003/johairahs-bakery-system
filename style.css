@@ -372,3 +372,7 @@ html:has(dialog[open],.modalcover,.sidebar-scrim.visible),body:has(dialog[open],
 @media(prefers-reduced-motion:reduce){
  .staff-catalog-page .staff-product-tile,.staff-catalog-page .store-product-visual .item-photo.small,.lookup-v6 .external-card.reference-row.public-reference-card{transition:none!important;transform:none!important}
 }
+
+/* V17: optional free-tier AI confirmation remains accessible without dominating photo lookup */
+.scan-preview .try-ai-photo{flex:0 0 auto;white-space:nowrap;min-height:38px}
+@media(max-width:560px){.scan-preview{flex-wrap:wrap}.scan-preview .try-ai-photo{order:3;width:100%;flex-basis:100%}}
