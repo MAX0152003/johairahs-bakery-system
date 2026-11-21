@@ -1,5 +1,16 @@
 # Johairah's Bakery & Mini Store — Unified Price Lookup V12
 
+## V13 — Free-first Price Lookup and staff workflow
+
+- **Free search first:** typing and Search use approved catalog + public product references, without consuming Gemini quota. Optional **Try AI identification** is available on demand; camera **Scan / identify** handles barcode/photo identification. Google Search Grounding remains disabled by default.
+- **AI limits:** free Gemini quota cannot be removed or bypassed; a quota error no longer blocks normal product lookup. Do not advertise live Google prices when only ungrounded AI identification is available.
+- **Staff catalog:** separate read-only Catalog navigation, manual product search, category filters, product photos and Owner-approved PHP prices.
+- **Owner catalog:** category-sorted product table with category filter. Keyword rules suggest categories for display; they are not paid AI classification or automatic database edits.
+- **Review quality:** internet discoveries are filtered for source links, relevant product names, package size/barcode and identifying details before they are submitted to the Owner review queue. Owner approval remains required.
+- **Profile:** photo cropping and zoom before upload; no logout button inside the Profile form (sidebar sign-out remains).
+- **Layout:** consistent icons, scroll containment and responsive Staff product tiles. Test physical cameras and signed-in flows on devices before daily operations.
+
+
 ## Unified Free-Tier Price Lookup — text, camera and barcode
 
 - **One search area:** Price Lookup displays Owner-approved matches, free public product references and Gemini identification together. The separate Gemini panel and repeated ungrounded-source warning have been removed.
