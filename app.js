@@ -138,13 +138,13 @@ function photo(p,size='medium'){
  const matches=state.externalResults.filter(x=>x.code&&p?.barcode&&x.code===p.barcode||norm(x.product_name||'')===norm(p?.name||''));
  const fallback=String(matches[0]?.image_front_small_url||matches[0]?.image_url||'');
  const url=/^https:\/\//i.test(own)?own:/^https:\/\//i.test(fallback)?fallback:'';
- return url?`<img class="item-photo ${size}" src="${html(url)}" alt="${html(p.name)} product" loading="lazy" referrerpolicy="no-referrer"/>`:`<span class="item-photo ${size} photo-empty" aria-hidden="true">▧</span>`;
+ return url?`<img class="item-photo ${size}" src="${html(url)}" alt="${html(p.name)} product" loading="lazy" referrerpolicy="no-referrer"/>`:`<span class="item-photo ${size} photo-empty" aria-label="Product photo unavailable">${uiIcon('products')}</span>`;
 }
 function resultCards(products,mode='lookup'){return `<div class="result-list">${products.map(p=>`<button type="button" class="result-item" ${mode==='checkout'?`data-addcart="${p.id}"`:`data-lookup="${p.id}"`}>
 ${photo(p)}<span class="result-copy"><strong>${html(p.name)}</strong><small>${html(p.category)} · ${html(p.sku)}${p.barcode?' · '+html(p.barcode):''}</small></span><span class="result-price"><strong>${peso(p.selling_price)}</strong><small>Owner approved</small></span><span class="result-chevron">${mode==='checkout'?'+':'›'}</span></button>`).join('')}</div>`}
 function publicPhoto(p,size='thumb'){
  const u=String(p?.image_url||p?.image_front_small_url||'');
- return /^https:\/\/[^\s]+$/i.test(u)?`<img class="public-photo ${size}" src="${html(u)}" alt="${html(p.product_name||'Product')}" loading="lazy" referrerpolicy="no-referrer"/>`:`<span class="public-photo ${size} photo-empty" aria-label="Photo unavailable">▧</span>`;
+ return /^https:\/\/[^\s]+$/i.test(u)?`<img class="public-photo ${size}" src="${html(u)}" alt="${html(p.product_name||'Product')}" loading="lazy" referrerpolicy="no-referrer"/>`:`<span class="public-photo ${size} photo-empty" aria-label="Photo unavailable">${uiIcon('products')}</span>`;
 }
 function publicPriceLabel(p){const price=p?.public_price?.price;return Number.isFinite(Number(price))&&Number(price)>0?peso(price):'—'}
 function publicPriceDescription(p){
@@ -264,10 +264,20 @@ async function recognizeLabel(image){const msg=$('#cameraStatus');if(msg)msg.tex
 function openImageFallback(){const input=document.createElement('input');input.type='file';input.accept='image/*';input.capture='environment';input.onchange=()=>{const file=input.files?.[0];if(file)task(()=>identifyVisualProduct(file))};input.click();}
 async function recognizeWithCloud(image){
  try{
-  if(!['image/jpeg','image/png','image/webp'].includes(image.type)||image.size>5*1024*1024)return false;
+  if(!['image/jpeg','image/png','image/webp'].includes(image.type)||image.size>10*1024*1024)return false;
   const {data:{session}}=await db.auth.getSession();if(!session?.access_token)return false;
-  const b64=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result).split(',')[1]||'');r.onerror=reject;r.readAsDataURL(image)});
-  const response=await fetch('/api/vision-search',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify({image:b64,mime_type:image.type}),signal:AbortSignal.timeout(16000)});
+  let sample=image;
+  // Resize phone photos before upload: faster, less bandwidth, under Vercel's body-size limit.
+  try{
+   const bitmap=await createImageBitmap(image);
+   const scale=Math.min(1,1280/Math.max(bitmap.width,bitmap.height));
+   const canvas=document.createElement('canvas');canvas.width=Math.round(bitmap.width*scale);canvas.height=Math.round(bitmap.height*scale);
+   canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();
+   sample=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.81))||image;
+  }catch{}
+  if(sample.size>2700000)return false;
+  const b64=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result).split(',')[1]||'');r.onerror=reject;r.readAsDataURL(sample)});
+  const response=await fetch('/api/vision-search',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify({image:b64,mime_type:sample.type}),signal:AbortSignal.timeout(16000)});
   if(!response.ok)return false;
   const found=await response.json();if(!found.search_query||found.search_query.length<3)return false;
   state.search=found.search_query;state.lookup=smartSearch(state.search,state.products,1).find(p=>scoreProduct(p,norm(state.search))>=220)||null;
@@ -419,7 +429,7 @@ document.addEventListener('error',event=>{
  const fallback=document.createElement('span');
  fallback.className=element.className+' photo-empty';
  fallback.setAttribute('aria-label','Photo unavailable');
- fallback.textContent='▧';
+ fallback.innerHTML=uiIcon('products');
  element.replaceWith(fallback);
 },true);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});

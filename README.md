@@ -1,8 +1,8 @@
-# Johairah's Bakery & Mini Store — V5
+# Johairah's Bakery & Mini Store — V6
 
 A responsive, installable Progressive Web App for Owner and Staff. Built with vanilla JavaScript, CSS, Supabase, and Vercel functions.
 
-**Development URL:** https://johairahs-bakery-mvp.vercel.app  
+**Git-connected app:** https://johairahs-bakery-system.vercel.app  
 **Supabase project:** `zeofwszebbvfiemrafjp` (Singapore)
 
 ## What changed in V5
@@ -68,3 +68,5 @@ Paid providers are **disabled by default**, require server-side credentials and 
 
 **Further priorities:** current DTI SRP and regional price variation, exact variant comparison, missing-item requests routed to Owner for catalog approval, offline queue for lookup histories, tested customer receipt and refund workflows, staff permissions and audit logs, and real smartphone camera acceptance testing.
 - **OpenAI web search:** optional source-annotated web result extraction (set `OPENAI_API_KEY` server-side); results are marked AI references, not verified retailer prices. Requests consume paid API tokens and web-search calls. The consumer ChatGPT app itself is not a backend API.
+
+Camera photos are resized to a maximum 1,280-pixel dimension before optional cloud recognition. The original preview stays on the device.
