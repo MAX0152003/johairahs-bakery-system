@@ -26,3 +26,9 @@
 .unified-view-identity{border:1px solid #dbcdbb;background:#fff;border-radius:9px;padding:7px 10px;color:#77553b;font:700 11px system-ui,sans-serif;cursor:pointer;flex-shrink:0}
 .unified-view-identity:hover{background:#f6efe6}
 @media(max-width:640px){.gemini-lens-camera{width:42px;height:42px}.gemini-lens-entry .searchbar-wrap .searchinput{padding-right:104px!important}.unified-ai-identification{flex-wrap:wrap}.unified-ai-price{margin-left:66px}}
+/* V13: scan/identify is the only camera entry point; no icon inside search input. */
+.lookup-v6 .lookup-entry .searchbar-wrap .searchinput{padding-right:50px!important}
+.lookup-v6 .lookup-entry .clear-search{right:10px!important}
+.on-demand-ai{margin:12px 0 0;color:#644e38}
+.on-demand-ai[hidden]{display:none!important}
+.unified-ai-status{font-size:12px;margin:9px 0 8px}
