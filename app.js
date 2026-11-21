@@ -626,6 +626,7 @@ async function searchExternal(q=state.search){
   }
   if(controller.signal.aborted||state.externalQuery!==q||state.page!=='lookup')return;
   state.externalResults=data.products.slice(0,24);
+  if(data.source_status==='rate_limited')state.externalError='Public product databases have reached their free search limit. Try again shortly or use the wider web links below.';
   if(fallbackQuery===q&&!searchProducts().length&&!state.externalResults.length){fallbackQuery='';}
   // Free search does not invoke the paid Gemini provider. Keep UI source metadata current.
   state.publicSources=data.sources||[];state.referenceIndex=null;state.staffEstimate=null;state.discoverySaveNotice='';
@@ -642,7 +643,7 @@ function schedulePublicSearch(q=state.search,immediate=false){
  state.externalQuery=q;state.externalLoading=true;updateOnlinePanel();
  onlineTimer=setTimeout(()=>searchExternal(q),immediate?0:450);
 }
-function lookupCode(code){state.search=String(code||'').trim();state.ocrText='';state.externalResults=[];state.externalError='';state.externalQuery='';state.referenceIndex=null;state.staffEstimate=null;const p=state.products.find(x=>x.active!==false&&(barcodeEquivalent(x.barcode,state.search)||String(x.sku||'').toLowerCase()===state.search.toLowerCase()));if(p){if(state.page==='checkout'){cartAdd(p.id)}else{state.lookup=p;state.activeProductPhoto=null;state.referenceIndex=null;state.staffEstimate=null;render();if(state.page==='lookup')schedulePublicSearch(state.search,true);if(window.innerWidth<=640)window.scrollTo({top:0,behavior:'smooth'});warn('Found '+p.name,true);schedulePublicSearch(state.search,true)}}else{if(state.page==='lookup'){render();warn('Not in the store catalog. Checking public product references…');schedulePublicSearch(state.search,true)}else{render();warn('Not in the store catalog. Cannot sell an unapproved item.')}}}
+function lookupCode(code){state.search=String(code||'').trim();state.ocrText='';state.externalResults=[];state.externalError='';state.externalQuery='';state.referenceIndex=null;state.staffEstimate=null;const p=state.products.find(x=>x.active!==false&&(barcodeEquivalent(x.barcode,state.search)||String(x.sku||'').toLowerCase()===state.search.toLowerCase()));if(p){if(state.page==='checkout'){cartAdd(p.id)}else{state.lookup=p;state.activeProductPhoto=null;state.referenceIndex=null;state.staffEstimate=null;render();if(state.page==='lookup')schedulePublicSearch(state.search,true);if(window.innerWidth<=640)window.scrollTo({top:0,behavior:'smooth'});warn('Found '+p.name,true)}}else{if(state.page==='lookup'){render();warn('Not in the store catalog. Checking public product references…');schedulePublicSearch(state.search,true)}else{render();warn('Not in the store catalog. Cannot sell an unapproved item.')}}}
 async function recognizeLabel(image){const msg=$('#cameraStatus');if(msg)msg.textContent='Reading label text on your device…';warn('Reading printed label text…');let worker;
  try{
   const {createWorker}=await import('https://esm.sh/tesseract.js@6.0.1');worker=await createWorker('eng');const result=await worker.recognize(image);const raw=result.data?.text||'';
@@ -912,7 +913,12 @@ $('#scanInput')?.addEventListener('input',e=>{
  fallbackQuery='';state.scanPhotoFile=null;state.search=e.target.value;state.ocrText='';state.aiSuggestions=[];state.aiReference=null;
  if(state.page==='lookup'){
   state.lookup=null;state.referenceIndex=null;state.staffEstimate=null;
-  updateLookupUI();schedulePublicSearch(state.search);
+  // Local suggestions update as you type. Remote product databases are
+  // searched only on explicit Search / barcode scan to respect free API limits.
+  clearTimeout(onlineTimer);onlineController?.abort();
+  state.externalResults=[];state.externalQuery='';state.externalLoading=false;
+  state.externalError='';state.discoverySaveNotice='';
+  updateLookupUI();
  }else{const target=$('#lookupMatches');if(target){target.innerHTML=resultCards(searchProducts(),'checkout');bindDelegatedLookup()}}
 });
 $('#scanInput')?.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();findLookup()}});
