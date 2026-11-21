@@ -4,7 +4,8 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.95.0";
 
-const MODEL = "gemini-2.5-flash";
+const MODEL = "gemini-3.5-flash-lite";
+const FALLBACK_MODEL = "gemini-3.1-flash-lite";
 const MAX_IMAGE_BASE64 = 2_800_000; // ~2.1 MB compressed image
 const MAX_REQUEST_BYTES = 3_200_000;
 const defaultOrigins = [
@@ -122,11 +123,44 @@ Deno.serve(async (req: Request) => {
   };
 
   try {
-    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
-      method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-      body: JSON.stringify(payload), signal: AbortSignal.timeout(27000),
-    });
-    const result = await response.json();
+    const ask = async (model: string, withSearch: boolean) => {
+      const requestPayload = withSearch ? payload : {
+        ...payload,
+        tools: undefined,
+        systemInstruction: { parts: [{ text: INSTRUCTION +
+          "\nSearch tool is unavailable for this request. Do not claim to have searched the web. " +
+          "Do not give prices, stock availability, or store links without live evidence. " +
+          "State PHP price unavailable and identify visible product features only." }] },
+      };
+      const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+        method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+        body: JSON.stringify(requestPayload), signal: AbortSignal.timeout(27000),
+      });
+      const result = await response.json();
+      return { response, result };
+    };
+    let activeModel = MODEL;
+    let withSearch = true;
+    let { response, result } = await ask(activeModel, withSearch);
+    // New API projects may receive HTTP 404 for older Gemini 2.x models.
+    // Keep a second supported, current model as a bounded fallback.
+    if (response.status === 404) {
+      activeModel = FALLBACK_MODEL;
+      ({ response, result } = await ask(activeModel, withSearch));
+    }
+    // Grounding with Gemini 3.x may require a paid API tier. If Google explicitly
+    // rejects the search tool, allow product ID only, but NEVER pass it off as
+    // a Google-grounded or current-price lookup.
+    const reason = String(result?.error?.message || "").toLowerCase();
+    if (!response.ok && [400, 403].includes(response.status) &&
+        /(grounding|google.?search|search tool|paid tier|billing|free tier)/.test(reason)) {
+      withSearch = false;
+      ({ response, result } = await ask(activeModel, false));
+      if (response.status === 404 && activeModel !== FALLBACK_MODEL) {
+        activeModel = FALLBACK_MODEL;
+        ({ response, result } = await ask(activeModel, false));
+      }
+    }
     if (!response.ok) {
       // Return a safe, actionable classification without exposing the API key,
       // Google project identifiers, or raw upstream response details to Staff.
@@ -153,7 +187,7 @@ Deno.serve(async (req: Request) => {
         httpStatus = 429;
       } else if (response.status === 404 || upstreamStatus === "NOT_FOUND") {
         diagnosticCode = "GEMINI_MODEL_NOT_FOUND";
-        message = "Google reports gemini-2.5-flash is unavailable for this API key. Check available models in AI Studio.";
+        message = `Google reports ${activeModel} is unavailable for this API project. Check Google AI Studio model access.`;
         httpStatus = 503;
       } else if (response.status === 403) {
         diagnosticCode = "GEMINI_PERMISSION_DENIED";
@@ -192,10 +226,11 @@ Deno.serve(async (req: Request) => {
     const searchEntryPoint = typeof snippet === "string" && snippet.length <= 20_000
       ? { renderedContent: snippet } : null;
     return reply(req, 200, {
-      model: MODEL, text: text || "No product identification was returned.",
+      model: activeModel, text: text || "No product identification was returned.",
       groundingMetadata: { groundingChunks, ...(searchEntryPoint ? { searchEntryPoint } : {}) },
       groundingChunks, searchEntryPoint, sources,
-      grounded: sources.length > 0,
+      grounded: withSearch && sources.length > 0,
+      warning: !withSearch ? "Google Search Grounding is unavailable on this API plan. AI identification only; no verified online prices or stores." : null,
       // Always disclose the estimate-vs-approved distinction to the UI.
       disclaimer: "AI/web reference only; not a Johairah's approved price. Verify item, size, and source date.",
     });
