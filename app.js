@@ -837,15 +837,15 @@ function openMediaDialog(p){
  bindLibrary();modal.querySelector('#closeMediaModal').onclick=()=>modal.remove();modal.addEventListener('click',e=>{if(e.target===modal)modal.remove()});
  modal.querySelector('#productUploadForm').onsubmit=e=>{e.preventDefault();const el=e.currentTarget;task(async()=>{
   const data=new FormData(el),file=el.querySelector('[name=photo]').files?.[0];if(!file)throw Error('Choose a photo');
-  const status=modal.querySelector('#catalogPhotoStatus');status.textContent='Cropping photo…';
+  const status=modal.querySelector('#catalogPhotoStatus');status.textContent='Preparing the complete product photo…';
   const prepared=await prepareProductPhoto(file,{removeBackground:data.has('cutout')});
   const path=`${state.user.id}/${p.id}/${crypto.randomUUID()}.png`;
-  status.textContent=prepared.transparent?'Transparent background applied; uploading…':'Cropped image ready; uploading…';
+  status.textContent=prepared.transparent?'Safe background cleanup applied; uploading…':'Full product photo ready; uploading…';
   const {error:uploadError}=await db.storage.from('catalog-product-photos').upload(path,prepared.blob,{upsert:false,contentType:'image/png'});if(uploadError)throw uploadError;
   const {data:inserted,error}=await db.from('product_photos').insert({product_id:p.id,storage_path:path,angle:data.get('angle')||'front',created_by:state.user.id}).select('id').single();
   if(error){await db.storage.from('catalog-product-photos').remove([path]);throw error;}
   if(collection().length===0){const primary=await db.rpc('select_product_photo',{p_photo_id:inserted.id});if(primary.error)throw primary.error;}
-  el.querySelector('[name=photo]').value='';await reloadLibrary();await load();status.textContent=prepared.transparent?'Background removed · Photo saved':'Product crop saved';warn('New product photo uploaded',true);
+  el.querySelector('[name=photo]').value='';await reloadLibrary();await load();status.textContent=prepared.transparent?'Background removed · Full photo saved':'Full product photo saved';warn('New product photo uploaded',true);
  })};
  modal.querySelector('#mediaForm').onsubmit=e=>{e.preventDefault();const f=form(e.currentTarget),url=f.image_url.trim();if(url&&!/^https:\/\/[^\s]+$/i.test(url))return warn('Use an HTTPS photo link');task(async()=>{const {error}=await db.from('products').update({image_url:url||null,aliases:f.aliases.split(',').map(x=>x.trim()).filter(Boolean)}).eq('id',p.id);if(error)throw error;warn('Product search names saved',true);await load()})};
 }
