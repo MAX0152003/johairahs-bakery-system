@@ -135,7 +135,9 @@ module.exports=async(req,res)=>{
  const barcodeSearch=/^\d{8,14}$/.test(q);
  const now=Date.now();
  while(keywordSearchTimes.length&&keywordSearchTimes[0]<now-60000)keywordSearchTimes.shift();
- const limited=!barcodeSearch&&keywordSearchTimes.length>=2;
+ // Search endpoints allow a limited number of requests per IP.
+ // Keep a margin below the provider's 10 requests/minute while restoring a usable product-list search.
+ const limited=!barcodeSearch&&keywordSearchTimes.length>=8;
  if(!barcodeSearch&&!limited)keywordSearchTimes.push(now);
  const [food,benchmark]=await Promise.all([limited?Promise.resolve([]):foodFacts(q),barcodeSearch?Promise.resolve([]):pinoy(q)]);
  const withPrice=await Promise.all(food.map(async(p,i)=>({...p,public_price:i<3?await openPrice(p.code):null})));
