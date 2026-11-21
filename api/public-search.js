@@ -150,7 +150,7 @@ module.exports=async(req,res)=>{
   });
   if(match){p.image_url=match.image_url;p.image_front_small_url=match.image_front_small_url;p.image_source='Open Food Facts · matched product record';}
  }
- const sources=[...(food.length?['Open Food Facts']:[]),...(benchmark.length?['PinoyNegosyo · Jan 2026']:[]),...(extra.length?[...new Set(extra.map(x=>x.source))]:[])];
+ const sources=[...new Set(food.map(x=>x.source).filter(Boolean)),...(benchmark.length?['PinoyNegosyo · Jan 2026']:[]),...(extra.length?[...new Set(extra.map(x=>x.source))]:[])];
  const source_status=products.length?'ok':'no_match_or_unavailable';
  if(cache.size>100)cache.delete(cache.keys().next().value);
  cache.set(key,{products,sources,source_status,exp:Date.now()+4*60*1000});
