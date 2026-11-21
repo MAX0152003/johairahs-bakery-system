@@ -27,16 +27,20 @@ test('Staff chooses background removal and sees original-safe preview',()=>{
  assert.ok(code.includes("if(backgroundChoice.checked)try"));
  assert.ok(code.includes("Original photo retained"));
 });
-test('3D is only a reversible visual effect with no image conversion',()=>{
+test('product image mode is automatic and no manual 2D/3D buttons are created',()=>{
  const js=content('product-image-ai-v37.js');
- assert.ok(js.includes("'3d'"));
- assert.ok(js.includes("'2d'"));
- assert.ok(js.includes("aria-pressed"));
+ assert.ok(js.includes("modeFor(name)"));
+ assert.ok(js.includes("dimensional.test(text)?'3d':'2d'"));
+ assert.ok(js.includes("querySelectorAll('.product-view-modes')"));
+ assert.ok(!js.includes("createElement('button')"));
+ assert.ok(!js.includes('aria-pressed'));
  assert.ok(!js.includes('canvas'));
 });
-test('current release includes new image styles and controls',()=>{
+test('latest release loads automatic image rules and hides the legacy controls',()=>{
  const html=content('index.html');
- assert.ok(html.includes('/catalog-image-v37.css?v=37'));
- assert.ok(html.includes('/product-image-ai-v37.js?v=37'));
+ const css=content('catalog-image-v37.css');
+ assert.ok(html.includes('/catalog-image-v37.css?v=38'));
+ assert.ok(html.includes('/product-image-ai-v37.js?v=38'));
  assert.ok(html.includes('/staff-product-drafts.js?v=37'));
+ assert.ok(css.includes('.product-view-modes{display:none!important}'));
 });
