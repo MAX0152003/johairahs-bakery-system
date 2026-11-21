@@ -71,7 +71,7 @@ function updateView(){
  const size=document.createElement('small');size.textContent=[current.identity.brand,current.identity.size].filter(Boolean).join(' · ')||'Confirm exact packaging and size';info.append(size);row.append(info);
  if(!hasMatches){const price=document.createElement('b');price.className='unified-ai-price';price.textContent='Price unavailable';row.append(price)}
  const view=document.createElement('button');view.type='button';view.className='unified-view-identity';view.textContent='View';view.addEventListener('click',()=>{
-  window.JohairahUnifiedLookup?.applyIdentity(current.identity,{fromPhoto:false});
+  window.JohairahUnifiedLookup?.applyIdentity(current.identity,{fromPhoto:false,forceView:true});
   if(window.innerWidth<=820)$('#pricePanel')?.scrollIntoView({behavior:'smooth',block:'nearest'});
  });row.append(view);area.append(row);
 }
