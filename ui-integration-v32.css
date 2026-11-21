@@ -1,0 +1,28 @@
+/* V32 · One consistent product-photo and verified-data workflow on phone, tablet and desktop. */
+.staff-photo-reader{display:flex;flex-wrap:wrap;align-items:center;gap:7px 10px;margin:-2px 0 2px}
+.staff-photo-reader .staff-read-label-button{appearance:none;border:1px solid #d7b99a;background:#fff5e8;color:#63492e;font-size:12px;font-weight:750;line-height:1.25;border-radius:10px;padding:9px 12px;min-height:40px;cursor:pointer}
+.staff-photo-reader .staff-read-label-button:disabled{opacity:.6;cursor:progress}
+.staff-photo-reader small{font-size:10px;color:#847360;line-height:1.35;flex:1;min-width:130px}
+.staff-autofill-bar{padding:13px 0 10px!important;gap:7px!important}
+.staff-autofill-button{min-height:42px}
+.staff-autofill-status{display:block;color:#72634f;line-height:1.5}
+.staff-matched-photo{box-sizing:border-box;display:flex;align-items:center;gap:13px;padding:10px;border:1px solid #ebdcc9;background:#fff;border-radius:14px;margin:2px 0 12px}
+.staff-matched-photo[hidden]{display:none!important}
+.staff-matched-photo>img{box-sizing:border-box;flex:0 0 80px;width:80px;height:85px;object-fit:contain;object-position:center;border-radius:9px;border:1px solid #f1ebe5;padding:5px;background:#fff}
+.staff-matched-photo>div{display:flex;flex-direction:column;gap:5px;min-width:0;flex:1}
+.staff-matched-photo strong{font-size:12px;line-height:1.35;color:#44372a}
+.staff-matched-photo small{font-size:11px;color:#786857;line-height:1.45;overflow-wrap:anywhere}
+.staff-remove-matched-photo{align-self:start;border:0;background:transparent;padding:4px 0;color:#8c4e35;text-decoration:underline;text-underline-offset:3px;font-size:11px;cursor:pointer}
+.staff-estimate-no-photo{display:inline-flex;align-items:center;justify-content:center;background:#f8f2ea;border:1px dashed #d7c4ac;border-radius:10px;padding:9px;color:#86715d;font-size:11px}
+.staff-proposal-source{display:inline-block;margin:5px 0;color:#755236;text-decoration:underline;text-underline-offset:2px;font-size:11px}
+.staff-proposal-review-note{display:block;color:#897461;font-size:10px;line-height:1.35}
+.reference-stage:has(.auto-photo-source){position:relative}
+.reference-stage .auto-photo-source{position:absolute;left:8px;right:8px;bottom:2px;max-width:calc(100% - 16px);margin:0;text-align:center;font-size:9px;line-height:1.2;padding:2px;color:#7d6a55;background:#fffdfaee;border-radius:5px}
+.public-reference-card .auto-photo-source{font-size:9px;color:#7d705d}
+.product-detail-dialog .reference-stage img.public-photo{object-fit:contain!important}
+@media(max-width:500px){
+ .staff-matched-photo{gap:9px;padding:8px}
+ .staff-matched-photo>img{flex-basis:70px;width:70px;height:80px}
+ .staff-draft-dialog .staff-draft-fields{grid-template-columns:1fr!important}
+ .staff-photo-reader small{flex-basis:100%}
+}
