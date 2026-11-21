@@ -8,6 +8,7 @@ const clean = (v,max=180) => String(v??'').replace(/[\x00-\x1F\x7F]/g,'').trim()
 const norm = s => clean(s,500).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 const httpsUrl = s => /^https:\/\/[^\s]+$/i.test(String(s||'')) ? String(s).slice(0,600) : '';
 const money = v => {const n=Number(v);return Number.isFinite(n)&&n>0&&n<200000 ? Math.round(n*100)/100:null;};
+const sameBarcode=(a,b)=>{const x=String(a||''),y=String(b||'');if(x===y&&/^\d{8,14}$/.test(x))return true;if(!/^(?:\d{12}|\d{13}|\d{14})$/.test(x)||!/^(?:\d{12}|\d{13}|\d{14})$/.test(y))return false;return x.padStart(14,'0')===y.padStart(14,'0')};
 const firstSize = s => clean(String(s||'').match(/\b\d+(?:[.,]\d+)?\s?(?:kg|g|grams?|mg|ml|l|liters?|oz|pcs?|pieces?|sachets?)\b/i)?.[0]||'',40);
 const packKey=s=>{const m=String(s||'').match(/(\d+(?:\.\d+)?)\s*(kg|ml|l|g|pcs|pc|pieces)\b/i);if(!m)return '';let n=Number(m[1]),unit=m[2].toLowerCase();if(unit==='kg'){n*=1000;unit='g'}else if(unit==='l'){n*=1000;unit='ml'}else if(unit==='pc'||unit==='pieces')unit='pcs';return String(n)+unit};
 const getJSON = async (url,ms=6500,headers=HEADERS) => {const r=await fetch(url,{headers,signal:AbortSignal.timeout(ms)});if(!r.ok)throw Error('source_'+r.status);return r.json()};
@@ -36,7 +37,7 @@ async function foodFacts(q){
   :[`https://world.openfoodfacts.org/api/v2/search?search_terms=${encodeURIComponent(q)}&page_size=12&fields=${fields}`,`https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&action=process&json=1&page_size=12&fields=${fields}`];
  for(const url of urls)try{
    const data=await getJSON(url,5200); const raw=numeric?(data.product?[data.product]:[]):(Array.isArray(data.products)?data.products:[]);
-   return raw.filter(p=>p?.product_name && (numeric||score(p.product_name+' '+(p.brands||''),q)>0))
+   return raw.filter(p=>p?.product_name && (numeric?sameBarcode(p.code,q):score(p.product_name+' '+(p.brands||''),q)>0))
     .sort((a,b)=>score(b.product_name+' '+(b.brands||''),q)-score(a.product_name+' '+(a.brands||''),q)).slice(0,9)
     .map(p=>({code:clean(p.code,20),product_name:clean(p.product_name),brands:clean(p.brands,100),quantity:clean(p.quantity,48),image_url:httpsUrl(p.image_url),image_front_small_url:httpsUrl(p.image_front_small_url),source:'Open Food Facts',source_url:/^\d+$/.test(p.code||'')?`https://world.openfoodfacts.org/product/${p.code}`:'',public_price:null}));
   }catch{}
@@ -102,7 +103,7 @@ function merge(products,q){
  const rank={observed:4,suggested:3,snippet:2,ai_reference:1};const a=prior.public_price,b=p.public_price;
  if(b&&(!a||(rank[b.kind]||0)>(rank[a.kind]||0))){prior.public_price=b;prior.source_url=b.source_url}
  }
- return [...map.values()].filter(p=>score(p.product_name+' '+(p.brands||''),q)>0).sort((a,b)=>(score(b.product_name+' '+(b.brands||''),q)+((b.image_url||b.image_front_small_url)?15:0)+(b.public_price?25:0))-(score(a.product_name+' '+(a.brands||''),q)+((a.image_url||a.image_front_small_url)?15:0)+(a.public_price?25:0))).slice(0,12);
+ return [...map.values()].filter(p=>/^\d{8,14}$/.test(q)?sameBarcode(p.code,q):score(p.product_name+' '+(p.brands||''),q)>0).sort((a,b)=>(score(b.product_name+' '+(b.brands||''),q)+((b.image_url||b.image_front_small_url)?15:0)+(b.public_price?25:0))-(score(a.product_name+' '+(a.brands||''),q)+((a.image_url||a.image_front_small_url)?15:0)+(a.public_price?25:0))).slice(0,12);
 }
 // Auth verification gates paid-provider calls. Free public sources are available without it.
 async function premiumAllowed(req){
@@ -132,4 +133,4 @@ module.exports=async(req,res)=>{
  cache.set(key,{products,sources,source_status,exp:Date.now()+4*60*1000});
  return reply(res,200,{products,sources,source_status},180);
 };
-module.exports._test={parsePinoyPriceList,score,merge,firstSize,parseSnippetPrice};
+module.exports._test={parsePinoyPriceList,score,merge,firstSize,parseSnippetPrice,sameBarcode};
