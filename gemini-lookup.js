@@ -12,6 +12,7 @@ let current = null;
 let requestNumber = 0;
 let previewUrl = null;
 let autoTimer = null;
+let quotaUntil=0;
 let lastQuery = '';
 let lastRunAt = 0;
 const cache = new Map();
@@ -27,13 +28,6 @@ function setStatus(message,isError=false){
 }
 function mount(){
  if(!isLookup())return;
- const wrap=$('.lookup-entry .searchbar-wrap');
- if(wrap&&!$('#geminiLensUpload')){
-  const lens=document.createElement('label');lens.className='gemini-lens-camera';
-  lens.title='Take or upload a product photo';lens.setAttribute('aria-label','Identify product with photo');
-  lens.innerHTML=cameraSvg+'<input id="geminiLensUpload" type="file" accept="image/*" capture="environment" aria-label="Take or upload product photo"/>';
-  wrap.append(lens);$('.lookup-entry')?.classList.add('gemini-lens-entry');
- }
  const search=$('#lookupSubmit');
  if(search&&!search.classList.contains('unified-search-button')){
   search.classList.add('unified-search-button');search.innerHTML=searchSvg+'<span>Search</span>';
@@ -42,6 +36,7 @@ function mount(){
  if(slot&&!$('#unifiedAIStatus')){
   const s=document.createElement('p');s.id='unifiedAIStatus';s.className='unified-ai-status';s.role='status';s.hidden=true;slot.append(s);
   const row=document.createElement('div');row.id='unifiedAIIdentity';slot.append(row);
+  const action=document.createElement('button');action.type='button';action.id='tryGeminiIdentification';action.className='btn outline small';action.textContent='Try AI identification';action.title='Optional free-tier AI; public search does not use AI quota';slot.append(action);
  }
  updateView();
 }
@@ -110,6 +105,7 @@ async function compressImage(file) {
 
 async function runSearch({query='',imageFile=null,force=false}={}){
  if(!supabase||!navigator.onLine||!isLookup())return false;
+ if(Date.now()<quotaUntil){setStatus('AI free quota is temporarily unavailable. Catalog and public search still work.');return false;}
  query=String(query||'').trim().slice(0,200);
  if(!query&&!imageFile)return false;
  if(pending){if(!imageFile)return false;requestNumber++;try{await pending}catch{}}
@@ -123,7 +119,7 @@ async function runSearch({query='',imageFile=null,force=false}={}){
   const body={query};if(imageFile)Object.assign(body,await compressImage(imageFile));
   pending=supabase.functions.invoke('product-search',{body});
   const {data,error}=await pending;
-  if(error){let message=error.message||'AI identification unavailable';try{const info=await error.context?.json?.();if(info?.error)message=info.error}catch{}throw Error(message)}
+  if(error){let message=error.message||'AI identification unavailable',code=error.context?.status;try{const info=await error.context?.json?.();if(info?.error)message=info.error;if(info?.diagnosticCode==='GEMINI_QUOTA')code=429}catch{}if(code===429||/quota|limit reached|resource exhausted/i.test(message)){quotaUntil=Date.now()+3600000;throw Error('AI quota reached. Use free public search or scan a barcode; no subscription required.')}throw Error(message)}
   const identity=parseIdentity(data,query);
   if(!identity)throw Error('Cannot identify an exact product. Try a clearer photo or type its name.');
   if(seq!==requestNumber||!isLookup())return false;
@@ -144,22 +140,12 @@ window.JohairahUnifiedAI={analyzePhoto,runSearch};
 
 
 
-document.addEventListener('change',event=>{
- if(event.target?.id!=='geminiLensUpload')return;
- const file=event.target.files?.[0];event.target.value='';
- if(file)void window.JohairahUnifiedLookup?.identifyPhoto(file);
-});
 document.addEventListener('click',event=>{
  if(!isLookup())return;
- if(event.target.closest('#lookupSubmit')){const query=$('#scanInput')?.value.trim();if(query)void runSearch({query,force:true})}
+ if(event.target.closest('#tryGeminiIdentification')){const query=$('#scanInput')?.value.trim();if(query)void runSearch({query,force:true})}
  if(event.target.closest('#clearSearch')){
   requestNumber++;if(current?.imageUrl)URL.revokeObjectURL(current.imageUrl);
   current=null;lastQuery='';setStatus('');updateView();
- }
-});
-document.addEventListener('keydown',event=>{
- if(event.target?.id==='scanInput'&&event.key==='Enter'&&isLookup()){
-  const query=event.target.value.trim();if(query)void runSearch({query,force:true});
  }
 });
 document.addEventListener('input',event=>{
