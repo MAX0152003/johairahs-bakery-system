@@ -1,4 +1,5 @@
 'use strict';
+const {FREE_AI_ONLY}=require('./free-ai-policy.js');
 // Optional server-side image recognition. Never expose model keys in app.js or config.js.
 const reply=(res,status,data)=>{res.statusCode=status;res.setHeader('Content-Type','application/json; charset=utf-8');res.setHeader('Cache-Control','no-store');res.end(JSON.stringify(data))};
 const clean=s=>String(s||'').replace(/[\x00-\x1F\x7F]/g,'').trim().slice(0,100);
@@ -19,6 +20,7 @@ async function openAIVision(bytes,mime){
 }
 module.exports=async(req,res)=>{
  if(req.method!=='POST'){res.setHeader('Allow','POST');return reply(res,405,{error:'Method not allowed'})}
+ if(FREE_AI_ONLY)return reply(res,503,{error:'Cloud OpenAI/Gemini vision is disabled in no-billing mode. Use free camera barcode recognition and on-device OCR.',free_ai_only:true});
  if(!process.env.GEMINI_API_KEY&&!process.env.OPENAI_API_KEY)return reply(res,501,{error:'Cloud AI camera is not configured. Using on-device label recognition.'});
  const token=String(req.headers?.authorization||'').match(/^Bearer\s+([^\s]+)$/i)?.[1];
  const publicKey=process.env.SUPABASE_PUBLISHABLE_KEY||process.env.SUPABASE_ANON_KEY;
