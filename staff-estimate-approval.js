@@ -54,18 +54,13 @@
   if(busy)return;const p=await profile();if(p?.role!=='owner')return alertUser('Owner access required.');
   busy=true;a.disabled=b.disabled=true;
   try{
-   let productId=null;
+   let price=null;
    if(approve){
-    const priceInput=prompt('Confirm Owner-approved selling price (₱)',String(item.estimated_price));
-    if(priceInput===null)return;
-    const price=Number(priceInput);if(!Number.isFinite(price)||price<=0||price>200000)throw Error('Invalid selling price.');
-    const {data:existing}=await db.from('products').select('id').ilike('name',item.product_name).limit(1);
-    if(existing?.length)throw Error('A product with this name exists. Review its price in the catalog before approving a duplicate.');
-    const sku='STAFF-'+item.id.slice(0,8).toUpperCase();
-    const {data:created,error:createError}=await db.from('products').insert({name:item.product_name,sku,category:item.category||'General',unit:'piece',pack_size:item.pack_size||null,barcode:item.barcode||null,description:item.description||null,selling_price:price,image_url:item.image_url||null}).select('id').single();
-    if(createError)throw createError;productId=created.id;
+    const input=prompt('Confirm Owner-approved selling price (₱)',String(item.estimated_price));
+    if(input===null)return;
+    price=Number(input);if(!Number.isFinite(price)||price<=0||price>200000)throw Error('Invalid selling price.');
    }
-   const {error}=await db.from('staff_price_estimates').update({status:approve?'approved':'rejected',catalog_product_id:productId,reviewed_by:p.user.id,reviewed_at:new Date().toISOString()}).eq('id',item.id).eq('status','pending');
+   const {error}=await db.rpc('review_staff_price_estimate',{p_id:item.id,p_approve:approve,p_price:price});
    if(error)throw error;
    alertUser(approve?'Approved and added to catalog. Refresh catalog to see it.':'Estimate rejected.');
    await loadQueue();
