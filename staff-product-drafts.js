@@ -37,7 +37,7 @@
     const itemName=normalize(item.product_name),itemPack=pack(item.quantity||item.product_name);
     const barcodeMatch=Boolean(barcode&&String(item.code||'')===barcode);
     if(barcode&&item.code&&!barcodeMatch)continue;
-    if(wantPack&&itemPack&&wantPack!==itemPack&&!barcodeMatch)continue;
+    if(wantPack&&!barcodeMatch&&(!itemPack||wantPack!==itemPack))continue;
     const terms=wanted.split(' ').filter(t=>t.length>2),other=new Set(itemName.split(' '));
     const ratio=terms.length?terms.filter(t=>other.has(t)).length/terms.length:0;
     const nameMatch=wanted.length>=5&&(wanted===itemName||(ratio>=.86&&terms.length>=2));
@@ -162,6 +162,7 @@
    e.preventDefault();if(busy)return;const p=await account();if(p?.role!=='staff')return notify('Staff sign-in required.');
    const fd=new FormData(form),name=String(fd.get('product_name')||'').trim(),price=Number(fd.get('estimated_price'));
    if(name.length<2||!Number.isFinite(price)||price<=0||price>200000)return notify('Enter product name and valid estimate.');
+   const suppliedBarcode=String(fd.get('barcode')||'').trim();if(suppliedBarcode){const {validGtin}=await import('./product-tools.js');if(!validGtin(suppliedBarcode))return notify('Enter a valid EAN/UPC barcode or leave it blank.');}
    busy=true;const button=form.querySelector('[type=submit]');button.disabled=true;button.textContent='Submitting…';
    try{
     let photoUrl='';const file=fd.get('photo');
