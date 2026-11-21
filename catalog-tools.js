@@ -57,14 +57,19 @@ export function completeDiscovery(item,query,catalog=[]){
  const nameSize=pack(name);if(nameSize&&size&&nameSize!==size)return false;
  const url=(value)=>{try{const u=new URL(value);return u.protocol==='https:'&&!!u.hostname}catch{return false}};
  if(name.length<6||terms(name).length<2||!url(source))return false;
- if(!['Open Food Facts','PinoyNegosyo','Brave web search','Google Search via Gemini','OpenAI web search'].includes(item?.source))return false;
- if(item.source==='Open Food Facts'&&!/^https:\/\/world\.openfoodfacts\.org\/product\/\d{8,14}(?:[/?#].*)?$/i.test(source))return false;
- if(item.source==='PinoyNegosyo'&&!source.startsWith('https://pinoynegosyo.net/sari-sari-store-price-list-1632.html'))return false;
+ // Only product records from the official structured database can be
+ // auto-queued for Owner review. Guides, scraped websites, and general web
+ // search snippets are never auto-saved as factual product evidence.
+ if(item?.source!=='Open Food Facts')return false;
+ if(!/^https:\/\/world\.openfoodfacts\.org\/product\/\d{8,14}(?:[/?#].*)?$/i.test(source))return false;
  if(!size&&!/^\d{8,14}$/.test(barcode))return false;
  if(!brand&&!url(picture)&&!item?.public_price?.price)return false;
  if(item.public_price?.kind==='ai_reference'&&!barcode&&!brand)return false;
  const raw=String(query||'').trim();
  if(/^\d{8,14}$/.test(raw)){if(raw!==barcode)return false}else{
+  // A broad name search alone cannot establish a specific store SKU.
+  // Require the query to include the same canonical package size.
+  if(!size||!pack(raw)||pack(raw)!==size)return false;
   const wanted=terms(raw),offered=terms(name+' '+brand);
   const overlap=wanted.filter(x=>offered.includes(x)||offered.some(y=>y.startsWith(x)||x.startsWith(y))).length;
   if(!wanted.length||overlap<Math.max(1,Math.ceil(wanted.length*.8)))return false;
