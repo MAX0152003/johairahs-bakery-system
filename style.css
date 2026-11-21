@@ -249,3 +249,20 @@ body:has(.modalcover){overflow:hidden!important;touch-action:pan-x pan-y}
 html:has(dialog[open],.modalcover,.sidebar-scrim.visible),body:has(dialog[open],.modalcover,.sidebar-scrim.visible){overflow:hidden;overscroll-behavior:none}
 .staff-product-tile{font:inherit;text-align:start;color:inherit;cursor:pointer}.staff-product-tile img{object-fit:contain;filter:drop-shadow(0 3px 3px #52351b25)}.product-detail-dialog,.category-chip-list,.modal,.sidebar{scrollbar-width:none}
 @media(max-width:820px){.lookup-side{display:none}.product-detail-dialog .product-display-stage{height:min(28dvh,210px)}}
+
+/* V16: Owner photo completeness + manual camera fallback */
+.photo-library-progress{margin:12px 0 18px;padding:15px 17px;border:1px solid #e9ddce;border-radius:16px;background:linear-gradient(115deg,#fffaf3,#f7f2e9);min-width:0}
+.photo-library-progress-head{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;margin-bottom:9px}
+.photo-library-progress-head strong{font-size:14px;color:#33281c}
+.photo-library-progress-head span{font-size:12px;color:#655947;font-weight:700}
+.photo-library-progress-track{height:8px;border-radius:99px;background:#e5dacc;overflow:hidden}
+.photo-library-progress-track>span{display:block;height:100%;background:#4a8060;border-radius:inherit;transition:width .2s ease}
+.photo-library-progress>small{display:block;margin-top:9px;line-height:1.5;color:#6d5b48}
+.camera-manual-entry{margin-top:15px;padding-top:13px;border-top:1px solid #e4d8c9;min-width:0}
+.camera-manual-entry label{display:block;font-size:12px;font-weight:750;margin-bottom:8px;color:#574536}
+.camera-manual-row{display:flex;align-items:stretch;gap:8px;min-width:0}
+.camera-manual-row input{flex:1;min-width:0;width:100%;border:1px solid #d8c6b1;border-radius:10px;padding:11px 12px;background:#fff;color:#382a1d;font:inherit;font-size:14px}
+.camera-manual-row .btn{flex:0 0 auto;min-height:43px;white-space:nowrap}
+.camera-manual-row input:focus-visible{outline:3px solid #569370;outline-offset:2px}
+@media(max-width:420px){.camera-manual-row{flex-direction:column}.camera-manual-row .btn{width:100%}.photo-library-progress{padding:12px}}
+@media(prefers-reduced-motion:reduce){.photo-library-progress-track>span{transition:none}}
