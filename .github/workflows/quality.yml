@@ -1,0 +1,18 @@
+name: Johairah quality checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  syntax-and-api:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate application JavaScript
+        run: |
+          for file in *.js api/*.js; do node --check "$file" || exit 1; done
+      - name: Run public API regression tests
+        run: node --test tests/*.test.cjs
