@@ -1,6 +1,6 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.95.0';
 import { recheckBarcode } from '../_shared/barcode-references.mjs';
-import { createCatalogClassifier, enrichCatalogProduct } from '../_shared/catalog-enrichment.mjs';
+import { enrichCatalogProduct } from '../_shared/catalog-enrichment.mjs';
 import { uniqueCatalogFusion } from '../../../catalog-scan-fusion-v68.mjs';
 
 type Job = {
@@ -12,16 +12,9 @@ type Job = {
   catalog_ids: string[];
 };
 
-declare const Supabase: { ai: { Session: new (name: string) => {
-  run(text: string, options: { mean_pool: boolean; normalize: boolean }): Promise<number[]>;
-} } };
-
-let model: InstanceType<typeof Supabase.ai.Session> | undefined;
-const embed = (text: string) => {
-  model ??= new Supabase.ai.Session('gte-small');
-  return model.run(text, { mean_pool: true, normalize: true });
-};
-const classify = createCatalogClassifier(embed);
+// Deliberately avoid running a 20+ anchor embedding model in the scheduled
+// Edge Function: the 2-second CPU budget caused WORKER_RESOURCE_LIMIT (546).
+// Use fast deterministic product, barcode and package verification instead.
 
 async function maintainCatalog(db: ReturnType<typeof createClient>, token: string) {
   const { data, error } = await db.rpc('claim_catalog_maintenance', { p_token: token });
@@ -38,7 +31,7 @@ async function maintainCatalog(db: ReturnType<typeof createClient>, token: strin
         .eq('id', job.product_id).eq('active', true).maybeSingle();
       if (error) throw Error(error.code);
       if (!product) { retry = false; return false; }
-      const result = await enrichCatalogProduct(db, product, { background: true, classify, references });
+      const result = await enrichCatalogProduct(db, product, { background: true, references });
       retry = Boolean(result.retry);
       return result.updated === true;
     } finally {
@@ -81,7 +74,7 @@ Deno.serve(async (request: Request) => {
   if(catalogError)console.error('Verified scan catalog lookup failed',catalogError.code);
   const barcodeChecks = Promise.allSettled(jobs.map(async job => {
     const productId = job.catalog_ids.length === 1 ? job.catalog_ids[0] : null;
-    const result = productId ? { status: 'catalog', candidates: [] } : await recheckBarcode(job, { embed });
+    const result = productId ? { status: 'catalog', candidates: [] } : await recheckBarcode(job, {});
     if(!productId&&!catalogError&&result.status==='reference'){
       const fusion=uniqueCatalogFusion(job,result.candidates,approvedProducts||[]);
       if(fusion){
