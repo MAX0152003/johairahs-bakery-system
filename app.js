@@ -1426,7 +1426,7 @@ function improveCatalogFromPublicReferences(references){
 function lookupResults(){
  if(!state.search.trim())return '';
  const rows=searchProducts().map(p=>({score:scoreProduct(p,state.search),store:true,html:resultCards([p])}));
- if(!state.offline && state.externalQuery===state.search.trim()){
+ if(state.externalQuery===state.search.trim()){
   state.externalResults.forEach((p,i)=>{
    const score=scoreProduct({name:p.product_name,barcode:p.code,pack_size:p.quantity,aliases:[p.brands+' '+p.product_name]},state.search);
    if(!approvedProductForPublicReference(p))rows.push({score,store:false,html:publicReferenceRow(p,i)});
@@ -1434,7 +1434,9 @@ function lookupResults(){
  }
  rows.sort((a,b)=>Number(b.store)-Number(a.store)||(a.store?b.score-a.score:0));
  const currentQuery=state.externalQuery===state.search.trim();
- const notice=currentQuery?(state.externalLoading?'Checking public product sources…':state.externalError||(!rows.length&&externalStatus==='no_match'?'No matching product reference. Try the brand and package size.':'')):'';
+ const notice=currentQuery?(state.externalLoading?'Checking public product sources…':
+  state.offline?(state.externalResults.length?'Saved public references · last observed prices may be outdated.':'No saved public price for this search · reconnect to update.') :
+  state.externalError||(!rows.length&&externalStatus==='no_match'?'No matching product reference. Try the brand and package size.':'')):'';
  const approved=rows.filter(r=>r.store).map(r=>r.html).join('');
  const publicCards=rows.filter(r=>!r.store).map(r=>r.html).join('');
  const matchedRefs=state.externalQuery===state.search.trim()?state.externalResults:[];
@@ -1450,7 +1452,7 @@ function lookupResults(){
  return (approved?`<section class="lookup-result-group approved-match-group"><div class="lookup-group-heading"><strong>${uiIcon('check')} Owner-approved catalog</strong><span>${rows.filter(r=>r.store).length} matched</span></div><div class="approved-match-list">${approved}</div></section>`:'')+
  (publicCards?`<section class="lookup-result-group public-match-group"><div class="lookup-group-heading"><strong>${uiIcon('products')} Public product references</strong><span>${rows.filter(r=>!r.store).length} items · unverified</span></div><div class="public-reference-list">${publicCards}</div></section>`:'')+
  (brandReferenceMarkup(state.search))+
- (smartSummary?smartSummary:'')+(notice?`<p class="online-empty" role="status">${html(notice)}</p>${state.externalError?'<button type="button" class="btn outline small" id="retryPublicSearch">Retry internet search</button>':''}`:'')+
+ (smartSummary?smartSummary:'')+(notice?`<p class="online-empty" role="status">${html(notice)}</p>${!state.offline&&state.externalError?'<button type="button" class="btn outline small" id="retryPublicSearch">Retry internet search</button>':''}`:'')+
  (currentQuery&&!state.offline&&!state.externalLoading&&!rows.length?manualEstimateButton():'')+productDiscovery;
 }
 function publicReferenceRow(product,index){
@@ -1459,7 +1461,7 @@ function publicReferenceRow(product,index){
   '</span><span class="reference-row-copy"><strong>'+html(product.product_name)+'</strong><small>'+
   html([product.brands,product.quantity].filter(Boolean).join(' · ')||'Variant unconfirmed')+
   '</small><span class="public-source-label">'+html(product.source||'Public database')+'</span></span>'+
-  '<span class="reference-row-price">'+publicReferencePrice(product)+'</span></button>';
+  '<span class="reference-row-price">'+publicReferencePrice(product)+(product.offline_reference?'<small>Saved offline · verify freshness</small>':'')+'</span></button>';
 }
 const publicSearchTerm=()=>String(state.page==='catalog'?state.staffCatalogSearch:state.search).trim();
 const referenceSearchPage=()=>state.page==='lookup'||state.page==='catalog';
@@ -1470,7 +1472,7 @@ function staffCatalogHasMatch(query){
 function staffCatalogSuggestions(){
  const query=publicSearchTerm();
  const directory=brandReferenceMarkup(query,7);
- if(state.offline||query.length<3||state.externalQuery!==query||staffCatalogHasMatch(query))return '';
+ if(query.length<3||state.externalQuery!==query||staffCatalogHasMatch(query))return '';
  if(state.externalLoading)return '<p class="online-empty" role="status">Finding product suggestions…</p>';
  if(!state.externalResults.length)return directory+'<p class="online-empty">'+html(state.externalError||'No matching product reference found.')+'</p>'+
   manualEstimateButton();
