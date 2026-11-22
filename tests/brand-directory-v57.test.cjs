@@ -57,6 +57,8 @@ test('Browse directory is linked to lookup, catalog and Staff suggestion form',(
  assert.ok(app.includes('window.JohairahBrandDirectory=()=>state.brandReferences'));
  assert.ok(proposal.includes('staffKnownBrands'));
  assert.ok(proposal.includes('staffKnownProductLines'));
+ assert.ok(app.includes("'./staff-product-drafts.js?v=57'"));
+ assert.ok(sw.includes('/staff-product-drafts.js?v=57'));
  assert.ok(app.includes('function bindBrandAutocomplete'));
  assert.ok(html.includes('app-build" content="57"'));
  assert.ok(html.includes('/app.js?v=57'));
