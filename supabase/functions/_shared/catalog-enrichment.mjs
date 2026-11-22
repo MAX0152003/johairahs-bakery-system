@@ -2,6 +2,7 @@ import { suggestCategory } from '../../../catalog-tools.js';
 import { inferredCatalogPatch } from '../../../catalog-smart-v61.mjs';
 import { barcodeEquivalent, canonicalPack, stripProductPack, validGtin } from '../../../product-tools.js';
 import { barcodeForms } from './barcode-references.mjs';
+import { verifiedIdentityFor } from '../../../verified-catalog-identity-v74.mjs';
 import { inspectCatalogImage, isBetterCatalogPhoto, safeCatalogImage, isDeprecatedCatalogImage } from './catalog-photo-quality.mjs';
 
 const sources = [
@@ -426,6 +427,38 @@ export async function enrichCatalogProduct(db, product, {
     set('category', category);
   }
 
+  // Source-backed identity memory: exact validated GTIN and compatible pack
+  // take precedence over stale Owner-entered labels and weaker search output.
+  // Preserve the old label for search, never modify costs, prices or stock.
+  const learned = verifiedIdentityFor(p);
+  if(learned){
+    for(const key of ['name','brand']){
+      if(clean(p[key])!==learned[key])set(key,learned[key]);
+      else if(Object.hasOwn(next,key)&&next[key]!==p[key]){
+        delete next[key];delete changes[key];
+      }
+    }
+    if(!clean(p.pack_size))set('pack_size',learned.pack_size);
+    if(!clean(p.description))set('description',learned.description);
+    if(!p.category_manual){
+      if(p.category!==learned.category)set('category',learned.category);
+      else if(Object.hasOwn(next,'category')&&next.category!==p.category){
+        delete next.category;delete changes.category;
+      }
+    }
+    if(clean(p.name)!==learned.name){
+      const aliases=[...new Set([...(Array.isArray(p.aliases)?p.aliases:[]),p.name])]
+        .filter(Boolean).slice(0,20);
+      set('aliases',aliases);
+    }
+    const identityCorrection=['name','brand','pack_size','category','description']
+      .some(key=>Object.hasOwn(changes,key));
+    if(identityCorrection||!clean(p.metadata_source_url)){
+      set('metadata_source','Verified GTIN reference library');
+      set('metadata_source_url',learned.source_url);
+    }
+  }
+
   if (!Object.keys(changes).length) {
     return { updated: false, retry: batch.length > 0 && batch.every(result => result.status === 'rejected'),
       reason: 'No better verified catalog details found' };
@@ -439,11 +472,12 @@ export async function enrichCatalogProduct(db, product, {
     .select('id,name,brand,barcode,pack_size,aliases,category,category_manual,description,image_url,image_source_url,selling_price,metadata_source')
     .maybeSingle();
   if (error || !saved) return { updated: false, retry: true, reason: 'Product changed during enrichment' };
-  const source = photo?.sourceName || ref?.source || verifiedMetadata?.source ||
+  const source = learned && (changes.name||changes.brand||changes.category||changes.metadata_source_url) ? 'Verified GTIN reference library' :
+    photo?.sourceName || ref?.source || verifiedMetadata?.source ||
     (local.evidence.length?'Curated brand + label analyzer':'Catalog categorization');
   const audit = await db.from('catalog_enrichment_events').insert({
     product_id: p.id, actor_id: actorId, source_name: source,
-    source_url: photo?.sourceUrl || verifiedMetadata?.sourceUrl || sourceUrl || '', source_barcode: ref?.code || null, changes,
+    source_url: (learned&&(changes.name||changes.brand||changes.category||changes.metadata_source_url)?learned.source_url:null) || photo?.sourceUrl || verifiedMetadata?.sourceUrl || sourceUrl || '', source_barcode: learned?.code || ref?.code || null, changes,
   });
   if(photo && Object.hasOwn(next,'image_url') && actorId){
     const history=await db.from('catalog_photo_changes_v65').insert({
