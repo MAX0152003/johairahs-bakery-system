@@ -111,7 +111,7 @@ test('Mobile keyboard focus no longer zooms, while user pinch-zoom stays accessi
  assert.ok(Number(version)>=61);
  assert.ok(html.includes('/app.js?v='+version));
  assert.match(html,/mobile-form-smart-v61\.css\?v=61/);
- assert.match(sw,/johairahs-shell-v61/);
- for(const asset of ['/app.js?v=61','/mobile-form-smart-v61.css?v=61','/catalog-smart-v61.mjs'])
+ assert.ok(sw.includes('johairahs-shell-v'+version));
+ for(const asset of ['/app.js?v='+version,'/mobile-form-smart-v61.css?v=61','/catalog-smart-v61.mjs'])
   assert.ok(sw.includes(asset),'Uncached '+asset);
 });

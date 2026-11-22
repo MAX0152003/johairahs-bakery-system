@@ -30,7 +30,7 @@ export function packagingMath(input){
 /* OCR quantity and price are evidence, not assumptions about packaging. */
 export function interpretReceiptLine(line){
  const raw=str(line).slice(0,240);
- const outer=raw.match(/\b(\d{1,5})\s*(cases?|boxes?|cartons?|packs?|reams?|trays?|bundles?|sacks?|bags?|bottles?|pieces?|pcs?)\b/i);
+ const outer=raw.match(/\b(\d{1,5})\s*(cases?|box(?:es)?|cartons?|packs?|reams?|trays?|bundles?|sacks?|bags?|bottles?|pieces?|pcs?)\b/i);
  const nested=[...raw.matchAll(/\b(\d{1,5})\s*(?:bottles?|pieces?|pcs?|packs?|reams?|sachets?)\s*(?:\/|per|in each)\s*(?:case|box|carton|tray|pack|ream)\b/gi)];
  const single=raw.match(/\b(\d{1,5})\s*[x×]\s*(?:₱|php\s*)?(\d+(?:[.,]\d{2})?)\b/i);
  const amount=raw.match(/(?:₱|php\s*)(\d{1,8}(?:[.,]\d{2})?)/gi)||[];
@@ -38,7 +38,7 @@ export function interpretReceiptLine(line){
  const money=last?Number(last.replace(/[^\d.,]/g,'').replace(',','.')):null;
  const unitPrice=/\b(?:\/|per)\s*(?:piece|pc|case|box|bottle|ream|pack)\b/i.test(raw);
  return {raw,outerQty:outer?Number(outer[1]):single?Number(single[1]):null,
-  outerName:outer?.[2]?.replace(/s$/,'').toLowerCase()||null,
+  outerName:outer?.[2]?.toLowerCase().replace(/^boxes$/,'box').replace(/s$/,'')||null,
   explicitMultipliers:nested.map(x=>Number(x[1])),
   printedPrice:money,
   priceBasis:unitPrice?'ambiguous_unit':amount.length?'possible_line_total':'unknown',
