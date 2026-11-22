@@ -38,7 +38,10 @@ BEGIN
  SET status='catalog',product_id=target_id,checked_at=now(),updated_at=now(),next_check_at=now(),lease_id=NULL
  WHERE barcode=gtin AND status<>'catalog';
  GET DIAGNOSTICS updated_scans=ROW_COUNT;
- IF updated_scans<>1 THEN RAISE EXCEPTION 'Scan changed; reconciliation canceled';END IF;
+ -- Existing product-update trigger may have resolved the scan automatically.
+ IF updated_scans<>1 AND NOT EXISTS (
+   SELECT 1 FROM public.saved_barcode_scans WHERE barcode=gtin AND status='catalog' AND product_id=target_id
+ ) THEN RAISE EXCEPTION 'Scan changed; reconciliation canceled';END IF;
  INSERT INTO public.catalog_enrichment_events
  (product_id,actor_id,source_name,source_url,source_barcode,changes)
  VALUES (target_id,NULL,'Selecta Philippines (manufacturer verified)',
