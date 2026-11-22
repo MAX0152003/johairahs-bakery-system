@@ -94,6 +94,7 @@ async function foodFacts(q){
  const sources=[
   {source:'Open Food Facts',host:'https://world.openfoodfacts.org'},
   {source:'Open Beauty Facts',host:'https://world.openbeautyfacts.org'},
+  {source:'Open Pet Food Facts',host:'https://world.openpetfoodfacts.org'},
   {source:'Open Products Facts',host:'https://world.openproductsfacts.org'}
  ];
  const results=await Promise.allSettled(sources.map(async source=>{
