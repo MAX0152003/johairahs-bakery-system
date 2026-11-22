@@ -5,7 +5,7 @@ import {cropAvatar} from './avatar-crop.js';
 import {addReferenceEvidence, extractPack, fetchReferenceDetails, referencePrice, referencePriceDate, safeReferenceUrl, searchPublicProducts} from './product-assist.js';
 import {captureProductFrame, photoQuality, readBarcodeFromPhoto, readProductLabel, scanQualitySampler} from './scan-assist.js';
 import {openProductProposal} from './staff-product-drafts.js?v=48';
-import {postedUnitEvidence,receiptSuggestions,costComparison} from './receipt-cost-assist.js?v=49';
+import {postedUnitEvidence,receiptSuggestions,receiptArithmeticHints,costComparison} from './receipt-cost-assist.js?v=49';
 const config=window.JOHAIRAH_CONFIG||{};
 const configured=config.url?.startsWith('https://') && config.publishableKey && !config.publishableKey.startsWith('REPLACE_');
 const db=configured?createClient(config.url,config.publishableKey,{auth:{persistSession:true,autoRefreshToken:true}}):null;
@@ -240,15 +240,18 @@ function supplierCostDetails(product){
 function receiptOcrSuggestions(receipt){
  if(!receipt?.ocr_text||receipt.status!=='draft')return '';
  const candidates=receiptSuggestions(receipt.ocr_text,state.products);
- if(!candidates.length)return '<p class="receipt-ocr-empty">No reliable product match found in OCR. Enter line items manually.</p>';
- return `<section class="receipt-ai-suggestions"><div class="sectiontop"><h3>Receipt scan suggestions</h3><span class="tag">Review required</span></div>
-  ${candidates.map((item,index)=>`<div class="receipt-ai-row">
-   <div class="receipt-ai-text"><strong>${html(item.productName)}</strong>
-    <small>${html(item.rawLine)}</small>
-    <small>${item.canPrefill?`${item.quantity} pieces · ${peso(item.lineCost)} line · ${peso(item.lineCost/item.quantity)}/piece`:'OCR quantity or total unclear · confirm manually'}</small></div>
-   <button type="button" class="btn outline small" data-ocr-suggest="${index}">Use in draft</button>
-  </div>`).join('')}
-  <p class="receipt-cost-note">On-device OCR guesses can be inaccurate. Verify product, sellable units and total against the actual receipt before adding.</p></section>`;
+ const arithmetic=receiptArithmeticHints(receipt.ocr_text);
+ if(!candidates.length&&!arithmetic.length)return '<p class="receipt-ocr-empty">Receipt text is unclear. Check the original image and enter the costs manually.</p>';
+ return `<section class="receipt-ai-suggestions"><div class="sectiontop"><h3>Receipt scan assistance</h3><span class="tag">Review required</span></div>
+ ${candidates.map((item,index)=>`<div class="receipt-ai-row"><div class="receipt-ai-text"><strong>${html(item.productName)}</strong>
+ <small>${html(item.rawLine)}</small>
+ <small>${item.canPrefill?`${item.quantity} pieces · ${peso(item.lineCost)} total · ${peso(item.lineCost/item.quantity)}/piece`:'OCR quantity or total unclear · verify'}</small></div>
+ <button type="button" class="btn outline small" data-ocr-suggest="${index}">Use in draft</button></div>`).join('')}
+ ${arithmetic.length?`<details class="receipt-ai-arithmetic"><summary>Unmatched price calculations · ${arithmetic.length}</summary>
+ ${arithmetic.map((item,index)=>`<div class="receipt-ai-row"><div class="receipt-ai-text"><strong>${item.quantity} × ${peso(item.unitPrice)} = ${peso(item.suggestedTotal)}</strong>
+ <small>${html(item.rawLine)}</small><small>Product unconfirmed · OCR arithmetic only</small></div>
+ <button type="button" class="btn outline small" data-ocr-math="${index}">Use figures</button></div>`).join('')}</details>`:''}
+ <p class="receipt-cost-note">Compare the original receipt. Verify product, sellable pieces and actual paid total. Nothing is added to stock until you approve and post.</p></section>`;
 }
 function pricingMobileCard(p){
  const info=supplierUnitEvidence(p);
@@ -262,6 +265,7 @@ function pricingMobileCard(p){
 }
 function pricingPage(){return `<section class="panel owner-pricing-page"><div class="sectiontop"><h2>Approved selling prices</h2><span class="tag">Owner only</span></div>
  <p class="pricing-cost-guidance">Supplier cost = posted receipt line total ÷ verified sellable pieces. Compare the latest and receipt-weighted costs before setting a selling price.</p>
+ ${state.purchases.some(p=>p.status==='draft')?`<div class="pricing-draft-warning">${state.purchases.filter(p=>p.status==='draft').length} supplier receipt draft(s) awaiting verification. Costs appear after receipt items are checked and posted. <button type="button" data-review-receipts>Review receipts</button></div>`:'' }
  ${state.products.length?`<div class="table-wrap pricing-desktop-table"><table><thead><tr><th>Product</th><th>Latest supplier cost / piece</th><th class="right">Approved price</th><th class="right">Estimated gross profit / piece</th><th class="right">Margin</th><th>Action</th></tr></thead><tbody>
  ${state.products.map(p=>{let info=supplierUnitEvidence(p),c=info.hasReceipts?info.baseline:null,price=Number(p.selling_price);return `<tr><td><b>${html(p.name)}</b></td>
  <td>${supplierCostDetails(p)}</td><td class="right"><b>${peso(price)}</b></td>
@@ -1218,6 +1222,23 @@ document.querySelectorAll('[data-ocr-suggest]').forEach(button=>button.onclick=(
  else{quantity.value='';cost.value='';}
  warn('OCR suggestion loaded. Verify the receipt and sellable-piece count before adding.',true);
  quantity?.focus({preventScroll:true});
+});
+document.querySelectorAll('[data-ocr-math]').forEach(button=>button.onclick=()=>{
+ const current=state.purchases.find(x=>x.id===state.selectedPurchase);
+ if(!current||current.status!=='draft')return;
+ const item=receiptArithmeticHints(current.ocr_text)[Number(button.dataset.ocrMath)];
+ const form=document.querySelector('#addPurchaseItem');if(!item||!form)return;
+ const product=form.querySelector('[name=product_id]'),qty=form.querySelector('[name=quantity]'),cost=form.querySelector('[name=line_cost]');
+ if(product)product.value='';
+ if(qty)qty.value=String(item.quantity);
+ if(cost)cost.value=String(item.suggestedTotal);
+ warn('OCR arithmetic filled. Choose the product and verify the receipt before adding.',true);
+ product?.focus({preventScroll:true});
+});
+document.querySelectorAll('[data-review-receipts]').forEach(button=>button.onclick=()=>{
+ const draft=state.purchases.find(x=>x.status==='draft');
+ if(draft)state.selectedPurchase=draft.id;
+ state.page='receipts';render();
 });
 document.querySelectorAll('[data-cost-receipt]').forEach(button=>button.onclick=()=>{
  const receipt=state.purchases.find(x=>x.id===button.dataset.costReceipt);
