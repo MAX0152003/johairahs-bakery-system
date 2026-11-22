@@ -235,7 +235,7 @@
     if(!trustedStaffPhoto(item.draft_photo_url)&&!trustedStaffPhoto(item.image_url)){
      item.image_url=url;
      const {error}=await db.from('staff_price_estimates').update({image_url:url})
-      .eq('id',item.id).eq('status','pending').is('image_url',null);
+      .eq('id',item.id).eq('status','pending').or('image_url.is.null,image_url.eq.');
      if(error)console.info('Estimate photo remains locally cached',error.code);
     }
    }).catch(()=>{});
