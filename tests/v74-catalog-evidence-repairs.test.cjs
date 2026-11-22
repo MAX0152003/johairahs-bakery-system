@@ -34,3 +34,18 @@ test('Chocolate Crispy is ice cream, not candy; unrelated chocolate remains cand
  assert.equal(suggestCategory({name:'Aice Chocolate Crispy Stick 60g'}).category,'Ice Cream');
  assert.equal(suggestCategory({name:'Cadbury Dairy Milk Chocolate Bar 45g'}).category,'Candies & Chocolates');
 });
+
+test('Curated verified identity memory corrects names and brands on an exact GTIN, not a different flavor or pack',async()=>{
+ const {verifiedIdentityFor}=await import('../verified-catalog-identity-v74.mjs');
+ const p={name:'itnok',brand:'Unknown Brand',barcode:'4807770270116',pack_size:'50g'};
+ const match=verifiedIdentityFor(p);
+ assert.equal(match?.brand,'Lucky Me!');
+ assert.equal(match?.name,'Lucky Me! Itnok Chicken with Egg Instant Mami 50g');
+ assert.equal(verifiedIdentityFor({...p,pack_size:'100g'}),null);
+ assert.equal(verifiedIdentityFor({...p,barcode:'4807770270115'}),null);
+ const source=read('supabase/functions/_shared/catalog-enrichment.mjs');
+ assert.match(source,/verifiedIdentityFor\(p\)/);
+ assert.match(source,/Verified GTIN reference library/);
+ assert.match(source,/set\('aliases',aliases\)/);
+ assert.match(source,/!p\.category_manual/);
+});
