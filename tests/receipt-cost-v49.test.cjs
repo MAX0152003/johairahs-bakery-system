@@ -68,7 +68,7 @@ test('Receipt OCR may only fill editable draft form, not write stock or a sellin
  assert.ok(app.includes("data-ocr-suggest"));
  assert.ok(app.includes("const form=document.querySelector('#addPurchaseItem')"));
  assert.ok(app.includes("quantity.value=String(item.quantity)"));
- assert.ok(app.includes("warn('OCR suggestion loaded. Verify the receipt"));
+ assert.ok(app.includes("Receipt identifies outer packages.")||app.includes("Receipt quantity or price is ambiguous."));
  assert.ok(app.includes("db.rpc('post_purchase'"));
  assert.ok(!load('receipt-cost-assist.js').includes("db.from('purchase_items')"));
 });

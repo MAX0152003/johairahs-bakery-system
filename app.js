@@ -9,6 +9,7 @@ import {postedUnitEvidence,receiptSuggestions,receiptArithmeticHints,costCompari
 import {createSavedBarcodeScans, savedBarcodeKey} from './saved-barcode-scans.js';
 import {rankBrandDirectory} from './brand-directory-v57.js';
 import {inferredCatalogPatch,needsCatalogAudit} from './catalog-smart-v61.mjs';
+import {packagingMath,interpretReceiptLine,duplicateAudit,dailyDemand,storeInsights,parseCSV,previewBulkRows,printLabelHtml} from './smart-operations-v62.mjs';
 const config=window.JOHAIRAH_CONFIG||{};
 const configured=config.url?.startsWith('https://') && config.publishableKey && !config.publishableKey.startsWith('REPLACE_');
 const db=configured?createClient(config.url,config.publishableKey,{auth:{persistSession:true,autoRefreshToken:true}}):null;
@@ -17,9 +18,9 @@ const html=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'
 const peso=n=>'₱'+(Number(n)||0).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
 const fmtDate=s=>s?new Date(s).toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'}):'—';
 const state={user:null,profile:null,page:'dashboard',products:[],brandReferences:[],suppliers:[],stock:[],costs:[],purchases:[],purchaseItems:[],sales:[],saleItems:[],saleCosts:[],priceHistory:[],cart:[],search:'',lookup:null,selectedPurchase:null,notice:'',busy:false,scanning:false,setupOpen:null,authTab:'login',authMessage:'',activateType:'owner',team:[],staffInvites:[],newStaffCode:null,externalResults:[],externalLoading:false,externalError:'',externalQuery:'',ocrText:'',aiSuggestions:[],cameraMessage:'',scanPreviewUrl:null,scanPreviewPending:false,mobileNavOpen:false,refunds:[],refundItems:[],refundCodeConfigured:false,referenceIndex:null,staffEstimate:null,publicSources:[],publicStatus:'',discoveries:[],discoverySources:[],discoveryMatches:[],staffEstimateRecords:[],selectedDiscovery:null,discoveryFilter:'published',discoverySaveNotice:'',reviewLastRead:'2000-01-01T00:00:00Z',offline:false,cacheAsOf:null,productPhotos:[],activeProductPhoto:null,photoProcessing:false,cutoutCache:new Map(),scanIdentity:null,aiReference:null,staffCatalogSearch:'',staffCatalogCategory:'All',ownerCatalogCategory:'All',ownerCatalogArchivedOnly:false,scanPhotoFile:null,scanFeedback:'',smartCatalogMessage:'Smart checks run automatically'};
-const icon={dashboard:'▦',products:'▤',suppliers:'♧',receipts:'▧',pricing:'₱',inventory:'▣',compare:'↗',sales:'▥',lookup:'▦',checkout:'◫',transactions:'◷',team:'♟',profile:'♙'};
-const title={catalog:'Staff catalog',discoveries:'Product review',dashboard:'Overview',products:'Product catalog',suppliers:'Suppliers',receipts:'Supplier receipts',pricing:'Selling prices',inventory:'Inventory',compare:'Supplier comparison',sales:'Sales & profit',lookup:'Price lookup',checkout:'Cashier',transactions:'My transactions',team:'Team & access',profile:'My profile'};
-const navOwner=['dashboard','lookup','checkout','products','pricing','inventory','discoveries','receipts','suppliers','compare','sales','team','profile'];
+const icon={dashboard:'▦',products:'▤',suppliers:'♧',receipts:'▧',pricing:'₱',inventory:'▣',compare:'↗',sales:'▥',lookup:'▦',checkout:'◫',transactions:'◷',team:'♟',smart:'✦',profile:'♙'};
+const title={catalog:'Staff catalog',discoveries:'Product review',dashboard:'Overview',products:'Product catalog',suppliers:'Suppliers',receipts:'Supplier receipts',pricing:'Selling prices',inventory:'Inventory',compare:'Supplier comparison',sales:'Sales & profit',lookup:'Price lookup',checkout:'Cashier',transactions:'My transactions',team:'Team & access',smart:'Smart operations',profile:'My profile'};
+const navOwner=['dashboard','smart','lookup','checkout','products','pricing','inventory','discoveries','receipts','suppliers','compare','sales','team','profile'];
 const navStaff=['lookup','catalog','checkout','transactions','profile'];
 const owner=()=>state.profile?.role==='owner';
 window.JohairahBrandDirectory=()=>state.brandReferences;
@@ -299,14 +300,14 @@ function shell(body){
  const isOwner=owner();
  let previousSection='';
  const items=(isOwner?navOwner:navStaff).map(key=>{
-  const group={dashboard:'OVERVIEW',lookup:'STORE OPERATIONS',checkout:'STORE OPERATIONS',catalog:'STORE OPERATIONS',products:'PRODUCT MANAGEMENT',pricing:'PRODUCT MANAGEMENT',inventory:'PRODUCT MANAGEMENT',discoveries:'PRODUCT REVIEW',receipts:'PURCHASING',suppliers:'PURCHASING',compare:'PURCHASING',sales:'REPORTS',transactions:'REPORTS',team:'ADMINISTRATION',profile:'ACCOUNT'}[key]||'GENERAL';
+  const group={smart:'AI & OPERATIONS',dashboard:'OVERVIEW',lookup:'STORE OPERATIONS',checkout:'STORE OPERATIONS',catalog:'STORE OPERATIONS',products:'PRODUCT MANAGEMENT',pricing:'PRODUCT MANAGEMENT',inventory:'PRODUCT MANAGEMENT',discoveries:'PRODUCT REVIEW',receipts:'PURCHASING',suppliers:'PURCHASING',compare:'PURCHASING',sales:'REPORTS',transactions:'REPORTS',team:'ADMINISTRATION',profile:'ACCOUNT'}[key]||'GENERAL';
   const section=group===previousSection?'':'<span class="nav-section-label" aria-hidden="true">'+html(group)+'</span>';
   previousSection=group;
    return section+`<button type="button" data-page="${key}" class="nav-link ${state.page===key?'selected':''}" aria-current="${state.page===key?'page':'false'}" title="${html(title[key])}"><span class="nav-symbol">${uiIcon(key)}</span><span>${html(title[key])}</span>${key==='discoveries'&&pendingStaffEstimates()?`<span class="nav-count">${pendingStaffEstimates()}</span>`:''}</button>`;
  }).join('');
  const mobile=isOwner?`<button data-page="lookup" class="${state.page==='lookup'?'selected':''}"><span>${uiIcon('lookup')}</span>Lookup</button><button data-page="discoveries" class="${state.page==='discoveries'?'selected':''}"><span>${uiIcon('discoveries')}</span>Review</button><button data-page="products" class="${state.page==='products'?'selected':''}"><span>${uiIcon('products')}</span>Products</button><button type="button" id="openMobileMenu"><span>${uiIcon('menu')}</span>More</button>`:
  `<button data-page="lookup" class="${state.page==='lookup'?'selected':''}"><span>${uiIcon('lookup')}</span>Lookup</button><button data-page="catalog" class="${state.page==='catalog'?'selected':''}"><span>${uiIcon('catalog')}</span>Catalog</button><button data-page="checkout" class="${state.page==='checkout'?'selected':''}"><span>${uiIcon('checkout')}</span>Cashier</button><button data-page="transactions" class="${state.page==='transactions'?'selected':''}"><span>${uiIcon('transactions')}</span>Sales</button><button data-page="profile" class="${state.page==='profile'?'selected':''}"><span>${uiIcon('profile')}</span>Profile</button>`;
- const desc={catalog:'Browse all approved products',dashboard:'Your store at a glance',lookup:'Instant, Owner-approved selling prices',checkout:'Record purchases and payments',products:'Manage your product catalog',receipts:'Record and verify supplier purchases',pricing:'Review selling prices and margins',inventory:'Keep stock accurate',suppliers:'Your supplier directory',compare:'Compare historical item costs',sales:'Sales, costs, and gross profit',team:'Invite and manage Staff',transactions:'Your completed transactions',profile:'Update your photo, bio and personal details'};
+ const desc={smart:'Smart analyses and safe operational tools',catalog:'Browse all approved products',dashboard:'Your store at a glance',lookup:'Instant, Owner-approved selling prices',checkout:'Record purchases and payments',products:'Manage your product catalog',receipts:'Record and verify supplier purchases',pricing:'Review selling prices and margins',inventory:'Keep stock accurate',suppliers:'Your supplier directory',compare:'Compare historical item costs',sales:'Sales, costs, and gross profit',team:'Invite and manage Staff',transactions:'Your completed transactions',profile:'Update your photo, bio and personal details'};
  return `<div class="shell shell-v3"><aside class="sidebar ${state.mobileNavOpen?'is-open':''}" id="mainSidebar"><div class="brand"><span class="brand-icon">${uiIcon('bakery')}</span><div><b>Johairah's</b><small>BAKERY & MINI STORE</small></div><button type="button" class="close-sidebar" id="closeMobileMenu" aria-label="Close menu">✕</button></div><nav class="nav" aria-label="Main navigation">${items}</nav><div class="sidefoot"><button type="button" data-page="profile" class="user-avatar account-avatar" aria-label="My profile">${avatarMarkup()}</button><div><b>${html(state.profile?.full_name||state.user?.email)}</b><span>${isOwner?'Store Owner':'Staff member'}</span></div><button type="button" class="logoutbtn" title="Sign out" aria-label="Sign out">${uiIcon('logout')}</button></div></aside><button class="sidebar-scrim ${state.mobileNavOpen?'visible':''}" id="closeMenuScrim" aria-label="Close menu"></button><main class="content"><header class="topbar"><div class="top-title"><span class="eyebrow">${isOwner?'OWNER WORKSPACE':'STAFF WORKSPACE'} / ${html(title[state.page]||'HOME').toUpperCase()}</span><h1>${html(title[state.page]||'Johairah\'s')}</h1></div><div class="top-actions">${state.offline?'<span class="role-pill offline-pill">Offline • cached prices</span>':`<span class="role-pill">${isOwner?'Owner':'Staff'}</span>`}<button type="button" data-page="profile" class="top-profile" title="Edit profile" aria-label="Open profile"><span class="top-profile-frame">${avatarMarkup()}</span></button></div></header>${body}<footer class="app-footer">Johairah's Bakery & Mini Store · All prices in Philippine pesos · ${state.offline?'Offline lookup only — checkout unavailable':'Live inventory and sales require internet'}</footer></main><nav class="bottom-nav" aria-label="Quick navigation">${mobile}</nav></div><div id="toast" role="status" aria-live="polite"></div>`;
 }
 const empty=(heading,subtitle)=>`<div class="empty"><b>${html(heading)}</b>${html(subtitle)}</div>`;
@@ -390,7 +391,7 @@ function receiptOcrSuggestions(receipt){
  return `<section class="receipt-ai-suggestions"><div class="sectiontop"><h3>Receipt scan assistance</h3><span class="tag">Review required</span></div>
  ${candidates.map((item,index)=>`<div class="receipt-ai-row"><div class="receipt-ai-text"><strong>${html(item.productName)}</strong>
  <small>${html(item.rawLine)}</small>
- <small>${item.canPrefill?`${item.quantity} pieces · ${peso(item.lineCost)} total · ${peso(item.lineCost/item.quantity)}/piece`:'OCR quantity or total unclear · verify'}</small></div>
+ <small>${item.canPrefill?`${item.quantity} receipt units · ${peso(item.lineCost)} total · confirm packaging`:'Quantity, packaging or cost unclear · clarify below'}</small></div>
  <button type="button" class="btn outline small" data-ocr-suggest="${index}">Use in draft</button></div>`).join('')}
  ${arithmetic.length?`<details class="receipt-ai-arithmetic"><summary>Unmatched price calculations · ${arithmetic.length}</summary>
  ${arithmetic.map((item,index)=>`<div class="receipt-ai-row"><div class="receipt-ai-text"><strong>${item.quantity} × ${peso(item.unitPrice)} = ${peso(item.suggestedTotal)}</strong>
@@ -421,7 +422,249 @@ function pricingPage(){const shown=bestCatalogDisplay(state.products);return `<s
  <section class="panel" style="margin-top:18px"><h2>Recent price adjustments</h2><div class="table-wrap"><table><thead><tr><th>Product</th><th>Previous</th><th>New</th><th>Date</th></tr></thead>
  <tbody>${state.priceHistory.slice(0,20).map(h=>`<tr><td>${html(productBy(h.product_id)?.name||'Product')}</td><td>${h.old_price===null?'Initial':peso(h.old_price)}</td><td><b>${peso(h.new_price)}</b></td><td>${fmtDate(h.changed_at)}</td></tr>`).join('')}</tbody></table></div></section>`}
 function inventoryPage(){return `<section class="panel"><div class="sectiontop"><h2>Stock monitor</h2><span class="tag">Owner only</span></div><div class="notice">Price lookup never changes stock. Stock increases when a receipt is posted, and decreases when checkout completes. Adjustments require an Owner reason.</div>${state.products.length?`<div class="table-wrap"><table><thead><tr><th>Product</th><th class="right">On hand</th><th>Stock level</th><th class="right">Valuation</th><th>Action</th></tr></thead><tbody>${state.products.map(p=>{let n=stockOf(p.id);return `<tr><td><b>${html(p.name)}</b></td><td class="right">${n} ${html(p.unit)}(s)</td><td><span class="tag ${n<5?'warn':'ok'}">${n===0?'Out of stock':n<5?'Low stock':'In stock'}</span></td><td class="right">${peso(n*costOf(p.id))}</td><td><button class="btn outline small" data-stock="${p.id}">Adjust</button></td></tr>`}).join('')}</tbody></table></div>`:empty('No inventory','Add products and post receipts.')}</section>`}
-function receiptsPage(){let selected=state.purchases.find(x=>x.id===state.selectedPurchase)||state.purchases.find(x=>x.status==='draft');if(selected)state.selectedPurchase=selected.id;let items=selected?state.purchaseItems.filter(x=>x.purchase_id===selected.id):[];return `<div class="grid2"><section class="panel"><div class="sectiontop"><h2>Supplier receipts</h2><span class="tag">${state.purchases.length} receipts</span></div><div class="notice">OCR-assisted extraction is optional and must be reviewed. Enter the <b>verified sellable-piece count</b>, not just the case quantity. Only posting a receipt updates inventory.</div><form id="addReceipt"><div class="formgrid"><div class="field"><label>Supplier</label><select name="supplier_id" required><option value="">Select supplier</option>${options(state.suppliers)}</select></div><div class="field"><label>Receipt date</label><input type="date" name="purchased_on" value="${new Date().toLocaleDateString('en-CA')}" required/></div><div class="field"><label>Receipt / Invoice no.</label><input name="invoice_no" placeholder="Optional but recommended"/></div><div class="field"><label>Photo or PDF (optional)</label><input type="file" name="receipt" accept="image/png,image/jpeg,image/webp,application/pdf"/></div></div><button class="btn" ${state.suppliers.length?'':'disabled'}>Save draft receipt</button></form>${state.suppliers.length?'':'<p class="muted">Create a supplier first.</p>'}<div class="divider"></div><h3 style="margin-bottom:10px">Recent receipts</h3>${state.purchases.map(p=>`<div class="cartline"><div><b>${html(state.suppliers.find(s=>s.id===p.supplier_id)?.name||'Supplier')}</b><br><span class="muted">${fmtDate(p.purchased_on)} · ${html(p.invoice_no||'No invoice')} · ${peso(p.total_cost)}</span></div><div class="actions"><span class="tag ${p.status==='posted'?'ok':'warn'}">${p.status}</span><button class="btn outline small" data-purchase="${p.id}">View</button></div></div>`).join('')||empty('No receipts yet','Create a draft to get started.')}</section><section class="panel"><div class="sectiontop"><h2>Receipt review</h2>${selected?`<span class="tag ${selected.status==='posted'?'ok':'warn'}">${html(selected.status)}</span>`:''}</div>${selected?`<p class="muted">${html(state.suppliers.find(s=>s.id===selected.supplier_id)?.name||'')} · ${fmtDate(selected.purchased_on)}</p>${selected.receipt_path?`<button class="btn outline small" style="margin-top:12px" data-openreceipt="${selected.id}">View uploaded receipt</button>`:''}<div class="divider"></div>${selected.ocr_text?`<details><summary class="link">View OCR text (verify carefully)</summary><pre style="white-space:pre-wrap;overflow:auto;max-height:240px;font-size:12px">${html(selected.ocr_text)}</pre></details><div class="divider"></div>`:''}${selected.ocr_text&&selected.status==='draft'?receiptOcrSuggestions(selected):''}${selected.status==='draft'?`<form id="addPurchaseItem"><div class="field"><label>Matched product</label><select required name="product_id"><option value="">Choose product</option>${options(state.products.filter(p=>p.active!==false))}</select></div><div class="formgrid"><div class="field"><label>Verified sellable units</label><input type="number" min="1" step="1" name="quantity" required placeholder="e.g. 80"/></div><div class="field"><label>Total line cost (₱)</label><input type="number" min="0" step="0.01" name="line_cost" required placeholder="1015.00"/></div></div><button class="btn light">+ Add reviewed item</button></form>`:''}<div class="divider"></div><h3>Receipt items</h3>${items.map(x=>`<div class="cartline"><div><b>${html(productBy(x.product_id)?.name||x.description)}</b><br><span class="muted">${x.quantity} pieces · ${peso(Number(x.line_cost)/x.quantity)}/piece</span></div><div><b>${peso(x.line_cost)}</b>${selected.status==='draft'?`<br><button class="btn outline small" data-deleteitem="${x.id}">Remove</button>`:''}</div></div>`).join('')||empty('No receipt items','Add products with verified quantities.')}<div class="total"><span>Total:</span><span>${peso(items.reduce((s,x)=>s+Number(x.line_cost),0))}</span></div>${selected.status==='draft'?`<button class="btn" id="postPurchase" ${items.length?'':'disabled'}>✓ Approve & add stock</button>`:''}`:empty('Choose a receipt','Upload or create a draft on the left.')}</section></div>`}
+function packagingWorksheet(){
+ return `<details class="smart-packaging-panel" id="smartPackagingPanel">
+  <summary>✦ Smart packaging conversion · Cases / boxes / inner packs</summary>
+  <div class="smart-pack-guide">Receipt amount is not necessarily sellable pieces. Confirm every multiplier before stock is posted.</div>
+  <div class="smart-pack-fields">
+   <label>Receipt outer quantity<input name="outer_qty" type="number" min="1" step="1" placeholder="10 cases"></label>
+   <label>Outer package<select name="outer_name"><option value="case">Case</option><option value="box">Box</option><option value="carton">Carton</option><option value="tray">Tray</option><option value="sack">Sack</option><option value="ream">Ream</option><option value="pack">Pack</option></select></label>
+   <label>Inside each outer<input name="per_outer" type="number" min="1" step="1" placeholder="12"></label>
+   <label>Inner unit<select name="inner_name"><option value="bottle">Bottle</option><option value="pack">Pack</option><option value="tie">Tie</option><option value="ream">Ream</option><option value="sachet">Sachet</option><option value="piece">Piece</option></select></label>
+   <label>Sellable units per inner<input name="per_inner" type="number" min="1" step="1" value="1"></label>
+   <label>Sellable unit<select name="unit_name"><option value="piece">Piece</option><option value="bottle">Bottle</option><option value="pack">Pack</option><option value="sachet">Sachet</option><option value="ream">Ream</option></select></label>
+   <label>Price applies to<select name="price_basis"><option value="line">Whole receipt line</option><option value="outer">Each outer case/box</option><option value="inner">Each inner pack/tie</option><option value="unit">Each sellable unit</option></select></label>
+   <label>Amount shown on receipt (₱)<input name="quoted_cost" type="number" min="0.01" step="0.01" placeholder="e.g. 200.00"></label>
+  </div>
+  <output class="smart-pack-result" id="smartPackResult" aria-live="polite">Enter the outer count and pack sizes. No quantity will be assumed.</output>
+  <label class="smart-pack-confirm"><input name="confirm_pack" type="checkbox"> I checked the packaging and receipt price basis</label>
+  <div class="smart-pack-actions"><button class="btn light small" type="button" id="useVerifiedPack">Reuse previous verified packaging</button><button class="btn small" type="button" id="applyPackConversion">Apply verified quantity & cost</button></div>
+ </details>`;
+}
+function previousVerifiedPackaging(productId){
+ const candidates=state.purchaseItems.filter(x=>x.product_id===productId&&
+  state.purchases.some(p=>p.id===x.purchase_id&&p.status==='posted')&&
+  x.packaging_detail?.confirmed===true);
+ return candidates.sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)))[0]?.packaging_detail||null;
+}
+function packagingPreview(form){
+ const get=name=>form.elements.namedItem(name)?.value||'';
+ const basis=get('price_basis'),rate=Number(get('quoted_cost')),qty=Number(get('outer_qty')),
+   perOuter=Number(get('per_outer')),perInner=Number(get('per_inner'));
+ const units=qty*perOuter*perInner;
+ const lineCost=basis==='outer'?rate*qty:
+  basis==='inner'?rate*qty*perOuter:
+  basis==='unit'?rate*units:rate;
+ return packagingMath({outerQty:get('outer_qty'),outerName:get('outer_name'),
+  perOuter:get('per_outer'),innerName:get('inner_name'),perInner:get('per_inner'),
+  unitName:get('unit_name'),lineCost});
+}
+function bindReceiptPackaging(){
+ const form=$('#addPurchaseItem'),panel=$('#smartPackagingPanel');
+ if(!form||!panel)return;
+ const output=$('#smartPackResult'),checkbox=form.elements.namedItem('confirm_pack');
+ const update=()=>{
+  const result=packagingPreview(form);
+  output.textContent=result.complete?
+   result.equation+' · Actual cost: '+peso(result.lineCost)+' · '+peso(result.costPerUnit)+' / '+result.breakdown.unitName:
+   result.issues.join(' ');
+  output.dataset.state=result.complete?'ready':'needs-review';
+  if(!result.complete)checkbox.checked=false;
+  return result;
+ };
+ panel.addEventListener('input',e=>{
+  if(e.target!==checkbox&&e.isTrusted)checkbox.checked=false;
+  update();
+ });
+ panel.addEventListener('change',event=>{
+  if(event.target!==checkbox)checkbox.checked=false;
+  update();
+ });
+ $('#applyPackConversion')?.addEventListener('click',()=>{
+  const result=update();
+  if(!result.complete||!checkbox.checked)return warn('Verify the package multipliers and tick the confirmation first.');
+  form.elements.namedItem('quantity').value=String(result.units);
+  form.elements.namedItem('line_cost').value=result.lineCost.toFixed(2);
+  warn('Package arithmetic verified. Check product and save the draft item.',true);
+ });
+ $('#useVerifiedPack')?.addEventListener('click',()=>{
+  const rule=previousVerifiedPackaging(form.elements.namedItem('product_id').value);
+  if(!rule)return warn('No posted receipt with verified packaging for this exact product.');
+  for(const k of ['outerQty','outerName','perOuter','innerName','perInner','unitName']){
+   const field=form.elements.namedItem(({outerQty:'outer_qty',outerName:'outer_name',perOuter:'per_outer',innerName:'inner_name',perInner:'per_inner',unitName:'unit_name'})[k]);
+   if(field)field.value=String(rule[k]||'');
+  }
+  checkbox.checked=false;update();
+  warn('Previous multipliers copied. Recheck physical packaging for this shipment.',true);
+ });
+ update();
+}
+function receiptPackagingDetails(item){
+ const detail=item.packaging_detail;
+ return detail?.confirmed===true?
+  '<br><span class="smart-pack-proof">'+html(detail.outerQty+' '+detail.outerName+' × '+detail.perOuter+' '+detail.innerName+
+  ' × '+detail.perInner+' '+detail.unitName+' = '+item.quantity+' sellable units · Owner verified')+'</span>':'';
+}
+function marginRecommendations(target=.25){
+ const rate=Math.max(.05,Math.min(.8,Number(target)||.25));
+ return state.products.filter(p=>p.active!==false).map(p=>{
+  const cost=costOf(p.id),price=Number(p.selling_price);
+  return {p,cost,price,suggested:cost>0?Math.ceil(cost/(1-rate)*100)/100:0,
+   actual:cost>0&&price>0?(price-cost)/price:null};
+ }).filter(x=>x.cost>0&&x.price>0&&x.actual<rate)
+  .sort((a,b)=>a.actual-b.actual).slice(0,15);
+}
+function marginMarkup(target=.25){
+ const results=marginRecommendations(target);
+ return results.length?'<div class="smart-rows">'+results.map(x=>
+  '<div class="smart-row"><div><strong>'+html(x.p.name)+'</strong><small>Recorded cost '+
+  peso(x.cost)+' · Current '+peso(x.price)+' · '+(x.actual*100).toFixed(1)+'% margin</small></div>'+
+  '<b>'+peso(x.suggested)+'</b></div>').join('')+'</div>'+
+  '<small class="smart-note">Suggested prices are guidance only. Owner approval required to set a selling price.</small>':
+  '<p class="smart-note">No products with recorded costs fall below this target.</p>';
+}
+function smartOperationsPage(){
+ const insights=storeInsights(state.products,state.sales,state.saleItems,state.stock,state.costs);
+ const duplicates=duplicateAudit(state.products);
+ const restock=insights.data.filter(x=>x.urgency!=='ok').slice(0,15);
+ const alerts=state.products.filter(p=>p.active!==false).map(p=>{
+  const e=postedUnitEvidence(p.id,state.purchases,state.purchaseItems,state.suppliers);
+  if(e.count<2)return null;
+  const old=e.history[1],latest=e.latest;
+  const change=old.unitCost>0?(latest.unitCost-old.unitCost)/old.unitCost*100:0;
+  return {p,e,change};
+ }).filter(Boolean).sort((a,b)=>Math.abs(b.change)-Math.abs(a.change)).slice(0,10);
+ const row=(name,small,right)=>`<div class="smart-row"><div><strong>${html(name)}</strong><small>${html(small)}</small></div><b>${right}</b></div>`;
+ return `<div class="smart-hub" id="smartOperationsHub">
+ <header class="smart-hub-header"><div><span class="eyebrow">SMART STORE ASSISTANT · EVIDENCE-FIRST</span>
+ <h2>Smart operations</h2><p>Review supplier costs, convert complex receipts, forecast stock and correct catalog records.</p></div>
+ <span class="tag">Owner-controlled pricing</span></header>
+ <div class="smart-kpis">
+ <div><span>30-day revenue</span><b>${peso(insights.revenue)}</b></div>
+ <div><span>Units sold</span><b>${insights.sold}</b></div>
+ <div><span>Restock attention</span><b>${restock.length}</b></div>
+ <div><span>Possible duplicates</span><b>${duplicates.length}</b></div></div>
+ <div class="smart-grid">
+ <section class="panel"><div class="sectiontop"><h3>Duplicate audit</h3><span class="tag">${duplicates.length}</span></div>
+ ${duplicates.length?`<div class="smart-rows">${duplicates.slice(0,12).map(({a,b,priceConflict,needReview})=>
+ `<div class="smart-row"><div><strong>${html(a.name)}</strong><small>${html(a.sku)} / ${html(b.sku)} · ${priceConflict?'Price conflict':'Potential duplicate variant'}</small></div><div class="smart-actions"><button class="btn outline small" data-smart-edit="${html(a.id)}">Inspect</button>${!needReview?`<button class="btn light small" data-merge-exact="${html(a.id)}" data-merge-from="${html(b.id)}">Merge exact</button>`:''}</div></div>`).join('')}</div>`:
+ '<p class="smart-note">No reliable duplicates detected.</p>'}
+ <small class="smart-note">Different barcodes, pack sizes and approved prices are not automatically merged. Review exact matches before merging.</small></section>
+ <section class="panel"><div class="sectiontop"><h3>Predictive restocking</h3><span class="tag">30-day history · 7-day lead</span></div>
+ ${restock.length?`<div class="smart-rows">${restock.map(x=>
+ row(x.product.name,`Stock ${x.available} · Sold ${x.sold} in 30 days · ${x.cover===null?'No demand history':x.cover+' days supply'}`,'+'+x.reorder+' est.')).join('')}</div>`:
+ '<p class="smart-note">No immediate reorder suggestions.</p>'}
+ <small class="smart-note">Forecast uses sales velocity and a safety buffer. No purchase order is created.</small></section>
+ <section class="panel"><div class="sectiontop"><h3>Supplier price tracker</h3><button class="btn outline small" data-smart-go="compare">Full comparison</button></div>
+ ${alerts.length?`<div class="smart-rows">${alerts.map(x=>
+ row(x.p.name,`${x.e.latest.supplier} · Latest ${peso(x.e.latest.unitCost)}/unit`,
+ `<span class="${x.change>0?'smart-warning':'smart-positive'}">${x.change>0?'+':''}${x.change.toFixed(1)}%</span>`)).join('')}</div>`:
+ '<p class="smart-note">Need at least two posted receipts per product to compare costs.</p>'}
+ <small class="smart-note">Recorded supplier prices only, not invented online quotes.</small></section>
+ <section class="panel"><div class="sectiontop"><h3>Profit margin assistant</h3><button class="btn outline small" data-smart-go="pricing">Manage prices</button></div>
+ <label class="smart-target">Target gross margin <input id="targetSmartMargin" type="number" min="5" max="80" step="5" value="25">%</label>
+ <div id="smartMarginResults">${marginMarkup(.25)}</div></section>
+ <section class="panel"><div class="sectiontop"><h3>Sales intelligence</h3><span class="tag">Recorded history</span></div>
+ <h4>Best sellers</h4><div class="smart-rows">${insights.top.filter(x=>x.sold>0).map(x=>
+ row(x.product.name,`${x.available} remaining`,x.sold+' sold')).join('')||'<p class="smart-note">No recent sales.</p>'}</div>
+ <h4>Slow movers</h4><p class="smart-note">${insights.slow.length} stocked products had no sales over the past 30 days.</p>
+ <h4>Low margins</h4><p class="smart-note">${insights.lostMargin.length} products fall below 15% margin, based on recorded costs.</p></section>
+ <section class="panel"><div class="sectiontop"><h3>Product photo quality</h3><button class="btn outline small" id="checkCatalogImages">Check images</button></div>
+ <p class="smart-note">Checks up to 30 product images for broken links and low resolution. Never replaces photos without exact reference evidence.</p>
+ <div id="smartImageResults" aria-live="polite"></div></section>
+ <section class="panel"><div class="sectiontop"><h3>Bulk catalog editor</h3><span class="tag">Owner review</span></div>
+ <p class="smart-note">CSV: SKU or barcode, plus optional name, brand, pack_size, category, description or image_url. No price or inventory import.</p>
+ <input id="smartBulkFile" type="file" accept=".csv,text/csv" aria-label="Bulk product corrections">
+ <div class="smart-actions"><button class="btn outline small" id="downloadBulkTemplate">CSV template</button>
+ <button class="btn small" id="applyBulkCorrections" disabled>Apply reviewed changes</button></div>
+ <div id="smartBulkPreview" aria-live="polite"></div></section>
+ <section class="panel"><div class="sectiontop"><h3>Shelf label printer</h3><span class="tag">Approved prices</span></div>
+ <p class="smart-note">Print up to 100 clear price labels with approved name, SKU and barcode.</p>
+ <button class="btn light small" id="printShelfLabels">Print labels</button></section>
+ <section class="panel"><div class="sectiontop"><h3>Smart receipt converter</h3><button class="btn outline small" data-smart-go="receipts">Open receipts</button></div>
+ <p class="smart-note">Clarify cases → inner packs → sellable pieces and exactly what the receipt price refers to.</p>
+ <p class="smart-example">10 cases × 12 bottles = 120 bottles</p>
+ <p class="smart-example">1 box × 50 inner units × 20 packs = 1,000 packs</p></section>
+ </div></div>`;
+}
+function bindSmartOperations(){
+ if(state.page!=='smart'||!owner())return;
+ document.querySelectorAll('[data-smart-go]').forEach(b=>b.onclick=()=>{state.page=b.dataset.smartGo;render();});
+ document.querySelectorAll('[data-smart-edit]').forEach(b=>b.onclick=()=>{const p=productBy(b.dataset.smartEdit);if(p)openEditProductDialog(p);});
+ document.querySelectorAll('[data-merge-exact]').forEach(b=>b.onclick=()=>{
+  if(state.busy||state.offline)return;
+  const a=productBy(b.dataset.mergeExact),d=productBy(b.dataset.mergeFrom);
+  if(!a||!d||!confirm('Merge "'+d.name+'" into "'+a.name+'"?\n\nOnly identical variants and Owner prices can merge. The old record is archived.'))return;
+  void task(async()=>{const {error}=await db.rpc('merge_safe_catalog_duplicates_v62',{p_keep:a.id,p_drop:d.id});if(error)throw error;warn('Exact duplicate merged',true);await load();});
+ });
+ $('#targetSmartMargin')?.addEventListener('input',e=>{const value=Number(e.target.value);if(value>=5&&value<=80){const area=$('#smartMarginResults');if(area)area.innerHTML=marginMarkup(value/100);}});
+ $('#downloadBulkTemplate')?.addEventListener('click',()=>{
+  const blob=new Blob(['sku,barcode,name,brand,pack_size,category,description,image_url\n'],{type:'text/csv'});
+  const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='johairahs-catalog-template.csv';a.click();setTimeout(()=>URL.revokeObjectURL(u),700);
+ });
+ $('#smartBulkFile')?.addEventListener('change',async e=>{
+  const file=e.target.files?.[0],area=$('#smartBulkPreview'),button=$('#applyBulkCorrections');
+  currentBulkPreview=[];button.disabled=true;if(!file)return;
+  try{
+   if(file.size>150000)throw Error('Maximum CSV size is 150 KB.');
+   currentBulkPreview=previewBulkRows(parseCSV(await file.text()),state.products);
+   const ready=currentBulkPreview.filter(x=>x.status==='ready');
+   if(ready.length>50)throw Error('Use at most 50 changed products per batch.');
+   area.innerHTML='<p class="smart-note">'+ready.length+' ready · '+currentBulkPreview.filter(x=>x.status==='unmatched').length+
+    ' unmatched</p><div class="smart-rows">'+ready.slice(0,15).map(x=>'<div class="smart-row"><strong>'+html(x.product.name)+
+    '</strong><small>'+html(Object.keys(x.changes).join(', '))+'</small></div>').join('')+'</div>';
+   button.disabled=!ready.length;
+  }catch(error){area.textContent=error.message;}
+ });
+ $('#applyBulkCorrections')?.addEventListener('click',()=>{
+  const ready=currentBulkPreview.filter(x=>x.status==='ready');
+  if(!ready.length||ready.length>50||state.busy||!confirm('Apply '+ready.length+' product corrections? Selling prices, stock and barcodes are excluded.'))return;
+  void task(async()=>{
+   let count=0,skipped=0;
+   for(const x of ready){
+    if(!owner())break;
+    const original=state.products.find(p=>p.id===x.product.id);if(!original?.active){skipped++;continue;}
+    const changes={...x.changes};
+    if(changes.category){if(!CATEGORY_ORDER.includes(changes.category)){skipped++;continue;}changes.category_manual=true;}
+    const {data,error}=await db.rpc('safe_bulk_catalog_edit_v62',{
+     p_id:original.id,p_changes:changes,p_expected_updated_at:original.updated_at||null
+    });
+    if(error||!data?.saved)skipped++;else count++;
+   }
+   currentBulkPreview=[];warn(count+' products corrected, '+skipped+' skipped',true);await load();
+  });
+ });
+ $('#printShelfLabels')?.addEventListener('click',()=>{
+  const selected=state.products.filter(p=>p.active!==false&&!p.merged_into).sort((a,b)=>a.name.localeCompare(b.name)).slice(0,100);
+  if(!selected.length)return warn('No products to print.');
+  const win=window.open('','_blank');if(!win)return warn('Allow pop-ups to print labels.');
+  win.document.open();win.document.write(printLabelHtml(selected));win.document.close();
+ });
+ $('#checkCatalogImages')?.addEventListener('click',async e=>{
+  const button=e.currentTarget,container=$('#smartImageResults');if(!container)return;
+  button.disabled=true;container.textContent='Checking photo quality…';
+  const issues=[],list=state.products.filter(p=>p.active!==false).slice(0,30);
+  for(const p of list){
+   const url=String(p.image_url||'');
+   if(!/^https:\/\//.test(url)){issues.push(p.name+' · missing photo');continue;}
+   const outcome=await new Promise(resolve=>{
+    const img=new Image();let finished=false;
+    const done=x=>{if(finished)return;finished=true;clearTimeout(timeout);resolve(x)};
+    const timeout=setTimeout(()=>done({error:true}),4200);
+    img.onload=()=>done({width:img.naturalWidth,height:img.naturalHeight});
+    img.onerror=()=>done({error:true});
+    img.referrerPolicy='no-referrer';img.src=url;
+   });
+   if(outcome.error)issues.push(p.name+' · image unavailable');
+   else if(outcome.width<420||outcome.height<420)issues.push(p.name+' · low resolution '+outcome.width+'×'+outcome.height);
+  }
+  container.replaceChildren();
+  const lead=document.createElement('p');lead.className='smart-note';lead.textContent=issues.length+' issues in '+list.length+' photos checked';container.append(lead);
+  const ul=document.createElement('ul');ul.className='smart-photo-list';for(const issue of issues.slice(0,25)){const li=document.createElement('li');li.textContent=issue;ul.append(li)}container.append(ul);
+  button.disabled=false;
+ });
+}
+function receiptsPage(){let selected=state.purchases.find(x=>x.id===state.selectedPurchase)||state.purchases.find(x=>x.status==='draft');if(selected)state.selectedPurchase=selected.id;let items=selected?state.purchaseItems.filter(x=>x.purchase_id===selected.id):[];return `<div class="grid2"><section class="panel"><div class="sectiontop"><h2>Supplier receipts</h2><span class="tag">${state.purchases.length} receipts</span></div><div class="notice">OCR-assisted extraction is optional and must be reviewed. Enter the <b>verified sellable-piece count</b>, not just the case quantity. Only posting a receipt updates inventory.</div><form id="addReceipt"><div class="formgrid"><div class="field"><label>Supplier</label><select name="supplier_id" required><option value="">Select supplier</option>${options(state.suppliers)}</select></div><div class="field"><label>Receipt date</label><input type="date" name="purchased_on" value="${new Date().toLocaleDateString('en-CA')}" required/></div><div class="field"><label>Receipt / Invoice no.</label><input name="invoice_no" placeholder="Optional but recommended"/></div><div class="field"><label>Photo or PDF (optional)</label><input type="file" name="receipt" accept="image/png,image/jpeg,image/webp,application/pdf"/></div></div><button class="btn" ${state.suppliers.length?'':'disabled'}>Save draft receipt</button></form>${state.suppliers.length?'':'<p class="muted">Create a supplier first.</p>'}<div class="divider"></div><h3 style="margin-bottom:10px">Recent receipts</h3>${state.purchases.map(p=>`<div class="cartline"><div><b>${html(state.suppliers.find(s=>s.id===p.supplier_id)?.name||'Supplier')}</b><br><span class="muted">${fmtDate(p.purchased_on)} · ${html(p.invoice_no||'No invoice')} · ${peso(p.total_cost)}</span></div><div class="actions"><span class="tag ${p.status==='posted'?'ok':'warn'}">${p.status}</span><button class="btn outline small" data-purchase="${p.id}">View</button></div></div>`).join('')||empty('No receipts yet','Create a draft to get started.')}</section><section class="panel"><div class="sectiontop"><h2>Receipt review</h2>${selected?`<span class="tag ${selected.status==='posted'?'ok':'warn'}">${html(selected.status)}</span>`:''}</div>${selected?`<p class="muted">${html(state.suppliers.find(s=>s.id===selected.supplier_id)?.name||'')} · ${fmtDate(selected.purchased_on)}</p>${selected.receipt_path?`<button class="btn outline small" style="margin-top:12px" data-openreceipt="${selected.id}">View uploaded receipt</button>`:''}<div class="divider"></div>${selected.ocr_text?`<details><summary class="link">View OCR text (verify carefully)</summary><pre style="white-space:pre-wrap;overflow:auto;max-height:240px;font-size:12px">${html(selected.ocr_text)}</pre></details><div class="divider"></div>`:''}${selected.ocr_text&&selected.status==='draft'?receiptOcrSuggestions(selected):''}${selected.status==='draft'?`<form id="addPurchaseItem"><div class="field"><label>Matched product</label><select required name="product_id"><option value="">Choose product</option>${options(state.products.filter(p=>p.active!==false))}</select></div><div class="formgrid"><div class="field"><label>Verified sellable units</label><input type="number" min="1" step="1" name="quantity" required placeholder="e.g. 80"/></div><div class="field"><label>Total line cost (₱)</label><input type="number" min="0" step="0.01" name="line_cost" required placeholder="1015.00"/></div></div>${packagingWorksheet()}<button class="btn light">+ Add reviewed item</button></form>`:''}<div class="divider"></div><h3>Receipt items</h3>${items.map(x=>`<div class="cartline"><div><b>${html(productBy(x.product_id)?.name||x.description)}</b><br><span class="muted">${x.quantity} sellable units · ${peso(Number(x.line_cost)/x.quantity)}/unit${receiptPackagingDetails(x)}</span></div><div><b>${peso(x.line_cost)}</b>${selected.status==='draft'?`<br><button class="btn outline small" data-deleteitem="${x.id}">Remove</button>`:''}</div></div>`).join('')||empty('No receipt items','Add products with verified quantities.')}<div class="total"><span>Total:</span><span>${peso(items.reduce((s,x)=>s+Number(x.line_cost),0))}</span></div>${selected.status==='draft'?`<button class="btn" id="postPurchase" ${items.length?'':'disabled'}>✓ Approve & add stock</button>`:''}`:empty('Choose a receipt','Upload or create a draft on the left.')}</section></div>`}
 function comparePage(){let map={};state.purchaseItems.forEach(i=>{let p=state.purchases.find(x=>x.id===i.purchase_id);if(!p||p.status!=='posted')return;let key=i.product_id;map[key]??=[];map[key].push({supplier:state.suppliers.find(s=>s.id===p.supplier_id)?.name||'Unknown',date:p.purchased_on,price:Number(i.line_cost)/i.quantity,qty:i.quantity})});let groups=Object.entries(map).map(([id,items])=>({product:productBy(id),items:items.sort((a,b)=>String(b.date).localeCompare(String(a.date)))})).filter(x=>x.product);return `<div class="notice">Based on your <b>recorded purchase history</b>, not live quotations. Costs are normalized per sellable unit; check product variants before comparing suppliers.</div><section class="panel"><div class="sectiontop"><h2>Supplier cost comparisons</h2><span class="tag">${groups.length} tracked products</span></div>${groups.map(({product,items})=>{let best=[...items].sort((a,b)=>a.price-b.price)[0],current=items[0],prev=items[1],change=prev&&prev.price?((current.price-prev.price)/prev.price*100):null;return `<div class="subtle" style="margin-bottom:12px"><div class="sectiontop"><div><b>${html(product.name)}</b><div class="muted">Last recorded: ${fmtDate(current.date)}</div></div><div class="right"><b>${peso(current.price)}/piece</b><div class="muted">Latest purchase</div></div></div><div class="sectiontop"><span class="muted">Lowest recorded: <b>${html(best.supplier)}</b> (${peso(best.price)}/piece)</span><span class="tag ${change!==null&&change>0?'warn':'ok'}">${change===null?'First purchase':(change>0?'+':'')+change.toFixed(1)+'%'}</span></div></div>`}).join('')||empty('No supplier history','Post at least one receipt to begin tracking purchase costs.')}</section>`}
 function salesPage(){const f=financials();return `<div class="cards"><div class="card kpi"><span>Net revenue</span><strong>${peso(f.revenue)}</strong></div><div class="card kpi"><span>Gross profit</span><strong class="green">${peso(f.gross)}</strong></div><div class="card kpi"><span>Completed transactions</span><strong>${state.sales.length}</strong></div><div class="card kpi"><span>Gross margin</span><strong>${f.revenue?(f.gross/f.revenue*100).toFixed(1)+'%':'—'}</strong></div></div><section class="panel"><div class="sectiontop"><h2>Sales ledger</h2><span class="tag">Actual recorded transactions</span></div>${salesTable(state.sales)}</section>`}
 function salesTable(list){return list.length?`<div class="sales-grid">${list.map(s=>{
@@ -947,9 +1190,73 @@ function updateLookupUI(){
  const detail=$('#pricePanel');if(detail)detail.innerHTML=priceDetailView();
  bindDelegatedLookup();bindReferenceChoices();
 }
-function checkoutPage(){let total=state.cart.reduce((s,x)=>s+Number(productBy(x.id)?.selling_price||0)*x.qty,0);return `<div class="grid2"><section class="panel"><div class="sectiontop lookup-title"><h2>Choose products</h2>${savedScansButton()}</div><p class="saved-scan-feedback" data-scan-feedback role="status" ${scanSavedMessage?'':'hidden'}>${html(scanSavedMessage)}</p><div class="field"><label for="scanInput">Barcode or product search</label><input id="scanInput" class="searchinput" value="${html(state.search)}" placeholder="Scan product or type name..."/></div><div class="actions"><button class="btn outline" id="cameraScan">Scan barcode</button></div><div class="divider"></div><div id="lookupMatches">${searchProducts().map(p=>`<div class="cartline"><div><b>${html(p.name)}</b><br><span class="muted">${html(p.sku)}</span></div><div class="actions"><b>${peso(p.selling_price)}</b><button class="btn light small" data-addcart="${p.id}">+ Add</button></div></div>`).join('')||empty('No products','Create or search products first.')}</div></section><section class="panel"><div class="sectiontop"><h2>Current cart</h2><span class="tag">${state.cart.reduce((s,x)=>s+x.qty,0)} pcs</span></div>${state.cart.map(x=>{let p=productBy(x.id);return p?`<div class="cartline"><div><b>${html(p.name)}</b><br><span class="muted">${peso(p.selling_price)} each</span></div><div class="qtyrow"><button data-cartminus="${x.id}">−</button><b>${x.qty}</b><button data-cartplus="${x.id}">+</button></div></div>`:''}).join('')||empty('Cart is empty','Add products to start a checkout.')}<div class="total"><span>Total</span><span>${peso(total)}</span></div><form id="checkoutForm"><div class="field"><label>Payment method</label><select name="method" id="paymentMethod"><option value="cash">Cash</option><option value="gcash">GCash — manually confirmed</option></select></div><div class="field"><label>Cash received (₱)</label><input type="number" step="0.01" min="0" name="received" value="${total.toFixed(2)}" required/></div><button class="btn" style="width:100%" ${state.cart.length?'':'disabled'}>✓ Complete sale & deduct stock</button></form><p class="hints" style="margin-top:12px">Checkout is validated atomically by Supabase. Scanning alone never deducts inventory.</p></section></div>`}
+let offlineCheckoutBusy=false;
+let onlineCheckoutAttempt={signature:'',id:''};
+function offlineSaleStorageKey(){return 'jhb-offline-sales-v62:'+(state.user?.id||'none')}
+function offlineSales(){
+ try{const rows=JSON.parse(localStorage.getItem(offlineSaleStorageKey())||'[]');
+  return Array.isArray(rows)?rows.filter(x=>x&&x.id&&Array.isArray(x.items)).slice(0,20):[];
+ }catch{return []}
+}
+function saveOfflineSales(rows){
+ localStorage.setItem(offlineSaleStorageKey(),JSON.stringify(rows.slice(0,20)));
+}
+function offlineSalesPanel(){
+ const rows=offlineSales();
+ return rows.length?'<div class="offline-sale-queue"><strong>'+rows.length+' queued cash sale(s)</strong>'+
+  '<small>Payment confirmed locally · stock not deducted until server validation</small>'+
+  '<div class="smart-actions"><button type="button" class="btn small" id="syncQueuedSales" '+(state.offline?'disabled':'')+
+  '>Sync safely</button><button type="button" class="btn outline small" id="discardQueuedSales">Discard queued sale</button></div></div>':
+  (state.offline?'<div class="offline-sale-queue"><strong>Offline cashier</strong><small>Cash sales can be queued after payment. Stock updates once a connection returns.</small></div>':'');
+}
+function queueCashSale(payment){
+ if(!state.user?.id||!state.profile||!state.cart.length)throw Error('Sign in and add products first.');
+ if(payment.method!=='cash')throw Error('Offline GCash cannot be verified. Use confirmed cash only.');
+ const items=state.cart.map(x=>({product_id:x.id,quantity:x.qty}));
+ const amount=state.cart.reduce((n,x)=>n+Number(productBy(x.id)?.selling_price||0)*x.qty,0);
+ const received=Number(payment.received);
+ if(!Number.isFinite(received)||received<amount)throw Error('Cash received is below the cached selling total.');
+ const jobs=offlineSales();if(jobs.length>=20)throw Error('Maximum 20 queued sales. Reconnect before making more.');
+ if(!confirm('Customer already paid '+peso(received)+' cash?\n\nQueue this sale offline for later stock validation. Do not queue until payment is confirmed.'))return false;
+ jobs.push({id:crypto.randomUUID(),items,received,method:'cash',amount,
+  prices:items.map(x=>({id:x.product_id,price:Number(productBy(x.product_id)?.selling_price)})),
+  createdAt:new Date().toISOString()});
+ saveOfflineSales(jobs);
+ state.cart=[];render();warn('Cash sale queued. Inventory will update when synchronized.',true);
+ return true;
+}
+async function syncOfflineSales(){
+ if(offlineCheckoutBusy||!state.user||state.offline||!navigator.onLine||!offlineSales().length)return;
+ offlineCheckoutBusy=true;let success=0;
+ try{
+  const jobs=offlineSales(),remaining=[];
+  for(const job of jobs){
+   try{
+    const ids=job.items.map(x=>x.product_id);
+    const {data:catalog,error:readError}=await db.from('products')
+     .select('id,selling_price,active').in('id',ids);
+    if(readError)throw readError;
+    const lookup=new Map((catalog||[]).map(p=>[p.id,p]));
+    const changed=job.prices.some(old=>!lookup.get(old.id)?.active||
+     Number(lookup.get(old.id)?.selling_price)!==Number(old.price));
+    if(changed)throw Error('Owner price/product changed; review before retrying.');
+    const {data,error}=await db.rpc('checkout_sale_v62',{
+     p_items:job.items,p_payment_method:'cash',p_received:job.received,p_request_id:job.id
+    });
+    if(error)throw error;
+    if(!data?.sale_id)throw Error('Could not confirm sale creation');
+    success++;
+   }catch(error){remaining.push({...job,error:String(error.message||error).slice(0,130)})}
+  }
+  saveOfflineSales(remaining);
+  if(success){warn(success+' queued sale(s) synchronized and stock deducted',true);void load();}
+  else if(remaining.length)warn('Queued sales need review. Check stock, prices, or connection.');
+  const info=$('.offline-sale-queue');if(info&&state.page==='checkout')info.outerHTML=offlineSalesPanel();
+ }finally{offlineCheckoutBusy=false;}
+}
+function checkoutPage(){let total=state.cart.reduce((s,x)=>s+Number(productBy(x.id)?.selling_price||0)*x.qty,0);return `<div class="grid2"><section class="panel"><div class="sectiontop lookup-title"><h2>Choose products</h2>${savedScansButton()}</div><p class="saved-scan-feedback" data-scan-feedback role="status" ${scanSavedMessage?'':'hidden'}>${html(scanSavedMessage)}</p><div class="field"><label for="scanInput">Barcode or product search</label><input id="scanInput" class="searchinput" value="${html(state.search)}" placeholder="Scan product or type name..."/></div><div class="actions"><button class="btn outline" id="cameraScan">Scan barcode</button></div><div class="divider"></div><div id="lookupMatches">${searchProducts().map(p=>`<div class="cartline"><div><b>${html(p.name)}</b><br><span class="muted">${html(p.sku)}</span></div><div class="actions"><b>${peso(p.selling_price)}</b><button class="btn light small" data-addcart="${p.id}">+ Add</button></div></div>`).join('')||empty('No products','Create or search products first.')}</div></section><section class="panel"><div class="sectiontop"><h2>Current cart</h2><span class="tag">${state.cart.reduce((s,x)=>s+x.qty,0)} pcs</span></div>${state.cart.map(x=>{let p=productBy(x.id);return p?`<div class="cartline"><div><b>${html(p.name)}</b><br><span class="muted">${peso(p.selling_price)} each</span></div><div class="qtyrow"><button data-cartminus="${x.id}">−</button><b>${x.qty}</b><button data-cartplus="${x.id}">+</button></div></div>`:''}).join('')||empty('Cart is empty','Add products to start a checkout.')}<div class="total"><span>Total</span><span>${peso(total)}</span></div><form id="checkoutForm"><div class="field"><label>Payment method</label><select name="method" id="paymentMethod"><option value="cash">Cash</option><option value="gcash">GCash — manually confirmed</option></select></div><div class="field"><label>Cash received (₱)</label><input type="number" step="0.01" min="0" name="received" value="${total.toFixed(2)}" required/></div><button class="btn" style="width:100%" ${state.cart.length?'':'disabled'}>✓ Complete sale & deduct stock</button></form><p class="hints" style="margin-top:12px">Online sales are atomic. Offline cash sales require confirmed payment and idempotent server validation.</p>${offlineSalesPanel()}</section></div>`}
 function profilePage(){return `<div class="profile-layout profile-v5"><section class="panel profile-main"><div class="profile-hero"><div class="profile-avatar">${avatarMarkup()}</div><div><strong>${html(state.profile.full_name)}</strong><small>${html(state.user?.email||'')}</small><span class="tag">${owner()?'Owner':'Staff'}</span></div><label class="btn light small profile-photo-btn">Change photo<input id="avatarUpload" type="file" accept="image/jpeg,image/png,image/webp" hidden/></label></div><form id="updateProfileForm" class="profile-form"><div class="field"><label>Display name</label><input name="full_name" required minlength="2" maxlength="80" autocomplete="name" value="${html(state.profile.full_name||'')}"/></div><div class="field"><label>Bio</label><textarea name="bio" maxlength="280" rows="3" placeholder="About me">${html(state.profile.bio||'')}</textarea></div><div class="field"><label>Contact number</label><input type="tel" name="phone" maxlength="30" autocomplete="tel" value="${html(state.profile.phone||'')}" placeholder="Optional"/></div><div class="profile-actions"><button type="submit" class="btn">Save changes</button></div></form>${owner()?`<section class="profile-chatgpt-integration" id="chatgptIntegration" aria-label="ChatGPT plan connection"><div class="profile-chatgpt-header"><span class="profile-chatgpt-mark">✦</span><div><strong>ChatGPT plan integration</strong><small id="chatgptConnectionStatus" role="status">Not connected · Awaiting OpenAI approval</small></div></div><p>Optional ChatGPT plan-powered product assistance, using your own authorization. The free camera scanner, OCR and public search stay available.</p><div class="profile-chatgpt-actions"><a class="btn outline small" href="https://openai.com/form/sign-in-with-chatgpt-interest/" target="_blank" rel="noopener noreferrer">Request OpenAI access</a><a class="profile-chatgpt-learn" href="https://developers.openai.com/siwc/website" target="_blank" rel="noopener noreferrer">Integration requirements</a></div><small>ChatGPT is not connected yet. No API key, password, or payment details are requested here.</small></section>`:''}<div class="profile-security"><div><strong>Account access</strong><span>Sign out on this device when you finish your shift.</span></div><button type="button" id="profileLogout" class="btn outline profile-logout-bottom">${uiIcon('logout')} Log out</button></div></section></div>`}
-function pageBody(){switch(state.page){case'discoveries':return discoveriesPage();case'dashboard':return dashboard();case'products':return productsPage();case'catalog':return catalogPage();case'suppliers':return suppliersPage();case'receipts':return receiptsPage();case'pricing':return pricingPage();case'inventory':return inventoryPage();case'compare':return comparePage();case'sales':return salesPage();case'lookup':return lookupPage();case'checkout':return checkoutPage();case'transactions':return transactionsPage();case'team':return teamPage();case'profile':return profilePage();default:return dashboard()}}
+function pageBody(){switch(state.page){case'discoveries':return discoveriesPage();case'dashboard':return dashboard();case'smart':return owner()?smartOperationsPage():lookupPage();case'products':return productsPage();case'catalog':return catalogPage();case'suppliers':return suppliersPage();case'receipts':return receiptsPage();case'pricing':return pricingPage();case'inventory':return inventoryPage();case'compare':return comparePage();case'sales':return salesPage();case'lookup':return lookupPage();case'checkout':return checkoutPage();case'transactions':return transactionsPage();case'team':return teamPage();case'profile':return profilePage();default:return dashboard()}}
 
 
 function discoveryPhoto(p,size='review'){
@@ -1436,7 +1743,8 @@ function scanCamera(event){
   <details class="scan-quality-guide" open><summary>${uiIcon('scan')} Scan Quality Guide</summary>
   <p id="scanQualityTip" role="status" data-condition="checking">Checking light, focus and steadiness…</p>
   <div class="scan-guide-tips" aria-label="Scan instructions"><span>${uiIcon('camera')} Good light, no glare</span><span>${uiIcon('barcode')} Full barcode or front label</span><span>${uiIcon('check')} Hold still and focus</span></div>
-  ${lookupMode?`<label class="scan-auto-option"><input id="autoIdentifyLabel" type="checkbox" checked> Read the front label automatically when the frame is clear</label>`:''}</details>
+  ${lookupMode?`<label class="scan-auto-option"><input id="autoIdentifyLabel" type="checkbox" checked> Read the front label automatically when the frame is clear</label>`:''}
+  ${!lookupMode?`<label class="scan-auto-option"><input id="keepScanningProducts" type="checkbox" checked> Keep scanning multiple products · repeat after moving to next barcode</label>`:''}</details>
   <div class="layout-actions"><button type="button" class="btn" id="readLabelNow" disabled>${uiIcon('camera')} Identify picture</button>
    <label class="btn outline scan-upload-button">Upload photo<input type="file" id="cameraImageInput" accept="image/jpeg,image/png,image/webp" aria-label="Upload product photo"></label>
    <button type="button" class="btn light" id="switchCamera" disabled>Flip camera</button><button type="button" class="btn light" id="toggleTorch" hidden>Flashlight</button></div>
@@ -1445,7 +1753,7 @@ function scanCamera(event){
  const video=modal.querySelector('video'),status=modal.querySelector('#cameraStatus'),tip=modal.querySelector('#scanQualityTip');
  const captureButton=modal.querySelector('#readLabelNow'),flip=modal.querySelector('#switchCamera'),torch=modal.querySelector('#toggleTorch');
  let stream,controls,decodeTimer,qualityTimer,run=0,closed=false,capturing=false,torchOn=false;
- let facing='environment',seen='',seenAt=0,reads=0;
+ let facing='environment',seen='',seenAt=0,reads=0,lastAccepted='',lastAcceptedAt=0;
  const updateTip=(message,condition)=>{
   if(tip.textContent!==message)tip.textContent=message;
   tip.dataset.condition=condition;
@@ -1474,13 +1782,25 @@ function scanCamera(event){
   const now=Date.now();reads=code===seen&&now-seenAt<2500?reads+1:1;seen=code;seenAt=now;
   if(reads<2){updateTip('Barcode found. Hold still for confirmation.','ready');return;}
   try{navigator.vibrate?.(45);}catch{}
+  const continuous=state.page==='checkout'&&modal.querySelector('#keepScanningProducts')?.checked;
+  if(continuous){
+   if(code===lastAccepted&&now-lastAcceptedAt<4200)return;
+   lastAccepted=code;lastAcceptedAt=now;reads=0;seen='';
+   clearScanPhoto();lookupCode(code);
+   status.textContent='Added matching product. Move to the next barcode. '+state.cart.reduce((n,x)=>n+x.qty,0)+' items in cart.';
+   return;
+  }
   close();clearScanPhoto();lookupCode(code);
  }
  modal.querySelector('#manualBarcodeForm').onsubmit=e=>{
   e.preventDefault();const code=modal.querySelector('#manualBarcodeInput').value.trim();
   if(!code)return;
   if(!known(code)&&!validGtin(code)){status.textContent='Enter a valid barcode or existing store SKU.';return;}
-  close();clearScanPhoto();lookupCode(code);
+  if(state.page==='checkout'&&modal.querySelector('#keepScanningProducts')?.checked){
+   clearScanPhoto();lookupCode(code);
+   modal.querySelector('#manualBarcodeInput').value='';
+   status.textContent='Scanned. Enter the next barcode or use the camera.';
+  }else{close();clearScanPhoto();lookupCode(code);}
  };
  async function capture(){
   if(closed||capturing)return;
@@ -1876,7 +2196,7 @@ $('#claimOwnerForm')?.addEventListener('submit',e=>{e.preventDefault();const x=f
  else {state.authTab='login';state.authMessage='Account created. Verify the email once, then sign in here with your password. Your Staff role is already assigned—no more codes or forms.';render();}
  })});
 
- $('#claimStaffForm')?.addEventListener('submit',e=>{e.preventDefault();const x=form(e.currentTarget);task(()=>claimStaff(state.user?.user_metadata?.full_name||state.user?.email?.split('@')[0]||'Staff member',x.invite_code))});document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>{if(state.offline&&b.dataset.page!=='lookup'&&b.dataset.page!=='profile')return warn('Offline mode supports approved Price Lookup only. Reconnect for other features.');state.page=b.dataset.page;state.search='';state.lookup=null;scanSavedMessage='';externalStatus='';state.externalLoading=false;state.externalError='';state.referenceIndex=null;state.staffEstimate=null;state.mobileNavOpen=false;state.newStaffCode=null;state.externalResults=[];state.externalQuery='';state.discoverySaveNotice='';onlineController?.abort();clearTimeout(onlineTimer);if(state.scanPreviewUrl){URL.revokeObjectURL(state.scanPreviewUrl);state.scanPreviewUrl=null;}state.scanPhotoFile=null;render();if(state.page==='catalog')schedulePublicSearch(state.staffCatalogSearch);if(['lookup','checkout','dashboard','discoveries'].includes(state.page))load()});
+ $('#claimStaffForm')?.addEventListener('submit',e=>{e.preventDefault();const x=form(e.currentTarget);task(()=>claimStaff(state.user?.user_metadata?.full_name||state.user?.email?.split('@')[0]||'Staff member',x.invite_code))});document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>{if(state.offline&&!['lookup','profile','checkout'].includes(b.dataset.page))return warn('Offline access supports lookup and queued cash sales. Reconnect for other features.');state.page=b.dataset.page;state.search='';state.lookup=null;scanSavedMessage='';externalStatus='';state.externalLoading=false;state.externalError='';state.referenceIndex=null;state.staffEstimate=null;state.mobileNavOpen=false;state.newStaffCode=null;state.externalResults=[];state.externalQuery='';state.discoverySaveNotice='';onlineController?.abort();clearTimeout(onlineTimer);if(state.scanPreviewUrl){URL.revokeObjectURL(state.scanPreviewUrl);state.scanPreviewUrl=null;}state.scanPhotoFile=null;render();if(state.page==='catalog')schedulePublicSearch(state.staffCatalogSearch);if(['lookup','checkout','dashboard','discoveries'].includes(state.page))load()});
 $('#openMobileMenu')?.addEventListener('click',()=>{state.mobileNavOpen=true;const side=$('#mainSidebar');side?.classList.add('is-open');$('#closeMenuScrim')?.classList.add('visible')});
  ['#closeMobileMenu','#closeMenuScrim'].forEach(id=>$(id)?.addEventListener('click',()=>{state.mobileNavOpen=false;$('#mainSidebar')?.classList.remove('is-open');$('#closeMenuScrim')?.classList.remove('visible')}));
  $('#toggleProduct')?.addEventListener('click',()=>{$('#productform').hidden=!$('#productform').hidden});
@@ -1888,7 +2208,35 @@ bindAutomaticCategory($('#addProduct'));bindBrandAutocomplete($('#addProduct'));
 $('#addProduct')?.addEventListener('submit',e=>{e.preventDefault();let f=form(e.currentTarget);task(async()=>{let {error}=await db.from('products').insert({name:f.name.trim(),sku:f.sku.trim(),barcode:f.barcode.trim()||null,brand:f.brand.trim()||null,...productCategoryFields(f),unit:f.unit,pack_size:f.pack_size.trim()||null,description:f.description.trim()||null,selling_price:Number(f.price),aliases:f.aliases.split(',').map(s=>s.trim()).filter(Boolean),image_url:f.image_url.trim()||null});if(error)throw error;warn('Product added',true);await load()})});
 $('#addSupplier')?.addEventListener('submit',e=>{e.preventDefault();let f=form(e.currentTarget);task(async()=>{let{error}=await db.from('suppliers').insert({name:f.name.trim(),phone:f.phone.trim()||null,notes:f.notes.trim()||null});if(error)throw error;warn('Supplier added',true);await load()})});
 $('#addReceipt')?.addEventListener('submit',e=>{e.preventDefault();const f=e.currentTarget;task(()=>createReceipt(f))});
-$('#addPurchaseItem')?.addEventListener('submit',e=>{e.preventDefault();let f=form(e.currentTarget);task(async()=>{let {error}=await db.from('purchase_items').insert({purchase_id:state.selectedPurchase,product_id:f.product_id,quantity:Number(f.quantity),line_cost:Number(f.line_cost),description:productBy(f.product_id)?.name||''});if(error)throw error;warn('Reviewed item added',true);await load()})});
+ bindReceiptPackaging();
+$('#addPurchaseItem')?.addEventListener('submit',e=>{
+  e.preventDefault();const el=e.currentTarget,f=form(el);
+  task(async()=>{
+   let packaging_detail={};
+   if($('#smartPackagingPanel')?.open){
+    const result=packagingPreview(el);
+    if(!result.complete||!el.elements.namedItem('confirm_pack')?.checked)
+     throw Error('Confirm each packaging multiplier, the receipt price basis, and the actual line amount.');
+    if(Number(f.quantity)!==result.units||Math.abs(Number(f.line_cost)-result.lineCost)>.011)
+     throw Error('Apply the verified conversion so the sellable quantity and line cost match.');
+    packaging_detail={
+     outerQty:result.outerQty,outerName:result.breakdown.outerName,
+     perOuter:result.perOuter,innerName:result.breakdown.innerName,
+     perInner:result.perInner,unitName:result.breakdown.unitName,
+     priceBasis:f.price_basis,printedAmount:Number(f.quoted_cost),confirmed:true,
+     explanation:result.equation,source:'Owner-verified receipt package'
+    };
+   }
+   const qty=Number(f.quantity),line=Number(f.line_cost);
+   if(!Number.isSafeInteger(qty)||qty<1||!Number.isFinite(line)||line<=0)
+    throw Error('Verify sellable quantity and total receipt cost.');
+   const {error}=await db.from('purchase_items').insert({
+    purchase_id:state.selectedPurchase,product_id:f.product_id,quantity:qty,line_cost:line,
+    packaging_detail,description:productBy(f.product_id)?.name||''
+   });
+   if(error)throw error;warn('Verified purchase item saved · stock unchanged until posting',true);await load();
+  });
+ });
 $('#postPurchase')?.addEventListener('click',()=>{if(!confirm('Confirm quantities and costs are correct? This permanently posts stock and purchase history.'))return;task(async()=>{let {error}=await db.rpc('post_purchase',{p_purchase_id:state.selectedPurchase});if(error)throw error;warn('Purchase posted and inventory increased',true);await load()})});
 document.querySelectorAll('[data-purchase]').forEach(b=>b.onclick=()=>{state.selectedPurchase=b.dataset.purchase;render()});
 document.querySelectorAll('[data-ocr-suggest]').forEach(button=>button.onclick=()=>{
@@ -1898,9 +2246,24 @@ document.querySelectorAll('[data-ocr-suggest]').forEach(button=>button.onclick=(
  const form=document.querySelector('#addPurchaseItem');if(!item||!form)return;
  const selector=form.querySelector('[name=product_id]'),quantity=form.querySelector('[name=quantity]'),cost=form.querySelector('[name=line_cost]');
  if(selector)selector.value=item.productId;
- if(item.canPrefill&&quantity&&cost){quantity.value=String(item.quantity);cost.value=String(item.lineCost)}
- else{quantity.value='';cost.value='';}
- warn('OCR suggestion loaded. Verify the receipt and sellable-piece count before adding.',true);
+ const interpretation=interpretReceiptLine(item.rawLine);
+ if(interpretation.outerName&&$('#smartPackagingPanel')){
+  const panel=$('#smartPackagingPanel');panel.open=true;
+  form.elements.namedItem('outer_qty').value=String(interpretation.outerQty||'');
+  const outer=form.elements.namedItem('outer_name');
+  if([...outer.options].some(o=>o.value===interpretation.outerName))outer.value=interpretation.outerName;
+  const rate=form.elements.namedItem('quoted_cost');
+  rate.value=String(interpretation.printedPrice||item.lineCost||'');
+  form.elements.namedItem('per_outer').value=interpretation.explicitMultipliers[0]?String(interpretation.explicitMultipliers[0]):'';
+  form.elements.namedItem('per_inner').value=interpretation.explicitMultipliers[1]?String(interpretation.explicitMultipliers[1]):'1';
+  form.elements.namedItem('confirm_pack').checked=false;
+  quantity.value='';cost.value='';
+  panel.scrollIntoView({block:'nearest',behavior:'smooth'});
+  warn('Receipt identifies outer packages. Confirm contents and whether the price is per package or total.',true);
+ }else if(item.canPrefill&&quantity&&cost){
+  quantity.value=String(item.quantity);cost.value=String(item.lineCost);
+  warn('OCR numbers copied. Check whether these are sellable pieces.',true);
+ }else{quantity.value='';cost.value='';warn('Receipt quantity or price is ambiguous. Confirm manually.');}
  quantity?.focus({preventScroll:true});
 });
 document.querySelectorAll('[data-ocr-math]').forEach(button=>button.onclick=()=>{
@@ -1910,9 +2273,19 @@ document.querySelectorAll('[data-ocr-math]').forEach(button=>button.onclick=()=>
  const form=document.querySelector('#addPurchaseItem');if(!item||!form)return;
  const product=form.querySelector('[name=product_id]'),qty=form.querySelector('[name=quantity]'),cost=form.querySelector('[name=line_cost]');
  if(product)product.value='';
- if(qty)qty.value=String(item.quantity);
- if(cost)cost.value=String(item.suggestedTotal);
- warn('OCR arithmetic filled. Choose the product and verify the receipt before adding.',true);
+ if(qty)qty.value='';
+ if(cost)cost.value='';
+ const panel=$('#smartPackagingPanel');
+ if(panel){
+  panel.open=true;
+  form.elements.namedItem('outer_qty').value=String(item.quantity);
+  form.elements.namedItem('quoted_cost').value=String(item.unitPrice);
+  form.elements.namedItem('per_outer').value='';
+  form.elements.namedItem('price_basis').value='outer';
+  form.elements.namedItem('confirm_pack').checked=false;
+  panel.scrollIntoView({block:'nearest',behavior:'smooth'});
+ }
+ warn('OCR arithmetic detected, but packaging units are unknown. Confirm how many sellable units are inside.',true);
  product?.focus({preventScroll:true});
 });
 document.querySelectorAll('[data-review-receipts]').forEach(button=>button.onclick=()=>{
@@ -1931,7 +2304,7 @@ document.querySelectorAll('[data-openreceipt]').forEach(b=>b.onclick=()=>task(as
  Pricing dashboard controls continue to use bindProductActions(). */
 document.querySelectorAll('[data-stock]').forEach(b=>b.onclick=()=>{let p=productBy(b.dataset.stock);let raw=prompt('Inventory adjustment for '+p.name+'\nEnter signed units (+5 or -2):','0');if(raw===null)return;let n=Number(raw);if(!Number.isInteger(n)||!n)return warn('Enter non-zero whole-number units');let reason=prompt('Reason for adjustment (required):');if(!reason)return;task(async()=>{let {error}=await db.rpc('adjust_stock',{p_product_id:p.id,p_delta:n,p_reason:reason});if(error)throw error;warn('Inventory adjusted',true);await load()})});
 $('#filterProducts')?.addEventListener('input',e=>{state.search=e.target.value;$('#productsTable').innerHTML=productTable();bindProductActions()});$('#ownerCatalogCategory')?.addEventListener('change',e=>{state.ownerCatalogCategory=e.target.value;$('#productsTable').innerHTML=productTable();bindProductActions()});$('#staffCatalogSearch')?.addEventListener('input',e=>{state.staffCatalogSearch=e.target.value;$('#staffCatalogResults').innerHTML=staffCatalogResults();observeCatalogPhotos();schedulePublicSearch(state.staffCatalogSearch)});document.querySelectorAll('[data-catalog-category]').forEach(b=>b.addEventListener('click',()=>{state.staffCatalogCategory=b.dataset.catalogCategory;document.querySelectorAll('[data-catalog-category]').forEach(x=>{x.classList.toggle('selected',x===b);x.setAttribute('aria-pressed',String(x===b))});$('#staffCatalogResults').innerHTML=staffCatalogResults();observeCatalogPhotos()}));
- bindProductActions();
+ bindProductActions();bindSmartOperations();
 $('#scanInput')?.addEventListener('input',e=>{
  fallbackQuery='';scanSavedMessage='';const feedback=document.querySelector('[data-scan-feedback]');if(feedback)feedback.hidden=true;
  state.scanPhotoFile=null;state.search=e.target.value;state.ocrText='';state.aiSuggestions=[];state.aiReference=null;
@@ -1965,7 +2338,32 @@ $('#clearScanPreview')?.addEventListener('click',()=>{clearScanPhoto();render();
  document.querySelectorAll('[data-revokeinvite]').forEach(b=>b.onclick=()=>task(async()=>{if(!confirm('Revoke this unused invitation?'))return;const{error}=await db.rpc('revoke_staff_invite',{p_invite_id:b.dataset.revokeinvite});if(error)throw error;warn('Invitation revoked',true);await load()}));
 bindDelegatedLookup();bindReferenceChoices();bindApprovedPhotoChoices();
 bindEstimateForm();bindDiscoveryActions();
-$('#checkoutForm')?.addEventListener('submit',e=>{e.preventDefault();let f=form(e.currentTarget);if(!state.cart.length)return;task(async()=>{if(!confirm('Complete sale for '+peso(state.cart.reduce((s,x)=>s+(Number(productBy(x.id)?.selling_price)||0)*x.qty,0))+'?'))return;let {data,error}=await db.rpc('checkout_sale',{p_items:state.cart.map(x=>({product_id:x.id,quantity:x.qty})),p_payment_method:f.method,p_received:Number(f.received)});if(error)throw error;state.cart=[];state.search='';warn('Sale '+data.transaction_no+' saved · Total '+peso(data.total)+' · Change '+peso(data.change_due),true);await load()})});}
+$('#checkoutForm')?.addEventListener('submit',e=>{
+ e.preventDefault();const f=form(e.currentTarget);
+ if(!state.cart.length)return;
+ if(state.offline||!navigator.onLine){try{queueCashSale(f)}catch(err){warn(errorMsg(err))}return;}
+ task(async()=>{
+  const items=state.cart.map(x=>({product_id:x.id,quantity:x.qty}));
+  const signature=JSON.stringify({items,method:f.method,received:f.received});
+  if(onlineCheckoutAttempt.signature!==signature)onlineCheckoutAttempt={signature,id:crypto.randomUUID()};
+  if(!confirm('Complete sale for '+peso(state.cart.reduce((s,x)=>s+Number(productBy(x.id)?.selling_price||0)*x.qty,0))+'?'))return;
+  const {data,error}=await db.rpc('checkout_sale_v62',{
+   p_items:items,p_payment_method:f.method,p_received:Number(f.received),
+   p_request_id:onlineCheckoutAttempt.id
+  });
+  if(error)throw error;
+  onlineCheckoutAttempt={signature:'',id:''};
+  state.cart=[];state.search='';
+  warn('Sale '+data.transaction_no+(data.already_posted?' recovered':' saved')+' · '+peso(data.total),true);
+  await load();
+ });
+});
+ $('#syncQueuedSales')?.addEventListener('click',()=>void syncOfflineSales());
+ $('#discardQueuedSales')?.addEventListener('click',()=>{
+  const jobs=offlineSales();
+  if(!jobs.length||!confirm('Discard the oldest queued offline sale? This does not refund the customer. Confirm it was not paid or has already been handled.'))return;
+  jobs.shift();saveOfflineSales(jobs);render();
+ });}
 function bindEstimateForm(panel=$('#pricePanel')){const f=panel?.querySelector('#estimateReference');if(!f)return;f.onsubmit=e=>{e.preventDefault();const amount=Number(form(e.currentTarget).amount);if(!Number.isFinite(amount)||amount<=0||amount>200000)return warn('Enter an estimated peso amount.');state.staffEstimate=Math.round(amount*100)/100;panel.innerHTML=priceDetailView();bindEstimateForm(panel);bindPriceTools(panel);warn('Staff estimate set for reference only',true);};}
 function bindDelegatedLookup(){document.querySelectorAll('[data-lookup]').forEach(b=>b.onclick=()=>{const product=productBy(b.dataset.lookup);void enrichApprovedProduct(product);state.lookup=product;state.activeProductPhoto=null;state.referenceIndex=null;state.staffEstimate=null;showPriceDialog(b)});document.querySelectorAll('[data-addcart]').forEach(b=>b.onclick=()=>cartAdd(b.dataset.addcart));document.querySelectorAll('[data-cartminus]').forEach(b=>b.onclick=()=>{let x=state.cart.find(i=>i.id===b.dataset.cartminus);if(x){x.qty--;if(!x.qty)state.cart=state.cart.filter(i=>i!==x);render()}});document.querySelectorAll('[data-cartplus]').forEach(b=>b.onclick=()=>{let x=state.cart.find(i=>i.id===b.dataset.cartplus);if(x&&x.qty<9999){x.qty++;render()}})}
 function findLookup(){
@@ -2021,10 +2419,13 @@ if('serviceWorker' in navigator){
 window.addEventListener('offline',()=>{
  if(!state.profile)return;
  clearTimeout(onlineTimer);onlineController?.abort();
- state.offline=true;state.page='lookup';state.externalResults=[];state.externalLoading=false;state.externalError='';state.referenceIndex=null;
+ state.offline=true;if(state.page!=='checkout')state.page='lookup';state.externalResults=[];state.externalLoading=false;state.externalError='';state.referenceIndex=null;
  scanSavedMessage='';render();
 });
-window.addEventListener('online',()=>{if(state.profile&&state.offline)refreshAuth().catch(()=>{});});
+window.addEventListener('online',()=>{
+ if(state.profile&&state.offline)refreshAuth().then(()=>void syncOfflineSales()).catch(()=>{});
+ else if(state.profile)void syncOfflineSales();
+});
 if(!configured)render();else{
  render();refreshSetupState();refreshAuth();
  db.auth.onAuthStateChange((event)=>{
