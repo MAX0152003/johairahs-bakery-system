@@ -85,7 +85,7 @@ export function createSavedBarcodeScans({db, account, openProduct, useReference,
     const now=Date.now();
     for(const scan of allRows()){
       const candidates=Array.isArray(scan.candidates)?scan.candidates.slice(0,2):[];
-      if(!candidates.length&&['queued','checking','local'].includes(scan.status))continue;
+      if(!candidates.length&&scan.status==='local')continue; // Server saved barcode can still yield an exact verified image.
       const options=candidates.length?candidates:[null];
       for(let i=0;i<options.length;i++){
        const index=candidates.length?i:-1,key=[scan.barcode_key,index].join(':');
