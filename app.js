@@ -1268,7 +1268,8 @@ function verifiedRetailPhoto(ref){
   'Iloilo Supermart':['store.iloilosupermart.com','/wp-content/uploads/'],
   'Emmaflor Drugstore':['static.wixstatic.com','/media/'],
   'MerryMart Wholesale':['ddmmw-assets.s3.ap-southeast-1.amazonaws.com','/products/'],
-  'Selecta Philippines':['assets.unileversolutions.com','/v1/']
+  'Selecta Philippines':['assets.unileversolutions.com','/v1/'],
+  'Nestlé MILO':['www.milo.com.ph','/sites/default/files/']
  };
  const source=hosts[ref?.image_source||ref?.source];
  if(!source)return '';

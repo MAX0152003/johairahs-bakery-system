@@ -280,7 +280,7 @@ function productRank(product,query){
   (productSize(product)?24:0)+(product.public_price?34:0)+(product.image_url?26:0)+(grocery&&product.brands?15:0);
 }
 const retailerPhotoPreference={
- 'Selecta Philippines':5,'Iloilo Supermart':3,'Emmaflor Drugstore':2,'MerryMart Wholesale':1
+ 'Nestlé MILO':6,'Selecta Philippines':5,'Iloilo Supermart':3,'Emmaflor Drugstore':2,'MerryMart Wholesale':1
 };
 function photoPreference(record){
  const image=publicImageUrl(record?.image_url||record?.image_front_small_url);

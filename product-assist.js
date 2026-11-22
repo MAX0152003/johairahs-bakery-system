@@ -22,7 +22,8 @@ const approvedRetailPhotoHosts={
  'store.iloilosupermart.com':'/wp-content/uploads/',
  'static.wixstatic.com':'/media/',
  'ddmmw-assets.s3.ap-southeast-1.amazonaws.com':'/products/',
- 'assets.unileversolutions.com':'/v1/'
+ 'assets.unileversolutions.com':'/v1/',
+ 'www.milo.com.ph':'/sites/default/files/'
 };
 export function safeRetailProductImage(value){
  const url=safeReferenceUrl(value);

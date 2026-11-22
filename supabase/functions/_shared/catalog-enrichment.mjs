@@ -145,6 +145,7 @@ function verifiedSourcePage(value) {
     if (url.hostname === 'www.emmaflordrug.com' && /^\/product-page\/[a-z0-9-]+\/?$/i.test(url.pathname)) return url.href;
     if (url.hostname === 'www.merrymartwholesale.com' && /^\/products\/[a-z0-9-]+\/?$/i.test(url.pathname)) return url.href;
     if (url.hostname === 'www.selectaphilippines.com' && /^\/p\/[a-z0-9-]+\.html\/0?\d{12,14}$/i.test(url.pathname)) return url.href;
+    if (url.hostname === 'www.milo.com.ph' && url.pathname==='/powder-sachet-24g') return url.href;
   } catch { /* The response must contain a supported product page. */ }
   return '';
 }
@@ -292,7 +293,7 @@ export async function enrichCatalogProduct(db, product, {
    const sameBrand=compatibleBrand(p.brand,verifiedRetailListing.listedBrand)||
      (p.brand&&afterName.includes(label(p.brand)));
    const richer=listedName.length>clean(p.name).length+5&&!afterName.includes('case includes');
-   const reliableStore=['Selecta Philippines','Iloilo Supermart','Emmaflor Drugstore','MerryMart Wholesale']
+   const reliableStore=['Nestlé MILO','Selecta Philippines','Iloilo Supermart','Emmaflor Drugstore','MerryMart Wholesale']
      .includes(verifiedRetailListing.sourceName);
    if(reliableStore&&samePack&&sameBrand&&strictOverlap&&richer){
     set('name',listedName);
