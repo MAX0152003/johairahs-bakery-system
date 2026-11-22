@@ -1,0 +1,31 @@
+/* V51: Product Review actions are compact and safe on desktop, tablet and mobile. */
+.discovery-list-panel .review-toolbar {
+ display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+ min-width:0;margin-bottom:9px;
+}
+.discovery-list-panel .review-toolbar .review-filters {
+ min-width:0;flex:1 1 auto;display:flex;align-items:center;gap:4px;
+ overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;
+ margin:0!important;
+}
+.discovery-list-panel .review-toolbar .review-filters::-webkit-scrollbar{display:none}
+.discovery-list-panel .review-clear-all {
+ flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:5px;
+ min-height:34px;padding:6px 10px!important;margin:0!important;
+ white-space:nowrap;border:1px solid #e4cbc0!important;color:#8b4c3c!important;
+ background:#fff9f5!important;border-radius:9px!important;font-size:11px!important;font-weight:750!important;
+}
+.discovery-list-panel .review-clear-all svg{width:14px!important;height:14px!important;stroke:currentColor!important}
+.discovery-list-panel .review-clear-all:disabled{opacity:.4!important;cursor:not-allowed!important}
+.discovery-list-panel .review-clear-all:not(:disabled):hover{background:#fbece5!important}
+.discovery-list-panel .review-clear-all:focus-visible{outline:2px solid #9b6555;outline-offset:2px}
+.review-merge-message{
+ margin:0 0 9px!important;padding:7px 10px;border:1px solid #e5e9df;
+ border-radius:9px;background:#f7faf4;color:#47644d;font-size:11px;line-height:1.4;
+}
+@media(max-width:520px){
+ .discovery-list-panel .review-toolbar{gap:6px;align-items:center}
+ .discovery-list-panel .review-toolbar .review-filters{flex:1 1 100%;width:100%;padding-bottom:1px}
+ .discovery-list-panel .review-clear-all{margin-left:auto!important;min-height:32px;font-size:11px!important}
+}
+@media(prefers-reduced-motion:reduce){.discovery-list-panel .review-clear-all{transition:none!important}}

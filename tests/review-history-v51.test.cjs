@@ -1,0 +1,39 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),path=require('node:path');
+const read=filename=>fs.readFileSync(path.resolve(__dirname,'..',filename),'utf8');
+test('Clear all appears on finished review tabs, never pending, and confirms before hiding',()=>{
+ const app=read('app.js');
+ assert.match(app,/const clearedTab=\['published','rejected','merged'\]\.includes/);
+ assert.match(app,/id="clearProductReviewHistory"/);
+ assert.match(app,/visibleProductReviews\(\)\.filter\(d=>d\.status===status\)/);
+ assert.match(app,/confirm\('Clear all '/);
+ assert.match(app,/clear_product_review_history/);
+ assert.match(app,/hidden_from_review!==true/);
+});
+test('Automatic duplicate reconciliation precedes review fetch and preserves exact source matches',()=>{
+ const app=read('app.js'),sql=read('supabase/v51_review_history.sql');
+ assert.ok(app.indexOf("db.rpc('auto_merge_product_reviews')")<app.indexOf("query('product_discoveries'"));
+ assert.match(sql,/catalog_product_id=x\.product_id/);
+ assert.match(sql,/PERFORM public\.merge_discovered_products/);
+ assert.match(sql,/app_private\.normalized_review_text\(d\.pack_size\)/);
+ assert.match(sql,/reviewed_by=\(SELECT auth\.uid\(\)\)/);
+ assert.match(sql,/hidden_from_review=true/);
+ assert.ok(!sql.includes('DELETE FROM public.products'));
+ assert.match(sql,/Only completed review tabs may be cleared/);
+});
+test('Owner permissions and versioned mobile app remain safe',()=>{
+ const html=read('index.html'),sw=read('sw.js'),css=read('review-history-v51.css');
+ assert.match(html,/app-build" content="51"/);
+ for(const entry of ['/app.js?v=51','/review-history-v51.css?v=51']){
+  assert.ok(html.includes(entry));
+  assert.ok(sw.includes(entry));
+ }
+ assert.match(sw,/johairahs-shell-v51/);
+ assert.match(css,/@media\(max-width:520px\)/);
+ const sql=read('supabase/v51_review_history.sql');
+ assert.match(sql,/Active Owner access required/g);
+ assert.match(sql,/REVOKE ALL ON FUNCTION public\.clear_product_review_history/);
+ assert.match(sql,/REVOKE ALL ON FUNCTION public\.auto_merge_product_reviews/);
+});
