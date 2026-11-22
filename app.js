@@ -365,9 +365,23 @@ function publicReferencePrice(p){
  return p.public_price?`${publicPriceLabel(p)}<small>${publicPriceDescription(p)}</small>`:'Price not listed<small>View product details</small>';
 }
 function publicPriceDetail(ref){
- const price=ref.public_price;
+ const entry=ref?.public_price;
+ const source=safeReferenceUrl(entry?.source_url);
+ const sourceName=String(entry?.source||ref?.source||'Public source');
+ const sourceType=entry?.kind==='retailer'?'Retail listing':entry?.kind==='observed'?'Observed price':entry?.kind==='suggested'?'Suggested price':'Public reference';
+ const label=state.staffEstimate?'Your estimate · not approved':entry?sourceType+' · '+sourceName:'Public reference · price unavailable';
  return `<div class="approved-price reference-amount">${state.staffEstimate?peso(state.staffEstimate):publicPriceLabel(ref)}</div>
-  <p class="approved-caption">${state.staffEstimate?'Staff estimate · not approved':publicPriceDescription(ref)}</p>${price?.kind==='retailer'?'':priceFreshnessTag(price)}`;
+  <p class="approved-caption reference-short-source">${source&&!state.staffEstimate?
+   `<a href="${html(source)}" target="_blank" rel="noopener noreferrer" title="Check original price, date and product variant">${html(label)}</a>`:
+   html(label)}</p>`;
+}
+function publicShortDetail(ref){
+ const provided=String(ref?.description||'').trim();
+ if(provided)return provided.replace(/\s+/g,' ').slice(0,86);
+ const name=String(ref?.product_name||'');
+ if(/\b(?:lau|laundry)\s*bar\b/i.test(name))return 'Laundry soap bar'+(/\bblue\b/i.test(name)?' · Blue':/\bwhite\b/i.test(name)?' · White':'');
+ const category=String(ref?.categories||'').split(',')[0].replace(/^[a-z]{2}:/i,'').replace(/-/g,' ').trim();
+ return category.slice(0,70);
 }
 function referenceEvidenceMarkup(ref){
  const sourceLink=(url,label,priceSource=false)=>{
@@ -401,14 +415,16 @@ function selectedPublic(){return Number.isInteger(state.referenceIndex)?state.ex
 function priceDetailView(){
  const ref=selectedPublic(),p=state.lookup;
  if(ref){
-  return `<span class="eyebrow">PUBLIC PRICE REFERENCE</span><div class="current-product reference-product" data-public-detail="${state.referenceIndex}">
+  return `<div class="current-product reference-product reference-compact" data-public-detail="${state.referenceIndex}">
    <div class="product-display-stage reference-stage ${ref.image_url||ref.image_front_small_url?'has-image':'no-image'}" data-reference-image>${publicPhoto(ref,'hero')}</div>
-   <h2>${html(ref.product_name)}</h2><p class="reference-size">${html([ref.brands,ref.quantity].filter(Boolean).join(' · ')||'Product packaging reference')}</p>
+   <h2>${html(ref.product_name)}</h2>
+   <p class="reference-size">${html(ref.quantity||extractPack(ref.product_name)||'Size unconfirmed')}</p>
+   ${publicShortDetail(ref)?`<p class="reference-short-description">${html(publicShortDetail(ref))}</p>`:''}
    <div data-reference-price>${publicPriceDetail(ref)}</div>
-   <section class="reference-evidence" data-reference-evidence>${referenceEvidenceMarkup(ref)}</section>
-   ${publicFactsMarkup(ref)}
-   <form id="estimateReference" class="estimate-form"><label for="estimateAmount">Your price estimate (₱)</label><div class="estimate-controls"><input type="number" inputmode="decimal" id="estimateAmount" name="amount" min="0.01" max="200000" step="0.01" value="${html(state.staffEstimate||'')}" placeholder="Enter estimate"/><button class="btn light small" type="submit">Apply</button></div></form>
-   <button type="button" id="proposePublicReference" class="btn reference-propose-button" title="Suggest this public product for Owner approval" aria-label="Suggest this public product for Owner approval">＋ Add to catalog request</button>\n   <div class="reference-warning">Reference only · Not for checkout or catalog pricing</div>
+   <form id="estimateReference" class="estimate-form compact-estimate-form">
+    <label class="sr-only" for="estimateAmount">Your price estimate in Philippine pesos</label>
+    <div class="estimate-controls"><input type="number" inputmode="decimal" id="estimateAmount" name="amount" min="0.01" max="200000" step="0.01" value="${html(state.staffEstimate||'')}" placeholder="Enter estimate (₱)" aria-label="Your price estimate in pesos"/><button class="btn light small" type="submit">Apply</button></div></form>
+   <button type="button" id="proposePublicReference" class="btn reference-propose-button" title="Suggest this product for Owner approval">＋ Add to catalog request</button>
   </div>`;
  }
  if(state.aiReference&&!p){
@@ -462,7 +478,7 @@ function lookupResults(){
 function showPriceDialog(opener){
  const dialog=document.createElement('dialog');
  const fromCatalog=Boolean(opener?.matches?.('[data-catalog-product]'));
- dialog.className='product-detail-dialog'+(fromCatalog?' catalog-approved-dialog':'');
+ dialog.className='product-detail-dialog'+(fromCatalog?' catalog-approved-dialog':selectedPublic()?' compact-reference-dialog':'');
  dialog.setAttribute('aria-label',fromCatalog?'Approved store product details':'Product price details');
  const detailHeading=fromCatalog?'OWNER-APPROVED PRICE':selectedPublic()?'PUBLIC PRODUCT REFERENCE':state.aiReference&&!state.lookup?'AI IDENTIFICATION':'PRODUCT DETAILS';
  dialog.innerHTML='<div class="detail-dialog-header"><span>'+detailHeading+'</span><button type="button" class="close-detail" aria-label="Close product details" title="Close product details">✕</button></div><section class="panel price-panel price-v6"></section>';
@@ -548,7 +564,7 @@ async function hydrateReference(index,exclude=''){
   document.querySelectorAll(`[data-public-detail="${index}"]`).forEach(panel=>{
    if(photoChanged){const stage=panel.querySelector('[data-reference-image]');stage.innerHTML=publicPhoto(ref,'hero');stage.classList.replace('no-image','has-image');}
    if(priceChanged)panel.querySelector('[data-reference-price]').innerHTML=publicPriceDetail(ref);
-   panel.querySelector('[data-reference-evidence]').innerHTML=referenceEvidenceMarkup(ref);
+   const details=panel.querySelector('[data-reference-evidence]');if(details)details.innerHTML=referenceEvidenceMarkup(ref);
   });
  });
  requested.set(key,job);referenceRequests.set(ref,requested);
