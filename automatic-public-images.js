@@ -5,7 +5,16 @@
  const rootSelector='.public-reference-card,.reference-product';
  const targetSelector='.public-photo';
  const safe=value=>String(value||'').trim();
- const https=url=>/^https:\/\/[^\s]+$/i.test(String(url||''));
+ const https=value=>{
+  try{
+   const u=new URL(value),hosts={
+    'store.iloilosupermart.com':'/wp-content/uploads/',
+    'static.wixstatic.com':'/media/',
+    'ddmmw-assets.s3.ap-southeast-1.amazonaws.com':'/products/'
+   };
+   return u.protocol==='https:'&&!u.port&&!u.username&&!u.password&&Boolean(hosts[u.hostname]?.length)&&u.pathname.startsWith(hosts[u.hostname]);
+  }catch{return false}
+ };
  const canSearch=card=>{
   const slot=card.querySelector(targetSelector);
   if(!slot||!slot.classList.contains('photo-empty'))return false;

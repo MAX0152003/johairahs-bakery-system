@@ -2,7 +2,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.90.1';
 import {validGtin, barcodeEquivalent, canonicalPack, verifyCandidate, prepareProductPhoto} from './product-tools.js';
 import {CATEGORY_ORDER,categoryOf,groupCatalog,suggestCategory,bestCatalogDisplay} from './catalog-tools.js';
 import {cropAvatar} from './avatar-crop.js';
-import {addReferenceEvidence, extractPack, fetchReferenceDetails, referencePrice, referencePriceDate, safeReferenceUrl, searchPublicProducts} from './product-assist.js';
+import {addReferenceEvidence, extractPack, fetchReferenceDetails, referencePrice, referencePriceDate, safeReferenceUrl, safeRetailProductImage, searchPublicProducts} from './product-assist.js';
 import {captureProductFrame, photoQuality, readBarcodeFromPhoto, readProductLabel, scanQualitySampler} from './scan-assist.js';
 import {openProductProposal} from './staff-product-drafts.js?v=65';
 import {postedUnitEvidence,receiptSuggestions,receiptArithmeticHints,costComparison} from './receipt-cost-assist.js?v=49';
@@ -812,8 +812,8 @@ function bindSmartOperations(){
   button.disabled=true;container.textContent='Checking photo quality…';
   const issues=[],list=state.products.filter(p=>p.active!==false).slice(0,30);
   for(const p of list){
-   const url=String(p.image_url||'');
-   if(!/^https:\/\//.test(url)){issues.push(p.name+' · missing photo');continue;}
+   const url=safeRetailProductImage(p.image_url);
+   if(!url){issues.push(p.name+(deprecatedFactsPhoto(p.image_url)?' · outdated community photo · find retailer match':' · missing trusted retailer photo'));continue;}
    const outcome=await new Promise(resolve=>{
     const img=new Image();let finished=false;
     const done=x=>{if(finished)return;finished=true;clearTimeout(timeout);resolve(x)};
@@ -899,9 +899,15 @@ function smartSearch(search,products=state.products,limit=20){
   .sort((a,b)=>b.score-a.score||a.p.name.localeCompare(b.p.name)).slice(0,limit).map(x=>x.p);
 }
 function searchProducts(){return state.search.trim()?smartSearch(state.search,bestCatalogDisplay(state.products),9):[]}
+// Legacy community-sourced product photos are hidden until a retailer match is verified.
+const deprecatedFactsPhoto = value => {
+ try{return /^(?:images|static)\.open(?:food|products|beauty|petfood)facts\.org$/i.test(new URL(value).hostname)}
+ catch{return false}
+};
+const photoNeedsRetailer = product => !product?.image_url || deprecatedFactsPhoto(product.image_url);
 function photo(p,size='medium'){
  const confirmed=state.productPhotos.filter(x=>x.product_id===p?.id).sort((a,b)=>Number(b.is_primary)-Number(a.is_primary)||Number(b.angle==='front')-Number(a.angle==='front'))[0];
- const url=confirmed?db.storage.from('catalog-product-photos').getPublicUrl(confirmed.storage_path).data.publicUrl:String(p?.image_url||'');
+ const url=confirmed?db.storage.from('catalog-product-photos').getPublicUrl(confirmed.storage_path).data.publicUrl:safeRetailProductImage(p?.image_url);
  return /^https:\/\/[^\s]+$/i.test(url)?`<img class="item-photo ${size}" src="${html(url)}" alt="${html(p.name)} product" loading="lazy" referrerpolicy="no-referrer"/>`:`<span class="item-photo ${size} photo-empty" aria-label="Approved product photo unavailable">${uiIcon('products')}</span>`;
 }
 function photoGallery(product){
@@ -910,7 +916,7 @@ function photoGallery(product){
 }
 function selectedApprovedPhoto(product){
  const photos=photoGallery(product);
- return photos.find(x=>x.id===state.activeProductPhoto)||photos.find(x=>x.primary)||photos.find(x=>x.angle==='front')||photos[0]||{url:product.image_url||'',angle:'front'};
+ return photos.find(x=>x.id===state.activeProductPhoto)||photos.find(x=>x.primary)||photos.find(x=>x.angle==='front')||photos[0]||{url:safeRetailProductImage(product.image_url),angle:'front'};
 }
 function approvalPhotoStage(product){
  const pics=photoGallery(product),chosen=selectedApprovedPhoto(product);
@@ -953,7 +959,7 @@ async function tryRemoteProductCutout(ref,panel){
 function displayReferencePhoto(product){
  if(state.page!=='lookup'||state.externalQuery!==state.search.trim()||!validGtin(product.barcode))return null;
  return state.externalResults.find(ref=>{
-  const image=ref.image_url||ref.image_front_small_url;
+  const image=safeRetailProductImage(ref.image_url||ref.image_front_small_url);
   return image&&!brokenReferencePhotos.has(image)&&barcodeEquivalent(ref.code,product.barcode)&&
    (!canonicalPack(product.pack_size)||!canonicalPack(ref.quantity)||canonicalPack(product.pack_size)===canonicalPack(ref.quantity));
  });
@@ -966,7 +972,7 @@ ${reference?publicPhoto(reference,'thumb'):photo(p)}<span class="result-copy"><s
 const googleWebSearchUrl = term=>'https://www.google.com/search?q='+encodeURIComponent(String(term||'').trim().slice(0,150)+' Philippines product price');
 const brokenReferencePhotos=new Set();
 function publicPhoto(p,size='thumb'){
- const url=safeReferenceUrl(p?.image_url||p?.image_front_small_url);
+ const url=safeRetailProductImage(p?.image_url||p?.image_front_small_url);
  const visual=state.cutoutCache.get(url)||url;
  return url&&!brokenReferencePhotos.has(url)
   ?`<img class="public-photo ${size}" src="${html(visual)}" data-public-url="${html(url)}" alt="${html(p.product_name||'Product')}" loading="${size==='hero'?'eager':'lazy'}" referrerpolicy="no-referrer"/>`
@@ -1284,10 +1290,10 @@ async function improveApprovedRetailPhoto(product,ref){
  const key=product.id+'|'+proposed;
  if(Date.now()-(retailPhotoCheckAt.get(key)||0)<30*60*1000)return false;
  retailPhotoCheckAt.set(key,Date.now());
- const [newPhoto,previous]=await Promise.all([imageSize(proposed),imageSize(product.image_url)]);
+ const [newPhoto,previous]=await Promise.all([imageSize(proposed),deprecatedFactsPhoto(product.image_url)?Promise.resolve(null):imageSize(product.image_url)]);
  if(!newPhoto||Math.min(newPhoto.width,newPhoto.height)<140||Math.max(newPhoto.width,newPhoto.height)<360)return false;
  const current=String(product.image_url||'').trim();
- if(current){
+ if(current&&!deprecatedFactsPhoto(current)){
   const source=String(product.image_source_url||'');
   // Never replace an Owner-chosen photo or a photo with unknown provenance.
   if(!/open(?:food|products|beauty|petfood)facts\.org|daily\.com\.ph|iloilosupermart\.com|emmaflordrug\.com|merrymartwholesale\.com/i.test(source))
@@ -1939,7 +1945,7 @@ async function auditRetailPhotoForApprovedProduct(product){
  if(!owner()||state.offline||!navigator.onLine||!product?.id||!product.pack_size||
   state.productPhotos.some(x=>x.product_id===product.id))return false;
  const current=state.products.find(p=>p.id===product.id);
- if(!current||current.active===false||current.image_url)return false;
+ if(!current||current.active===false||!photoNeedsRetailer(current))return false;
  const term=[current.name,current.pack_size].filter(Boolean).join(' ').slice(0,90);
  if(term.length<5)return false;
  try{
@@ -1960,7 +1966,7 @@ async function runSmartCatalogAudit(){
  let stored={};
  try{stored=JSON.parse(localStorage.getItem(storageKey)||'{}')||{};}catch{}
  const now=Date.now();
- const candidates=state.products.filter(p=>needsCatalogAudit(p)&&
+ const candidates=state.products.filter(p=>(needsCatalogAudit(p)||(owner()&&photoNeedsRetailer(p)&&!state.productPhotos.some(x=>x.product_id===p.id)))&&
   now-Number(stored[p.id]||catalogAuditCooldown.get(p.id)||0)>=12*60*60*1000)
   .sort((a,b)=>Number(Boolean(b.barcode))-Number(Boolean(a.barcode))||
     Number(!b.brand)-Number(!a.brand)||String(a.id).localeCompare(String(b.id)));
@@ -1978,9 +1984,9 @@ async function runSmartCatalogAudit(){
    catalogAuditCooldown.set(p.id,Date.now());stored[p.id]=Date.now();
    try{localStorage.setItem(storageKey,JSON.stringify(stored));}catch{}
    if(await enrichApprovedProduct(p))improved++;
-   // Read-only retailer check is nonblocking and only runs for missing photos.
-   if(owner()&&!state.products.find(x=>x.id===p.id)?.image_url)
-    void auditRetailPhotoForApprovedProduct(p);
+   // Replace disallowed Open Facts photos as well as empty images, rate limited.
+   if(owner()&&photoNeedsRetailer(state.products.find(x=>x.id===p.id)))
+    await auditRetailPhotoForApprovedProduct(p);
    await new Promise(resolve=>setTimeout(resolve,1300));
   }
  }finally{
@@ -1994,6 +2000,7 @@ async function runSmartCatalogAudit(){
  }
 }
 window.JohairahCatalogEnrichment={enrichApprovedProduct,runSmartCatalogAudit};
+setInterval(()=>{if(document.visibilityState==='visible'&&owner()&&!state.offline)scheduleSmartCatalogAudit()},15*60*1000);
 function exactStoreMatches(code){
  const query=code.toLowerCase();
  return state.products.filter(product=>product.active!==false&&
@@ -2357,7 +2364,7 @@ function openEditProductDialog(p){
    '<div class="manager-photo-help"><strong>Best verified product image</strong>'+
    '<small>Matching product photos are checked automatically. No separate photo view or upload form.</small>'+
    '<span class="manager-photo-source">'+html(p.metadata_source||'Catalog verification enabled')+'</span></div></div>'+
-   '<div class="field product-manager-image-link"><label>Image URL (optional fallback)<input form="editExistingProductForm" name="image_url" type="url" maxlength="700" placeholder="https://..." value="'+html(p.image_url||'')+'"></label></div>'+
+   '<div class="field product-manager-image-link"><label>Image URL (optional fallback)<input form="editExistingProductForm" name="image_url" type="url" maxlength="700" placeholder="https://..." value="'+html(safeRetailProductImage(p.image_url))+'"></label><small>Only verified Iloilo Supermart, Emmaflor and MerryMart images are suggested automatically.</small></div>'+
   '</section>'+
   '<div class="product-manager-save"><button type="submit" form="editExistingProductForm" class="btn" id="saveProductManager">Save changes</button>'+
    '<span id="productManagerSaveStatus" role="status"></span></div>'+

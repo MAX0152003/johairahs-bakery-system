@@ -1,6 +1,6 @@
 import {barcodeEquivalent, prepareProductPhoto, validGtin} from './product-tools.js';
 import {addReferenceEvidence, draftLocalHints, draftMatches, draftQuery, fetchReferenceDetails, proposalValues,
- referencePrice, referencePriceDate, safeReferenceUrl, searchPublicProducts} from './product-assist.js';
+ referencePrice, referencePriceDate, safeReferenceUrl, safeRetailProductImage, searchPublicProducts} from './product-assist.js';
 import {photoQuality, readBarcodeFromPhoto, readProductLabel} from './scan-assist.js';
 import {approvedCatalogMatch} from './catalog-identity-v65.mjs';
 
@@ -187,7 +187,7 @@ export function openProductProposal({db,user,catalog,notify,seed,term,opener}) {
     sourceLink(price.source_url,`${price.source} · ${peso(price.price)}`),
     document.createTextNode(' · '+referencePriceDate(price)));
   }
-  const src=safeReferenceUrl(matched?.image_url||matched?.image_front_small_url);
+  const src=safeRetailProductImage(matched?.image_url||matched?.image_front_small_url);
   const show=Boolean(src&&!removedPhoto&&!brokenPhotos.has(src)&&!uploaded.files?.length);
   photoPreview.hidden=!show;
   if(!show){photoImg.removeAttribute('src');refreshHero();return;}
@@ -381,7 +381,7 @@ export function openProductProposal({db,user,catalog,notify,seed,term,opener}) {
    const priceUrl=reference&&Number(reference.price)===amount?safeReferenceUrl(reference.source_url):'';
    const record={submitted_by:user.id,product_name:name,brand:String(values.get('brand')||'').trim(),
     pack_size:String(values.get('pack_size')||'').trim(),barcode,category:String(values.get('category')||'').trim()||'General',
-    description:String(values.get('description')||'').trim(),image_url:uploadedUrl||publicPhoto,draft_photo_url:uploadedUrl,
+    description:String(values.get('description')||'').trim(),image_url:uploadedUrl||safeRetailProductImage(publicPhoto),draft_photo_url:uploadedUrl,
     source_url:priceUrl||safeReferenceUrl(matched?.source_url),estimated_price:amount,status:'pending',submission_action:'explicit_staff_estimate'};
    const {error}=await db.from('staff_price_estimates').insert(record);
    if(error)throw error;
