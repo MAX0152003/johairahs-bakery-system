@@ -1,7 +1,8 @@
 /** Catalog categories, local label matching, and public reference filtering. */
-export const CATEGORY_ORDER=['Drinks','Coffee','Powdered Juice & Tea','Energy & Sports Drinks','Bottled Water','Chocolate & Malt Drinks','Canned Goods','Noodles','Ingredients','Seasonings','Snacks','Biscuits & Cookies','Candies & Chocolates','Bread & Bakery','Dairy & Chilled','Ice Cream','Frozen Foods','Rice & Grains','Eggs & Fresh','Meat & Seafood','Personal Care','Baby Care','Cleaning Supplies','Household Essentials','Other'];
-const legacyCategories={'Frozen & Ice Cream':'Frozen Foods','Junk Food':'Snacks','Junkfoods':'Snacks','Powder Juices':'Powdered Juice & Tea','Powdered Juices':'Powdered Juice & Tea','Energy Drinks':'Energy & Sports Drinks','Bottled Drinks':'Drinks'};
+export const CATEGORY_ORDER=['Drinks','Coffee','Powdered Juice & Tea','Energy & Sports Drinks','Bottled Water','Chocolate & Malt Drinks','Canned Goods','Noodles','Ingredients','Seasonings','Snacks','Biscuits & Cookies','Candies & Chocolates','Bread & Bakery','Dairy & Chilled','Ice Cream','Cigarettes & Tobacco','Frozen Foods','Rice & Grains','Eggs & Fresh','Meat & Seafood','Personal Care','Baby Care','Cleaning Supplies','Household Essentials','Other'];
+const legacyCategories={'Smoke':'Cigarettes & Tobacco','Cigarettes':'Cigarettes & Tobacco','Smoking':'Cigarettes & Tobacco','Frozen & Ice Cream':'Frozen Foods','Junk Food':'Snacks','Junkfoods':'Snacks','Powder Juices':'Powdered Juice & Tea','Powdered Juices':'Powdered Juice & Tea','Energy Drinks':'Energy & Sports Drinks','Bottled Drinks':'Drinks'};
 const rules=[
+ ['Cigarettes & Tobacco',/\b(?:cigarettes?|tobacco|yosi|sigarilyo|smokes?)\b/],
  ['Ice Cream', /\b(ice ?creams?|sorbetes|gelato|sorbet|popsicles?|ice pops?|cornet{1,2}o|selecta (?:birthday|3 ?in ?1)|frozen desserts?)\b/],
  ['Powdered Juice & Tea', /\b(?:powdered (?:juice|iced? tea)|juice powder|instant (?:juice|tea)|drink mix|fruit drink powder|tang|nestea|eight o clock|iced tea sachet|juice sachet)\b/],
  ['Energy & Sports Drinks', /\b(?:energy drinks?|sports? drinks?|cobra(?: energy)?|sting(?: energy)?|red bull|gatorade|pocari sweat|extra joss|lipovitan|powerade)\b/],
@@ -40,6 +41,12 @@ export function suggestCategory(item,examples=[]){
  if(item?.category_manual&&CATEGORY_ORDER.includes(existing))
   return {category:existing,confidence:'existing',reason:'Owner-selected category',source:'catalog'};
  const label=normalize(name+' '+brand).replace(/\b(?:zero sugar|sugar free|no sugar)\b/g,'');
+ // Tobacco brand-only names are ambiguous with food brands. For these labels,
+ // require a packet size typical of a cigarette pack, not a seafood can.
+ if(/\b(?:san marino (?:orig|original)|fort m[ea]nth?ol|platinum (?:gold|red))\b/.test(label)&&
+  /^(?:10|12|20|25|30)\s*(?:s|sticks?|cigarettes?|pcs)?$/i.test(String(item.pack_size||'').trim()))
+  return {category:'Cigarettes & Tobacco',confidence:'pack-and-label',reason:'Tobacco label + pack size',source:'local rules'};
+
  for(const [category,re] of rules){if(re.test(label))return {category,confidence:'keyword',reason:'Matched product name or brand',source:'local rules'}}
  // Nearest labeled examples can identify house brands absent from the dictionary.
  const words=new Set(terms(name+' '+brand).filter(w=>!/[0-9]/.test(w)));
