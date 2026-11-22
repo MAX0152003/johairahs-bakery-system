@@ -51,12 +51,12 @@ test('OCR only proposes exact package variants and requires clear sellable-piece
 });
 test('Owner review restored compact rows and still requires explicit Staff submission',()=>{
  const script=load('staff-estimate-approval.js'),css=load('catalog-workflow-v50.css');
- assert.ok(script.includes("className='staff-estimate-v50'"));
+ assert.ok(script.includes("className='staff-estimate-v50 staff-estimate-v59'"));
  assert.ok(script.includes('staff-estimate-row'));
  assert.ok(script.includes("eq('submission_action','explicit_staff_estimate')"));
  assert.ok(!script.includes("document.addEventListener('submit'"));
  assert.ok(script.includes("review_staff_estimate_group"));
- assert.ok(script.includes('estimates · choose one'));
+ assert.ok(script.includes('matching Staff estimates · choose one'));
  assert.ok(css.includes('max-height:326px'));
  assert.ok(css.includes('object-fit:contain!important'));
  assert.ok(css.includes('overflow-x:hidden!important'));

@@ -1,0 +1,21 @@
+/* V58: unified photo editor with stable vertical scrolling. */
+html:has(#editExistingProduct),body:has(#editExistingProduct){overflow:hidden!important;overscroll-behavior:none}
+#editExistingProduct.product-manager-cover{width:100vw!important;max-width:100vw!important;height:100dvh!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important;touch-action:pan-y!important}
+#editExistingProduct .product-manager-modal{min-width:0!important;max-width:calc(100vw - 24px)!important;max-height:calc(100dvh - 24px)!important;overscroll-behavior:contain!important}
+#editExistingProduct .product-manager-scroll{max-width:100%!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important;touch-action:pan-y!important}
+#editExistingProduct .product-manager-image-link{margin:12px 0 0!important;padding:12px 0 0!important;border-top:1px solid #eee6db}
+#editExistingProduct .product-manager-image-link input{box-sizing:border-box!important;width:100%!important;max-width:100%!important;margin:6px 0 0!important;min-height:38px!important}
+#editExistingProduct .product-manager-media{border-bottom:0!important}
+#editExistingProduct .product-manager-save{position:sticky;bottom:-1px;z-index:4;min-width:0;padding:11px 0 12px!important;background:#fff;border-top:1px solid #eee5dc}
+#editExistingProduct .product-manager-save .btn{min-width:140px}
+#editExistingProduct .product-manager-upload,#editExistingProduct .product-manager-upload>*{min-width:0}
+html,body,#app{width:100%;max-width:100%;overflow-x:clip}
+@media(max-width:560px){
+ #editExistingProduct .product-manager-modal{max-width:100vw!important;max-height:100dvh!important}
+ #editExistingProduct .product-manager-save{padding-bottom:max(12px,env(safe-area-inset-bottom))!important}
+ #editExistingProduct .product-manager-media .photo-library-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-height:560px) and (orientation:landscape){
+ #editExistingProduct .product-manager-cover{align-items:center!important}
+ #editExistingProduct .product-manager-modal{max-height:96dvh!important}
+}

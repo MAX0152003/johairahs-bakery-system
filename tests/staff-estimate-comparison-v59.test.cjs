@@ -25,7 +25,7 @@ test('Public retail prices appear only for verified matching product and pack, n
  ]);
  assert.equal(references.length,1);
  assert.equal(references[0].price,19);
- assert.equal(selectOnlineReferences({...item,barcode:'',pack_size:''},[record('', '27g',19)]).length,0);
+ assert.equal(selectOnlineReferences({...item,product_name:'Kopiko Brown',barcode:'',pack_size:''},[record('', '27g',19)]).length,0);
 });
 test('Receipt cost comes strictly from posted supplier receipts at the same product ID',async()=>{
  const {postedReceiptEvidence,difference}=await import('../staff-estimate-evidence-v59.js');
@@ -82,7 +82,7 @@ test('Pricing comparisons use free reference APIs lazily and protect mobile perf
  assert.ok(src.includes("const backend='https://johairahs-bakery-ai-preview.onrender.com'"));
  assert.ok(src.includes("if('IntersectionObserver' in window)"));
  assert.ok(src.includes('sampled<3'));
- assert.ok(src.includes('Date.now()-existing.when<180000'));
+ assert.ok(src.includes('now-existing.when<180000'));
  assert.ok(src.includes("receiptFor(item,catalog)"));
  assert.ok(src.includes("staff-estimate-expand[open] :focus:is(input,textarea,select)"));
  const html=read('index.html'),sw=read('sw.js');

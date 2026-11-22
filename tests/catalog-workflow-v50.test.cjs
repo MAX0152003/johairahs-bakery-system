@@ -7,13 +7,14 @@ test('Owner estimates are short rows with one scrollable list and price confirma
  assert.match(q,/resolve_existing_staff_estimates/);
  assert.match(q,/submission_action','explicit_staff_estimate/);
  assert.match(q,/review_staff_estimate_group/);
- assert.match(q,/original>=2\?original\.toFixed\(2\):''/);
+ assert.match(q,/staff-estimate-expand/);
+ assert.match(q,/name="owner_price"/);
  assert.match(css,/max-height:326px/);
  assert.match(css,/object-fit:contain/);
 });
 test('Existing catalog matches are excluded and their audit history is kept',()=>{
  const q=file('staff-estimate-approval.js'),sql=file('supabase/v50_merge_exact_catalog_duplicates.sql');
- assert.match(q,/withoutDuplicates=/);
+ assert.match(q,/groupEstimates\(\(estimates\.data/);
  assert.match(q,/existingCatalogProduct/);
  assert.match(sql,/status='merged'/);
  assert.match(sql,/catalog_product_id=matches.product_id/);
