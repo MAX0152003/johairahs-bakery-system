@@ -473,11 +473,11 @@ function bindReceiptPackaging(){
   return result;
  };
  panel.addEventListener('input',e=>{
-  if(e.target!==checkbox&&e.isTrusted)checkbox.checked=false;
+  if(e.target!==checkbox&&e.isTrusted){checkbox.checked=false;form.dataset.packApplied='false';}
   update();
  });
  panel.addEventListener('change',event=>{
-  if(event.target!==checkbox)checkbox.checked=false;
+  if(event.target!==checkbox){checkbox.checked=false;form.dataset.packApplied='false';}
   update();
  });
  $('#applyPackConversion')?.addEventListener('click',()=>{
@@ -485,17 +485,42 @@ function bindReceiptPackaging(){
   if(!result.complete||!checkbox.checked)return warn('Verify the package multipliers and tick the confirmation first.');
   form.elements.namedItem('quantity').value=String(result.units);
   form.elements.namedItem('line_cost').value=result.lineCost.toFixed(2);
+  form.dataset.packApplied='true';
   warn('Package arithmetic verified. Check product and save the draft item.',true);
  });
+
+ const copyVerifiedRule=(rule,{copyCount=false}={})=>{
+  for(const k of ['outerQty','outerName','perOuter','innerName','perInner','unitName']){
+   if(k==='outerQty'&&!copyCount)continue;
+   const field=form.elements.namedItem(({outerQty:'outer_qty',outerName:'outer_name',
+    perOuter:'per_outer',innerName:'inner_name',perInner:'per_inner',unitName:'unit_name'})[k]);
+   if(field)field.value=String(rule[k]||'');
+  }
+  panel.open=true;checkbox.checked=false;form.dataset.packApplied='false';update();
+ };
  $('#useVerifiedPack')?.addEventListener('click',()=>{
   const rule=previousVerifiedPackaging(form.elements.namedItem('product_id').value);
   if(!rule)return warn('No posted receipt with verified packaging for this exact product.');
-  for(const k of ['outerQty','outerName','perOuter','innerName','perInner','unitName']){
-   const field=form.elements.namedItem(({outerQty:'outer_qty',outerName:'outer_name',perOuter:'per_outer',innerName:'inner_name',perInner:'per_inner',unitName:'unit_name'})[k]);
-   if(field)field.value=String(rule[k]||'');
+  copyVerifiedRule(rule,{copyCount:false});
+  warn('Previous verified multipliers copied. Enter this shipment quantity and cost.',true);
+ });
+ form.elements.namedItem('product_id')?.addEventListener('change',e=>{
+  // Switching product invalidates any previously verified conversion for
+  // another variant. Previous receipt evidence may only prefill multipliers.
+  const selected=e.target.value;
+  form.dataset.packApplied='false';checkbox.checked=false;
+  for(const key of ['outer_qty','per_outer','per_inner','quoted_cost']){
+   const field=form.elements.namedItem(key);
+   if(field)field.value=key==='per_inner'?'1':'';
   }
-  checkbox.checked=false;update();
-  warn('Previous multipliers copied. Recheck physical packaging for this shipment.',true);
+  form.elements.namedItem('quantity').value='';
+  form.elements.namedItem('line_cost').value='';
+  panel.open=false;
+  const rule=previousVerifiedPackaging(selected);
+  if(!rule){update();return;}
+  copyVerifiedRule(rule,{copyCount:false});
+  const status=$('#smartPackResult');
+  if(status)status.textContent='Previous verified packaging found. Enter this receipt quantity and price, then confirm.';
  });
  update();
 }
@@ -1205,6 +1230,7 @@ function offlineSalesPanel(){
  const rows=offlineSales();
  return rows.length?'<div class="offline-sale-queue"><strong>'+rows.length+' queued cash sale(s)</strong>'+
   '<small>Payment confirmed locally · stock not deducted until server validation</small>'+
+  (rows.find(x=>x.error)?'<small class="smart-warning">Needs review: '+html(rows.find(x=>x.error).error)+'</small>':'')+
   '<div class="smart-actions"><button type="button" class="btn small" id="syncQueuedSales" '+(state.offline?'disabled':'')+
   '>Sync safely</button><button type="button" class="btn outline small" id="discardQueuedSales">Discard queued sale</button></div></div>':
   (state.offline?'<div class="offline-sale-queue"><strong>Offline cashier</strong><small>Cash sales can be queued after payment. Stock updates once a connection returns.</small></div>':'');
@@ -2215,7 +2241,7 @@ $('#addPurchaseItem')?.addEventListener('submit',e=>{
   e.preventDefault();const el=e.currentTarget,f=form(el);
   task(async()=>{
    let packaging_detail={};
-   if($('#smartPackagingPanel')?.open){
+   if($('#smartPackagingPanel')?.open||el.dataset.packApplied==='true'){
     const result=packagingPreview(el);
     if(!result.complete||!el.elements.namedItem('confirm_pack')?.checked)
      throw Error('Confirm each packaging multiplier, the receipt price basis, and the actual line amount.');
