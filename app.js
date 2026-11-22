@@ -7,6 +7,7 @@ import {captureProductFrame, photoQuality, readBarcodeFromPhoto, readProductLabe
 import {openProductProposal} from './staff-product-drafts.js?v=56';
 import {postedUnitEvidence,receiptSuggestions,receiptArithmeticHints,costComparison} from './receipt-cost-assist.js?v=49';
 import {createSavedBarcodeScans, savedBarcodeKey} from './saved-barcode-scans.js';
+import {rankBrandDirectory} from './brand-directory-v57.js';
 const config=window.JOHAIRAH_CONFIG||{};
 const configured=config.url?.startsWith('https://') && config.publishableKey && !config.publishableKey.startsWith('REPLACE_');
 const db=configured?createClient(config.url,config.publishableKey,{auth:{persistSession:true,autoRefreshToken:true}}):null;
@@ -14,7 +15,7 @@ const $=s=>document.querySelector(s);
 const html=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const peso=n=>'₱'+(Number(n)||0).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
 const fmtDate=s=>s?new Date(s).toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'}):'—';
-const state={user:null,profile:null,page:'dashboard',products:[],suppliers:[],stock:[],costs:[],purchases:[],purchaseItems:[],sales:[],saleItems:[],saleCosts:[],priceHistory:[],cart:[],search:'',lookup:null,selectedPurchase:null,notice:'',busy:false,scanning:false,setupOpen:null,authTab:'login',authMessage:'',activateType:'owner',team:[],staffInvites:[],newStaffCode:null,externalResults:[],externalLoading:false,externalError:'',externalQuery:'',ocrText:'',aiSuggestions:[],cameraMessage:'',scanPreviewUrl:null,scanPreviewPending:false,mobileNavOpen:false,refunds:[],refundItems:[],refundCodeConfigured:false,referenceIndex:null,staffEstimate:null,publicSources:[],publicStatus:'',discoveries:[],discoverySources:[],discoveryMatches:[],staffEstimateRecords:[],selectedDiscovery:null,discoveryFilter:'published',discoverySaveNotice:'',reviewLastRead:'2000-01-01T00:00:00Z',offline:false,cacheAsOf:null,productPhotos:[],activeProductPhoto:null,photoProcessing:false,cutoutCache:new Map(),scanIdentity:null,aiReference:null,staffCatalogSearch:'',staffCatalogCategory:'All',ownerCatalogCategory:'All',ownerCatalogArchivedOnly:false,scanPhotoFile:null,scanFeedback:''};
+const state={user:null,profile:null,page:'dashboard',products:[],brandReferences:[],suppliers:[],stock:[],costs:[],purchases:[],purchaseItems:[],sales:[],saleItems:[],saleCosts:[],priceHistory:[],cart:[],search:'',lookup:null,selectedPurchase:null,notice:'',busy:false,scanning:false,setupOpen:null,authTab:'login',authMessage:'',activateType:'owner',team:[],staffInvites:[],newStaffCode:null,externalResults:[],externalLoading:false,externalError:'',externalQuery:'',ocrText:'',aiSuggestions:[],cameraMessage:'',scanPreviewUrl:null,scanPreviewPending:false,mobileNavOpen:false,refunds:[],refundItems:[],refundCodeConfigured:false,referenceIndex:null,staffEstimate:null,publicSources:[],publicStatus:'',discoveries:[],discoverySources:[],discoveryMatches:[],staffEstimateRecords:[],selectedDiscovery:null,discoveryFilter:'published',discoverySaveNotice:'',reviewLastRead:'2000-01-01T00:00:00Z',offline:false,cacheAsOf:null,productPhotos:[],activeProductPhoto:null,photoProcessing:false,cutoutCache:new Map(),scanIdentity:null,aiReference:null,staffCatalogSearch:'',staffCatalogCategory:'All',ownerCatalogCategory:'All',ownerCatalogArchivedOnly:false,scanPhotoFile:null,scanFeedback:''};
 const icon={dashboard:'▦',products:'▤',suppliers:'♧',receipts:'▧',pricing:'₱',inventory:'▣',compare:'↗',sales:'▥',lookup:'▦',checkout:'◫',transactions:'◷',team:'♟',profile:'♙'};
 const title={catalog:'Staff catalog',discoveries:'Product review',dashboard:'Overview',products:'Product catalog',suppliers:'Suppliers',receipts:'Supplier receipts',pricing:'Selling prices',inventory:'Inventory',compare:'Supplier comparison',sales:'Sales & profit',lookup:'Price lookup',checkout:'Cashier',transactions:'My transactions',team:'Team & access',profile:'My profile'};
 const navOwner=['lookup','discoveries','dashboard','products','receipts','pricing','inventory','suppliers','compare','sales','team','checkout','profile'];
@@ -37,14 +38,17 @@ function persistApprovedCache(){
  if(!state.user?.id||!state.profile||state.offline)return;
  try{const record={savedAt:new Date().toISOString(),userId:state.user.id,
   profile:{user_id:state.user.id,full_name:state.profile.full_name,role:state.profile.role,active:true},
-  products:state.products.filter(p=>p.active!==false).map(p=>({id:p.id,name:p.name,sku:p.sku,barcode:p.barcode,brand:p.brand,aliases:p.aliases||[],pack_size:p.pack_size,unit:p.unit,category:p.category,category_manual:p.category_manual,merged_skus:p.merged_skus,image_url:p.image_url,description:p.description,selling_price:p.selling_price,active:p.active}))};
+  products:state.products.filter(p=>p.active!==false).map(p=>({id:p.id,name:p.name,sku:p.sku,barcode:p.barcode,brand:p.brand,aliases:p.aliases||[],pack_size:p.pack_size,unit:p.unit,category:p.category,category_manual:p.category_manual,merged_skus:p.merged_skus,image_url:p.image_url,description:p.description,selling_price:p.selling_price,active:p.active})),
+  brandReferences:state.brandReferences};
   localStorage.setItem(cacheKey(state.user.id),JSON.stringify(record));state.cacheAsOf=record.savedAt;}catch{}
 }
 function restoreOfflineCache(session){
  if(!session?.user?.id||!session?.access_token||!session?.expires_at||session.expires_at*1000<=Date.now())return false;
  try{const c=JSON.parse(localStorage.getItem(cacheKey(session.user.id))||'null');
   if(!c||c.userId!==session.user.id||!c.profile?.active||!Array.isArray(c.products))return false;
-  state.user=session.user;state.profile=c.profile;state.products=c.products;state.offline=true;state.cacheAsOf=c.savedAt;
+  state.user=session.user;state.profile=c.profile;state.products=c.products;
+  state.brandReferences=Array.isArray(c.brandReferences)?c.brandReferences:[];
+  state.offline=true;state.cacheAsOf=c.savedAt;
   state.page='lookup';state.search='';state.referenceIndex=null;state.lookup=null;return true;}catch{return false}
 }
 function nameTokens(x){return String(x||'').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,' ').trim().split(/\s+/).filter(Boolean)}
@@ -123,7 +127,11 @@ function bindAutomaticCategory(editor){
  showCategory();
 }
 async function query(t,fields='*',opts={}){let q=db.from(t).select(fields);if(opts.order)q=q.order(opts.order,{ascending:false});if(opts.limit)q=q.limit(opts.limit);const {data,error}=await q;if(error)throw error;return data||[]}
-async function load(){if(!state.profile)return;if(state.offline){render();return;}try{const [basic,productPhotos]=await Promise.all([query('products','*',{order:'created_at'}),query('product_photos','id,product_id,storage_path,angle,is_primary,created_at',{order:'created_at'})]);state.products=basic;state.productPhotos=productPhotos;
+async function load(){if(!state.profile)return;if(state.offline){render();return;}try{const [basic,productPhotos,brandReferences]=await Promise.all([
+  query('products','*',{order:'created_at'}),
+  query('product_photos','id,product_id,storage_path,angle,is_primary,created_at',{order:'created_at'}),
+  query('brand_product_reference','ref_key,department,segment,brand,product_line,entry_kind,search_terms,regulatory_note',{limit:500}).catch(()=>state.brandReferences)
+ ]);state.products=basic;state.productPhotos=productPhotos;state.brandReferences=brandReferences;
  if(owner()){const [suppliers,stock,costs,purchases,items,sales,lines,ct,prices,team,staffInvites,discoveries,discoverySources,discoveryMatches,staffEstimateRecords]=await Promise.all([
  query('suppliers'),query('stock_balances'),query('product_costs'),query('purchases','*',{order:'created_at'}),query('purchase_items'),query('sales','*',{order:'created_at'}),query('sale_items'),query('sale_costs'),query('price_history','*',{order:'changed_at'}),query('profiles','user_id,full_name,role,active,created_at'),query('staff_invites','id,created_at,expires_at,used_at,revoked_at',{order:'created_at'}),query('product_discoveries','*',{order:'last_seen',limit:250}),query('product_discovery_sources','*',{order:'last_seen',limit:1000}),query('discovery_match_flags','*',{limit:1000}),query('staff_price_estimates','id,product_name,brand,pack_size,barcode,status,submission_action',{order:'created_at',limit:500}).then(rows=>rows.filter(row=>row.submission_action==='explicit_staff_estimate')).catch(()=>[])]);
  Object.assign(state,{suppliers,stock,costs,purchases,purchaseItems:items,sales,saleItems:lines,saleCosts:ct,priceHistory:prices,team,staffInvites,discoveries,discoverySources,discoveryMatches,staffEstimateRecords});
@@ -247,7 +255,7 @@ function productTable(){
 function catalogPage(){
  const groups=groupCatalog(state.products,state.staffCatalogSearch,state.staffCatalogCategory);
  const options=['All',...CATEGORY_ORDER].map(c=>`<button type="button" class="category-chip ${state.staffCatalogCategory===c?'selected':''}" data-catalog-category="${html(c)}" aria-pressed="${state.staffCatalogCategory===c}">${html(c)}</button>`).join('');
- return `<section class="panel staff-catalog-page"><div class="sectiontop"><div><span class="eyebrow">APPROVED STORE PRODUCTS</span><h2>Store catalog <span class="muted">${state.products.filter(p=>p.active!==false).length} products</span></h2></div></div><label class="catalog-search-box">${uiIcon('lookup')}<input id="staffCatalogSearch" class="searchinput" maxlength="90" autocomplete="off" placeholder="Find product, brand, SKU or barcode" aria-label="Search all approved catalog products" value="${html(state.staffCatalogSearch)}"/></label><div class="category-chip-list" role="group" aria-label="Catalog categories">${options}</div><div id="staffCatalogResults" class="staff-catalog-results">${staffCatalogResults(groups)}</div><div id="staffCatalogSuggestions" aria-live="polite">${staffCatalogSuggestions()}</div></section>`;
+ return `<section class="panel staff-catalog-page"><div class="sectiontop"><div><span class="eyebrow">APPROVED STORE PRODUCTS</span><h2>Store catalog <span class="muted">${state.products.filter(p=>p.active!==false).length} products</span></h2></div><button type="button" class="btn outline small" data-browse-brands>Browse brands</button></div><label class="catalog-search-box">${uiIcon('lookup')}<input id="staffCatalogSearch" class="searchinput" maxlength="90" autocomplete="off" placeholder="Find product, brand, SKU or barcode" aria-label="Search all approved catalog products" value="${html(state.staffCatalogSearch)}"/></label><div class="category-chip-list" role="group" aria-label="Catalog categories">${options}</div><div id="staffCatalogResults" class="staff-catalog-results">${staffCatalogResults(groups)}</div><div id="staffCatalogSuggestions" aria-live="polite">${staffCatalogSuggestions()}</div></section>`;
 }
 function staffCatalogResults(groups=groupCatalog(state.products,state.staffCatalogSearch,state.staffCatalogCategory)){
  if(!groups.length)return empty('No matching products','Try a different product name or category.');
@@ -617,7 +625,7 @@ function priceDetailView(){
 function lookupPage(){
  const searched=state.search.trim().length>0;
  return `<div class="lookup-layout lookup-v6"><section class="panel lookup-workspace">
-  <div class="sectiontop compact-heading lookup-title"><div><span class="eyebrow">PRICE LOOKUP</span><h2>Find an item</h2></div>${savedScansButton()}</div>
+  <div class="sectiontop compact-heading lookup-title"><div><span class="eyebrow">PRICE LOOKUP</span><h2>Find an item</h2></div><div class="brand-directory-actions"><button type="button" class="btn outline small" data-browse-brands>Browse brands</button>${savedScansButton()}</div></div>
   ${state.offline?`<div class="offline-hint" role="status">${uiIcon('lookup')} Offline lookup · Last synced ${html(state.cacheAsOf?new Date(state.cacheAsOf).toLocaleString('en-PH'):'unknown')} · Prices may have changed. Checkout disabled.</div>`:''}<div class="lookup-entry"><div class="searchbar-wrap"><svg class="search-inline-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="scanInput" class="searchinput" maxlength="90" value="${html(state.search)}" placeholder="Search product, brand, weight or barcode" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-label="Search by product name, weight, brand or barcode"/><button type="button" id="clearSearch" class="clear-search" aria-label="Clear search">✕</button></div>
    <div class="lookup-controls"><button type="button" class="btn camera-cta" id="cameraScan"><svg class="scan-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M3 12h18M8 9v6m3-6v6m3-6v6"/></svg> Scan / identify</button><button type="button" class="btn light" id="lookupSubmit">Search</button></div></div>
    <p class="saved-scan-feedback" data-scan-feedback role="status" ${scanSavedMessage?'':'hidden'}>${html(scanSavedMessage)}</p>
@@ -631,6 +639,63 @@ function lookupPage(){
   </section>
   </section><aside class="lookup-side"><section class="panel price-panel price-v6" id="pricePanel">${priceDetailView()}</section></aside></div>`;
 }
+// The Owner-supplied directory is only a spelling/product-line reference.
+ // It cannot create sellable inventory or provide a product price.
+function brandReferenceMarkup(query,limit=9){
+ const hits=rankBrandDirectory(state.brandReferences,query,limit);
+ if(!hits.length)return '';
+ return '<section class="brand-reference-matches" aria-label="Saved brand directory matches">'+
+  '<div class="brand-reference-heading"><strong>Brand directory</strong><small>'+hits.length+' names · unverified SKUs</small></div>'+
+  '<div class="brand-reference-grid">'+hits.map(brandReferenceCard).join('')+'</div></section>';
+}
+function brandReferenceCard(item){
+ const title=item.product_line?item.brand+' · '+item.product_line:item.brand;
+ const regulatory=item.regulatory_note?' · Restricted-category reference':'';
+ return '<button type="button" class="brand-reference-row" data-brand-ref="'+html(item.ref_key)+'">'+
+  '<span class="brand-reference-label"><strong>'+html(title)+'</strong><small>'+html(item.segment+regulatory)+'</small></span>'+
+  '<span class="brand-reference-action">Find item</span></button>';
+}
+function chooseBrandReference(item){
+ if(!item)return;
+ const query=[item.brand,item.product_line].filter(Boolean).join(' ').slice(0,90);
+ state.page='lookup';state.search=query;state.lookup=null;state.referenceIndex=null;state.staffEstimate=null;
+ state.externalResults=[];state.externalQuery='';state.externalError='';
+ render();schedulePublicSearch(query,true);
+}
+function openBrandDirectory(opener){
+ const dialog=document.createElement('dialog');
+ dialog.className='brand-directory-dialog';
+ dialog.setAttribute('aria-labelledby','brandDirectoryTitle');
+ dialog.innerHTML='<div class="brand-directory-head"><div><span class="eyebrow">OWNER-PROVIDED REFERENCES</span><h2 id="brandDirectoryTitle">Browse brands</h2></div><button type="button" class="brand-directory-close" aria-label="Close brand directory">✕</button></div>'+
+  '<label class="brand-directory-search-label" for="brandDirectoryFilter">Search brand or product line</label>'+
+  '<input type="search" id="brandDirectoryFilter" placeholder="e.g. Piattos, Milo, Dove, Biogesic" autocomplete="off">'+
+  '<p class="brand-directory-counter" role="status"></p>'+
+  '<div class="brand-directory-scroll"><div class="brand-directory-grid"></div></div>'+
+  '<p class="brand-directory-footer">Reference names only. Exact products, package sizes and Owner-approved prices must be verified.</p>';
+ document.body.append(dialog);
+ const search=dialog.querySelector('#brandDirectoryFilter'),list=dialog.querySelector('.brand-directory-grid');
+ const refresh=()=>{
+  const q=search.value.trim();
+  const matches=q?rankBrandDirectory(state.brandReferences,q,70):state.brandReferences.slice(0,70);
+  list.innerHTML=matches.map(brandReferenceCard).join('')||'<p class="muted">No matching brand in this directory.</p>';
+  dialog.querySelector('.brand-directory-counter').textContent='Showing '+matches.length+' of '+state.brandReferences.length+' saved references'+(!q?' · Type to find more':'');
+ };
+ search.addEventListener('input',refresh);
+ dialog.querySelector('.brand-directory-close').onclick=()=>dialog.close();
+ dialog.addEventListener('close',()=>{dialog.remove();opener?.focus({preventScroll:true})},{once:true});
+ dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
+ refresh();dialog.showModal();search.focus({preventScroll:true});
+}
+document.addEventListener('click',event=>{
+ const browse=event.target.closest('[data-browse-brands]');
+ if(browse){openBrandDirectory(browse);return}
+ const button=event.target.closest('[data-brand-ref]');
+ if(!button)return;
+ const found=state.brandReferences.find(row=>row.ref_key===button.dataset.brandRef);
+ if(!found)return;
+ button.closest('dialog.brand-directory-dialog')?.close();
+ chooseBrandReference(found);
+});
 function lookupResults(){
  if(!state.search.trim())return '';
  const rows=searchProducts().map(p=>({score:scoreProduct(p,state.search),store:true,html:resultCards([p])}));
@@ -657,6 +722,7 @@ function lookupResults(){
     productRetailLinks(state.search)+'</details>':'';
  return (approved?`<section class="lookup-result-group approved-match-group"><div class="lookup-group-heading"><strong>${uiIcon('check')} Owner-approved catalog</strong><span>${rows.filter(r=>r.store).length} matched</span></div><div class="approved-match-list">${approved}</div></section>`:'')+
  (publicCards?`<section class="lookup-result-group public-match-group"><div class="lookup-group-heading"><strong>${uiIcon('products')} Public product references</strong><span>${rows.filter(r=>!r.store).length} items · unverified</span></div><div class="public-reference-list">${publicCards}</div></section>`:'')+
+ (brandReferenceMarkup(state.search))+
  (smartSummary?smartSummary:'')+(notice?`<p class="online-empty" role="status">${html(notice)}</p>${state.externalError?'<button type="button" class="btn outline small" id="retryPublicSearch">Retry internet search</button>':''}`:'')+
  (currentQuery&&!state.offline&&!state.externalLoading&&!rows.length?manualEstimateButton():'')+productDiscovery;
 }
@@ -676,11 +742,12 @@ function staffCatalogHasMatch(query){
 }
 function staffCatalogSuggestions(){
  const query=publicSearchTerm();
+ const directory=brandReferenceMarkup(query,7);
  if(state.offline||query.length<3||state.externalQuery!==query||staffCatalogHasMatch(query))return '';
  if(state.externalLoading)return '<p class="online-empty" role="status">Finding product suggestions…</p>';
- if(!state.externalResults.length)return '<p class="online-empty">'+html(state.externalError||'No matching product reference found.')+'</p>'+
+ if(!state.externalResults.length)return directory+'<p class="online-empty">'+html(state.externalError||'No matching product reference found.')+'</p>'+
   manualEstimateButton();
- return '<section class="lookup-result-group public-match-group"><div class="lookup-group-heading"><strong>Public product suggestions</strong></div>'+
+ return directory+'<section class="lookup-result-group public-match-group"><div class="lookup-group-heading"><strong>Public product suggestions</strong></div>'+
   '<div class="public-reference-list">'+state.externalResults.slice(0,12).map(publicReferenceRow).join('')+'</div></section>';
 }
 function showPriceDialog(opener){
