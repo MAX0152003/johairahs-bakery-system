@@ -1,0 +1,15 @@
+/* V69 — fast first paint and clean product photography across screen sizes. */
+.boot-shell{min-height:100dvh;display:grid;place-content:center;gap:10px;text-align:center;background:#fffdf9;color:#422f20;padding:18px;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+.boot-shell strong{font-size:clamp(19px,2.4vw,27px);letter-spacing:-.035em;font-weight:760}
+.boot-shell span{font-size:12px;color:#89715d}
+.boot-shell .boot-track{width:160px;height:3px;border-radius:50px;background:#ede5dc;overflow:hidden;justify-self:center}
+.boot-track::after{content:'';display:block;background:#b87d4d;width:40%;height:100%;animation:bakery-ready 1.2s ease-in-out infinite alternate}
+@keyframes bakery-ready{from{transform:translateX(-25%)}to{transform:translateX(210%)}}
+.catalog-approved-dialog img.item-photo,.staff-catalog-page img.item-photo,.staff-product-tile img,.reference-product img.public-photo,.public-reference-card img.public-photo,.discovery-photo,.product-display-stage img.item-photo{
+ background:#fff!important;object-fit:contain!important;object-position:center center!important;
+ border-radius:10px;max-width:100%
+}
+.catalog-photo-compare-dialog .photo-compare-option img{background:#fff;object-fit:contain}
+.offline-hint{line-height:1.5;word-break:normal}
+@media(max-width:540px){.boot-shell{padding:16px}.offline-hint{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.boot-track::after{animation:none}}
