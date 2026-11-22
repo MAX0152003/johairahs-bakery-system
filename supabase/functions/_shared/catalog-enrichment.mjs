@@ -10,7 +10,7 @@ const sources = [
 ];
 const fields = 'code,product_name,product_name_en,generic_name,brands,quantity,categories,image_front_url,image_front_small_url,image_url,last_modified_t';
 const headers = { Accept: 'application/json', 'User-Agent': 'JohairahsBakeryEnrichment/2.0' };
-const catalogReferenceApis=['https://johairahs-bakery-ai-preview.onrender.com/api/public-image','https://johairahs-bakery-system.vercel.app/api/public-image'];
+const catalogReferenceApis=['https://johairahs-bakery-system.vercel.app/api/public-image','https://johairahs-bakery-ai-preview.onrender.com/api/public-image'];
 const clean = (value, limit = 180) => String(value ?? '').replace(/[\x00-\x1f\x7f]/g, '').trim().slice(0, limit);
 const norm = value => clean(value, 400).normalize('NFKD').toLowerCase()
   .replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
@@ -141,6 +141,9 @@ function verifiedSourcePage(value) {
     if (url.protocol !== 'https:' || url.port || url.username || url.password) return '';
     if (/^world\.open(?:food|products|beauty|petfood)facts\.org$/.test(url.hostname) && /^\/product\/\d{8,14}(\/|$)/.test(url.pathname)) return url.href;
     if (url.hostname === 'www.daily.com.ph' && /^\/categories\/p\/\d+-[a-z0-9-]+\.html$/i.test(url.pathname)) return url.href;
+    if (url.hostname === 'store.iloilosupermart.com' && /^\/product\/[a-z0-9-]+\/?$/i.test(url.pathname)) return url.href;
+    if (url.hostname === 'www.emmaflordrug.com' && /^\/product-page\/[a-z0-9-]+\/?$/i.test(url.pathname)) return url.href;
+    if (url.hostname === 'www.merrymartwholesale.com' && /^\/products\/[a-z0-9-]+\/?$/i.test(url.pathname)) return url.href;
   } catch { /* The response must contain a supported product page. */ }
   return '';
 }
@@ -272,7 +275,7 @@ export async function enrichCatalogProduct(db, product, {
     }
   }
 
-  const photo = await betterCatalogPhoto(p, matches, { fetcher, allowRetail: background });
+  const photo = await betterCatalogPhoto(p, matches, { fetcher, allowRetail: true });
   if (photo) {
     set('image_url', photo.url);
     set('image_source_url', photo.sourceUrl);
