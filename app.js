@@ -438,7 +438,7 @@ function productPriceTools(ref){
  const exactBarcode=validGtin(ref?.code)?String(ref.code):'';
  const productName=[ref?.brands,ref?.product_name,ref?.quantity].filter(Boolean).join(' ').slice(0,100);
  return `<details class="product-price-tools" data-price-tools>
-  <summary>${uiIcon('search')} Compare product prices</summary>
+  <summary>${uiIcon('compare')} Compare product prices</summary>
   ${exactBarcode?`<div class="price-observations" data-price-history data-barcode="${html(exactBarcode)}"><p>Open to check dated price records.</p></div>`:
    '<p class="price-tools-caption">Scan the product barcode to check recorded price history.</p>'}
   ${productRetailLinks(productName)}
