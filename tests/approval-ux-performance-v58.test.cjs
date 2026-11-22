@@ -25,7 +25,8 @@ test('Approved barcode scans are not submitted or displayed as pending',()=>{
  const app=read('app.js'),scans=read('saved-barcode-scans.js');
  assert.ok(app.includes('isApprovedBarcode:code=>state.products.some'));
  assert.ok(scans.includes('if (!id || !code || isApprovedBarcode(barcode)) return'));
- assert.ok(scans.includes("row.status!=='catalog'"));
+ assert.ok(scans.includes('approvedScanMatch(row,catalogProducts())'));
+ assert.ok(scans.includes('rows=rows.filter(row=>!approved(row))'));
  assert.ok(scans.includes(".neq('status','catalog')"));
  assert.ok(scans.includes('function clearApproved()'));
  const sql=read('supabase/v58_approved_scan_estimate_cleanup.sql');

@@ -3,6 +3,7 @@
  * recheck against receipt → Owner approval. Never guess a pack multiplier.
  * This module contains no paid model calls and never writes selling prices.
  */
+import {duplicateIdentity,packageIdentity,normalizedTitle} from './catalog-identity-v65.mjs';
 const str=v=>String(v??'').trim();
 export const normal=v=>str(v).normalize('NFKD').toLowerCase().replace(/[\u0300-\u036f]/g,'')
  .replace(/[^a-z0-9]+/g,' ').trim();
@@ -49,21 +50,24 @@ export function interpretReceiptLine(line){
 export function duplicateAudit(products=[]){
  const rows=products.filter(p=>p&&p.active!==false&&!p.merged_into),pairs=[];
  for(let i=0;i<rows.length;i++)for(let j=i+1;j<rows.length;j++){
-  const a=rows[i],b=rows[j];
-  const ba=str(a.barcode),bb=str(b.barcode);
-  const sizeA=normal(a.pack_size||''),sizeB=normal(b.pack_size||'');
-  if(sizeA&&sizeB&&sizeA!==sizeB)continue;
-  const brandA=normal(a.brand),brandB=normal(b.brand);
-  if(brandA&&brandB&&brandA!==brandB)continue;
-  const normalizedA=normal(a.name),normalizedB=normal(b.name);
-  const sameCode=ba&&bb&&ba===bb;
-  if(ba&&bb&&!sameCode)continue;
-  const sameName=normalizedA.length>=7&&normalizedA===normalizedB;
-  if(!sameCode&&!sameName)continue;
+  const a=rows[i],b=rows[j],match=duplicateIdentity(a,b);
+  if(!match)continue;
   const priceConflict=Number(a.selling_price)!==Number(b.selling_price);
-  pairs.push({a,b,confidence:sameCode?'barcode':'name-and-pack',
-   priceConflict,needReview:priceConflict||!sameCode||!sizeA||!sizeB,
-   reason:priceConflict?'Different Owner-approved prices':'Review identical variants and linked transactions'});
+  const packSpellingDiff=normal(a.pack_size)!==normal(b.pack_size);
+  const brandDiff=normal(a.brand)!==normal(b.brand);
+  const unitDiff=normal(a.unit)!==normal(b.unit);
+  const bothBarcodes=Boolean(a.barcode)&&Boolean(b.barcode);
+  const sameCode=bothBarcodes&&normal(a.barcode)===normal(b.barcode);
+  const missingOneCode=Boolean(a.barcode)!==Boolean(b.barcode);
+  const nameSame=normalizedTitle(a.name)===normalizedTitle(b.name);
+  const needReview=priceConflict||packSpellingDiff||brandDiff||unitDiff||
+   missingOneCode||match.barcodeConflict||!nameSame;
+  const reason=match.barcodeConflict?'Different barcodes · check variant':
+   priceConflict?'Approved prices differ':packSpellingDiff?'Packaging notation differs':
+   brandDiff?'Brand needs review':unitDiff?'Sellable unit differs':
+   !nameSame?'Similar name · verify exact label':'Likely duplicate · check stock and history';
+  pairs.push({a,b,confidence:match.confidence,priceConflict,needReview,
+   barcodeConflict:Boolean(match.barcodeConflict),reason,pack:packageIdentity(a)});
   if(pairs.length>=100)return pairs;
  }
  return pairs;

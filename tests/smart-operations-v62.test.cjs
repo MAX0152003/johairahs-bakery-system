@@ -46,7 +46,10 @@ test('Duplicates never merge distinct barcodes, pack sizes or approved prices',a
  const b={...first,id:'b',sku:'s2'};
  assert.equal(duplicateAudit([first,b]).length,1);
  assert.equal(duplicateAudit([first,b])[0].needReview,false);
- assert.equal(duplicateAudit([first,{...b,barcode:'5449000001000'}]).length,0);
+ const checkBarcodes=duplicateAudit([first,{...b,barcode:'5449000001000'}]);
+ assert.equal(checkBarcodes.length,1);
+ assert.equal(checkBarcodes[0].needReview,true);
+ assert.equal(checkBarcodes[0].barcodeConflict,true);
  assert.equal(duplicateAudit([first,{...b,pack_size:'500ml'}]).length,0);
  const conflict=duplicateAudit([first,{...b,selling_price:25}]);
  assert.equal(conflict[0].priceConflict,true);

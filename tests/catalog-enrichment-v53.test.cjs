@@ -32,8 +32,8 @@ test('brand field is editable by Owner and Staff proposal gets enrichment',()=>{
  assert.match(app,/brand:String\(values\.brand/);
  assert.match(app,/brand:f\.brand\.trim/);
  assert.match(read('staff-product-drafts.js'),/catalog-enrich/);
- assert.match(read('staff-product-drafts.js'),/const byCode=code\?catalog\.find/);
- assert.match(read('staff-product-drafts.js'),/candidates\.length===1/);
+ assert.match(read('staff-product-drafts.js'),/approvedCatalogMatch/);
+ assert.match(read('catalog-identity-v65.mjs'),/return choices.length===1/);
 });
 test('fixed responsive layouts and grocery shortcuts are loaded by PWA',()=>{
  const app=read('app.js'),html=read('index.html'),sw=read('sw.js');

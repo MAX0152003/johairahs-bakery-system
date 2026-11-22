@@ -98,7 +98,7 @@ test('Approved barcode scans resolve even when resubmitted after approval and ne
  assert.doesNotMatch(sql,/DELETE FROM public\.saved_barcode_scans/);
  const scans=read('saved-barcode-scans.js');
  assert.match(scans,/isApprovedBarcode\(barcode\)/);
- assert.match(scans,/rows=rows\.filter\(row=>row\.status!=='catalog'/);
+ assert.match(scans,/rows=rows\.filter\(row=>!approved\(row\)\)/);
 });
 test('Mobile keyboard focus no longer zooms, while user pinch-zoom stays accessible',()=>{
  const css=read('mobile-form-smart-v61.css');
