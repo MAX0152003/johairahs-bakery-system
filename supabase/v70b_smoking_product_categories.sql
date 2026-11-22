@@ -25,7 +25,7 @@ BEGIN
     aliases=array(select distinct x from unnest(coalesce(aliases,'{}')||array[rec.name]) x where length(x)>0)
   WHERE id=rec.id;
   INSERT INTO public.catalog_enrichment_events (product_id,source_name,source_url,source_barcode,changes)
-  VALUES (rec.id,'Owner-defined smoking category',null,null,
+  VALUES (rec.id,'Owner-defined smoking category','',null,
     jsonb_build_object('category',jsonb_build_object('from',rec.category,'to','Cigarettes & Tobacco'),
     'prior_name',rec.name));
  END LOOP;
