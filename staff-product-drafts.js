@@ -92,9 +92,11 @@ export function openProductProposal({db,user,catalog,notify,seed,opener}) {
  }
  function updateEvidence(){
   const price=referencePrice(matched);
-  priceSource.replaceChildren('Enter a price for Owner review.');
+  priceSource.replaceChildren('Enter a price for Owner review. The system cannot invent missing internet prices.');
   if(price){
-   priceSource.replaceChildren(sourceLink(price.source_url,`${price.source} · ${peso(price.price)}`),
+   const kind=price.kind==='observed'?'Recorded observation':price.kind==='suggested'?'Suggested retail guide':'Retail listing';
+   priceSource.replaceChildren(document.createTextNode(kind+' · Not an approved store price · '),
+    sourceLink(price.source_url,`${price.source} · ${peso(price.price)}`),
     document.createTextNode(' · '+referencePriceDate(price)));
   }
   const src=safeReferenceUrl(matched?.image_url||matched?.image_front_small_url);
@@ -125,7 +127,12 @@ export function openProductProposal({db,user,catalog,notify,seed,opener}) {
   const image=!(item.image_url||item.image_front_small_url),price=!referencePrice(item);
   if(!image&&!price)return;
   const extra=await fetchReferenceDetails(item,{image,price});
-  if(current(version)&&matched===item&&extra)useMatch(addReferenceEvidence(item,extra),basis,version);
+  if(current(version)&&matched===item&&extra){
+   const updated=addReferenceEvidence(item,extra);
+   useMatch(updated,basis,version);
+   if(!safeReferenceUrl(updated.image_url||updated.image_front_small_url)&&!uploaded.files?.length)
+    status.append(document.createTextNode(' No confirmed matching photo found; upload a product image for review.'));
+  }
  }
  function showChoices(choices,version){
   choiceList.replaceChildren();
