@@ -4,7 +4,7 @@ import {suggestCategory} from './catalog-tools.js';
 const searchCache = new Map();
 const evidenceCache = new Map();
 const sizePattern = /\b(?:\d+\s*[x×]\s*)?\d+(?:[.,]\d+)?\s*(?:kg|g|grams?|mg|ml|l|liters?|litres?|oz|pcs?|pieces?|sachets?)\b(?:\s*[x×]\s*\d+\b|\s+\d+\s*['’]?s\b)?/i;
-const normalize = value => String(value || '').normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const normalize = value => String(value || '').normalize('NFKD').toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 const nameKey = value => normalize(String(value || '').replace(sizePattern, '')).replace(/\bcoke\b/g, 'coca cola');
 export const extractPack = value => String(value || '').match(sizePattern)?.[0] || '';
 
