@@ -1,6 +1,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.95.0';
 import { recheckBarcode } from '../_shared/barcode-references.mjs';
 import { createCatalogClassifier, enrichCatalogProduct } from '../_shared/catalog-enrichment.mjs';
+import { uniqueCatalogFusion } from '../../../catalog-scan-fusion-v68.mjs';
 
 type Job = {
   barcode_key: string;
@@ -66,9 +67,27 @@ Deno.serve(async (request: Request) => {
   }
 
   const jobs = (data ?? []) as Job[];
+  // Catalog contents are read once, not once per Saved Scan.
+  const {data: approvedProducts,error: catalogError} = jobs.length
+    ? await db.from('products').select('id,name,brand,pack_size,barcode,active,merged_into')
+      .eq('active',true).is('merged_into',null).limit(2000)
+    : {data:[],error:null};
+  if(catalogError)console.error('Verified scan catalog lookup failed',catalogError.code);
   const barcodeChecks = Promise.allSettled(jobs.map(async job => {
     const productId = job.catalog_ids.length === 1 ? job.catalog_ids[0] : null;
     const result = productId ? { status: 'catalog', candidates: [] } : await recheckBarcode(job, { embed });
+    if(!productId&&!catalogError&&result.status==='reference'){
+      const fusion=uniqueCatalogFusion(job,result.candidates,approvedProducts||[]);
+      if(fusion){
+        const {data:merged,error:mergeError}=await db.rpc('apply_saved_scan_catalog_fusion_v68',{
+          p_token:token,p_barcode_key:job.barcode_key,p_product_id:fusion.product.id,
+          p_reference_code:job.barcode,p_reference_name:fusion.evidence.product_name,
+          p_reference_pack:fusion.product.pack_size
+        });
+        if(mergeError)console.error('Catalog barcode fusion rejected',mergeError.code);
+        if(merged===true)return true;
+      }
+    }
     const { data: saved, error } = await db.rpc('finish_saved_barcode_scan', {
       p_key: job.barcode_key, p_lease: job.lease_id, p_status: result.status,
       p_candidates: result.candidates, p_product_id: productId,
