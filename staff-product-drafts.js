@@ -1,5 +1,5 @@
 import {barcodeEquivalent, prepareProductPhoto, validGtin} from './product-tools.js';
-import {addReferenceEvidence, draftMatches, draftQuery, fetchReferenceDetails, proposalValues,
+import {addReferenceEvidence, draftLocalHints, draftMatches, draftQuery, fetchReferenceDetails, proposalValues,
  referencePrice, referencePriceDate, safeReferenceUrl, searchPublicProducts} from './product-assist.js';
 import {photoQuality, readBarcodeFromPhoto, readProductLabel} from './scan-assist.js';
 
@@ -19,12 +19,17 @@ export function openProductProposal({db,user,catalog,notify,seed,opener}) {
     <label>Barcode<input name="barcode" inputmode="numeric" maxlength="14" pattern="[0-9]{8,14}" placeholder="Enter the package barcode"></label>
     <label class="staff-draft-wide">Product photo<input type="file" name="photo" accept="image/png,image/jpeg,image/webp"></label>
     <div class="staff-draft-wide staff-upload-preview" hidden><img alt="Uploaded product preview"><div><strong></strong><small></small></div></div>
+    <div class="staff-draft-wide staff-photo-quality" role="status" hidden></div>
+    <details class="staff-draft-wide staff-scan-guide"><summary>Scan Quality Guide</summary>
+     <p>Use good, even lighting and keep the barcode or front label sharp. Tilt glossy packaging to remove glare, show the full pack, and hold still. If text is unclear, try another photo or enter the name and size manually.</p>
+    </details>
     <label class="staff-draft-wide staff-background-choice" hidden><input type="checkbox" id="staffRemoveBackground"> Remove plain photo background</label>
    </div>
    <div class="staff-autofill-bar">
-    <small class="staff-autofill-status" role="status">Enter a name, barcode or photo to fill product details.</small>
+    <small class="staff-autofill-status" role="status">Smart autofill: enter a product name, scan barcode or upload a photo. Review all suggested information.</small>
     <button type="button" class="staff-autofill-button">Find matches</button>
    </div>
+   <small class="staff-local-autofill" role="status">On-device suggestions are free. Barcode, photo and online price appear only when supported by a matching product source.</small>
    <div class="staff-product-choices" role="group" aria-label="Choose the product variant" hidden></div>
    <div class="staff-matched-photo" hidden><img alt="Matched public product photo" referrerpolicy="no-referrer">
     <div><strong>Public reference photo</strong><a class="staff-matched-photo-source" target="_blank" rel="noopener noreferrer"></a>
@@ -35,7 +40,7 @@ export function openProductProposal({db,user,catalog,notify,seed,opener}) {
     <label>Pack size<input name="pack_size" maxlength="60" placeholder="e.g. 250 g"></label>
     <label>Category<input name="category" maxlength="70" placeholder="General"></label>
     <label>Estimated selling price (₱)<input name="estimated_price" required type="number" min="0.01" max="200000" step="0.01" inputmode="decimal" aria-describedby="proposalPriceSource">
-     <small id="proposalPriceSource">Enter a price for Owner review.</small></label>
+     <small id="proposalPriceSource">A matched public PHP price may fill this field. If unavailable, enter your estimate for Owner review.</small></label>
     <label class="staff-draft-wide">Product details<textarea name="description" maxlength="900" rows="2" placeholder="Description or variant"></textarea></label>
    </div>
    <p>The Owner reviews the suggestion and confirms the selling price.</p>
@@ -46,6 +51,7 @@ export function openProductProposal({db,user,catalog,notify,seed,opener}) {
  const field=name=>form.elements.namedItem(name);
  const status=form.querySelector('.staff-autofill-status'),findButton=form.querySelector('.staff-autofill-button');
  const choiceList=form.querySelector('.staff-product-choices'),priceSource=form.querySelector('#proposalPriceSource');
+ const localHint=form.querySelector('.staff-local-autofill'),photoQualityNote=form.querySelector('.staff-photo-quality');
  const uploaded=field('photo'),photoPreview=form.querySelector('.staff-matched-photo');
  const photoImg=photoPreview.querySelector('img'),photoSource=photoPreview.querySelector('a');
  const uploadPreview=form.querySelector('.staff-upload-preview'),uploadImage=uploadPreview.querySelector('img');
@@ -70,6 +76,14 @@ export function openProductProposal({db,user,catalog,notify,seed,opener}) {
   if(!value||input.value.trim()&&input.value!==generated.get(name))return;
   input.value=String(value).slice(0,input.maxLength>0?input.maxLength:900);
   generated.set(name,input.value);
+ }
+ function fillLocalHints(){
+  const input=inputs(),values=draftLocalHints(input,catalog);
+  for(const [name,value] of Object.entries(values))if(name!=='source')setValue(name,value);
+  const filled=['pack_size','category'].filter(name=>generated.has(name)&&field(name).value===generated.get(name));
+  localHint.textContent=filled.length?
+   'Suggested from your text: '+filled.map(name=>name==='pack_size'?'pack size':'category').join(' and ')+'. Confirm before submitting.':
+   'Exact product details, photo and price need a matching public source. Owner approves the final selling price.';
  }
  function sourceLink(url,text){
   const link=document.createElement('a');
@@ -136,6 +150,7 @@ export function openProductProposal({db,user,catalog,notify,seed,opener}) {
   pack:field('pack_size').value.trim(),barcode:field('barcode').value.trim(),photoName:photoHint};}
  async function findMatches(){
   stopLookup();
+  fillLocalHints();
   const input=inputs(),query=draftQuery(input);
   if(query.length<3){status.textContent='Enter a product name, a valid barcode or a clear photo.';return;}
   if(!navigator.onLine){status.textContent='You can enter details while offline. Connect to look up a reference.';return;}
@@ -159,7 +174,7 @@ export function openProductProposal({db,user,catalog,notify,seed,opener}) {
  findButton.onclick=()=>void findMatches();
  for(const name of ['product_name','brand','pack_size','barcode']){
   field(name).addEventListener('input',()=>{
-   generated.delete(name);stopLookup();clearAutomaticValues();
+   generated.delete(name);stopLookup();clearAutomaticValues();fillLocalHints();
    timer=setTimeout(findMatches,1000);
   });
  }
@@ -200,6 +215,8 @@ export function openProductProposal({db,user,catalog,notify,seed,opener}) {
  async function analyzeUpload(){
   stopLookup();
   const image=uploaded.files?.[0];
+  photoQualityNote.hidden=!image;
+  if(image){photoQualityNote.textContent='Checking label photo quality…';photoQualityNote.dataset.condition='checking';}
   if(image)clearAutomaticValues();
   void updateUploadPreview();updateEvidence();
   if(!image){photoHint='';return;}
@@ -210,11 +227,16 @@ export function openProductProposal({db,user,catalog,notify,seed,opener}) {
   try{
    const [code,quality]=await Promise.all([readBarcodeFromPhoto(image),photoQuality(image)]);
    if(!dialog.open||submitting||uploaded.files?.[0]!==image)return;
+   photoQualityNote.hidden=false;
+   photoQualityNote.dataset.condition=quality?.condition||'unknown';
+   photoQualityNote.textContent=quality?.ready?'Photo clarity looks usable. Verify the detected product and pack.':
+    quality?.hint||'Check the lighting, focus and packaging before approval.';
    const label=code?{barcode:code}:await readProductLabel(image);
    if(!dialog.open||submitting||uploaded.files?.[0]!==image)return;
    if(label.barcode)setValue('barcode',label.barcode);
    if(label.name&&label.confidence>=55)photoHint=label.name;
    if(photoHint&&label.pack)setValue('pack_size',label.pack);
+   fillLocalHints();
    if(draftQuery(inputs()).length>=3)await findMatches();
    else status.textContent=quality&&!quality.ready?quality.hint:'Label was unclear. Try a closer photo or type the name.';
   }catch{
