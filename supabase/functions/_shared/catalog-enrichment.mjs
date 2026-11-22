@@ -171,6 +171,78 @@ async function retailerPhoto(product, fetcher) {
   return null;
 }
 
+
+// Authoritative retail/manufacturer metadata must be recoverable even when
+// nobody supplies an image. An image lookup may time out without blocking
+// Owner-approved catalog names, brands, variants, or category corrections.
+const metadataSources=new Set([
+ 'Nestlé MILO','Selecta Philippines','Iloilo Supermart',
+ 'Emmaflor Drugstore','MerryMart Wholesale'
+]);
+const metadataSearchAPI='https://johairahs-bakery-ai-preview.onrender.com/api/public-search';
+const variantWords=value=>label(value).split(' ').filter(word=>
+ word.length>=3&&!['the','and','for','with','product','original','regular','pack','pieces','piece',
+ 'sachet','powder','powdered','drink','classic'].includes(word));
+
+export function matchVerifiedCatalogMetadata(product,row){
+ if(!metadataSources.has(row?.source))return null;
+ const sourceUrl=verifiedSourcePage(row.source_url||row.image_source_url);
+ if(!sourceUrl||!clean(row.product_name,170))return null;
+ const before=listedPack(product.pack_size,product.name);
+ const after=listedPack(row.quantity,row.product_name);
+ if(before&&after&&before!==after)return null;
+ // Reject wholesale case names as a retail item: the 72-bottle case has a
+ // different SKU and a different meaning from a single 100mL bottle.
+ if(/\b(?:case includes|72 pcs|case of|box of|wholesale case)\b/i.test(row.product_name))return null;
+ const currentCode=clean(product.barcode,20),otherCode=clean(row.code,20);
+ if(valid(currentCode)&&valid(otherCode)&&!same(currentCode,otherCode))return null;
+ const exact=valid(currentCode)&&valid(otherCode)&&same(currentCode,otherCode);
+ const currentWords=variantWords(product.name),offeredWords=variantWords(row.product_name);
+ const shared=currentWords.filter(word=>offeredWords.includes(word)).length;
+ const enoughName=currentWords.length>0&&shared>=Math.min(2,currentWords.length)&&
+   shared/currentWords.length>=.76;
+ if(!enoughName&&!/^(unknown|unidentified|product|item)\s*\d*$/i.test(clean(product.name)))return null;
+ if(!exact&&(!before||!after||before!==after||!enoughName))return null;
+ if(product.brand&&row.brands){
+  const stored=norm(product.brand),proposed=norm(row.brands);
+  if(!compatibleBrand(stored,proposed)&&!proposed.includes(stored)&&!stored.includes(proposed))
+   return null;
+ }
+ return {name:clean(row.product_name,180),brand:clean(row.brands,100),
+  pack:clean(row.quantity,50),description:clean(row.description||row.generic_name,400),
+  category:clean(row.categories,100),source:row.source,sourceUrl,
+  match_basis:exact?'barcode':'name_and_pack_size'};
+}
+async function verifiedCatalogMetadata(product,fetcher){
+ const name=clean(product.name,95),size=listedPack(product.pack_size,product.name);
+ if(name.length<4&&!valid(product.barcode))return null;
+ const query=([name,product.pack_size].filter(Boolean).join(' ')||product.barcode).slice(0,90);
+ if(query.length<3)return null;
+ try{
+  const response=await fetcher(metadataSearchAPI+'?q='+encodeURIComponent(query),{
+   headers:{Accept:'application/json'},signal:AbortSignal.timeout(4200)
+  });
+  if(!response.ok)return null;
+  const data=await response.json();
+  const candidates=(Array.isArray(data.products)?data.products:[]).slice(0,36)
+   .map(row=>matchVerifiedCatalogMetadata(product,row)).filter(Boolean);
+  // If two different verified pages disagree about flavor/package/title,
+  // leave the approved catalog name untouched instead of guessing.
+  if(!candidates.length)return null;
+  candidates.sort((a,b)=>Number(b.match_basis==='barcode')-Number(a.match_basis==='barcode')||
+   Number(b.source==='Nestlé MILO'||b.source==='Selecta Philippines')-
+   Number(a.source==='Nestlé MILO'||a.source==='Selecta Philippines')||
+   b.name.length-a.name.length);
+  const best=candidates[0];
+  if(candidates.some(other=>other.match_basis===best.match_basis&&
+     other.source!==best.source&&
+     label(other.name)!==label(best.name)&&
+     !compatibleName(best.name,other.name)&&!compatibleName(other.name,best.name)))
+    return null;
+  return best;
+ }catch{return null}
+}
+
 // Open Food/Products/Beauty Facts data is metadata-only. Only exact
 // retailer page matches can supply an automatically selected product image.
 async function betterCatalogPhoto(product, listing, { fetcher, allowRetail }) {
@@ -223,6 +295,31 @@ export async function enrichCatalogProduct(db, product, {
   if (local.patch.brand) set('brand', local.patch.brand);
   if (local.patch.pack_size) set('pack_size', local.patch.pack_size);
 
+  // Priority 1: fix catalog identity, not its picture. Sources are still
+  // checked when product photos are unavailable or not presentable.
+  const needsInfo = !clean(p.brand)||!clean(p.pack_size)||!clean(p.description)||
+    !clean(p.metadata_source)||/\s{2,}|\(r\)|^([a-z][^A-Z]*)$/.test(clean(p.name));
+  const verifiedMetadata = background&&needsInfo
+    ? await verifiedCatalogMetadata(p,fetcher):null;
+  if(verifiedMetadata){
+   const base=clean(p.name),candidate=verifiedMetadata.name;
+   const sameLabel=label(base)===label(candidate);
+   const detailedName=candidate.length>base.length+3;
+   const cleanupCase=sameLabel&&candidate!==base&&candidate!==candidate.toLowerCase();
+   if((detailedName||cleanupCase)&&candidate!==base){
+    set('name',candidate);
+    set('aliases',[...new Set([...(Array.isArray(p.aliases)?p.aliases:[]),base])].filter(Boolean).slice(0,20));
+   }
+   if(!clean(p.brand)&&verifiedMetadata.brand)set('brand',verifiedMetadata.brand);
+   if(!clean(p.pack_size)&&verifiedMetadata.pack)set('pack_size',verifiedMetadata.pack);
+   if(!clean(p.description)&&verifiedMetadata.description.length>=12)
+    set('description',verifiedMetadata.description);
+   if(Object.keys(changes).length){
+    set('metadata_source',verifiedMetadata.source);
+    set('metadata_source_url',verifiedMetadata.sourceUrl);
+   }
+  }
+
   if (ref) {
     const stamp = Number(ref.last_modified_t);
     const timestamp = stamp > 0 && stamp < 4102444800 ? new Date(stamp * 1000).toISOString() : null;
@@ -268,7 +365,12 @@ export async function enrichCatalogProduct(db, product, {
   const { data: ownerPhotos, error: ownerPhotosError } = await db.from('product_photos')
     .select('id').eq('product_id',p.id).limit(1);
   const mayUpdatePhoto = !ownerPhotosError && !ownerPhotos?.length;
-  const verifiedRetailListing = await retailerPhoto(p,fetcher);
+  // Priority 2: photo recovery. Never allow a slow or unavailable image
+  // source to hold verified names/brands/descriptions hostage.
+  const verifiedRetailListing = background&&needsInfo&&Object.keys(changes).length
+    ? await Promise.race([retailerPhoto(p,fetcher),
+        new Promise(resolve=>setTimeout(()=>resolve(null),1400))])
+    : await retailerPhoto(p,fetcher);
   const photo = mayUpdatePhoto
     ? await betterCatalogPhoto(p, verifiedRetailListing, { fetcher, allowRetail: true })
     : null;
@@ -308,7 +410,7 @@ export async function enrichCatalogProduct(db, product, {
   if (!p.category_manual) {
     const local = suggestCategory({ ...p, ...next });
     const evidence = ref && suggestCategory({ name: ref.product_name_en || ref.product_name, brand: brandOf(ref) });
-    const category = local.confidence === 'keyword' ? local.category : evidence?.confidence === 'keyword' ? evidence.category :
+    const category = ['keyword','pack-and-label'].includes(local.confidence) ? local.category : evidence?.confidence === 'keyword' ? evidence.category :
       local.confidence === 'existing' ? local.category :
       await classify?.(clean([p.name, p.brand, next.description || p.description, ref?.categories].filter(Boolean).join(' '), 340));
     set('category', category);
