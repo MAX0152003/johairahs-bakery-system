@@ -59,6 +59,12 @@ Deno.serve(async (request: Request) => {
   const key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
   if (!url || !key) return Response.json({ error: 'Worker configuration missing' }, { status: 503 });
   const db = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+  // Launch approved catalog metadata reconciliation before Saved Scans.
+  // Scans remain concurrent and are not rejected while catalog sources load.
+  const catalogChecks = maintainCatalog(db, token).catch(error => {
+    console.error('Catalog claim failed', error instanceof Error ? error.message : 'Unknown error');
+    return { checked: 0, updated: 0, merged: 0, failed: 1 };
+  });
   const { data, error } = await db.rpc('claim_saved_barcode_scans', { p_token: token });
   if (error) {
     if (error.code === '42501') return Response.json({ error: 'Unauthorized' }, { status: 401 });
@@ -95,10 +101,7 @@ Deno.serve(async (request: Request) => {
     if (error) throw error;
     return saved === true;
   }));
-  const catalogChecks = maintainCatalog(db, token).catch(error => {
-    console.error('Catalog claim failed', error instanceof Error ? error.message : 'Unknown error');
-    return { checked: 0, updated: 0, merged: 0, failed: 1 };
-  });
+
   const [completed, catalog] = await Promise.all([barcodeChecks, catalogChecks]);
   const failures = completed.filter(job => job.status === 'rejected').length;
   if (failures) console.error('Barcode completion failed', failures);
