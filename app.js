@@ -2,7 +2,8 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.90.1';
 import {validGtin, barcodeEquivalent, canonicalPack, verifyCandidate, prepareProductPhoto} from './product-tools.js';
 import {CATEGORY_ORDER,categoryOf,groupCatalog,suggestCategory,bestCatalogDisplay} from './catalog-tools.js';
 import {cropAvatar} from './avatar-crop.js';
-import {addReferenceEvidence, extractPack, fetchReferenceDetails, referencePrice, referencePriceDate, safeReferenceUrl, safeRetailProductImage, searchPublicProducts} from './product-assist.js';
+import {addReferenceEvidence, extractPack, fetchReferenceDetails, referencePrice, referencePriceDate, safeReferenceUrl, safeRetailProductImage, searchPublicProducts,cachedPublicResults} from './product-assist.js';
+import {precacheProductImages} from './offline-evidence-v68.mjs';
 import {captureProductFrame, photoQuality, readBarcodeFromPhoto, readProductLabel, scanQualitySampler} from './scan-assist.js';
 import {openProductProposal} from './staff-product-drafts.js?v=67';
 import {postedUnitEvidence,receiptSuggestions,receiptArithmeticHints,costComparison} from './receipt-cost-assist.js?v=49';
@@ -20,6 +21,8 @@ const html=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'
 const peso=n=>'₱'+(Number(n)||0).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
 const fmtDate=s=>s?new Date(s).toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'}):'—';
 const state={user:null,profile:null,page:'dashboard',products:[],brandReferences:[],packagingRules:[],suppliers:[],stock:[],costs:[],purchases:[],purchaseItems:[],sales:[],saleItems:[],saleCosts:[],priceHistory:[],cart:[],search:'',lookup:null,selectedPurchase:null,notice:'',busy:false,scanning:false,setupOpen:null,authTab:'login',authMessage:'',activateType:'owner',team:[],staffInvites:[],newStaffCode:null,externalResults:[],externalLoading:false,externalError:'',externalQuery:'',ocrText:'',aiSuggestions:[],cameraMessage:'',scanPreviewUrl:null,scanPreviewPending:false,mobileNavOpen:false,refunds:[],refundItems:[],refundCodeConfigured:false,referenceIndex:null,staffEstimate:null,publicSources:[],publicStatus:'',discoveries:[],discoverySources:[],discoveryMatches:[],staffEstimateRecords:[],selectedDiscovery:null,discoveryFilter:'published',discoverySaveNotice:'',reviewLastRead:'2000-01-01T00:00:00Z',offline:false,cacheAsOf:null,productPhotos:[],activeProductPhoto:null,photoProcessing:false,cutoutCache:new Map(),scanIdentity:null,aiReference:null,staffCatalogSearch:'',staffCatalogCategory:'All',ownerCatalogCategory:'All',ownerCatalogArchivedOnly:false,scanPhotoFile:null,scanFeedback:'',smartCatalogMessage:'Smart checks run automatically'};
+window.JohairahOfflineUserId=()=>state.user?.id||'';
+window.JohairahOfflineActive=()=>state.offline;
 const icon={dashboard:'▦',products:'▤',suppliers:'♧',receipts:'▧',pricing:'₱',inventory:'▣',compare:'↗',sales:'▥',lookup:'▦',checkout:'◫',transactions:'◷',team:'♟',smart:'✦',profile:'♙'};
 const title={catalog:'Staff catalog',discoveries:'Product review',dashboard:'Overview',products:'Product catalog',suppliers:'Suppliers',receipts:'Supplier receipts',pricing:'Selling prices',inventory:'Inventory',compare:'Supplier comparison',sales:'Sales & profit',lookup:'Price lookup',checkout:'Cashier',transactions:'My transactions',team:'Team & access',smart:'Smart operations',profile:'My profile'};
 const navOwner=['dashboard','smart','lookup','checkout','products','pricing','inventory','discoveries','receipts','suppliers','compare','sales','team','profile'];
@@ -45,18 +48,25 @@ function persistApprovedCache(){
  if(!state.user?.id||!state.profile||state.offline)return;
  try{const record={savedAt:new Date().toISOString(),userId:state.user.id,
   profile:{user_id:state.user.id,full_name:state.profile.full_name,role:state.profile.role,active:true},
-  products:state.products.filter(p=>p.active!==false).map(p=>({id:p.id,name:p.name,sku:p.sku,barcode:p.barcode,brand:p.brand,aliases:p.aliases||[],pack_size:p.pack_size,unit:p.unit,category:p.category,category_manual:p.category_manual,merged_skus:p.merged_skus,image_url:p.image_url,description:p.description,selling_price:p.selling_price,active:p.active})),
+  products:state.products.filter(p=>p.active!==false).map(p=>({id:p.id,name:p.name,sku:p.sku,barcode:p.barcode,brand:p.brand,aliases:p.aliases||[],pack_size:p.pack_size,unit:p.unit,category:p.category,category_manual:p.category_manual,merged_skus:p.merged_skus,image_url:p.image_url,image_source_url:p.image_source_url,description:p.description,selling_price:p.selling_price,active:p.active})),
+  productPhotos:state.productPhotos.map(p=>({id:p.id,product_id:p.product_id,storage_path:p.storage_path,angle:p.angle,is_primary:p.is_primary})),
   brandReferences:state.brandReferences};
-  localStorage.setItem(cacheKey(state.user.id),JSON.stringify(record));state.cacheAsOf=record.savedAt;}catch{}
+  localStorage.setItem(cacheKey(state.user.id),JSON.stringify(record));state.cacheAsOf=record.savedAt;
+  precacheProductImages(state.products,state.productPhotos,db);}catch{}
 }
 function restoreOfflineCache(session){
- if(!session?.user?.id||!session?.access_token||!session?.expires_at||session.expires_at*1000<=Date.now())return false;
+ if(!session?.user?.id)return false;
+ const sessionActive=Boolean(session.access_token&&session.expires_at&&session.expires_at*1000>Date.now());
+ if(!sessionActive&&navigator.onLine)return false;
  try{const c=JSON.parse(localStorage.getItem(cacheKey(session.user.id))||'null');
-  if(!c||c.userId!==session.user.id||!c.profile?.active||!Array.isArray(c.products))return false;
+  if(!c||c.userId!==session.user.id||!c.profile?.active||!Array.isArray(c.products)||
+   !c.savedAt||Date.now()-Date.parse(c.savedAt)>14*86400000)return false;
   state.user=session.user;state.profile=c.profile;state.products=c.products;
   state.brandReferences=Array.isArray(c.brandReferences)?c.brandReferences:[];
+  state.productPhotos=Array.isArray(c.productPhotos)?c.productPhotos:[];
   state.offline=true;state.cacheAsOf=c.savedAt;
-  state.page='lookup';state.search='';state.referenceIndex=null;state.lookup=null;return true;}catch{return false}
+  state.page='lookup';state.search='';state.referenceIndex=null;state.lookup=null;
+  queueMicrotask(()=>precacheProductImages(state.products,state.productPhotos,db));return true;}catch{return false}
 }
 function nameTokens(x){return String(x||'').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,' ').trim().split(/\s+/).filter(Boolean)}
 function variantKey(x){return nameTokens(x).join('')}
@@ -158,12 +168,13 @@ function bindAutomaticCategory(editor){
  showCategory();
 }
 async function query(t,fields='*',opts={}){let q=db.from(t).select(fields);if(opts.order)q=q.order(opts.order,{ascending:false});if(opts.limit)q=q.limit(opts.limit);const {data,error}=await q;if(error)throw error;return data||[]}
-async function load(){if(!state.profile)return;if(state.offline){render();return;}try{const [basic,productPhotos,brandReferences]=await Promise.all([
+async function load(){if(!state.profile)return;if(state.offline){render();return;}const initial=state.products.length===0;try{const [basic,productPhotos,brandReferences]=await Promise.all([
   query('products','*',{order:'created_at'}),
   query('product_photos','id,product_id,storage_path,angle,is_primary,created_at',{order:'created_at'}),
   state.brandReferences.length?Promise.resolve(state.brandReferences):
    query('brand_product_reference','ref_key,department,segment,brand,product_line,entry_kind,search_terms,regulatory_note',{limit:500}).catch(()=>state.brandReferences)
  ]);state.products=basic;state.productPhotos=productPhotos;state.brandReferences=brandReferences;
+ if(initial&&(state.page==='lookup'||state.page==='catalog')){persistApprovedCache();render();}
  if(owner()){const [suppliers,stock,costs,purchases,items,sales,lines,ct,prices,team,staffInvites,discoveries,discoverySources,discoveryMatches,staffEstimateRecords,packagingRules]=await Promise.all([
  query('suppliers'),query('stock_balances'),query('product_costs'),query('purchases','*',{order:'created_at'}),query('purchase_items'),query('sales','*',{order:'created_at'}),query('sale_items'),query('sale_costs'),query('price_history','*',{order:'changed_at'}),query('profiles','user_id,full_name,role,active,created_at'),query('staff_invites','id,created_at,expires_at,used_at,revoked_at',{order:'created_at'}),query('product_discoveries','*',{order:'last_seen',limit:250}),query('product_discovery_sources','*',{order:'last_seen',limit:1000}),query('discovery_match_flags','*',{limit:1000}),query('staff_price_estimates','id,product_name,brand,pack_size,barcode,status,submission_action',{order:'created_at',limit:500}).then(rows=>rows.filter(row=>row.submission_action==='explicit_staff_estimate')).catch(()=>[]),query('product_packaging_rules_v63','*',{limit:500}).catch(()=>[])]);
  Object.assign(state,{suppliers,stock,costs,purchases,purchaseItems:items,sales,saleItems:lines,saleCosts:ct,priceHistory:prices,team,staffInvites,discoveries,discoverySources,discoveryMatches,staffEstimateRecords,packagingRules});
@@ -1831,12 +1842,18 @@ const {data,error}=await db.from('purchases').insert({supplier_id:f.supplier_id,
 async function searchExternal(q=state.search,refresh=false){
  q=String(q||'').trim().slice(0,90);
  if(state.offline||!navigator.onLine){
-  state.externalLoading=false;updateOnlinePanel();return;
+  const saved=cachedPublicResults(q);
+  state.externalResults=saved.products.slice(0,36);
+  state.externalQuery=q;externalStatus='offline_saved';state.externalLoading=false;
+  state.externalError='Offline · showing saved public references and prices (may be outdated).';
+  updateOnlinePanel();return;
  }
  if(q.length<3&&!/^\d{8,14}$/.test(q))return;
  onlineController?.abort();onlineController=new AbortController();
  const controller=onlineController;
- state.externalLoading=true;state.externalError='';state.externalQuery=q;state.externalResults=[];externalStatus='';
+ const saved=cachedPublicResults(q);
+ state.externalLoading=true;state.externalError='';state.externalQuery=q;
+ state.externalResults=saved.products.slice(0,36);externalStatus=saved.products.length?'offline_saved':'';
  updateOnlinePanel();
  try{
   const data=await searchPublicProducts(q,{signal:controller.signal,refresh});
@@ -1883,15 +1900,23 @@ function updateOnlinePanel(){
 function schedulePublicSearch(q=state.search,immediate=false,refresh=false){
  clearTimeout(onlineTimer);onlineController?.abort();
  q=String(q||'').trim();
- if(!referenceSearchPage()||state.offline||!navigator.onLine){
-  state.externalLoading=false;updateOnlinePanel();return;
+ if(!referenceSearchPage())return;
+ if(state.offline||!navigator.onLine){
+  const saved=cachedPublicResults(q);
+  state.externalQuery=q;state.externalResults=saved.products.slice(0,36);
+  state.externalLoading=false;externalStatus='offline_saved';
+  state.externalError='Offline · saved product references and prices only.';
+  updateOnlinePanel();return;
  }
  if(q.length<3||state.page==='catalog'&&staffCatalogHasMatch(q)){
   state.externalResults=[];state.externalQuery='';state.externalError='';state.externalLoading=false;state.discoverySaveNotice='';updateOnlinePanel();return;
  }
  if(state.externalQuery!==q){state.externalResults=[];state.externalError='';state.discoverySaveNotice='';}
- state.externalQuery=q;state.externalLoading=true;updateOnlinePanel();
- onlineTimer=setTimeout(()=>searchExternal(q,refresh),immediate?0:650);
+ state.externalQuery=q;state.externalLoading=true;
+ const saved=cachedPublicResults(q);
+ if(saved.products.length){state.externalResults=saved.products.slice(0,36);externalStatus='offline_saved';}
+ updateOnlinePanel();
+ onlineTimer=setTimeout(()=>searchExternal(q,refresh),immediate?0:420);
 }
 function matchingUncodedCatalogProduct(ref){
  const code=String(ref?.code||''),size=canonicalPack(ref?.quantity||ref?.product_name);
@@ -2750,6 +2775,9 @@ document.addEventListener('error',event=>{
 if('serviceWorker' in navigator){
  let updatedController=false;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{
+  if(state.profile)precacheProductImages(state.products,state.productPhotos,db);
+ });
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{
   if(updatedController)return;
   updatedController=true;
   // Avoid interrupting a form submission, active scanner or open popup.
@@ -2772,7 +2800,16 @@ window.addEventListener('online',()=>{
  else if(state.profile)void syncOfflineSales();
 });
 if(!configured)render();else{
- render();refreshSetupState();refreshAuth();
+ // Do not flash Sign in before a returning user is restored.
+ void (async()=>{
+  let session=null,fromCache=false;
+  try{const auth=await db.auth.getSession();session=auth?.data?.session||null;
+   if(session?.user)fromCache=restoreOfflineCache(session);
+  }catch{}
+  if(fromCache)render();
+  else{render();if(!session?.user)void refreshSetupState();}
+  void refreshAuth();
+ })();
  db.auth.onAuthStateChange((event)=>{
   if(event!=='SIGNED_OUT')return;
   onlineController?.abort();clearTimeout(onlineTimer);clearScanPhoto();
