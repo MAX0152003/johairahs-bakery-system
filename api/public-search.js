@@ -133,15 +133,26 @@ function iloiloProduct(markup,url){
   public_price:amount?{price:amount,currency:'PHP',kind:'retailer',source:'Iloilo Supermart',
    source_url:url,price_per:'UNIT',retrieved_at:retrieved}:null};
 }
+// Category fallback covers local rice, grains, and pantry products not indexed by barcodes.
+const categoryRules = [
+ {match:/\b(?:rice|bigas|sinandomeng|dinorado|japonica|milagrosa|jasmine)\b/i,paths:['/product-category/rice-grains/rice-rice-grains/','/product-category/rice-grains/']},
+ {match:/\b(?:flour|harina|sugar|asukal|oil|mantika|vinegar|toyo|condiment|baking|sardines|canned|noodles|pancit|pasta)\b/i,paths:['/product-category/pantry/']},
+ {match:/\b(?:coffee|kape|tea|milo|powdered|juice)\b/i,paths:['/product-category/beverages/']},
+ {match:/\b(?:ice cream|sorbetes)\b/i,paths:['/product-category/ice-cream-and-desserts/']}
+];
+function iloiloCategoryPaths(query){return categoryRules.find(x=>x.match.test(query))?.paths.slice(0,2)||[]}
 async function iloiloSearch(query){
  const term=stripSize(query).trim();
  if(term.length<3||codePattern.test(query))return [];
- const url=ILOILO+'/?'+new URLSearchParams({s:term,post_type:'product'});
- const markup=await remember(retailerPages,'iloilo:'+term.toLowerCase(),()=>getHTML(url,4200,'error'),{ttl:900000});
- const links=iloiloLinks(markup,query);
- const pages=await Promise.allSettled(links.map(url=>remember(retailerPages,'iloilo-page:'+url,async()=>iloiloProduct(await getHTML(url,3500,'error'),url),{ttl:900000})));
- return pages.flatMap(p=>p.status==='fulfilled'&&p.value&&matchesQuery(p.value,query)&&
-  (!packKey(query)||packKey(productSize(p.value))===packKey(query))?[p.value]:[]);
+ const base=ILOILO+'/?'+new URLSearchParams({s:term,post_type:'product'});
+ const requests=[remember(retailerPages,'iloilo-search:'+term.toLowerCase(),()=>getHTML(base,4200,'error'),{ttl:900000}),
+ ...iloiloCategoryPaths(query).map(path=>remember(retailerPages,'iloilo-cat:'+path,()=>getHTML(ILOILO+path,4200,'error'),{ttl:900000}))];
+ const pages=await Promise.allSettled(requests);
+ const links=[...new Set(pages.flatMap(page=>page.status==='fulfilled'?iloiloLinks(page.value,query):[]))].slice(0,9);
+ const items=await Promise.allSettled(links.map(url=>remember(retailerPages,'iloilo-page:'+url,
+  async()=>iloiloProduct(await getHTML(url,3500,'error'),url),{ttl:900000})));
+ return items.flatMap(p=>p.status==='fulfilled'&&p.value&&matchesQuery(p.value,query)&&
+  (!packKey(query)||!packKey(productSize(p.value))||packKey(productSize(p.value))===packKey(query))?[p.value]:[]);
 }
 
 async function foodFacts(q, original){
@@ -361,10 +372,10 @@ async function collectPublicProducts(q,req){
   limited?null:deadline(foodFacts(lookup,q),8700,null),
   barcodeSearch?null:pinoy(lookup),
   barcodeSearch||limited?null:daily(lookup),
-  barcodeSearch||limited?null:iloiloSearch(lookup),
-  barcodeSearch||limited?null:retailerSearch(lookup,{
+  barcodeSearch?null:deadline(iloiloSearch(lookup),9800,[]),
+  barcodeSearch?null:deadline(retailerSearch(lookup,{
    getHTML,remember:(key,loader)=>remember(retailerPages,key,loader,{ttl:10*60*1000})
-  })
+  }),9800,[])
  ]);
  const food=factsResult.value?.items??[];
  const benchmark=marketResult.value??[];
@@ -466,4 +477,4 @@ module.exports=async(req,res)=>{
  }catch{return reply(res,502,{error:'Public product sources are temporarily unavailable.'});}
 };
 module.exports.lookupReferenceDetails=lookupReferenceDetails;
-module.exports._test={parsePinoyPriceList,score,merge,firstSize,parseSnippetPrice,sameBarcode,parseDailyProduct,dailySearchLinks,iloiloLinks,iloiloProduct,canonicalSearch,deadline};
+module.exports._test={parsePinoyPriceList,score,merge,firstSize,parseSnippetPrice,sameBarcode,parseDailyProduct,dailySearchLinks,iloiloLinks,iloiloProduct,iloiloCategoryPaths,canonicalSearch,deadline};
