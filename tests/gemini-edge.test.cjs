@@ -3,12 +3,9 @@ const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
 const assert=require('node:assert/strict');
-let ts;
-try {ts=require('typescript')} catch {ts=require('/opt/nvm/versions/node/v22.16.0/lib/node_modules/typescript')}
+const {stripTypeScriptTypes}=require('node:module');
 const source=fs.readFileSync(path.resolve(__dirname,'../supabase/functions/product-search/index.ts'),'utf8');
-const transpiled=ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext},reportDiagnostics:true});
-assert.equal(transpiled.diagnostics.length,0);
-const js=transpiled.outputText.replace(/^import .*?;\s*$/gm,'');
+const js=stripTypeScriptTypes(source).replace(/^import .*?;\s*$/gm,'');
 const env=new Map([['SUPABASE_URL','https://example.supabase.co'],['SUPABASE_ANON_KEY','sb_publishable_testing']]);
 let handler,quotaError=null,mode='ok',calls=[];
 const fakeFetch=async(url,args)=>{

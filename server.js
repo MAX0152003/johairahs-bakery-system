@@ -14,7 +14,7 @@ http.createServer(async(req,res)=>{
   if(url.pathname==='/api/image-proxy'){req.query={url:url.searchParams.get('url')||''};return await imageProxy(req,res)}
   if(url.pathname==='/api/source-health')return await sourceHealth(req,res);
   if(url.pathname==='/api/chatgpt-readiness')return await chatgptReadiness(req,res);
-  if(url.pathname==='/api/public-image'){req.query={name:url.searchParams.get('name')||'',pack:url.searchParams.get('pack')||'',barcode:url.searchParams.get('barcode')||''};return await publicImage(req,res)}
+  if(url.pathname==='/api/public-image'){req.query=Object.fromEntries(url.searchParams);return await publicImage(req,res)}
   if(url.pathname==='/api/ai-workforce')return await aiWorkforce(req,res);
   if(url.pathname==='/api/public-search'){
    req.query={q:url.searchParams.get('q')||''};

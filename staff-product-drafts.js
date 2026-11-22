@@ -1,224 +1,276 @@
-/* Staff draft product submissions — owner must approve before catalog publication. */
-(async()=>{
- const cfg=window.JOHAIRAH_CONFIG||{};if(!cfg.url||!cfg.publishableKey)return;
- const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2.95.0');
- const db=createClient(cfg.url,cfg.publishableKey,{auth:{persistSession:true,autoRefreshToken:false,detectSessionInUrl:false}});
- let mounted=false,busy=false;
- async function account(){const {data:{user}}=await db.auth.getUser();if(!user)return null;const {data}=await db.from('profiles').select('role,active').eq('user_id',user.id).maybeSingle();return data?.active?{id:user.id,role:data.role}:null}
- function notify(msg){const el=document.querySelector('#toast');if(el){el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),4200)}else alert(msg)}
- async function mount(){
-  const page=document.querySelector('.staff-catalog-page');if(!page||page.querySelector('#staffDraftProduct'))return;
-  const user=await account();if(user?.role!=='staff')return;
-  const section=document.createElement('section');section.id='staffDraftProduct';section.className='staff-draft-product';
-  section.innerHTML='<button type="button" class="staff-draft-toggle" aria-label="Suggest product" title="Suggest product for Owner approval">＋</button><dialog class="staff-draft-dialog" aria-label="Suggest product for Owner approval"><div class="staff-draft-dialog-head"><div><small>STAFF PROPOSAL</small><h3>Suggest a product</h3></div><button type="button" class="staff-draft-close" aria-label="Close product form">✕</button></div><form class="staff-draft-form"><div class="staff-draft-fields"><label>Product name<input name="product_name" required maxlength="180" placeholder="Exact brand and product name"></label><label>Brand<input name="brand" maxlength="80" placeholder="Brand"></label><label>Pack size<input name="pack_size" maxlength="60" placeholder="e.g. 250 g"></label><label>Barcode<input name="barcode" inputmode="numeric" pattern="[0-9]{8,14}" placeholder="Optional"></label><label>Category<input name="category" maxlength="70" placeholder="General"></label><label>Estimated selling price (₱)<input name="estimated_price" required type="number" min="0.01" max="200000" step="0.01" inputmode="decimal"></label><label class="staff-draft-wide">Product photo<input type="file" name="photo" accept="image/png,image/jpeg,image/webp" capture="environment"></label><label class="staff-draft-wide staff-background-choice"><input type="checkbox" id="staffRemoveBackground"/> Remove plain photo background (optional)</label><div class="staff-draft-wide staff-upload-preview" hidden><img alt="Preview of photo before Owner approval"/><div><strong>Original photo</strong><small>Entire product is preserved. Background removal is used only when safe.</small></div></div><div class="staff-draft-wide staff-photo-reader"><button type="button" class="staff-read-label-button">◎ Read product label from photo</button><small>Optional on-device OCR and barcode reading · review suggestions before submitting</small></div><label class="staff-draft-wide">Product details<textarea name="description" maxlength="900" rows="3" placeholder="Description, variant and other details"></textarea></label></div><div class="staff-autofill-bar"><button type="button" class="staff-autofill-button">✦ Find product details & photo</button><small class="staff-autofill-status" role="status" aria-live="polite">Type a name or barcode. Matching fields will fill automatically.</small></div><div class="staff-matched-photo" hidden><img alt="Public reference image for verification" loading="lazy"/><div><strong>Matched public product photo</strong><small class="staff-matched-photo-source"></small><button type="button" class="staff-remove-matched-photo">Remove photo</button></div></div><p>Suggested information must be reviewed. Public prices are references, not approved store prices.</p><button type="submit" class="staff-draft-submit">Send for Owner approval</button></form></dialog>';
-  page.insertBefore(section,page.querySelector('.catalog-search-box'));
-  const toggle=section.querySelector('.staff-draft-toggle'),form=section.querySelector('form'),dialog=section.querySelector('dialog');
-  toggle.onclick=()=>dialog.showModal();
-  section.querySelector('.staff-draft-close').onclick=()=>dialog.close();
-  dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
-  const autoButton=form.querySelector('.staff-autofill-button'),status=form.querySelector('.staff-autofill-status');
-  const photoPreview=form.querySelector('.staff-matched-photo'),photoImg=photoPreview.querySelector('img'),photoSource=photoPreview.querySelector('.staff-matched-photo-source');
-  const getField=name=>form.elements.namedItem(name);
-  const normalize=value=>String(value||'').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,' ').trim();
-  const pack=value=>{const hit=String(value||'').match(/(\d+(?:\.\d+)?)\s*(kg|g|ml|l|pcs?|pieces)\b/i);if(!hit)return '';let n=Number(hit[1]),unit=hit[2].toLowerCase();if(unit==='kg'){n*=1000;unit='g'}else if(unit==='l'){n*=1000;unit='ml'}else if(unit==='pc'||unit==='pieces')unit='pcs';return n+unit};
-  const trustworthyUrl=url=>{try{const x=new URL(url);return x.protocol==='https:'&&/(^|\.)open(food|beauty|products)facts\.org$/i.test(x.hostname)}catch{return false}};
-  let requestId=0,timer=null,controller=null,referencePhoto='',referenceSource='',publicIdentity='';
-  const showPhoto=(url,source,confidence)=>{
-   if(!trustworthyUrl(url))return false;
-   referencePhoto=url;photoPreview.hidden=false;photoImg.src=url;photoSource.textContent=(source||'Public source')+' · '+(confidence==='barcode'?'exact barcode':confidence==='name_and_pack_size'?'name + package match':'check packaging')+' · Owner review required';
-   return true;
-  };
-  photoImg.addEventListener('error',()=>{if(photoImg.src===referencePhoto){referencePhoto='';photoPreview.hidden=true;status.textContent='Reference photo could not load. Upload your own product picture.'}});
-  photoPreview.querySelector('.staff-remove-matched-photo').onclick=()=>{referencePhoto='';photoPreview.hidden=true;photoImg.removeAttribute('src');status.textContent='Public photo removed. You can upload your own.'};
-  const chooseMatch=(items,name,barcode,packageSize)=>{
-   const wanted=normalize(name),wantPack=pack(packageSize||name);
-   const scores=[];
-   for(const item of items){
-    const itemName=normalize(item.product_name),itemPack=pack(item.quantity||item.product_name);
-    const barcodeMatch=Boolean(barcode&&String(item.code||'')===barcode);
-    if(barcode&&item.code&&!barcodeMatch)continue;
-    if(wantPack&&!barcodeMatch&&(!itemPack||wantPack!==itemPack))continue;
-    const terms=wanted.split(' ').filter(t=>t.length>2),other=new Set(itemName.split(' '));
-    const ratio=terms.length?terms.filter(t=>other.has(t)).length/terms.length:0;
-    const nameMatch=wanted.length>=5&&(wanted===itemName||(ratio>=.86&&terms.length>=2));
-    if(!barcodeMatch&&!nameMatch)continue;
-    scores.push({item,score:(barcodeMatch?100:0)+(nameMatch?40:0)+(wantPack&&itemPack&&wantPack===itemPack?25:0)+(item.public_price?.price?5:0)});
-   }
-   return scores.sort((a,b)=>b.score-a.score)[0]||null;
-  };
-  const fillFromPublic=async()=>{
-   const name=String(getField('product_name').value||'').trim(),barcode=String(getField('barcode').value||'').trim(),existingPack=String(getField('pack_size').value||'').trim();
-   if(name.length<4&&!/^\d{8,14}$/.test(barcode))return;
-   controller?.abort();controller=new AbortController();
-   const id=++requestId;autoButton.disabled=true;status.textContent='Matching name, barcode, pack size and available public photos…';
-   const signal=AbortSignal.any([controller.signal,AbortSignal.timeout(12000)]);
-   try{
-    const lookup=/^\d{8,14}$/.test(barcode)?barcode:name;
-    const response=await fetch('/api/public-search?q='+encodeURIComponent(lookup),{signal,headers:{Accept:'application/json'}});
-    if(!response.ok)throw Error('Public data source is unavailable');
-    const data=await response.json();
-    if(id!==requestId||!dialog.open)return;
-    const scored=chooseMatch(Array.isArray(data.products)?data.products:[],name,barcode,existingPack);
-    if(!scored){status.textContent='No sufficiently reliable public match. Enter details manually or scan the barcode.';return}
-    const item=scored.item,barcodeMatch=Boolean(barcode&&item.code===barcode);
-    const values={product_name:item.product_name,brand:item.brands,pack_size:item.quantity,barcode:item.code,description:item.description};
-    let updated=0;
-    for(const [fieldName,value] of Object.entries(values)){
-     const field=getField(fieldName);if(!field||String(field.value||'').trim()||!String(value||'').trim())continue;
-     field.value=String(value).slice(0,field.maxLength>0?field.maxLength:180);updated++;
-    }
-    const price=Number(item.public_price?.price);
-    if(!getField('estimated_price').value&&Number.isFinite(price)&&price>0&&price<=200000){
-     getField('estimated_price').value=price.toFixed(2);updated++;
-    }
-    const category=getField('category');
-    if(category&&(!category.value.trim()||category.value.trim()==='General')){
-     try{
-      const {suggestCategory}=await import('./catalog-tools.js');
-      const suggestion=suggestCategory({product_name:item.product_name,brand:item.brands},[]);
-      if(suggestion.confidence==='keyword'){category.value=suggestion.category;updated++}
-     }catch{}
-    }
-    referenceSource=trustworthyUrl(item.source_url)?item.source_url:'';
-    publicIdentity=String(item.code||'');
-    let photo=String(item.image_url||item.image_front_small_url||''),origin=item.source||'Public catalog',confidence=barcodeMatch?'barcode':'name_and_pack_size';
-    if(!trustworthyUrl(photo)){
-     try{
-      const params=new URLSearchParams({name:item.product_name||name,pack:item.quantity||existingPack,barcode:barcodeMatch?barcode:''});
-      const found=await fetch('/api/public-image?'+params,{signal,headers:{Accept:'application/json'}});
-      if(found.ok){const result=await found.json();if(trustworthyUrl(result.image_url)){photo=result.image_url;origin=result.image_source;confidence=result.match_confidence}}
-     }catch{}
-    }
-    if(id!==requestId||!dialog.open)return;
-    if(photo&&!getField('photo').files?.length&&!referencePhoto)showPhoto(photo,origin,confidence);
-    const notes=['Matched '+(barcodeMatch?'by barcode':'by product name and pack'),updated?updated+' fields completed':'existing entries preserved'];
-    notes.push(Number.isFinite(price)&&price>0?'public price found (not approved)':'no reliable online price — enter your estimate');
-    if(!photo)notes.push('no matched photo — upload your own');
-    status.textContent=notes.join(' · ')+'. Check every field.';
-   }catch(err){if(id===requestId&&err.name!=='AbortError')status.textContent='Public data unavailable. Your form stays editable; add details manually.'}
-   finally{if(id===requestId)autoButton.disabled=false}
-  };
-  autoButton.onclick=()=>fillFromPublic();
-  for(const input of [getField('product_name'),getField('barcode'),getField('pack_size')]){
-   input.addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(fillFromPublic,1050)});
-  }
-  dialog.addEventListener('close',()=>{controller?.abort();clearTimeout(timer);requestId++});
-  const uploaded=getField('photo'),labelButton=form.querySelector('.staff-read-label-button');
-  const uploadPreview=form.querySelector('.staff-upload-preview'),uploadImage=uploadPreview.querySelector('img');
-  const uploadTitle=uploadPreview.querySelector('strong'),uploadHelp=uploadPreview.querySelector('small');
-  const backgroundChoice=form.querySelector('#staffRemoveBackground');
-  let uploadPreviewUrl='',previewGeneration=0;
-  const clearUploadPreview=()=>{
-   if(uploadPreviewUrl)URL.revokeObjectURL(uploadPreviewUrl);
-   uploadPreviewUrl='';uploadPreview.hidden=true;
-   uploadImage.removeAttribute('src');
-  };
-  const updateUploadPreview=async()=>{
-   const file=uploaded.files?.[0],generation=++previewGeneration;
-   clearUploadPreview();
-   if(!file||!file.type.startsWith('image/'))return;
-   try{
-    let previewBlob=file,wasRemoved=false,reason='original';
-    if(backgroundChoice.checked){
-     uploadTitle.textContent='Checking background…';
-     const {prepareProductPhoto}=await import('./product-tools.js');
-     const result=await prepareProductPhoto(file,{removeBackground:true,maxDimension:950});
-     previewBlob=result.blob;wasRemoved=result.transparent;reason=result.reason||'original';
-    }
-    if(generation!==previewGeneration||!dialog.open)return;
-    uploadPreviewUrl=URL.createObjectURL(previewBlob);
-    uploadImage.src=uploadPreviewUrl;uploadPreview.hidden=false;
-    uploadTitle.textContent=wasRemoved?'Background removed':'Full original product photo';
-    uploadHelp.textContent=wasRemoved?'Preview only · Owner will review the submitted photo.':
-      backgroundChoice.checked?'Removal was not reliable ('+reason+'). Original image preserved.':'No crop or AI editing is applied unless you choose background removal.';
-   }catch{
-    if(generation!==previewGeneration)return;
-    uploadPreviewUrl=URL.createObjectURL(file);uploadImage.src=uploadPreviewUrl;uploadPreview.hidden=false;
-    uploadTitle.textContent='Original photo retained';
-    uploadHelp.textContent='Background processing unavailable. Your photo is safe.';
-   }
-  };
-  backgroundChoice.addEventListener('change',()=>void updateUploadPreview());
-  dialog.addEventListener('close',()=>{previewGeneration++;clearUploadPreview()});
+import {barcodeEquivalent, prepareProductPhoto, validGtin} from './product-tools.js';
+import {addReferenceEvidence, draftMatches, draftQuery, fetchReferenceDetails, proposalValues,
+ referencePrice, referencePriceDate, safeReferenceUrl, searchPublicProducts} from './product-assist.js';
+import {photoQuality, readBarcodeFromPhoto, readProductLabel} from './scan-assist.js';
 
-  let labelReading=false;
-  const scanLabel=async()=>{
-   const image=uploaded.files?.[0];
-   if(!image){status.textContent='Take or upload a product-label photo first.';return}
-   if(!['image/jpeg','image/png','image/webp'].includes(image.type)||image.size>5*1024*1024){status.textContent='Use a JPEG, PNG or WebP photo under 5 MB.';return}
-   if(labelReading)return;
-   labelReading=true;labelButton.disabled=true;status.textContent='Reading barcode and package label on your device…';
-   let worker=null,readCode='';
-   try{
-    const {validGtin}=await import('./product-tools.js');
-    if('BarcodeDetector' in window&&typeof createImageBitmap==='function'){
-     let bitmap;
-     try{
-      const supported=await BarcodeDetector.getSupportedFormats?.()||[];
-      const formats=['ean_13','ean_8','upc_a','upc_e'].filter(f=>supported.includes(f));
-      if(formats.length){
-       bitmap=await createImageBitmap(image);
-       const detector=new BarcodeDetector({formats});
-       const hits=await detector.detect(bitmap);
-       readCode=hits.map(hit=>String(hit.rawValue||'').replace(/\s/g,'')).find(validGtin)||'';
-      }
-     }catch{}finally{bitmap?.close?.()}
-    }
-    if(readCode&&!getField('barcode').value) getField('barcode').value=readCode;
-    if(!getField('product_name').value.trim()){
-     status.textContent='Reading packaging text locally…';
-     const {createWorker}=await import('https://esm.sh/tesseract.js@6.0.1');
-     worker=await createWorker('eng');
-     const scan=await worker.recognize(image);
-     const text=String(scan?.data?.text||'');
-     if(!readCode){
-      readCode=(text.match(/\b\d{8,14}\b/g)||[]).find(validGtin)||'';
-      if(readCode&&!getField('barcode').value)getField('barcode').value=readCode;
-     }
-     const candidates=text.split(/\r?\n/).map(x=>x.trim()).filter(x=>x.length>=4&&x.length<=80&&/[a-z]{3}/i.test(x)&&!/(nutrition|ingredients|calories|serving|manufactured|expiration|lot number|barcode|net weight|contact|www\.|https?:)/i.test(x));
-     if(candidates.length){
-      const best=candidates.sort((a,b)=>Number(/^[a-z][a-z\s\-]+$/i.test(b))-Number(/^[a-z][a-z\s\-]+$/i.test(a))||a.length-b.length)[0];
-      getField('product_name').value=best.slice(0,80);
-     }
-    }
-    const got=getField('barcode').value||getField('product_name').value;
-    if(got){status.textContent='Label text suggested. Matching with public products for verification…';await fillFromPublic()}
-    else status.textContent='Could not confidently read this label. Type the product name or barcode instead.';
-   }catch{status.textContent='Photo analysis unavailable. You can type product details manually.'}
-   finally{try{await worker?.terminate()}catch{}labelReading=false;labelButton.disabled=false}
-  };
-  labelButton.onclick=scanLabel;
-  uploaded.addEventListener('change',()=>{
-   void updateUploadPreview();
-   photoPreview.hidden=Boolean(uploaded.files?.length)||!referencePhoto;
-   if(uploaded.files?.length){
-    status.textContent='Your uploaded photo will take priority over any public image.';
-    if(!getField('product_name').value.trim()&&!getField('barcode').value.trim())void scanLabel();
+const imageTypes=['image/jpeg','image/png','image/webp'];
+const peso=amount=>new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP'}).format(amount);
+
+export function openProductProposal({db,user,catalog,notify,seed,opener}) {
+ const dialog=document.createElement('dialog');
+ dialog.className='staff-draft-dialog';
+ dialog.setAttribute('aria-labelledby','productProposalTitle');
+ dialog.innerHTML=`
+  <header class="staff-draft-dialog-head"><h3 id="productProposalTitle">Suggest a product</h3>
+   <button type="button" class="staff-draft-close" aria-label="Close product form">✕</button></header>
+  <form class="staff-draft-form">
+   <div class="staff-draft-fields">
+    <label>Product name<input name="product_name" required maxlength="180" placeholder="Enter a product name" autofocus></label>
+    <label>Barcode<input name="barcode" inputmode="numeric" maxlength="14" pattern="[0-9]{8,14}" placeholder="Enter the package barcode"></label>
+    <label class="staff-draft-wide">Product photo<input type="file" name="photo" accept="image/png,image/jpeg,image/webp"></label>
+    <div class="staff-draft-wide staff-upload-preview" hidden><img alt="Uploaded product preview"><div><strong></strong><small></small></div></div>
+    <label class="staff-draft-wide staff-background-choice" hidden><input type="checkbox" id="staffRemoveBackground"> Remove plain photo background</label>
+   </div>
+   <div class="staff-autofill-bar">
+    <small class="staff-autofill-status" role="status">Enter a name, barcode or photo to fill product details.</small>
+    <button type="button" class="staff-autofill-button">Find matches</button>
+   </div>
+   <div class="staff-product-choices" role="group" aria-label="Choose the product variant" hidden></div>
+   <div class="staff-matched-photo" hidden><img alt="Matched public product photo" referrerpolicy="no-referrer">
+    <div><strong>Public reference photo</strong><a class="staff-matched-photo-source" target="_blank" rel="noopener noreferrer"></a>
+    <button type="button" class="staff-remove-matched-photo">Remove photo</button></div>
+   </div>
+   <div class="staff-draft-fields">
+    <label>Brand<input name="brand" maxlength="80" placeholder="Brand"></label>
+    <label>Pack size<input name="pack_size" maxlength="60" placeholder="e.g. 250 g"></label>
+    <label>Category<input name="category" maxlength="70" placeholder="General"></label>
+    <label>Estimated selling price (₱)<input name="estimated_price" required type="number" min="0.01" max="200000" step="0.01" inputmode="decimal" aria-describedby="proposalPriceSource">
+     <small id="proposalPriceSource">Enter a price for Owner review.</small></label>
+    <label class="staff-draft-wide">Product details<textarea name="description" maxlength="900" rows="2" placeholder="Description or variant"></textarea></label>
+   </div>
+   <p>The Owner reviews the suggestion and confirms the selling price.</p>
+   <button type="submit" class="staff-draft-submit">Send for Owner approval</button>
+  </form>`;
+ document.body.append(dialog);
+ const form=dialog.querySelector('form');
+ const field=name=>form.elements.namedItem(name);
+ const status=form.querySelector('.staff-autofill-status'),findButton=form.querySelector('.staff-autofill-button');
+ const choiceList=form.querySelector('.staff-product-choices'),priceSource=form.querySelector('#proposalPriceSource');
+ const uploaded=field('photo'),photoPreview=form.querySelector('.staff-matched-photo');
+ const photoImg=photoPreview.querySelector('img'),photoSource=photoPreview.querySelector('a');
+ const uploadPreview=form.querySelector('.staff-upload-preview'),uploadImage=uploadPreview.querySelector('img');
+ const uploadTitle=uploadPreview.querySelector('strong'),uploadHelp=uploadPreview.querySelector('small');
+ const backgroundChoice=form.querySelector('#staffRemoveBackground'),submit=form.querySelector('[type=submit]');
+ const generated=new Map();
+ const brokenPhotos=new Set();
+ let revision=0,previewRevision=0,timer,controller,uploadUrl='',submitting=false;
+ let matched=null,photoHint='',removedPhoto=false;
+
+ function stopLookup(){
+  clearTimeout(timer);controller?.abort();revision++;findButton.disabled=false;
+ }
+ function clearAutomaticValues(){
+  for(const [name,value] of generated)if(field(name).value===value)field(name).value='';
+  generated.clear();matched=null;removedPhoto=false;brokenPhotos.clear();
+  choiceList.replaceChildren();choiceList.hidden=true;
+  updateEvidence();
+ }
+ function setValue(name,value){
+  const input=field(name);
+  if(!value||input.value.trim()&&input.value!==generated.get(name))return;
+  input.value=String(value).slice(0,input.maxLength>0?input.maxLength:900);
+  generated.set(name,input.value);
+ }
+ function sourceLink(url,text){
+  const link=document.createElement('a');
+  link.href=url;link.target='_blank';link.rel='noopener noreferrer';link.textContent=text;
+  return link;
+ }
+ function updateEvidence(){
+  const price=referencePrice(matched);
+  priceSource.replaceChildren('Enter a price for Owner review.');
+  if(price){
+   priceSource.replaceChildren(sourceLink(price.source_url,`${price.source} · ${peso(price.price)}`),
+    document.createTextNode(' · '+referencePriceDate(price)));
+  }
+  const src=safeReferenceUrl(matched?.image_url||matched?.image_front_small_url);
+  const show=Boolean(src&&!removedPhoto&&!brokenPhotos.has(src)&&!uploaded.files?.length);
+  photoPreview.hidden=!show;
+  if(!show){photoImg.removeAttribute('src');return;}
+  if(photoImg.getAttribute('src')!==src)photoImg.src=src;
+  const link=safeReferenceUrl(matched.image_source_url||matched.source_url);
+  if(link)photoSource.href=link;else photoSource.removeAttribute('href');
+  photoSource.textContent=matched.image_source||matched.source||'Photo source';
+ }
+ function current(version){return version===revision&&dialog.open&&!submitting;}
+ function useMatch(item,basis,version){
+  if(!current(version))return;
+  matched=item;
+  for(const [name,value] of Object.entries(proposalValues(item,catalog)))setValue(name,value);
+  if(!referencePrice(item)&&generated.has('estimated_price')){
+   if(field('estimated_price').value===generated.get('estimated_price'))field('estimated_price').value='';
+   generated.delete('estimated_price');
+  }
+  updateEvidence();
+  const duplicate=catalog.some(product=>product.active!==false&&validGtin(item.code)&&barcodeEquivalent(product.barcode,item.code));
+  status.replaceChildren(basis+'. ',...(safeReferenceUrl(item.source_url)?[sourceLink(item.source_url,item.source||'View product source'),'. ']:[]),
+   duplicate?'This barcode already appears in the store catalog.':referencePrice(item)?'Review the filled details.':'Enter an estimate if a price is unavailable.');
+ }
+ async function selectMatch(item,basis,version){
+  useMatch(item,basis,version);
+  const image=!(item.image_url||item.image_front_small_url),price=!referencePrice(item);
+  if(!image&&!price)return;
+  const extra=await fetchReferenceDetails(item,{image,price});
+  if(current(version)&&matched===item&&extra)useMatch(addReferenceEvidence(item,extra),basis,version);
+ }
+ function showChoices(choices,version){
+  choiceList.replaceChildren();
+  choiceList.hidden=choices.length===0;
+  for(const item of choices){
+   const button=document.createElement('button');button.type='button';button.className='staff-product-choice';
+   const name=document.createElement('strong');name.textContent=item.product_name;
+   const detail=document.createElement('small');
+   detail.textContent=[item.brands,item.quantity||'Size unavailable',item.code,item.source].filter(Boolean).join(' · ');
+   button.append(name,detail);
+   button.onclick=()=>{
+    if(!current(version))return;
+    choiceList.hidden=true;
+    field('product_name').value=item.product_name;
+    generated.delete('product_name');
+    void selectMatch(item,'Selected product reference',version);
+   };
+   choiceList.append(button);
+  }
+ }
+ function inputs(){return {name:field('product_name').value.trim(),brand:field('brand').value.trim(),
+  pack:field('pack_size').value.trim(),barcode:field('barcode').value.trim(),photoName:photoHint};}
+ async function findMatches(){
+  stopLookup();
+  const input=inputs(),query=draftQuery(input);
+  if(query.length<3){status.textContent='Enter a product name, a valid barcode or a clear photo.';return;}
+  if(!navigator.onLine){status.textContent='You can enter details while offline. Connect to look up a reference.';return;}
+  const version=revision;controller=new AbortController();
+  findButton.disabled=true;
+  status.textContent='Finding product details, photos and price references…';
+  try{
+   const result=await searchPublicProducts(query,{signal:controller.signal});
+   if(!current(version))return;
+   const {best,choices,basis}=draftMatches(result.products,input);
+   if(best){showChoices([],version);await selectMatch(best,basis,version);}
+   else{
+    showChoices(choices,version);
+    status.textContent=choices.length?'Choose the matching brand, variant and size.':
+     result.source_status==='rate_limited'?'Public sources are busy. Try again shortly or enter the details.':
+     'No matching reference yet. Add the brand or pack size, or enter the details.';
+   }
+  }catch{if(current(version))status.textContent='Product lookup is unavailable. You can enter the details.';}
+  finally{if(current(version))findButton.disabled=false;}
+ }
+ findButton.onclick=()=>void findMatches();
+ for(const name of ['product_name','brand','pack_size','barcode']){
+  field(name).addEventListener('input',()=>{
+   generated.delete(name);stopLookup();clearAutomaticValues();
+   timer=setTimeout(findMatches,1000);
+  });
+ }
+
+ photoImg.addEventListener('error',()=>{
+  const item=matched,version=revision;
+  const brokenPhoto=photoImg.getAttribute('src')||'';
+  if(brokenPhoto)brokenPhotos.add(brokenPhoto);
+  updateEvidence();
+  if(!item||!brokenPhoto)return;
+  void fetchReferenceDetails(item,{image:true,price:false,exclude:brokenPhoto}).then(extra=>{
+   if(current(version)&&matched===item&&extra?.image_url&&!brokenPhotos.has(extra.image_url)){
+    matched=addReferenceEvidence(item,extra,{replaceImage:true});updateEvidence();
    }
   });
-  form.onsubmit=async e=>{
-   e.preventDefault();if(busy)return;const p=await account();if(p?.role!=='staff')return notify('Staff sign-in required.');
-   const fd=new FormData(form),name=String(fd.get('product_name')||'').trim(),price=Number(fd.get('estimated_price'));
-   if(name.length<2||!Number.isFinite(price)||price<=0||price>200000)return notify('Enter product name and valid estimate.');
-   const suppliedBarcode=String(fd.get('barcode')||'').trim();if(suppliedBarcode){const {validGtin}=await import('./product-tools.js');if(!validGtin(suppliedBarcode))return notify('Enter a valid EAN/UPC barcode or leave it blank.');}
-   busy=true;const button=form.querySelector('[type=submit]');button.disabled=true;button.textContent='Submitting…';
-   try{
-    let photoUrl='';const file=fd.get('photo');
-    if(file instanceof File&&file.size){
-     if(file.size>5*1024*1024||!['image/jpeg','image/png','image/webp'].includes(file.type))throw Error('Use a JPG, PNG or WebP photo under 5 MB.');
-     let prepared=file,ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[file.type],type=file.type;
-     if(backgroundChoice.checked)try{const {prepareProductPhoto}=await import('./product-tools.js');const result=await prepareProductPhoto(file,{removeBackground:true,maxDimension:1200});if(result?.blob){prepared=result.blob;ext='png';type='image/png'}}catch{ /* Preserve original photo if segmentation or processing fails. */ }
-     const path=p.id+'/'+crypto.randomUUID()+'.'+ext;
-     const {error:uploadError}=await db.storage.from('product-review-photos').upload(path,prepared,{upsert:false,contentType:type});
-     if(uploadError)throw uploadError;
-     photoUrl=db.storage.from('product-review-photos').getPublicUrl(path).data.publicUrl;
-    }
-    const record={submitted_by:p.id,product_name:name,brand:String(fd.get('brand')||'').trim(),pack_size:String(fd.get('pack_size')||'').trim(),barcode:String(fd.get('barcode')||'').trim(),category:String(fd.get('category')||'General').trim()||'General',description:String(fd.get('description')||'').trim(),image_url:photoUrl||referencePhoto,draft_photo_url:photoUrl,source_url:photoUrl?'':referenceSource,estimated_price:price,status:'pending'};
-    const {error}=await db.from('staff_price_estimates').insert(record);if(error)throw error;
-    notify('Product draft submitted. Owner approval is required.');form.reset();referencePhoto='';referenceSource='';photoPreview.hidden=true;photoImg.removeAttribute('src');clearUploadPreview();dialog.close();
-   }catch(error){notify('Submission failed: '+error.message)}
-   finally{busy=false;button.disabled=false;button.textContent='Send for Owner approval'}
-  };
+ });
+ form.querySelector('.staff-remove-matched-photo').onclick=()=>{removedPhoto=true;updateEvidence();};
+
+ async function updateUploadPreview(){
+  const file=uploaded.files?.[0],version=++previewRevision;
+  if(uploadUrl)URL.revokeObjectURL(uploadUrl);
+  uploadUrl='';uploadPreview.hidden=true;uploadImage.removeAttribute('src');
+  backgroundChoice.closest('label').hidden=!file;
+  if(!file||!imageTypes.includes(file.type))return;
+  let shown=file,removed=false;
+  try{
+   if(backgroundChoice.checked){
+    const result=await prepareProductPhoto(file,{removeBackground:true,maxDimension:950});
+    shown=result.blob;removed=result.transparent;
+   }
+   uploadTitle.textContent=removed?'Background removed':'Original product photo';
+   uploadHelp.textContent=removed?'Review before submitting.':'Full package shown.';
+  }catch{uploadTitle.textContent='Original photo retained';uploadHelp.textContent='The whole package is preserved.';}
+  if(version!==previewRevision||!dialog.open)return;
+  uploadUrl=URL.createObjectURL(shown);uploadImage.src=uploadUrl;uploadPreview.hidden=false;
  }
- let pending=false;new MutationObserver(()=>{if(pending)return;pending=true;setTimeout(()=>{pending=false;mount()},350)}).observe(document.querySelector('#app')||document.body,{subtree:true,childList:true});mount();
-})();
+ backgroundChoice.onchange=()=>void updateUploadPreview();
+ async function analyzeUpload(){
+  stopLookup();
+  const image=uploaded.files?.[0];
+  if(image)clearAutomaticValues();
+  void updateUploadPreview();updateEvidence();
+  if(!image){photoHint='';return;}
+  if(!imageTypes.includes(image.type)||image.size>5*1024*1024){
+   status.textContent='Choose a JPG, PNG or WebP photo under 5 MB.';return;
+  }
+  status.textContent='Reading the barcode and front label on this device…';
+  try{
+   const [code,quality]=await Promise.all([readBarcodeFromPhoto(image),photoQuality(image)]);
+   if(!dialog.open||submitting||uploaded.files?.[0]!==image)return;
+   const label=code?{barcode:code}:await readProductLabel(image);
+   if(!dialog.open||submitting||uploaded.files?.[0]!==image)return;
+   if(label.barcode)setValue('barcode',label.barcode);
+   if(label.name&&label.confidence>=55)photoHint=label.name;
+   if(photoHint&&label.pack)setValue('pack_size',label.pack);
+   if(draftQuery(inputs()).length>=3)await findMatches();
+   else status.textContent=quality&&!quality.ready?quality.hint:'Label was unclear. Try a closer photo or type the name.';
+  }catch{
+   if(dialog.open&&uploaded.files?.[0]===image)status.textContent='The label could not be read. Type the name or barcode to find matches.';
+  }
+ }
+ uploaded.onchange=()=>{photoHint='';void analyzeUpload();};
+ form.onsubmit=async event=>{
+  event.preventDefault();
+  if(submitting)return;
+  const values=new FormData(form),name=String(values.get('product_name')||'').trim(),amount=Number(values.get('estimated_price'));
+  const barcode=String(values.get('barcode')||'').trim(),file=values.get('photo');
+  if(name.length<2||!Number.isFinite(amount)||amount<=0||amount>200000){
+   status.textContent='Enter a product name and a valid peso estimate.';return;
+  }
+  if(barcode&&!validGtin(barcode)){status.textContent='Enter a valid EAN or UPC barcode or clear the barcode field.';return;}
+  submitting=true;stopLookup();submit.disabled=true;submit.textContent='Submitting…';
+  try{
+   let uploadedUrl='';
+   if(file instanceof File&&file.size){
+    if(!imageTypes.includes(file.type)||file.size>5*1024*1024)throw Error('Choose a JPG, PNG or WebP photo under 5 MB.');
+    let prepared=file,ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[file.type],type=file.type;
+    if(backgroundChoice.checked)try{
+     const result=await prepareProductPhoto(file,{removeBackground:true,maxDimension:1200});
+     if(result.transparent){prepared=result.blob;ext='png';type='image/png';}
+    }catch{}
+    const path=user.id+'/'+crypto.randomUUID()+'.'+ext;
+    const bucket=db.storage.from('product-review-photos');
+    const {error}=await bucket.upload(path,prepared,{upsert:false,contentType:type});
+    if(error)throw error;
+    uploadedUrl=bucket.getPublicUrl(path).data.publicUrl;
+   }
+   const publicPhoto=photoPreview.hidden?'':safeReferenceUrl(matched?.image_url||matched?.image_front_small_url);
+   const reference=referencePrice(matched);
+   const priceUrl=reference&&Number(reference.price)===amount?safeReferenceUrl(reference.source_url):'';
+   const record={submitted_by:user.id,product_name:name,brand:String(values.get('brand')||'').trim(),
+    pack_size:String(values.get('pack_size')||'').trim(),barcode,category:String(values.get('category')||'').trim()||'General',
+    description:String(values.get('description')||'').trim(),image_url:uploadedUrl||publicPhoto,draft_photo_url:uploadedUrl,
+    source_url:priceUrl||safeReferenceUrl(matched?.source_url),estimated_price:amount,status:'pending'};
+   const {error}=await db.from('staff_price_estimates').insert(record);
+   if(error)throw error;
+   dialog.close();notify('Product suggestion sent for Owner approval.');
+  }catch(error){status.textContent='Could not submit the suggestion. '+error.message;}
+  finally{submitting=false;submit.disabled=false;submit.textContent='Send for Owner approval';}
+ };
+ function close(){if(!submitting)dialog.close();}
+ dialog.querySelector('.staff-draft-close').onclick=close;
+ dialog.addEventListener('click',event=>{if(event.target===dialog)close();});
+ dialog.addEventListener('cancel',event=>{if(submitting)event.preventDefault();});
+ dialog.addEventListener('close',()=>{
+  stopLookup();previewRevision++;if(uploadUrl)URL.revokeObjectURL(uploadUrl);
+  dialog.remove();opener?.focus({preventScroll:true});
+ },{once:true});
+ dialog.showModal();
+ if(seed){
+  field('product_name').value=seed.product_name;
+  void selectMatch(seed,'Selected product reference',revision);
+ }
+}

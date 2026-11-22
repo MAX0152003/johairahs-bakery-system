@@ -11,7 +11,7 @@ test('V40 public search UI lists products instead of dictionary/web discovery',(
  const html=content('index.html'),app=content('app.js'),server=content('server.js');
  assert.ok(!html.includes('/hybrid-product-search-v39.js'));
  assert.ok(!html.includes('/hybrid-search-v39.css'));
- assert.ok(html.includes('/app.js?v=40'));
+ assert.match(html,/type="module" src="\/app\.js\?v=\d+"/);
  assert.ok(!app.includes('Wider web discovery'));
  assert.ok(!app.includes('More public results'));
  assert.ok(!app.includes('id="googleWebSearch"'));

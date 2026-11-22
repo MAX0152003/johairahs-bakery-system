@@ -1,6 +1,18 @@
-const CACHE='johairahs-shell-v17';
-const SCRIPTS='johairahs-scripts-v17';
-const STATIC=['/','/index.html','/style.css?v=17','/app.js?v=17','/product-tools.js','/catalog-tools.js','/avatar-crop.js','/gemini-lookup.js?v=15','/gemini-lookup.css?v=15','/config.js','/icon.svg','/icon-192.png','/icon-512.png','/apple-touch-icon.png','/manifest.webmanifest'];
+const CACHE='johairahs-shell-v42';
+const SCRIPTS='johairahs-scripts-v42';
+const STATIC=[
+ '/','/index.html','/manifest.webmanifest','/icon.svg',
+ '/apple-touch-icon.png','/style.css?v=17','/gemini-lookup.css?v=15','/ui-refinement-v18.css?v=18',
+ '/ui-refinement-v19.css?v=19','/automatic-search-quality.css?v=22','/ui-refinement-v23.css?v=23','/staff-product-drafts.css?v=24',
+ '/ui-refinement-v26.css?v=26','/workflow-ui-v27.css?v=27','/public-proposal-v28.css?v=28','/ui-v30.css?v=30',
+ '/catalog-uniform-v31.css?v=31','/ui-integration-v32.css?v=42','/catalog-photo-v33.css?v=33','/chatgpt-readiness-v35.css?v=35',
+ '/catalog-full-image-v36.css?v=36','/catalog-image-v37.css?v=38','/config.js','/free-ai-mode.js?v=34',
+ '/app.js?v=42','/automatic-search-quality.js?v=22','/staff-estimate-approval.js?v=32','/workflow-ui-v27.js?v=27',
+ '/smart-search-v30.js?v=30','/catalog-photo-studio-v33.js?v=36','/catalog-photo-lightbox-v33.js?v=33','/chatgpt-readiness-v35.js?v=35',
+ '/product-image-ai-v37.js?v=38','/icon-192.png','/icon-512.png','/product-tools.js',
+ '/catalog-tools.js','/avatar-crop.js','/product-assist.js','/scan-assist.js',
+ '/staff-product-drafts.js?v=42'
+];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(STATIC)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>![CACHE,SCRIPTS].includes(k)).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',event=>{

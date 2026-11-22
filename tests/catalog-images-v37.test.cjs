@@ -41,6 +41,6 @@ test('latest release loads automatic image rules and hides the legacy controls',
  const css=content('catalog-image-v37.css');
  assert.ok(html.includes('/catalog-image-v37.css?v=38'));
  assert.ok(html.includes('/product-image-ai-v37.js?v=38'));
- assert.ok(html.includes('/staff-product-drafts.js?v=37'));
+ assert.match(content('app.js'),/import \{openProductProposal\} from '\.\/staff-product-drafts\.js\?v=\d+'/);
  assert.ok(css.includes('.product-view-modes{display:none!important}'));
 });
