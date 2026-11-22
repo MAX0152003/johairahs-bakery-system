@@ -87,9 +87,9 @@ export function openProductProposal({db,user,catalog,notify,seed,opener}) {
   const fields=['product_name','brand','pack_size','category','barcode','estimated_price'];
   badge.hidden=!fields.some(name=>generated.has(name)&&field(name).value===generated.get(name));
  }
- refreshHero();
  const generated=new Map();
  const brokenPhotos=new Set();
+ refreshHero();
  let revision=0,previewRevision=0,timer,controller,uploadUrl='',submitting=false;
  let matched=null,photoHint='',removedPhoto=false;
 
