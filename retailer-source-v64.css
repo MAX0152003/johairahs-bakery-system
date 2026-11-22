@@ -1,0 +1,33 @@
+/* V64 — concise retailer evidence and reliable responsive price comparison. */
+.reference-price-comparison {
+ display:grid; gap:6px; margin:8px 0 12px; width:100%; min-width:0;
+}
+.reference-price-compare-row {
+ display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap;
+ gap:3px 12px; padding:8px 10px; border:1px solid #e6dfd4;
+ border-radius:11px; background:#fff; min-width:0;
+ font-size:11px; color:#57483a;
+}
+.reference-price-compare-row span{font-weight:700; min-width:0;overflow-wrap:anywhere}
+.reference-price-compare-row span small{color:#987253;font-size:10px;font-weight:500}
+.reference-price-compare-row a,.reference-price-compare-row strong {
+ font-weight:800; text-decoration:none; color:#236647;
+ font-variant-numeric:tabular-nums; white-space:normal; text-align:right;
+}
+.reference-price-compare-row a:hover{text-decoration:underline}
+.reference-case-note{font-size:10px;line-height:1.4;color:#8b6040;margin:-4px 0 9px}
+.public-reference-card .reference-row-price{flex:0 1 132px; min-width:0; text-align:right}
+.public-reference-card .reference-row-price .public-unit-price{font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.public-reference-card .reference-row-price small{display:block;overflow-wrap:anywhere;line-height:1.28;font-size:10px}
+.public-reference-card .public-reference-visual{flex-shrink:0}
+.public-reference-card .public-reference-visual img{object-fit:contain;object-position:center}
+.product-retail-links a{min-height:36px}
+@media(max-width:480px){
+ .public-reference-card .reference-row-price{flex-basis:112px}
+ .reference-price-compare-row{font-size:10.5px;gap:3px 7px}
+ .reference-price-comparison{margin:6px 0 9px}
+ .product-detail-dialog.compact-reference-dialog .reference-case-note{margin-top:0}
+}
+@media(prefers-reduced-motion:reduce){
+ .reference-price-compare-row,.public-reference-card img{transition:none!important;animation:none!important}
+}
