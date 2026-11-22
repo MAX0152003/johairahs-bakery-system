@@ -459,7 +459,13 @@ async function lookupReferenceDetails(target,{image=true,price=true,exclude=''}=
  const apply=matches=>{
   for(const {row,basis} of [...matches].sort((a,b)=>photoPreference(b.row)-photoPreference(a.row))){
    const url=[row.image_url,row.image_front_small_url].map(publicImageUrl).find(src=>src&&src!==exclude);
-   if(image&&!photo&&url)photo=photoEvidence({...row,image_url:url},basis);
+   if(image&&!photo&&url)photo={
+    ...photoEvidence({...row,image_url:url},basis),
+    reference_name:row.product_name||'',
+    reference_brand:row.brands||'',
+    reference_pack:row.quantity||'',
+    reference_source:row.source||''
+   };
    if(price&&!referencePrice&&row.public_price)referencePrice={...row.public_price,match_basis:row.public_price.match_basis||basis};
   }
  };

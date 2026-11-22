@@ -161,7 +161,9 @@ async function retailerPhoto(product, fetcher) {
       const ref=await reply.json(),url=safeCatalogImage(ref.image_url);
       const sourceUrl=verifiedSourcePage(ref.image_source_url);
       if(!url||!sourceUrl||!['barcode','name_and_pack_size'].includes(ref.image_match_basis))continue;
-      return {url,sourceUrl,sourceName:clean(ref.image_source,80)||'Public product directory'};
+      return {url,sourceUrl,sourceName:clean(ref.image_source,80)||'Public product directory',
+        listedName:clean(ref.reference_name,160),listedBrand:clean(ref.reference_brand,80),
+        listedPack:clean(ref.reference_pack,50)};
     }catch{ /* Trusted fallback remains available. */ }
   }
   return null;
@@ -169,7 +171,7 @@ async function retailerPhoto(product, fetcher) {
 
 // Open Food/Products/Beauty Facts data is metadata-only. Only exact
 // retailer page matches can supply an automatically selected product image.
-async function betterCatalogPhoto(product, matches, { fetcher, allowRetail }) {
+async function betterCatalogPhoto(product, listing, { fetcher, allowRetail }) {
  if(!allowRetail)return null;
  const oldUrl=clean(product.image_url,700);
  const currentRetailUrl=safeCatalogImage(oldUrl);
@@ -177,7 +179,6 @@ async function betterCatalogPhoto(product, matches, { fetcher, allowRetail }) {
  // Do not replace a photo with unknown or manually chosen provenance.
  if(oldUrl&&!currentRetailUrl&&!retired)return null;
  if(oldUrl&&currentRetailUrl&&!/^https:\/\/(?:store\.iloilosupermart\.com|www\.emmaflordrug\.com|www\.merrymartwholesale\.com)\//i.test(product.image_source_url||''))return null;
- const listing=await retailerPhoto(product,fetcher);
  if(!listing||listing.url===oldUrl||!safeCatalogImage(listing.url))return null;
  const candidate=await inspectCatalogImage(listing.url,fetcher);
  const previous=currentRetailUrl?await inspectCatalogImage(currentRetailUrl,fetcher):{unavailable:true};
@@ -264,14 +265,43 @@ export async function enrichCatalogProduct(db, product, {
   const { data: ownerPhotos, error: ownerPhotosError } = await db.from('product_photos')
     .select('id').eq('product_id',p.id).limit(1);
   const mayUpdatePhoto = !ownerPhotosError && !ownerPhotos?.length;
+  const verifiedRetailListing = await retailerPhoto(p,fetcher);
   const photo = mayUpdatePhoto
-    ? await betterCatalogPhoto(p, matches, { fetcher, allowRetail: true })
+    ? await betterCatalogPhoto(p, verifiedRetailListing, { fetcher, allowRetail: true })
     : null;
   if (photo) {
     set('image_url', photo.url);
     set('image_source_url', photo.sourceUrl);
   }
 
+  // More complete retailer product names may replace abbreviated names only
+  // when a verified listing has the same package, brand and all meaningful
+  // original identity tokens. Preserve the old spelling as a search alias.
+  if(verifiedRetailListing?.listedName){
+   const listedName=verifiedRetailListing.listedName;
+   const existingPack=listedPack(p.pack_size,p.name);
+   const webPack=listedPack(verifiedRetailListing.listedPack,listedName);
+   const beforeName=label(p.name),afterName=label(listedName);
+   const wanted=beforeName.split(' ').filter(x=>x.length>=3);
+   const offered=afterName.split(' ');
+   const shared=wanted.filter(x=>offered.includes(x)).length;
+   const strictOverlap=wanted.length>=2&&shared/wanted.length>=.86;
+   const samePack=Boolean(existingPack&&webPack&&existingPack===webPack);
+   const sameBrand=compatibleBrand(p.brand,verifiedRetailListing.listedBrand)||
+     (p.brand&&afterName.includes(label(p.brand)));
+   const richer=listedName.length>clean(p.name).length+5&&!afterName.includes('case includes');
+   const reliableStore=['Iloilo Supermart','Emmaflor Drugstore','MerryMart Wholesale']
+     .includes(verifiedRetailListing.sourceName);
+   if(reliableStore&&samePack&&sameBrand&&strictOverlap&&richer){
+    set('name',listedName);
+    set('aliases',[...new Set([...(Array.isArray(p.aliases)?p.aliases:[]),p.name])]
+      .filter(Boolean).slice(0,20));
+    set('metadata_source','Verified retailer catalog');
+    set('metadata_source_url',verifiedRetailListing.sourceUrl);
+   }
+   if(!clean(p.brand)&&verifiedRetailListing.listedBrand&&samePack&&strictOverlap)
+    set('brand',verifiedRetailListing.listedBrand);
+  }
   if (!p.category_manual) {
     const local = suggestCategory({ ...p, ...next });
     const evidence = ref && suggestCategory({ name: ref.product_name_en || ref.product_name, brand: brandOf(ref) });
@@ -303,7 +333,7 @@ export async function enrichCatalogProduct(db, product, {
   if(photo && Object.hasOwn(next,'image_url') && actorId){
     const history=await db.from('catalog_photo_changes_v65').insert({
       product_id:p.id,old_image_url:p.image_url||null,old_source_url:p.image_source_url||null,
-      new_image_url:photo.url,new_source_url:photo.sourceUrl,changed_by:actorId,action:'apply'
+      new_image_url:photo.url,new_source_url:photo.sourceUrl,changed_by:actorId,action:'apply',origin:actorId?'signed-in-user':'background'
     });
     if(history.error)console.error('catalog_photo_history',history.error.code);
   }
