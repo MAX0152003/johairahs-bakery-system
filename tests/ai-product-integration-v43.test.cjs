@@ -55,7 +55,7 @@ test('Only source-backed PHP amounts can autofill proposed prices and Owner must
  assert.match(s,/price\.currency!=='PHP'/);
  assert.match(s,/!safeReferenceUrl\(price\.source_url\)/);
  assert.match(s,/price\.price_per!=='UNIT'/);
- assert.match(form,/not an approved store price/);
+ assert.match(form,/public reference only/);
  assert.match(form,/status:'pending'/);
  assert.match(form,/!Number\.isFinite\(amount\)/);
 });
