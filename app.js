@@ -2,7 +2,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.90.1';
 import {validGtin, barcodeEquivalent, canonicalPack, verifyCandidate, prepareProductPhoto} from './product-tools.js';
 import {CATEGORY_ORDER,categoryOf,groupCatalog,suggestCategory,selectReviewCandidates} from './catalog-tools.js';
 import {cropAvatar} from './avatar-crop.js';
-import {addReferenceEvidence, fetchReferenceDetails, referencePrice, referencePriceDate, safeReferenceUrl, searchPublicProducts} from './product-assist.js';
+import {addReferenceEvidence, extractPack, fetchReferenceDetails, referencePrice, referencePriceDate, safeReferenceUrl, searchPublicProducts} from './product-assist.js';
 import {captureProductFrame, photoQuality, readBarcodeFromPhoto, readProductLabel, scanQualitySampler} from './scan-assist.js';
 import {openProductProposal} from './staff-product-drafts.js?v=42';
 const config=window.JOHAIRAH_CONFIG||{};
@@ -493,33 +493,37 @@ let publicEvidenceObserver;
 const visibleEvidenceBudget=new WeakMap();
 function observePublicEvidence(){
  publicEvidenceObserver?.disconnect();
- if(state.page!=='lookup'||!state.externalResults.length||typeof IntersectionObserver==='undefined')return;
+ if(state.page!=='lookup'||!state.externalResults.length)return;
  const results=state.externalResults;
  const budget=visibleEvidenceBudget.get(results)||{started:0,active:0,queue:[]};
  visibleEvidenceBudget.set(results,budget);
  function pump(){
   if(state.externalResults!==results)return;
-  while(budget.active<2&&budget.started<5&&budget.queue.length){
+  while(budget.active<2&&budget.started<8&&budget.queue.length){
    const index=budget.queue.shift();
    if(referenceRequests.has(results[index]))continue;
    budget.started++;budget.active++;
    void hydrateReference(index).finally(()=>{budget.active--;pump();});
   }
  }
- const observer=new IntersectionObserver(entries=>{
+ const observer=typeof IntersectionObserver==='undefined'?null:new IntersectionObserver(entries=>{
   for(const entry of entries){
    if(!entry.isIntersecting)continue;
    observer.unobserve(entry.target);
    budget.queue.push(Number(entry.target.dataset.reference));
   }
   pump();
- },{rootMargin:'70px'});
+ },{rootMargin:'100px'});
  publicEvidenceObserver=observer;
  for(const element of document.querySelectorAll('#lookupMatches [data-reference]')){
   const ref=results[Number(element.dataset.reference)];
-  if(ref&&(validGtin(ref.code)||ref.quantity)&&!referenceRequests.has(ref)&&
-   (!(ref.image_url||ref.image_front_small_url)||!referencePrice(ref)))observer.observe(element);
+  if(ref&&(validGtin(ref.code)||ref.quantity||extractPack(ref.product_name))&&!referenceRequests.has(ref)&&
+   (!(ref.image_url||ref.image_front_small_url)||!referencePrice(ref))){
+   if(observer)observer.observe(element);
+   else if(budget.queue.length<8)budget.queue.push(Number(element.dataset.reference));
+  }
  }
+ if(!observer)pump();
 }
 async function hydrateReference(index,exclude=''){
  const ref=state.externalResults[index];
@@ -832,7 +836,9 @@ function scanCamera(event){
  modal.innerHTML=`<div class="modal camera-modal"><div class="sectiontop"><h2 id="scannerTitle">Scan or identify</h2><button type="button" class="btn outline small" id="closeScan">Close</button></div>
   <div class="camera-stage"><video autoplay muted playsinline aria-label="Live camera preview"></video><div class="scan-reticle" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
   <p class="camera-status" id="cameraStatus" role="status">Starting camera…</p>
-  <details class="scan-quality-guide" open><summary>Scan Quality Guide</summary><p id="scanQualityTip" role="status">Center the barcode in good light. If it has no barcode, frame the front label.</p>
+  <details class="scan-quality-guide" open><summary>${uiIcon('scan')} Scan Quality Guide</summary>
+  <p id="scanQualityTip" role="status" data-condition="checking">Checking light, focus and steadiness…</p>
+  <div class="scan-guide-tips" aria-label="Scan instructions"><span>${uiIcon('camera')} Good light, no glare</span><span>${uiIcon('barcode')} Full barcode or front label</span><span>${uiIcon('check')} Hold still and focus</span></div>
   ${lookupMode?`<label class="scan-auto-option"><input id="autoIdentifyLabel" type="checkbox" checked> Read the front label automatically when the frame is clear</label>`:''}</details>
   <div class="layout-actions"><button type="button" class="btn" id="readLabelNow" disabled>${uiIcon('camera')} Identify picture</button>
    <label class="btn outline scan-upload-button">Upload photo<input type="file" id="cameraImageInput" accept="image/jpeg,image/png,image/webp" aria-label="Upload product photo"></label>
@@ -922,6 +928,7 @@ function scanCamera(event){
    return;
   }
   status.textContent='Center the barcode, or show the front label.';
+  updateTip('Checking camera clarity…','checking');
   const sample=scanQualitySampler(),startedAt=Date.now();
   let readyFrames=0;
   qualityTimer=setInterval(()=>{
