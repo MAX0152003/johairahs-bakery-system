@@ -2,6 +2,7 @@
 const {FREE_AI_ONLY}=require('./free-ai-policy.js');
 const {clean,codePattern,firstSize,packKey,productSize,stripSize,sameBarcode,
  matchIdentity,score,httpsUrl,publicImageUrl}=require('../lib/public-product-match.js');
+const {retailerSearch}=require('../lib/retailer-sources.js');
 // Third-party references only. No result from this endpoint is an approved store price.
 const cache = new Map();
 const pending = new Map();
@@ -251,7 +252,7 @@ async function openAISearch(q){
  }catch{return []}
 }
 const reply=(res,status,body,maxage=0)=>{res.statusCode=status;res.setHeader('Content-Type','application/json; charset=utf-8');res.setHeader('Cache-Control',maxage?`public, s-maxage=${maxage}, stale-while-revalidate=300`:'no-store');res.end(JSON.stringify(body));};
-const priceRank={retailer:5,observed:4,suggested:3,snippet:2,ai_reference:1};
+const priceRank={retailer:6,wholesale_case:5,observed:4,suggested:3,snippet:2,ai_reference:1};
 function productRank(product,query){
  const match=Number(matchesQuery(product,query));
  const grocery=Boolean(groceryExclusion(query));
@@ -269,12 +270,17 @@ function merge(products,q,original=q){
  for(const product of products){
   const candidates=unique.map(row=>({row,basis:matchIdentity(row,product)})).filter(x=>x.basis);
   const matched=candidates.find(x=>x.basis==='barcode')||(candidates.length===1?candidates[0]:null);
-  if(!matched){unique.push({...product});continue}
+  if(!matched){unique.push({...product,price_references:product.public_price?[product.public_price]:[]});continue}
   const {row,basis}=matched;
   if(!row.image_url&&!row.image_front_small_url)Object.assign(row,photoEvidence(product,basis));
   for(const field of ['description','categories','quantity','brands'])if(!row[field]&&product[field])row[field]=product[field];
   const price=product.public_price;
-  if(price&&(!row.public_price||priceRank[price.kind]>priceRank[row.public_price.kind])){
+  if(price&&price.currency==='PHP'&&Number(price.price)>0){
+   row.price_references??=[];
+   if(!row.price_references.some(p=>p.source_url===price.source_url&&p.kind===price.kind))
+    row.price_references.push(price);
+  }
+  if(price&&(!row.public_price||(priceRank[price.kind]||0)>(priceRank[row.public_price.kind]||0))){
    row.public_price={...price,match_basis:price.match_basis||basis};
   }
   if(product.country_ph)row.country_ph=true;
@@ -321,16 +327,19 @@ async function collectPublicProducts(q,req){
  const limited=!barcodeSearch&&keywordSearchTimes.length>=8;
  if(!barcodeSearch&&!limited)keywordSearchTimes.push(now);
  const priced=barcodeSearch?openPrice(q):null;
- const [factsResult,marketResult,retailResult,iloiloResult]=await Promise.allSettled([
+ const [factsResult,marketResult,retailResult,iloiloResult,retailerResult]=await Promise.allSettled([
   limited?null:deadline(foodFacts(lookup,q),8700,null),
   barcodeSearch?null:pinoy(lookup),
   barcodeSearch||limited?null:daily(lookup),
-  barcodeSearch||limited?null:iloiloSearch(lookup)
+  barcodeSearch||limited?null:iloiloSearch(lookup),
+  barcodeSearch||limited?null:retailerSearch(lookup,{
+   getHTML,remember:(key,loader)=>remember(retailerPages,key,loader,{ttl:10*60*1000})
+  })
  ]);
  const food=factsResult.value?.items??[];
  const benchmark=marketResult.value??[];
- const retail=[...(retailResult.value??[]),...(iloiloResult.value??[])];
- const checked=(factsResult.value?.checked??0)+Number(Array.isArray(marketResult.value))+Number(Array.isArray(retailResult.value))+Number(Array.isArray(iloiloResult.value));
+ const retail=[...(retailResult.value??[]),...(iloiloResult.value??[]),...(retailerResult.value??[])];
+ const checked=(factsResult.value?.checked??0)+Number(Array.isArray(marketResult.value))+Number(Array.isArray(retailResult.value))+Number(Array.isArray(iloiloResult.value))+Number(Array.isArray(retailerResult.value));
  const hasPublicResults=food.length>0||benchmark.length>0||retail.length>0;
  let extra=[];if(!FREE_AI_ONLY && process.env.ENABLE_PAID_SEARCH==='true' && q.length>=6 && (process.env.BRAVE_SEARCH_API_KEY||process.env.GEMINI_API_KEY||process.env.OPENAI_API_KEY)&&await premiumAllowed(req)){
   const parts=await Promise.all([process.env.BRAVE_SEARCH_API_KEY?brave(q):[],process.env.ENABLE_GEMINI_WEB_SEARCH==='true'&&!hasPublicResults&&process.env.GEMINI_API_KEY?geminiSearch(q):[],!hasPublicResults&&process.env.OPENAI_API_KEY?openAISearch(q):[]]);extra=parts.flat();
