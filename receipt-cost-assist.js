@@ -40,6 +40,10 @@ const skipLine=/^\s*(?:subtotal|grand\s*total|amount\s*due|change|vat|discount|t
 function candidateScore(line,name){
  const cleaned=normalized(line),title=normalized(name);
  if(!title||title.length<4)return 0;
+ // Never select a similarly named product when the receipt lists another pack size.
+ const requestedPack=String(name).match(PACK_PATTERN)?.[0];
+ const linePacks=String(line).match(PACK_PATTERN)||[];
+ if(requestedPack&&!linePacks.some(p=>normalized(p)===normalized(requestedPack)))return 0;
  if(cleaned.includes(title))return 100;
  const wanted=stripPack(name),candidate=stripPack(line);
  const words=wanted.split(' ').filter(x=>x.length>2);
