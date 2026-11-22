@@ -233,10 +233,13 @@
     // Save only verified photos into an empty pending estimate, preserving
     // any existing Owner/Staff uploaded image. Failed RLS writes are harmless.
     if(!trustedStaffPhoto(item.draft_photo_url)&&!trustedStaffPhoto(item.image_url)){
-     item.image_url=url;
-     const {error}=await db.from('staff_price_estimates').update({image_url:url})
-      .eq('id',item.id).eq('status','pending').or('image_url.is.null,image_url.eq.');
-     if(error)console.info('Estimate photo remains locally cached',error.code);
+     if(found.image_source_url){
+      const {data,error}=await db.rpc('set_verified_estimate_photo_v72',{
+       p_estimate_id:item.id,p_new_url:url,p_source_url:found.image_source_url
+      });
+      if(data?.updated)item.image_url=url;
+      else if(error)console.info('Estimate photo remains locally cached',error.code);
+     }
     }
    }).catch(()=>{});
   }
