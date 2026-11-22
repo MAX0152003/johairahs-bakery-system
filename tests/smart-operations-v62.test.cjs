@@ -150,6 +150,6 @@ test('All ten requested upgrade areas are accessible and PWA assets versioned',(
  assert.ok(css.includes('@media(max-width:520px)'));
  const build=html.match(/app-build" content="(\d+)"/)?.[1];
  assert.ok(Number(build)>=62);
- for(const resource of ['/app.js?v=62','/smart-operations-v62.mjs','/smart-operations-v62.css?v=62'])assert.ok(sw.includes(resource));
+ for(const resource of ['/app.js?v='+build,'/smart-operations-v62.mjs','/smart-operations-v62.css?v=62'])assert.ok(sw.includes(resource));
  assert.ok(sw.includes('johairahs-shell-v'+build));
 });

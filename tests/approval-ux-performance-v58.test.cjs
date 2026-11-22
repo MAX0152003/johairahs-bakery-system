@@ -4,9 +4,12 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
 const read=p=>fs.readFileSync(path.resolve(__dirname,'..',p),'utf8');
 
-test('Product photos and optional image URL appear once together and share product save action',()=>{
+test('Auto-managed product image and optional fallback URL appear together without upload/view controls',()=>{
  const app=read('app.js');
- assert.equal((app.match(/Product photos and image URL/g)||[]).length,1);
+ assert.equal((app.match(/aria-label="Automatic product image"/g)||[]).length,1);
+ assert.ok(app.includes('manager-photo-preview'));
+ assert.ok(!app.includes('id="productUploadForm"'));
+ assert.ok(!app.includes('Photo view<select'));
  assert.ok(app.includes('name="image_url" type="url"'));
  assert.ok(app.includes('form="editExistingProductForm"'));
  assert.ok(app.includes('id="saveProductManager"'));

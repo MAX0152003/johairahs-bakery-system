@@ -24,7 +24,7 @@ export function findMatchingReceiptLine(ocr='',product={}){
 }
 export function extractPackageMultipliers(text,outerName){
  const outer=canonical(outerName),raw=String(text||'');
- const regex=/\b(\d{1,4})\s*(bottles?|packs?|pieces?|pcs|reams?|ties?|sachets?|bags?)\s*(?:\/|per|in each|each)\s*(cases?|boxes?|cartons?|reams?|packs?|trays?|sacks?|ties?)\b/gi;
+ const regex=/\b(\d{1,4})\s*(bottles?|packs?|pieces?|pcs|reams?|ties?|sachets?|bags?)\s*(?:\/|per|in each|each)\s*(cases?|box(?:es)?|cartons?|reams?|packs?|trays?|sacks?|ties?)\b/gi;
  const evidence=[...raw.matchAll(regex)].map(m=>({
   count:Number(m[1]),inner:canonical(m[2]),outer:canonical(m[3])
  })).filter(x=>x.count>=1&&x.count<=10000);
@@ -79,7 +79,7 @@ export function detectReceiptPrice(line,outerQty,outerName){
   const amount=Number(explicit[1].replaceAll(',',''));
   return Number.isFinite(amount)?{basis:'line',amount,evidence:'Receipt printed line total'}:{basis:null,amount:null,evidence:''};
  }
- const unit=/\b(?:₱|php\s*)\s*([\d,]+(?:\.\d{2})?)\s*(?:\/|per)\s*(cases?|boxes?|cartons?|bottles?|packs?|pieces?|pcs)\b/i.exec(raw);
+ const unit=/(?:₱|php\s*)\s*([\d,]+(?:\.\d{2})?)\s*(?:\/|per)\s*(cases?|box(?:es)?|cartons?|bottles?|packs?|pieces?|pcs)\b/i.exec(raw);
  if(unit&&canonical(unit[2])===canonical(outerName)){
   const amount=Number(unit[1].replaceAll(',',''));
   return {basis:'outer',amount,evidence:'Receipt explicitly prices each '+outerName};
