@@ -5,7 +5,7 @@ const imageOrigins=new Set([
  'store.iloilosupermart.com','static.wixstatic.com','ddmmw-assets.s3.ap-southeast-1.amazonaws.com',
  'images.openfoodfacts.org','static.openfoodfacts.org','images.openproductsfacts.org',
  'images.openbeautyfacts.org','images.openpetfoodfacts.org',
- 'assets.unileversolutions.com','www.daily.com.ph','down-ph.img.susercontent.com'
+ 'assets.unileversolutions.com','www.milo.com.ph','www.daily.com.ph','down-ph.img.susercontent.com'
 ]);
 const approvedImage=(url)=>{
  if(url.protocol!=='https:')return false;

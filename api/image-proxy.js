@@ -5,7 +5,14 @@ const cache=new Map();
 const allow=new Set(['down-ph.img.susercontent.com','encrypted-tbn0.gstatic.com','images.openfoodfacts.org','images.openbeautyfacts.org','images.openproductsfacts.org','static.openfoodfacts.org','static.openbeautyfacts.org','static.openproductsfacts.org']);
 const MAX=2_800_000;
 module.exports=async(req,res)=>{
+ // Exact-host, bounded image bytes only: allowing cross-origin Canvas checks
+ // is safe here and lets the PWA score already-saved Open Facts photos.
+ res.setHeader('Access-Control-Allow-Origin','*');
+ res.setHeader('Access-Control-Allow-Methods','GET, OPTIONS');
+ res.setHeader('Access-Control-Allow-Headers','Accept');
+ res.setHeader('Cross-Origin-Resource-Policy','cross-origin');
  const reply=(status,message)=>{res.statusCode=status;res.setHeader('Content-Type','application/json');res.end(JSON.stringify({error:message}))};
+ if(req.method==='OPTIONS'){res.statusCode=204;return res.end()}
  if(req.method!=='GET')return reply(405,'Only GET allowed');
  let url;
  try{url=new URL(String(req.query?.url||''));if(url.protocol!=='https:'||!allow.has(url.hostname)||url.username||url.password||url.port)throw Error('untrusted')}catch{return reply(400,'Untrusted image address')}

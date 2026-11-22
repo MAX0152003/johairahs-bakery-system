@@ -49,7 +49,10 @@ export async function assessProductImage(url,{timeout=4800}={}){
    fallback.onerror=()=>finish(null);
    fallback.src=source;
   };
-  image.src=source;
+  // Image-proxy returns limited, unredirected bytes for trusted Facts hosts,
+  // overcoming their cross-origin Canvas restrictions without arbitrary SSRF.
+  image.src=factsImage(source)?
+   'https://johairahs-bakery-ai-preview.onrender.com/api/image-proxy?url='+encodeURIComponent(source):source;
  });
  imageCache.set(source,task);
  if(imageCache.size>100)imageCache.delete(imageCache.keys().next().value);
