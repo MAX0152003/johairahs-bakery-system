@@ -2,7 +2,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const read=p=>fs.readFileSync(path.resolve(__dirname,'..',p),'utf8');
 
-test('Archived/Active updates only catalog panel and preserves position, while photo library hides for Archived',()=>{
+test('Archived/Active updates catalog panel and preserves position after Photo Library removal',()=>{
  const app=read('app.js'),css=read('ui-stability-v60.css');
  const start=app.indexOf("$('#toggleArchivedProducts')?.addEventListener(");
  const end=app.indexOf("bindAutomaticCategory($('#addProduct'))",start);
@@ -13,8 +13,8 @@ test('Archived/Active updates only catalog panel and preserves position, while p
  const panel=app.slice(app.indexOf('function refreshProductCatalogPanel(){'),app.indexOf('function removeArchivedProductFromList'));
  assert.match(panel,/table\.innerHTML=productTable\(\)/);
  assert.doesNotMatch(panel,/requestAnimationFrame\(\(\)=>window\.scrollTo/);
- assert.match(panel,/progress\.hidden=state\.ownerCatalogArchivedOnly/);
- assert.match(css,/photo-library-progress\{/);
+ assert.doesNotMatch(panel,/photo-library-progress/);
+ assert.doesNotMatch(app.slice(app.indexOf('function productsPage(){'),app.indexOf('function productTable(){')),/Product photo library/);
  assert.match(css,/display:none!important/);
 });
 test('Review tab switches and item selection never remount Staff Estimates',()=>{
