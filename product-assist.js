@@ -46,7 +46,10 @@ async function getJSON(path, {signal, timeout=19000}={}) {
  const origin=typeof window!=='undefined'?window.location?.origin:'';
  const alternative=/^\/api\/(?:public-search|public-image)(?:\?|$)/.test(path)&&
   origin&&origin!==publicSearchBackend;
- const targets=alternative?[path,publicSearchBackend+path]:[path];
+ // The Render UI is a static server; requesting /api there returns an HTML
+ // fallback after a long delay. Call the existing Render AI backend directly.
+ const staticRender=origin==='https://johairahs-bakery-preview.onrender.com';
+ const targets=alternative?(staticRender?[publicSearchBackend+path]:[path,publicSearchBackend+path]):[path];
  let lastError, fallbackData;
  for(let i=0;i<targets.length;i++){
   if(signal?.aborted)throw new DOMException('Search canceled','AbortError');
