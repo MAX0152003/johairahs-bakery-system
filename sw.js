@@ -1,5 +1,50 @@
 const CACHE='johairahs-shell-v67';
 const SCRIPTS='johairahs-scripts-v67';
+const PRODUCT_PHOTOS='johairahs-product-images-v68';
+const imageOrigins=new Set([
+ 'store.iloilosupermart.com','static.wixstatic.com','ddmmw-assets.s3.ap-southeast-1.amazonaws.com',
+ 'images.openfoodfacts.org','static.openfoodfacts.org','images.openproductsfacts.org',
+ 'images.openbeautyfacts.org','images.openpetfoodfacts.org',
+ 'assets.unileversolutions.com','www.daily.com.ph','down-ph.img.susercontent.com'
+]);
+const approvedImage=(url)=>{
+ if(url.protocol!=='https:')return false;
+ if(imageOrigins.has(url.hostname))return true;
+ if(/^encrypted-tbn\d+\.gstatic\.com$/.test(url.hostname))return true;
+ return url.hostname.endsWith('.supabase.co')&&url.pathname.startsWith('/storage/v1/object/public/catalog-product-photos/');
+};
+async function imageCachePut(cache,req,response){
+ if(!response || !(response.ok||response.type==='opaque'))return;
+ try{
+  const keys=await cache.keys();
+  if(keys.length>=140)await cache.delete(keys[0]);
+  await cache.put(req,response.clone());
+ }catch{ /* Storage pressure must not interrupt image loading. */ }
+}
+async function cacheProductPhoto(url){
+ const parsed=new URL(url);
+ if(!approvedImage(parsed)||parsed.username||parsed.password||parsed.port||url.length>800)return;
+ const request=new Request(url,{mode:'no-cors',credentials:'omit'});
+ const cache=await caches.open(PRODUCT_PHOTOS);
+ if(await cache.match(request))return;
+ try{
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),7000);
+  try{
+   const response=await fetch(request,{signal:controller.signal});
+   await imageCachePut(cache,request,response);
+  }finally{clearTimeout(timeout)}
+ }catch{}
+}
+self.addEventListener('message',event=>{
+ if(event.data?.type!=='JHB_CACHE_CATALOG_IMAGES_V68'||!Array.isArray(event.data.urls))return;
+ const candidates=[...new Set(event.data.urls.filter(url=>typeof url==='string'))].slice(0,140);
+ event.waitUntil((async()=>{
+  for(let i=0;i<candidates.length;i+=3)
+   await Promise.all(candidates.slice(i,i+3).map(url=>cacheProductPhoto(url)));
+ })());
+});
+
 const STATIC=[
  '/','/index.html','/manifest.webmanifest','/icon.svg',
  '/apple-touch-icon.png','/style.css?v=17','/gemini-lookup.css?v=15','/ui-refinement-v18.css?v=18',
@@ -16,10 +61,27 @@ const STATIC=[
  '/product-modals-v44.css?v=44','/public-reference-v45.css?v=45','/product-search-v46.css?v=46', '/staff-estimate-restored-v49.css?v=49','/receipt-pricing-v49.css?v=49','/review-history-v51.css?v=51','/catalog-workflow-v50.css?v=50','/product-manager-v52.css?v=56','/layout-search-v53.css?v=53','/brand-directory-v57.css?v=57','/product-manager-v58.css?v=58','/staff-estimate-expand-v59.css?v=59','/ui-stability-v60.css?v=60','/mobile-form-smart-v61.css?v=61','/smart-operations-v62.css?v=62','/ui-stability-v63.css?v=63','/ui-refinement-v65.css?v=65','/catalog-identity-v65.mjs','/retailer-source-v64.css?v=64'
 ];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(STATIC)).then(()=>self.skipWaiting())));
-self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>![CACHE,SCRIPTS].includes(k)).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>![CACHE,SCRIPTS,PRODUCT_PHOTOS].includes(k)).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',event=>{
  const req=event.request,url=new URL(req.url);
  if(req.method!=='GET')return;
+ // Cache only product-photo assets, never auth/API responses.
+ if(req.destination==='image'&&approvedImage(url)){
+  event.respondWith((async()=>{
+   const cache=await caches.open(PRODUCT_PHOTOS);
+   const saved=await cache.match(req,{ignoreVary:true});
+   if(saved){
+    // Cached images appear immediately online and offline.
+    event.waitUntil(fetch(req).then(r=>imageCachePut(cache,req,r)).catch(()=>{}));
+    return saved;
+   }
+   try{
+    const response=await fetch(req);
+    if(response.ok||response.type==='opaque')event.waitUntil(imageCachePut(cache,req,response));
+    return response;
+   }catch{return Response.error()}
+  })());return;
+ }
  // Cache public ESM modules after the first online visit; no Auth, API, or account data is cached by the service worker.
  if(url.hostname==='esm.sh'&&req.destination==='script'){
   event.respondWith(caches.open(SCRIPTS).then(async cache=>{
