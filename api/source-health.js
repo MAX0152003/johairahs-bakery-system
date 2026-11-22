@@ -3,6 +3,7 @@
 const SOURCES=[
  {name:'Open Food Facts',url:'https://world.openfoodfacts.org/api/v2/search?page_size=1&fields=code'},
  {name:'Open Beauty Facts',url:'https://world.openbeautyfacts.org/api/v2/search?page_size=1&fields=code'},
+ {name:'Open Pet Food Facts',url:'https://world.openpetfoodfacts.org/api/v2/search?page_size=1&fields=code'},
  {name:'Open Products Facts',url:'https://world.openproductsfacts.org/api/v2/search?page_size=1&fields=code'}
 ];
 let snapshot={checked_at:null,status:'unknown',sources:[],available:0,total:SOURCES.length};
@@ -17,7 +18,7 @@ async function check(){
  }));
  const sources=result.map((r,i)=>r.status==='fulfilled'?r.value:{source:SOURCES[i].name,status:'unavailable',latency_ms:null});
  const available=sources.filter(s=>s.status==='available').length;
- snapshot={checked_at:new Date().toISOString(),status:available===3?'available':available>0?'degraded':'unavailable',sources,available,total:SOURCES.length,
+ snapshot={checked_at:new Date().toISOString(),status:available===SOURCES.length?'available':available>0?'degraded':'unavailable',sources,available,total:SOURCES.length,
   disclaimer:'Availability is not proof of product accuracy or a confirmed store selling price.'};
  refreshAt=Date.now()+5*60*1000;
  return snapshot;
