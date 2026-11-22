@@ -97,9 +97,16 @@ export function openProductProposal({db,user,catalog,notify,seed,opener}) {
  const normalizedProduct=v=>String(v||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
  function catalogDuplicate(){
   const code=String(field('barcode').value||'').trim();
-  if(code)return catalog.find(p=>p.active!==false&&p.barcode&&barcodeEquivalent(p.barcode,code))||null;
-  const name=normalizedProduct(field('product_name').value),size=normalizedProduct(field('pack_size').value);
-  return name&&size?catalog.find(p=>p.active!==false&&normalizedProduct(p.name)===name&&normalizedProduct(p.pack_size)===size)||null:null;
+  const byCode=code?catalog.find(p=>p.active!==false&&p.barcode&&barcodeEquivalent(p.barcode,code)):null;
+  if(byCode)return byCode;
+  const stripSize=value=>String(value||'').replace(/\d+(?:[.,]\d+)?\s*(?:kg|g|ml|l|pcs?|pieces?)\b/gi,' ');
+  const name=normalizedProduct(stripSize(field('product_name').value));
+  const size=normalizedProduct(field('pack_size').value);
+  const brand=normalizedProduct(field('brand').value);
+  const candidates=name&&size?catalog.filter(p=>p.active!==false&&(!code||!p.barcode)&&
+   normalizedProduct(stripSize(p.name))===name&&normalizedProduct(p.pack_size)===size&&
+   (!brand||!p.brand||normalizedProduct(p.brand)===brand)):[];
+  return candidates.length===1?candidates[0]:null;
  }
  const duplicateNotice=document.createElement('div');
  duplicateNotice.className='staff-draft-duplicate';duplicateNotice.hidden=true;
@@ -123,6 +130,7 @@ export function openProductProposal({db,user,catalog,notify,seed,opener}) {
  }
  const generated=new Map();
  const brokenPhotos=new Set();
+ const enrichmentRequested=new Set();
  refreshHero();
  let revision=0,previewRevision=0,timer,controller,uploadUrl='',submitting=false;
  refreshDuplicate();
@@ -189,9 +197,10 @@ export function openProductProposal({db,user,catalog,notify,seed,opener}) {
   }
   updateEvidence();
   refreshDuplicate();
-  const existing=catalog.find(product=>product.active!==false&&validGtin(item.code)&&barcodeEquivalent(product.barcode,item.code));
+  const existing=catalogDuplicate();
   const duplicate=Boolean(existing);
-  if(existing&&db?.functions?.invoke){
+  if(existing&&validGtin(item.code)&&db?.functions?.invoke&&!enrichmentRequested.has(existing.id)){
+   enrichmentRequested.add(existing.id);
    void db.functions.invoke('catalog-enrich',{body:{product_id:existing.id,barcode_hint:item.code}}).then(({data,error})=>{
     if(!error&&data?.updated&&data.product){
      Object.assign(existing,{...data.product,selling_price:existing.selling_price});

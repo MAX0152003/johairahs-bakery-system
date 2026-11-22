@@ -912,6 +912,14 @@ async function searchExternal(q=state.search){
   const data=await searchPublicProducts(q,{signal:controller.signal});
   if(controller.signal.aborted||state.externalQuery!==q||state.page!=='lookup')return;
   state.externalResults=data.products.slice(0,36).map(product=>({...product}));
+  // Exact structured-source barcode can identify an existing product missing a barcode.
+  if(validGtin(q)){
+   const matches=state.externalResults.filter(r=>validGtin(r.code)&&barcodeEquivalent(r.code,q)&&
+    ['Open Food Facts','Open Products Facts'].includes(r.source))
+    .map(matchingUncodedCatalogProduct).filter(Boolean);
+   const distinct=[...new Set(matches.map(p=>p.id))];
+   if(distinct.length===1)void enrichApprovedProduct(matches[0],q);
+  }
   if(data.source_status==='rate_limited')state.externalError='Product references are temporarily rate-limited. Wait a moment, then search again.';
   if(fallbackQuery===q&&!searchProducts().length&&!state.externalResults.length){fallbackQuery='';}
   // Free search does not invoke the paid Gemini provider. Keep UI source metadata current.
@@ -938,6 +946,18 @@ function schedulePublicSearch(q=state.search,immediate=false){
  if(state.externalQuery!==q){state.externalResults=[];state.externalError='';state.discoverySaveNotice='';}
  state.externalQuery=q;state.externalLoading=true;updateOnlinePanel();
  onlineTimer=setTimeout(()=>searchExternal(q),immediate?0:1100);
+}
+function matchingUncodedCatalogProduct(ref){
+ const code=String(ref?.code||''),size=canonicalPack(ref?.quantity||ref?.product_name);
+ if(!validGtin(code)||!size)return null;
+ const label=withoutPack(ref.product_name).replace(/[^a-z0-9]/g,'');
+ if(label.length<6)return null;
+ const brand=norm(String(ref.brands||'').split(',')[0]);
+ const choices=state.products.filter(p=>p.active!==false&&!p.barcode&&
+  canonicalPack(p.pack_size||p.name)===size&&
+  withoutPack(p.name).replace(/[^a-z0-9]/g,'')===label&&
+  (!p.brand||!brand||norm(p.brand)===brand));
+ return choices.length===1?choices[0]:null;
 }
 const catalogEnrichmentAttempts=new Map();
 async function enrichApprovedProduct(product,barcodeHint=''){

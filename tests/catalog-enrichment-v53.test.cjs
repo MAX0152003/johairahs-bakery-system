@@ -15,6 +15,8 @@ test('Trusted repeat scans enrich metadata; Owner selling price is never set by 
  assert.match(app,/db\.functions\.invoke\('catalog-enrich'/);
  assert.match(app,/void enrichApprovedProduct\(p,state\.search\)/);
  assert.match(app,/void enrichApprovedProduct\(matched\[0\]\)/);
+ assert.match(app,/function matchingUncodedCatalogProduct/);
+ assert.match(app,/distinct\.length===1\)void enrichApprovedProduct/);
  assert.match(app,/selling_price:latest\.selling_price/);
  assert.match(source,/catalog_enrichment_events/);
  assert.match(source,/auth\.getUser\(token\)/);
@@ -27,6 +29,8 @@ test('brand field is editable by Owner and Staff proposal gets enrichment',()=>{
  assert.match(app,/brand:String\(values\.brand/);
  assert.match(app,/brand:f\.brand\.trim/);
  assert.match(read('staff-product-drafts.js'),/catalog-enrich/);
+ assert.match(read('staff-product-drafts.js'),/const byCode=code\?catalog\.find/);
+ assert.match(read('staff-product-drafts.js'),/candidates\.length===1/);
 });
 test('fixed responsive layouts and grocery shortcuts are loaded by PWA',()=>{
  const app=read('app.js'),html=read('index.html'),sw=read('sw.js');
