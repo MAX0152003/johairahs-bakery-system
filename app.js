@@ -644,6 +644,18 @@ function smartOperationsPage(){
  row(x.product.name,`${x.available} remaining`,x.sold+' sold')).join('')||'<p class="smart-note">No recent sales.</p>'}</div>
  <h4>Slow movers</h4><p class="smart-note">${insights.slow.length} stocked products had no sales over the past 30 days.</p>
  <h4>Low margins</h4><p class="smart-note">${insights.lostMargin.length} products fall below 15% margin, based on recorded costs.</p></section>
+ <section class="panel smart-expiry-panel"><div class="sectiontop"><h3>Expiry monitoring</h3><span class="tag" id="smartExpiryCount">Checking…</span></div>
+ <p class="smart-note">Record printed expiry dates; inventory remains unchanged.</p>
+ <div id="smartExpiryResults" aria-live="polite"><p class="smart-note">Loading dated batches…</p></div>
+ <form id="smartExpiryForm" class="smart-expiry-form">
+ <label>Product<select name="product_id" required><option value="">Select product</option>${state.products.filter(p=>p.active!==false&&!p.merged_into).slice().sort((a,b)=>a.name.localeCompare(b.name)).map(p=>
+ '<option value="'+html(p.id)+'">'+html(p.name+' · '+(p.pack_size||p.unit||'unit'))+'</option>').join('')}</select></label>
+ <label>Expiry date<input name="expiry_date" type="date" required></label>
+ <label>Quantity<input name="quantity" type="number" min="1" max="1000000" step="1" placeholder="Lot quantity" required></label>
+ <label>Lot code (optional)<input name="batch_code" maxlength="70"></label>
+ <button class="btn small" type="submit">Record expiry</button></form></section>
+ <section class="panel smart-correction-history"><div class="sectiontop"><h3>Photo correction history</h3><span class="tag">Undo available</span></div>
+ <div id="smartPhotoHistory" aria-live="polite"><p class="smart-note">Loading corrections…</p></div></section>
  <section class="panel"><div class="sectiontop"><h3>Product photo quality</h3><button class="btn outline small" id="checkCatalogImages">Check images</button></div>
  <p class="smart-note">Checks up to 30 product images for broken links and low resolution. Never replaces photos without exact reference evidence.</p>
  <div id="smartImageResults" aria-live="polite"></div></section>
@@ -661,6 +673,76 @@ function smartOperationsPage(){
  <p class="smart-example">10 cases × 12 bottles = 120 bottles</p>
  <p class="smart-example">1 box × 50 inner units × 20 packs = 1,000 packs</p></section>
  </div></div>`;
+}
+// Stock is never deducted from an expiry reminder: this is a package-label register.
+function bindSmartExpiry(){
+ const host=$('#smartExpiryResults'),form=$('#smartExpiryForm');
+ if(!host||!form||!owner()||state.offline)return;
+ const today=new Date(Date.now()+8*3600000).toISOString().slice(0,10);
+ const thirty=new Date(Date.now()+30*86400000+8*3600000).toISOString().slice(0,10);
+ const refresh=async()=>{
+  host.textContent='Checking expiry batches…';
+  const {data,error}=await db.from('product_expiry_batches_v65')
+   .select('id,product_id,batch_code,quantity,expiry_date').order('expiry_date',{ascending:true}).limit(80);
+  if(!host.isConnected)return;
+  if(error){host.textContent='Expiry records unavailable. Try again later.';return}
+  const rows=data||[],overdue=rows.filter(x=>x.expiry_date<today).length;
+  const due=rows.filter(x=>x.expiry_date>=today&&x.expiry_date<=thirty).length;
+  const count=$('#smartExpiryCount');if(count)count.textContent=overdue+' expired · '+due+' due soon';
+  host.innerHTML=rows.length?'<div class="smart-rows">'+rows.slice(0,18).map(x=>{
+   const p=state.products.find(p=>p.id===x.product_id);
+   const status=x.expiry_date<today?'Expired':x.expiry_date<=thirty?'Due soon':'Tracked';
+   return '<div class="smart-row"><div><strong>'+html(p?.name||'Archived product')+'</strong>'+
+    '<small>'+html(x.batch_code||'Lot unspecified')+' · '+x.quantity+' units · '+html(x.expiry_date)+'</small></div>'+
+    '<b class="'+(status==='Expired'?'smart-expired':status==='Due soon'?'smart-warning':'smart-positive')+'">'+status+'</b></div>';
+  }).join('')+'</div>':'<p class="smart-note">No dated product lots recorded yet.</p>';
+ };
+ form.addEventListener('submit',event=>{
+  event.preventDefault();if(state.busy||state.offline)return;
+  const fd=new FormData(form),pid=String(fd.get('product_id')||''),date=String(fd.get('expiry_date')||'');
+  const quantity=Number(fd.get('quantity'));
+  if(!state.products.some(p=>p.id===pid&&p.active!==false)||!/^\d{4}-\d\d-\d\d$/.test(date)||
+   !Number.isSafeInteger(quantity)||quantity<1||quantity>1000000)return warn('Confirm product, expiry and batch quantity.');
+  void task(async()=>{
+   const {error}=await db.from('product_expiry_batches_v65').insert({
+    product_id:pid,expiry_date:date,quantity,batch_code:String(fd.get('batch_code')||'').trim().slice(0,70),created_by:state.user.id
+   });
+   if(error)throw error;
+   form.reset();warn('Expiry recorded · stock unchanged',true);await refresh();
+  });
+ });
+ void refresh();
+}
+function bindPhotoCorrectionHistory(){
+ const host=$('#smartPhotoHistory');
+ if(!host||!owner()||state.offline)return;
+ const refresh=async()=>{
+  const {data,error}=await db.from('catalog_photo_changes_v65')
+   .select('id,product_id,old_image_url,new_image_url,action,changed_at,related_change_id')
+   .order('changed_at',{ascending:false}).limit(16);
+  if(!host.isConnected)return;
+  if(error){host.textContent='Correction history is temporarily unavailable.';return}
+  const reverted=new Set((data||[]).map(x=>x.related_change_id).filter(Boolean));
+  host.innerHTML=(data||[]).length?'<div class="smart-rows">'+data.slice(0,10).map(x=>{
+   const p=state.products.find(p=>p.id===x.product_id);
+   const canUndo=x.action==='apply'&&!reverted.has(x.id)&&p?.image_url===x.new_image_url;
+   return '<div class="smart-row"><div><strong>'+html(p?.name||'Archived product')+'</strong>'+
+    '<small>'+html(x.action==='undo'?'Photo restored':'Photo improved')+' · '+html(String(x.changed_at).slice(0,10))+'</small></div>'+
+    (canUndo?'<button class="btn outline small" data-undo-photo="'+html(x.id)+'">Undo</button>':'')+'</div>';
+  }).join('')+'</div>':'<p class="smart-note">Verified photo corrections will appear here.</p>';
+ };
+ host.addEventListener('click',e=>{
+  const btn=e.target.closest('[data-undo-photo]');if(!btn||state.busy)return;
+  if(!confirm('Restore the previous photo? A history record will be kept.'))return;
+  btn.disabled=true;
+  void task(async()=>{
+   const {data,error}=await db.rpc('undo_catalog_photo_change_v65',{p_change_id:btn.dataset.undoPhoto});
+   if(error||!data?.updated)throw error||Error('Image has changed; refresh the catalog.');
+   state.products=state.products.map(p=>p.id===data.product_id?{...p,image_url:data.image_url,image_source_url:data.image_source_url}:p);
+   persistApprovedCache();warn('Previous photo restored',true);await refresh();deferCatalogRender();
+  });
+ });
+ void refresh();
 }
 function bindSmartOperations(){
  if(state.page!=='smart'||!owner())return;
@@ -738,6 +820,8 @@ function bindSmartOperations(){
   const ul=document.createElement('ul');ul.className='smart-photo-list';for(const issue of issues.slice(0,25)){const li=document.createElement('li');li.textContent=issue;ul.append(li)}container.append(ul);
   button.disabled=false;
  });
+ bindSmartExpiry();
+ bindPhotoCorrectionHistory();
 }
 function receiptsPage(){let selected=state.purchases.find(x=>x.id===state.selectedPurchase)||state.purchases.find(x=>x.status==='draft');if(selected)state.selectedPurchase=selected.id;let items=selected?state.purchaseItems.filter(x=>x.purchase_id===selected.id):[];return `<div class="grid2"><section class="panel"><div class="sectiontop"><h2>Supplier receipts</h2><span class="tag">${state.purchases.length} receipts</span></div><div class="notice">OCR-assisted extraction is optional and must be reviewed. Enter the <b>verified sellable-piece count</b>, not just the case quantity. Only posting a receipt updates inventory.</div><form id="addReceipt"><div class="formgrid"><div class="field"><label>Supplier</label><select name="supplier_id" required><option value="">Select supplier</option>${options(state.suppliers)}</select></div><div class="field"><label>Receipt date</label><input type="date" name="purchased_on" value="${new Date().toLocaleDateString('en-CA')}" required/></div><div class="field"><label>Receipt / Invoice no.</label><input name="invoice_no" placeholder="Optional but recommended"/></div><div class="field"><label>Photo or PDF (optional)</label><input type="file" name="receipt" accept="image/png,image/jpeg,image/webp,application/pdf"/></div></div><button class="btn" ${state.suppliers.length?'':'disabled'}>Save draft receipt</button></form>${state.suppliers.length?'':'<p class="muted">Create a supplier first.</p>'}<div class="divider"></div><h3 style="margin-bottom:10px">Recent receipts</h3>${state.purchases.map(p=>`<div class="cartline"><div><b>${html(state.suppliers.find(s=>s.id===p.supplier_id)?.name||'Supplier')}</b><br><span class="muted">${fmtDate(p.purchased_on)} · ${html(p.invoice_no||'No invoice')} · ${peso(p.total_cost)}</span></div><div class="actions"><span class="tag ${p.status==='posted'?'ok':'warn'}">${p.status}</span><button class="btn outline small" data-purchase="${p.id}">View</button></div></div>`).join('')||empty('No receipts yet','Create a draft to get started.')}</section><section class="panel"><div class="sectiontop"><h2>Receipt review</h2>${selected?`<span class="tag ${selected.status==='posted'?'ok':'warn'}">${html(selected.status)}</span>`:''}</div>${selected?`<p class="muted">${html(state.suppliers.find(s=>s.id===selected.supplier_id)?.name||'')} · ${fmtDate(selected.purchased_on)}</p>${selected.receipt_path?`<button class="btn outline small" style="margin-top:12px" data-openreceipt="${selected.id}">View uploaded receipt</button>`:''}<div class="divider"></div>${selected.ocr_text?`<details><summary class="link">View OCR text (verify carefully)</summary><pre style="white-space:pre-wrap;overflow:auto;max-height:240px;font-size:12px">${html(selected.ocr_text)}</pre></details><div class="divider"></div>`:''}${selected.ocr_text&&selected.status==='draft'?receiptOcrSuggestions(selected):''}${selected.status==='draft'?`<form id="addPurchaseItem"><div class="field"><label>Matched product</label><select required name="product_id"><option value="">Choose product</option>${options(state.products.filter(p=>p.active!==false))}</select></div><div class="formgrid"><div class="field"><label>Verified sellable units</label><input type="number" min="1" step="1" name="quantity" required placeholder="e.g. 80"/></div><div class="field"><label>Total line cost (₱)</label><input type="number" min="0" step="0.01" name="line_cost" required placeholder="1015.00"/></div></div>${packagingWorksheet()}<button class="btn light">+ Add reviewed item</button></form>`:''}<div class="divider"></div><h3>Receipt items</h3>${items.map(x=>`<div class="cartline"><div><b>${html(productBy(x.product_id)?.name||x.description)}</b><br><span class="muted">${x.quantity} sellable units · ${peso(Number(x.line_cost)/x.quantity)}/unit${receiptPackagingDetails(x)}</span></div><div><b>${peso(x.line_cost)}</b>${selected.status==='draft'?`<br><button class="btn outline small" data-deleteitem="${x.id}">Remove</button>`:''}</div></div>`).join('')||empty('No receipt items','Add products with verified quantities.')}<div class="total"><span>Total:</span><span>${peso(items.reduce((s,x)=>s+Number(x.line_cost),0))}</span></div>${selected.status==='draft'?`<button class="btn" id="postPurchase" ${items.length?'':'disabled'}>✓ Approve & add stock</button>`:''}`:empty('Choose a receipt','Upload or create a draft on the left.')}</section></div>`}
 function comparePage(){let map={};state.purchaseItems.forEach(i=>{let p=state.purchases.find(x=>x.id===i.purchase_id);if(!p||p.status!=='posted')return;let key=i.product_id;map[key]??=[];map[key].push({supplier:state.suppliers.find(s=>s.id===p.supplier_id)?.name||'Unknown',date:p.purchased_on,price:Number(i.line_cost)/i.quantity,qty:i.quantity})});let groups=Object.entries(map).map(([id,items])=>({product:productBy(id),items:items.sort((a,b)=>String(b.date).localeCompare(String(a.date)))})).filter(x=>x.product);return `<div class="notice">Based on your <b>recorded purchase history</b>, not live quotations. Costs are normalized per sellable unit; check product variants before comparing suppliers.</div><section class="panel"><div class="sectiontop"><h2>Supplier cost comparisons</h2><span class="tag">${groups.length} tracked products</span></div>${groups.map(({product,items})=>{let best=[...items].sort((a,b)=>a.price-b.price)[0],current=items[0],prev=items[1],change=prev&&prev.price?((current.price-prev.price)/prev.price*100):null;return `<div class="subtle" style="margin-bottom:12px"><div class="sectiontop"><div><b>${html(product.name)}</b><div class="muted">Last recorded: ${fmtDate(current.date)}</div></div><div class="right"><b>${peso(current.price)}/piece</b><div class="muted">Latest purchase</div></div></div><div class="sectiontop"><span class="muted">Lowest recorded: <b>${html(best.supplier)}</b> (${peso(best.price)}/piece)</span><span class="tag ${change!==null&&change>0?'warn':'ok'}">${change===null?'First purchase':(change>0?'+':'')+change.toFixed(1)+'%'}</span></div></div>`}).join('')||empty('No supplier history','Post at least one receipt to begin tracking purchase costs.')}</section>`}
