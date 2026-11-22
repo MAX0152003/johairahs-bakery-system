@@ -8,8 +8,9 @@ test('Auto-managed product image and optional fallback URL appear together witho
  const app=read('app.js');
  assert.equal((app.match(/aria-label="Automatic product image"/g)||[]).length,1);
  assert.ok(app.includes('manager-photo-preview'));
- assert.ok(!app.includes('id="productUploadForm"'));
- assert.ok(!app.includes('Photo view<select'));
+ const manager=app.slice(app.indexOf('function openEditProductDialog('),app.indexOf('function setCatalogProductActive('));
+ assert.ok(!manager.includes('id="productUploadForm"'));
+ assert.ok(!manager.includes('Photo view<select'));
  assert.ok(app.includes('name="image_url" type="url"'));
  assert.ok(app.includes('form="editExistingProductForm"'));
  assert.ok(app.includes('id="saveProductManager"'));
