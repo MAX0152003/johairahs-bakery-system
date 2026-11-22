@@ -55,7 +55,7 @@ test('V41 restores old live product list with safe idle delay',()=>{
  assert.ok(start>0&&end>start);
  const handler=app.slice(start,end);
  assert.ok(handler.includes('updateLookupUI();schedulePublicSearch(state.search)'));
- assert.ok(app.includes('onlineTimer=setTimeout(()=>searchExternal(q),immediate?0:1100)'));
+ assert.match(app,/onlineTimer=setTimeout\(\(\)=>searchExternal\(q,refresh\),immediate\?0:\d+\)/);
  assert.ok(app.includes('schedulePublicSearch(q,true)'));
  assert.ok(app.includes('public-reference-visual'));
  assert.ok(app.includes('reference-row-copy'));

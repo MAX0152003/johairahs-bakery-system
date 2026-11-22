@@ -1,0 +1,269 @@
+import {validGtin} from './product-tools.js';
+import {safeReferenceUrl} from './product-assist.js';
+
+const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+})[char]);
+const fields = 'barcode_key,barcode,hint,status,candidates,product_id,attempts,checked_at,updated_at';
+const statusLabels = {
+  local: 'Waiting to sync', queued: 'Background check queued', checking: 'Checking public sources',
+  catalog: 'In the store catalog', reference: 'Barcode reference found',
+  possible: 'Review possible matches', no_match: 'No reliable match yet'
+};
+
+export function savedBarcodeKey(barcode) {
+  const code = String(barcode ?? '').trim();
+  if (!validGtin(code) || /^0+$/.test(code)) return '';
+  return code.length === 8 ? code : code.padStart(14, '0');
+}
+
+function candidateCard(row, index) {
+  const url = safeReferenceUrl(row.source_url);
+  const image = safeReferenceUrl(row.image_url);
+  return '<li class="saved-candidate">' +
+    (image ? '<img loading="lazy" alt="" referrerpolicy="no-referrer" src="' + escape(image) + '">' : '') +
+    '<div><strong>' + escape(row.product_name) + '</strong>' +
+    '<small>' + escape([row.brands, row.quantity, row.code].filter(Boolean).join(' · ')) + '</small>' +
+    (url ? '<a href="' + escape(url) + '" target="_blank" rel="noopener noreferrer">' + escape(row.source || 'Public source') + ' ↗</a>' : '') +
+    '</div><button type="button" class="btn light small" data-scan-option="' + index + '">Use reference</button></li>';
+}
+
+function scanCard(scan) {
+  const reviewable = ['no_match','possible','checking','queued'].includes(scan.status);
+  const retryable = ['no_match','possible'].includes(scan.status);
+  const candidates = Array.isArray(scan.candidates) ? scan.candidates : [];
+  return '<li class="saved-scan" data-saved-barcode="' + escape(scan.barcode_key) + '">' +
+    '<div class="saved-scan-heading"><code>' + escape(scan.barcode) + '</code><span class="saved-scan-state" data-status="' +
+    escape(scan.status) + '">' + escape(statusLabels[scan.status] || statusLabels.queued) + '</span></div>' +
+    (scan.hint ? '<small class="saved-scan-clue">' + escape(scan.hint) + '</small>' : '') +
+    (candidates.length ? '<ul class="saved-candidates">' + candidates.map(candidateCard).join('') + '</ul>' : '') +
+    (scan.status === 'catalog' ? '<button type="button" class="btn light small" data-scan-product>Open product</button>' : '') +
+    (reviewable ? '<div class="saved-scan-actions"><details><summary>Add label details</summary>' +
+      '<form data-scan-hint><label>Brand, product name and size<input name="hint" maxlength="100" required placeholder="e.g. Lucky Me Pancit Canton 80 g" value="' +
+      escape(scan.hint) + '"></label><button class="btn small">Save details</button></form></details>' +
+      (retryable ? '<button type="button" class="btn outline small" data-scan-retry>Check again</button>' : '') + '</div>' : '') +
+    '</li>';
+}
+
+export function createSavedBarcodeScans({db, account, openProduct, useReference}) {
+  let ownerId = '', rows = [], loading = null, sync = null, lastRefresh = 0, dialog = null, issues = '';
+  const memory = new Map();
+  const prefix = id => 'jhb-saved-barcode:' + id + ':';
+  const setAccount = () => {
+    const id = account()?.id || '';
+    if (ownerId !== id) {
+      ownerId = id;
+      rows = [];
+      lastRefresh = 0;
+      loading = null;
+      sync = null;
+      issues = '';
+      dialog?.close();
+    }
+    return id;
+  };
+
+  function localJobs(id) {
+    const base = prefix(id);
+    const items = new Map([...memory].filter(([key]) => key.startsWith(base)));
+    try {
+      for (let index = 0; index < localStorage.length; index++) {
+        const key = localStorage.key(index);
+        if (key?.startsWith(base)) items.set(key, localStorage.getItem(key));
+      }
+    } catch { /* The current tab can still send retained scans. */ }
+    return [...items].filter(([, code]) => savedBarcodeKey(code));
+  }
+
+  function allRows() {
+    const local = localJobs(ownerId).map(([, barcode]) => ({barcode, barcode_key: savedBarcodeKey(barcode), status: 'local'}));
+    const saved = new Set(rows.map(item => item.barcode_key));
+    return [...local.filter(item => !saved.has(item.barcode_key)), ...rows];
+  }
+
+  function updateView() {
+    const items = allRows();
+    const ready = items.filter(row => ['reference','possible','catalog'].includes(row.status)).length;
+    const pending = items.filter(row => ['local','queued','checking'].includes(row.status)).length;
+    document.querySelectorAll('[data-saved-scans]').forEach(button => {
+      const count = ready ? ready + ' found' : pending ? pending + ' pending' : '';
+      button.querySelector('small').textContent = count;
+    });
+    if (!dialog?.open) return;
+    dialog.querySelector('[data-saved-scan-status]').textContent = issues ||
+      (navigator.onLine ? (items.length ? ready + ' found · ' + pending + ' pending' : '')
+        : 'Offline. Scans on this device will sync when you reconnect.');
+    const list = dialog.querySelector('[data-saved-scan-list]');
+    if (dialog.querySelector('form :focus')) return;
+    const signature = JSON.stringify(items);
+    if (list.dataset.rendered === signature) return;
+    list.dataset.rendered = signature;
+    list.innerHTML = items.length ? '<ol class="saved-scan-list">' + items.map(scanCard).join('') + '</ol>'
+      : '<p class="saved-scans-empty">Scans without a catalog match will appear here.</p>';
+  }
+
+  async function refresh(force = false) {
+    const id = setAccount();
+    if (!id || !navigator.onLine || (!force && Date.now() - lastRefresh < 30000)) return updateView();
+    if (loading) return loading;
+    const work = (async () => {
+      try {
+        const {data, error} = await db.from('saved_barcode_scans').select(fields).order('updated_at', {ascending: false}).limit(60);
+        if (setAccount() !== id) return;
+        if (error) throw error;
+        rows = data ?? [];
+        issues = '';
+      } catch {
+        if (setAccount() === id) issues = 'Saved scans are temporarily unavailable. Try Refresh.';
+      } finally {
+        if (setAccount() === id) {
+          lastRefresh = Date.now();
+          updateView();
+        }
+      }
+    })();
+    loading = work;
+    work.finally(() => { if (loading === work) loading = null; });
+    return work;
+  }
+
+  async function flush() {
+    const id = setAccount();
+    if (!id || !navigator.onLine || sync) return sync;
+    if (!localJobs(id).length) return;
+    const work = (async () => {
+      const sent = new Set();
+      while (setAccount() === id && navigator.onLine) {
+        const next = localJobs(id).find(([key]) => !sent.has(key));
+        if (!next) break;
+        const [key, barcode] = next;
+        try {
+          const {data, error} = await db.rpc('remember_barcode_scan', {p_barcode: barcode});
+          if (error || !data?.barcode_key) {
+            issues = error?.message?.includes('limit reached')
+              ? 'The hourly scan limit was reached. These scans will sync later.'
+              : 'Some scans are waiting to sync. Try Refresh.';
+            updateView();
+            return;
+          }
+          sent.add(key);
+          memory.delete(key);
+          try { localStorage.removeItem(key); } catch { /* The server already has this scan. */ }
+        } catch {
+          issues = 'Some scans are waiting to sync. Try Refresh.';
+          updateView();
+          return;
+        }
+      }
+      if (setAccount() === id) {
+        if (loading) await loading;
+        await refresh(true);
+      }
+    })();
+    sync = work;
+    try { await work; } finally { if (sync === work) sync = null; }
+  }
+
+  function remember(barcode) {
+    const id = setAccount(), code = savedBarcodeKey(barcode);
+    if (!id || !code) return '';
+    const key = prefix(id) + code;
+    barcode = String(barcode).trim();
+    memory.set(key, barcode);
+    let stored = false;
+    try { localStorage.setItem(key, barcode); stored = true; } catch { /* Keep trying while this tab is open. */ }
+    updateView();
+    void flush();
+    if (!stored) return 'Barcode retained in this tab for syncing.';
+    return navigator.onLine ? 'Barcode saved for a background check.' : 'Barcode saved on this device. It will sync when online.';
+  }
+
+  async function requestCheck(scan, hint = '') {
+    if (!navigator.onLine) {
+      issues = 'Reconnect to send your label details or request another check.';
+      return updateView();
+    }
+    const id = setAccount();
+    try {
+      const {data, error} = await db.rpc('remember_barcode_scan', {p_barcode: scan.barcode, p_hint: hint, p_retry: true});
+      if (setAccount() !== id) return;
+      if (error) throw error;
+      await refresh(true);
+      if (data?.status === scan.status && ['no_match','possible'].includes(scan.status)) {
+        issues = 'Add label details or wait 15 minutes before checking again.';
+        updateView();
+      }
+    } catch {
+      if (setAccount() === id) {
+        issues = 'Could not request another check. Try again when connected.';
+        updateView();
+      }
+    }
+  }
+
+  function show(opener) {
+    if (dialog?.open || !setAccount()) return;
+    dialog = document.createElement('dialog');
+    const current = dialog;
+    current.className = 'saved-scans-dialog';
+    current.setAttribute('aria-labelledby', 'savedScansTitle');
+    current.innerHTML = '<header><div><h2 id="savedScansTitle">Saved scans</h2>' +
+      '<p>Background barcode checks for the bakery team</p></div>' +
+      '<button type="button" class="btn outline small" data-close-scans autofocus>Close</button></header>' +
+      '<div class="saved-scans-toolbar"><p role="status" data-saved-scan-status></p>' +
+      '<button type="button" class="btn light small" data-refresh-scans>Refresh</button></div>' +
+      '<div data-saved-scan-list></div>';
+    current.addEventListener('close', () => {
+      current.remove();
+      if (dialog === current) dialog = null;
+      if (opener.isConnected) opener.focus({preventScroll: true});
+    }, {once: true});
+    current.addEventListener('click', event => {
+      if (event.target === current || event.target.closest('[data-close-scans]')) return current.close();
+      if (event.target.closest('[data-refresh-scans]')) {
+        void flush();
+        return void refresh(true);
+      }
+      const selected = event.target.closest('[data-saved-barcode]');
+      const scan = selected && allRows().find(row => row.barcode_key === selected.dataset.savedBarcode);
+      if (!scan) return;
+      if (event.target.closest('[data-scan-retry]')) void requestCheck(scan);
+      if (event.target.closest('[data-scan-product]')) {
+        current.close();
+        openProduct(scan.product_id, opener);
+      }
+      const clicked = event.target.closest('[data-scan-option]');
+      const candidate = clicked && scan.candidates?.[Number(clicked.dataset.scanOption)];
+      if (candidate) useReference(scan.status === 'reference' ? candidate : {...candidate, code: ''}, clicked);
+    });
+    current.addEventListener('submit', event => {
+      if (!event.target.matches('[data-scan-hint]')) return;
+      event.preventDefault();
+      const key = event.target.closest('[data-saved-barcode]').dataset.savedBarcode;
+      const scan = allRows().find(row => row.barcode_key === key);
+      const hint = String(new FormData(event.target).get('hint') ?? '').trim();
+      if (scan && hint) {
+        event.target.closest('details').open = false;
+        current.querySelector('[data-refresh-scans]').focus({preventScroll: true});
+        void requestCheck(scan, hint);
+      }
+    });
+    document.body.append(current);
+    current.showModal();
+    updateView();
+    void refresh(true);
+  }
+
+  function mount() {
+    if (!setAccount()) return;
+    document.querySelectorAll('[data-saved-scans]').forEach(button => button.onclick = () => show(button));
+    updateView();
+    void flush();
+    if (document.querySelector('[data-saved-scans]')) void refresh();
+  }
+
+  window.addEventListener('online', mount);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') mount(); });
+  setInterval(() => { if (document.visibilityState === 'visible') mount(); }, 30000);
+  return {mount, remember};
+}

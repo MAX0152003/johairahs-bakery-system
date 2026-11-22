@@ -110,6 +110,17 @@ A responsive, installable Progressive Web App for Owner and Staff. Built with va
 - `supabase/`: schema/migration backups. The existing Supabase project already has these migrations applied. Do not replay them on it.
 - `tests/public-search.test.cjs`: mock serverless API tests (`node tests/public-search.test.cjs`).
 
+## Saved barcode scans
+
+Price Lookup and Cashier save valid barcodes with no approved catalog match. An offline scan stays on that device until the same account reconnects. Staff and the Owner can open **Saved scans** to view queued checks, sourced references and possible matches. Adding the brand, label name and package size helps the built-in model rank public references when several products are plausible. Suggested matches still use the usual Owner approval workflow.
+
+For a new environment, apply `supabase/v55_saved_barcode_scans.sql` and deploy the `barcode-recheck` Edge Function with its shared dependency. Register the database job once, substituting the environment’s Supabase URL.
+
+~~~sql
+select cron.schedule('bakery-saved-barcode-recheck', '* * * * *',
+  $$select app_private.dispatch_saved_barcode_scans('https://PROJECT_REF.supabase.co');$$);
+~~~
+
 ## Deployment
 
 Deploy this folder to Vercel as a static web project with root `index.html` and the `api/` Node function. Vercel project: `johairahs-bakery-system`. Client config uses a **publishable** Supabase key, not a service key.

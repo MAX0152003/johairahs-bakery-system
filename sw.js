@@ -1,5 +1,5 @@
-const CACHE='johairahs-shell-v54';
-const SCRIPTS='johairahs-scripts-v54';
+const CACHE='johairahs-shell-v55';
+const SCRIPTS='johairahs-scripts-v55';
 const STATIC=[
  '/','/index.html','/manifest.webmanifest','/icon.svg',
  '/apple-touch-icon.png','/style.css?v=17','/gemini-lookup.css?v=15','/ui-refinement-v18.css?v=18',
@@ -7,10 +7,11 @@ const STATIC=[
  '/ui-refinement-v26.css?v=26','/workflow-ui-v27.css?v=27','/public-proposal-v28.css?v=28','/ui-v30.css?v=30',
  '/catalog-uniform-v31.css?v=31','/ui-integration-v32.css?v=43','/catalog-photo-v33.css?v=33','/chatgpt-readiness-v35.css?v=35',
  '/catalog-full-image-v36.css?v=36','/catalog-image-v37.css?v=38','/config.js','/free-ai-mode.js?v=34',
- '/app.js?v=54','/automatic-search-quality.js?v=22','/staff-estimate-approval.js?v=32','/workflow-ui-v27.js?v=27',
+ '/app.js?v=55','/automatic-search-quality.js?v=22','/staff-estimate-approval.js?v=32','/workflow-ui-v27.js?v=27',
  '/smart-search-v30.js?v=30','/catalog-photo-studio-v33.js?v=36','/catalog-photo-lightbox-v33.js?v=33','/chatgpt-readiness-v35.js?v=35',
  '/product-image-ai-v37.js?v=38','/icon-192.png','/icon-512.png','/product-tools.js',
  '/catalog-tools.js','/avatar-crop.js','/product-assist.js','/scan-assist.js',
+ '/saved-barcode-scans.js','/saved-barcode-scans.css?v=55',
  '/staff-product-drafts.js?v=48','/receipt-cost-assist.js?v=49', '/staff-estimate-approval.js?v=50',
  '/product-modals-v44.css?v=44','/public-reference-v45.css?v=45','/product-search-v46.css?v=46', '/staff-estimate-restored-v49.css?v=49','/receipt-pricing-v49.css?v=49','/review-history-v51.css?v=51','/catalog-workflow-v50.css?v=50','/product-manager-v52.css?v=52','/layout-search-v53.css?v=53'
 ];

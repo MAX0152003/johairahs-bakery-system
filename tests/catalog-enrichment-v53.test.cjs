@@ -13,7 +13,7 @@ test('wide free product search expands rice, flour, ice cream and local names',(
 test('Trusted repeat scans enrich metadata; Owner selling price is never set by scan',()=>{
  const app=read('app.js'),source=read('supabase/functions/catalog-enrich/index.ts');
  assert.match(app,/db\.functions\.invoke\('catalog-enrich'/);
- assert.match(app,/void enrichApprovedProduct\(p,state\.search\)/);
+ assert.match(app,/void enrichApprovedProduct\(product,state\.search\)/);
  assert.match(app,/void enrichApprovedProduct\(matched\[0\]\)/);
  assert.match(app,/function matchingUncodedCatalogProduct/);
  assert.match(app,/distinct\.length===1\)void enrichApprovedProduct/);

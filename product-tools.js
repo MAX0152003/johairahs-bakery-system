@@ -17,15 +17,19 @@ export function barcodeEquivalent(a,b){
 }
 export function canonicalPack(value){
  const text=String(value||'').toLowerCase().replace(/,/g,'.').replace(/\s+/g,' ');
- const match=text.match(/(?:^|\b)(\d+(?:\.\d+)?)\s*(kg|g|grams?|ml|millilit(?:er|re)s?|l|lit(?:er|re)s?|pcs?|pieces?)\b/i);
+ const match=text.match(/\b(?:(\d+)\s*[x×]\s*)?(\d+(?:\.\d+)?)\s*(kg|g|grams?|mg|ml|millilit(?:er|re)s?|l|lit(?:er|re)s?|oz|pcs?|pieces?|sachets?)\b(?:\s*[x×]\s*(\d+)\b|\s+(\d+)\s*['’]?s\b)?/i);
  if(!match)return '';
- let qty=Number(match[1]),unit=match[2].toLowerCase();
+ const count=Number(match[1]||match[4]||match[5]||1);
+ let qty=Number(match[2]),unit=match[3].toLowerCase();
+ if(!Number.isFinite(qty)||qty<=0)return '';
  if(unit==='kg'){qty*=1000;unit='g'}
  else if(unit==='l'||unit.startsWith('lit')){qty*=1000;unit='ml'}
  else if(unit.startsWith('gram'))unit='g';
  else if(unit.startsWith('millil'))unit='ml';
  else if(unit.startsWith('pc')||unit.startsWith('piece'))unit='pcs';
- return `${qty}${unit}`;
+ else if(unit==='sachet')unit='sachets';
+ qty=Number(qty.toPrecision(12));
+ return count>1?`${count}x${qty}${unit}`:`${qty}${unit}`;
 }
 export function tokens(s){return String(s||'').normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().split(/\s+/).filter(Boolean)}
 /** Never infer exact variant when brand or pack size contradicts. */

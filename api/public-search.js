@@ -12,6 +12,7 @@ const pinoyDocument={markup:'',expires:0};
 const PINOY_URL = 'https://pinoynegosyo.net/sari-sari-store-price-list-1632.html';
 const DAILY_URL = 'https://www.daily.com.ph';
 const DAILY = 'Daily Supermarket';
+const barcodeTools = import('../supabase/functions/_shared/barcode-references.mjs');
 const DATE_PINOY = ''; // Publication date not independently verified; never invent freshness.
 const HEADERS = {Accept: 'application/json', 'User-Agent': 'JohairahsBakery/1.0 (https://johairahs-bakery-system.vercel.app; product reference search)'};
 const money = v => {const n=Number(v);return Number.isFinite(n)&&n>0&&n<200000 ? Math.round(n*100)/100:null;};
@@ -47,15 +48,13 @@ function parsePinoyPriceList(markup,q){
 }
 let pinoyLoad;
 async function pinoy(q){
- try{
-  if(pinoyDocument.expires<Date.now()){
-   pinoyLoad??=getHTML(PINOY_URL,7500).then(markup=>{
-    pinoyDocument.markup=markup;pinoyDocument.expires=Date.now()+900000;
-   }).finally(()=>{pinoyLoad=null;});
-   await pinoyLoad;
-  }
-  return parsePinoyPriceList(pinoyDocument.markup,q);
- }catch{return []}
+ if(pinoyDocument.expires<Date.now()){
+  pinoyLoad??=getHTML(PINOY_URL,5200).then(markup=>{
+   pinoyDocument.markup=markup;pinoyDocument.expires=Date.now()+900000;
+  }).finally(()=>{pinoyLoad=null;});
+  await pinoyLoad;
+ }
+ return parsePinoyPriceList(pinoyDocument.markup,q);
 }
 function dailySearchLinks(markup,query){
  const links=new Map();
@@ -63,7 +62,7 @@ function dailySearchLinks(markup,query){
   const path=match[1].replace(/^https:\/\/www\.daily\.com\.ph/i,'');
   if(!/^\/categories\/p\/\d+-[a-z0-9-]+\.html$/i.test(path))continue;
   const name=decodeHTML(match[2]),rank=score(name,query);
-  if(rank&&(!packKey(query)||packKey(name)===packKey(query)))links.set(DAILY_URL+path,rank);
+  if(rank)links.set(DAILY_URL+path,rank);
  }
  return [...links].sort((a,b)=>b[1]-a[1]).slice(0,4).map(([url])=>url);
 }
@@ -82,38 +81,45 @@ async function daily(query){
  const term=stripSize(query);
  if(term.length<3||codePattern.test(query))return [];
  const params=new URLSearchParams({option:'com_search',view:'search',Itemid:'102',searchword:term.replace(/[^\p{L}\p{N} ]/gu,' ').replace(/\s+/g,' ').trim(),searchphrase:'all'});
- try{
-  const markup=await remember(retailerPages,'search:'+term.toLowerCase(),()=>getHTML(DAILY_URL+'/categories.html?'+params,7500,'error'),{ttl:900000});
-  const results=await Promise.allSettled(dailySearchLinks(markup,query).map(url=>remember(retailerPages,url,async()=>parseDailyProduct(await getHTML(url,6500,'error'),url),{ttl:900000})));
-  return results.flatMap(r=>r.status==='fulfilled'&&r.value?[r.value]:[]);
- }catch{return []}
+ const markup=await remember(retailerPages,'search:'+term.toLowerCase(),()=>getHTML(DAILY_URL+'/categories.html?'+params,4300,'error'),{ttl:900000});
+ const results=await Promise.allSettled(dailySearchLinks(markup,query).map(url=>remember(retailerPages,url,async()=>parseDailyProduct(await getHTML(url,3800,'error'),url),{ttl:900000})));
+ if(results.length&&results.every(result=>result.status==='rejected'))throw Error('retailer_unavailable');
+ return results.flatMap(r=>r.status==='fulfilled'&&r.value&&(!packKey(query)||packKey(productSize(r.value))===packKey(query))?[r.value]:[]);
 }
-async function foodFacts(q){
+async function foodFacts(q, original){
  const numeric=codePattern.test(q);
- const fields='code,product_name,generic_name,brands,quantity,categories,image_front_url,image_front_small_url,image_url,ingredients_text,allergens,labels,last_modified_t,countries_tags';
+ const fields='code,product_name,product_name_en,generic_name,brands,quantity,categories,image_front_url,image_front_small_url,image_url,ingredients_text,allergens,labels,last_modified_t,countries_tags';
  const sources=[
   {source:'Open Food Facts',host:'https://world.openfoodfacts.org'},
   {source:'Open Beauty Facts',host:'https://world.openbeautyfacts.org'},
   {source:'Open Pet Food Facts',host:'https://world.openpetfoodfacts.org'},
   {source:'Open Products Facts',host:'https://world.openproductsfacts.org'}
  ];
+ const forms=numeric?(await barcodeTools).barcodeForms(q):[];
  const results=await Promise.allSettled(sources.map(async source=>{
   let data;
-  const url=numeric
-   ?source.host+'/api/v2/product/'+encodeURIComponent(q)+'.json?fields='+fields
-   :source.host+'/cgi/search.pl?action=process&search_simple=1&json=1&search_terms='+encodeURIComponent(q)+'&page_size=35&fields='+fields;
-  if(!numeric&&source.source==='Open Food Facts'){
-   const term=stripSize(q).replace(/[^\p{L}\p{N} ]/gu,' ').trim();
-   const params=new URLSearchParams({q:term.replace(/\bcoke\b/gi,'Coca Cola'),page_size:'60',fields});
-   try{data=await getJSON('https://search.openfoodfacts.org/search?'+params,6500);}catch{}
+  if(numeric){
+   for(const code of forms){
+    data=await getJSON(source.host+'/api/v2/product/'+code+'.json?fields='+fields,2800);
+    if(data.product&&forms.includes(String(data.product.code))&&clean(data.product.product_name_en||data.product.product_name))break;
+    data={};
+   }
+  }else{
+   const keyword=value=>stripSize(value).replace(/[&/+_-]+/g,' ').replace(/\s+/g,' ').trim();
+   const term=keyword(q),originalTerm=keyword(original);
+   if(source.source==='Open Food Facts'){
+    const terms=[...new Set([term,originalTerm].filter(Boolean))].slice(0,2);
+    const lookups=await Promise.allSettled(terms.map(search=>getJSON('https://search.openfoodfacts.org/search?'+
+     new URLSearchParams({q:search,page_size:'60',fields}),3600)));
+    const hits=lookups.flatMap(row=>row.status==='fulfilled'&&Array.isArray(row.value?.hits)?row.value.hits:[]);
+    if(hits.length)data={hits};
+   }
+   if(!data)data=await getJSON(source.host+'/cgi/search.pl?action=process&search_simple=1&json=1&search_terms='+
+    encodeURIComponent(term||q)+'&page_size=35&fields='+fields,2600);
   }
-  if(!Array.isArray(data?.hits))data=await getJSON(url,numeric?6800:3300);
-  if(numeric&&!data.product&&q.length===12){
-   data=await getJSON(source.host+'/api/v2/product/0'+q+'.json?fields='+fields,1600);
-  }
-  const products=numeric?(data.product?[data.product]:[]):(data.hits||data.products||[]);
-  return products.filter(p=>p?.product_name).map(p=>{
-   const item={code:clean(p.code,20),product_name:clean(p.product_name),brands:clean(Array.isArray(p.brands)?p.brands.join(', '):p.brands,100),quantity:clean(p.quantity,48)};
+  const products=numeric?(data?.product?[data.product]:[]):(data?.hits||data?.products||[]);
+  return products.filter(p=>p?.product_name||p?.product_name_en).map(p=>{
+   const item={code:clean(p.code,20),product_name:clean(p.product_name||p.product_name_en),brands:clean(Array.isArray(p.brands)?p.brands.join(', '):p.brands,100),quantity:clean(p.quantity,48)};
    const quantity=productSize(item)||item.quantity;
    const image=publicImageUrl(p.image_front_url)||publicImageUrl(p.image_url)||publicImageUrl(p.image_front_small_url);
    const productUrl=codePattern.test(item.code)?source.host+'/product/'+item.code:'';
@@ -123,10 +129,11 @@ async function foodFacts(q){
     country_ph:Array.isArray(p.countries_tags)&&p.countries_tags.includes('en:philippines'),
     source_facts:{ingredients:clean(p.ingredients_text,340),allergens:clean(p.allergens,170),labels:clean(p.labels,140),source_updated_at:Number(p.last_modified_t)>0&&Number(p.last_modified_t)<4102444800?new Date(Number(p.last_modified_t)*1000).toISOString():null},
     information_quality:'Community-supplied data · check original package',retrieved_at:new Date().toISOString()};
-  }).filter(p=>matchesQuery(p,q)&&(!packKey(q)||packKey(productSize(p))===packKey(q)));
+  }).filter(p=>(matchesQuery(p,q)||matchesQuery(p,original))&&(!packKey(q)||packKey(productSize(p))===packKey(q)));
  }));
  const raw=results.flatMap(result=>result.status==='fulfilled'?result.value:[]);
- return raw.sort((a,b)=>productRank(b,q)-productRank(a,q)).slice(0,45);
+ return {items:raw.sort((a,b)=>productRank(b,q)-productRank(a,q)).slice(0,45),
+  checked:results.filter(result=>result.status==='fulfilled').length};
 }
 function openPrice(code){
  if(!codePattern.test(code))return Promise.resolve(null);
@@ -192,7 +199,7 @@ async function openAISearch(q){
 const reply=(res,status,body,maxage=0)=>{res.statusCode=status;res.setHeader('Content-Type','application/json; charset=utf-8');res.setHeader('Cache-Control',maxage?`public, s-maxage=${maxage}, stale-while-revalidate=300`:'no-store');res.end(JSON.stringify(body));};
 const priceRank={retailer:5,observed:4,suggested:3,snippet:2,ai_reference:1};
 function productRank(product,query){
- return Number(matchesQuery(product,query))+(product.country_ph?34:0)+(productSize(product)?24:0)+
+ return Number(matchesQuery(product,query))*2+(product.country_ph?45:0)+(productSize(product)?24:0)+
   (product.public_price?34:0)+(product.image_url?26:0);
 }
 function photoEvidence(from,match){
@@ -201,7 +208,7 @@ function photoEvidence(from,match){
   image_source:from.image_source||from.source,image_source_url:from.image_source_url||from.source_url,
   image_match_basis:from.image_match_basis||match}:{};
 }
-function merge(products,q){
+function merge(products,q,original=q){
  const unique=[];
  for(const product of products){
   const candidates=unique.map(row=>({row,basis:matchIdentity(row,product)})).filter(x=>x.basis);
@@ -216,7 +223,12 @@ function merge(products,q){
   }
   if(product.country_ph)row.country_ph=true;
  }
- return unique.filter(p=>matchesQuery(p,q)).sort((a,b)=>productRank(b,q)-productRank(a,q)).slice(0,36);
+ const rank=p=>Math.max(productRank(p,q),productRank(p,original));
+ const requestedPack=packKey(q);
+ // Disallow known different variants. Unknown pack sizes can still appear as labeled references.
+ return unique.filter(p=>(matchesQuery(p,q)||matchesQuery(p,original))&&
+  (!requestedPack||!packKey(productSize(p))||packKey(productSize(p))===requestedPack))
+  .sort((a,b)=>rank(b)-rank(a)).slice(0,36);
 }
 // Auth verification gates paid-provider calls. Free public sources are available without it.
 async function premiumAllowed(req){
@@ -233,9 +245,13 @@ function canonicalSearch(q){
  let s=String(q||'').trim().replace(/\bicecream\b/gi,'ice cream');
  for(const [pattern,replacement] of [
   [/\bbigas\b/gi,'rice'],[/\bharina\b/gi,'flour'],[/\bsorbetes\b/gi,'ice cream'],
-  [/\bitlog\b/gi,'eggs'],[/\bgatas\b/gi,'milk'],[/\basukal\b/gi,'sugar'],
+  [/\bitlog\b/gi,'eggs'],[/\bgatas na pulbos\b/gi,'powdered milk'],[/\bgatas\b/gi,'milk'],[/\basukal\b/gi,'sugar'],
   [/\bmantika\b/gi,'cooking oil'],[/\bmalagkit\b/gi,'glutinous rice'],
-  [/\bsaging\b/gi,'banana'],[/\bmanok\b/gi,'chicken'],[/\bbaboy\b/gi,'pork']
+  [/\bsaging\b/gi,'banana'],[/\bmanok\b/gi,'chicken'],[/\bbaboy\b/gi,'pork'],
+  [/\btinapay\b/gi,'bread'],
+  [/\bkape\b/gi,'coffee'],[/\btoyo\b/gi,'soy sauce'],[/\bsuka\b/gi,'vinegar'],
+  [/\bkamatis\b/gi,'tomato'],[/\bcoke\b/gi,'coca cola'],
+  [/\b(?:allpurpose|all-purpose)\b/gi,'all purpose']
  ])s=s.replace(pattern,replacement);
  return s.replace(/\s+/g,' ').trim().slice(0,90);
 }
@@ -247,21 +263,30 @@ async function collectPublicProducts(q,req){
  // Keep keyword requests below the public providers' search limit.
  const limited=!barcodeSearch&&keywordSearchTimes.length>=8;
  if(!barcodeSearch&&!limited)keywordSearchTimes.push(now);
- const foodLookup=limited?Promise.resolve([]):foodFacts(lookup);
- // Look up prices while the other sources load, and reuse these observations for card recovery.
- const priced=barcodeSearch?openPrice(q):foodLookup.then(async items=>{
-  await Promise.all(items.slice(0,4).map(async p=>{p.public_price=await openPrice(p.code);}));
- });
- const [food,benchmark,retail,barcodePrice]=await Promise.all([
-  foodLookup,barcodeSearch?[]:pinoy(lookup),barcodeSearch||limited?[]:daily(lookup),priced
+ const priced=barcodeSearch?openPrice(q):null;
+ const [factsResult,marketResult,retailResult]=await Promise.allSettled([
+  limited?null:deadline(foodFacts(lookup,q),8700,null),
+  barcodeSearch?null:pinoy(lookup),
+  barcodeSearch||limited?null:daily(lookup)
  ]);
+ const food=factsResult.value?.items??[];
+ const benchmark=marketResult.value??[];
+ const retail=retailResult.value??[];
+ const checked=(factsResult.value?.checked??0)+Number(Array.isArray(marketResult.value))+Number(Array.isArray(retailResult.value));
  const hasPublicResults=food.length>0||benchmark.length>0||retail.length>0;
  let extra=[];if(!FREE_AI_ONLY && process.env.ENABLE_PAID_SEARCH==='true' && q.length>=6 && (process.env.BRAVE_SEARCH_API_KEY||process.env.GEMINI_API_KEY||process.env.OPENAI_API_KEY)&&await premiumAllowed(req)){
   const parts=await Promise.all([process.env.BRAVE_SEARCH_API_KEY?brave(q):[],process.env.ENABLE_GEMINI_WEB_SEARCH==='true'&&!hasPublicResults&&process.env.GEMINI_API_KEY?geminiSearch(q):[],!hasPublicResults&&process.env.OPENAI_API_KEY?openAISearch(q):[]]);extra=parts.flat();
  }
- const products=merge([...food,...retail,...benchmark,...extra],lookup);
+ const products=merge([...food,...retail,...benchmark,...extra],lookup,q);
+ const withCodes=products.filter(p=>p.code&&!p.public_price).slice(0,4);
+ await Promise.all(withCodes.map(async product=>{
+  const catalogCodePrice=openPrice(product.code);
+  const priceLoads=priced&&product.code!==q?[priced,catalogCodePrice]:[catalogCodePrice];
+  const prices=await Promise.all(priceLoads.map(load=>deadline(load,1200,null)));
+  const price=prices.filter(Boolean).sort((a,b)=>b.date.localeCompare(a.date))[0];
+  if(price)product.public_price={...price,match_basis:'barcode'};
+ }));
  for(const p of products){
-  if(barcodePrice)p.public_price={...barcodePrice,match_basis:'barcode'};
   if(p.public_price?.kind==='observed'&&!p.public_price.match_basis)p.public_price={...p.public_price,match_basis:'barcode'};
   const exact=barcodeSearch&&sameBarcode(p.code,q);
   const searchedPack=packKey(lookup),listedPack=packKey(productSize(p));
@@ -272,7 +297,8 @@ async function collectPublicProducts(q,req){
   p.catalog_approved=false;
  }
  const sources=[...new Set(products.flatMap(p=>[p.source,p.image_source,p.public_price?.source]).filter(Boolean))];
- return {products,sources,source_status:limited?'rate_limited':products.length?'ok':'no_match_or_unavailable'};
+ const source_status=products.length?'ok':limited?'rate_limited':checked?'no_match':'source_unavailable';
+ return {products,sources,source_status,checked_sources:checked};
 }
 // Do not let an unresponsive third-party directory stall the entire search.
 // The underlying lookup can still warm its normal cache for the next query.
@@ -290,8 +316,10 @@ async function findPublicProducts(q,req={}){
  if(record&&record.exp>Date.now())return record.data;
  if(pending.has(key))return pending.get(key);
  const job=collectPublicProducts(q,req).then(data=>{
-  if(cache.size>=100)cache.delete(cache.keys().next().value);
-  cache.set(key,{data,exp:Date.now()+(data.source_status==='ok'?10*60*1000:30*1000)});
+  if(['ok','no_match'].includes(data.source_status)){
+   if(cache.size>=100)cache.delete(cache.keys().next().value);
+   cache.set(key,{data,exp:Date.now()+(data.source_status==='ok'?10*60*1000:30*1000)});
+  }
   return data;
  }).finally(()=>pending.delete(key));
  pending.set(key,job);

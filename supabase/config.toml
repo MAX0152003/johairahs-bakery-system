@@ -1,2 +1,5 @@
 [functions.product-search]
 verify_jwt = true
+
+[functions.barcode-recheck]
+verify_jwt = false

@@ -33,12 +33,12 @@ async function getJSON(path, {signal, timeout=19000}={}) {
  const alternative=/^\/api\/(?:public-search|public-image)(?:\?|$)/.test(path)&&
   origin&&origin!==publicSearchBackend;
  const targets=alternative?[path,publicSearchBackend+path]:[path];
- let lastError;
+ let lastError, fallbackData;
  for(let i=0;i<targets.length;i++){
   if(signal?.aborted)throw new DOMException('Search canceled','AbortError');
   const controller=new AbortController();
   const cancel=()=>controller.abort();
-  const delay=alternative?(i===0?Math.min(timeout,10500):25000):Math.max(timeout,21000);
+  const delay=alternative?(i===0?Math.min(timeout,11500):25000):Math.max(timeout,21000);
   const timer=setTimeout(()=>controller.abort(),delay);
   signal?.addEventListener('abort',cancel,{once:true});
   try{
@@ -49,21 +49,31 @@ async function getJSON(path, {signal, timeout=19000}={}) {
    if(kind&&!/\bapplication\/(?:json|[\w.-]+\+json)\b/i.test(kind))throw Error('Search API returned HTML, not JSON');
    const data=await response.json();
    if(!data||typeof data!=='object')throw Error('Invalid search API response');
+   if(/^\/api\/public-search\?/.test(path)){
+    if(!Array.isArray(data.products))throw Error('Invalid product search response');
+    if(i<targets.length-1&&!data.products.length&&['source_timeout','source_unavailable'].includes(data.source_status)){
+     fallbackData=data;
+     continue;
+    }
+   }
    return data;
   }catch(error){if(signal?.aborted)throw error;lastError=error;}
   finally{clearTimeout(timer);signal?.removeEventListener('abort',cancel);}
  }
+ if(fallbackData)return fallbackData;
  throw lastError||Error('No public search service was reachable');
 }
 
-export async function searchPublicProducts(query, {signal}={}) {
+export async function searchPublicProducts(query, {signal, refresh=false}={}) {
  const key=query.toLowerCase().trim();
  const cached=searchCache.get(key);
- if(cached&&cached.expires>Date.now())return cached.value;
+ if(!refresh&&cached&&cached.expires>Date.now()&&!signal?.aborted)return cached.value;
  const data=await getJSON('/api/public-search?'+new URLSearchParams({q:query}),{signal});
  if(!Array.isArray(data.products))throw Error('Invalid product search response');
  if(searchCache.size>=60)searchCache.delete(searchCache.keys().next().value);
- searchCache.set(key,{value:data,expires:Date.now()+(data.source_status==='ok'?5*60*1000:20000)});
+ if(['ok','no_match'].includes(data.source_status)){
+  searchCache.set(key,{value:data,expires:Date.now()+(data.source_status==='ok'?5*60*1000:15000)});
+ }
  return data;
 }
 

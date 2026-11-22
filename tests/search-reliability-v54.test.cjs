@@ -51,10 +51,11 @@ test('Slow third-party providers resolve to explicit timeout without hanging the
 });
 test('New cache version preserves catalog price safeguards',()=>{
  const html=read('index.html'),sw=read('sw.js'),app=read('app.js');
- assert.ok(html.includes('app-build" content="54"'));
- assert.ok(html.includes('/app.js?v=54'));
- assert.ok(sw.includes('/app.js?v=54'));
- assert.ok(sw.includes('johairahs-shell-v54'));
+ const version=html.match(/app-build" content="(\d+)"/)?.[1];
+ assert.ok(Number(version)>=54);
+ assert.ok(html.includes('/app.js?v='+version));
+ assert.ok(sw.includes('/app.js?v='+version));
+ assert.ok(sw.includes('johairahs-shell-v'+version));
  assert.ok(app.includes('Owner-approved catalog'));
  assert.ok(app.includes('selling_price:latest.selling_price'));
 });

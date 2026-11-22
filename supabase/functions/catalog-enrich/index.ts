@@ -8,8 +8,21 @@ const clean=(x:any,n=180)=>String(x??"").replace(/[\x00-\x1f\x7f]/g,"").trim().s
 const norm=(x:any)=>clean(x,400).normalize("NFKD").toLowerCase().replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();
 const valid=(x:any)=>{const s=clean(x,20);if(!/^(?:\d{8}|\d{12}|\d{13}|\d{14})$/.test(s))return false;const a=[...s].map(Number),check=a.pop();let w=3,sum=0;for(let i=a.length-1;i>=0;i--){sum+=a[i]*w;w=w===3?1:3;}return (10-sum%10)%10===check;};
 const same=(a:any,b:any)=>{const x=clean(a,20),y=clean(b,20);return valid(x)&&valid(y)&&(x===y||(x.length!==8&&y.length!==8&&x.padStart(14,"0")===y.padStart(14,"0")));};
-function pack(x:any){const m=clean(x,250).match(/(\d+(?:[.,]\d+)?)\s*(kg|grams?|g|ml|millilit(?:er|re)s?|l|lit(?:er|re)s?|pcs?|pieces?)\b/i);if(!m)return "";let n=Number(m[1].replace(",",".")),u=m[2].toLowerCase();if(u==="kg"){n*=1000;u="g";}else if(u==="l"||u.startsWith("lit")){n*=1000;u="ml";}else if(u.startsWith("gram"))u="g";else if(u.startsWith("millil"))u="ml";else if(u.startsWith("pc")||u.startsWith("piece"))u="pcs";return n+u;}
-const withoutSize=(x:any)=>norm(clean(x,400).replace(/(\d+(?:[.,]\d+)?)\s*(?:kg|grams?|g|ml|millilit(?:er|re)s?|l|lit(?:er|re)s?|pcs?|pieces?)\b/gi," "));
+const packPattern=/\b(?:(\d+)\s*[x×]\s*)?(\d+(?:[.,]\d+)?)\s*(kg|grams?|g|ml|millilit(?:er|re)s?|l|lit(?:er|re)s?|pcs?|pieces?)\b(?:\s*[x×]\s*(\d+)\b|\s+(\d+)\s*['’]?s\b)?/i;
+function pack(x:any){
+ const m=clean(x,250).match(packPattern);
+ if(!m)return "";
+ const count=Number(m[1]||m[4]||m[5]||1);
+ let n=Number(m[2].replace(",",".")),u=m[3].toLowerCase();
+ if(u==="kg"){n*=1000;u="g";}else if(u==="l"||u.startsWith("lit")){n*=1000;u="ml";}
+ else if(u.startsWith("gram"))u="g";else if(u.startsWith("millil"))u="ml";else if(u.startsWith("pc")||u.startsWith("piece"))u="pcs";
+ return `${count}x${Number(n.toPrecision(12))}${u}`;
+}
+function listedPack(size:any,name:any){
+ const sizes=[pack(size),pack(name)].filter(Boolean);
+ return sizes.find(value=>!value.startsWith("1x"))||sizes[0]||"";
+}
+const withoutSize=(x:any)=>norm(clean(x,400).replace(packPattern," "));
 function nameMatch(a:any,b:any){const x=withoutSize(a),y=withoutSize(b);if(!x||!y)return false;if(x===y)return true;const words=x.split(" ").filter(w=>w.length>1);return words.length>=2&&words.filter(w=>y.split(" ").includes(w)).length>=Math.ceil(words.length*.8);}
 function brandMatch(a:any,b:any){const x=norm(a),y=norm(b);return !x||!y||x===y||x.includes(y)||y.includes(x);}
 function photo(raw:any,host:string){try{const u=new URL(clean(raw,800));return u.protocol==="https:"&&u.hostname===host&&u.pathname.includes("/images/")&&/\.(?:jpe?g|png|webp)$/i.test(u.pathname)?u.href.slice(0,700):"";}catch{return "";}}
@@ -28,7 +41,7 @@ async function evidence(src:typeof sources[number],code:string,query:string):Pro
 function verified(p:Row,r:Row,hint:string){
  const c=clean(r.code,20),original=clean(p.barcode,20),sameStored=original&&same(original,c);
  if(!valid(c)||original&&!sameStored||hint&&!same(hint,c))return false;
- const size=pack(p.pack_size||p.name),sizeFound=pack(r.quantity||r.product_name);
+ const size=listedPack(p.pack_size,p.name),sizeFound=listedPack(r.quantity,r.product_name);
  if(size&&sizeFound&&size!==sizeFound)return false;
  const brand=clean(r.brands,100).split(",")[0];
  if(p.brand&&!brandMatch(p.brand,brand)&&p.metadata_source!==r._source.name)return false;
