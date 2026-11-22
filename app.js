@@ -4,6 +4,7 @@ import {CATEGORY_ORDER,categoryOf,groupCatalog,suggestCategory,bestCatalogDispla
 import {cropAvatar} from './avatar-crop.js';
 import {addReferenceEvidence, extractPack, fetchReferenceDetails, referencePrice, referencePriceDate, safeReferenceUrl, safeRetailProductImage, searchPublicProducts,cachedPublicResults} from './product-assist.js';
 import {precacheProductImages} from './offline-evidence-v68.mjs';
+import {resolveProductPhoto,googleImageVerificationUrl} from './product-photo-recovery-v70.mjs';
 import {assessProductImage,photoQualityScore,approvedFactsImage,auditFactsImage,factsImage} from './product-photo-quality-v68.mjs';
 import {captureProductFrame, photoQuality, readBarcodeFromPhoto, readProductLabel, scanQualitySampler,warmOfflineBarcodeReader} from './scan-assist.js';
 import {openProductProposal} from './staff-product-drafts.js?v=69';
@@ -342,7 +343,7 @@ function financials(){
 }
 function dashboard(){const f=financials();const spent=state.purchases.filter(p=>p.status==='posted').reduce((s,p)=>s+Number(p.total_cost),0);const low=state.stock.filter(s=>s.on_hand<5).length;let recent=state.sales.slice(0,7);let top=state.saleItems.reduce((a,l)=>{a[l.product_id]=(a[l.product_id]||0)+l.quantity;return a},{});let leaders=Object.entries(top).sort((a,b)=>b[1]-a[1]).slice(0,5);let max=Math.max(1,...leaders.map(x=>x[1]));return `<div class="cards"><div class="card kpi"><span>Net sales revenue</span><strong>${peso(f.revenue)}</strong><small>After ${peso(f.refunded)} refunds</small></div><div class="card kpi"><span>Gross profit</span><strong class="green">${peso(f.gross)}</strong><small>Before operating expenses</small></div><div class="card kpi"><span>Inventory value</span><strong>${peso(f.stockValue)}</strong><small>Moving-average cost</small></div><div class="card kpi"><span>Low-stock products</span><strong>${low}</strong><small>Fewer than five units</small></div></div><div class="grid2"><section class="panel"><div class="sectiontop"><h2>Recent sales</h2><button class="btn outline small" data-page="sales">View all</button></div>${recent.length?`<div class="table-wrap"><table><thead><tr><th>Transaction</th><th>Time</th><th class="right">Total</th></tr></thead><tbody>${recent.map(x=>`<tr><td><b>${html(x.transaction_no)}</b></td><td>${fmtDate(x.created_at)}</td><td class="right"><b>${peso(Number(x.total)-refundedOnSale(x.id))}</b></td></tr>`).join('')}</tbody></table></div>`:empty('No sales yet','Completed checkouts will appear here.')}</section><section class="panel"><div class="sectiontop"><h2>Quick insights</h2><span class="tag">All time</span></div><div class="stack"><div class="subtle">📦 <b>${f.items}</b> pieces on hand</div><button type="button" class="btn outline small" data-page="discoveries">${pendingStaffEstimates()} products to review</button><div class="subtle">🧾 <b>${state.purchases.filter(p=>p.status==='draft').length}</b> receipts awaiting review</div><div class="subtle">💳 <b>${peso(spent)}</b> purchase spending posted</div></div><div class="divider"></div><h3 style="font-size:16px;margin-bottom:12px">Best sellers</h3>${leaders.length?leaders.map(([id,n])=>`<div style="margin-bottom:14px"><div class="sectiontop" style="margin-bottom:0;font-size:12px"><b>${html(productBy(id)?.name||'Product')}</b><span>${n} sold</span></div><div class="bar"><div style="width:${100*n/max}%"></div></div></div>`).join(''):empty('No product trends','Record sales to see your best sellers.')}</section></div>`}
 
-function productsPage(){const activeProducts=state.products.filter(p=>p.active!==false);const frontCount=activeProducts.filter(p=>productHasPhotoView(p.id,'front')).length;const barcodeCount=activeProducts.filter(p=>productHasPhotoView(p.id,'barcode')).length;return `<section class="panel"><div class="sectiontop"><div><span class="eyebrow">PRODUCT CATALOG</span><h2>Store products <span class="muted">(${activeProducts.length} active)</span></h2><small id="smartCatalogStatus" class="smart-catalog-status" aria-live="polite">${html(state.smartCatalogMessage)}</small></div><div class="product-catalog-top-actions"><button type="button" class="btn outline small" id="toggleArchivedProducts" aria-pressed="${state.ownerCatalogArchivedOnly}">${state.ownerCatalogArchivedOnly?'← Active products':'Archived ('+state.products.filter(p=>p.active===false&&!p.archive_hidden_at).length+')'}</button><button type="button" class="btn" id="toggleProduct">+ Add product</button></div></div><div id="productform" hidden><form id="addProduct" class="subtle"><h3 style="margin-bottom:12px">New product details</h3><div class="formgrid"><div class="field"><label>Product name</label><input name="name" required placeholder="Great Taste White Twin Pack"/></div><div class="field"><label>SKU (unique)</label><input name="sku" required placeholder="GT-WHITE-50"/></div><div class="field"><label>Barcode (optional)</label><input name="barcode" placeholder="Scan or enter barcode"/></div><div class="field"><label>Brand (optional)</label><input name="brand" maxlength="100" placeholder="Product brand"/></div><div class="field"><label>Category</label><select name="category">${categoryOptions()}</select></div><div class="field"><label>Approved price (₱)</label><input name="price" type="number" min="0" step="0.01" value="0" required/></div><div class="field"><label>Pack size / weight</label><input name="pack_size" maxlength="50" placeholder="60g, 1L, 10 pcs"/></div><div class="field"><label>Product description</label><input name="description" maxlength="400" placeholder="Optional"/></div><div class="field"><label>Stock unit</label><select name="unit"><option value="piece">Piece</option><option value="pack">Pack</option><option value="loaf">Loaf</option><option value="kg">Kilogram</option></select></div><div class="field"><label>Other search names (optional)</label><input name="aliases" placeholder="Great Taste White, GT White"/></div><div class="field"><label>Product image URL (https, optional)</label><input name="image_url" type="url" placeholder="https://..."/></div></div><button type="submit" class="btn">Save new product</button></form><div class="divider"></div></div><div class="catalog-toolbar"><input class="searchinput" id="filterProducts" placeholder="Search products, brands, SKU or barcode" value="${html(state.search)}" aria-label="Filter catalog products"/><select id="ownerCatalogCategory" aria-label="Category filter"><option value="All">All categories</option>${CATEGORY_ORDER.slice().sort((a,b)=>a.localeCompare(b)).map(c=>`<option value="${html(c)}" ${state.ownerCatalogCategory===c?'selected':''}>${html(c)}</option>`).join('')}</select></div><div class="photo-library-progress"><div class="photo-library-progress-head"><strong>Product photo library</strong><span>${frontCount}/${activeProducts.length} fronts · ${barcodeCount}/${activeProducts.length} barcodes</span></div><div class="photo-library-progress-track" role="progressbar" aria-label="Products with a front photo" aria-valuenow="${frontCount}" aria-valuemin="0" aria-valuemax="${activeProducts.length}"><span style="width:${activeProducts.length?Math.round(frontCount/activeProducts.length*100):100}%"></span></div></div><div id="productsTable">${productTable()}</div></section>`}
+function productsPage(){const activeProducts=state.products.filter(p=>p.active!==false);const frontCount=activeProducts.filter(p=>productHasPhotoView(p.id,'front')).length;const barcodeCount=activeProducts.filter(p=>productHasPhotoView(p.id,'barcode')).length;return `<section class="panel"><div class="sectiontop"><div><span class="eyebrow">PRODUCT CATALOG</span><h2>Store products <span class="muted">(${activeProducts.length} active)</span></h2><small id="smartCatalogStatus" class="smart-catalog-status" aria-live="polite">${html(state.smartCatalogMessage)}</small></div><div class="product-catalog-top-actions"><button type="button" class="btn outline small" id="toggleArchivedProducts" aria-pressed="${state.ownerCatalogArchivedOnly}">${state.ownerCatalogArchivedOnly?'← Active products':'Archived ('+state.products.filter(p=>p.active===false&&!p.archive_hidden_at).length+')'}</button><button type="button" class="btn" id="toggleProduct">+ Add product</button></div></div><div id="productform" hidden><form id="addProduct" class="subtle"><h3 style="margin-bottom:12px">New product details</h3><div class="formgrid"><div class="field"><label>Product name</label><input name="name" required placeholder="Great Taste White Twin Pack"/></div><div class="field"><label>SKU (unique)</label><input name="sku" required placeholder="GT-WHITE-50"/></div><div class="field"><label>Barcode (optional)</label><input name="barcode" placeholder="Scan or enter barcode"/></div><div class="field"><label>Brand (optional)</label><input name="brand" maxlength="100" placeholder="Product brand"/></div><div class="field"><label>Category</label><select name="category">${categoryOptions()}</select></div><div class="field"><label>Approved price (₱)</label><input name="price" type="number" min="0" step="0.01" value="0" required/></div><div class="field"><label>Pack size / weight</label><input name="pack_size" maxlength="50" placeholder="60g, 1L, 10 pcs"/></div><div class="field"><label>Product description</label><input name="description" maxlength="400" placeholder="Optional"/></div><div class="field"><label>Stock unit</label><select name="unit"><option value="piece">Piece</option><option value="pack">Pack</option><option value="loaf">Loaf</option><option value="kg">Kilogram</option></select></div><div class="field"><label>Other search names (optional)</label><input name="aliases" placeholder="Great Taste White, GT White"/></div><div class="field"><label>Product image URL (https, optional)</label><input name="image_url" type="url" placeholder="https://..."/></div></div><button type="submit" class="btn">Save new product</button></form><div class="divider"></div></div><div class="catalog-toolbar"><input class="searchinput" id="filterProducts" placeholder="Search products, brands, SKU or barcode" value="${html(state.search)}" aria-label="Filter catalog products"/><select id="ownerCatalogCategory" aria-label="Category filter"><option value="All">All categories</option>${CATEGORY_ORDER.slice().sort((a,b)=>a.localeCompare(b)).map(c=>`<option value="${html(c)}" ${state.ownerCatalogCategory===c?'selected':''}>${html(c)}</option>`).join('')}</select></div><div id="productsTable">${productTable()}</div></section>`}
 function productTable(){
  const products=state.products.filter(p=>p.active!==false);
  if(state.ownerCatalogArchivedOnly){
@@ -360,7 +361,7 @@ function productTable(){
  }
  const groups=groupCatalog(products,state.search,state.ownerCatalogCategory);
  if(!groups.length)return empty('No matching products','Choose a different category or search.');
- return `<div class="catalog-owner-groups">${groups.map(g=>`<section class="catalog-owner-group"><h3>${html(g.category)} <small>${g.products.length}</small></h3><div class="table-wrap"><table><thead><tr><th>Product</th><th>SKU / Barcode</th><th class="right">Owner-approved price</th><th>Manage</th></tr></thead><tbody>${g.products.map(p=>`<tr><td><div class="product-cell">${photo(p,'small')}<div><b>${html(p.name)}</b><div class="muted">${html([p.brand,p.pack_size||p.unit].filter(Boolean).join(' · '))}</div><span class="photo-proof ${productHasPhotoView(p.id,'front')?'verified':'missing'}">${productHasPhotoView(p.id,'front')?'✓ Front photo':'○ Front photo needed'}</span>${productHasPhotoView(p.id,'barcode')?'<span class="photo-proof verified">✓ Barcode photo</span>':''}</div></div></td><td>${html(p.sku)}<br><span class="muted">${html(p.barcode||'No barcode')}</span></td><td class="right"><b>${peso(p.selling_price)}</b></td><td><div class="table-actions product-catalog-actions"><button type="button" class="btn outline small product-manage-btn" data-editproduct="${p.id}" title="Edit product, images and selling price">${uiIcon('products')} Manage</button><button type="button" class="btn light small product-delete-btn" data-archiveproduct="${p.id}" title="Delete product from active catalog">${uiIcon('trash')} Delete</button></div></td></tr>`).join('')}</tbody></table></div></section>`).join('')}</div>`;
+ return `<div class="catalog-owner-groups">${groups.map(g=>`<section class="catalog-owner-group"><h3>${html(g.category)} <small>${g.products.length}</small></h3><div class="table-wrap"><table><thead><tr><th>Product</th><th>SKU / Barcode</th><th class="right">Owner-approved price</th><th>Manage</th></tr></thead><tbody>${g.products.map(p=>`<tr><td><div class="product-cell">${photo(p,'small')}<div><b>${html(p.name)}</b><div class="muted">${html([p.brand,p.pack_size||p.unit].filter(Boolean).join(' · '))}</div><span class="photo-proof ${productHasPhotoView(p.id,'front')?'verified':'missing'}">${productHasPhotoView(p.id,'front')||Boolean(displayCatalogPhotoUrl(p.image_url))?'✓ Product photo':'○ Finding verified photo'}</span></div></div></td><td>${html(p.sku)}<br><span class="muted">${html(p.barcode||'No barcode')}</span></td><td class="right"><b>${peso(p.selling_price)}</b></td><td><div class="table-actions product-catalog-actions"><button type="button" class="btn outline small product-manage-btn" data-editproduct="${p.id}" title="Edit product, images and selling price">${uiIcon('products')} Manage</button><button type="button" class="btn light small product-delete-btn" data-archiveproduct="${p.id}" title="Delete product from active catalog">${uiIcon('trash')} Delete</button></div></td></tr>`).join('')}</tbody></table></div></section>`).join('')}</div>`;
 }
 function catalogPage(){
  const groups=groupCatalog(state.products,state.staffCatalogSearch,state.staffCatalogCategory);
@@ -1322,7 +1323,9 @@ async function auditStoredFactsPhotoQuality(){
 setInterval(()=>{if(document.visibilityState==='visible')void auditStoredFactsPhotoQuality()},47000);
 async function improveApprovedRetailPhoto(product,ref){
  if(!owner()||!db||state.offline||!navigator.onLine||!product||state.productPhotos.some(x=>x.product_id===product.id))return false;
- if(approvedProductForPublicReference(ref)?.id!==product.id)return false;
+ if(approvedProductForPublicReference(ref)?.id!==product.id&&
+   !(['barcode','name_and_pack_size'].includes(ref?.match_basis)&&
+    ref.image_source_url&&ref.image_url))return false;
  const proposed=verifiedRetailPhoto(ref);
  if(!proposed||proposed===product.image_url)return false;
  const key=product.id+'|'+proposed;
@@ -1999,56 +2002,58 @@ function scheduleSmartCatalogAudit(){
 async function auditRetailPhotoForApprovedProduct(product){
  if(!owner()||state.offline||!navigator.onLine||!product?.id||!product.pack_size||
   state.productPhotos.some(x=>x.product_id===product.id))return false;
- const current=state.products.find(p=>p.id===product.id);
- if(!current||current.active===false||!photoNeedsRetailer(current))return false;
- const term=[current.name,current.pack_size].filter(Boolean).join(' ').slice(0,90);
- if(term.length<5)return false;
+ const latest=state.products.find(p=>p.id===product.id);
+ if(!latest||latest.active===false||!photoNeedsRetailer(latest))return false;
  try{
-  const data=await searchPublicProducts(term);
-  if(!owner()||state.offline||!Array.isArray(data.products))return false;
-  for(const ref of data.products){
-   if(approvedProductForPublicReference(ref)?.id!==product.id)continue;
-   const candidate=await bestRetailPhotoReference(ref);
-   if(candidate&&await improveApprovedRetailPhoto(state.products.find(p=>p.id===product.id),candidate))return true;
+  const result=await resolveProductPhoto({
+   name:latest.name,product_name:latest.name,
+   brand:latest.brand||'',pack_size:latest.pack_size,barcode:latest.barcode
+  });
+  if(result?.image_url&&['barcode','name_and_pack_size'].includes(result.match_basis)){
+   const ref={...result,source:result.image_source,
+    image_source:result.image_source,image_source_url:result.image_source_url};
+   if(await improveApprovedRetailPhoto(latest,ref))return true;
   }
- }catch{ /* Public retailers are optional; an outage must never block catalog work. */ }
+ }catch{/* Provider failures must never block catalog work. */}
  return false;
 }
 async function runSmartCatalogAudit(){
  if(catalogAuditRunning||!state.profile||state.offline||!navigator.onLine)return;
  catalogAuditRunning=true;
- const userId=state.user?.id||'team',storageKey='jhb-smart-catalog-audit-v61:'+userId;
+ const userId=state.user?.id||'team',storageKey='jhb-smart-catalog-audit-v70:'+userId;
  let stored={};
  try{stored=JSON.parse(localStorage.getItem(storageKey)||'{}')||{};}catch{}
  const now=Date.now();
  const candidates=state.products.filter(p=>(needsCatalogAudit(p)||(owner()&&photoNeedsRetailer(p)&&!state.productPhotos.some(x=>x.product_id===p.id)))&&
-  now-Number(stored[p.id]||catalogAuditCooldown.get(p.id)||0)>=12*60*60*1000)
+  now-Number(stored[p.id]||catalogAuditCooldown.get(p.id)||0)>=2*60*60*1000)
   .sort((a,b)=>Number(Boolean(b.barcode))-Number(Boolean(a.barcode))||
     Number(!b.brand)-Number(!a.brand)||String(a.id).localeCompare(String(b.id)));
- const picked=candidates.slice(0,4);
+ const picked=candidates.slice(0,3);
  if(picked.length){
   state.smartCatalogMessage='Checking incomplete products in the background';
   const status=document.querySelector('#smartCatalogStatus');
   if(status)status.textContent=state.smartCatalogMessage;
  }
- let improved=0;
+ let improved=0,photoImproved=0,checked=0;
  try{
   for(const p of picked){
    if(!state.profile||state.offline||!navigator.onLine)break;
    if(document.visibilityState!=='visible'||document.querySelector('.modalcover,dialog[open]'))break;
    catalogAuditCooldown.set(p.id,Date.now());stored[p.id]=Date.now();
    try{localStorage.setItem(storageKey,JSON.stringify(stored));}catch{}
+   checked++;
    if(await enrichApprovedProduct(p))improved++;
-   // Replace disallowed Open Facts photos as well as empty images, rate limited.
-   if(owner()&&photoNeedsRetailer(state.products.find(x=>x.id===p.id)))
-    await auditRetailPhotoForApprovedProduct(p);
+   if(owner()&&photoNeedsRetailer(state.products.find(x=>x.id===p.id))&&
+     await auditRetailPhotoForApprovedProduct(p))photoImproved++;
    await new Promise(resolve=>setTimeout(resolve,1300));
   }
  }finally{
   catalogAuditRunning=false;
   if(picked.length){
-   state.smartCatalogMessage=improved?improved+' product'+(improved===1?'':'s')+' improved automatically':
-     'Smart catalog checks completed';
+   const missing=state.products.filter(p=>p.active!==false&&!p.merged_into&&
+     !state.productPhotos.some(x=>x.product_id===p.id)&&!displayCatalogPhotoUrl(p.image_url)).length;
+   state.smartCatalogMessage=checked+' checked · '+improved+' details updated · '+
+    photoImproved+' images improved · '+missing+' still lack displayable photos';
    const status=document.querySelector('#smartCatalogStatus');
    if(status)status.textContent=state.smartCatalogMessage;
   }
@@ -2338,41 +2343,7 @@ function cartAdd(id){let it=state.cart.find(x=>x.id===id);if(it)it.qty++;else st
 
 async function claimStaff(name,inviteCode){const{error}=await db.rpc('claim_staff_invite',{p_full_name:name.trim(),p_code:inviteCode.trim()});if(error)throw error;state.authMessage='Staff account activated. You can now look up prices.';await refreshAuth();warn('Staff account activated',true)}
 function openPriceDialog(p){if(!p)return;const c=costOf(p.id);const modal=document.createElement('div');modal.className='modalcover';modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.innerHTML=`<div class="modal"><div class="sectiontop"><div><span class="eyebrow">OWNER PRICE APPROVAL</span><h2>Update selling price</h2></div><button type="button" class="btn outline small" id="closePriceModal">✕ Close</button></div><p class="muted">${html(p.name)}</p><div class="subtle" style="margin:14px 0">Recorded average unit cost: <b>${peso(c)}</b></div><form id="setPriceForm"><div class="field"><label>Approved selling price (₱)</label><input type="number" name="price" min="0" step="0.01" required value="${html(p.selling_price)}"/></div><p class="hints">This changes future sales only; historical sale prices are preserved.</p><div class="layout-actions"><button type="submit" class="btn">Approve & save price</button></div></form></div>`;document.body.append(modal);modal.querySelector('#closePriceModal').onclick=()=>modal.remove();modal.addEventListener('click',e=>{if(e.target===modal)modal.remove()});modal.querySelector('form').onsubmit=e=>{e.preventDefault();const value=Number(new FormData(e.currentTarget).get('price'));if(!Number.isFinite(value)||value<0)return warn('Enter a valid price');task(async()=>{const {error}=await db.from('products').update({selling_price:Math.round(value*100)/100}).eq('id',p.id);if(error)throw error;modal.remove();warn('Price approved',true);await load()})}}
-function openMediaDialog(p){
- if(!p||!owner())return;
- const modal=document.createElement('div');modal.className='modalcover';modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-label','Manage product photos');
- const collection=()=>state.productPhotos.filter(x=>x.product_id===p.id).sort((a,b)=>Number(b.is_primary)-Number(a.is_primary));
- const gallery=()=>{const photos=collection();return photos.length?photos.map(x=>{
-  const src=db.storage.from('catalog-product-photos').getPublicUrl(x.storage_path).data.publicUrl;
-  return `<div class="library-photo"><div class="library-photo-stage"><img src="${html(src)}" alt="${html(p.name)} ${html(x.angle)}" loading="lazy"/></div><small>${html(x.angle)} ${x.is_primary?'· MAIN PHOTO':''}</small><div class="library-actions"><button type="button" class="btn outline small" data-primaryphoto="${x.id}" ${x.is_primary?'disabled':''}>Use as main</button><button type="button" class="btn light small" data-removephoto="${x.id}">Remove</button></div></div>`;
- }).join(''):'<p class="muted">Upload a front, side, back, or barcode image to build a photo library.</p>'};
- modal.innerHTML=`<div class="modal photo-library-modal"><div class="sectiontop"><div><span class="eyebrow">APPROVED PHOTO LIBRARY</span><h2>${html(p.name)}</h2></div><button class="btn outline small" type="button" id="closeMediaModal">Close</button></div>
- <p class="library-guide">Add a clear <strong>front</strong> photo first. Then add the <strong>barcode</strong> and <strong>size label</strong> views. Only the Owner can choose the main photo.</p><div class="photo-library-grid" id="productLibrary">${gallery()}</div>
- <form id="productUploadForm" class="photo-library-upload"><div class="field"><label for="catalogPhoto">Add product photo (JPG, PNG, WebP)</label><input id="catalogPhoto" name="photo" type="file" accept="image/png,image/jpeg,image/webp" capture="environment" required/></div><div class="field"><label for="catalogAngle">View</label><select id="catalogAngle" name="angle"><option value="front">Front</option><option value="back">Back</option><option value="side">Side</option><option value="barcode">Barcode</option><option value="other">Other</option></select></div><label class="library-check"><input type="checkbox" name="cutout" checked/> Crop & remove plain background</label><div class="layout-actions"><button class="btn" type="submit">Add photo</button><span class="muted" id="catalogPhotoStatus" role="status"></span></div></form>
- <form id="mediaForm" class="stack"><div class="field"><label>External image URL (optional)</label><input type="url" name="image_url" value="${html(displayCatalogPhotoUrl(p.image_url))}" placeholder="https://..."/></div><div class="field"><label>Other search names</label><input name="aliases" value="${html((p.aliases||[]).join(', '))}" placeholder="Alternate name, nickname"/></div><button class="btn outline" type="submit">Save URL and names</button></form></div>`;
- document.body.append(modal);
- const reloadLibrary=async()=>{const {data,error}=await db.from('product_photos').select('id,product_id,storage_path,angle,is_primary,created_at').eq('product_id',p.id);if(error)throw error;state.productPhotos=state.productPhotos.filter(x=>x.product_id!==p.id).concat(data||[]);modal.querySelector('#productLibrary').innerHTML=gallery();bindLibrary();};
- const bindLibrary=()=>{
-  modal.querySelectorAll('[data-primaryphoto]').forEach(b=>b.onclick=()=>task(async()=>{const {error}=await db.rpc('select_product_photo',{p_photo_id:b.dataset.primaryphoto});if(error)throw error;await reloadLibrary();await load();warn('Main product image updated',true)}));
-  modal.querySelectorAll('[data-removephoto]').forEach(b=>b.onclick=()=>task(async()=>{if(!confirm('Remove this product view?'))return;const row=collection().find(x=>x.id===b.dataset.removephoto);const {error}=await db.rpc('remove_product_photo',{p_photo_id:b.dataset.removephoto});if(error)throw error;await reloadLibrary();if(row){const response=await db.storage.from('catalog-product-photos').remove([row.storage_path]);if(response.error)warn('Photo removed from catalog, but storage cleanup was unavailable.');}await load();warn('Photo removed',true)}));
- };
- bindLibrary();modal.querySelector('#closeMediaModal').onclick=()=>modal.remove();modal.addEventListener('click',e=>{if(e.target===modal)modal.remove()});
- modal.querySelector('#productUploadForm').onsubmit=e=>{e.preventDefault();const el=e.currentTarget;task(async()=>{
-  const data=new FormData(el),file=el.querySelector('[name=photo]').files?.[0];if(!file)throw Error('Choose a photo');
-  const status=modal.querySelector('#catalogPhotoStatus');status.textContent='Preparing the complete product photo…';
-  const prepared=await prepareProductPhoto(file,{removeBackground:data.has('cutout')});
-  const path=`${state.user.id}/${p.id}/${crypto.randomUUID()}.png`;
-  status.textContent=prepared.transparent?'Safe background cleanup applied; uploading…':'Full product photo ready; uploading…';
-  const {error:uploadError}=await db.storage.from('catalog-product-photos').upload(path,prepared.blob,{upsert:false,contentType:'image/png'});if(uploadError)throw uploadError;
-  const {data:inserted,error}=await db.from('product_photos').insert({product_id:p.id,storage_path:path,angle:data.get('angle')||'front',created_by:state.user.id}).select('id').single();
-  if(error){await db.storage.from('catalog-product-photos').remove([path]);throw error;}
-  if(collection().length===0){const primary=await db.rpc('select_product_photo',{p_photo_id:inserted.id});if(primary.error)throw primary.error;}
-  el.querySelector('[name=photo]').value='';await reloadLibrary();await load();status.textContent=prepared.transparent?'Background removed · Full photo saved':'Full product photo saved';warn('New product photo uploaded',true);
- })};
- modal.querySelector('#mediaForm').onsubmit=e=>{e.preventDefault();const f=form(e.currentTarget),url=f.image_url.trim();if(url&&!/^https:\/\/[^\s]+$/i.test(url))return warn('Use an HTTPS photo link');if(deprecatedFactsPhoto(url))return warn('Open Food Facts photos are no longer accepted');task(async()=>{const {error}=await db.from('products').update({image_url:url||null,aliases:f.aliases.split(',').map(x=>x.trim()).filter(Boolean)}).eq('id',p.id);if(error)throw error;warn('Product search names saved',true);await load()})};
-}
-
-/* One product-management screen: details, selling price and photo library.
+/* One product-management screen: details, selling price and verified product image.
    Deletes archive a product, preserving past sales, receipts and traceability. */
 function openEditProductDialog(p){
  if(!p||!owner())return;
@@ -2419,7 +2390,7 @@ function openEditProductDialog(p){
    '<div class="manager-photo-help"><strong>Best verified product image</strong>'+
    '<small>Matching product photos are checked automatically. No separate photo view or upload form.</small>'+
    '<span class="manager-photo-source">'+html(p.metadata_source||'Catalog verification enabled')+'</span></div></div>'+
-   '<div class="field product-manager-image-link"><label>Image URL (optional fallback)<input form="editExistingProductForm" name="image_url" type="url" maxlength="700" placeholder="https://..." value="'+html(displayCatalogPhotoUrl(p.image_url))+'"></label><small>Only verified Iloilo Supermart, Emmaflor and MerryMart images are suggested automatically.</small></div>'+
+   '<div class="field product-manager-image-link"><label>Image URL (optional fallback)<input form="editExistingProductForm" name="image_url" type="url" maxlength="700" placeholder="https://..." value="'+html(displayCatalogPhotoUrl(p.image_url))+'"></label><small>Verified retailer and manufacturer images are prioritized; a presentable Open Food Facts image may be used as fallback.</small><a class="manager-google-photo" href="'+html(googleImageVerificationUrl(p))+'" target="_blank" rel="noopener noreferrer">Verify image with Google</a></div>'+
   '</section>'+
   '<div class="product-manager-save"><button type="submit" form="editExistingProductForm" class="btn" id="saveProductManager">Save changes</button>'+
    '<span id="productManagerSaveStatus" role="status"></span></div>'+
@@ -2539,8 +2510,6 @@ function refreshProductCatalogPanel(){
  button.setAttribute('aria-pressed',String(state.ownerCatalogArchivedOnly));
  button.textContent=state.ownerCatalogArchivedOnly?'← Active products':
   'Archived ('+state.products.filter(p=>p.active===false&&!p.archive_hidden_at).length+')';
- const progress=document.querySelector('.photo-library-progress');
- if(progress)progress.hidden=state.ownerCatalogArchivedOnly;
  bindProductActions();
  // Catalog updates in place; do not change Windows scroll position.
 }
