@@ -224,7 +224,7 @@ function supplierCostDetails(product){
  const info=supplierUnitEvidence(product),e=info.evidence;
  if(!info.hasReceipts)return '<span class="supplier-cost-missing">No posted receipt</span>';
  const all=e.history.slice(0,6);
- return `<details class="supplier-cost-details"><summary>${peso(info.baseline)} <small>Compare receipts</small></summary>
+ return `<details class="supplier-cost-details"><summary>${peso(e.latest.unitCost)} <small>Latest supplier · Compare</small></summary>
   <div class="supplier-cost-breakdown">
    <div><span>Latest supplier</span><b>${html(e.latest.supplier)}</b><span>${html(e.latest.date)} · ${peso(e.latest.unitCost)}/piece</span></div>
    <div><span>Receipt-weighted</span><b>${peso(e.weightedUnitCost)}/piece</b><span>${e.totalUnits} pieces from ${e.count} posted line${e.count===1?'':'s'}</span></div>
@@ -255,14 +255,14 @@ function pricingMobileCard(p){
  const cost=info.hasReceipts?info.baseline:null,price=Number(p.selling_price);
  const margin=cost>0&&price>0?((price-cost)/price*100).toFixed(1)+'%':'—';
  return `<article class="pricing-mobile-card"><h3>${html(p.name)}</h3>
- <div class="pricing-mobile-metrics"><div><small>Supplier unit cost</small>${supplierCostDetails(p)}</div>
+ <div class="pricing-mobile-metrics"><div><small>Latest supplier / piece</small>${supplierCostDetails(p)}</div>
  <div><small>Approved price</small><strong>${peso(price)}</strong></div></div>
  <div class="pricing-mobile-bottom"><span>Estimated margin: <b>${margin}</b></span>
  <button type="button" class="btn outline small" data-editprice="${p.id}">Set price</button></div></article>`;
 }
 function pricingPage(){return `<section class="panel owner-pricing-page"><div class="sectiontop"><h2>Approved selling prices</h2><span class="tag">Owner only</span></div>
- <p class="pricing-cost-guidance">Supplier unit cost is calculated from verified posted receipt quantities and line totals. Open any comparison to inspect suppliers and source receipts.</p>
- ${state.products.length?`<div class="table-wrap pricing-desktop-table"><table><thead><tr><th>Product</th><th>Unit cost · supplier receipts</th><th class="right">Approved price</th><th class="right">Gross profit / piece</th><th class="right">Margin</th><th>Action</th></tr></thead><tbody>
+ <p class="pricing-cost-guidance">Supplier cost = posted receipt line total ÷ verified sellable pieces. Compare the latest and receipt-weighted costs before setting a selling price.</p>
+ ${state.products.length?`<div class="table-wrap pricing-desktop-table"><table><thead><tr><th>Product</th><th>Latest supplier cost / piece</th><th class="right">Approved price</th><th class="right">Estimated gross profit / piece</th><th class="right">Margin</th><th>Action</th></tr></thead><tbody>
  ${state.products.map(p=>{let info=supplierUnitEvidence(p),c=info.hasReceipts?info.baseline:null,price=Number(p.selling_price);return `<tr><td><b>${html(p.name)}</b></td>
  <td>${supplierCostDetails(p)}</td><td class="right"><b>${peso(price)}</b></td>
  <td class="right">${c>0?peso(price-c):'—'}</td>
