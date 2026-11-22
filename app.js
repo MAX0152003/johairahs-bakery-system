@@ -4,7 +4,7 @@ import {CATEGORY_ORDER,categoryOf,groupCatalog,suggestCategory,selectReviewCandi
 import {cropAvatar} from './avatar-crop.js';
 import {addReferenceEvidence, extractPack, fetchReferenceDetails, referencePrice, referencePriceDate, safeReferenceUrl, searchPublicProducts} from './product-assist.js';
 import {captureProductFrame, photoQuality, readBarcodeFromPhoto, readProductLabel, scanQualitySampler} from './scan-assist.js';
-import {openProductProposal} from './staff-product-drafts.js?v=44';
+import {openProductProposal} from './staff-product-drafts.js?v=45';
 const config=window.JOHAIRAH_CONFIG||{};
 const configured=config.url?.startsWith('https://') && config.publishableKey && !config.publishableKey.startsWith('REPLACE_');
 const db=configured?createClient(config.url,config.publishableKey,{auth:{persistSession:true,autoRefreshToken:true}}):null;
@@ -366,20 +366,28 @@ function publicReferencePrice(p){
 }
 function publicPriceDetail(ref){
  const entry=ref?.public_price;
+ const amount=Number(entry?.price);
+ const available=Boolean(entry&&entry.currency==='PHP'&&Number.isFinite(amount)&&amount>0);
  const source=safeReferenceUrl(entry?.source_url);
- const sourceName=String(entry?.source||ref?.source||'Public source');
- const sourceType=entry?.kind==='retailer'?'Retail listing':entry?.kind==='observed'?'Observed price':entry?.kind==='suggested'?'Suggested price':'Public reference';
- const label=state.staffEstimate?'Your estimate · not approved':entry?sourceType+' · '+sourceName:'Public reference · price unavailable';
- return `<div class="approved-price reference-amount">${state.staffEstimate?peso(state.staffEstimate):publicPriceLabel(ref)}</div>
-  <p class="approved-caption reference-short-source">${source&&!state.staffEstimate?
-   `<a href="${html(source)}" target="_blank" rel="noopener noreferrer" title="Check original price, date and product variant">${html(label)}</a>`:
-   html(label)}</p>`;
+ const sourceName=String(entry?.source||ref?.source||'Public source').slice(0,54);
+ const sourceType=entry?.kind==='retailer'?'Retail price':entry?.kind==='observed'?'Recorded price':entry?.kind==='suggested'?'Suggested price':'Reference price';
+ const isEstimate=Boolean(state.staffEstimate);
+ const amountLabel=isEstimate?peso(state.staffEstimate):available?peso(amount):'Price unavailable';
+ const provenance=isEstimate?'Your estimate · not approved':
+  available?sourceName+' · '+sourceType:sourceName+' · No verified price';
+ return `<div class="approved-price reference-amount ${!available&&!isEstimate?'reference-unavailable':''}">${html(amountLabel)}</div>
+  <p class="approved-caption reference-short-source">${source&&!isEstimate?
+   `<a href="${html(source)}" target="_blank" rel="noopener noreferrer" title="Open public price source">${html(provenance)}</a>`:
+   html(provenance)}</p>`;
 }
 function publicShortDetail(ref){
  const provided=String(ref?.description||'').trim();
  if(provided)return provided.replace(/\s+/g,' ').slice(0,86);
  const name=String(ref?.product_name||'');
  if(/\b(?:lau|laundry)\s*bar\b/i.test(name))return 'Laundry soap bar'+(/\bblue\b/i.test(name)?' · Blue':/\bwhite\b/i.test(name)?' · White':'');
+ if(/\bmayonn?aise\b/i.test(name))return 'Mayonnaise';
+ if(/\bshampoo\b/i.test(name))return 'Shampoo';
+ if(/\b(?:biscuit|cookies)\b/i.test(name))return 'Biscuits / cookies';
  const category=String(ref?.categories||'').split(',')[0].replace(/^[a-z]{2}:/i,'').replace(/-/g,' ').trim();
  return category.slice(0,70);
 }
@@ -478,7 +486,7 @@ function lookupResults(){
 function showPriceDialog(opener){
  const dialog=document.createElement('dialog');
  const fromCatalog=Boolean(opener?.matches?.('[data-catalog-product]'));
- dialog.className='product-detail-dialog'+(fromCatalog?' catalog-approved-dialog':selectedPublic()?' compact-reference-dialog':'');
+ dialog.className='product-detail-dialog'+(fromCatalog?' catalog-approved-dialog':selectedPublic()?' compact-reference-dialog compact-reference-v45':'');
  dialog.setAttribute('aria-label',fromCatalog?'Approved store product details':'Product price details');
  const detailHeading=fromCatalog?'OWNER-APPROVED PRICE':selectedPublic()?'PUBLIC PRODUCT REFERENCE':state.aiReference&&!state.lookup?'AI IDENTIFICATION':'PRODUCT DETAILS';
  dialog.innerHTML='<div class="detail-dialog-header"><span>'+detailHeading+'</span><button type="button" class="close-detail" aria-label="Close product details" title="Close product details">✕</button></div><section class="panel price-panel price-v6"></section>';
