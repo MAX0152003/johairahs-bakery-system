@@ -25,12 +25,13 @@ test('Automatic duplicate reconciliation precedes review fetch and preserves exa
 });
 test('Owner permissions and versioned mobile app remain safe',()=>{
  const html=read('index.html'),sw=read('sw.js'),css=read('review-history-v51.css');
- assert.match(html,/app-build" content="51"/);
- for(const entry of ['/app.js?v=51','/review-history-v51.css?v=51']){
+ const current=html.match(/app-build" content="(\d+)"/)?.[1];
+ assert.ok(Number(current)>=51);
+ for(const entry of ['/app.js?v='+current,'/review-history-v51.css?v=51']){
   assert.ok(html.includes(entry));
   assert.ok(sw.includes(entry));
  }
- assert.match(sw,/johairahs-shell-v51/);
+ assert.ok(sw.includes('johairahs-shell-v'+current));
  assert.match(css,/@media\(max-width:520px\)/);
  const sql=read('supabase/v51_review_history.sql');
  assert.match(sql,/Active Owner access required/g);
