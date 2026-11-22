@@ -26,7 +26,7 @@ test('Price source is still linked and clearly not an Owner-approved price',()=>
  assert.match(app,/safeReferenceUrl\(entry\?\.source_url\)/);
  assert.match(app,/target="_blank" rel="noopener noreferrer"/);
  assert.match(app,/Your estimate · not approved/);
- assert.match(app,/sourceType\+' · '\+sourceName/);
+ assert.match(app,/sourceName\+' · '\+sourceType/);
  assert.ok(!app.includes("const label='Approved store selling price'"));
 });
 test('Public detail photo uses contain, no destructive zoom or manual 3D buttons',()=>{
@@ -55,10 +55,10 @@ test('Staff proposal reuses real form fields in approved photo-first layout',()=
 test('V44 asset versions are connected and style applies last',()=>{
  const html=read('index.html');
  assert.match(html,/\/product-modals-v44\.css\?v=44/);
- assert.match(html,/\/app\.js\?v=44/);
+ assert.match(html,/\/app\.js\?v=45/);
  const index=html.indexOf('/product-modals-v44.css?v=44');
  assert.ok(index>html.indexOf('/catalog-image-v37.css?v=38'));
- assert.match(read('app.js'),/staff-product-drafts\.js\?v=44/);
+ assert.match(read('app.js'),/staff-product-drafts\.js\?v=45/);
 });
 test('Suggest Product does not auto-authorize inventory or invent prices',()=>{
  const s=read('staff-product-drafts.js'),a=read('product-assist.js');
