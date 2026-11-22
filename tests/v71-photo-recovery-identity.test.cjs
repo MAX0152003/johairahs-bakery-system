@@ -28,16 +28,25 @@ test('Staff Estimates automatically recover image or offer Google image verifica
  assert.match(approval,/photoFinder\.googleImageVerificationUrl/);
  assert.match(approval,/queuePhotoTask/);
  assert.match(approval,/photoObserver/);
- assert.match(approval,/\.eq\('status','pending'\)/);
+ assert.match(approval,/set_verified_estimate_photo_v72/);
+ assert.doesNotMatch(approval,/\.update\(\{image_url:url\}\)/);
 });
-test('V71 PWA updates scripts and retains trusted images offline',()=>{
+test('V72 PWA updates scripts and retains trusted images offline',()=>{
  const html=read('index.html'),sw=read('sw.js');
- assert.match(html,/app-build" content="71"/);
- assert.match(html,/app\.js\?v=71/);
- assert.match(sw,/johairahs-shell-v71/);
- assert.match(sw,/app\.js\?v=71/);
+ assert.match(html,/app-build" content="72"/);
+ assert.match(html,/app\.js\?v=72/);
+ assert.match(sw,/johairahs-shell-v72/);
+ assert.match(sw,/app\.js\?v=72/);
  assert.match(sw,/product-photo-recovery-v70\.mjs/);
  assert.match(sw,/PRODUCT_PHOTOS/);
+});
+test('Owner-only Staff Estimate photo persistence does not change prices or review status',()=>{
+ const sql=read('supabase/v72_staff_estimate_verified_photo_rpc.sql');
+ assert.match(sql,/app_private\.is_owner/);
+ assert.match(sql,/status<>'pending'/);
+ assert.match(sql,/existing Staff photo protected/i);
+ assert.match(sql,/staff_estimate_photo_audit_v72/);
+ assert.doesNotMatch(sql,/UPDATE public\.staff_price_estimates SET (?:status|owner_draft_price|estimated_price)=/);
 });
 test('Smoking category and non-smoking San Marino canned products stay distinct',async()=>{
  const {categoryOf,CATEGORY_ORDER}=await import('../catalog-tools.js');
