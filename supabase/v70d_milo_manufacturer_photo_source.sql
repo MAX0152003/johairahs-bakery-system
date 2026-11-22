@@ -1,8 +1,10 @@
--- V70d: allow original Nestlé MILO manufacturer image for verified 24g product.
-CREATE OR REPLACE FUNCTION public.set_verified_catalog_photo_v65(
- p_product_id uuid,p_new_url text,p_source_url text,p_expected_url text DEFAULT '')
-RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=''
-AS $$
+-- V70d: allow the original official MILO 24g photo, keeping Owner-only safety.
+CREATE OR REPLACE FUNCTION public.set_verified_catalog_photo_v65(p_product_id uuid, p_new_url text, p_source_url text, p_expected_url text DEFAULT ''::text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
 DECLARE p public.products%rowtype; changed uuid;
 BEGIN
  IF (SELECT auth.uid()) IS NULL OR NOT (SELECT app_private.is_owner()) THEN
@@ -20,7 +22,10 @@ BEGIN
   (p_new_url LIKE 'https://ddmmw-assets.s3.ap-southeast-1.amazonaws.com/products/%'
    AND p_source_url LIKE 'https://www.merrymartwholesale.com/products/%')
   OR
-  (p_new_url ~ '^https://assets[.]unileversolutions[.]com/v1/[0-9]+[.](png|webp)
+  (p_new_url ~ '^https://assets[.]unileversolutions[.]com/v1/[0-9]+[.](png|webp)$'
+   AND p_source_url ~ '^https://www[.]selectaphilippines[.]com/p/[a-z0-9-]+[.]html/0?[0-9]{12,14}$')
+  OR (p_new_url LIKE 'https://www.milo.com.ph/sites/default/files/%'
+      AND p_source_url='https://www.milo.com.ph/powder-sachet-24g')
  ) THEN RAISE EXCEPTION 'Image host and verified product page must correspond'; END IF;
  SELECT * INTO p FROM public.products WHERE id=p_product_id FOR UPDATE;
  IF p.id IS NULL OR NOT p.active OR p.merged_into IS NOT NULL
@@ -43,56 +48,4 @@ BEGIN
  RETURNING id INTO changed;
  RETURN jsonb_build_object('updated',true,'product_id',p_product_id,'image_url',p_new_url,
   'image_source_url',p_source_url,'change_id',changed);
-END $$;
-
-   AND p_source_url ~ '^https://www[.]selectaphilippines[.]com/p/[a-z0-9-]+[.]html/0?[0-9]{12,14}
- ) THEN RAISE EXCEPTION 'Image host and verified product page must correspond'; END IF;
- SELECT * INTO p FROM public.products WHERE id=p_product_id FOR UPDATE;
- IF p.id IS NULL OR NOT p.active OR p.merged_into IS NOT NULL
-   THEN RAISE EXCEPTION 'Approved product unavailable'; END IF;
- IF COALESCE(p.image_url,'')<>COALESCE(p_expected_url,'')
-   THEN RAISE EXCEPTION 'Product image changed; refresh before saving'; END IF;
- IF p.image_url=p_new_url THEN RETURN jsonb_build_object('updated',false,'reason','Already selected');END IF;
- IF EXISTS(SELECT 1 FROM public.product_photos WHERE product_id=p_product_id)
-   THEN RAISE EXCEPTION 'Owner-uploaded photos are protected';END IF;
- IF COALESCE(p.image_url,'')<>''
-   AND p.image_url !~ '^https://(images|static)[.]open(food|products|beauty|petfood)facts[.]org/'
-   AND p.image_url !~ '^https://encrypted-tbn[0-9]+[.]gstatic[.]com/'
-   AND p.image_url !~ '^https://www[.]google[.]com/aclk'
-   AND COALESCE(p.image_source_url,'') !~ '^(https://world[.]open(food|products|beauty|petfood)facts[.]org/|https://www[.]daily[.]com[.]ph/|https://store[.]iloilosupermart[.]com/|https://www[.]emmaflordrug[.]com/|https://www[.]merrymartwholesale[.]com/)'
-   THEN RAISE EXCEPTION 'Current photo has unknown provenance';END IF;
- UPDATE public.products SET image_url=p_new_url,image_source_url=p_source_url WHERE id=p_product_id;
- INSERT INTO public.catalog_photo_changes_v65
-  (product_id,old_image_url,old_source_url,new_image_url,new_source_url,changed_by)
- VALUES (p_product_id,p.image_url,p.image_source_url,p_new_url,p_source_url,(SELECT auth.uid()))
- RETURNING id INTO changed;
- RETURN jsonb_build_object('updated',true,'product_id',p_product_id,'image_url',p_new_url,
-  'image_source_url',p_source_url,'change_id',changed);
-END $$;
-)
-  OR
-  (p_new_url LIKE 'https://www.milo.com.ph/sites/default/files/%'
-   AND p_source_url='https://www.milo.com.ph/powder-sachet-24g')
- ) THEN RAISE EXCEPTION 'Image host and verified product page must correspond'; END IF;
- SELECT * INTO p FROM public.products WHERE id=p_product_id FOR UPDATE;
- IF p.id IS NULL OR NOT p.active OR p.merged_into IS NOT NULL
-   THEN RAISE EXCEPTION 'Approved product unavailable'; END IF;
- IF COALESCE(p.image_url,'')<>COALESCE(p_expected_url,'')
-   THEN RAISE EXCEPTION 'Product image changed; refresh before saving'; END IF;
- IF p.image_url=p_new_url THEN RETURN jsonb_build_object('updated',false,'reason','Already selected');END IF;
- IF EXISTS(SELECT 1 FROM public.product_photos WHERE product_id=p_product_id)
-   THEN RAISE EXCEPTION 'Owner-uploaded photos are protected';END IF;
- IF COALESCE(p.image_url,'')<>''
-   AND p.image_url !~ '^https://(images|static)[.]open(food|products|beauty|petfood)facts[.]org/'
-   AND p.image_url !~ '^https://encrypted-tbn[0-9]+[.]gstatic[.]com/'
-   AND p.image_url !~ '^https://www[.]google[.]com/aclk'
-   AND COALESCE(p.image_source_url,'') !~ '^(https://world[.]open(food|products|beauty|petfood)facts[.]org/|https://www[.]daily[.]com[.]ph/|https://store[.]iloilosupermart[.]com/|https://www[.]emmaflordrug[.]com/|https://www[.]merrymartwholesale[.]com/)'
-   THEN RAISE EXCEPTION 'Current photo has unknown provenance';END IF;
- UPDATE public.products SET image_url=p_new_url,image_source_url=p_source_url WHERE id=p_product_id;
- INSERT INTO public.catalog_photo_changes_v65
-  (product_id,old_image_url,old_source_url,new_image_url,new_source_url,changed_by)
- VALUES (p_product_id,p.image_url,p.image_source_url,p_new_url,p_source_url,(SELECT auth.uid()))
- RETURNING id INTO changed;
- RETURN jsonb_build_object('updated',true,'product_id',p_product_id,'image_url',p_new_url,
-  'image_source_url',p_source_url,'change_id',changed);
-END $$;
+END $function$
