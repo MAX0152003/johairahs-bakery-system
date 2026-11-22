@@ -7,6 +7,10 @@ const imageTypes=['image/jpeg','image/png','image/webp'];
 const peso=amount=>new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP'}).format(amount);
 
 export function openProductProposal({db,user,catalog,notify,seed,opener}) {
+ // The proposal may have been opened from a public-product detail dialog.
+ // On successful submission, close BOTH screens so Staff can start the next task.
+ const originatingDialog=opener?.closest('dialog');
+ let submitted=false;
  const dialog=document.createElement('dialog');
  dialog.className='staff-draft-dialog';
  dialog.setAttribute('aria-labelledby','productProposalTitle');
@@ -320,7 +324,15 @@ export function openProductProposal({db,user,catalog,notify,seed,opener}) {
     source_url:priceUrl||safeReferenceUrl(matched?.source_url),estimated_price:amount,status:'pending',submission_action:'explicit_staff_estimate'};
    const {error}=await db.from('staff_price_estimates').insert(record);
    if(error)throw error;
-   dialog.close();notify('Staff estimate submitted for Owner review.');
+   // A successful database insert is the only event that dismisses both dialogs.
+   submitted=true;
+   dialog.close();
+   if(originatingDialog?.open)originatingDialog.close();
+   notify('Estimate sent for Owner approval. Ready for the next product.');
+   requestAnimationFrame(()=>{
+    const next=document.querySelector('#scanInput, #staffCatalogSearch');
+    if(next&&next.isConnected){next.focus({preventScroll:true});next.select?.();}
+   });
   }catch(error){status.textContent='Could not submit the suggestion. '+error.message;}
   finally{submitting=false;submit.disabled=false;submit.textContent='Submit for Owner approval';}
  };
@@ -330,7 +342,7 @@ export function openProductProposal({db,user,catalog,notify,seed,opener}) {
  dialog.addEventListener('cancel',event=>{if(submitting)event.preventDefault();});
  dialog.addEventListener('close',()=>{
   stopLookup();previewRevision++;if(uploadUrl)URL.revokeObjectURL(uploadUrl);
-  dialog.remove();opener?.focus({preventScroll:true});
+  dialog.remove();if(!submitted&&opener?.isConnected)opener.focus({preventScroll:true});
  },{once:true});
  dialog.showModal();
  if(seed){
