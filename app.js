@@ -1118,7 +1118,20 @@ document.addEventListener('error',event=>{
  }
 
 },true);
-if('serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+if('serviceWorker' in navigator){
+ let updatedController=false;
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{
+  if(updatedController)return;
+  updatedController=true;
+  // Avoid interrupting a form submission, active scanner or open popup.
+  if(document.visibilityState==='visible'&&!document.querySelector('dialog[open],.modalcover')){
+   window.location.reload();
+  }
+ });
+ navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'})
+  .then(registration=>registration.update().catch(()=>{}))
+  .catch(()=>{});
+}
 window.addEventListener('offline',()=>{if(state.profile){state.offline=true;state.page='lookup';state.externalResults=[];state.referenceIndex=null;state.cart=[];render();}});
 window.addEventListener('online',()=>{if(state.profile&&state.offline)refreshAuth().catch(()=>{});});
 if(!configured)render();else{render();refreshSetupState();refreshAuth();db.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){state.user=null;state.profile=null;render()}});db.channel('approved-product-prices').on('postgres_changes',{event:'UPDATE',schema:'public',table:'products'},()=>{if(state.profile)load()}).subscribe()}
