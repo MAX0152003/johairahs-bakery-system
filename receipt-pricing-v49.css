@@ -1,0 +1,240 @@
+/* V49 – receipt-backed supplier costs and compact pricing workflow.
+ * Mobile cards replace a six-column horizontal table below 760px.
+ */
+.owner-pricing-page{min-width:0;overflow:hidden}
+.owner-pricing-page .pricing-cost-guidance{
+ color:#7d6d60;
+ font-size:12px;
+ line-height:1.5;
+ margin:1px 0 13px;
+}
+.owner-pricing-page .pricing-desktop-table{
+ box-sizing:border-box;
+ width:100%;
+ max-width:100%;
+ overflow-x:auto;
+ overscroll-behavior-inline:contain;
+}
+.owner-pricing-page .pricing-desktop-table table{min-width:685px}
+.owner-pricing-page .pricing-desktop-table th,
+.owner-pricing-page .pricing-desktop-table td{padding:10px;vertical-align:top}
+.owner-pricing-page .pricing-desktop-table td:first-child{max-width:210px;overflow-wrap:anywhere}
+.pricing-mobile-cards{display:none;min-width:0}
+.supplier-cost-details{
+ box-sizing:border-box;
+ position:relative;
+ display:block;
+ width:100%;
+ min-width:0;
+ margin:0;
+ padding:0;
+ color:#42372d;
+}
+.supplier-cost-details summary{
+ display:flex;
+ flex-wrap:wrap;
+ align-items:center;
+ gap:4px 6px;
+ min-height:24px;
+ padding:0 3px 0 0;
+ cursor:pointer;
+ color:#166c49;
+ font-weight:800;
+ font-size:12px;
+ line-height:1.3;
+ list-style-position:inside;
+}
+.supplier-cost-details summary small{
+ font-size:10px;
+ font-weight:600;
+ color:#806c57;
+}
+.supplier-cost-details[open]{
+ border:1px solid #e8ddce;
+ border-radius:12px;
+ background:#fffaf4;
+ padding:7px 8px;
+}
+.supplier-cost-breakdown{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:9px;
+ min-width:0;
+ padding-top:8px;
+ text-align:left;
+}
+.supplier-cost-breakdown>div:not(.supplier-cost-history){
+ min-width:0;display:grid;gap:3px;
+}
+.supplier-cost-breakdown span{
+ font-size:10px;
+ line-height:1.3;
+ color:#847262;
+ overflow-wrap:anywhere;
+}
+.supplier-cost-breakdown b{
+ color:#3c2c21;
+ font-size:12px;
+ line-height:1.3;
+ overflow-wrap:anywhere;
+}
+.supplier-cost-breakdown .supplier-cost-note{
+ grid-column:1/-1;
+ font-size:10px;
+ line-height:1.45;
+ color:#816e5b;
+ margin:1px 0 0;
+}
+.supplier-cost-history{
+ grid-column:1/-1;
+ display:grid;
+ gap:4px;
+ max-height:150px;
+ overflow-y:auto;
+}
+.supplier-cost-history>div{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:8px;
+ padding:5px 7px;
+ border-radius:7px;
+ background:#fff;
+ border:1px solid #f0e7dd;
+}
+.supplier-cost-history b{white-space:nowrap}
+.supplier-cost-breakdown>button{
+ grid-column:1/-1;
+ justify-self:start;
+ min-height:34px;
+}
+.supplier-cost-missing{
+ display:inline-flex;
+ align-items:center;
+ color:#948273;
+ font-weight:600;
+ font-size:11px;
+ line-height:1.4;
+}
+.receipt-ai-suggestions{
+ box-sizing:border-box;
+ display:grid;
+ gap:8px;
+ margin:12px 0;
+ padding:12px;
+ border:1px solid #e6ddce;
+ border-radius:12px;
+ background:#fffbf5;
+ min-width:0;
+}
+.receipt-ai-suggestions .sectiontop{margin:0}
+.receipt-ai-suggestions h3{
+ font-size:13px;
+ line-height:1.3;
+ margin:0;
+ color:#534232;
+}
+.receipt-ai-row{
+ display:flex;
+ gap:9px;
+ align-items:center;
+ justify-content:space-between;
+ padding:9px 10px;
+ border:1px solid #eee2d4;
+ border-radius:11px;
+ background:#fff;
+ min-width:0;
+}
+.receipt-ai-text{
+ flex:1;
+ display:grid;
+ gap:3px;
+ min-width:0;
+}
+.receipt-ai-text strong{font-size:12px;color:#49362a;overflow-wrap:anywhere}
+.receipt-ai-text small{
+ font-size:10px;
+ color:#857060;
+ line-height:1.35;
+ overflow-wrap:anywhere;
+}
+.receipt-ai-row button{
+ flex:none;
+ min-width:90px;
+ min-height:36px;
+ font-size:11px;
+}
+.receipt-cost-note,.receipt-ocr-empty{
+ margin:5px 0;
+ color:#84715f;
+ font-size:11px;
+ line-height:1.5;
+}
+@media(max-width:760px){
+ .owner-pricing-page .pricing-desktop-table{display:none!important}
+ .owner-pricing-page .pricing-mobile-cards{
+  display:grid!important;
+  gap:10px;
+ }
+ .pricing-mobile-card{
+  display:grid;
+  gap:9px;
+  padding:12px;
+  border-radius:14px;
+  background:#fff;
+  border:1px solid #eaded0;
+  box-sizing:border-box;
+  min-width:0;
+  overflow:hidden;
+ }
+ .pricing-mobile-card h3{
+  color:#4a382a;
+  font-size:13px;
+  line-height:1.35;
+  margin:0;
+  font-weight:800;
+  overflow-wrap:anywhere;
+ }
+ .pricing-mobile-metrics{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+  min-width:0;
+ }
+ .pricing-mobile-metrics>div{
+  display:grid;
+  align-content:start;
+  gap:3px;
+  min-width:0;
+  padding:8px 9px;
+  border-radius:9px;
+  background:#faf6f0;
+ }
+ .pricing-mobile-metrics small{
+  font-size:10px;
+  color:#82725f;
+ }
+ .pricing-mobile-metrics strong{
+  font-size:15px;
+  color:#188253;
+  line-height:1.25;
+ }
+ .pricing-mobile-bottom{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  flex-wrap:wrap;
+  font-size:11px;
+  color:#796854;
+ }
+ .pricing-mobile-bottom .btn{min-height:35px}
+}
+@media(max-width:410px){
+ .receipt-ai-row{align-items:flex-start;flex-direction:column}
+ .receipt-ai-row button{align-self:flex-end}
+ .pricing-mobile-card{padding:10px}
+}
+@media(prefers-reduced-motion:reduce){
+ .staff-estimate-restored *, .owner-pricing-page *{transition:none!important}
+}
