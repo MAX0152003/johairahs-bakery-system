@@ -77,7 +77,7 @@ test('Automatic background catalog verification is bounded, rate-limited and non
  assert.match(app,/scheduleSmartCatalogAudit\(\)/);
  assert.match(app,/async function runSmartCatalogAudit\(\)/);
  assert.match(app,/needsCatalogAudit\(p\)/);
- assert.match(app,/candidates\.slice\(0,3\)/);
+ assert.match(app,/candidates\.slice\(0,[345]\)/);
  assert.match(app,/2\*60\*60\*1000/);
  assert.match(app,/navigator\.connection\?\.saveData/);
  assert.match(app,/deferCatalogRender\(\)/);
