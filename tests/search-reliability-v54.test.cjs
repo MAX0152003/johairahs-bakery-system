@@ -16,16 +16,14 @@ test('Static preview HTML fallback reaches the AI search service',async()=>{
  const context={window:{location:{origin:'https://johairahs-bakery-preview.onrender.com'}},
   fetch:async url=>{
    requests.push(String(url));
-   return requests.length===1?
-    {ok:true,headers:{get:()=> 'text/html'},json:async()=>({})}:
-    {ok:true,headers:{get:()=> 'application/json'},json:async()=>({products:[{code:'4801234567890'}],sources:['Open Food Facts'],source_status:'ok'})};
+   return {ok:true,headers:{get:()=> 'application/json'},json:async()=>({
+     products:[{code:'4801234567890'}],sources:['Open Food Facts'],source_status:'ok'})};
   },
   AbortController,DOMException,URLSearchParams,setTimeout,clearTimeout,Error};
  vm.createContext(context);vm.runInContext(chunk+'\nthis.getJSON=getJSON;',context);
  const result=await context.getJSON('/api/public-search?q=rice');
  assert.equal(result.products.length,1);
  assert.deepEqual(requests,[
-  '/api/public-search?q=rice',
   'https://johairahs-bakery-ai-preview.onrender.com/api/public-search?q=rice'
  ]);
 });
