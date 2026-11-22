@@ -81,7 +81,7 @@ async function getJSON(path, {signal, timeout=19000}={}) {
 function userForEvidence(){
  try{return typeof window==='undefined'?'':String(window.JohairahOfflineUserId?.()||'')}catch{return ''}
 }
-export const cachedPublicResults=query=>offlinePublicResults(query,userForEvidence());
+function cachedPublicResults(query){return offlinePublicResults(query,userForEvidence())}
 export async function searchPublicProducts(query,{signal,refresh=false}={}){
  const key=query.toLowerCase().trim(),account=userForEvidence();
  const offline=typeof navigator!=='undefined'&&(!navigator.onLine||window.JohairahOfflineActive?.());
@@ -105,6 +105,7 @@ export async function searchPublicProducts(query,{signal,refresh=false}={}){
  }
 }
 
+export {cachedPublicResults};
 export function referencePrice(ref) {
  const price=ref?.public_price;
  const amount=Number(price?.price);
