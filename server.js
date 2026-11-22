@@ -5,6 +5,7 @@ const aiWorkforce=require('./api/ai-workforce.js');
 const publicImage=require('./api/public-image.js');
 const imageProxy=require('./api/image-proxy.js');
 const sourceHealth=require('./api/source-health.js');
+const priceTrends=require('./api/price-trends.js');
 const chatgptReadiness=require('./api/chatgpt-readiness.js');
 const root=__dirname;
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.ico':'image/x-icon','.webmanifest':'application/manifest+json'};
@@ -13,6 +14,7 @@ http.createServer(async(req,res)=>{
   const url=new URL(req.url,'http://localhost');
   if(url.pathname==='/api/image-proxy'){req.query={url:url.searchParams.get('url')||''};return await imageProxy(req,res)}
   if(url.pathname==='/api/source-health')return await sourceHealth(req,res);
+  if(url.pathname==='/api/price-trends'){req.query={barcode:url.searchParams.get('barcode')||''};return await priceTrends(req,res)}
   if(url.pathname==='/api/chatgpt-readiness')return await chatgptReadiness(req,res);
   if(url.pathname==='/api/public-image'){req.query=Object.fromEntries(url.searchParams);return await publicImage(req,res)}
   if(url.pathname==='/api/ai-workforce')return await aiWorkforce(req,res);
