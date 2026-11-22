@@ -60,9 +60,10 @@ test('Photo source filtering is active on camera, staff drafts and auto-filled p
 });
 test('PWA cache is bumped so existing mobile apps use new photo restrictions',()=>{
  const html=read('index.html'),sw=read('sw.js'),app=read('app.js');
- assert.match(html,/app-build" content="66"/);
- assert.match(sw,/johairahs-shell-v66/);
- assert.match(html,/app\.js\?v=66/);
- assert.match(sw,/app\.js\?v=66/);
- assert.match(app,/staff-product-drafts\.js\?v=66/);
+ const version=Number(html.match(/app-build" content="(\d+)"/)?.[1]);
+ assert.ok(version>=66);
+ assert.ok(sw.includes('johairahs-shell-v'+version));
+ assert.ok(html.includes('/app.js?v='+version));
+ assert.ok(sw.includes('/app.js?v='+version));
+ assert.ok(app.includes('staff-product-drafts.js?v='+version));
 });
