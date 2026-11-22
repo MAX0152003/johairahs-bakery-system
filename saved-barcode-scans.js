@@ -2,6 +2,7 @@ import {validGtin} from './product-tools.js';
 import {safeReferenceUrl} from './product-assist.js';
 import {approvedScanMatch} from './catalog-identity-v65.mjs';
 import {resolveProductPhoto,locallySavedPhoto,googleImageVerificationUrl} from './product-photo-recovery-v70.mjs';
+import {factsImage,approvedFactsImage} from './product-photo-quality-v68.mjs';
 
 const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -22,7 +23,8 @@ export function savedBarcodeKey(barcode) {
 function candidateCard(row, index) {
   const url = safeReferenceUrl(row.source_url);
   const photo=locallySavedPhoto(row);
-  const image = safeReferenceUrl(photo?.image_url||row.image_url);
+  const original=safeReferenceUrl(photo?.image_url||row.image_url);
+  const image=factsImage(original)&&!approvedFactsImage(original,window.JohairahOfflineUserId?.())?'':original;
   return '<li class="saved-candidate" data-scan-candidate-index="'+index+'">' +
     '<span class="saved-scan-image-slot">' +
     (image ? '<img class="saved-scan-image" loading="lazy" alt="Product reference image" referrerpolicy="no-referrer" src="' + escape(image) + '">' :
@@ -76,23 +78,28 @@ export function createSavedBarcodeScans({db, account, openProduct, useReference,
       if(slot)slot.innerHTML='<img class="saved-scan-image" alt="Verified public photo" loading="lazy" referrerpolicy="no-referrer" src="'+escape(result.image_url)+'">';
     }catch{ /* Photo lookup never blocks Saved Scans. */ }
   }
+  let scheduledHydrationTimer=null;
   function hydrateSavedImages(){
     if(!dialog?.open||!navigator.onLine)return;
-    let scheduled=0;
+    let scheduled=0,remaining=false;
+    const now=Date.now();
     for(const scan of allRows()){
-      if(scheduled>=7)break;
       const candidates=Array.isArray(scan.candidates)?scan.candidates.slice(0,2):[];
-      if(!candidates.length){
-        if(scan.status==='queued'||scan.status==='checking')continue;
-        scheduled++;void recoverSavedImage(scan,-1,null);continue;
+      if(!candidates.length&&['queued','checking','local'].includes(scan.status))continue;
+      const options=candidates.length?candidates:[null];
+      for(let i=0;i<options.length;i++){
+       const index=candidates.length?i:-1,key=[scan.barcode_key,index].join(':');
+       if(photoRequested.get(key)>now)continue;
+       if(scheduled>=5){remaining=true;break}
+       scheduled++;void recoverSavedImage(scan,index,options[i]);
       }
-      for(let i=0;i<candidates.length;i++){
-        if(scheduled>=7)break;
-        scheduled++;void recoverSavedImage(scan,i,candidates[i]);
-      }
+      if(remaining)break;
     }
+    if(remaining&&scheduledHydrationTimer===null)
+     scheduledHydrationTimer=setTimeout(()=>{
+      scheduledHydrationTimer=null;hydrateSavedImages()
+     },3500);
   }
-  const approved = row => row?.status==='catalog'||isApprovedBarcode(row?.barcode)||Boolean(approvedScanMatch(row,catalogProducts()));
   const prefix = id => 'jhb-saved-barcode:' + id + ':';
   const setAccount = () => {
     const id = account()?.id || '';
