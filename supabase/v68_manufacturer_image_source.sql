@@ -12,12 +12,12 @@ BEGIN
     p_new_url ~ '^https://store[.]iloilosupermart[.]com/wp-content/uploads/'
     OR p_new_url ~ '^https://static[.]wixstatic[.]com/media/'
     OR p_new_url ~ '^https://ddmmw-assets[.]s3[.]ap-southeast-1[.]amazonaws[.]com/products/'
-    OR p_new_url ~ '^https://assets[.]unileversolutions[.]com/v1/[0-9]+[.](png|webp)
+    OR p_new_url ~ '^https://assets[.]unileversolutions[.]com/v1/[0-9]+[.](png|webp)$'
   ) OR NOT (
     p_source_url ~ '^https://store[.]iloilosupermart[.]com/product/'
     OR p_source_url ~ '^https://www[.]emmaflordrug[.]com/product-page/'
     OR p_source_url ~ '^https://www[.]merrymartwholesale[.]com/products/'
-    OR p_source_url ~ '^https://www[.]selectaphilippines[.]com/p/[a-z0-9-]+[.]html/0?[0-9]{12,14}
+    OR p_source_url ~ '^https://www[.]selectaphilippines[.]com/p/[a-z0-9-]+[.]html/0?[0-9]{12,14}$'
   )
   THEN RAISE EXCEPTION 'Invalid verified retail image or product source'; END IF;
  SELECT * INTO p FROM public.products WHERE id=p_product_id FOR UPDATE;
