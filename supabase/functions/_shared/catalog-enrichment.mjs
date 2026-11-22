@@ -175,7 +175,8 @@ async function betterCatalogPhoto(product, listing, { fetcher, allowRetail }) {
  if(!allowRetail)return null;
  const oldUrl=clean(product.image_url,700);
  const currentRetailUrl=safeCatalogImage(oldUrl);
- const retired=isDeprecatedCatalogImage(oldUrl);
+ const retired=isDeprecatedCatalogImage(oldUrl)||
+  /^https:\/\/(?:encrypted-tbn\d+\.gstatic\.com|www\.google\.com\/aclk)/i.test(oldUrl);
  // Do not replace a photo with unknown or manually chosen provenance.
  if(oldUrl&&!currentRetailUrl&&!retired)return null;
  if(oldUrl&&currentRetailUrl&&!/^https:\/\/(?:store\.iloilosupermart\.com|www\.emmaflordrug\.com|www\.merrymartwholesale\.com)\//i.test(product.image_source_url||''))return null;

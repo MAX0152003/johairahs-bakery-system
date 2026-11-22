@@ -916,7 +916,9 @@ const deprecatedFactsPhoto = value => {
  try{return /^(?:images|static)\.open(?:food|products|beauty|petfood)facts\.org$/i.test(new URL(value).hostname)}
  catch{return false}
 };
-const photoNeedsRetailer = product => !product?.image_url || deprecatedFactsPhoto(product.image_url);
+const untrustworthyCatalogPhoto = value => /^https:\/\/(?:encrypted-tbn\d+\.gstatic\.com|www\.google\.com\/aclk)/i.test(String(value||''));
+const photoNeedsRetailer = product => !product?.image_url || deprecatedFactsPhoto(product.image_url)||
+ untrustworthyCatalogPhoto(product.image_url);
 const displayCatalogPhotoUrl = value => deprecatedFactsPhoto(value)&&!approvedFactsImage(value,state.user?.id)?'':safeReferenceUrl(value);
 function photo(p,size='medium'){
  const confirmed=state.productPhotos.filter(x=>x.product_id===p?.id).sort((a,b)=>Number(b.is_primary)-Number(a.is_primary)||Number(b.angle==='front')-Number(a.angle==='front'))[0];
@@ -1323,10 +1325,10 @@ async function improveApprovedRetailPhoto(product,ref){
  const key=product.id+'|'+proposed;
  if(Date.now()-(retailPhotoCheckAt.get(key)||0)<30*60*1000)return false;
  retailPhotoCheckAt.set(key,Date.now());
- const [newPhoto,previous]=await Promise.all([imageSize(proposed),deprecatedFactsPhoto(product.image_url)?Promise.resolve(null):imageSize(product.image_url)]);
+ const [newPhoto,previous]=await Promise.all([imageSize(proposed),(deprecatedFactsPhoto(product.image_url)||untrustworthyCatalogPhoto(product.image_url))?Promise.resolve(null):imageSize(product.image_url)]);
  if(!newPhoto||Math.min(newPhoto.width,newPhoto.height)<140||Math.max(newPhoto.width,newPhoto.height)<360)return false;
  const current=String(product.image_url||'').trim();
- if(current&&!deprecatedFactsPhoto(current)){
+ if(current&&!deprecatedFactsPhoto(current)&&!untrustworthyCatalogPhoto(current)){
   const source=String(product.image_source_url||'');
   // Never replace an Owner-chosen photo or a photo with unknown provenance.
   if(!/open(?:food|products|beauty|petfood)facts\.org|daily\.com\.ph|iloilosupermart\.com|emmaflordrug\.com|merrymartwholesale\.com/i.test(source))
