@@ -55,7 +55,9 @@ test('No giant missing-price dash or invented currency in product reference deta
  const app=read('app.js');
  assert.match(app,/function publicPriceDetail\(ref\)/);
  assert.match(app,/entry\.currency==='PHP'/);
- assert.match(app,/available\?peso\(amount\):'Price unavailable'/);
+ assert.match(app,/available\?peso\(amount\)/);
+ assert.match(app,/:'Price unavailable'/);
+ assert.match(app,/isWholesale\?' \/ pc'/);
  assert.match(app,/reference-unavailable/);
  assert.match(app,/safeReferenceUrl\(entry\?\.source_url\)/);
  const css=read('public-reference-v45.css');
