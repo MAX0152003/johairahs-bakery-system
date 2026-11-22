@@ -1,0 +1,204 @@
+/* V45 — compact public reference popup: fix product-image overflow, keep
+ * packaging entirely visible, remove previous long source/ingredient panels.
+ * New public facts stay obtainable from source links, not lost or fabricated.
+ */
+.product-detail-dialog.compact-reference-dialog {
+  width:min(460px,calc(100vw - 22px))!important;
+  max-height:min(88dvh,790px)!important;
+  overflow-y:auto!important;
+  overflow-x:hidden!important;
+  scrollbar-width:none;
+  background:#fffdfa!important;
+}
+.product-detail-dialog.compact-reference-dialog::-webkit-scrollbar {display:none}
+.product-detail-dialog.compact-reference-dialog .panel.price-panel {
+  display:block!important;
+  width:100%!important;
+  min-width:0!important;
+  padding:15px clamp(15px,4vw,24px) 20px!important;
+  overflow-x:hidden!important;
+}
+.product-detail-dialog.compact-reference-dialog .current-product.reference-product {
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:0!important;
+  width:100%!important;
+  margin:0 auto!important;
+  padding:0!important;
+  min-width:0!important;
+  text-align:center!important;
+}
+.product-detail-dialog.compact-reference-dialog .current-product .product-display-stage.reference-stage {
+  box-sizing:border-box!important;
+  display:grid!important;
+  place-items:center!important;
+  flex:0 0 auto!important;
+  width:min(100%,330px)!important;
+  height:clamp(164px,26dvh,240px)!important;
+  min-height:0!important;
+  max-height:240px!important;
+  padding:12px!important;
+  margin:0 auto 12px!important;
+  border:0!important;
+  outline:none!important;
+  border-radius:20px!important;
+  background:#f8f5f1!important;
+  box-shadow:none!important;
+  overflow:hidden!important;
+  contain:layout paint;
+  perspective:none!important;
+}
+.product-detail-dialog.compact-reference-dialog .current-product .reference-stage img.public-photo.hero,
+.product-detail-dialog.compact-reference-dialog .current-product .reference-stage img {
+  box-sizing:border-box!important;
+  position:static!important;
+  display:block!important;
+  flex:none!important;
+  float:none!important;
+  inset:auto!important;
+  width:100%!important;
+  height:100%!important;
+  max-width:100%!important;
+  max-height:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  object-fit:contain!important;
+  object-position:center center!important;
+  transform:none!important;
+  scale:1!important;
+  clip-path:none!important;
+  mask:none!important;
+  filter:drop-shadow(0 6px 7px rgb(58 41 24 / 11%))!important;
+  mix-blend-mode:normal!important;
+  aspect-ratio:auto!important;
+}
+.product-detail-dialog.compact-reference-dialog .reference-stage .photo-empty {
+  width:100%!important;
+  height:100%!important;
+  display:grid!important;
+  place-items:center!important;
+}
+.product-detail-dialog.compact-reference-dialog .reference-product h2 {
+  margin:0 auto 4px!important;
+  font-size:clamp(18px,5.15vw,24px)!important;
+  line-height:1.2!important;
+  font-weight:800!important;
+  color:#35271e!important;
+  max-width:100%!important;
+  overflow-wrap:anywhere!important;
+  letter-spacing:-.025em!important;
+}
+.product-detail-dialog.compact-reference-dialog .reference-product .reference-size {
+  margin:2px auto 8px!important;
+  font-size:14px!important;
+  font-weight:600!important;
+  color:#5c4839!important;
+}
+.product-detail-dialog.compact-reference-dialog .reference-short-description {
+  margin:1px auto 10px!important;
+  padding:5px 12px!important;
+  max-width:100%!important;
+  border-radius:30px!important;
+  color:#7a604d!important;
+  background:#f6f0e9!important;
+  font-size:11px!important;
+  font-weight:650!important;
+  line-height:1.45!important;
+}
+.product-detail-dialog.compact-reference-dialog [data-reference-price]{
+  display:grid!important;justify-items:center!important;width:100%!important;
+  gap:0!important;margin:0!important;
+}
+.product-detail-dialog.compact-reference-dialog .reference-product .approved-price.reference-amount {
+  margin:2px 0 2px!important;
+  font-size:clamp(30px,7vw,40px)!important;
+  line-height:1.15!important;
+  letter-spacing:-.035em!important;
+  color:#138153!important;
+  font-weight:800!important;
+  max-width:100%!important;
+}
+.product-detail-dialog.compact-reference-dialog .reference-product .reference-amount.reference-unavailable {
+  color:#8c7866!important;
+  font-size:16px!important;
+  font-weight:700!important;
+  letter-spacing:0!important;
+  padding:8px 0 3px!important;
+}
+.product-detail-dialog.compact-reference-dialog .reference-product .reference-short-source {
+  margin:2px 0 12px!important;
+  line-height:1.45!important;
+  font-size:10px!important;
+  color:#7c8079!important;
+  overflow-wrap:anywhere!important;
+}
+.product-detail-dialog.compact-reference-dialog .reference-short-source a {
+  color:inherit!important;
+  text-underline-offset:3px;
+  text-decoration-color:#c1c4bd;
+}
+.product-detail-dialog.compact-reference-dialog .reference-product .estimate-form {
+  width:100%!important;
+  margin:0 0 12px!important;
+  padding:0!important;
+  border:0!important;
+}
+.product-detail-dialog.compact-reference-dialog .reference-product .estimate-controls {
+  display:flex!important;
+  align-items:stretch!important;
+  gap:8px!important;
+  margin:0!important;
+  width:100%!important;
+}
+.product-detail-dialog.compact-reference-dialog .reference-product .estimate-controls input {
+  flex:1 1 auto!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:43px!important;
+  font-size:14px!important;
+}
+.product-detail-dialog.compact-reference-dialog .reference-product .estimate-controls button {
+  flex:0 0 76px!important;
+  min-width:76px!important;
+  min-height:43px!important;
+}
+.product-detail-dialog.compact-reference-dialog .reference-product .reference-propose-button {
+  width:100%!important;
+  min-height:46px!important;
+  margin:0!important;
+  border-radius:12px!important;
+}
+/* Compatibility for previously cached V43 HTML: never render long blocks or
+ * duplicate warning pills in the public product modal. */
+.product-detail-dialog.compact-reference-dialog .reference-product .reference-evidence,
+.product-detail-dialog.compact-reference-dialog .reference-product .public-facts-sheet,
+.product-detail-dialog.compact-reference-dialog .reference-product .reference-warning,
+.product-detail-dialog.compact-reference-dialog .reference-product .price-freshness,
+.product-detail-dialog.compact-reference-dialog .price-panel>.eyebrow {
+  display:none!important;
+}
+@media(max-width:430px) {
+  .product-detail-dialog.compact-reference-dialog .detail-dialog-header {
+    padding:10px 13px!important;
+    min-height:58px!important;
+  }
+  .product-detail-dialog.compact-reference-dialog .current-product .product-display-stage.reference-stage {
+    height:clamp(164px,25dvh,215px)!important;
+    padding:10px!important;
+  }
+  .product-detail-dialog.compact-reference-dialog .panel.price-panel{
+    padding:12px 13px 16px!important;
+  }
+}
+@media(max-height:590px) {
+  .product-detail-dialog.compact-reference-dialog .current-product .product-display-stage.reference-stage{
+    height:145px!important;
+  }
+}
