@@ -7,7 +7,7 @@ import {precacheProductImages} from './offline-evidence-v68.mjs';
 import {resolveProductPhoto,locallySavedPhoto,googleImageVerificationUrl} from './product-photo-recovery-v70.mjs';
 import {assessProductImage,photoQualityScore,approvedFactsImage,auditFactsImage,factsImage} from './product-photo-quality-v68.mjs';
 import {captureProductFrame, photoQuality, readBarcodeFromPhoto, readProductLabel, scanQualitySampler,warmOfflineBarcodeReader} from './scan-assist.js';
-import {openProductProposal} from './staff-product-drafts.js?v=73';
+import {openProductProposal} from './staff-product-drafts.js?v=76';
 import {postedUnitEvidence,receiptSuggestions,receiptArithmeticHints,costComparison} from './receipt-cost-assist.js?v=49';
 import {createSavedBarcodeScans, savedBarcodeKey} from './saved-barcode-scans.js';
 import {rankBrandDirectory} from './brand-directory-v57.js';

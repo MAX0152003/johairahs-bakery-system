@@ -54,8 +54,8 @@ test('Database scheduled maintenance prioritizes missing names/brands/size/descr
 test('Metadata first status is truthful and offline caches version with updated JS',()=>{
  const html=read('index.html'),sw=read('sw.js');
  const version=html.match(/app-build" content="(\d+)"/)?.[1];
- assert.equal(version,'73');
- assert.ok(sw.includes('johairahs-shell-v73'));
- assert.ok(sw.includes('/app.js?v=73'));
+ assert.equal(version,'76');
+ assert.ok(sw.includes('johairahs-shell-v76'));
+ assert.ok(sw.includes('/app.js?v=76'));
  assert.match(read('app.js'),/Owner prices unchanged/);
 });
