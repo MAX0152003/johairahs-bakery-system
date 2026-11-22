@@ -157,8 +157,8 @@ export function createSavedBarcodeScans({db, account, openProduct, useReference,
     if (list.dataset.rendered === signature) return;
     list.dataset.rendered = signature;
     list.innerHTML = items.length ? '<ol class="saved-scan-list">' + items.map(scanCard).join('') + '</ol>'
-    queueMicrotask(hydrateSavedImages);
       : '<p class="saved-scans-empty">Scans without a catalog match will appear here.</p>';
+    queueMicrotask(hydrateSavedImages);
   }
 
   async function refresh(force = false) {
