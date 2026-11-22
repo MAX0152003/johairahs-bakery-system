@@ -23,6 +23,27 @@
 
  const backend='https://johairahs-bakery-ai-preview.onrender.com';
  const cache=new Map(),receiptCache=new Map();
+ const photoQueue=[];let activePhotos=0;
+ function queuePhotoTask(work){
+  return new Promise(resolve=>{
+   photoQueue.push({work,resolve});
+   const pump=()=>{
+    while(activePhotos<3&&photoQueue.length){
+     const job=photoQueue.shift();activePhotos++;
+     Promise.resolve().then(job.work).then(job.resolve,()=>job.resolve(null))
+      .finally(()=>{activePhotos--;pump()});
+    }
+   };
+   pump();
+  });
+ }
+ const photoObserver=typeof IntersectionObserver!=='undefined'
+  ?new IntersectionObserver(entries=>{
+    for(const entry of entries)if(entry.isIntersecting){
+     photoObserver.unobserve(entry.target);
+     entry.target.dispatchEvent(new CustomEvent('jhb:photo-visible'));
+    }
+   },{rootMargin:'240px'}):null;
  let busy=false,mountPending=false,lastReconcile=0,queueRefreshTimer=null,requestSerial=0;
  const notify=message=>{
   const target=document.querySelector('#toast');
@@ -198,7 +219,7 @@
    const signature=[item.id,item.product_name,item.pack_size,item.barcode].join('|');
    if(requestedPhoto===signature)return;
    requestedPhoto=signature;
-   void photoFinder.resolveProductPhoto(item).then(async found=>{
+   void queuePhotoTask(()=>photoFinder.resolveProductPhoto(item)).then(async found=>{
     if(!details.isConnected||selected.id!==item.id||!found?.image_url)return;
     const url=found.image_url;
     const display=details.querySelector('summary .staff-estimate-photo');
@@ -372,7 +393,11 @@
     headOnline.textContent=prices[0]?money(prices[0].price):'—';
    }
   };
-  queueMicrotask(()=>updatePhotoFallback(selected));
+  const showPhoto=()=>updatePhotoFallback(selected);
+  if(photoObserver){
+   article.addEventListener('jhb:photo-visible',showPhoto,{once:true});
+   queueMicrotask(()=>{if(article.isConnected)photoObserver.observe(article)});
+  }else queueMicrotask(showPhoto);
   return article;
  }
  async function loadQueue(){
