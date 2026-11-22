@@ -1,0 +1,23 @@
+/* V70 · streamlined catalog, asynchronous image recovery & mobile-safe image slots */
+.saved-scans-dialog .saved-scan-heading{display:flex;align-items:center;gap:9px;flex-wrap:wrap;min-width:0}
+.saved-scans-dialog .saved-scan-main-image{width:43px;height:43px;flex:0 0 43px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #eee3d8;border-radius:10px;background:#fff;color:#8b7e70;overflow:hidden}
+.saved-scans-dialog .saved-scan-image,.saved-scans-dialog .saved-candidate img{display:block;width:100%;height:100%;object-fit:contain;object-position:center center;background:#fff}
+.saved-scans-dialog .saved-scan-image-slot{width:65px;height:70px;flex:0 0 65px;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;border:1px solid #eee3d8;background:#fff;overflow:hidden}
+.saved-scans-dialog .saved-scan-image-missing{font-size:22px;color:#b1a398}
+.saved-scans-dialog .saved-candidate{display:flex;align-items:center;gap:10px;min-width:0}
+.saved-scans-dialog .saved-candidate>div{flex:1;min-width:0;overflow-wrap:anywhere}
+.saved-scans-dialog .saved-scan-google,.staff-estimate-google-photo,.manager-google-photo{display:inline-flex;align-items:center;gap:4px;font-size:11px;line-height:1.4;color:#79522e;text-decoration:underline;text-underline-offset:2px;min-height:27px}
+.saved-scans-dialog .saved-scan-google:focus-visible,.staff-estimate-google-photo:focus-visible,.manager-google-photo:focus-visible{outline:2px solid #bf8550;outline-offset:3px}
+.staff-estimate-v59 .staff-estimate-photo{display:block;width:48px;height:48px;max-width:48px;flex:0 0 48px;object-fit:contain!important;object-position:center center;background:#fff;border:1px solid #eee3d8;border-radius:9px;padding:2px;box-sizing:border-box}
+.staff-estimate-v59 .staff-estimate-google-photo{grid-column:1/-1;justify-self:start}
+.staff-estimate-v59 .staff-estimate-line{min-width:0}
+.staff-estimate-v59 .staff-estimate-info{min-width:0}
+.product-manager-image-link .manager-google-photo{margin-top:6px}
+.product-cell .photo-proof.missing{background:#f6f5f2;color:#6a675f}
+.product-cell .photo-proof.verified{background:#eef8ed;color:#307743}
+@media(max-width:580px){
+ .saved-scans-dialog .saved-scan-google{font-size:10px}
+ .saved-scans-dialog .saved-candidate{gap:7px}
+ .saved-scans-dialog .saved-scan-image-slot{width:54px;height:62px;flex-basis:54px}
+ .staff-estimate-v59 .staff-estimate-photo{width:44px;height:44px;flex-basis:44px}
+}
