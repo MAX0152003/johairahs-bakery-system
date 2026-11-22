@@ -49,18 +49,36 @@ export function approvedScanMatch(scan,catalog=[]){
  }
  return found.size===1?[...found.values()][0]:null;
 }
+const coreTitle=(name,brand)=>{
+ let title=normalizedTitle(name).split(' ');
+ const prefixes=normalizedBrand({brand}).split(' ');
+ if(prefixes.length&&prefixes.every((part,index)=>title[index]===part))
+  title=title.slice(prefixes.length);
+ return title.filter(word=>!['sachet','sachets','powder','powdered','pack','single','piece','pieces','pcs','pouch'].includes(word)).join(' ');
+};
 export function duplicateIdentity(a,b){
  const p1=packageIdentity(a),p2=packageIdentity(b);
- if(p1&&p2&&p1!==p2)return null; // different variants are not duplicates
+ if(p1&&p2&&p1!==p2)return null; // Never flag different package sizes as duplicates
  const n1=normalizedTitle(a?.name),n2=normalizedTitle(b?.name);
  const b1=normalizedBrand(a),b2=normalizedBrand(b);
- if(b1&&b2&&b1!==b2)return null;
  const c1=String(a?.barcode||''),c2=String(b?.barcode||'');
  const bothCodes=Boolean(c1&&c2);
  const codeMatch=bothCodes&&validGtin(c1)&&validGtin(c2)&&barcodeEquivalent(c1,c2);
  const exactName=n1&&n1===n2;
- if(codeMatch)return {confidence:'exact barcode',canMerge:Boolean(p1&&p2&&exactName)};
- if(!p1||!p2||!exactName)return null;
- return {confidence:bothCodes?'same label · different barcodes':'same label · same pack',
-  canMerge:!bothCodes||codeMatch,barcodeConflict:bothCodes&&!codeMatch};
+ const relatedBrands=!b1||!b2||b1===b2||
+  ((n1.includes(b2)||n2.includes(b1))&&
+   (n1.includes(b1)||n2.includes(b2)));
+ if(codeMatch)return {confidence:'exact barcode',
+  canMerge:Boolean(p1&&p2&&exactName&&relatedBrands)};
+ if(!p1||!p2||!relatedBrands)return null;
+ if(exactName)return {confidence:bothCodes?'same label · different barcodes':'same label · same pack',
+  canMerge:!bothCodes,barcodeConflict:bothCodes};
+ const core1=coreTitle(a?.name,b1),core2=coreTitle(b?.name,b2);
+ if(!core1||core1!==core2||core1.length<4)return null;
+ // Same core title and size can reveal missed duplicates such as MILO
+ // sachets, but conflicting or incomplete evidence must be reviewed before
+ // stock/price/history are ever merged.
+ return {confidence:'related label · same pack',canMerge:false,
+  barcodeConflict:bothCodes,
+  needsVariantReview:true};
 }
