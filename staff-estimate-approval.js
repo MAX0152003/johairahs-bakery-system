@@ -3,9 +3,10 @@
 (async()=>{
  const cfg=window.JOHAIRAH_CONFIG||{};
  if(!cfg.url||!cfg.publishableKey)return;
- const [{createClient},compare]=await Promise.all([
+ const [{createClient},compare,{approvedCatalogMatch}]=await Promise.all([
   import('https://esm.sh/@supabase/supabase-js@2.95.0'),
-  import('./staff-estimate-evidence-v59.js')
+  import('./staff-estimate-evidence-v59.js'),
+  import('./catalog-identity-v65.mjs')
  ]);
  const db=createClient(cfg.url,cfg.publishableKey,{auth:{persistSession:true,autoRefreshToken:false,detectSessionInUrl:false}});
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -28,12 +29,7 @@
     normalized(a.product_name)===normalized(b.product_name)&&normalized(a.brand)===normalized(b.brand);
  }
  function existingCatalogProduct(item,catalog){
-  const code=barcode(item.barcode);
-  if(code)return catalog.find(p=>p.active!==false&&compare.sameBarcode(p.barcode,code))||null;
-  const name=normalized(item.product_name),size=normalized(item.pack_size);
-  if(!name||!size)return null;
-  return catalog.find(p=>p.active!==false&&normalized(p.name)===name&&normalized(p.pack_size)===size&&
-   (!item.brand||!p.brand||normalized(item.brand)===normalized(p.brand)))||null;
+  return approvedCatalogMatch(item,catalog);
  }
  const quality=item=>4*Number(Boolean(barcode(item.barcode)))+
   3*Number(Boolean(https(item.source_url)))+

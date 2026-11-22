@@ -2,6 +2,7 @@ import {barcodeEquivalent, prepareProductPhoto, validGtin} from './product-tools
 import {addReferenceEvidence, draftLocalHints, draftMatches, draftQuery, fetchReferenceDetails, proposalValues,
  referencePrice, referencePriceDate, safeReferenceUrl, searchPublicProducts} from './product-assist.js';
 import {photoQuality, readBarcodeFromPhoto, readProductLabel} from './scan-assist.js';
+import {approvedCatalogMatch} from './catalog-identity-v65.mjs';
 
 const imageTypes=['image/jpeg','image/png','image/webp'];
 const peso=amount=>new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP'}).format(amount);
@@ -110,19 +111,13 @@ export function openProductProposal({db,user,catalog,notify,seed,term,opener}) {
  }
  // Do not submit a new suggestion when the store already owns this exact item.
  // Barcode matches are definitive; unbarcoded items require name AND pack size.
- const normalizedProduct=v=>String(v||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
  function catalogDuplicate(){
-  const code=String(field('barcode').value||'').trim();
-  const byCode=code?catalog.find(p=>p.active!==false&&p.barcode&&barcodeEquivalent(p.barcode,code)):null;
-  if(byCode)return byCode;
-  const stripSize=value=>String(value||'').replace(/\d+(?:[.,]\d+)?\s*(?:kg|g|ml|l|pcs?|pieces?)\b/gi,' ');
-  const name=normalizedProduct(stripSize(field('product_name').value));
-  const size=normalizedProduct(field('pack_size').value);
-  const brand=normalizedProduct(field('brand').value);
-  const candidates=name&&size?catalog.filter(p=>p.active!==false&&(!code||!p.barcode)&&
-   normalizedProduct(stripSize(p.name))===name&&normalizedProduct(p.pack_size)===size&&
-   (!brand||!p.brand||normalizedProduct(p.brand)===brand)):[];
-  return candidates.length===1?candidates[0]:null;
+  return approvedCatalogMatch({
+   product_name:field('product_name').value,
+   barcode:field('barcode').value,
+   pack_size:field('pack_size').value,
+   brand:field('brand').value
+  },catalog);
  }
  const duplicateNotice=document.createElement('div');
  duplicateNotice.className='staff-draft-duplicate';duplicateNotice.hidden=true;

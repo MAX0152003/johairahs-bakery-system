@@ -11,6 +11,7 @@ import {rankBrandDirectory} from './brand-directory-v57.js';
 import {inferredCatalogPatch,needsCatalogAudit} from './catalog-smart-v61.mjs';
 import {packagingMath,interpretReceiptLine,duplicateAudit,dailyDemand,storeInsights,parseCSV,previewBulkRows,printLabelHtml} from './smart-operations-v62.mjs';
 import {packagingEvidence,findMatchingReceiptLine,detectReceiptPrice} from './smart-packaging-v63.mjs';
+import {approvedCatalogMatch,approvedScanMatch} from './catalog-identity-v65.mjs';
 const config=window.JOHAIRAH_CONFIG||{};
 const configured=config.url?.startsWith('https://') && config.publishableKey && !config.publishableKey.startsWith('REPLACE_');
 const db=configured?createClient(config.url,config.publishableKey,{auth:{persistSession:true,autoRefreshToken:true}}):null;
@@ -28,6 +29,7 @@ window.JohairahBrandDirectory=()=>state.brandReferences;
 const savedBarcodeScans=createSavedBarcodeScans({
  db, account:()=>state.profile?state.user:null,
  isApprovedBarcode:code=>state.products.some(p=>p.active!==false&&validGtin(p.barcode)&&barcodeEquivalent(p.barcode,code)),
+ catalogProducts:()=>state.products,
  openProduct(id,opener){
   const product=productBy(id);
   if(!product||product.active===false)return warn('That catalog product is unavailable. Scan the item again to recheck it.');
@@ -1139,27 +1141,7 @@ document.addEventListener('click',event=>{
 // Verified public references improve an existing approved SKU rather than creating a duplicate.
 // A public listing can improve an approved item, but must not create a duplicate SKU.
 function approvedProductForPublicReference(ref){
- const barcode=String(ref?.code||'').trim();
- const pack=canonicalPack(ref?.quantity||extractPack(ref?.product_name||''));
- const products=state.products.filter(p=>p.active!==false&&!p.merged_into);
- if(validGtin(barcode)){
-  const exact=products.filter(p=>validGtin(p.barcode)&&barcodeEquivalent(p.barcode,barcode)&&
-   (!pack||!canonicalPack(p.pack_size||p.name)||canonicalPack(p.pack_size||p.name)===pack));
-  if(exact.length===1)return exact[0];
-  if(exact.length>1)return null;
- }
- const refName=variantKey(withoutPack(ref?.product_name||''));
- const refBrand=variantKey(String(ref?.brands||'').split(',')[0]);
- if(!refName||!pack)return null;
- const choices=products.filter(p=>{
-  if(canonicalPack(p.pack_size||p.name)!==pack)return false;
-  if(variantKey(withoutPack(p.name))!==refName)return false;
-  const productBrand=variantKey(p.brand);
-  // Brand-less retail records must still visibly include the approved brand in the full name.
-  if(!refBrand&&productBrand&&!refName.startsWith(productBrand+' ')&&refName!==productBrand)return false;
-  return !refBrand||!productBrand||refBrand===productBrand;
- });
- return choices.length===1?choices[0]:null;
+ return approvedCatalogMatch(ref,state.products);
 }
 const retailPhotoCheckAt=new Map();
 function verifiedRetailPhoto(ref){
@@ -1495,10 +1477,7 @@ function sameEstimateProduct(a,b){
 function visibleProductReviews(){
  // Published/approved records belong in the permanent catalog, not the
  // review-work history list. Keep original database audit entries intact.
- const approved=d=>state.products.some(p=>p.active!==false&&
-  ((validGtin(d.barcode)&&validGtin(p.barcode)&&barcodeEquivalent(d.barcode,p.barcode))||
-   (canonicalPack(d.pack_size||d.product_name)&&canonicalPack(d.pack_size||d.product_name)===canonicalPack(p.pack_size||p.name)&&
-    norm(d.product_name)===norm(p.name)&&(!d.brand||!p.brand||norm(d.brand)===norm(p.brand)))));
+ const approved=d=>Boolean(approvedCatalogMatch(d,state.products));
  return state.discoveries.filter(d=>d.status!=='pending'&&d.hidden_from_review!==true&&
   !approved(d)&&!(state.staffEstimateRecords||[]).some(e=>sameEstimateProduct(d,e)));
 }
