@@ -100,7 +100,7 @@ async function foodFacts(q){
   let data;
   const url=numeric
    ?source.host+'/api/v2/product/'+encodeURIComponent(q)+'.json?fields='+fields
-   :source.host+'/cgi/search.pl?action=process&search_simple=1&json=1&search_terms='+encodeURIComponent(q)+'&page_size=20&fields='+fields;
+   :source.host+'/cgi/search.pl?action=process&search_simple=1&json=1&search_terms='+encodeURIComponent(q)+'&page_size=35&fields='+fields;
   if(!numeric&&source.source==='Open Food Facts'){
    const term=stripSize(q).replace(/[^\p{L}\p{N} ]/gu,' ').trim();
    const params=new URLSearchParams({q:term.replace(/\bcoke\b/gi,'Coca Cola'),page_size:'60',fields});
@@ -125,7 +125,7 @@ async function foodFacts(q){
   }).filter(p=>matchesQuery(p,q)&&(!packKey(q)||packKey(productSize(p))===packKey(q)));
  }));
  const raw=results.flatMap(result=>result.status==='fulfilled'?result.value:[]);
- return raw.sort((a,b)=>productRank(b,q)-productRank(a,q)).slice(0,30);
+ return raw.sort((a,b)=>productRank(b,q)-productRank(a,q)).slice(0,45);
 }
 function openPrice(code){
  if(!codePattern.test(code))return Promise.resolve(null);
@@ -215,7 +215,7 @@ function merge(products,q){
   }
   if(product.country_ph)row.country_ph=true;
  }
- return unique.filter(p=>matchesQuery(p,q)).sort((a,b)=>productRank(b,q)-productRank(a,q)).slice(0,24);
+ return unique.filter(p=>matchesQuery(p,q)).sort((a,b)=>productRank(b,q)-productRank(a,q)).slice(0,36);
 }
 // Auth verification gates paid-provider calls. Free public sources are available without it.
 async function premiumAllowed(req){
