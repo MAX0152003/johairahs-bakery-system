@@ -1794,6 +1794,23 @@ function scheduleSmartCatalogAudit(){
   catalogAuditTimer=null;void runSmartCatalogAudit();
  },8000);
 }
+async function auditRetailPhotoForApprovedProduct(product){
+ if(!owner()||state.offline||!navigator.onLine||!product?.id||!product.pack_size||
+  state.productPhotos.some(x=>x.product_id===product.id))return false;
+ const current=state.products.find(p=>p.id===product.id);
+ if(!current||current.active===false||current.image_url)return false;
+ const term=[current.name,current.pack_size].filter(Boolean).join(' ').slice(0,90);
+ if(term.length<5)return false;
+ try{
+  const data=await searchPublicProducts(term);
+  if(!owner()||state.offline||!Array.isArray(data.products))return false;
+  for(const ref of data.products){
+   if(approvedProductForPublicReference(ref)?.id!==product.id||!verifiedRetailPhoto(ref))continue;
+   if(await improveApprovedRetailPhoto(state.products.find(p=>p.id===product.id),ref))return true;
+  }
+ }catch{ /* Public retailers are optional; an outage must never block catalog work. */ }
+ return false;
+}
 async function runSmartCatalogAudit(){
  if(catalogAuditRunning||!state.profile||state.offline||!navigator.onLine)return;
  catalogAuditRunning=true;
@@ -1819,6 +1836,9 @@ async function runSmartCatalogAudit(){
    catalogAuditCooldown.set(p.id,Date.now());stored[p.id]=Date.now();
    try{localStorage.setItem(storageKey,JSON.stringify(stored));}catch{}
    if(await enrichApprovedProduct(p))improved++;
+   // Read-only retailer check is nonblocking and only runs for missing photos.
+   if(owner()&&!state.products.find(x=>x.id===p.id)?.image_url)
+    void auditRetailPhotoForApprovedProduct(p);
    await new Promise(resolve=>setTimeout(resolve,1300));
   }
  }finally{
