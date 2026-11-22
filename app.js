@@ -1185,6 +1185,20 @@ function imageSize(url){
   picture.referrerPolicy='no-referrer';picture.src=url;
  });
 }
+async function bestRetailPhotoReference(ref){
+ const choices=[ref,...(Array.isArray(ref?.photo_candidates)?ref.photo_candidates.map(photo=>({
+  ...ref,image_url:photo.image_url,image_source:photo.image_source,
+  image_source_url:photo.image_source_url
+ })):[])];
+ const unique=[...new Map(choices.map(candidate=>[verifiedRetailPhoto(candidate),candidate]).filter(([url])=>url)).values()].slice(0,4);
+ if(!unique.length)return null;
+ const quality=await Promise.all(unique.map(async candidate=>({
+  candidate,dimensions:await imageSize(candidate.image_url)
+ })));
+ const found=quality.filter(x=>x.dimensions?.width>=320&&x.dimensions?.height>=140)
+  .sort((a,b)=>b.dimensions.width*b.dimensions.height-a.dimensions.width*a.dimensions.height);
+ return found[0]?.candidate||null;
+}
 async function improveApprovedRetailPhoto(product,ref){
  if(!owner()||!db||state.offline||!navigator.onLine||!product||state.productPhotos.some(x=>x.product_id===product.id))return false;
  if(approvedProductForPublicReference(ref)?.id!==product.id)return false;
@@ -1234,7 +1248,7 @@ function improveCatalogFromPublicReferences(references){
   // Product metadata changes stay under the server's verification rules.
   void enrichApprovedProduct(product,validGtin(ref.code)?String(ref.code):'');
   // Retailer photos are only applied to exact matches with better resolution.
-  if(owner())void improveApprovedRetailPhoto(product,ref);
+  if(owner())void bestRetailPhotoReference(ref).then(photo=>photo&&improveApprovedRetailPhoto(product,photo)).catch(()=>{});
  }
 }
 function lookupResults(){
@@ -1805,8 +1819,9 @@ async function auditRetailPhotoForApprovedProduct(product){
   const data=await searchPublicProducts(term);
   if(!owner()||state.offline||!Array.isArray(data.products))return false;
   for(const ref of data.products){
-   if(approvedProductForPublicReference(ref)?.id!==product.id||!verifiedRetailPhoto(ref))continue;
-   if(await improveApprovedRetailPhoto(state.products.find(p=>p.id===product.id),ref))return true;
+   if(approvedProductForPublicReference(ref)?.id!==product.id)continue;
+   const candidate=await bestRetailPhotoReference(ref);
+   if(candidate&&await improveApprovedRetailPhoto(state.products.find(p=>p.id===product.id),candidate))return true;
   }
  }catch{ /* Public retailers are optional; an outage must never block catalog work. */ }
  return false;
