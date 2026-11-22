@@ -371,10 +371,12 @@ function publicPriceDetail(ref){
  const source=safeReferenceUrl(entry?.source_url);
  const sourceName=String(entry?.source||ref?.source||'Public source').slice(0,54);
  const sourceType=entry?.kind==='retailer'?'Retail price':entry?.kind==='observed'?'Recorded price':entry?.kind==='suggested'?'Suggested price':'Reference price';
+ const observationDate=/^\d{4}-\d\d-\d\d$/.test(String(entry?.date||''))?' · '+entry.date:
+  /^\d{4}-\d\d-\d\d/.test(String(entry?.retrieved_at||''))?' · checked '+String(entry.retrieved_at).slice(0,10):'';
  const isEstimate=Boolean(state.staffEstimate);
  const amountLabel=isEstimate?peso(state.staffEstimate):available?peso(amount):'Price unavailable';
  const provenance=isEstimate?'Your estimate · not approved':
-  available?sourceName+' · '+sourceType:sourceName+' · No verified price';
+  available?sourceName+' · '+sourceType+observationDate:sourceName+' · No verified price';
  return `<div class="approved-price reference-amount ${!available&&!isEstimate?'reference-unavailable':''}">${html(amountLabel)}</div>
   <p class="approved-caption reference-short-source">${source&&!isEstimate?
    `<a href="${html(source)}" target="_blank" rel="noopener noreferrer" title="Open public price source">${html(provenance)}</a>`:
@@ -541,7 +543,7 @@ function lookupResults(){
  const pricedHits=matchedRefs.filter(p=>p.public_price&&p.public_price.currency==='PHP').length;
  const smartSummary=matchedRefs.length?
   '<div class="smart-search-summary" role="status">'+
-   (exactHits?'Exact barcode match · ':'')+matchedRefs.length+' references · '+photoHits+' photos · '+pricedHits+' PHP price sources</div>':'';
+   (exactHits?'Exact barcode match · ':'')+matchedRefs.length+' products · '+photoHits+' photos · '+pricedHits+' price references</div>':'';
  const productDiscovery=state.search.trim().length>=3&&!state.offline?
    '<details class="product-listing-fallback"><summary>Search more product listings</summary>'+
     productRetailLinks(state.search)+'</details>':'';
