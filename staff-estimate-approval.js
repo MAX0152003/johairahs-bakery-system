@@ -342,9 +342,10 @@
   let merged=0,reconcileError=null;
   if(Date.now()-lastReconcile>45000){
    lastReconcile=Date.now();
-   const resolved=await db.rpc('resolve_existing_staff_estimates');
+   let resolved=await db.rpc('reconcile_approved_work_items_v65');
+   if(resolved.error?.code==='PGRST202')resolved=await db.rpc('resolve_existing_staff_estimates');
    if(resolved.error){reconcileError=resolved.error;lastReconcile=0;}
-   else merged=Number(resolved.data)||0;
+   else merged=Number(resolved.data?.merged_estimates??resolved.data)||0;
   }
   const [estimates,products]=await Promise.all([
    db.from('staff_price_estimates').select('*').eq('status','pending')
