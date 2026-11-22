@@ -1,0 +1,254 @@
+/* V47 — Explicit Staff estimate review. Comparison cards are compact,
+ * touch-friendly and do not modify product pricing without Owner approval.
+ */
+.staff-estimate-queue.staff-estimate-v47{
+ box-sizing:border-box;
+ width:100%;
+ min-width:0;
+ margin:13px 0 18px;
+ padding:15px;
+ background:#fffdf9;
+ border:1px solid #e9dbca;
+ border-radius:17px;
+ box-shadow:0 8px 22px rgba(55,37,19,.05);
+}
+.staff-estimate-v47 .staff-estimate-heading{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ flex-wrap:wrap;
+ gap:9px;
+ margin-bottom:5px;
+}
+.staff-estimate-v47 .staff-estimate-heading h3{
+ margin:0 0 3px;
+ font-size:16px;
+ line-height:1.25;
+ font-weight:800;
+ color:#433125;
+}
+.staff-estimate-v47 .staff-estimate-heading small{
+ display:block;
+ font-size:11px;
+ color:#867361;
+}
+.staff-estimate-v47 #refreshStaffEstimates{
+ min-height:35px;
+ border:1px solid #deccb7;
+ background:#fff8ef;
+ border-radius:10px;
+ padding:6px 12px;
+ font-size:12px;
+ color:#634934;
+ font-weight:700;
+ cursor:pointer;
+}
+.staff-estimate-v47 .staff-estimate-intro{
+ font-size:11px;
+ margin:0 0 12px;
+ color:#87715d;
+ line-height:1.4;
+}
+.staff-estimate-v47 #staffEstimateItems{
+ display:grid;
+ gap:12px;
+ min-width:0;
+}
+.staff-estimate-v47 .staff-estimate-group{
+ display:grid;
+ gap:9px;
+ padding:12px;
+ border:1px solid #e8dccf;
+ border-radius:14px;
+ background:#fff;
+ min-width:0;
+}
+.staff-estimate-v47 .staff-estimate-group-head{
+ display:flex;
+ justify-content:space-between;
+ align-items:flex-start;
+ gap:8px;
+ min-width:0;
+}
+.staff-estimate-v47 .staff-estimate-group-head>div{min-width:0}
+.staff-estimate-v47 .staff-estimate-group-head strong{
+ display:block;
+ color:#4b3828;
+ font-size:13px;
+ font-weight:800;
+ line-height:1.35;
+ overflow-wrap:anywhere;
+}
+.staff-estimate-v47 .staff-estimate-group-head small{
+ display:block;
+ margin-top:3px;
+ color:#8b7866;
+ font-size:10px;
+ line-height:1.35;
+}
+.staff-estimate-v47 .staff-estimate-group-tag{
+ flex:none;
+ background:#f4e7d8;
+ color:#795136;
+ padding:5px 7px;
+ border-radius:99px;
+ font-size:10px;
+ font-weight:750;
+}
+.staff-estimate-v47 .staff-estimate-options{
+ display:grid;
+ gap:7px;
+}
+.staff-estimate-v47 .staff-estimate-option{
+ display:flex;
+ align-items:center;
+ flex-wrap:nowrap;
+ gap:9px;
+ min-height:65px;
+ min-width:0;
+ box-sizing:border-box;
+ padding:9px;
+ border:1px solid #e6ddd3;
+ border-radius:12px;
+ cursor:pointer;
+ background:#fff;
+ transition:border-color .15s,background .15s;
+}
+.staff-estimate-v47 .staff-estimate-option:has(input:checked){
+ border-color:#b7895b;
+ background:#fff9f1;
+ box-shadow:inset 0 0 0 1px #dac4a9;
+}
+.staff-estimate-v47 .staff-estimate-option:focus-within{
+ outline:2px solid #bf8f61;
+ outline-offset:2px;
+}
+.staff-estimate-v47 .staff-estimate-option input[type=radio]{
+ flex:none;
+ width:17px;
+ height:17px;
+ accent-color:#775339;
+}
+.staff-estimate-v47 .staff-estimate-photo{
+ flex:none;
+ width:51px;
+ height:57px;
+ max-width:51px;
+ object-fit:contain;
+ object-position:center;
+ background:transparent;
+ border:0;
+ border-radius:0;
+}
+.staff-estimate-v47 .staff-estimate-photo.no-photo{
+ display:grid;
+ place-items:center;
+ background:#f4f1ee;
+ border-radius:8px;
+ color:#a18b76;
+ font-size:19px;
+}
+.staff-estimate-v47 .staff-estimate-copy{
+ min-width:0;
+ display:grid;
+ gap:3px;
+ flex:1;
+}
+.staff-estimate-v47 .staff-estimate-copy strong{
+ font-size:12px;
+ line-height:1.3;
+ color:#49372a;
+ font-weight:750;
+ overflow-wrap:anywhere;
+}
+.staff-estimate-v47 .staff-estimate-copy small,
+.staff-estimate-v47 .staff-estimate-copy a{
+ font-size:10px;
+ line-height:1.35;
+ color:#877260;
+ overflow-wrap:anywhere;
+}
+.staff-estimate-v47 .staff-estimate-copy a{
+ color:#386b5e;
+ text-decoration:underline;
+ text-underline-offset:2px;
+}
+.staff-estimate-v47 .staff-estimate-price{
+ display:grid;
+ gap:3px;
+ justify-items:end;
+ text-align:right;
+ max-width:98px;
+ min-width:72px;
+}
+.staff-estimate-v47 .staff-estimate-price b{
+ font-size:13px;
+ font-weight:800;
+ color:#18774e;
+ white-space:nowrap;
+}
+.staff-estimate-v47 .staff-estimate-price small{
+ font-size:9px;
+ font-weight:700;
+ color:#7c6448;
+ line-height:1.2;
+}
+.staff-estimate-v47 .staff-estimate-group-footer{
+ display:flex;
+ align-items:flex-end;
+ justify-content:space-between;
+ flex-wrap:wrap;
+ gap:8px;
+}
+.staff-estimate-v47 .staff-estimate-group-footer>small{
+ font-size:10px;
+ color:#927e6c;
+ line-height:1.4;
+ flex:1;
+ min-width:170px;
+}
+.staff-estimate-v47 .staff-estimate-group-actions{
+ display:flex;
+ flex-wrap:wrap;
+ gap:7px;
+}
+.staff-estimate-v47 .staff-estimate-group-actions button{
+ min-height:38px;
+ border:0;
+ border-radius:10px;
+ padding:8px 12px;
+ cursor:pointer;
+ font-size:11px;
+ font-weight:750;
+ line-height:1.2;
+}
+.staff-estimate-v47 .staff-estimate-reject{
+ color:#6b4e3b;
+ background:#f4eee8;
+}
+.staff-estimate-v47 .staff-estimate-approve{
+ color:#fff;
+ background:#3e2c21;
+}
+.staff-estimate-v47 button:disabled{opacity:.54;cursor:wait}
+.staff-estimate-v47 .staff-estimate-empty{
+ margin:0;
+ padding:16px 10px;
+ text-align:center;
+ color:#8a7562;
+ background:#f8f4ee;
+ border-radius:10px;
+ font-size:12px;
+}
+@media(max-width:520px){
+ .staff-estimate-queue.staff-estimate-v47{padding:11px;margin:10px 0}
+ .staff-estimate-v47 .staff-estimate-option{gap:6px;padding:7px}
+ .staff-estimate-v47 .staff-estimate-photo{width:42px;height:50px;max-width:42px}
+ .staff-estimate-v47 .staff-estimate-price{min-width:67px;max-width:78px}
+ .staff-estimate-v47 .staff-estimate-price b{font-size:12px}
+ .staff-estimate-v47 .staff-estimate-group-actions{width:100%}
+ .staff-estimate-v47 .staff-estimate-group-actions button{flex:1;min-width:130px}
+}
+@media(prefers-reduced-motion:reduce){
+ .staff-estimate-v47 .staff-estimate-option{transition:none}
+}
