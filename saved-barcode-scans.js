@@ -1,6 +1,7 @@
 import {validGtin} from './product-tools.js';
 import {safeReferenceUrl} from './product-assist.js';
 import {approvedScanMatch} from './catalog-identity-v65.mjs';
+import {resolveProductPhoto,locallySavedPhoto,googleImageVerificationUrl} from './product-photo-recovery-v70.mjs';
 
 const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -20,12 +21,16 @@ export function savedBarcodeKey(barcode) {
 
 function candidateCard(row, index) {
   const url = safeReferenceUrl(row.source_url);
-  const image = safeReferenceUrl(row.image_url);
-  return '<li class="saved-candidate">' +
-    (image ? '<img loading="lazy" alt="" referrerpolicy="no-referrer" src="' + escape(image) + '">' : '') +
+  const photo=locallySavedPhoto(row);
+  const image = safeReferenceUrl(photo?.image_url||row.image_url);
+  return '<li class="saved-candidate" data-scan-candidate-index="'+index+'">' +
+    '<span class="saved-scan-image-slot">' +
+    (image ? '<img class="saved-scan-image" loading="lazy" alt="Product reference image" referrerpolicy="no-referrer" src="' + escape(image) + '">' :
+     '<span class="saved-scan-image-missing" aria-label="Searching for a verified photo">▧</span>')+'</span>' +
     '<div><strong>' + escape(row.product_name) + '</strong>' +
     '<small>' + escape([row.brands, row.quantity, row.code].filter(Boolean).join(' · ')) + '</small>' +
     (url ? '<a href="' + escape(url) + '" target="_blank" rel="noopener noreferrer">' + escape(row.source || 'Public source') + ' ↗</a>' : '') +
+    ' <a class="saved-scan-google" href="' + escape(googleImageVerificationUrl(row)) + '" target="_blank" rel="noopener noreferrer" title="Verify with Google Images">Verify photo</a>' +
     '</div><button type="button" class="btn light small" data-scan-option="' + index + '">Add estimate</button></li>';
 }
 
@@ -34,9 +39,10 @@ function scanCard(scan) {
   const retryable = ['no_match','possible'].includes(scan.status);
   const candidates = Array.isArray(scan.candidates) ? scan.candidates : [];
   return '<li class="saved-scan" data-saved-barcode="' + escape(scan.barcode_key) + '">' +
-    '<div class="saved-scan-heading"><code>' + escape(scan.barcode) + '</code><span class="saved-scan-state" data-status="' +
+    '<div class="saved-scan-heading"><span class="saved-scan-main-image" aria-hidden="true">▧</span><code>' + escape(scan.barcode) + '</code><span class="saved-scan-state" data-status="' +
     escape(scan.status) + '">' + escape(statusLabels[scan.status] || statusLabels.queued) + '</span></div>' +
     (scan.hint ? '<small class="saved-scan-clue">' + escape(scan.hint) + '</small>' : '') +
+    '<a class="saved-scan-google" href="'+escape(googleImageVerificationUrl({barcode:scan.barcode,name:scan.hint}))+'" target="_blank" rel="noopener noreferrer">Verify product on Google</a>' +
     (candidates.length ? '<ul class="saved-candidates">' + candidates.map(candidateCard).join('') + '</ul>' : '') +
     (scan.status === 'catalog' ? '<button type="button" class="btn light small" data-scan-product>Open product</button>' : '') +
     (reviewable ? '<div class="saved-scan-actions"><details><summary>Add label details</summary>' +
@@ -48,7 +54,44 @@ function scanCard(scan) {
 
 export function createSavedBarcodeScans({db, account, openProduct, useReference, isApprovedBarcode=()=>false,catalogProducts=()=>[]}) {
   let ownerId = '', rows = [], loading = null, sync = null, lastRefresh = 0, dialog = null, issues = '';
-  const memory = new Map();
+  const memory = new Map(),photoRequested=new Map();
+  async function recoverSavedImage(scan,index,candidate){
+    const accountId=ownerId,identity=[scan.barcode_key,index].join(':');
+    if(photoRequested.get(identity)>Date.now())return;
+    photoRequested.set(identity,Date.now()+15*60*1000);
+    const item={...candidate,barcode:scan.barcode,code:scan.barcode,
+      product_name:candidate?.product_name||scan.hint||'',quantity:candidate?.quantity||''};
+    try{
+      const result=await resolveProductPhoto(item,{
+        candidates:Array.isArray(scan.candidates)?scan.candidates:[]
+      });
+      if(!result?.image_url||!dialog?.open||ownerId!==accountId)return;
+      const row=[...dialog.querySelectorAll('[data-saved-barcode]')]
+       .find(el=>el.dataset.savedBarcode===scan.barcode_key);
+      if(!row)return;
+      const main=row.querySelector('.saved-scan-main-image');
+      if(main&&!main.querySelector('img'))
+        main.innerHTML='<img class="saved-scan-image" alt="Verified public photo" loading="lazy" referrerpolicy="no-referrer" src="'+escape(result.image_url)+'">';
+      const slot=row.querySelector('[data-scan-candidate-index="'+index+'"] .saved-scan-image-slot');
+      if(slot)slot.innerHTML='<img class="saved-scan-image" alt="Verified public photo" loading="lazy" referrerpolicy="no-referrer" src="'+escape(result.image_url)+'">';
+    }catch{ /* Photo lookup never blocks Saved Scans. */ }
+  }
+  function hydrateSavedImages(){
+    if(!dialog?.open||!navigator.onLine)return;
+    let scheduled=0;
+    for(const scan of allRows()){
+      if(scheduled>=7)break;
+      const candidates=Array.isArray(scan.candidates)?scan.candidates.slice(0,2):[];
+      if(!candidates.length){
+        if(scan.status==='queued'||scan.status==='checking')continue;
+        scheduled++;void recoverSavedImage(scan,-1,null);continue;
+      }
+      for(let i=0;i<candidates.length;i++){
+        if(scheduled>=7)break;
+        scheduled++;void recoverSavedImage(scan,i,candidates[i]);
+      }
+    }
+  }
   const approved = row => row?.status==='catalog'||isApprovedBarcode(row?.barcode)||Boolean(approvedScanMatch(row,catalogProducts()));
   const prefix = id => 'jhb-saved-barcode:' + id + ':';
   const setAccount = () => {
@@ -114,6 +157,7 @@ export function createSavedBarcodeScans({db, account, openProduct, useReference,
     if (list.dataset.rendered === signature) return;
     list.dataset.rendered = signature;
     list.innerHTML = items.length ? '<ol class="saved-scan-list">' + items.map(scanCard).join('') + '</ol>'
+    queueMicrotask(hydrateSavedImages);
       : '<p class="saved-scans-empty">Scans without a catalog match will appear here.</p>';
   }
 
