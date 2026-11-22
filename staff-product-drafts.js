@@ -52,6 +52,23 @@ export function openProductProposal({db,user,catalog,notify,seed,term,opener}) {
  document.body.append(dialog);
  const form=dialog.querySelector('form');
  const field=name=>form.elements.namedItem(name);
+ // Owner-provided names are typeahead hints, not verified products or prices.
+ const known=typeof window.JohairahBrandDirectory==='function'?window.JohairahBrandDirectory():[];
+ if(known.length){
+  const brandNames=document.createElement('datalist');
+  brandNames.id='staffKnownBrands';
+  for(const name of [...new Set(known.map(entry=>entry.brand))].sort((a,b)=>a.localeCompare(b))){
+   const option=document.createElement('option');option.value=name;brandNames.append(option);
+  }
+  dialog.append(brandNames);field('brand').setAttribute('list',brandNames.id);
+  const lines=document.createElement('datalist');lines.id='staffKnownProductLines';
+  for(const entry of known.filter(x=>x.product_line)){
+   const option=document.createElement('option');
+   option.value=[entry.brand,entry.product_line].join(' ');
+   lines.append(option);
+  }
+  dialog.append(lines);field('product_name').setAttribute('list',lines.id);
+ }
  const status=form.querySelector('.staff-autofill-status');
  const choiceList=form.querySelector('.staff-product-choices'),priceSource=form.querySelector('#proposalPriceSource');
  const localHint=form.querySelector('.staff-local-autofill'),photoQualityNote=form.querySelector('.staff-photo-quality');

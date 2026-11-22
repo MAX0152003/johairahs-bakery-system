@@ -21,6 +21,7 @@ const title={catalog:'Staff catalog',discoveries:'Product review',dashboard:'Ove
 const navOwner=['lookup','discoveries','dashboard','products','receipts','pricing','inventory','suppliers','compare','sales','team','checkout','profile'];
 const navStaff=['lookup','catalog','checkout','transactions','profile'];
 const owner=()=>state.profile?.role==='owner';
+window.JohairahBrandDirectory=()=>state.brandReferences;
 const savedBarcodeScans=createSavedBarcodeScans({
  db, account:()=>state.profile?state.user:null,
  openProduct(id,opener){
@@ -112,6 +113,15 @@ function productCategoryFields(values){
  const selected=CATEGORY_ORDER.includes(values.category)?values.category:'';
  return {category:selected||suggestCategory(values,state.products).category,category_manual:Boolean(selected)};
 }
+function bindBrandAutocomplete(editor){
+ const brand=editor?.querySelector('input[name="brand"]');
+ if(!brand||!state.brandReferences.length)return;
+ const list=document.createElement('datalist');list.id='ownerKnownBrands';
+ for(const name of [...new Set(state.brandReferences.map(x=>x.brand))].sort((a,b)=>a.localeCompare(b))){
+  const option=document.createElement('option');option.value=name;list.append(option);
+ }
+ brand.setAttribute('list',list.id);editor.append(list);
+}
 function bindAutomaticCategory(editor){
  if(!editor)return;
  const category=editor.elements.namedItem('category');
@@ -130,7 +140,8 @@ async function query(t,fields='*',opts={}){let q=db.from(t).select(fields);if(op
 async function load(){if(!state.profile)return;if(state.offline){render();return;}try{const [basic,productPhotos,brandReferences]=await Promise.all([
   query('products','*',{order:'created_at'}),
   query('product_photos','id,product_id,storage_path,angle,is_primary,created_at',{order:'created_at'}),
-  query('brand_product_reference','ref_key,department,segment,brand,product_line,entry_kind,search_terms,regulatory_note',{limit:500}).catch(()=>state.brandReferences)
+  state.brandReferences.length?Promise.resolve(state.brandReferences):
+   query('brand_product_reference','ref_key,department,segment,brand,product_line,entry_kind,search_terms,regulatory_note',{limit:500}).catch(()=>state.brandReferences)
  ]);state.products=basic;state.productPhotos=productPhotos;state.brandReferences=brandReferences;
  if(owner()){const [suppliers,stock,costs,purchases,items,sales,lines,ct,prices,team,staffInvites,discoveries,discoverySources,discoveryMatches,staffEstimateRecords]=await Promise.all([
  query('suppliers'),query('stock_balances'),query('product_costs'),query('purchases','*',{order:'created_at'}),query('purchase_items'),query('sales','*',{order:'created_at'}),query('sale_items'),query('sale_costs'),query('price_history','*',{order:'changed_at'}),query('profiles','user_id,full_name,role,active,created_at'),query('staff_invites','id,created_at,expires_at,used_at,revoked_at',{order:'created_at'}),query('product_discoveries','*',{order:'last_seen',limit:250}),query('product_discovery_sources','*',{order:'last_seen',limit:1000}),query('discovery_match_flags','*',{limit:1000}),query('staff_price_estimates','id,product_name,brand,pack_size,barcode,status,submission_action',{order:'created_at',limit:500}).then(rows=>rows.filter(row=>row.submission_action==='explicit_staff_estimate')).catch(()=>[])]);
@@ -1675,7 +1686,7 @@ $('#openMobileMenu')?.addEventListener('click',()=>{state.mobileNavOpen=true;con
   state.ownerCatalogArchivedOnly=!state.ownerCatalogArchivedOnly;
   render();
  });
-bindAutomaticCategory($('#addProduct'));
+bindAutomaticCategory($('#addProduct'));bindBrandAutocomplete($('#addProduct'));
 $('#addProduct')?.addEventListener('submit',e=>{e.preventDefault();let f=form(e.currentTarget);task(async()=>{let {error}=await db.from('products').insert({name:f.name.trim(),sku:f.sku.trim(),barcode:f.barcode.trim()||null,brand:f.brand.trim()||null,...productCategoryFields(f),unit:f.unit,pack_size:f.pack_size.trim()||null,description:f.description.trim()||null,selling_price:Number(f.price),aliases:f.aliases.split(',').map(s=>s.trim()).filter(Boolean),image_url:f.image_url.trim()||null});if(error)throw error;warn('Product added',true);await load()})});
 $('#addSupplier')?.addEventListener('submit',e=>{e.preventDefault();let f=form(e.currentTarget);task(async()=>{let{error}=await db.from('suppliers').insert({name:f.name.trim(),phone:f.phone.trim()||null,notes:f.notes.trim()||null});if(error)throw error;warn('Supplier added',true);await load()})});
 $('#addReceipt')?.addEventListener('submit',e=>{e.preventDefault();const f=e.currentTarget;task(()=>createReceipt(f))});

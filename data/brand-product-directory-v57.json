@@ -2,7 +2,7 @@
   "version": 57,
   "source": "Owner-provided curated list 2026-11-22; no product SKU/price/stock inferred",
   "count": 219,
-  "departments": 18,
+  "departments": 5,
   "entries": [
     {
       "ref_key": "beverages-coffee__instant-coffee-creamer__nescafe__brand",
@@ -2194,5 +2194,6 @@
       "search_terms": "Energizer Over-the-Counter & Store Counter Basics Household, Laundry & Everyday Essentials",
       "regulatory_note": "Counter/OTC reference only · verify lawful sale and product details"
     }
-  ]
+  ],
+  "segments": 18
 }
