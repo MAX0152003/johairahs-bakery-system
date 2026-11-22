@@ -21,8 +21,9 @@ const records = [
     source_url:'https://store.iloilosupermart.com/product/calumet-baking-powder-50g/' },
   { code:'8885013130058',name:'Aice Chocolate Crispy Stick 60g',
     brand:'Aice',pack_size:'60g',category:'Ice Cream',
-    description:'Chocolate-coated crispy ice cream stick, 60g.',
-    source_url:'https://nutrifoodindex.com/product/chocolate-crispy' },
+    description:'Vanilla and milk-flavored ice cream with two chocolate layers, 60g.',
+    source_url:'https://aice.co.id/products/stick/chocolate-crispy',
+    image_url:'https://aice.co.id/cfind/convert/webp/thumb/images/cover_w420_h388_choco-crispy-420-x-388.png.webp' },
 ];
 const byCode = new Map(records.map(row=>[row.code,Object.freeze(row)]));
 export function verifiedIdentityFor(product) {
