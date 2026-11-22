@@ -11,14 +11,15 @@ test('Owner catalog offers only Manage and Delete, not three separate product ac
  assert.ok(!table.includes('data-editmedia='));
  assert.match(source,/function openEditProductDialog/);
 });
-test('Single manager screen includes details, approved price, existing image library, upload and delete',()=>{
+test('Unified manager shows product, approved pricing, automatic image and archive without photo-view/upload controls',()=>{
  const app=read('app.js');
  const start=app.indexOf('function openEditProductDialog');
  const end=app.indexOf('function setCatalogProductActive',start);
  const screen=app.slice(start,end);
- for(const term of ['editExistingProductForm','product-manager-price-grid','selling_price','productLibrary','productUploadForm','catalogPhotoStatus','select_product_photo','remove_product_photo','archiveFromManager','restoreFromManager']){
+ for(const term of ['editExistingProductForm','product-manager-price-grid','selling_price','manager-photo-summary','manager-photo-preview','archiveFromManager','restoreFromManager']){
   assert.ok(screen.includes(term),term+' absent from manager');
  }
+ assert.doesNotMatch(screen,/productUploadForm|Photo view|Upload photo|data-primaryphoto/);
  assert.match(screen,/selling_price:Math.round\(price\*100\)\/100/);
  assert.match(screen,/eq\('id',p\.id\)\.select\('id'\)\.single\(\)/);
 });

@@ -1,0 +1,92 @@
+/** V63 evidence-based receipt packaging inference.
+ * Automatic only when explicit printed multipliers, an exact product
+ * Owner-confirmed pack rule, or a posted receipt establishes the conversion.
+ * Without evidence, request just the missing multiplier.
+ */
+const tidy=x=>String(x??'').trim().toLowerCase().replace(/[^a-z0-9]+/g,' ');
+const canonical=x=>({cases:'case',boxes:'box',cartons:'carton',bottles:'bottle',packs:'pack',
+ pieces:'piece',pcs:'piece',reams:'ream',trays:'tray',sacks:'sack',ties:'tie',
+ sachets:'sachet',bags:'bag',units:'piece'})[tidy(x)]||tidy(x);
+export function findMatchingReceiptLine(ocr='',product={}){
+ const lines=String(ocr).split(/\r?\n/).map(x=>x.trim()).filter(Boolean).slice(0,160);
+ const keys=tidy(product.name).split(' ').filter(x=>x.length>3&&!/^\d/.test(x)).slice(0,9);
+ const barcode=String(product.barcode||'').replace(/\D/g,'');
+ if(!keys.length&&!barcode)return '';
+ const ranked=lines.map((line,i)=>{
+  const t=tidy(line);
+  const hits=keys.filter(k=>t.split(' ').includes(k)).length;
+  const bar=barcode.length>=8&&line.replace(/\D/g,'').includes(barcode);
+  return {i,hits,confidence:bar?1:hits/Math.max(1,keys.length)};
+ }).sort((a,b)=>b.confidence-a.confidence);
+ const match=ranked[0];
+ if(!match||(match.confidence<.6&&match.hits<2))return '';
+ return [lines[match.i],lines[match.i+1]||''].join(' ').slice(0,350);
+}
+export function extractPackageMultipliers(text,outerName){
+ const outer=canonical(outerName),raw=String(text||'');
+ const regex=/\b(\d{1,4})\s*(bottles?|packs?|pieces?|pcs|reams?|ties?|sachets?|bags?)\s*(?:\/|per|in each|each)\s*(cases?|boxes?|cartons?|reams?|packs?|trays?|sacks?|ties?)\b/gi;
+ const evidence=[...raw.matchAll(regex)].map(m=>({
+  count:Number(m[1]),inner:canonical(m[2]),outer:canonical(m[3])
+ })).filter(x=>x.count>=1&&x.count<=10000);
+ const first=evidence.find(x=>x.outer===outer);
+ if(!first)return {perOuter:null,innerName:null,perInner:null,unitName:null,source:''};
+ const second=evidence.find(x=>x.outer===first.inner);
+ return {perOuter:first.count,innerName:first.inner,
+  perInner:second?.count|| (['bottle','piece','sachet'].includes(first.inner)?1:null),
+  unitName:second?.inner||first.inner,
+  source:'Explicit receipt packaging text'};
+}
+export function packagingEvidence({product={},outerName='',rules=[],ocrText='',previous=[]}={}){
+ const outer=canonical(outerName);
+ const matching=rules.filter(x=>x.product_id===product.id&&
+  canonical(x.outer_name)===outer&&!x.conflict);
+ if(matching.length===1){
+  const r=matching[0];
+  return {perOuter:Number(r.per_outer),innerName:r.inner_name,
+   perInner:Number(r.per_inner),unitName:r.unit_name,
+   strength:'verified',source:r.source||'Verified packaging history'};
+ }
+ const older=previous.filter(x=>x.product_id===product.id&&
+  x.packaging_detail?.confirmed===true&&canonical(x.packaging_detail.outerName)===outer);
+ const signatures=new Set(older.map(x=>[
+  x.packaging_detail.perOuter,x.packaging_detail.innerName,
+  x.packaging_detail.perInner,x.packaging_detail.unitName].join('|')));
+ if(signatures.size===1&&older.length){
+  const r=older[0].packaging_detail;
+  return {perOuter:Number(r.perOuter),innerName:r.innerName,
+   perInner:Number(r.perInner),unitName:r.unitName,
+   strength:'verified',source:'Previously posted verified receipt'};
+ }
+ const raw=findMatchingReceiptLine(ocrText,product);
+ const found=extractPackageMultipliers(raw,outer);
+ if(found.perOuter){
+  return {...found,strength:found.perInner?'receipt-printed':'incomplete'};
+ }
+ if(canonical(product.unit)===outer&&['piece','bottle','pack','sachet'].includes(outer)){
+  return {perOuter:1,innerName:outer,perInner:1,unitName:outer,
+   strength:'unit-equivalent',source:'Product is already sold in this unit'};
+ }
+ return {perOuter:null,innerName:null,perInner:null,unitName:null,strength:'unknown',
+  source:'No verified units-per-package record'};
+}
+export function detectReceiptPrice(line,outerQty,outerName){
+ const raw=String(line||'').slice(0,350);
+ const money=[...raw.matchAll(/(?:₱|php\s*)\s*([\d,]+(?:\.\d{2})?)/gi)]
+  .map(m=>Number(m[1].replaceAll(',',''))).filter(n=>Number.isFinite(n)&&n>0);
+ if(!money.length)return {basis:null,amount:null,evidence:''};
+ const explicit=/\b(?:total|amount due|line amount|line total|subtotal)\s*:?\s*(?:₱|php\s*)?([\d,]+(?:\.\d{2})?)/i.exec(raw);
+ if(explicit){
+  const amount=Number(explicit[1].replaceAll(',',''));
+  return Number.isFinite(amount)?{basis:'line',amount,evidence:'Receipt printed line total'}:{basis:null,amount:null,evidence:''};
+ }
+ const unit=/\b(?:₱|php\s*)\s*([\d,]+(?:\.\d{2})?)\s*(?:\/|per)\s*(cases?|boxes?|cartons?|bottles?|packs?|pieces?|pcs)\b/i.exec(raw);
+ if(unit&&canonical(unit[2])===canonical(outerName)){
+  const amount=Number(unit[1].replaceAll(',',''));
+  return {basis:'outer',amount,evidence:'Receipt explicitly prices each '+outerName};
+ }
+ // OCR "10 x ₱200 = ₱2000" has an unambiguous line total only
+ // when both arithmetic and trailing total match exactly.
+ if(money.length>=2&&outerQty>0&&Math.abs(money[0]*outerQty-money.at(-1))<.02)
+  return {basis:'line',amount:money.at(-1),evidence:'Verified printed unit-price multiplication'};
+ return {basis:null,amount:null,evidence:'Receipt price basis not proven'};
+}

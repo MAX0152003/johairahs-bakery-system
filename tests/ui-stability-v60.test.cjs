@@ -12,7 +12,7 @@ test('Archived/Active updates only catalog panel and preserves position, while p
  assert.doesNotMatch(handler,/render\(\)/);
  const panel=app.slice(app.indexOf('function refreshProductCatalogPanel(){'),app.indexOf('function removeArchivedProductFromList'));
  assert.match(panel,/table\.innerHTML=productTable\(\)/);
- assert.match(panel,/window\.scrollTo/);
+ assert.doesNotMatch(panel,/requestAnimationFrame\(\(\)=>window\.scrollTo/);
  assert.match(panel,/progress\.hidden=state\.ownerCatalogArchivedOnly/);
  assert.match(css,/photo-library-progress\{/);
  assert.match(css,/display:none!important/);
@@ -90,9 +90,9 @@ test('Manage Product dialog locks background scroll and restores exact page offs
  const app=read('app.js'),css=read('ui-stability-v60.css');
  const manager=app.slice(app.indexOf('function openEditProductDialog('),app.indexOf('function setCatalogProductActive('));
  assert.match(manager,/const lockedY=window\.scrollY/);
- assert.match(manager,/position:'fixed'/);
- assert.match(manager,/Object\.assign\(document\.body\.style,bodyBefore\)/);
- assert.match(manager,/window\.scrollTo\(\{top:lockedY/);
+ assert.match(manager,/classList\.add\('product-manager-open'\)/);
+ assert.match(manager,/classList\.remove\('product-manager-open'\)/);
+ assert.doesNotMatch(manager,/Object\.assign\(document\.body\.style,bodyBefore\)/);
  assert.match(css,/touch-action:none!important/);
  assert.match(css,/touch-action:pan-y!important/);
  assert.match(css,/overflow:hidden!important/);

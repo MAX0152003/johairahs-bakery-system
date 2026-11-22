@@ -26,6 +26,10 @@ async function maintainCatalog(db: ReturnType<typeof createClient>, token: strin
   const { data, error } = await db.rpc('claim_catalog_maintenance', { p_token: token });
   if (error) throw Error(error.code);
   const jobs = (data?.jobs ?? []) as { product_id: string; lease_id: string }[];
+  const {data:directory,error:directoryError}=await db.from('brand_product_reference')
+   .select('brand,product_line,segment,entry_kind').limit(500);
+  if(directoryError)console.error('Worker brand directory unavailable',directoryError.code);
+  const references=directory||[];
   const runs = await Promise.allSettled(jobs.map(async job => {
     let retry = true;
     try {
@@ -33,7 +37,7 @@ async function maintainCatalog(db: ReturnType<typeof createClient>, token: strin
         .eq('id', job.product_id).eq('active', true).maybeSingle();
       if (error) throw Error(error.code);
       if (!product) { retry = false; return false; }
-      const result = await enrichCatalogProduct(db, product, { background: true, classify });
+      const result = await enrichCatalogProduct(db, product, { background: true, classify, references });
       retry = Boolean(result.retry);
       return result.updated === true;
     } finally {

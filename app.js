@@ -10,6 +10,7 @@ import {createSavedBarcodeScans, savedBarcodeKey} from './saved-barcode-scans.js
 import {rankBrandDirectory} from './brand-directory-v57.js';
 import {inferredCatalogPatch,needsCatalogAudit} from './catalog-smart-v61.mjs';
 import {packagingMath,interpretReceiptLine,duplicateAudit,dailyDemand,storeInsights,parseCSV,previewBulkRows,printLabelHtml} from './smart-operations-v62.mjs';
+import {packagingEvidence,findMatchingReceiptLine,detectReceiptPrice} from './smart-packaging-v63.mjs';
 const config=window.JOHAIRAH_CONFIG||{};
 const configured=config.url?.startsWith('https://') && config.publishableKey && !config.publishableKey.startsWith('REPLACE_');
 const db=configured?createClient(config.url,config.publishableKey,{auth:{persistSession:true,autoRefreshToken:true}}):null;
@@ -17,7 +18,7 @@ const $=s=>document.querySelector(s);
 const html=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const peso=n=>'₱'+(Number(n)||0).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
 const fmtDate=s=>s?new Date(s).toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'}):'—';
-const state={user:null,profile:null,page:'dashboard',products:[],brandReferences:[],suppliers:[],stock:[],costs:[],purchases:[],purchaseItems:[],sales:[],saleItems:[],saleCosts:[],priceHistory:[],cart:[],search:'',lookup:null,selectedPurchase:null,notice:'',busy:false,scanning:false,setupOpen:null,authTab:'login',authMessage:'',activateType:'owner',team:[],staffInvites:[],newStaffCode:null,externalResults:[],externalLoading:false,externalError:'',externalQuery:'',ocrText:'',aiSuggestions:[],cameraMessage:'',scanPreviewUrl:null,scanPreviewPending:false,mobileNavOpen:false,refunds:[],refundItems:[],refundCodeConfigured:false,referenceIndex:null,staffEstimate:null,publicSources:[],publicStatus:'',discoveries:[],discoverySources:[],discoveryMatches:[],staffEstimateRecords:[],selectedDiscovery:null,discoveryFilter:'published',discoverySaveNotice:'',reviewLastRead:'2000-01-01T00:00:00Z',offline:false,cacheAsOf:null,productPhotos:[],activeProductPhoto:null,photoProcessing:false,cutoutCache:new Map(),scanIdentity:null,aiReference:null,staffCatalogSearch:'',staffCatalogCategory:'All',ownerCatalogCategory:'All',ownerCatalogArchivedOnly:false,scanPhotoFile:null,scanFeedback:'',smartCatalogMessage:'Smart checks run automatically'};
+const state={user:null,profile:null,page:'dashboard',products:[],brandReferences:[],packagingRules:[],suppliers:[],stock:[],costs:[],purchases:[],purchaseItems:[],sales:[],saleItems:[],saleCosts:[],priceHistory:[],cart:[],search:'',lookup:null,selectedPurchase:null,notice:'',busy:false,scanning:false,setupOpen:null,authTab:'login',authMessage:'',activateType:'owner',team:[],staffInvites:[],newStaffCode:null,externalResults:[],externalLoading:false,externalError:'',externalQuery:'',ocrText:'',aiSuggestions:[],cameraMessage:'',scanPreviewUrl:null,scanPreviewPending:false,mobileNavOpen:false,refunds:[],refundItems:[],refundCodeConfigured:false,referenceIndex:null,staffEstimate:null,publicSources:[],publicStatus:'',discoveries:[],discoverySources:[],discoveryMatches:[],staffEstimateRecords:[],selectedDiscovery:null,discoveryFilter:'published',discoverySaveNotice:'',reviewLastRead:'2000-01-01T00:00:00Z',offline:false,cacheAsOf:null,productPhotos:[],activeProductPhoto:null,photoProcessing:false,cutoutCache:new Map(),scanIdentity:null,aiReference:null,staffCatalogSearch:'',staffCatalogCategory:'All',ownerCatalogCategory:'All',ownerCatalogArchivedOnly:false,scanPhotoFile:null,scanFeedback:'',smartCatalogMessage:'Smart checks run automatically'};
 const icon={dashboard:'▦',products:'▤',suppliers:'♧',receipts:'▧',pricing:'₱',inventory:'▣',compare:'↗',sales:'▥',lookup:'▦',checkout:'◫',transactions:'◷',team:'♟',smart:'✦',profile:'♙'};
 const title={catalog:'Staff catalog',discoveries:'Product review',dashboard:'Overview',products:'Product catalog',suppliers:'Suppliers',receipts:'Supplier receipts',pricing:'Selling prices',inventory:'Inventory',compare:'Supplier comparison',sales:'Sales & profit',lookup:'Price lookup',checkout:'Cashier',transactions:'My transactions',team:'Team & access',smart:'Smart operations',profile:'My profile'};
 const navOwner=['dashboard','smart','lookup','checkout','products','pricing','inventory','discoveries','receipts','suppliers','compare','sales','team','profile'];
@@ -161,9 +162,9 @@ async function load(){if(!state.profile)return;if(state.offline){render();return
   state.brandReferences.length?Promise.resolve(state.brandReferences):
    query('brand_product_reference','ref_key,department,segment,brand,product_line,entry_kind,search_terms,regulatory_note',{limit:500}).catch(()=>state.brandReferences)
  ]);state.products=basic;state.productPhotos=productPhotos;state.brandReferences=brandReferences;
- if(owner()){const [suppliers,stock,costs,purchases,items,sales,lines,ct,prices,team,staffInvites,discoveries,discoverySources,discoveryMatches,staffEstimateRecords]=await Promise.all([
- query('suppliers'),query('stock_balances'),query('product_costs'),query('purchases','*',{order:'created_at'}),query('purchase_items'),query('sales','*',{order:'created_at'}),query('sale_items'),query('sale_costs'),query('price_history','*',{order:'changed_at'}),query('profiles','user_id,full_name,role,active,created_at'),query('staff_invites','id,created_at,expires_at,used_at,revoked_at',{order:'created_at'}),query('product_discoveries','*',{order:'last_seen',limit:250}),query('product_discovery_sources','*',{order:'last_seen',limit:1000}),query('discovery_match_flags','*',{limit:1000}),query('staff_price_estimates','id,product_name,brand,pack_size,barcode,status,submission_action',{order:'created_at',limit:500}).then(rows=>rows.filter(row=>row.submission_action==='explicit_staff_estimate')).catch(()=>[])]);
- Object.assign(state,{suppliers,stock,costs,purchases,purchaseItems:items,sales,saleItems:lines,saleCosts:ct,priceHistory:prices,team,staffInvites,discoveries,discoverySources,discoveryMatches,staffEstimateRecords});
+ if(owner()){const [suppliers,stock,costs,purchases,items,sales,lines,ct,prices,team,staffInvites,discoveries,discoverySources,discoveryMatches,staffEstimateRecords,packagingRules]=await Promise.all([
+ query('suppliers'),query('stock_balances'),query('product_costs'),query('purchases','*',{order:'created_at'}),query('purchase_items'),query('sales','*',{order:'created_at'}),query('sale_items'),query('sale_costs'),query('price_history','*',{order:'changed_at'}),query('profiles','user_id,full_name,role,active,created_at'),query('staff_invites','id,created_at,expires_at,used_at,revoked_at',{order:'created_at'}),query('product_discoveries','*',{order:'last_seen',limit:250}),query('product_discovery_sources','*',{order:'last_seen',limit:1000}),query('discovery_match_flags','*',{limit:1000}),query('staff_price_estimates','id,product_name,brand,pack_size,barcode,status,submission_action',{order:'created_at',limit:500}).then(rows=>rows.filter(row=>row.submission_action==='explicit_staff_estimate')).catch(()=>[]),query('product_packaging_rules_v63','*',{limit:500}).catch(()=>[])]);
+ Object.assign(state,{suppliers,stock,costs,purchases,purchaseItems:items,sales,saleItems:lines,saleCosts:ct,priceHistory:prices,team,staffInvites,discoveries,discoverySources,discoveryMatches,staffEstimateRecords,packagingRules});
  }else{const [sales,lines]=await Promise.all([query('sales','*',{order:'created_at'}),query('sale_items')]);state.sales=sales;state.saleItems=lines;}
  const [refunds,refundItems]=await Promise.all([query('sale_refunds','*',{order:'created_at'}),query('sale_refund_items')]);state.refunds=refunds;state.refundItems=refundItems;
  if(owner()){const {data}=await db.rpc('refund_code_status');state.refundCodeConfigured=!!data?.configured;}
@@ -187,9 +188,7 @@ function deferCatalogRender(){
   if(state.busy||document.querySelector('dialog[open],.modalcover')||
      document.activeElement?.matches('input,textarea,select,[contenteditable=true]'))return;
   if(state.page==='products'){refreshProductCatalogPanel();return;}
-  const scrolled=window.scrollY;
   render();
-  requestAnimationFrame(()=>window.scrollTo({top:scrolled,left:0,behavior:'instant'}));
  },650);
 }
 async function refreshCatalogLight(){
@@ -247,13 +246,14 @@ function refreshStaffEstimateQueue(){
  },900);
 }
 async function refreshAuth(){
+ const wasProfile=state.profile,previousUser=state.user?.id;
  try{
   if(!navigator.onLine)throw Error('offline');
   const {data:{user},error:authError}=await db.auth.getUser();if(authError)throw authError;
   state.user=user;state.offline=false;
   if(user){const {data,error}=await db.from('profiles').select('*').eq('user_id',user.id).maybeSingle();if(error)throw error;state.profile=data?.active?data:null;}
   else state.profile=null;
-  if(state.profile){state.page='lookup';await load();}else render();
+  if(state.profile){if(!wasProfile||previousUser!==user?.id)state.page='lookup';await load();}else render();
  }catch(e){if(navigator.onLine){warn('Unable to confirm sign-in. Checking the local lookup cache…');}
   const {data:{session}}=await db.auth.getSession();if(restoreOfflineCache(session))render();else {state.offline=false;state.profile=null;render();}
  }
@@ -422,25 +422,28 @@ function pricingPage(){const shown=bestCatalogDisplay(state.products);return `<s
  <section class="panel" style="margin-top:18px"><h2>Recent price adjustments</h2><div class="table-wrap"><table><thead><tr><th>Product</th><th>Previous</th><th>New</th><th>Date</th></tr></thead>
  <tbody>${state.priceHistory.slice(0,20).map(h=>`<tr><td>${html(productBy(h.product_id)?.name||'Product')}</td><td>${h.old_price===null?'Initial':peso(h.old_price)}</td><td><b>${peso(h.new_price)}</b></td><td>${fmtDate(h.changed_at)}</td></tr>`).join('')}</tbody></table></div></section>`}
 function inventoryPage(){return `<section class="panel"><div class="sectiontop"><h2>Stock monitor</h2><span class="tag">Owner only</span></div><div class="notice">Price lookup never changes stock. Stock increases when a receipt is posted, and decreases when checkout completes. Adjustments require an Owner reason.</div>${state.products.length?`<div class="table-wrap"><table><thead><tr><th>Product</th><th class="right">On hand</th><th>Stock level</th><th class="right">Valuation</th><th>Action</th></tr></thead><tbody>${state.products.map(p=>{let n=stockOf(p.id);return `<tr><td><b>${html(p.name)}</b></td><td class="right">${n} ${html(p.unit)}(s)</td><td><span class="tag ${n<5?'warn':'ok'}">${n===0?'Out of stock':n<5?'Low stock':'In stock'}</span></td><td class="right">${peso(n*costOf(p.id))}</td><td><button class="btn outline small" data-stock="${p.id}">Adjust</button></td></tr>`}).join('')}</tbody></table></div>`:empty('No inventory','Add products and post receipts.')}</section>`}
-function packagingWorksheet(){
- return `<details class="smart-packaging-panel" id="smartPackagingPanel">
-  <summary>✦ Smart packaging conversion · Cases / boxes / inner packs</summary>
-  <div class="smart-pack-guide">Receipt amount is not necessarily sellable pieces. Confirm every multiplier before stock is posted.</div>
-  <div class="smart-pack-fields">
-   <label>Receipt outer quantity<input name="outer_qty" type="number" min="1" step="1" placeholder="10 cases"></label>
-   <label>Outer package<select name="outer_name"><option value="case">Case</option><option value="box">Box</option><option value="carton">Carton</option><option value="tray">Tray</option><option value="sack">Sack</option><option value="ream">Ream</option><option value="pack">Pack</option></select></label>
-   <label>Inside each outer<input name="per_outer" type="number" min="1" step="1" placeholder="12"></label>
-   <label>Inner unit<select name="inner_name"><option value="bottle">Bottle</option><option value="pack">Pack</option><option value="tie">Tie</option><option value="ream">Ream</option><option value="sachet">Sachet</option><option value="piece">Piece</option></select></label>
-   <label>Sellable units per inner<input name="per_inner" type="number" min="1" step="1" value="1"></label>
-   <label>Sellable unit<select name="unit_name"><option value="piece">Piece</option><option value="bottle">Bottle</option><option value="pack">Pack</option><option value="sachet">Sachet</option><option value="ream">Ream</option></select></label>
-   <label>Price applies to<select name="price_basis"><option value="line">Whole receipt line</option><option value="outer">Each outer case/box</option><option value="inner">Each inner pack/tie</option><option value="unit">Each sellable unit</option></select></label>
-   <label>Amount shown on receipt (₱)<input name="quoted_cost" type="number" min="0.01" step="0.01" placeholder="e.g. 200.00"></label>
-  </div>
-  <output class="smart-pack-result" id="smartPackResult" aria-live="polite">Enter the outer count and pack sizes. No quantity will be assumed.</output>
-  <label class="smart-pack-confirm"><input name="confirm_pack" type="checkbox"> I checked the packaging and receipt price basis</label>
-  <div class="smart-pack-actions"><button class="btn light small" type="button" id="useVerifiedPack">Reuse previous verified packaging</button><button class="btn small" type="button" id="applyPackConversion">Apply verified quantity & cost</button></div>
- </details>`;
-}
+function packagingWorksheet(){return `<details class="smart-packaging-panel" id="smartPackagingPanel" open>
+ <summary>✦ Automatic packaging conversion</summary>
+ <p class="smart-pack-guide">Enter just the receipt quantity and outer package. Verified package sizes will fill automatically.</p>
+ <div class="smart-pack-quick">
+ <label>Receipt quantity<input name="outer_qty" type="number" min="1" step="1" placeholder="10"></label>
+ <label>Outer package<select name="outer_name"><option value="case">Case</option><option value="box">Box</option><option value="carton">Carton</option><option value="tray">Tray</option><option value="sack">Sack</option><option value="ream">Ream</option><option value="pack">Pack</option><option value="piece">Piece</option><option value="bottle">Bottle</option></select></label>
+ </div>
+ <output class="smart-pack-result" id="smartPackResult" aria-live="polite">Choose a product and enter the receipt count.</output>
+ <small class="smart-pack-evidence" id="smartPackEvidence" aria-live="polite">Checking verified supplier packaging.</small>
+ <details class="smart-pack-clarification" id="smartPackClarification">
+ <summary>Clarify missing information</summary>
+ <div class="smart-pack-fields">
+ <label>Inside each outer<input name="per_outer" type="number" min="1" step="1" placeholder="e.g. 12"></label>
+ <label>Inner package<select name="inner_name"><option value="bottle">Bottle</option><option value="pack">Pack</option><option value="tie">Tie</option><option value="ream">Ream</option><option value="sachet">Sachet</option><option value="piece">Piece</option></select></label>
+ <label>Sellable units per inner<input name="per_inner" type="number" min="1" step="1" value="1"></label>
+ <label>Sellable unit<select name="unit_name"><option value="piece">Piece</option><option value="bottle">Bottle</option><option value="pack">Pack</option><option value="sachet">Sachet</option><option value="ream">Ream</option></select></label>
+ <label>Receipt price applies to<select name="price_basis"><option value="line">Whole line</option><option value="outer">Each outer</option><option value="inner">Each inner</option><option value="unit">Each sellable unit</option></select></label>
+ <label>Receipt amount (₱)<input name="quoted_cost" type="number" min="0.01" step="0.01" placeholder="Supplier cost"></label>
+ </div>
+ <label class="smart-pack-confirm"><input name="confirm_pack" type="checkbox"> I verified this package and price</label>
+ <button type="button" class="btn outline small" id="applyPackConversion">Confirm conversion</button>
+ </details></details>`;}
 function previousVerifiedPackaging(productId){
  const candidates=state.purchaseItems.filter(x=>x.product_id===productId&&
   state.purchases.some(p=>p.id===x.purchase_id&&p.status==='posted')&&
@@ -462,67 +465,111 @@ function packagingPreview(form){
 function bindReceiptPackaging(){
  const form=$('#addPurchaseItem'),panel=$('#smartPackagingPanel');
  if(!form||!panel)return;
- const output=$('#smartPackResult'),checkbox=form.elements.namedItem('confirm_pack');
- const update=()=>{
+ const field=name=>form.elements.namedItem(name),output=$('#smartPackResult'),
+  evidenceBox=$('#smartPackEvidence'),clarify=$('#smartPackClarification'),
+  checkbox=field('confirm_pack');
+ let userChangedRatio=false;
+ const update=message=>{
   const result=packagingPreview(form);
   output.textContent=result.complete?
-   result.equation+' · Actual cost: '+peso(result.lineCost)+' · '+peso(result.costPerUnit)+' / '+result.breakdown.unitName:
-   result.issues.join(' ');
+   result.equation+' · Total '+peso(result.lineCost)+' · '+peso(result.costPerUnit)+'/unit':
+   (result.issues[0]||'Check the original supplier receipt.');
   output.dataset.state=result.complete?'ready':'needs-review';
-  if(!result.complete)checkbox.checked=false;
+  if(message)evidenceBox.textContent=message;
+  if(!result.complete){form.dataset.packApplied='false';checkbox.checked=false;}
   return result;
  };
- panel.addEventListener('input',e=>{
-  if(e.target!==checkbox&&e.isTrusted){checkbox.checked=false;form.dataset.packApplied='false';}
-  update();
+ const set=(key,val)=>{if(field(key)&&val!==null&&val!==undefined&&val!=='')field(key).value=String(val);};
+ const infer=({reset=false}={})=>{
+  const product=productBy(field('product_id')?.value),outer=field('outer_name')?.value||'case';
+  if(reset){
+   userChangedRatio=false;
+   for(const key of ['per_outer','quoted_cost','quantity','line_cost'])if(field(key))field(key).value='';
+   set('per_inner',1);checkbox.checked=false;form.dataset.packApplied='false';
+   delete field('quoted_cost').dataset.ownerEdited;
+  }
+  if(!product){
+   clarify.open=false;
+   update('Select a product so the assistant can match the exact package.');
+   return;
+  }
+  const receipt=state.purchases.find(p=>p.id===state.selectedPurchase);
+  const history=state.purchaseItems.filter(item=>
+   state.purchases.some(p=>p.id===item.purchase_id&&p.status==='posted'));
+  const found=packagingEvidence({product,outerName:outer,rules:state.packagingRules,
+   previous:history,ocrText:receipt?.ocr_text||''});
+  const raw=findMatchingReceiptLine(receipt?.ocr_text||'',product);
+  const receiptPrice=detectReceiptPrice(raw,Number(field('outer_qty').value),outer);
+  if(found.perOuter&&!userChangedRatio){set('per_outer',found.perOuter);set('inner_name',found.innerName);}
+  if(found.perInner&&!userChangedRatio){set('per_inner',found.perInner);set('unit_name',found.unitName);}
+  if(receiptPrice.basis&&receiptPrice.amount&&!field('quoted_cost').dataset.ownerEdited){
+   set('price_basis',receiptPrice.basis);set('quoted_cost',receiptPrice.amount);
+  }
+  const qty=Number(field('outer_qty').value),ratio=Number(field('per_outer').value),
+   cost=Number(field('quoted_cost').value);
+  const r=update(found.strength==='verified'?'Verified: '+found.source:
+   found.strength==='receipt-printed'?'Package multiplier printed on receipt':
+   found.strength==='unit-equivalent'?'Same unit as approved catalog':
+    'Pack information not confirmed');
+  const trusted=['verified','unit-equivalent'].includes(found.strength)&&!userChangedRatio;
+  const priceTrusted=Boolean(receiptPrice.basis)||Boolean(field('quoted_cost').dataset.ownerEdited);
+  if(r.complete){
+   set('quantity',r.units);set('line_cost',r.lineCost.toFixed(2));
+   if(trusted&&priceTrusted){
+    checkbox.checked=true;form.dataset.packApplied='true';clarify.open=false;
+    evidenceBox.textContent='Auto-verified from '+found.source+' · ready to add to draft';
+   }else{
+    checkbox.checked=false;form.dataset.packApplied='false';
+    clarify.open=true;
+    evidenceBox.textContent=found.strength==='receipt-printed'?
+      'Receipt multiplier found. Check the package and confirm the conversion.':
+      'Review the receipt price and package before confirming.';
+   }
+  }else{
+   form.dataset.packApplied='false';checkbox.checked=false;
+   if(ratio>0&&qty<=0){clarify.open=false;evidenceBox.textContent='Package rule found. Enter the receipt outer quantity.';}
+   else if(!ratio){clarify.open=true;evidenceBox.textContent='Unknown package: how many sellable units per '+outer+'?';}
+   else if(cost<=0){clarify.open=true;evidenceBox.textContent='Package quantity identified. Confirm the supplier receipt amount.';}
+   else clarify.open=true;
+   field('quantity').value='';field('line_cost').value='';
+  }
+ };
+ field('product_id')?.addEventListener('change',()=>infer({reset:true}));
+ field('outer_name')?.addEventListener('change',()=>infer({reset:true}));
+ field('outer_qty')?.addEventListener('input',()=>infer());
+ field('quoted_cost')?.addEventListener('input',e=>{
+  if(e.isTrusted)e.target.dataset.ownerEdited='1';
+  infer();
  });
- panel.addEventListener('change',event=>{
-  if(event.target!==checkbox){checkbox.checked=false;form.dataset.packApplied='false';}
-  update();
+ field('price_basis')?.addEventListener('change',()=>infer());
+ for(const key of ['per_outer','per_inner','inner_name','unit_name']){
+  field(key)?.addEventListener('input',()=>{
+   userChangedRatio=true;checkbox.checked=false;form.dataset.packApplied='false';
+   const r=update('Manually entered package ratio · verify once to remember it');
+   if(r.complete){set('quantity',r.units);set('line_cost',r.lineCost.toFixed(2));}
+  });
+ }
+ checkbox.addEventListener('change',()=>{
+  const r=update();
+  if(checkbox.checked&&r.complete){
+   form.dataset.packApplied='true';set('quantity',r.units);set('line_cost',r.lineCost.toFixed(2));
+   evidenceBox.textContent='Verified by Owner · conversion will be remembered when receipt posts';
+  }
  });
  $('#applyPackConversion')?.addEventListener('click',()=>{
-  const result=update();
-  if(!result.complete||!checkbox.checked)return warn('Verify the package multipliers and tick the confirmation first.');
-  form.elements.namedItem('quantity').value=String(result.units);
-  form.elements.namedItem('line_cost').value=result.lineCost.toFixed(2);
-  form.dataset.packApplied='true';
-  warn('Package arithmetic verified. Check product and save the draft item.',true);
+  const r=update();
+  if(!r.complete)return warn(r.issues[0]||'Verify the packaging.');
+  checkbox.checked=true;form.dataset.packApplied='true';set('quantity',r.units);
+  set('line_cost',r.lineCost.toFixed(2));clarify.open=false;
+  evidenceBox.textContent='Owner-verified conversion will be remembered after posting';
  });
-
- const copyVerifiedRule=(rule,{copyCount=false}={})=>{
-  for(const k of ['outerQty','outerName','perOuter','innerName','perInner','unitName']){
-   if(k==='outerQty'&&!copyCount)continue;
-   const field=form.elements.namedItem(({outerQty:'outer_qty',outerName:'outer_name',
-    perOuter:'per_outer',innerName:'inner_name',perInner:'per_inner',unitName:'unit_name'})[k]);
-   if(field)field.value=String(rule[k]||'');
-  }
-  panel.open=true;checkbox.checked=false;form.dataset.packApplied='false';update();
- };
- $('#useVerifiedPack')?.addEventListener('click',()=>{
-  const rule=previousVerifiedPackaging(form.elements.namedItem('product_id').value);
-  if(!rule)return warn('No posted receipt with verified packaging for this exact product.');
-  copyVerifiedRule(rule,{copyCount:false});
-  warn('Previous verified multipliers copied. Enter this shipment quantity and cost.',true);
- });
- form.elements.namedItem('product_id')?.addEventListener('change',e=>{
-  // Switching product invalidates any previously verified conversion for
-  // another variant. Previous receipt evidence may only prefill multipliers.
-  const selected=e.target.value;
-  form.dataset.packApplied='false';checkbox.checked=false;
-  for(const key of ['outer_qty','per_outer','per_inner','quoted_cost']){
-   const field=form.elements.namedItem(key);
-   if(field)field.value=key==='per_inner'?'1':'';
-  }
-  form.elements.namedItem('quantity').value='';
-  form.elements.namedItem('line_cost').value='';
-  panel.open=false;
-  const rule=previousVerifiedPackaging(selected);
-  if(!rule){update();return;}
-  copyVerifiedRule(rule,{copyCount:false});
-  const status=$('#smartPackResult');
-  if(status)status.textContent='Previous verified packaging found. Enter this receipt quantity and price, then confirm.';
- });
- update();
+ form.addEventListener('jhb:packaging-infer',()=>infer());
+ const receipt=state.purchases.find(p=>p.id===state.selectedPurchase);
+ const suggestions=receipt?.status==='draft'?receiptSuggestions(receipt.ocr_text,state.products):[];
+ if(suggestions.length===1&&suggestions[0].productId){
+  field('product_id').value=suggestions[0].productId;
+  infer({reset:true});
+ }
 }
 function receiptPackagingDetails(item){
  const detail=item.packaging_detail;
@@ -1464,12 +1511,33 @@ document.addEventListener('click',event=>{
  if(ref)addProductEstimate(button,{...ref,staff_estimate:state.staffEstimate});
 });
 window.addEventListener('jhb:staff-estimates-reviewed',refreshStaffEstimateQueue);
+let lastRenderedPage=null,lastNavScrollTop=0,lastSidebarScrollTop=0;
 function render(){
+ const appRoot=document.querySelector('#app');if(!appRoot)return;
+ const samePage=lastRenderedPage===state.page,oldY=window.scrollY;
+ const oldNav=$('#mainSidebar .nav'),oldSidebar=$('#mainSidebar');
+ if(oldNav)lastNavScrollTop=oldNav.scrollTop;
+ if(oldSidebar)lastSidebarScrollTop=oldSidebar.scrollTop;
  const active=document.activeElement;
  const inputId=['scanInput','filterProducts','staffCatalogSearch'].includes(active?.id)?active.id:'';
  const selection=inputId&&[active.selectionStart,active.selectionEnd];
- document.querySelector('#app').innerHTML=!state.profile?authView():shell(pageBody());
+ try{appRoot.innerHTML=!state.profile?authView():shell(pageBody());}
+ catch(error){
+  console.error('Johairahs page render',error);
+  appRoot.innerHTML='<main class="recovery-panel" role="alert"><h2>Unable to show this page</h2><p>Your store records are safe.</p><button class="btn" id="recoverPage">Open lookup</button></main>';
+  $('#recoverPage')?.addEventListener('click',()=>{state.page='lookup';lastRenderedPage=null;render()});
+  return;
+ }
+ lastRenderedPage=state.page;
+ const newNav=$('#mainSidebar .nav'),newSidebar=$('#mainSidebar');
+ if(newNav)newNav.scrollTop=lastNavScrollTop;
+ if(newSidebar)newSidebar.scrollTop=lastSidebarScrollTop;
  bind();observeCatalogPhotos();savedBarcodeScans.mount();
+ if(state.profile&&!$('#editExistingProduct')){
+  const newY=samePage?oldY:0;
+  requestAnimationFrame(()=>{if(!$('#editExistingProduct'))
+   window.scrollTo({top:newY,left:0,behavior:'instant'})});
+ }
  const search=inputId&&document.getElementById(inputId);
  if(search&&selection){search.focus({preventScroll:true});search.setSelectionRange(...selection);}
 }
@@ -1951,6 +2019,8 @@ function openMediaDialog(p){
 function openEditProductDialog(p){
  if(!p||!owner())return;
  document.querySelector('#editExistingProduct')?.remove();
+ document.documentElement.classList.remove('product-manager-open');
+ document.body.classList.remove('product-manager-open');
  const cover=document.createElement('div');
  cover.className='modalcover product-manager-cover';
  cover.id='editExistingProduct';
@@ -1959,14 +2029,6 @@ function openEditProductDialog(p){
  cover.setAttribute('aria-label','Manage catalog product');
  const stockCount=Number(state.stock.find(x=>x.product_id===p.id)?.on_hand||0);
  const recordedCost=costOf(p.id);
- const photoRows=()=>state.productPhotos.filter(x=>x.product_id===p.id).sort((a,b)=>Number(b.is_primary)-Number(a.is_primary));
- const imageMarkup=()=>photoRows().length?photoRows().map(x=>{
-  const src=db.storage.from('catalog-product-photos').getPublicUrl(x.storage_path).data.publicUrl;
-  return '<article class="library-photo"><div class="library-photo-stage"><img src="'+html(src)+'" alt="'+html(p.name)+' '+html(x.angle)+'" loading="lazy"/></div>'+
-   '<small>'+html(x.angle)+(x.is_primary?' · Main':'')+'</small><div class="library-actions">'+
-   '<button type="button" class="btn outline small" data-primaryphoto="'+html(x.id)+'" '+(x.is_primary?'disabled':'')+'>Use as main</button>'+
-   '<button type="button" class="btn light small" data-removephoto="'+html(x.id)+'">Remove</button></div></article>';
- }).join(''):'<p class="muted">No photo uploaded yet.</p>';
  cover.innerHTML='<div class="modal product-manager-modal" tabindex="-1">'+
   '<div class="product-manager-head"><div><span class="eyebrow">PRODUCT CATALOG</span><h2>Manage product</h2></div>'+
   '<button type="button" class="product-manager-close" id="closeExistingProduct" aria-label="Close product manager">✕</button></div>'+
@@ -1993,14 +2055,13 @@ function openEditProductDialog(p){
     '<small>'+ (recordedCost>0?'From posted supplier receipts':'No verified supplier cost yet')+'</small></div></div>'+
     '<p class="hints">Changes apply to future sales; past transaction prices stay unchanged.</p></section>'+
   '</form>'+
-  '<section class="product-manager-section product-manager-media" aria-label="Product photos and image URL">'+
-   '<div class="product-manager-section-heading"><h3>Product photos</h3><small>Upload or image link</small></div>'+
-   '<div class="photo-library-grid" id="productLibrary">'+imageMarkup()+'</div>'+
-   '<form id="productUploadForm" class="product-manager-upload"><div class="field"><label>Add photo (JPG, PNG or WebP)<input name="photo" type="file" accept="image/png,image/jpeg,image/webp" capture="environment" required></label></div>'+
-    '<div class="field"><label>Photo view<select name="angle"><option value="front">Front</option><option value="barcode">Barcode</option><option value="back">Back</option><option value="side">Side</option><option value="other">Other</option></select></label></div>'+
-    '<label class="library-check"><input type="checkbox" name="cutout" checked> Remove plain background when safe</label>'+
-    '<div class="product-manager-upload-actions"><button type="submit" class="btn outline">Upload photo</button><span id="catalogPhotoStatus" role="status"></span></div></form>'+
-   '<div class="field product-manager-image-link"><label>Image URL (optional)<input form="editExistingProductForm" name="image_url" type="url" maxlength="700" placeholder="https://..." value="'+html(p.image_url||'')+'"></label></div>'+
+  '<section class="product-manager-section product-manager-media" aria-label="Automatic product image">'+
+   '<div class="product-manager-section-heading"><h3>Product picture</h3><small>Improved automatically</small></div>'+
+   '<div class="manager-photo-summary"><div class="manager-photo-preview">'+photo(p,'medium')+'</div>'+
+   '<div class="manager-photo-help"><strong>Best verified product image</strong>'+
+   '<small>Matching product photos are checked automatically. No separate photo view or upload form.</small>'+
+   '<span class="manager-photo-source">'+html(p.metadata_source||'Catalog verification enabled')+'</span></div></div>'+
+   '<div class="field product-manager-image-link"><label>Image URL (optional fallback)<input form="editExistingProductForm" name="image_url" type="url" maxlength="700" placeholder="https://..." value="'+html(p.image_url||'')+'"></label></div>'+
   '</section>'+
   '<div class="product-manager-save"><button type="submit" form="editExistingProductForm" class="btn" id="saveProductManager">Save changes</button>'+
    '<span id="productManagerSaveStatus" role="status"></span></div>'+
@@ -2009,16 +2070,16 @@ function openEditProductDialog(p){
     '<button type="button" class="btn light small product-delete-btn" id="archiveFromManager">'+uiIcon('trash')+' Delete</button>')+'</section>'+
   '</div></div>';
  document.body.append(cover);
- // Lock the underlying page in place so it cannot drift while the editor scrolls.
+ // No position:fixed on body: desktop page remains usable after closing.
  const lockedY=window.scrollY;
- const bodyBefore={position:document.body.style.position,top:document.body.style.top,
-  left:document.body.style.left,right:document.body.style.right,width:document.body.style.width};
- Object.assign(document.body.style,{position:'fixed',top:-lockedY+'px',left:'0',right:'0',width:'100%'});
+ document.documentElement.classList.add('product-manager-open');
+ document.body.classList.add('product-manager-open');
  const status=cover.querySelector('#productManagerSaveStatus');
  const close=()=>{
   cover.remove();
-  Object.assign(document.body.style,bodyBefore);
-  window.scrollTo({top:lockedY,left:0,behavior:'instant'});
+  document.documentElement.classList.remove('product-manager-open');
+  document.body.classList.remove('product-manager-open');
+  requestAnimationFrame(()=>window.scrollTo({top:lockedY,left:0,behavior:'instant'}));
   document.removeEventListener('keydown',escapeManager);
   document.querySelector('[data-editproduct="'+p.id+'"]')?.focus({preventScroll:true});
  };
@@ -2026,36 +2087,6 @@ function openEditProductDialog(p){
  document.addEventListener('keydown',escapeManager);
  cover.querySelector('#closeExistingProduct').onclick=close;
  cover.addEventListener('click',e=>{if(e.target===cover&&!state.busy)close()});
- const reloadLibrary=async()=>{
-  const {data,error}=await db.from('product_photos').select('id,product_id,storage_path,angle,is_primary,created_at').eq('product_id',p.id);
-  if(error)throw error;
-  state.productPhotos=state.productPhotos.filter(x=>x.product_id!==p.id).concat(data||[]);
-  if(!cover.isConnected)return;
-  cover.querySelector('#productLibrary').innerHTML=imageMarkup();
-  bindLibrary();
- };
- const bindLibrary=()=>{
-  cover.querySelectorAll('[data-primaryphoto]').forEach(button=>button.onclick=()=>task(async()=>{
-   const {error}=await db.rpc('select_product_photo',{p_photo_id:button.dataset.primaryphoto});
-   if(error)throw error;
-   await reloadLibrary();queueCatalogRefresh();warn('Main photo updated',true);
-  }));
-  cover.querySelectorAll('[data-removephoto]').forEach(button=>button.onclick=()=>{
-   if(!confirm('Remove this product photo from the catalog?'))return;
-   task(async()=>{
-    const current=photoRows().find(x=>x.id===button.dataset.removephoto);
-    const {error}=await db.rpc('remove_product_photo',{p_photo_id:button.dataset.removephoto});
-    if(error)throw error;
-    await reloadLibrary();
-    if(current){
-     const deleted=await db.storage.from('catalog-product-photos').remove([current.storage_path]);
-     if(deleted.error)warn('Photo removed from catalog. Storage cleanup was unavailable.');
-    }
-    queueCatalogRefresh();warn('Product photo removed',true);
-   });
-  });
- };
- bindLibrary();
  bindAutomaticCategory(cover.querySelector('#editExistingProductForm'));
  cover.querySelector('#editExistingProductForm').onsubmit=e=>{
   e.preventDefault();
@@ -2090,33 +2121,6 @@ function openEditProductDialog(p){
    status.textContent='Saved';warn('Product details and price saved',true);
    close();await load();
   }).finally(()=>{if(submit.isConnected){submit.disabled=false;submit.textContent='Save product changes';}});
- };
- cover.querySelector('#productUploadForm').onsubmit=e=>{
-  e.preventDefault();
-  if(state.busy)return;
-  const el=e.currentTarget;
-  task(async()=>{
-   const details=new FormData(el),file=el.querySelector('[name=photo]').files?.[0];
-   if(!file)throw Error('Choose a product photo first');
-   if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>8*1024*1024)throw Error('Choose a JPG, PNG or WebP photo under 8 MB.');
-   const status=cover.querySelector('#catalogPhotoStatus');
-   status.textContent='Preparing photo…';
-   const prepared=await prepareProductPhoto(file,{removeBackground:details.has('cutout')});
-   const path=state.user.id+'/'+p.id+'/'+crypto.randomUUID()+'.png';
-   status.textContent='Uploading…';
-   const uploaded=await db.storage.from('catalog-product-photos').upload(path,prepared.blob,{upsert:false,contentType:'image/png'});
-   if(uploaded.error)throw uploaded.error;
-   const {data:inserted,error}=await db.from('product_photos').insert({
-    product_id:p.id,storage_path:path,angle:details.get('angle')||'front',created_by:state.user.id
-   }).select('id').single();
-   if(error){await db.storage.from('catalog-product-photos').remove([path]);throw error;}
-   if(photoRows().length===0){
-    const primary=await db.rpc('select_product_photo',{p_photo_id:inserted.id});
-    if(primary.error)throw primary.error;
-   }
-   el.reset();await reloadLibrary();queueCatalogRefresh();
-   status.textContent='Photo uploaded';warn('New product photo uploaded',true);
-  });
  };
  cover.querySelector('#archiveFromManager')?.addEventListener('click',()=>void setCatalogProductActive(p,false,close));
  cover.querySelector('#restoreFromManager')?.addEventListener('click',()=>void setCatalogProductActive(p,true,close));
@@ -2179,7 +2183,7 @@ function refreshProductCatalogPanel(){
  const progress=document.querySelector('.photo-library-progress');
  if(progress)progress.hidden=state.ownerCatalogArchivedOnly;
  bindProductActions();
- requestAnimationFrame(()=>window.scrollTo({top:oldY,left:0,behavior:'instant'}));
+ // Catalog updates in place; do not change Windows scroll position.
 }
 function removeArchivedProductFromList(product){
  if(!product||!owner()||product.active!==false||product.archive_hidden_at||state.offline)return;
@@ -2275,24 +2279,31 @@ document.querySelectorAll('[data-ocr-suggest]').forEach(button=>button.onclick=(
  const selector=form.querySelector('[name=product_id]'),quantity=form.querySelector('[name=quantity]'),cost=form.querySelector('[name=line_cost]');
  if(selector)selector.value=item.productId;
  const interpretation=interpretReceiptLine(item.rawLine);
- if(interpretation.outerName&&$('#smartPackagingPanel')){
-  const panel=$('#smartPackagingPanel');panel.open=true;
-  form.elements.namedItem('outer_qty').value=String(interpretation.outerQty||'');
+ const panel=$('#smartPackagingPanel');
+ if(panel){
+  panel.open=true;
   const outer=form.elements.namedItem('outer_name');
-  if([...outer.options].some(o=>o.value===interpretation.outerName))outer.value=interpretation.outerName;
+  const quantityInput=form.elements.namedItem('outer_qty');
   const rate=form.elements.namedItem('quoted_cost');
-  rate.value=String(interpretation.printedPrice||item.lineCost||'');
-  form.elements.namedItem('per_outer').value=interpretation.explicitMultipliers[0]?String(interpretation.explicitMultipliers[0]):'';
-  form.elements.namedItem('per_inner').value=interpretation.explicitMultipliers[1]?String(interpretation.explicitMultipliers[1]):'1';
-  form.elements.namedItem('confirm_pack').checked=false;
-  quantity.value='';cost.value='';
-  panel.scrollIntoView({block:'nearest',behavior:'smooth'});
-  warn('Receipt identifies outer packages. Confirm contents and whether the price is per package or total.',true);
- }else if(item.canPrefill&&quantity&&cost){
-  quantity.value=String(item.quantity);cost.value=String(item.lineCost);
-  warn('OCR numbers copied. Check whether these are sellable pieces.',true);
- }else{quantity.value='';cost.value='';warn('Receipt quantity or price is ambiguous. Confirm manually.');}
- quantity?.focus({preventScroll:true});
+  if(interpretation.outerName&&[...outer.options].some(o=>o.value===interpretation.outerName))
+   outer.value=interpretation.outerName;
+  if(interpretation.outerQty)quantityInput.value=String(interpretation.outerQty);
+  // A receipt printing "10 pieces at ₱200/piece" does NOT prove
+  // that "pieces" are individual bottles rather than cases.
+  // Only an explicit price basis and line amount can be automatic.
+  const source=detectReceiptPrice(item.rawLine,interpretation.outerQty||0,outer.value);
+  if(source.amount&&source.basis){
+   rate.value=String(source.amount);
+   form.elements.namedItem('price_basis').value=source.basis;
+  }else rate.value='';
+  const check=form.elements.namedItem('confirm_pack');
+  if(check)check.checked=false;
+  form.dataset.packApplied='false';
+  if(quantity)quantity.value='';
+  if(cost)cost.value='';
+  form.dispatchEvent(new Event('jhb:packaging-infer'));
+  warn('Receipt product matched. The assistant is checking packaging evidence.',true);
+ }else warn('Choose the exact product and verify the supplier receipt.');
 });
 document.querySelectorAll('[data-ocr-math]').forEach(button=>button.onclick=()=>{
  const current=state.purchases.find(x=>x.id===state.selectedPurchase);
@@ -2311,7 +2322,7 @@ document.querySelectorAll('[data-ocr-math]').forEach(button=>button.onclick=()=>
   form.elements.namedItem('per_outer').value='';
   form.elements.namedItem('price_basis').value='outer';
   form.elements.namedItem('confirm_pack').checked=false;
-  panel.scrollIntoView({block:'nearest',behavior:'smooth'});
+  form.dataset.packApplied='false';
  }
  warn('OCR arithmetic detected, but packaging units are unknown. Confirm how many sellable units are inside.',true);
  product?.focus({preventScroll:true});

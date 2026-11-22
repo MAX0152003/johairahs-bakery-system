@@ -10,7 +10,7 @@ const sources = [
 ];
 const fields = 'code,product_name,product_name_en,generic_name,brands,quantity,categories,image_front_url,image_front_small_url,image_url,last_modified_t';
 const headers = { Accept: 'application/json', 'User-Agent': 'JohairahsBakeryEnrichment/2.0' };
-const catalogReferenceApi = 'https://johairahs-bakery-system.vercel.app/api/public-image';
+const catalogReferenceApis=['https://johairahs-bakery-ai-preview.onrender.com/api/public-image','https://johairahs-bakery-system.vercel.app/api/public-image'];
 const clean = (value, limit = 180) => String(value ?? '').replace(/[\x00-\x1f\x7f]/g, '').trim().slice(0, limit);
 const norm = value => clean(value, 400).normalize('NFKD').toLowerCase()
   .replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
@@ -76,6 +76,19 @@ function compatibleBrand(a, b) {
   return !a || !b || norm(a) === norm(b);
 }
 
+function typoEquivalent(a,b){
+ const x=label(a).replace(/\s+/g,''),y=label(b).replace(/\s+/g,'');
+ if(x===y)return true;
+ if(Math.min(x.length,y.length)<15||Math.abs(x.length-y.length)>3)return false;
+ let previous=Array.from({length:y.length+1},(_,i)=>i);
+ for(let i=1;i<=x.length;i++){
+  const current=[i];
+  for(let j=1;j<=y.length;j++)
+   current[j]=Math.min(previous[j]+1,current[j-1]+1,previous[j-1]+(x[i-1]===y[j-1]?0:1));
+  previous=current;
+ }
+ return previous[y.length]<=3&&previous[y.length]/Math.max(x.length,y.length)<=.18;
+}
 function compatibleName(a, b) {
   const first = label(a), second = label(b);
   if (!first || !second) return false;
@@ -93,6 +106,7 @@ export function isVerifiedCatalogReference(product, ref, hint = '') {
   const exactCode = same(stored, code);
   if (exactCode) return compatibleName(product.name, ref.product_name) ||
     compatibleName(product.name, ref.product_name_en) || compatibleName(product.name, ref.generic_name) ||
+    typoEquivalent(product.name,ref.product_name) || typoEquivalent(product.name,ref.product_name_en) ||
     /^(unknown|unidentified|product|item)( \d+)?$/.test(label(product.name));
   const named = label(product.name).replace(/\s/g, '');
   return Boolean(size && size === found && named.length >= 6 &&
@@ -137,22 +151,25 @@ async function retailerPhoto(product, fetcher) {
   const code = valid(product.barcode) ? product.barcode : '';
   const params = new URLSearchParams({ name: product.name, brand: product.brand || '',
     pack: product.pack_size || '', barcode: code, fields: 'image', exclude: product.image_url || '' });
-  try {
-    const reply = await fetcher(catalogReferenceApi + '?' + params, { headers, signal: AbortSignal.timeout(9500) });
-    if (!reply.ok) return null;
-    const ref = await reply.json();
-    const url = safeCatalogImage(ref.image_url);
-    const sourceUrl = verifiedSourcePage(ref.image_source_url);
-    if (!url || !sourceUrl || !['barcode','name_and_pack_size'].includes(ref.image_match_basis)) return null;
-    return { url, sourceUrl, sourceName: clean(ref.image_source, 80) || 'Public product directory' };
-  } catch { return null; }
+  for (const api of catalogReferenceApis) {
+    try {
+      const reply=await fetcher(api+'?'+params,{headers,signal:AbortSignal.timeout(5200)});
+      if(!reply.ok)continue;
+      const ref=await reply.json(),url=safeCatalogImage(ref.image_url);
+      const sourceUrl=verifiedSourcePage(ref.image_source_url);
+      if(!url||!sourceUrl||!['barcode','name_and_pack_size'].includes(ref.image_match_basis))continue;
+      return {url,sourceUrl,sourceName:clean(ref.image_source,80)||'Public product directory'};
+    }catch{ /* Trusted fallback remains available. */ }
+  }
+  return null;
 }
 
 async function betterCatalogPhoto(product, matches, { fetcher, allowRetail }) {
   const oldUrl = clean(product.image_url, 700);
   const currentUrl = safeCatalogImage(oldUrl, { current: true });
-  if (oldUrl && !currentUrl) return null;
-  const current = currentUrl ? inspectCatalogImage(currentUrl, fetcher) : Promise.resolve({ unavailable: true });
+  const unreliable=/^https:\/\/(?:encrypted-tbn\d*\.gstatic\.com|www\.google\.com\/aclk)/i.test(oldUrl);
+  const current=unreliable||!currentUrl?
+    Promise.resolve({unavailable:true}):inspectCatalogImage(currentUrl,fetcher);
   const options = new Map();
   for (const ref of matches) {
     const sourceUrl = 'https://world.' + ref.domain + '/product/' + ref.code;
@@ -235,8 +252,13 @@ export async function enrichCatalogProduct(db, product, {
       (previousName===previousName.toLowerCase() && /[a-z]/.test(previousName));
     // Only a verified same-barcode, same-variant official reference may
     // supply a canonical product name; preserve previous names as aliases.
-    if (sourceName && safeRename && sourceName !== previousName &&
-       (sourceName.length>previousName.length || noisy ||
+    const exactBarcode=oldCode&&same(oldCode,ref.code);
+    const oldWords=new Set(label(previousName).split(' ').filter(x=>x.length>=4));
+    const newWords=label(sourceName).split(' ').filter(x=>x.length>=4);
+    const overlap=newWords.filter(x=>oldWords.has(x)).length/Math.max(newWords.length,oldWords.size,1);
+    const variantSafe=exactBarcode&&overlap>=.48;
+    if (sourceName && (safeRename||variantSafe) && sourceName !== previousName &&
+       (sourceName.length>previousName.length || noisy || variantSafe ||
         /^(unknown|unidentified|product|item)( \d+)?$/.test(label(previousName)))) {
       set('name',sourceName);
       set('aliases',[...new Set([...(Array.isArray(p.aliases)?p.aliases:[]),previousName])]

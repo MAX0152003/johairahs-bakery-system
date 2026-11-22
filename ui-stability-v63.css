@@ -1,0 +1,90 @@
+/* V63 — Windows scroll stability, a compact automatic product image,
+   and two-input receipt packaging inference across desktop/tablet/mobile. */
+html{scroll-behavior:auto!important}
+html:not(.product-manager-open),body:not(.product-manager-open){
+ overflow-y:visible!important;
+}
+body:not(.product-manager-open){
+ position:static!important;top:auto!important;left:auto!important;right:auto!important;
+}
+html.product-manager-open,body.product-manager-open{
+ overflow:hidden!important;overscroll-behavior:none!important;
+}
+#mainSidebar,.sidebar,#mainSidebar .nav{
+ scroll-behavior:auto!important;overflow-anchor:none;overscroll-behavior-y:contain;
+}
+#mainSidebar .nav{
+ min-height:0;flex:1 1 auto;overflow-y:auto!important;
+ overflow-x:hidden!important;scrollbar-width:thin;
+ scrollbar-gutter:stable;
+}
+@media(min-width:641px){
+ #mainSidebar.sidebar{overflow:hidden!important}
+ #mainSidebar .brand,#mainSidebar .sidefoot{flex-shrink:0!important}
+}
+#editExistingProduct.product-manager-cover{overscroll-behavior:contain!important}
+#editExistingProduct .product-manager-scroll{overflow-y:auto!important;scroll-behavior:auto!important}
+#editExistingProduct .manager-photo-summary{
+ display:grid;grid-template-columns:90px minmax(0,1fr);align-items:center;gap:14px;
+ border:1px solid #ece2d6;background:#fcfaf6;padding:12px;border-radius:13px;min-width:0
+}
+#editExistingProduct .manager-photo-preview{
+ width:90px;height:96px;display:flex;align-items:center;justify-content:center;
+ overflow:hidden;background:#fff;border-radius:11px;border:1px solid #ede4d8
+}
+#editExistingProduct .manager-photo-preview img{
+ width:100%!important;height:100%!important;max-width:100%!important;
+ max-height:100%!important;object-fit:contain!important
+}
+#editExistingProduct .manager-photo-help{min-width:0;display:grid;gap:6px}
+#editExistingProduct .manager-photo-help strong{font-size:13px;line-height:1.3}
+#editExistingProduct .manager-photo-help small{font-size:11px;line-height:1.45;color:#817266}
+#editExistingProduct .manager-photo-source{color:#39765b;font-size:10px;font-weight:700}
+#editExistingProduct .product-manager-image-link{
+ padding-top:12px;margin-top:7px;border-top:0!important
+}
+#editExistingProduct .product-manager-media{padding-bottom:8px}
+.smart-packaging-panel{overflow:visible!important}
+.smart-packaging-panel .smart-pack-guide{
+ padding:0;margin:10px 0 12px;color:#7d6b56;font-size:11px;line-height:1.5
+}
+.smart-pack-quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.smart-pack-quick label{display:grid;gap:6px;min-width:0;color:#624a39;font-size:11px;font-weight:750}
+.smart-pack-quick input,.smart-pack-quick select{
+ width:100%;max-width:100%;min-height:41px;box-sizing:border-box;
+ padding:7px 10px;border:1px solid #d4c1ad;border-radius:9px;background:#fff;
+ color:#342b23;font-size:16px!important
+}
+.smart-pack-evidence{
+ display:block;margin:6px 0 10px;font-size:10.5px;line-height:1.5;
+ color:#60775c;font-weight:650
+}
+.smart-pack-clarification{
+ border-top:1px solid #ebdac7;padding:11px 0 4px;margin-top:8px;
+ max-width:100%;min-width:0
+}
+.smart-pack-clarification>summary{
+ cursor:pointer;color:#946244;font-size:11px;font-weight:800;
+ padding:4px 0;line-height:1.4
+}
+.smart-pack-clarification .smart-pack-fields{margin-top:12px}
+.smart-pack-clarification .smart-pack-confirm{margin:11px 0 7px}
+.smart-pack-clarification #applyPackConversion{margin-top:5px}
+.smart-pack-result{margin-top:12px;margin-bottom:4px;overflow-wrap:anywhere}
+.recovery-panel{
+ min-height:40vh;max-width:510px;margin:8vh auto;
+ padding:25px;background:#fff;border:1px solid #e4d8ca;border-radius:18px;
+ display:grid;gap:14px
+}
+.recovery-panel p{color:#78695c;font-size:13px;line-height:1.5}
+@media(max-width:640px){
+ #mainSidebar.sidebar{overflow:hidden!important}
+ .smart-pack-quick{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #editExistingProduct .manager-photo-summary{grid-template-columns:72px minmax(0,1fr);padding:10px;gap:10px}
+ #editExistingProduct .manager-photo-preview{width:72px;height:82px}
+ #editExistingProduct .manager-photo-help strong{font-size:12px}
+ .smart-pack-clarification .smart-pack-fields input,
+ .smart-pack-clarification .smart-pack-fields select{font-size:16px!important}
+}
+@media(max-width:365px){.smart-pack-quick{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){#mainSidebar .nav{scroll-behavior:auto!important}}
