@@ -50,52 +50,9 @@ export function suggestCategory(item,examples=[]){
 }
 export function categoryOf(p){return suggestCategory(p).category}
 const searchNormalize=value=>normalize(value).replace(/\bice\s+cream\b/g,'icecream').replace(/\bsorbetes\b/g,'icecream').replace(/\bbigas\b/g,'rice').replace(/\bharina\b/g,'flour').replace(/\bitlog\b/g,'egg').replace(/\bgatas\b/g,'milk');
-const displayKey=p=>{
- if(!p||p.active===false||p.merged_into)return '';
- const price=Number(p.selling_price),unit=normalize(p.unit);
- if(!Number.isFinite(price)||!unit)return '';
- const code=String(p.barcode||'').trim();
- const barcode=/^(?:\d{8}|\d{12,14})$/.test(code)?
-   (code.length===8?code:code.padStart(14,'0')):'';
- const name=normalize(p.name).replace(/\b\d+(?:[.,]\d+)?\s*(?:kg|g|ml|l|pcs?|pieces?)\b/g,'').trim();
- const size=pack(p.pack_size||p.name),brand=normalize(p.brand);
- if(barcode)return 'barcode:'+barcode+'|'+size+'|'+unit+'|'+price+'|'+brand;
- if(name.length>=8&&size&&brand)return 'label:'+name+'|'+size+'|'+brand+'|'+unit+'|'+price;
- return '';
-};
-const displayQuality=p=>
-  (p.merged_skus?.length||0)+2*Number(Boolean(p.barcode))+
-  3*Number(Boolean(p.image_url))+3*Number(Boolean(p.brand))+
-  2*Number(Boolean(p.pack_size))+Number(Boolean(p.description))+
-  3*Number(Boolean(p.metadata_source));
-/** Show one preferred row for exact same-variant/same-price copies.
- * Different prices, unit sizes, brands, or ambiguous identities remain distinct.
- * Sales, inventory, and original database records are not modified here.
- */
-export function bestCatalogDisplay(items=[]){
- const matches=new Map(),standalone=[];
- for(const p of Array.isArray(items)?items:[]){
-  if(!p||p.active===false||p.merged_into)continue;
-  const key=displayKey(p);
-  if(!key){standalone.push(p);continue}
-  if(!matches.has(key))matches.set(key,[]);
-  matches.get(key).push(p);
- }
- for(const group of matches.values()){
-  if(group.length===1){standalone.push(group[0]);continue}
-  group.sort((a,b)=>displayQuality(b)-displayQuality(a)||
-    String(a.created_at||'').localeCompare(String(b.created_at||''))||
-    String(a.id||'').localeCompare(String(b.id||'')));
-  const retained=group[0];
-  const aliases=[...new Set(group.flatMap(row=>[row.name,...(row.aliases||[])]))].filter(Boolean);
-  const skus=[...new Set(group.flatMap(row=>[row.sku,...(row.merged_skus||[])]))].filter(Boolean);
-  standalone.push({...retained,aliases,merged_skus:skus});
- }
- return standalone;
-}
 export function groupCatalog(items,search='',category='All'){
  const q=searchNormalize(search),words=q.split(' ').filter(Boolean);
- const list=bestCatalogDisplay(items).filter(x=>{
+ const list=(Array.isArray(items)?items:[]).filter(x=>x?.active!==false).filter(x=>{
   const c=categoryOf(x);if(category!=='All'&&c!==category)return false;
   if(!words.length)return true;
   const hay=searchNormalize([x.name,x.brand,x.sku,x.barcode,x.pack_size,...(x.aliases||[]),...(x.merged_skus||[])].join(' '));

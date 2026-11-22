@@ -68,11 +68,12 @@ test('Staff changes no longer reload sales, receipts, and stock for every realti
 
 test('V58 PWA and updated photo/estimate assets are consistently cached',()=>{
  const html=read('index.html'),sw=read('sw.js');
- assert.ok(html.includes('app-build" content="58"'));
- assert.ok(html.includes('/app.js?v=58'));
+ const version=html.match(/app-build" content="(\d+)"/)?.[1];
+ assert.ok(Number(version)>=58);
+ assert.ok(html.includes('/app.js?v='+version));
  assert.ok(html.includes('/product-manager-v58.css?v=58'));
- assert.ok(html.includes('/staff-estimate-approval.js?v=58'));
- assert.ok(sw.includes('/app.js?v=58'));
+ assert.ok(/\/staff-estimate-approval\.js\?v=\d+/.test(html));
+ assert.ok(sw.includes('/app.js?v='+version));
  assert.ok(sw.includes('/product-manager-v58.css?v=58'));
- assert.ok(sw.includes('johairahs-shell-v58'));
+ assert.ok(sw.includes('johairahs-shell-v'+version));
 });
