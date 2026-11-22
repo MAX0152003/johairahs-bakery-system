@@ -420,6 +420,61 @@ function publicFactsMarkup(ref){
  <p>Community and web references can be incomplete or outdated. Always inspect the label for ingredients, allergens and the exact package variant.</p></div>`;
 }
 function selectedPublic(){return Number.isInteger(state.referenceIndex)?state.externalResults[state.referenceIndex]||null:null}
+function productRetailLinks(input){
+ const query=String(input||'').trim().slice(0,100);
+ if(!query)return '';
+ const term=encodeURIComponent(query+' Philippines');
+ const plain=encodeURIComponent(query);
+ return '<div class="product-retail-links" role="group" aria-label="Search product listings">'+[
+  ['Google Shopping','https://www.google.com/search?tbm=shop&q='+term],
+  ['Shopee PH','https://shopee.ph/search?keyword='+plain],
+  ['Lazada PH','https://www.lazada.com.ph/catalog/?q='+plain],
+  ['Bing Shopping','https://www.bing.com/shop?q='+term]
+ ].map(([name,url])=>'<a href="'+html(url)+'" target="_blank" rel="noopener noreferrer">'+html(name)+' ↗</a>').join('')+'</div>';
+}
+function productPriceTools(ref){
+ const exactBarcode=validGtin(ref?.code)?String(ref.code):'';
+ const productName=[ref?.brands,ref?.product_name,ref?.quantity].filter(Boolean).join(' ').slice(0,100);
+ return `<details class="product-price-tools" data-price-tools>
+  <summary>${uiIcon('search')} Compare product prices</summary>
+  ${exactBarcode?`<div class="price-observations" data-price-history data-barcode="${html(exactBarcode)}"><p>Open to check dated price records.</p></div>`:
+   '<p class="price-tools-caption">Scan the product barcode to check recorded price history.</p>'}
+  ${productRetailLinks(productName)}
+  <p class="price-tools-caption">External shop searches open actual listings. Prices and variants must be checked on the seller site.</p>
+ </details>`;
+}
+async function hydratePriceTools(details){
+ const host=details.querySelector('[data-price-history]');
+ if(!host||host.dataset.loaded||host.dataset.loading)return;
+ const barcode=host.dataset.barcode;
+ if(!validGtin(barcode))return;
+ host.dataset.loading='true';
+ host.innerHTML='<p>Checking recorded prices…</p>';
+ try{
+  const response=await fetch('/api/price-trends?barcode='+encodeURIComponent(barcode),{headers:{Accept:'application/json'}});
+  if(!response.ok)throw Error('unavailable');
+  const data=await response.json();
+  if(!details.isConnected)return;
+  const rows=Array.isArray(data.observations)?data.observations.slice(0,6).filter(x=>x.currency==='PHP'&&Number(x.price)>0):[];
+  if(!rows.length){host.innerHTML='<p>No Philippine peso observations recorded for this barcode.</p>';return}
+  const amounts=rows.map(x=>Number(x.price)),min=Math.min(...amounts),max=Math.max(...amounts);
+  host.innerHTML='<p class="price-history-summary">'+rows.length+' recent price observation'+(rows.length===1?'':'s')+' · '+peso(min)+(min!==max?' – '+peso(max):'')+'</p>'+
+   '<ul class="price-history-list">'+rows.map(x=>{
+    const href=safeReferenceUrl(x.source_url);
+    return '<li><strong>'+peso(Number(x.price))+'</strong><span>'+html(String(x.date||'').slice(0,10))+
+      (x.location?' · '+html(String(x.location).slice(0,65)):'')+(x.discounted?' · Promotion':'')+
+      '</span>'+(href?'<a target="_blank" rel="noopener noreferrer" href="'+html(href)+'" aria-label="View dated price evidence">Source ↗</a>':'')+'</li>';
+   }).join('')+'</ul><p class="price-tools-caption">Historical community observations across stores and dates; not a live store-price quote.</p>';
+ }catch{if(details.isConnected)host.innerHTML='<p>Price history is temporarily unavailable. Use the retailer links below.</p>'}
+ finally{delete host.dataset.loading;host.dataset.loaded='true';}
+}
+function bindPriceTools(dialog){
+ dialog.querySelectorAll('[data-price-tools]').forEach(details=>{
+  details.addEventListener('toggle',()=>{
+   if(details.open)void hydratePriceTools(details);
+  });
+ });
+}
 function priceDetailView(){
  const ref=selectedPublic(),p=state.lookup;
  if(ref){
@@ -429,6 +484,7 @@ function priceDetailView(){
    <p class="reference-size">${html(ref.quantity||extractPack(ref.product_name)||'Size unconfirmed')}</p>
    ${publicShortDetail(ref)?`<p class="reference-short-description">${html(publicShortDetail(ref))}</p>`:''}
    <div data-reference-price>${publicPriceDetail(ref)}</div>
+   ${productPriceTools(ref)}
    <form id="estimateReference" class="estimate-form compact-estimate-form">
     <label class="sr-only" for="estimateAmount">Your price estimate in Philippine pesos</label>
     <div class="estimate-controls"><input type="number" inputmode="decimal" id="estimateAmount" name="amount" min="0.01" max="200000" step="0.01" value="${html(state.staffEstimate||'')}" placeholder="Enter estimate (₱)" aria-label="Your price estimate in pesos"/><button class="btn light small" type="submit">Apply</button></div></form>
@@ -496,7 +552,7 @@ function showPriceDialog(opener){
  dialog.querySelector('button').onclick=()=>dialog.close();
  dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
  dialog.addEventListener('close',()=>{dialog.remove();opener?.focus({preventScroll:true})},{once:true});
- dialog.showModal();bindEstimateForm(panel);bindApprovedPhotoChoices(panel);
+ dialog.showModal();bindEstimateForm(panel);bindApprovedPhotoChoices(panel);bindPriceTools(dialog);
  // Owner-approved images use the conservative photo studio. Never apply a
  // second uncontrolled cutout that could crop Sprite or transparent packaging.
  const ref=selectedPublic();
@@ -1095,7 +1151,7 @@ $('#clearScanPreview')?.addEventListener('click',()=>{clearScanPhoto();render();
 bindDelegatedLookup();bindReferenceChoices();bindApprovedPhotoChoices();
 bindEstimateForm();bindDiscoveryActions();
 $('#checkoutForm')?.addEventListener('submit',e=>{e.preventDefault();let f=form(e.currentTarget);if(!state.cart.length)return;task(async()=>{if(!confirm('Complete sale for '+peso(state.cart.reduce((s,x)=>s+(Number(productBy(x.id)?.selling_price)||0)*x.qty,0))+'?'))return;let {data,error}=await db.rpc('checkout_sale',{p_items:state.cart.map(x=>({product_id:x.id,quantity:x.qty})),p_payment_method:f.method,p_received:Number(f.received)});if(error)throw error;state.cart=[];state.search='';warn('Sale '+data.transaction_no+' saved · Total '+peso(data.total)+' · Change '+peso(data.change_due),true);await load()})});}
-function bindEstimateForm(panel=$('#pricePanel')){const f=panel?.querySelector('#estimateReference');if(!f)return;f.onsubmit=e=>{e.preventDefault();const amount=Number(form(e.currentTarget).amount);if(!Number.isFinite(amount)||amount<=0||amount>200000)return warn('Enter an estimated peso amount.');state.staffEstimate=Math.round(amount*100)/100;panel.innerHTML=priceDetailView();bindEstimateForm(panel);warn('Staff estimate set for reference only',true);};}
+function bindEstimateForm(panel=$('#pricePanel')){const f=panel?.querySelector('#estimateReference');if(!f)return;f.onsubmit=e=>{e.preventDefault();const amount=Number(form(e.currentTarget).amount);if(!Number.isFinite(amount)||amount<=0||amount>200000)return warn('Enter an estimated peso amount.');state.staffEstimate=Math.round(amount*100)/100;panel.innerHTML=priceDetailView();bindEstimateForm(panel);bindPriceTools(panel);warn('Staff estimate set for reference only',true);};}
 function bindDelegatedLookup(){document.querySelectorAll('[data-lookup]').forEach(b=>b.onclick=()=>{state.lookup=productBy(b.dataset.lookup);state.activeProductPhoto=null;state.referenceIndex=null;state.staffEstimate=null;showPriceDialog(b)});document.querySelectorAll('[data-addcart]').forEach(b=>b.onclick=()=>cartAdd(b.dataset.addcart));document.querySelectorAll('[data-cartminus]').forEach(b=>b.onclick=()=>{let x=state.cart.find(i=>i.id===b.dataset.cartminus);if(x){x.qty--;if(!x.qty)state.cart=state.cart.filter(i=>i!==x);render()}});document.querySelectorAll('[data-cartplus]').forEach(b=>b.onclick=()=>{let x=state.cart.find(i=>i.id===b.dataset.cartplus);if(x&&x.qty<9999){x.qty++;render()}})}
 function findLookup(){const q=state.search.trim();if(!q)return warn('Type a product name, SKU, or barcode');const p=searchProducts()[0];if(!p){if(state.page==='lookup'){fallbackQuery=q;schedulePublicSearch(q,true);}return warn('Not in store catalog. Checking public product references.')}if(state.page==='checkout')cartAdd(p.id);else{state.lookup=p;state.activeProductPhoto=null;state.referenceIndex=null;state.staffEstimate=null;render();if(state.page==='lookup')schedulePublicSearch(state.search,true);if(window.innerWidth<=640)window.scrollTo({top:0,behavior:'smooth'})}}
 document.addEventListener('error',event=>{
