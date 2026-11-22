@@ -389,6 +389,20 @@ export async function enrichCatalogProduct(db, product, {
     set('image_url', photo.url);
     set('image_source_url', photo.sourceUrl);
   }
+  // Manufacturer-specific photographs recovered by a validated GTIN.
+  // Never overwrite the Owner's own photo, manually sourced content, or a
+  // different product variant; check real image bytes and dimensions.
+  const manufacturerPhoto = mayUpdatePhoto ? verifiedIdentityFor(p) : null;
+  if(manufacturerPhoto?.image_url && safeCatalogImage(manufacturerPhoto.image_url) &&
+     (!clean(p.image_url)||isDeprecatedCatalogImage(p.image_url)||
+       /^https:\/\/(?:encrypted-tbn\\d+\\.gstatic\\.com|www\\.google\\.com\/aclk)/i.test(p.image_url))){
+    const dimensions=await inspectCatalogImage(manufacturerPhoto.image_url,fetcher);
+    if(dimensions?.width>=140&&dimensions?.height>=140&&
+       Math.max(dimensions.width,dimensions.height)>=320){
+      set('image_url',manufacturerPhoto.image_url);
+      set('image_source_url',manufacturerPhoto.source_url);
+    }
+  }
 
   // More complete retailer product names may replace abbreviated names only
   // when a verified listing has the same package, brand and all meaningful
@@ -472,17 +486,17 @@ export async function enrichCatalogProduct(db, product, {
     .select('id,name,brand,barcode,pack_size,aliases,category,category_manual,description,image_url,image_source_url,selling_price,metadata_source')
     .maybeSingle();
   if (error || !saved) return { updated: false, retry: true, reason: 'Product changed during enrichment' };
-  const source = learned && (changes.name||changes.brand||changes.category||changes.metadata_source_url) ? 'Verified GTIN reference library' :
+  const source = learned && (changes.name||changes.brand||changes.category||changes.metadata_source_url||changes.image_url) ? 'Verified GTIN reference library' :
     photo?.sourceName || ref?.source || verifiedMetadata?.source ||
     (local.evidence.length?'Curated brand + label analyzer':'Catalog categorization');
   const audit = await db.from('catalog_enrichment_events').insert({
     product_id: p.id, actor_id: actorId, source_name: source,
-    source_url: (learned&&(changes.name||changes.brand||changes.category||changes.metadata_source_url)?learned.source_url:null) || photo?.sourceUrl || verifiedMetadata?.sourceUrl || sourceUrl || '', source_barcode: learned?.code || ref?.code || null, changes,
+    source_url: (learned&&(changes.name||changes.brand||changes.category||changes.metadata_source_url||changes.image_url)?learned.source_url:null) || photo?.sourceUrl || verifiedMetadata?.sourceUrl || sourceUrl || '', source_barcode: learned?.code || ref?.code || null, changes,
   });
-  if(photo && Object.hasOwn(next,'image_url') && actorId){
+  if(Object.hasOwn(next,'image_url') && (photo||manufacturerPhoto?.image_url===next.image_url)){
     const history=await db.from('catalog_photo_changes_v65').insert({
       product_id:p.id,old_image_url:p.image_url||null,old_source_url:p.image_source_url||null,
-      new_image_url:photo.url,new_source_url:photo.sourceUrl,changed_by:actorId,action:'apply',origin:actorId?'signed-in-user':'background'
+      new_image_url:next.image_url,new_source_url:next.image_source_url||null,changed_by:actorId||null,action:'apply',origin:actorId?'signed-in-user':'background'
     });
     if(history.error)console.error('catalog_photo_history',history.error.code);
   }
