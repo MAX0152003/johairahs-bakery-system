@@ -79,6 +79,7 @@ export function openProductProposal({db,user,catalog,notify,seed,opener}) {
  hero.append(uploadPreview,photoPreview,badge);
  form.prepend(hero);
  const scanGuide=firstFields.querySelector('.staff-scan-guide');
+ scanGuide.open=true;
  form.insertBefore(detailFields,form.querySelector('.staff-autofill-bar'));
  form.insertBefore(scanGuide,submit);
  function refreshHero(){
