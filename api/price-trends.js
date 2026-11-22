@@ -7,7 +7,7 @@ const {clean,codePattern,sameBarcode}=require('../lib/public-product-match.js');
 const cached=new Map(),inflight=new Map();
 const HEADERS={Accept:'application/json','User-Agent':'JohairahsBakery/1.2 (https://johairahs-bakery-system.vercel.app; evidence-first price history)'};
 const money=value=>{const n=Number(value);return Number.isFinite(n)&&n>0&&n<=200000?Math.round(n*100)/100:null};
-const dateOk=value=>{const v=String(value||'');if(!/^\d{4}-\d\d-\d\d$/.test(v)||v>'2099-12-31'||v<'2020-01-01'||v>new Date().toISOString().slice(0,10))return false;return new Date(v+'T00:00:00Z').toISOString().slice(0,10)===v;};
+const dateOk=value=>{const v=String(value||'');if(!/^\d{4}-\d\d-\d\d$/.test(v)||v>'2099-12-31'||v<'2020-01-01'||v>new Date().toISOString().slice(0,10))return false;const parsed=Date.parse(v+'T00:00:00Z');return Number.isFinite(parsed)&&new Date(parsed).toISOString().slice(0,10)===v;};
 function normalizeObservations(rows,barcode){
  const seen=new Set(),result=[];
  for(const r of Array.isArray(rows)?rows:[]){
