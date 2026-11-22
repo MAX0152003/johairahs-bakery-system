@@ -34,3 +34,37 @@ The system should learn through audited corrections, verified aliases, brand dic
 
 ## Verification checklist
 Run automated tests for matching GTIN, wrong GTIN, wrong flavor, wrong size, incorrect owner brand, image source failure, missing image URL, owner-uploaded image protection, duplicate handling, audit provenance, and concurrent owner edits. Verify live database migration, worker schedule, edge-function deployment and production smoke tests separately. A GitHub commit alone does not deploy Supabase Edge Functions or execute database migrations.
+
+## Implemented catalog repairs — November 23, 2026
+
+The correction memory in `verified-catalog-identity-v74.mjs` is a **bounded, evidence-backed identity reference**, not autonomous machine-learning model training. It is applied by `supabase/functions/_shared/catalog-enrichment.mjs` to exact valid GTINs only; incompatible pack sizes reject the match. Former product names are search aliases. Brand, variant, pack, classification, description and manufacturer evidence can be filled, but **selling prices and inventory are never altered**.
+
+Specific corrected products and the verification approach:
+- `4807770270116`: retailer GTIN and matching product identity establish **Lucky Me! Itnok Chicken with Egg Instant Mami 50g**, replacing the abbreviated `itnok` label.
+- `4800016635250`: confirmed product identity establishes **Jack 'n Jill Pic-A BBQ Overload Snack Mix 90g** instead of `Pic A`.
+- `4808647210099`: 50g image GTIN and retailer evidence establish **Calumet Double-Acting Baking Powder 50g**; a separate Calumet product without any barcode keeps its unspecified size.
+- `8885013130058`: barcode and manufacturer establish **Aice Chocolate Crispy Stick 60g**, belonging to **Ice Cream** rather than candy. The Aice manufacturer page and an actual Aice product photo replace an unrelated Google thumbnail. The new image is limited to the manufacturer's asset directory and checked for minimum real dimensions.
+- Cannon Menthol and Fort Menthol brands are distinguished using product-specific retailer evidence and Philippine BIR brand listings. Modern is recognized as a brand, but its actual color variant is not inferred. Platinum Red/Gold are recognized as Platinum product-line names, but the exact barcodes are not independently matched to a manufacturer.
+- **Payless Xtra Big Pancit Canton** has a verified Payless/URC product-line identity. Its exact flavor, retail pack size and product-specific picture remain unknown and must not be invented.
+
+### What image and URL updates do — and do not — establish
+
+When an existing Open Food Facts image filename contains the same normalized barcode as the product, `image_source_url` can be backfilled as a *photo-provenance pointer* to the matching Open Food Facts product page. This alone does **not** prove the name, brand or image quality, and does **not** replace the actual photo. As of this implementation, 51 legacy image-source URL fields were backfilled and individually audited. A manufacturer-confirmed Aice image was also replaced with separate photo and metadata audit events.
+
+A Google advertising redirect is **not** a product image. An image found for another ice cream flavor or package is **not** evidence for this SKU. Missing images remain unresolved rather than being silently replaced by unrelated pictures.
+
+### Production defect found and corrected
+
+The minute-scheduled `barcode-recheck` worker was repeatedly returning **HTTP 546 WORKER_RESOURCE_LIMIT** because it initialized the heavy `gte-small` embedding classifier with many anchor categories inside a resource-bounded request. The scheduled maintenance path now uses lightweight deterministic verification instead; verified GTIN and package checks remain active. After deploying the corrected worker, live `net._http_response` records returned **HTTP 200** with catalog jobs processed and no failures. Run acceptance checks on later scheduled executions too.
+
+The catalog's `claim_catalog_maintenance` / `finish_catalog_maintenance` database functions (V74) explicitly prioritize missing reference URLs and image-source URLs, then recheck unresolved records on a bounded cadence. This is a real active `pg_cron` process, not a promised AI activity outside the deployed system.
+
+### Review and maintenance safeguards
+
+- Store original text in `aliases` before renaming; never merge variants merely because titles overlap.
+- Record old/new data and verification URL in `catalog_enrichment_events`. For changed manufacturer/retailer photos, also record `catalog_photo_changes_v65` to preserve reversal history.
+- Never copy owner prices, wholesale case prices or supplier costs from a third-party listing.
+- Protect owner-uploaded photos. Require exact GTIN + compatible package for the curated manufacturer image.
+- Source URLs may be brand-level rather than SKU-level: explicitly flag missing SKU evidence and **never** treat brand-level references as barcode verification.
+- Run `node --test tests/*.test.cjs` or the GitHub Actions quality workflow; verify `barcode-recheck` and `catalog-enrich` versions plus the live SQL cron responses. Record remaining incomplete counts. The system is not fully complete while unresolved items remain.
+
