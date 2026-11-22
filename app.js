@@ -1264,7 +1264,8 @@ function verifiedRetailPhoto(ref){
  const hosts={
   'Iloilo Supermart':['store.iloilosupermart.com','/wp-content/uploads/'],
   'Emmaflor Drugstore':['static.wixstatic.com','/media/'],
-  'MerryMart Wholesale':['ddmmw-assets.s3.ap-southeast-1.amazonaws.com','/products/']
+  'MerryMart Wholesale':['ddmmw-assets.s3.ap-southeast-1.amazonaws.com','/products/'],
+  'Selecta Philippines':['assets.unileversolutions.com','/v1/']
  };
  const source=hosts[ref?.image_source||ref?.source];
  if(!source)return '';

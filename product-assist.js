@@ -21,7 +21,8 @@ function packKey(value) {
 const approvedRetailPhotoHosts={
  'store.iloilosupermart.com':'/wp-content/uploads/',
  'static.wixstatic.com':'/media/',
- 'ddmmw-assets.s3.ap-southeast-1.amazonaws.com':'/products/'
+ 'ddmmw-assets.s3.ap-southeast-1.amazonaws.com':'/products/',
+ 'assets.unileversolutions.com':'/v1/'
 };
 export function safeRetailProductImage(value){
  const url=safeReferenceUrl(value);
