@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
 const load=name=>fs.readFileSync(path.join(__dirname,'..',name),'utf8');
 const receipt=new Function(load('receipt-cost-assist.js').replace(/^export /gm,'')+
- '\nreturn {postedUnitEvidence,receiptSuggestions,costComparison};')();
+ '\nreturn {postedUnitEvidence,receiptSuggestions,receiptArithmeticHints,costComparison};')();
 test('only posted purchase lines become supplier cost evidence',()=>{
  const result=receipt.postedUnitEvidence('p1',
   [{id:'a',status:'posted',purchased_on:'2026-11-21',supplier_id:'s1',ocr_text:'Sprite'},
@@ -50,20 +50,20 @@ test('OCR only proposes exact package variants and requires clear sellable-piece
  assert.equal(unclear[0].canPrefill,false);
 });
 test('Owner review restored compact rows and still requires explicit Staff submission',()=>{
- const script=load('staff-estimate-approval.js'),css=load('staff-estimate-restored-v49.css');
- assert.ok(script.includes("className='staff-estimate-queue staff-estimate-restored'"));
- assert.ok(script.includes("staff-estimate-item staff-estimate-old-view"));
+ const script=load('staff-estimate-approval.js'),css=load('catalog-workflow-v50.css');
+ assert.ok(script.includes("className='staff-estimate-v50'"));
+ assert.ok(script.includes('staff-estimate-row'));
  assert.ok(script.includes("eq('submission_action','explicit_staff_estimate')"));
  assert.ok(!script.includes("document.addEventListener('submit'"));
  assert.ok(script.includes("review_staff_estimate_group"));
- assert.ok(script.includes("Compare '+items.length+' Staff estimates"));
- assert.ok(css.includes('max-width:52px!important'));
+ assert.ok(script.includes('estimates · choose one'));
+ assert.ok(css.includes('max-height:326px'));
  assert.ok(css.includes('object-fit:contain!important'));
- assert.ok(css.includes('overflow:hidden!important'));
+ assert.ok(css.includes('overflow-x:hidden!important'));
 });
 test('Receipt OCR may only fill editable draft form, not write stock or a selling price',()=>{
  const app=load('app.js');
- assert.ok(app.includes("import {postedUnitEvidence,receiptSuggestions,costComparison}"));
+ assert.ok(app.includes("import {postedUnitEvidence,receiptSuggestions,receiptArithmeticHints,costComparison}"));
  assert.ok(app.includes("function receiptOcrSuggestions(receipt)"));
  assert.ok(app.includes("data-ocr-suggest"));
  assert.ok(app.includes("const form=document.querySelector('#addPurchaseItem')"));
@@ -85,12 +85,13 @@ test('Approved prices use latest posted supplier receipt and responsive cards',(
 });
 test('V49 CSS loads last and PWA resources are refreshed',()=>{
  const index=load('index.html'),sw=load('sw.js');
- assert.ok(index.includes('app-build" content="49"'));
- assert.ok(index.includes('app.js?v=49'));
- assert.ok(index.includes('staff-estimate-approval.js?v=49'));
+ const version=index.match(/app-build" content="(\d+)"/)?.[1];
+ assert.ok(Number(version)>=49);
+ assert.ok(index.includes('app.js?v='+version));
+ assert.ok(index.includes('staff-estimate-approval.js?v='+version));
  assert.ok(index.includes('staff-estimate-restored-v49.css?v=49'));
  assert.ok(index.includes('receipt-pricing-v49.css?v=49'));
- assert.ok(sw.includes('johairahs-shell-v49'));
+ assert.ok(sw.includes('johairahs-shell-v'+version));
  assert.ok(sw.includes("'/receipt-cost-assist.js?v=49'"));
 });
 

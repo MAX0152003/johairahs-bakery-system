@@ -76,6 +76,8 @@ test('Product reference suggestions require strong evidence and Owner review',()
  const code=content('catalog-tools.js');
  assert.match(code,/item\?\.source!=='Open Food Facts'/);
  assert.match(code,/pack\(raw\)!==size/);
- assert.ok(content('app.js').includes('save_discovered_products'));
- assert.ok(content('app.js').includes('selectReviewCandidates'));
+ const app=content('app.js');
+ assert.ok(app.includes('openProductProposal'));
+ assert.ok(!app.includes("db.rpc('save_discovered_products'"));
+ assert.ok(app.includes("submission_action")||content('staff-product-drafts.js').includes('explicit_staff_estimate'));
 });

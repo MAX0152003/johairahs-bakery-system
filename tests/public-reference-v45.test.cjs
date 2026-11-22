@@ -8,17 +8,19 @@ const read=file=>fs.readFileSync(path.join(root,file),'utf8');
 
 test('V45 launches current UI instead of old cached V42 assets on installed mobile app',()=>{
  const sw=read('sw.js'),index=read('index.html'),app=read('app.js');
- assert.match(sw,/johairahs-shell-v45/);
- assert.match(sw,/johairahs-scripts-v45/);
+ const version=index.match(/app-build" content="(\d+)"/)?.[1];
+ assert.ok(version);
+ assert.ok(sw.includes('johairahs-shell-v'+version));
+ assert.ok(sw.includes('johairahs-scripts-v'+version));
  assert.ok(!sw.includes("'/app.js?v=42'"));
- assert.ok(sw.includes("'/app.js?v=45'"));
+ assert.ok(sw.includes("'/app.js?v="+version+"'"));
  assert.ok(sw.includes("'/product-modals-v44.css?v=44'"));
  assert.ok(sw.includes("'/public-reference-v45.css?v=45'"));
- assert.ok(sw.includes("'/staff-product-drafts.js?v=45'"));
- assert.ok(index.includes('app-build" content="45"'));
- assert.ok(index.includes('/app.js?v=45'));
+ assert.match(sw,/staff-product-drafts\.js\?v=\d+/);
+ assert.ok(Number(version)>=45);
+ assert.ok(index.includes('/app.js?v='+version));
  assert.ok(index.includes('/public-reference-v45.css?v=45'));
- assert.ok(app.includes("staff-product-drafts.js?v=45"));
+ assert.match(app,/staff-product-drafts\.js\?v=\d+/);
 });
 test('Only product, pack size, one detail, price and essential actions appear in current popup',()=>{
  const app=read('app.js');

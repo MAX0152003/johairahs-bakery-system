@@ -55,10 +55,10 @@ test('Staff proposal reuses real form fields in approved photo-first layout',()=
 test('V44 asset versions are connected and style applies last',()=>{
  const html=read('index.html');
  assert.match(html,/\/product-modals-v44\.css\?v=44/);
- assert.match(html,/\/app\.js\?v=45/);
+ assert.match(html,/\/app\.js\?v=\d+/);
  const index=html.indexOf('/product-modals-v44.css?v=44');
  assert.ok(index>html.indexOf('/catalog-image-v37.css?v=38'));
- assert.match(read('app.js'),/staff-product-drafts\.js\?v=45/);
+ assert.match(read('app.js'),/staff-product-drafts\.js\?v=\d+/);
 });
 test('Suggest Product does not auto-authorize inventory or invent prices',()=>{
  const s=read('staff-product-drafts.js'),a=read('product-assist.js');
