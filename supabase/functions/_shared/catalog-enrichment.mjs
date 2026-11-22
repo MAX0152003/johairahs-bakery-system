@@ -1,4 +1,5 @@
 import { suggestCategory } from '../../../catalog-tools.js';
+import { inferredCatalogPatch } from '../../../catalog-smart-v61.mjs';
 import { barcodeEquivalent, canonicalPack, stripProductPack, validGtin } from '../../../product-tools.js';
 import { barcodeForms } from './barcode-references.mjs';
 import { inspectCatalogImage, isBetterCatalogPhoto, safeCatalogImage } from './catalog-photo-quality.mjs';
@@ -19,13 +20,19 @@ const valid = code => validGtin(code) && !/^0+$/.test(code);
 const same = (a, b) => valid(a) && valid(b) && barcodeEquivalent(a, b);
 
 const examples = {
-  'Drinks': 'soda fruit juice energy beverage powdered tea and bottled water',
+  'Drinks': 'soda fruit juice and ready to drink beverages',
+  'Powdered Juice & Tea': 'instant powdered fruit juice Tang Nestea powdered iced tea sachet drink mix',
+  'Energy & Sports Drinks': 'energy drinks and rehydration sports drinks Cobra Sting Gatorade Pocari Sweat',
+  'Bottled Water': 'purified mineral and spring bottled drinking water',
+  'Chocolate & Malt Drinks': 'malt chocolate drink powder Milo Ovaltine cocoa drink mix',
   'Coffee': 'ground coffee beans espresso instant coffee latte and coffee creamer sachets',
   'Canned Goods': 'canned tuna sardines corned beef luncheon meat and preserved foods in tins',
   'Noodles': 'instant ramen pancit canton dried noodles soup cups',
   'Ingredients': 'baking flour starch cocoa sugar cooking oil baking powder and yeast',
   'Seasonings': 'soy sauce salt condiments vinegar bouillon and recipe seasoning',
-  'Snacks': 'potato chips crisps crackers biscuits chocolate candy and crunchy snacks',
+  'Snacks': 'potato chips crisps corn chips crunchy snacks and peanuts',
+  'Biscuits & Cookies': 'sandwich biscuits wafer biscuits cookies crackers oat cookies',
+  'Candies & Chocolates': 'chocolate bars chocolate candy mints lollipops chewy sweets',
   'Bread & Bakery': 'fresh bread pandesal buns pastries and cakes',
   'Dairy & Chilled': 'refrigerated milk cream cheese yogurt butter and margarine',
   'Ice Cream': 'frozen ice cream ice cream cones sorbet ice pops frozen dairy dessert',
@@ -34,6 +41,8 @@ const examples = {
   'Eggs & Fresh': 'fresh eggs vegetables fruit and produce',
   'Meat & Seafood': 'raw chicken pork beef fish and seafood',
   'Personal Care': 'toothpaste shampoo grooming soap hygiene and cosmetics',
+  'Baby Care': 'diapers baby wipes infant toiletries and baby powder',
+  'Household Essentials': 'batteries tissue foil paper towels mosquito repellents food wrap',
   'Cleaning Supplies': 'laundry detergent dishwashing cleaners and disinfectants',
 };
 
@@ -171,7 +180,7 @@ async function betterCatalogPhoto(product, matches, { fetcher, allowRetail }) {
 }
 
 export async function enrichCatalogProduct(db, product, {
-  hint = '', actorId = null, classify = null, fetcher = fetch, background = false,
+  hint = '', actorId = null, classify = null, fetcher = fetch, background = false, references = [],
 } = {}) {
   const p = product;
   const oldCode = clean(p.barcode, 20);
@@ -199,6 +208,12 @@ export async function enrichCatalogProduct(db, product, {
     changes[key] = { from: p[key] ?? null, to: value };
   };
 
+  const local = inferredCatalogPatch(p, references);
+  // Only recognisable name prefixes from the Owner's brand list and explicit
+  // printed pack quantities can be filled without a verified barcode record.
+  if (local.patch.brand) set('brand', local.patch.brand);
+  if (local.patch.pack_size) set('pack_size', local.patch.pack_size);
+
   if (ref) {
     const stamp = Number(ref.last_modified_t);
     const timestamp = stamp > 0 && stamp < 4102444800 ? new Date(stamp * 1000).toISOString() : null;
@@ -208,12 +223,24 @@ export async function enrichCatalogProduct(db, product, {
       const { data: existing, error } = await db.from('products').select('id').eq('barcode', String(ref.code)).maybeSingle();
       if (!error && !existing) set('barcode', String(ref.code));
     }
-    if (!clean(p.brand) || sourceOwned && newer) set('brand', brandOf(ref));
+    if ((!clean(p.brand) || sourceOwned && newer) && !local.patch.brand)
+      set('brand', brandOf(ref));
     if (!clean(p.pack_size)) set('pack_size', clean(ref.quantity, 50));
     const sourceName = clean(ref.product_name_en || ref.product_name);
-    if (sourceName.length > clean(p.name).length &&
-      (label(sourceName) === label(p.name) || sourceOwned && newer || /^(unknown|unidentified|product|item)( \d+)?$/.test(label(p.name)))) {
-      set('name', sourceName);
+    const previousName = clean(p.name);
+    const safeRename = label(sourceName) === label(previousName) ||
+      (sourceOwned && newer && compatibleName(previousName, sourceName)) ||
+      /^(unknown|unidentified|product|item)( \d+)?$/.test(label(previousName));
+    const noisy = /\s{2,}|\(r\)|\bflavour\b.*\bflavour\b/i.test(previousName) ||
+      (previousName===previousName.toLowerCase() && /[a-z]/.test(previousName));
+    // Only a verified same-barcode, same-variant official reference may
+    // supply a canonical product name; preserve previous names as aliases.
+    if (sourceName && safeRename && sourceName !== previousName &&
+       (sourceName.length>previousName.length || noisy ||
+        /^(unknown|unidentified|product|item)( \d+)?$/.test(label(previousName)))) {
+      set('name',sourceName);
+      set('aliases',[...new Set([...(Array.isArray(p.aliases)?p.aliases:[]),previousName])]
+        .filter(Boolean).slice(0,20));
     }
     if (!clean(p.description) || sourceOwned && newer && clean(ref.generic_name).length > clean(p.description).length) {
       set('description', clean(ref.generic_name, 400));
@@ -248,10 +275,11 @@ export async function enrichCatalogProduct(db, product, {
   let update = db.from('products').update(next).eq('id', p.id).eq('active', true);
   update = p.updated_at ? update.eq('updated_at', p.updated_at) : update.is('updated_at', null);
   const { data: saved, error } = await update
-    .select('id,name,brand,barcode,pack_size,category,category_manual,description,image_url,image_source_url,selling_price,metadata_source')
+    .select('id,name,brand,barcode,pack_size,aliases,category,category_manual,description,image_url,image_source_url,selling_price,metadata_source')
     .maybeSingle();
   if (error || !saved) return { updated: false, retry: true, reason: 'Product changed during enrichment' };
-  const source = photo?.sourceName || ref?.source || 'Catalog categorization';
+  const source = photo?.sourceName || ref?.source ||
+    (local.evidence.length?'Curated brand + label analyzer':'Catalog categorization');
   const audit = await db.from('catalog_enrichment_events').insert({
     product_id: p.id, actor_id: actorId, source_name: source,
     source_url: photo?.sourceUrl || sourceUrl, source_barcode: ref?.code || null, changes,

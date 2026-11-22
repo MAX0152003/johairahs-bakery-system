@@ -35,7 +35,14 @@ Deno.serve(async (request: Request) => {
     }
     const { data: product, error: readError } = await db.from("products").select("*").eq("id", id).eq("active", true).maybeSingle();
     if (readError || !product) return send({ error: "Approved product not found" }, 404);
-    return send(await enrichCatalogProduct(db, product, { hint, actorId: account.user.id }));
+    // Fetch Owner-provided names from the database. This is trusted spelling
+    // guidance, not proof of a product variant, barcode, or selling price.
+    const { data: references, error: directoryError } = await db.from("brand_product_reference")
+      .select("brand,product_line,segment,entry_kind").limit(500);
+    if (directoryError) console.error("catalog-enrich directory unavailable", directoryError.code);
+    return send(await enrichCatalogProduct(db, product, {
+      hint, actorId: account.user.id, references: references || []
+    }));
   } catch (error) {
     console.error("catalog-enrich", error instanceof Error ? error.message : "Unexpected error");
     return send({ error: "Public product verification unavailable" }, 503);

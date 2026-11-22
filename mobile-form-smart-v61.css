@@ -1,0 +1,31 @@
+/* V61: prevent automatic iOS focus zoom without disabling the user's pinch-to-zoom.
+   iOS Safari zooms form controls with computed font sizes below 16px. */
+@media (max-width:1024px), (pointer:coarse) {
+ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+ select,textarea,
+ #editExistingProduct input:not([type="checkbox"]):not([type="radio"]),
+ #editExistingProduct select,#editExistingProduct textarea,
+ .saved-scans-dialog input,.staff-estimate-v59 input,
+ .staff-estimate-v59 textarea,.staff-estimate-v59 select {
+   font-size:16px!important;
+   line-height:1.35!important;
+   max-width:100%;
+ }
+ .product-manager-scroll .field,.formgrid .field,.staff-estimate-fields>label{
+   min-width:0;
+ }
+}
+/* Low-noise status rather than an extra button or blocking modal. */
+.smart-catalog-status{
+ display:inline-flex;align-items:center;gap:6px;
+ margin-top:5px;color:#83705c;font-size:11px;font-weight:650;
+ line-height:1.35;
+}
+.smart-catalog-status::before{
+ content:"";width:6px;height:6px;flex:0 0 6px;border-radius:50%;
+ background:#5a9878;
+}
+@media(max-width:560px){
+ .smart-catalog-status{font-size:10px}
+ #editExistingProduct .product-manager-scroll{scroll-behavior:auto}
+}

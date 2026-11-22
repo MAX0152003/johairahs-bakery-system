@@ -8,6 +8,7 @@ import {openProductProposal} from './staff-product-drafts.js?v=57';
 import {postedUnitEvidence,receiptSuggestions,receiptArithmeticHints,costComparison} from './receipt-cost-assist.js?v=49';
 import {createSavedBarcodeScans, savedBarcodeKey} from './saved-barcode-scans.js';
 import {rankBrandDirectory} from './brand-directory-v57.js';
+import {inferredCatalogPatch,needsCatalogAudit} from './catalog-smart-v61.mjs';
 const config=window.JOHAIRAH_CONFIG||{};
 const configured=config.url?.startsWith('https://') && config.publishableKey && !config.publishableKey.startsWith('REPLACE_');
 const db=configured?createClient(config.url,config.publishableKey,{auth:{persistSession:true,autoRefreshToken:true}}):null;
@@ -15,7 +16,7 @@ const $=s=>document.querySelector(s);
 const html=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const peso=n=>'₱'+(Number(n)||0).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
 const fmtDate=s=>s?new Date(s).toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'}):'—';
-const state={user:null,profile:null,page:'dashboard',products:[],brandReferences:[],suppliers:[],stock:[],costs:[],purchases:[],purchaseItems:[],sales:[],saleItems:[],saleCosts:[],priceHistory:[],cart:[],search:'',lookup:null,selectedPurchase:null,notice:'',busy:false,scanning:false,setupOpen:null,authTab:'login',authMessage:'',activateType:'owner',team:[],staffInvites:[],newStaffCode:null,externalResults:[],externalLoading:false,externalError:'',externalQuery:'',ocrText:'',aiSuggestions:[],cameraMessage:'',scanPreviewUrl:null,scanPreviewPending:false,mobileNavOpen:false,refunds:[],refundItems:[],refundCodeConfigured:false,referenceIndex:null,staffEstimate:null,publicSources:[],publicStatus:'',discoveries:[],discoverySources:[],discoveryMatches:[],staffEstimateRecords:[],selectedDiscovery:null,discoveryFilter:'published',discoverySaveNotice:'',reviewLastRead:'2000-01-01T00:00:00Z',offline:false,cacheAsOf:null,productPhotos:[],activeProductPhoto:null,photoProcessing:false,cutoutCache:new Map(),scanIdentity:null,aiReference:null,staffCatalogSearch:'',staffCatalogCategory:'All',ownerCatalogCategory:'All',ownerCatalogArchivedOnly:false,scanPhotoFile:null,scanFeedback:''};
+const state={user:null,profile:null,page:'dashboard',products:[],brandReferences:[],suppliers:[],stock:[],costs:[],purchases:[],purchaseItems:[],sales:[],saleItems:[],saleCosts:[],priceHistory:[],cart:[],search:'',lookup:null,selectedPurchase:null,notice:'',busy:false,scanning:false,setupOpen:null,authTab:'login',authMessage:'',activateType:'owner',team:[],staffInvites:[],newStaffCode:null,externalResults:[],externalLoading:false,externalError:'',externalQuery:'',ocrText:'',aiSuggestions:[],cameraMessage:'',scanPreviewUrl:null,scanPreviewPending:false,mobileNavOpen:false,refunds:[],refundItems:[],refundCodeConfigured:false,referenceIndex:null,staffEstimate:null,publicSources:[],publicStatus:'',discoveries:[],discoverySources:[],discoveryMatches:[],staffEstimateRecords:[],selectedDiscovery:null,discoveryFilter:'published',discoverySaveNotice:'',reviewLastRead:'2000-01-01T00:00:00Z',offline:false,cacheAsOf:null,productPhotos:[],activeProductPhoto:null,photoProcessing:false,cutoutCache:new Map(),scanIdentity:null,aiReference:null,staffCatalogSearch:'',staffCatalogCategory:'All',ownerCatalogCategory:'All',ownerCatalogArchivedOnly:false,scanPhotoFile:null,scanFeedback:'',smartCatalogMessage:'Smart checks run automatically'};
 const icon={dashboard:'▦',products:'▤',suppliers:'♧',receipts:'▧',pricing:'₱',inventory:'▣',compare:'↗',sales:'▥',lookup:'▦',checkout:'◫',transactions:'◷',team:'♟',profile:'♙'};
 const title={catalog:'Staff catalog',discoveries:'Product review',dashboard:'Overview',products:'Product catalog',suppliers:'Suppliers',receipts:'Supplier receipts',pricing:'Selling prices',inventory:'Inventory',compare:'Supplier comparison',sales:'Sales & profit',lookup:'Price lookup',checkout:'Cashier',transactions:'My transactions',team:'Team & access',profile:'My profile'};
 const navOwner=['dashboard','lookup','checkout','products','pricing','inventory','discoveries','receipts','suppliers','compare','sales','team','profile'];
@@ -131,9 +132,24 @@ function bindAutomaticCategory(editor){
   const brand=editor.elements.namedItem('brand').value.trim();
   const proposed=name?suggestCategory({name,brand},state.products).category:'';
   category.options[0].textContent=proposed?'Automatic · '+proposed:'Automatic';
+  if(name){
+   const missing=inferredCatalogPatch({
+    name,brand,pack_size:editor.elements.namedItem('pack_size')?.value||'',active:true
+   },state.brandReferences).patch;
+   const brandInput=editor.elements.namedItem('brand');
+   if(brandInput&&!brandInput.value.trim()&&!brandInput.dataset.userEdited&&missing.brand){
+    brandInput.value=missing.brand;brandInput.dataset.smartSuggested='1';
+   }
+   const sizeInput=editor.elements.namedItem('pack_size');
+   if(sizeInput&&!sizeInput.value.trim()&&!sizeInput.dataset.userEdited&&missing.pack_size){
+    sizeInput.value=missing.pack_size;sizeInput.dataset.smartSuggested='1';
+   }
+  }
  };
  editor.addEventListener('input',event=>{
-  if(['name','brand'].includes(event.target.name))showCategory();
+  if(['brand','pack_size'].includes(event.target.name)&&event.isTrusted)
+   event.target.dataset.userEdited='1';
+  if(['name','brand','pack_size'].includes(event.target.name))showCategory();
  });
  showCategory();
 }
@@ -154,10 +170,10 @@ async function load(){if(!state.profile)return;if(state.offline){render();return
   const {data}=await db.from('owner_review_reads').select('last_read_at').eq('user_id',state.user.id).maybeSingle();
   state.reviewLastRead=data?.last_read_at||'2000-01-01T00:00:00Z';
  }
- persistApprovedCache();
+ persistApprovedCache();savedBarcodeScans.clearApproved();
  if(state.lookup)state.lookup=state.products.find(p=>p.id===state.lookup.id&&p.active!==false)||null;
  state.cart=state.cart.filter(line=>state.products.some(p=>p.id===line.id&&p.active!==false));
- render();}catch(e){warn('Could not load data: '+errorMsg(e));render()}}
+ render();scheduleSmartCatalogAudit();}catch(e){warn('Could not load data: '+errorMsg(e));render()}}
 let catalogRefreshTimer,catalogRenderingTimer,estimateRefreshTimer,catalogLightInFlight;
 function catalogNeedsRerender(){
  return ['products','pricing','lookup','catalog','checkout'].includes(state.page);
@@ -309,7 +325,7 @@ function financials(){
 }
 function dashboard(){const f=financials();const spent=state.purchases.filter(p=>p.status==='posted').reduce((s,p)=>s+Number(p.total_cost),0);const low=state.stock.filter(s=>s.on_hand<5).length;let recent=state.sales.slice(0,7);let top=state.saleItems.reduce((a,l)=>{a[l.product_id]=(a[l.product_id]||0)+l.quantity;return a},{});let leaders=Object.entries(top).sort((a,b)=>b[1]-a[1]).slice(0,5);let max=Math.max(1,...leaders.map(x=>x[1]));return `<div class="cards"><div class="card kpi"><span>Net sales revenue</span><strong>${peso(f.revenue)}</strong><small>After ${peso(f.refunded)} refunds</small></div><div class="card kpi"><span>Gross profit</span><strong class="green">${peso(f.gross)}</strong><small>Before operating expenses</small></div><div class="card kpi"><span>Inventory value</span><strong>${peso(f.stockValue)}</strong><small>Moving-average cost</small></div><div class="card kpi"><span>Low-stock products</span><strong>${low}</strong><small>Fewer than five units</small></div></div><div class="grid2"><section class="panel"><div class="sectiontop"><h2>Recent sales</h2><button class="btn outline small" data-page="sales">View all</button></div>${recent.length?`<div class="table-wrap"><table><thead><tr><th>Transaction</th><th>Time</th><th class="right">Total</th></tr></thead><tbody>${recent.map(x=>`<tr><td><b>${html(x.transaction_no)}</b></td><td>${fmtDate(x.created_at)}</td><td class="right"><b>${peso(Number(x.total)-refundedOnSale(x.id))}</b></td></tr>`).join('')}</tbody></table></div>`:empty('No sales yet','Completed checkouts will appear here.')}</section><section class="panel"><div class="sectiontop"><h2>Quick insights</h2><span class="tag">All time</span></div><div class="stack"><div class="subtle">📦 <b>${f.items}</b> pieces on hand</div><button type="button" class="btn outline small" data-page="discoveries">${pendingStaffEstimates()} products to review</button><div class="subtle">🧾 <b>${state.purchases.filter(p=>p.status==='draft').length}</b> receipts awaiting review</div><div class="subtle">💳 <b>${peso(spent)}</b> purchase spending posted</div></div><div class="divider"></div><h3 style="font-size:16px;margin-bottom:12px">Best sellers</h3>${leaders.length?leaders.map(([id,n])=>`<div style="margin-bottom:14px"><div class="sectiontop" style="margin-bottom:0;font-size:12px"><b>${html(productBy(id)?.name||'Product')}</b><span>${n} sold</span></div><div class="bar"><div style="width:${100*n/max}%"></div></div></div>`).join(''):empty('No product trends','Record sales to see your best sellers.')}</section></div>`}
 
-function productsPage(){const activeProducts=state.products.filter(p=>p.active!==false);const frontCount=activeProducts.filter(p=>productHasPhotoView(p.id,'front')).length;const barcodeCount=activeProducts.filter(p=>productHasPhotoView(p.id,'barcode')).length;return `<section class="panel"><div class="sectiontop"><div><span class="eyebrow">PRODUCT CATALOG</span><h2>Store products <span class="muted">(${activeProducts.length} active)</span></h2></div><div class="product-catalog-top-actions"><button type="button" class="btn outline small" id="toggleArchivedProducts" aria-pressed="${state.ownerCatalogArchivedOnly}">${state.ownerCatalogArchivedOnly?'← Active products':'Archived ('+state.products.filter(p=>p.active===false&&!p.archive_hidden_at).length+')'}</button><button type="button" class="btn" id="toggleProduct">+ Add product</button></div></div><div id="productform" hidden><form id="addProduct" class="subtle"><h3 style="margin-bottom:12px">New product details</h3><div class="formgrid"><div class="field"><label>Product name</label><input name="name" required placeholder="Great Taste White Twin Pack"/></div><div class="field"><label>SKU (unique)</label><input name="sku" required placeholder="GT-WHITE-50"/></div><div class="field"><label>Barcode (optional)</label><input name="barcode" placeholder="Scan or enter barcode"/></div><div class="field"><label>Brand (optional)</label><input name="brand" maxlength="100" placeholder="Product brand"/></div><div class="field"><label>Category</label><select name="category">${categoryOptions()}</select></div><div class="field"><label>Approved price (₱)</label><input name="price" type="number" min="0" step="0.01" value="0" required/></div><div class="field"><label>Pack size / weight</label><input name="pack_size" maxlength="50" placeholder="60g, 1L, 10 pcs"/></div><div class="field"><label>Product description</label><input name="description" maxlength="400" placeholder="Optional"/></div><div class="field"><label>Stock unit</label><select name="unit"><option value="piece">Piece</option><option value="pack">Pack</option><option value="loaf">Loaf</option><option value="kg">Kilogram</option></select></div><div class="field"><label>Other search names (optional)</label><input name="aliases" placeholder="Great Taste White, GT White"/></div><div class="field"><label>Product image URL (https, optional)</label><input name="image_url" type="url" placeholder="https://..."/></div></div><button type="submit" class="btn">Save new product</button></form><div class="divider"></div></div><div class="catalog-toolbar"><input class="searchinput" id="filterProducts" placeholder="Search products, brands, SKU or barcode" value="${html(state.search)}" aria-label="Filter catalog products"/><select id="ownerCatalogCategory" aria-label="Category filter"><option value="All">All categories</option>${CATEGORY_ORDER.slice().sort((a,b)=>a.localeCompare(b)).map(c=>`<option value="${html(c)}" ${state.ownerCatalogCategory===c?'selected':''}>${html(c)}</option>`).join('')}</select></div><div class="photo-library-progress"><div class="photo-library-progress-head"><strong>Product photo library</strong><span>${frontCount}/${activeProducts.length} fronts · ${barcodeCount}/${activeProducts.length} barcodes</span></div><div class="photo-library-progress-track" role="progressbar" aria-label="Products with a front photo" aria-valuenow="${frontCount}" aria-valuemin="0" aria-valuemax="${activeProducts.length}"><span style="width:${activeProducts.length?Math.round(frontCount/activeProducts.length*100):100}%"></span></div></div><div id="productsTable">${productTable()}</div></section>`}
+function productsPage(){const activeProducts=state.products.filter(p=>p.active!==false);const frontCount=activeProducts.filter(p=>productHasPhotoView(p.id,'front')).length;const barcodeCount=activeProducts.filter(p=>productHasPhotoView(p.id,'barcode')).length;return `<section class="panel"><div class="sectiontop"><div><span class="eyebrow">PRODUCT CATALOG</span><h2>Store products <span class="muted">(${activeProducts.length} active)</span></h2><small id="smartCatalogStatus" class="smart-catalog-status" aria-live="polite">${html(state.smartCatalogMessage)}</small></div><div class="product-catalog-top-actions"><button type="button" class="btn outline small" id="toggleArchivedProducts" aria-pressed="${state.ownerCatalogArchivedOnly}">${state.ownerCatalogArchivedOnly?'← Active products':'Archived ('+state.products.filter(p=>p.active===false&&!p.archive_hidden_at).length+')'}</button><button type="button" class="btn" id="toggleProduct">+ Add product</button></div></div><div id="productform" hidden><form id="addProduct" class="subtle"><h3 style="margin-bottom:12px">New product details</h3><div class="formgrid"><div class="field"><label>Product name</label><input name="name" required placeholder="Great Taste White Twin Pack"/></div><div class="field"><label>SKU (unique)</label><input name="sku" required placeholder="GT-WHITE-50"/></div><div class="field"><label>Barcode (optional)</label><input name="barcode" placeholder="Scan or enter barcode"/></div><div class="field"><label>Brand (optional)</label><input name="brand" maxlength="100" placeholder="Product brand"/></div><div class="field"><label>Category</label><select name="category">${categoryOptions()}</select></div><div class="field"><label>Approved price (₱)</label><input name="price" type="number" min="0" step="0.01" value="0" required/></div><div class="field"><label>Pack size / weight</label><input name="pack_size" maxlength="50" placeholder="60g, 1L, 10 pcs"/></div><div class="field"><label>Product description</label><input name="description" maxlength="400" placeholder="Optional"/></div><div class="field"><label>Stock unit</label><select name="unit"><option value="piece">Piece</option><option value="pack">Pack</option><option value="loaf">Loaf</option><option value="kg">Kilogram</option></select></div><div class="field"><label>Other search names (optional)</label><input name="aliases" placeholder="Great Taste White, GT White"/></div><div class="field"><label>Product image URL (https, optional)</label><input name="image_url" type="url" placeholder="https://..."/></div></div><button type="submit" class="btn">Save new product</button></form><div class="divider"></div></div><div class="catalog-toolbar"><input class="searchinput" id="filterProducts" placeholder="Search products, brands, SKU or barcode" value="${html(state.search)}" aria-label="Filter catalog products"/><select id="ownerCatalogCategory" aria-label="Category filter"><option value="All">All categories</option>${CATEGORY_ORDER.slice().sort((a,b)=>a.localeCompare(b)).map(c=>`<option value="${html(c)}" ${state.ownerCatalogCategory===c?'selected':''}>${html(c)}</option>`).join('')}</select></div><div class="photo-library-progress"><div class="photo-library-progress-head"><strong>Product photo library</strong><span>${frontCount}/${activeProducts.length} fronts · ${barcodeCount}/${activeProducts.length} barcodes</span></div><div class="photo-library-progress-track" role="progressbar" aria-label="Products with a front photo" aria-valuenow="${frontCount}" aria-valuemin="0" aria-valuemax="${activeProducts.length}"><span style="width:${activeProducts.length?Math.round(frontCount/activeProducts.length*100):100}%"></span></div></div><div id="productsTable">${productTable()}</div></section>`}
 function productTable(){
  const products=state.products.filter(p=>p.active!==false);
  if(state.ownerCatalogArchivedOnly){
@@ -1222,15 +1238,63 @@ async function enrichApprovedProduct(product,barcodeHint=''){
   persistApprovedCache();
   const changed=(data.fields||[]).filter(x=>['name','brand','barcode','pack_size','description','category','image_url'].includes(x));
   if(changed.length){
-   const previousY=window.scrollY;
-   render();
-   requestAnimationFrame(()=>window.scrollTo({top:previousY,left:0,behavior:'instant'}));
-   warn('Product details improved · Owner-approved price unchanged',true);
+   savedBarcodeScans.clearApproved();
+   deferCatalogRender();
+   state.smartCatalogMessage='Verified product details updated · price protected';
+   const status=document.querySelector('#smartCatalogStatus');
+   if(status)status.textContent=state.smartCatalogMessage;
+   if(!catalogAuditRunning)warn('Product details improved · Owner-approved price unchanged',true);
   }
   return true;
  }catch{return false}
 }
-window.JohairahCatalogEnrichment={enrichApprovedProduct};
+let catalogAuditTimer=null,catalogAuditRunning=false;
+const catalogAuditCooldown=new Map();
+function scheduleSmartCatalogAudit(){
+ if(catalogAuditTimer||catalogAuditRunning||!state.profile||state.offline||!navigator.onLine)return;
+ if(navigator.connection?.saveData)return;
+ catalogAuditTimer=setTimeout(()=>{
+  catalogAuditTimer=null;void runSmartCatalogAudit();
+ },8000);
+}
+async function runSmartCatalogAudit(){
+ if(catalogAuditRunning||!state.profile||state.offline||!navigator.onLine)return;
+ catalogAuditRunning=true;
+ const userId=state.user?.id||'team',storageKey='jhb-smart-catalog-audit-v61:'+userId;
+ let stored={};
+ try{stored=JSON.parse(localStorage.getItem(storageKey)||'{}')||{};}catch{}
+ const now=Date.now();
+ const candidates=state.products.filter(p=>needsCatalogAudit(p)&&
+  now-Number(stored[p.id]||catalogAuditCooldown.get(p.id)||0)>=12*60*60*1000)
+  .sort((a,b)=>Number(Boolean(b.barcode))-Number(Boolean(a.barcode))||
+    Number(!b.brand)-Number(!a.brand)||String(a.id).localeCompare(String(b.id)));
+ const picked=candidates.slice(0,4);
+ if(picked.length){
+  state.smartCatalogMessage='Checking incomplete products in the background';
+  const status=document.querySelector('#smartCatalogStatus');
+  if(status)status.textContent=state.smartCatalogMessage;
+ }
+ let improved=0;
+ try{
+  for(const p of picked){
+   if(!state.profile||state.offline||!navigator.onLine)break;
+   if(document.visibilityState!=='visible'||document.querySelector('.modalcover,dialog[open]'))break;
+   catalogAuditCooldown.set(p.id,Date.now());stored[p.id]=Date.now();
+   try{localStorage.setItem(storageKey,JSON.stringify(stored));}catch{}
+   if(await enrichApprovedProduct(p))improved++;
+   await new Promise(resolve=>setTimeout(resolve,1300));
+  }
+ }finally{
+  catalogAuditRunning=false;
+  if(picked.length){
+   state.smartCatalogMessage=improved?improved+' product'+(improved===1?'':'s')+' improved automatically':
+     'Smart catalog checks completed';
+   const status=document.querySelector('#smartCatalogStatus');
+   if(status)status.textContent=state.smartCatalogMessage;
+  }
+ }
+}
+window.JohairahCatalogEnrichment={enrichApprovedProduct,runSmartCatalogAudit};
 function exactStoreMatches(code){
  const query=code.toLowerCase();
  return state.products.filter(product=>product.active!==false&&
