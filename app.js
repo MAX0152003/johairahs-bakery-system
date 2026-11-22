@@ -1137,21 +1137,93 @@ document.addEventListener('click',event=>{
  chooseBrandReference(found);
 });
 // Verified public references improve an existing approved SKU rather than creating a duplicate.
+// A public listing can improve an approved item, but must not create a duplicate SKU.
 function approvedProductForPublicReference(ref){
  const barcode=String(ref?.code||'').trim();
+ const pack=canonicalPack(ref?.quantity||extractPack(ref?.product_name||''));
  const products=state.products.filter(p=>p.active!==false&&!p.merged_into);
  if(validGtin(barcode)){
-  const exact=products.filter(p=>validGtin(p.barcode)&&barcodeEquivalent(p.barcode,barcode));
+  const exact=products.filter(p=>validGtin(p.barcode)&&barcodeEquivalent(p.barcode,barcode)&&
+   (!pack||!canonicalPack(p.pack_size||p.name)||canonicalPack(p.pack_size||p.name)===pack));
   if(exact.length===1)return exact[0];
   if(exact.length>1)return null;
  }
- const name=variantKey(ref?.product_name),pack=variantKey(ref?.quantity||extractPack(ref?.product_name||''));
- const brand=variantKey(ref?.brands);
- if(!name||!pack||!brand)return null;
- const matches=products.filter(p=>variantKey(p.name)===name&&
-  variantKey(p.pack_size||extractPack(p.name))===pack&&variantKey(p.brand)===brand&&
-  (!barcode||!validGtin(p.barcode)||barcodeEquivalent(p.barcode,barcode)));
- return matches.length===1?matches[0]:null;
+ const refName=variantKey(withoutPack(ref?.product_name||''));
+ const refBrand=variantKey(String(ref?.brands||'').split(',')[0]);
+ if(!refName||!pack)return null;
+ const choices=products.filter(p=>{
+  if(canonicalPack(p.pack_size||p.name)!==pack)return false;
+  if(variantKey(withoutPack(p.name))!==refName)return false;
+  const productBrand=variantKey(p.brand);
+  // Brand-less retail records must still visibly include the approved brand in the full name.
+  if(!refBrand&&productBrand&&!refName.startsWith(productBrand+' ')&&refName!==productBrand)return false;
+  return !refBrand||!productBrand||refBrand===productBrand;
+ });
+ return choices.length===1?choices[0]:null;
+}
+const retailPhotoCheckAt=new Map();
+function verifiedRetailPhoto(ref){
+ const hosts={
+  'Iloilo Supermart':['store.iloilosupermart.com','/wp-content/uploads/'],
+  'Emmaflor Drugstore':['static.wixstatic.com','/media/'],
+  'MerryMart Wholesale':['ddmmw-assets.s3.ap-southeast-1.amazonaws.com','/products/']
+ };
+ const source=hosts[ref?.image_source||ref?.source];
+ if(!source)return '';
+ const safe=safeReferenceUrl(ref?.image_url);
+ if(!safe)return '';
+ try{const u=new URL(safe);return u.hostname===source[0]&&u.pathname.startsWith(source[1])?safe:''}catch{return ''}
+}
+function imageSize(url){
+ return new Promise(resolve=>{
+  if(!url)return resolve(null);
+  const picture=new Image();let complete=false;
+  const finish=value=>{if(complete)return;complete=true;clearTimeout(timer);picture.onload=null;picture.onerror=null;resolve(value)};
+  const timer=setTimeout(()=>finish(null),4700);
+  picture.onload=()=>finish({width:picture.naturalWidth,height:picture.naturalHeight});
+  picture.onerror=()=>finish(null);
+  picture.referrerPolicy='no-referrer';picture.src=url;
+ });
+}
+async function improveApprovedRetailPhoto(product,ref){
+ if(!owner()||!db||state.offline||!navigator.onLine||!product||state.productPhotos.some(x=>x.product_id===product.id))return false;
+ if(approvedProductForPublicReference(ref)?.id!==product.id)return false;
+ const proposed=verifiedRetailPhoto(ref);
+ if(!proposed||proposed===product.image_url)return false;
+ const key=product.id+'|'+proposed;
+ if(Date.now()-(retailPhotoCheckAt.get(key)||0)<30*60*1000)return false;
+ retailPhotoCheckAt.set(key,Date.now());
+ const [newPhoto,previous]=await Promise.all([imageSize(proposed),imageSize(product.image_url)]);
+ if(!newPhoto||Math.min(newPhoto.width,newPhoto.height)<140||Math.max(newPhoto.width,newPhoto.height)<360)return false;
+ const current=String(product.image_url||'').trim();
+ if(current){
+  const source=String(product.image_source_url||'');
+  // Never replace an Owner-chosen photo or a photo with unknown provenance.
+  if(!/open(?:food|products|beauty|petfood)facts\.org|daily\.com\.ph|iloilosupermart\.com|emmaflordrug\.com|merrymartwholesale\.com/i.test(source))
+   return false;
+  if(!previous?.width||!previous?.height||
+    newPhoto.width*newPhoto.height<previous.width*previous.height*1.35 ||
+    Math.max(newPhoto.width,newPhoto.height)<Math.max(previous.width,previous.height)*1.1)return false;
+ }
+ if(!owner()||state.offline||state.productPhotos.some(x=>x.product_id===product.id))return false;
+ const latest=state.products.find(p=>p.id===product.id);
+ if(!latest||String(latest.image_url||'').trim()!==current)return false;
+ const sourceUrl=safeReferenceUrl(ref.image_source_url||ref.source_url);
+ if(!sourceUrl)return false;
+ try{
+  let query=db.from('products').update({image_url:proposed,image_source_url:sourceUrl})
+   .eq('id',product.id).eq('active',true);
+  query=current?query.eq('image_url',current):query.is('image_url',null);
+  const {data,error}=await query.select('id,image_url,image_source_url').maybeSingle();
+  if(error||!data)return false;
+  state.products=state.products.map(p=>p.id===product.id?{...p,...data}:p);
+  if(state.lookup?.id===product.id)state.lookup={...state.lookup,...data};
+  persistApprovedCache();deferCatalogRender();
+  state.smartCatalogMessage='A matched retailer photo improved an approved product';
+  const status=document.querySelector('#smartCatalogStatus');
+  if(status)status.textContent=state.smartCatalogMessage;
+  return true;
+ }catch{return false}
 }
 function improveCatalogFromPublicReferences(references){
  const seen=new Set();
@@ -1159,8 +1231,10 @@ function improveCatalogFromPublicReferences(references){
   const product=approvedProductForPublicReference(ref);
   if(!product||seen.has(product.id))continue;
   seen.add(product.id);
-  // Server-side catalog-enrich validates structured evidence and protects approved prices.
+  // Product metadata changes stay under the server's verification rules.
   void enrichApprovedProduct(product,validGtin(ref.code)?String(ref.code):'');
+  // Retailer photos are only applied to exact matches with better resolution.
+  if(owner())void improveApprovedRetailPhoto(product,ref);
  }
 }
 function lookupResults(){
