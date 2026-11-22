@@ -1,16 +1,19 @@
 /** Free, explainable category suggestions and conservative discovery filtering.
  * These are deterministic aids, not claims of AI verification or retail price accuracy.
  */
-export const CATEGORY_ORDER=['Drinks','Canned Goods','Noodles','Ingredients','Seasonings','Snacks','Bread & Bakery','Dairy & Chilled','Rice & Grains','Personal Care','Cleaning Supplies','Other'];
+export const CATEGORY_ORDER=['Drinks','Canned Goods','Noodles','Ingredients','Seasonings','Snacks','Bread & Bakery','Dairy & Chilled','Frozen & Ice Cream','Rice & Grains','Eggs & Fresh','Meat & Seafood','Personal Care','Cleaning Supplies','Other'];
 const rules=[
  ['Drinks', /\b(coke|coca cola|pepsi|sprite|royal|fanta|mountain dew|7 ?up|juice|soft ?drink|soda|water|coffee|kopiko|great taste|nescafe|milo|tea|drink|gatorade|c2|zesto|yakult)\b/i],
  ['Canned Goods', /\b(canned|sardine|tuna|corned beef|meat loaf|meatloaf|spam|vienna sausage|century tuna|555|argentina|purefoods canned|luncheon meat)\b/i],
  ['Noodles', /\b(noodle|pancit|pansit|canton|lucky me|payless|yakisoba|ramen|bihon|sotanghon|misua|instant mami|cup noodles|indomie)\b/i],
  ['Seasonings', /\b(seasoning|asin|salt|pepper|sinigang|magic sarap|ajinomoto|msg|patis|fish sauce|soy sauce|suka|vinegar|bouillon|knorr cube|oyster sauce|tamarind mix|soup mix|mama sita)\b/i],
  ['Bread & Bakery', /\b(bread|loaf|pandesal|pan de sal|cake|cookie|bun|ensaymada|mamon|hopia|pastry|roll|biscuit)\b/i],
- ['Dairy & Chilled', /\b(milk|cheese|butter|yogurt|yoghurt|cream|margarine|evaporated|condensed|ice cream)\b/i],
- ['Ingredients', /\b(flour|harina|sugar|asukal|baking|yeast|cocoa|cornstarch|starch|cooking oil|vegetable oil|shortening|vanilla|gelatin|baking powder|baking soda)\b/i],
- ['Rice & Grains', /\b(rice|bigas|oats|oatmeal|cereal|cornflakes|munggo|beans|grain)\b/i],
+ ['Dairy & Chilled', /\b(milk|cheese|butter|yogurt|yoghurt|margarine|evaporated|condensed|fresh cream)\b/i],
+ ['Frozen & Ice Cream', /\b(ice ?cream|sorbetes|gelato|sorbet|frozen|popsicle|ice pop|frozen dessert)\b/i],
+ ['Eggs & Fresh', /\b(eggs?|itlog|vegetables?|fruits?|onions?|potatoes?|carrots?|tomatoes?|garlic|ginger|bananas?|saging)\b/i],
+ ['Meat & Seafood', /\b(chicken|beef|pork|meat|fish|shrimp|prawns?|seafood|manok|baboy|baka)\b/i],
+ ['Ingredients', /\b(flour|harina|all purpose|bread flour|cake flour|corn flour|sugar|asukal|baking|yeast|cocoa|cornstarch|starch|cooking oil|vegetable oil|shortening|vanilla|gelatin|baking powder|baking soda)\b/i],
+ ['Rice & Grains', /\b(rice|bigas|malagkit|sinandomeng|dinorado|jasmine rice|brown rice|oats|oatmeal|cereal|cornflakes|munggo|beans|grain)\b/i],
  ['Snacks', /\b(chips|chippy|piattos|nova|cracker|candy|chocolate|wafer|peanut|nuts|chicharon|potato crisp|snack|marshmallow)\b/i],
  ['Personal Care', /\b(shampoo|soap|toothpaste|toothbrush|deodorant|lotion|conditioner|feminine|diaper|tissue|alcohol|sanitary)\b/i],
  ['Cleaning Supplies', /\b(detergent|dishwashing|laundry|bleach|fabric softener|dish soap|zonrox|downy|ariel|tide|surf|breeze|cleaner|disinfectant)\b/i]
@@ -40,12 +43,13 @@ export function suggestCategory(item,examples=[]){
  return {category:'Other',confidence:'unknown',reason:'No reliable category clue',source:'local rules'};
 }
 export function categoryOf(p){const existing=String(p?.category||'').trim();return CATEGORY_ORDER.includes(existing)?existing:suggestCategory(p).category}
+const searchNormalize=value=>normalize(value).replace(/\bice\s+cream\b/g,'icecream').replace(/\bsorbetes\b/g,'icecream').replace(/\bbigas\b/g,'rice').replace(/\bharina\b/g,'flour').replace(/\bitlog\b/g,'egg').replace(/\bgatas\b/g,'milk');
 export function groupCatalog(items,search='',category='All'){
- const q=normalize(search),words=q.split(' ').filter(Boolean);
+ const q=searchNormalize(search),words=q.split(' ').filter(Boolean);
  const list=(Array.isArray(items)?items:[]).filter(x=>x?.active!==false).filter(x=>{
   const c=categoryOf(x);if(category!=='All'&&c!==category)return false;
   if(!words.length)return true;
-  const hay=normalize([x.name,x.sku,x.barcode,x.pack_size,...(x.aliases||[])].join(' '));
+  const hay=searchNormalize([x.name,x.brand,x.sku,x.barcode,x.pack_size,...(x.aliases||[])].join(' '));
   return words.every(w=>hay.includes(w));
  }).sort((a,b)=>categoryOf(a).localeCompare(categoryOf(b))||String(a.name).localeCompare(String(b.name),undefined,{numeric:true}));
  const groups=new Map(CATEGORY_ORDER.map(x=>[x,[]]));for(const p of list)groups.get(categoryOf(p)).push(p);

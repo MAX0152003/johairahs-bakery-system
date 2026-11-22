@@ -117,7 +117,7 @@ export function openProductProposal({db,user,catalog,notify,seed,opener}) {
  function refreshDuplicate(){
   const match=catalogDuplicate();
   duplicateNotice.hidden=!match;
-  if(match)duplicateNotice.querySelector('span').textContent=match.name+' · '+(match.pack_size||match.unit||'Store product')+'. Ask the Owner to edit its details or price.';
+  if(match)duplicateNotice.querySelector('span').textContent=match.name+' · '+(match.pack_size||match.unit||'Store product')+'. Verified scans can fill missing details; only the Owner changes prices.';
   if(!submitting)submit.disabled=Boolean(match);
   return match;
  }
@@ -189,7 +189,16 @@ export function openProductProposal({db,user,catalog,notify,seed,opener}) {
   }
   updateEvidence();
   refreshDuplicate();
-  const duplicate=catalog.some(product=>product.active!==false&&validGtin(item.code)&&barcodeEquivalent(product.barcode,item.code));
+  const existing=catalog.find(product=>product.active!==false&&validGtin(item.code)&&barcodeEquivalent(product.barcode,item.code));
+  const duplicate=Boolean(existing);
+  if(existing&&db?.functions?.invoke){
+   void db.functions.invoke('catalog-enrich',{body:{product_id:existing.id,barcode_hint:item.code}}).then(({data,error})=>{
+    if(!error&&data?.updated&&data.product){
+     Object.assign(existing,{...data.product,selling_price:existing.selling_price});
+     notify('Existing catalog details improved · selling price unchanged');
+    }
+   }).catch(()=>{});
+  }
   status.replaceChildren(basis+'. ',...(safeReferenceUrl(item.source_url)?[sourceLink(item.source_url,item.source||'View product source'),'. ']:[]),
    duplicate?'This barcode already appears in the store catalog.':referencePrice(item)?'Review the filled details.':'Enter an estimate if a price is unavailable.');
  }

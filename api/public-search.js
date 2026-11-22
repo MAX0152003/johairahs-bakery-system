@@ -228,31 +228,43 @@ async function premiumAllowed(req){
   const p=await fetch(url+'/rest/v1/profiles?select=role,active&user_id=eq.'+encodeURIComponent(data.id),{headers:{Authorization:`Bearer ${token}`,apikey:publicKey,Accept:'application/json'},signal:AbortSignal.timeout(3200)});
   if(!p.ok)return false;const records=await p.json();return Array.isArray(records)&&records.some(x=>x.active&&['staff','owner'].includes(x.role));}catch{return false}
 }
+// Alias expansion never creates products or prices: it only improves real source lookups.
+function canonicalSearch(q){
+ let s=String(q||'').trim().replace(/\bicecream\b/gi,'ice cream');
+ for(const [pattern,replacement] of [
+  [/\bbigas\b/gi,'rice'],[/\bharina\b/gi,'flour'],[/\bsorbetes\b/gi,'ice cream'],
+  [/\bitlog\b/gi,'eggs'],[/\bgatas\b/gi,'milk'],[/\basukal\b/gi,'sugar'],
+  [/\bmantika\b/gi,'cooking oil'],[/\bmalagkit\b/gi,'glutinous rice'],
+  [/\bsaging\b/gi,'banana'],[/\bmanok\b/gi,'chicken'],[/\bbaboy\b/gi,'pork']
+ ])s=s.replace(pattern,replacement);
+ return s.replace(/\s+/g,' ').trim().slice(0,90);
+}
 async function collectPublicProducts(q,req){
+ const lookup=canonicalSearch(q);
  const barcodeSearch=codePattern.test(q);
  const now=Date.now();
  while(keywordSearchTimes.length&&keywordSearchTimes[0]<now-60000)keywordSearchTimes.shift();
  // Keep keyword requests below the public providers' search limit.
  const limited=!barcodeSearch&&keywordSearchTimes.length>=8;
  if(!barcodeSearch&&!limited)keywordSearchTimes.push(now);
- const foodLookup=limited?Promise.resolve([]):foodFacts(q);
+ const foodLookup=limited?Promise.resolve([]):foodFacts(lookup);
  // Look up prices while the other sources load, and reuse these observations for card recovery.
  const priced=barcodeSearch?openPrice(q):foodLookup.then(async items=>{
   await Promise.all(items.slice(0,4).map(async p=>{p.public_price=await openPrice(p.code);}));
  });
  const [food,benchmark,retail,barcodePrice]=await Promise.all([
-  foodLookup,barcodeSearch?[]:pinoy(q),barcodeSearch||limited?[]:daily(q),priced
+  foodLookup,barcodeSearch?[]:pinoy(lookup),barcodeSearch||limited?[]:daily(lookup),priced
  ]);
  const hasPublicResults=food.length>0||benchmark.length>0||retail.length>0;
  let extra=[];if(!FREE_AI_ONLY && process.env.ENABLE_PAID_SEARCH==='true' && q.length>=6 && (process.env.BRAVE_SEARCH_API_KEY||process.env.GEMINI_API_KEY||process.env.OPENAI_API_KEY)&&await premiumAllowed(req)){
   const parts=await Promise.all([process.env.BRAVE_SEARCH_API_KEY?brave(q):[],process.env.ENABLE_GEMINI_WEB_SEARCH==='true'&&!hasPublicResults&&process.env.GEMINI_API_KEY?geminiSearch(q):[],!hasPublicResults&&process.env.OPENAI_API_KEY?openAISearch(q):[]]);extra=parts.flat();
  }
- const products=merge([...food,...retail,...benchmark,...extra],q);
+ const products=merge([...food,...retail,...benchmark,...extra],lookup);
  for(const p of products){
   if(barcodePrice)p.public_price={...barcodePrice,match_basis:'barcode'};
   if(p.public_price?.kind==='observed'&&!p.public_price.match_basis)p.public_price={...p.public_price,match_basis:'barcode'};
   const exact=barcodeSearch&&sameBarcode(p.code,q);
-  const searchedPack=packKey(q),listedPack=packKey(productSize(p));
+  const searchedPack=packKey(lookup),listedPack=packKey(productSize(p));
   const packMatches=Boolean(searchedPack&&searchedPack===listedPack);
   p.match_basis=exact?'exact_barcode':packMatches?'name_and_pack':'name_only';
   p.match_confidence=exact?'Barcode matches the search':packMatches?'Matched name and pack size · check variant':'Name match · check brand and pack size';
@@ -317,4 +329,4 @@ module.exports=async(req,res)=>{
  }catch{return reply(res,502,{error:'Public product sources are temporarily unavailable.'});}
 };
 module.exports.lookupReferenceDetails=lookupReferenceDetails;
-module.exports._test={parsePinoyPriceList,score,merge,firstSize,parseSnippetPrice,sameBarcode,parseDailyProduct,dailySearchLinks};
+module.exports._test={parsePinoyPriceList,score,merge,firstSize,parseSnippetPrice,sameBarcode,parseDailyProduct,dailySearchLinks,canonicalSearch};

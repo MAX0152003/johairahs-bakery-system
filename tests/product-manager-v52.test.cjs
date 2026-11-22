@@ -38,11 +38,12 @@ test('Delete is non-destructive, owner-gated and protects stock and draft receip
 });
 test('PWA and responsive manager version match',()=>{
  const html=read('index.html'),sw=read('sw.js'),css=read('product-manager-v52.css');
- assert.match(html,/app-build" content="52"/);
- for(const asset of ['/app.js?v=52','/product-manager-v52.css?v=52']){
+ const version=html.match(/app-build" content="(\d+)"/)?.[1];
+ assert.ok(Number(version)>=52);
+ for(const asset of ['/app.js?v='+version,'/product-manager-v52.css?v=52']){
   assert.ok(html.includes(asset));assert.ok(sw.includes(asset));
  }
- assert.match(sw,/johairahs-shell-v52/);
+ assert.ok(sw.includes('johairahs-shell-v'+version));
  assert.match(css,/@media\(max-width:560px\)/);
  assert.match(css,/object-fit:contain!important/);
 });
