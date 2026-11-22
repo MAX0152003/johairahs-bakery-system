@@ -11,7 +11,7 @@ export function openProductProposal({db,user,catalog,notify,seed,opener}) {
  dialog.className='staff-draft-dialog';
  dialog.setAttribute('aria-labelledby','productProposalTitle');
  dialog.innerHTML=`
-  <header class="staff-draft-dialog-head"><h3 id="productProposalTitle">Suggest a product</h3>
+  <header class="staff-draft-dialog-head"><div><h3 id="productProposalTitle">Suggest a product</h3><small>Smart autofill from your product information</small></div>
    <button type="button" class="staff-draft-close" aria-label="Close product form">✕</button></header>
   <form class="staff-draft-form">
    <div class="staff-draft-fields">
@@ -21,7 +21,8 @@ export function openProductProposal({db,user,catalog,notify,seed,opener}) {
     <div class="staff-draft-wide staff-upload-preview" hidden><img alt="Uploaded product preview"><div><strong></strong><small></small></div></div>
     <div class="staff-draft-wide staff-photo-quality" role="status" hidden></div>
     <details class="staff-draft-wide staff-scan-guide"><summary>Scan Quality Guide</summary>
-     <p>Use good, even lighting and keep the barcode or front label sharp. Tilt glossy packaging to remove glare, show the full pack, and hold still. If text is unclear, try another photo or enter the name and size manually.</p>
+      <div class="staff-guide-chips"><span>✓ Good light</span><span>✓ No glare</span><span>✓ Full label</span></div>
+      <p>For unclear scans, hold still, improve focus, or upload another photo.</p>
     </details>
     <label class="staff-draft-wide staff-background-choice" hidden><input type="checkbox" id="staffRemoveBackground"> Remove plain photo background</label>
    </div>
@@ -43,8 +44,7 @@ export function openProductProposal({db,user,catalog,notify,seed,opener}) {
      <small id="proposalPriceSource">A matched public PHP price may fill this field. If unavailable, enter your estimate for Owner review.</small></label>
     <label class="staff-draft-wide">Product details<textarea name="description" maxlength="900" rows="2" placeholder="Description or variant"></textarea></label>
    </div>
-   <p>The Owner reviews the suggestion and confirms the selling price.</p>
-   <button type="submit" class="staff-draft-submit">Send for Owner approval</button>
+   <button type="submit" class="staff-draft-submit">Submit for Owner approval</button>
   </form>`;
  document.body.append(dialog);
  const form=dialog.querySelector('form');
@@ -57,6 +57,37 @@ export function openProductProposal({db,user,catalog,notify,seed,opener}) {
  const uploadPreview=form.querySelector('.staff-upload-preview'),uploadImage=uploadPreview.querySelector('img');
  const uploadTitle=uploadPreview.querySelector('strong'),uploadHelp=uploadPreview.querySelector('small');
  const backgroundChoice=form.querySelector('#staffRemoveBackground'),submit=form.querySelector('[type=submit]');
+ // Recompose the existing controls into the compact visual proposal workflow.
+ // Inputs keep their original names and validation; only their positions change.
+ const firstFields=form.querySelectorAll('.staff-draft-fields')[0];
+ const detailFields=form.querySelectorAll('.staff-draft-fields')[1];
+ const brandLabel=field('brand').closest('label');
+ const priceLabel=field('estimated_price').closest('label');
+ detailFields.classList.add('staff-smart-details');
+ detailFields.prepend(field('product_name').closest('label'));
+ detailFields.insertBefore(field('pack_size').closest('label'),brandLabel);
+ detailFields.insertBefore(field('category').closest('label'),brandLabel);
+ detailFields.insertBefore(field('barcode').closest('label'),priceLabel);
+ const hero=document.createElement('div');
+ hero.className='staff-smart-hero';
+ hero.innerHTML='<div class="staff-smart-photo-placeholder" aria-label="A clear product photo will appear here"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8" cy="9" r="1.6"/><path d="m3 17 5-5 4 3 3-4 6 6"/></svg><span>Add a product photo or find a matching public image</span></div>';
+ const placeholder=hero.querySelector('.staff-smart-photo-placeholder');
+ const badge=document.createElement('span');
+ badge.className='staff-smart-filled-badge';
+ badge.textContent='✦ Available details filled automatically';
+ badge.hidden=true;
+ hero.append(uploadPreview,photoPreview,badge);
+ form.prepend(hero);
+ const scanGuide=firstFields.querySelector('.staff-scan-guide');
+ form.insertBefore(detailFields,form.querySelector('.staff-autofill-bar'));
+ form.insertBefore(scanGuide,submit);
+ function refreshHero(){
+  const photoShown=!uploadPreview.hidden||!photoPreview.hidden;
+  placeholder.hidden=photoShown;
+  const fields=['product_name','brand','pack_size','category','barcode','estimated_price'];
+  badge.hidden=!fields.some(name=>generated.has(name)&&field(name).value===generated.get(name));
+ }
+ refreshHero();
  const generated=new Map();
  const brokenPhotos=new Set();
  let revision=0,previewRevision=0,timer,controller,uploadUrl='',submitting=false;
@@ -84,6 +115,7 @@ export function openProductProposal({db,user,catalog,notify,seed,opener}) {
   localHint.textContent=filled.length?
    'Suggested from your text: '+filled.map(name=>name==='pack_size'?'pack size':'category').join(' and ')+'. Confirm before submitting.':
    'Exact product details, photo and price need a matching public source. Owner approves the final selling price.';
+  refreshHero();
  }
  function sourceLink(url,text){
   const link=document.createElement('a');
@@ -102,11 +134,12 @@ export function openProductProposal({db,user,catalog,notify,seed,opener}) {
   const src=safeReferenceUrl(matched?.image_url||matched?.image_front_small_url);
   const show=Boolean(src&&!removedPhoto&&!brokenPhotos.has(src)&&!uploaded.files?.length);
   photoPreview.hidden=!show;
-  if(!show){photoImg.removeAttribute('src');return;}
+  if(!show){photoImg.removeAttribute('src');refreshHero();return;}
   if(photoImg.getAttribute('src')!==src)photoImg.src=src;
   const link=safeReferenceUrl(matched.image_source_url||matched.source_url);
   if(link)photoSource.href=link;else photoSource.removeAttribute('href');
   photoSource.textContent=matched.image_source||matched.source||'Photo source';
+  refreshHero();
  }
  function current(version){return version===revision&&dialog.open&&!submitting;}
  function useMatch(item,basis,version){
@@ -203,7 +236,7 @@ export function openProductProposal({db,user,catalog,notify,seed,opener}) {
  async function updateUploadPreview(){
   const file=uploaded.files?.[0],version=++previewRevision;
   if(uploadUrl)URL.revokeObjectURL(uploadUrl);
-  uploadUrl='';uploadPreview.hidden=true;uploadImage.removeAttribute('src');
+  uploadUrl='';uploadPreview.hidden=true;uploadImage.removeAttribute('src');refreshHero();
   backgroundChoice.closest('label').hidden=!file;
   if(!file||!imageTypes.includes(file.type))return;
   let shown=file,removed=false;
@@ -216,7 +249,7 @@ export function openProductProposal({db,user,catalog,notify,seed,opener}) {
    uploadHelp.textContent=removed?'Review before submitting.':'Full package shown.';
   }catch{uploadTitle.textContent='Original photo retained';uploadHelp.textContent='The whole package is preserved.';}
   if(version!==previewRevision||!dialog.open)return;
-  uploadUrl=URL.createObjectURL(shown);uploadImage.src=uploadUrl;uploadPreview.hidden=false;
+  uploadUrl=URL.createObjectURL(shown);uploadImage.src=uploadUrl;uploadPreview.hidden=false;refreshHero();
  }
  backgroundChoice.onchange=()=>void updateUploadPreview();
  async function analyzeUpload(){
@@ -287,7 +320,7 @@ export function openProductProposal({db,user,catalog,notify,seed,opener}) {
    if(error)throw error;
    dialog.close();notify('Product suggestion sent for Owner approval.');
   }catch(error){status.textContent='Could not submit the suggestion. '+error.message;}
-  finally{submitting=false;submit.disabled=false;submit.textContent='Send for Owner approval';}
+  finally{submitting=false;submit.disabled=false;submit.textContent='Submit for Owner approval';}
  };
  function close(){if(!submitting)dialog.close();}
  dialog.querySelector('.staff-draft-close').onclick=close;
