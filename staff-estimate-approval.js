@@ -1,7 +1,5 @@
-/* V49 · Restored compact Owner review of explicitly submitted Staff estimates.
-   Preview / Apply never submits. Compare duplicates only when relevant.
-   All approvals require Owner confirmation and the existing Owner-only RPC.
-*/
+/* V50 · Compact, owner-only Staff estimate approvals. Existing catalog items are
+   merged into their approved records, never inserted a second time. */
 (async()=>{
  const cfg=window.JOHAIRAH_CONFIG||{};
  if(!cfg.url||!cfg.publishableKey)return;
@@ -9,132 +7,154 @@
  const db=createClient(cfg.url,cfg.publishableKey,{auth:{persistSession:true,autoRefreshToken:false,detectSessionInUrl:false}});
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const money=v=>'₱'+Number(v).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
- const secureURL=value=>{try{const u=new URL(String(value||''));return u.protocol==='https:'&&!u.username&&!u.password&&!u.port?u.href:''}catch{return ''}};
- const normalize=v=>String(v??'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
- const barcode=v=>/^(?:\d{8}|\d{12,14})$/.test(String(v||''))?String(v):'';
+ const https=value=>{try{const u=new URL(String(value||''));return u.protocol==='https:'&&!u.username&&!u.password&&!u.port?u.href:''}catch{return ''}};
+ const normalized=v=>String(v??'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
+ const barcode=v=>/^(?:\d{8}|\d{12,14})$/.test(String(v||'').trim())?String(v).trim():'';
  function sameProduct(a,b){
   const x=barcode(a.barcode),y=barcode(b.barcode);
-  if(Boolean(x)!==Boolean(y))return false;
-  if(x&&y)return x===y;
-  return Boolean(normalize(a.pack_size))&&normalize(a.pack_size)===normalize(b.pack_size)&&
-   normalize(a.product_name)===normalize(b.product_name)&&normalize(a.brand)===normalize(b.brand);
+  if(x||y)return Boolean(x&&y&&x===y);
+  return Boolean(normalized(a.pack_size))&&normalized(a.pack_size)===normalized(b.pack_size)&&
+   normalized(a.product_name)===normalized(b.product_name)&&normalized(a.brand)===normalized(b.brand);
  }
- const evidence=item=>Number(Boolean(barcode(item.barcode)))*4+
-  Number(Boolean(secureURL(item.source_url)))*3+
-  Number(Boolean(secureURL(item.draft_photo_url)||secureURL(item.image_url)))*2+
-  Number(Boolean(item.pack_size))*2+
-  Number(Boolean(item.brand))+Number(Boolean(item.description));
- function groupEstimates(items){
-  const pending=items.filter(x=>x.status==='pending').sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)));
+ function existingCatalogProduct(item,catalog){
+  const code=barcode(item.barcode);
+  if(code)return catalog.find(p=>p.active!==false&&barcode(p.barcode)===code)||null;
+  const name=normalized(item.product_name),size=normalized(item.pack_size);
+  if(!name||!size)return null;
+  return catalog.find(p=>p.active!==false&&normalized(p.name)===name&&normalized(p.pack_size)===size)||null;
+ }
+ const quality=item=>4*Number(Boolean(barcode(item.barcode)))+
+  3*Number(Boolean(https(item.source_url)))+2*Number(Boolean(https(item.draft_photo_url)||https(item.image_url)))+
+  2*Number(Boolean(item.pack_size))+Number(Boolean(item.brand));
+ function groupEstimates(data){
+  const items=data.filter(x=>x.status==='pending').sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)));
   const groups=[],used=new Set();
-  for(const x of pending){
-   if(used.has(x.id))continue;
-   const group=[x];used.add(x.id);
-   for(const y of pending){
-    if(used.has(y.id)||!group.every(z=>sameProduct(z,y)))continue;
-    group.push(y);used.add(y.id);
+  for(const item of items){
+   if(used.has(item.id))continue;
+   const group=[item];used.add(item.id);
+   for(const other of items){
+    if(used.has(other.id)||!group.every(x=>sameProduct(x,other)))continue;
+    group.push(other);used.add(other.id);
    }
-   group.sort((a,b)=>evidence(b)-evidence(a)||String(b.created_at).localeCompare(String(a.created_at)));
+   group.sort((a,b)=>quality(b)-quality(a)||String(b.created_at).localeCompare(String(a.created_at)));
    groups.push(group);
   }
   return groups;
  }
- const feedback=message=>{
+ const notify=message=>{
   const target=document.querySelector('#toast');
-  if(target){target.textContent=message;target.classList.add('show');setTimeout(()=>target.classList.remove('show'),4000)}
+  if(target){target.textContent=message;target.classList.add('show');setTimeout(()=>target.classList.remove('show'),3800)}
   else alert(message);
  };
- let busy=false,mountPending=false,ownerId='';
- async function activeOwner(){
+ let busy=false,mountPending=false;
+ async function ownerAccess(){
   const {data:{user},error}=await db.auth.getUser();
   if(error||!user)return false;
   const {data}=await db.from('profiles').select('role,active').eq('user_id',user.id).maybeSingle();
-  ownerId=user.id;
   return data?.role==='owner'&&data?.active===true;
  }
- function itemMarkup(item,compact=false){
-  const photo=secureURL(item.draft_photo_url)||secureURL(item.image_url);
-  const origin=secureURL(item.source_url);
-  const unit=String(item.pack_size||'').trim();
-  return '<div class="staff-estimate-summary">'+
-   (photo?'<img class="staff-estimate-thumb" width="56" height="56" src="'+esc(photo)+'" alt="'+esc(item.product_name)+'" loading="lazy" referrerpolicy="no-referrer"/>':
-    '<span class="staff-estimate-thumb staff-estimate-no-photo" aria-label="No product photo">▧</span>')+
-   '<div class="staff-estimate-desc"><strong>'+esc(item.product_name)+'</strong>'+
-    '<small>'+esc([item.brand,unit].filter(Boolean).join(' · ')||'Size unconfirmed')+'</small>'+
-    (compact?'':'<small>'+(item.barcode?'Barcode '+esc(item.barcode):'Barcode not provided')+
-      (origin?' · <a href="'+esc(origin)+'" target="_blank" rel="noopener noreferrer">Source ↗</a>':'')+'</small>')+'</div>'+
-   '<strong class="staff-estimate-amount">'+money(item.estimated_price)+'</strong></div>';
- }
- function viewGroup(items,index){
-  const best=items[0],card=document.createElement('article');
-  card.className='staff-estimate-item staff-estimate-old-view';
-  const comparison=items.length>1;
-  card.innerHTML=itemMarkup(best)+(comparison?
-   '<details class="staff-estimate-compare"><summary>Compare '+items.length+' Staff estimates</summary>'+
-   '<div class="staff-estimate-choices" role="radiogroup" aria-label="Choose a Staff estimate">'+
-   items.map((x,i)=>'<label class="staff-estimate-choice"><input type="radio" name="staff-estimate-'+index+'" value="'+esc(x.id)+'" '+(i===0?'checked':'')+'/>'+
-    '<span>'+money(x.estimated_price)+' · '+esc(x.product_name)+(x.barcode?' · '+esc(x.barcode):'')+'</span>'+
-    (i===0?'<small>Best source details</small>':'')+'</label>').join('')+'</div></details>':'')+
-   '<div class="staff-estimate-actions">'+
-   '<button type="button" class="staff-estimate-confirm">Approve & add to catalog</button>'+
-   '<button type="button" class="staff-estimate-decline">Reject</button></div>';
-  const selected=()=>items.find(x=>x.id===card.querySelector('input[type=radio]:checked')?.value)||items[0];
-  const approve=card.querySelector('.staff-estimate-confirm'),decline=card.querySelector('.staff-estimate-decline');
-  approve.onclick=()=>void review(selected(),true,approve,decline);
-  decline.onclick=()=>void review(selected(),false,approve,decline);
-  return card;
+ function renderRow(items,index){
+  const chosen=items[0],price=Number(chosen.estimated_price),suspicious=price<2;
+  const photo=https(chosen.draft_photo_url)||https(chosen.image_url);
+  const article=document.createElement('article');
+  article.className='staff-estimate-row';
+  article.innerHTML=
+   '<div class="staff-estimate-line">'+
+    (photo?'<img class="staff-estimate-photo" src="'+esc(photo)+'" alt="" width="42" height="44" loading="lazy" referrerpolicy="no-referrer">':
+      '<span class="staff-estimate-photo staff-estimate-placeholder" aria-hidden="true">▧</span>')+
+    '<div class="staff-estimate-info"><strong title="'+esc(chosen.product_name)+'">'+esc(chosen.product_name)+'</strong>'+
+     '<small>'+esc([chosen.brand,chosen.pack_size].filter(Boolean).join(' · ')||'Check product size')+'</small></div>'+
+    '<span class="staff-estimate-price'+(suspicious?' price-warning':'')+'" title="'+(suspicious?'Unusually low estimate—confirm price':'Staff suggested price')+'">'+
+      money(price)+'</span></div>'+
+   (items.length>1?'<details class="staff-estimate-compare"><summary>'+items.length+' estimates · choose one</summary>'+
+    '<div class="staff-estimate-options" role="radiogroup" aria-label="Choose Staff estimate">'+
+      items.map((item,i)=>'<label><input type="radio" name="staff-estimate-'+index+'" value="'+esc(item.id)+'" '+(i===0?'checked':'')+'>'+
+       '<span>'+money(item.estimated_price)+' · '+esc(item.product_name)+'</span></label>').join('')+
+    '</div></details>':'')+
+   '<div class="staff-estimate-foot">'+
+    (https(chosen.source_url)?'<a href="'+esc(https(chosen.source_url))+'" target="_blank" rel="noopener noreferrer" aria-label="View source for '+esc(chosen.product_name)+'">Source ↗</a>':'<span></span>')+
+    '<div class="staff-estimate-actions"><button type="button" class="estimate-approve" aria-label="Approve '+esc(chosen.product_name)+'">✓ Approve</button>'+
+     '<button type="button" class="estimate-reject" aria-label="Reject '+esc(chosen.product_name)+'">Reject</button></div>'+
+   '</div>';
+  const picked=()=>items.find(x=>x.id===article.querySelector('input[type=radio]:checked')?.value)||items[0];
+  const approve=article.querySelector('.estimate-approve'),reject=article.querySelector('.estimate-reject');
+  approve.onclick=()=>void review(picked(),true,approve,reject);
+  reject.onclick=()=>void review(picked(),false,approve,reject);
+  return article;
  }
  async function loadQueue(){
-  const container=document.querySelector('#staffEstimateItems');if(!container)return;
-  const {data,error}=await db.from('staff_price_estimates').select('*')
-   .eq('status','pending').eq('submission_action','explicit_staff_estimate').order('created_at',{ascending:false}).limit(250);
-  if(!container.isConnected)return;
-  if(error){container.textContent='Estimates unavailable: '+error.message;return}
-  const groups=groupEstimates(data||[]);
+  const list=document.querySelector('#staffEstimateItems');
+  if(!list||!list.isConnected)return;
   const count=document.querySelector('#staffEstimateCount');
-  if(count)count.textContent=groups.length+' pending product'+(groups.length===1?'':'s');
-  container.replaceChildren();
-  if(!groups.length){
-   const p=document.createElement('p');p.className='staff-estimate-empty';p.textContent='No pending Staff estimates.';
-   container.append(p);return;
+  if(count)count.textContent='Checking…';
+  let merged=0,reconcileError=null;
+  const resolved=await db.rpc('resolve_existing_staff_estimates');
+  if(resolved.error)reconcileError=resolved.error;
+  else merged=Number(resolved.data)||0;
+  const [estimates,products]=await Promise.all([
+   db.from('staff_price_estimates').select('*').eq('status','pending').eq('submission_action','explicit_staff_estimate').order('created_at',{ascending:false}).limit(250),
+   db.from('products').select('id,name,barcode,pack_size,active').eq('active',true)
+  ]);
+  if(!list.isConnected)return;
+  if(estimates.error||products.error){
+   list.textContent='Unable to load estimates. Try Refresh.';
+   if(count)count.textContent='Connection error';
+   return;
   }
-  groups.forEach((group,i)=>container.append(viewGroup(group,i)));
+  const withoutDuplicates=(estimates.data||[]).filter(x=>!existingCatalogProduct(x,products.data||[]));
+  const groups=groupEstimates(withoutDuplicates);
+  if(count)count.textContent=groups.length+' awaiting approval';
+  list.replaceChildren();
+  if(!groups.length){
+   const empty=document.createElement('p');empty.className='staff-estimate-empty';
+   empty.textContent='All caught up · no new estimates.';
+   list.append(empty);
+  }else groups.forEach((group,i)=>list.append(renderRow(group,i)));
+  const info=document.querySelector('#staffEstimateFeedback');
+  if(info)info.textContent=reconcileError?'Duplicate reconciliation unavailable. Existing matches are hidden for safety.':
+   merged?merged+' existing catalog match'+(merged===1?'':'es')+' cleared from the queue.':'';
  }
  async function review(item,approve,a,b){
   if(busy||!item)return;
-  if(!await activeOwner())return feedback('Owner approval is required.');
-  let finalPrice=null;
+  if(!await ownerAccess())return notify('Active Owner access required.');
+  let price=null;
   if(approve){
-   const raw=prompt('Confirm selling price for '+item.product_name+' (₱)',String(item.estimated_price));
+   const original=Number(item.estimated_price);
+   const raw=prompt('Owner-approved selling price for '+item.product_name+' (₱)',original>=2?original.toFixed(2):'');
    if(raw===null)return;
-   finalPrice=Number(raw);
-   if(!Number.isFinite(finalPrice)||finalPrice<=0||finalPrice>200000)return feedback('Enter a valid selling price.');
-   if(!confirm('Approve this product at '+money(finalPrice)+'? Matching submissions will be closed.'))return;
+   price=Number(raw.trim());
+   if(!raw.trim()||!Number.isFinite(price)||price<=0||price>200000)return notify('Enter a valid selling price.');
+   if(!confirm('Approve '+item.product_name+' at '+money(price)+'? Matching Staff estimates will close.'))return;
   }else if(!confirm('Reject this selected Staff estimate?'))return;
   busy=true;a.disabled=b.disabled=true;
   try{
-   const {data,error}=approve?
-    await db.rpc('review_staff_estimate_group',{p_id:item.id,p_price:finalPrice}):
+   const result=approve?await db.rpc('review_staff_estimate_group',{p_id:item.id,p_price:price}):
     await db.rpc('review_staff_price_estimate',{p_id:item.id,p_approve:false,p_price:null});
-   if(error)throw error;
-   feedback(approve?'Product approved'+(data?.duplicates_closed?' · duplicates closed':'')+'.':'Estimate rejected.');
+   if(result.error)throw result.error;
    await loadQueue();
    window.dispatchEvent(new CustomEvent('jhb:staff-estimates-reviewed'));
-  }catch(error){feedback('Review failed: '+error.message)}
-  finally{busy=false;a.disabled=b.disabled=false}
+   notify(approve?'Approved · catalog updated.':'Estimate rejected.');
+  }catch(error){
+   notify('Review failed: '+error.message);
+   await loadQueue();
+  }finally{busy=false;if(a.isConnected)a.disabled=false;if(b.isConnected)b.disabled=false;}
  }
  async function mount(){
   const form=document.querySelector('#productform');
-  const container=form?.closest('dialog.owner-product-dialog')?.parentElement||form?.parentElement;
-  if(!container||container.matches('dialog')||document.querySelector('#staffEstimateQueue'))return;
-  if(!await activeOwner()||!form.isConnected||!container.isConnected||document.querySelector('#staffEstimateQueue'))return;
+  const parent=form?.parentElement;
+  if(!form||!parent||document.querySelector('#staffEstimateQueue'))return;
+  if(!await ownerAccess()||!form.isConnected||document.querySelector('#staffEstimateQueue'))return;
   const panel=document.createElement('section');
-  panel.id='staffEstimateQueue';
-  panel.className='staff-estimate-queue staff-estimate-restored';
-  panel.innerHTML='<div class="staff-estimate-heading"><h3>Staff price estimates</h3>'+
-   '<button type="button" id="refreshStaffEstimates">Refresh</button></div>'+
-   '<small id="staffEstimateCount">Loading…</small><div id="staffEstimateItems" aria-live="polite">Loading estimates…</div>';
-  container.insertBefore(panel,container.firstChild);
+  panel.id='staffEstimateQueue';panel.className='staff-estimate-v50';
+  panel.setAttribute('aria-label','Pending Staff price estimates');
+  panel.innerHTML='<div class="staff-estimate-header"><div><h3>Staff estimates</h3>'+
+   '<small id="staffEstimateCount">Checking…</small></div>'+
+   '<button type="button" id="refreshStaffEstimates" title="Refresh estimates" aria-label="Refresh estimates">'+
+    '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">'+
+     '<path d="M20 7v5h-5M4 17v-5h5"/><path d="M6 9a7 7 0 0 1 12-2l2 2M4 15l2 2a7 7 0 0 0 12-2"/></svg></button></div>'+
+   '<div id="staffEstimateItems" aria-live="polite"><p class="staff-estimate-empty">Loading…</p></div>'+
+   '<small id="staffEstimateFeedback" role="status"></small>';
+  parent.insertBefore(panel,form);
   panel.querySelector('#refreshStaffEstimates').onclick=()=>void loadQueue();
   await loadQueue();
  }
@@ -142,7 +162,7 @@
  new MutationObserver(mutations=>{
   if(mountPending||!mutations.some(m=>[...m.addedNodes].some(n=>n.nodeType===1&&(n.id==='productform'||n.querySelector?.('#productform')))))return;
   mountPending=true;
-  setTimeout(()=>{mountPending=false;void mount()},180);
+  setTimeout(()=>{mountPending=false;void mount()},140);
  }).observe(root,{childList:true,subtree:true});
  void mount();
 })();

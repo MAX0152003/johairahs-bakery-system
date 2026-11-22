@@ -1,0 +1,62 @@
+/* V50: single compact review panel. Avoid tall, nested card layouts on phones. */
+#staffEstimateQueue.staff-estimate-v50{
+ box-sizing:border-box!important;display:block!important;min-width:0!important;
+ width:100%!important;max-width:100%!important;margin:0 0 14px!important;
+ padding:10px 12px!important;border:1px solid #e8ddd0!important;border-radius:15px!important;
+ background:#fffdf9!important;box-shadow:none!important;overflow:hidden!important;
+}
+#staffEstimateQueue .staff-estimate-header{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;margin:0 0 7px!important}
+#staffEstimateQueue .staff-estimate-header h3{margin:0!important;font-size:14px!important;line-height:1.25!important;font-weight:800!important;color:#3d3025!important}
+#staffEstimateQueue .staff-estimate-header small{display:block!important;margin-top:2px!important;color:#877769!important;font-size:10px!important}
+#staffEstimateQueue #refreshStaffEstimates{display:grid!important;place-items:center!important;flex:0 0 33px!important;width:33px!important;height:33px!important;min-width:33px!important;min-height:33px!important;margin:0!important;padding:6px!important;border:1px solid #e2d7ca!important;border-radius:9px!important;background:#fff!important;color:#735742!important;cursor:pointer!important}
+#staffEstimateQueue #refreshStaffEstimates svg{width:17px!important;height:17px!important}
+#staffEstimateQueue #staffEstimateItems{display:grid!important;gap:0!important;width:100%!important;min-width:0!important;max-height:326px!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important;scrollbar-width:thin!important}
+#staffEstimateQueue .staff-estimate-row{display:block!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;padding:9px 1px!important;margin:0!important;border:0!important;border-bottom:1px solid #eee7de!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+#staffEstimateQueue .staff-estimate-row:last-child{border-bottom:0!important}
+#staffEstimateQueue .staff-estimate-line{display:flex!important;align-items:center!important;gap:9px!important;width:100%!important;min-width:0!important}
+#staffEstimateQueue .staff-estimate-photo,
+#staffEstimateQueue img.staff-estimate-photo{display:block!important;position:static!important;float:none!important;flex:0 0 39px!important;width:39px!important;height:43px!important;min-width:39px!important;min-height:43px!important;max-width:39px!important;max-height:43px!important;object-fit:contain!important;object-position:center!important;background:#f8f5f0!important;border:1px solid #f1e9e0!important;border-radius:7px!important;padding:0!important;margin:0!important;box-shadow:none!important;transform:none!important}
+#staffEstimateQueue span.staff-estimate-placeholder{display:grid!important;place-items:center!important;color:#a08e7c!important;font-size:17px!important}
+#staffEstimateQueue .staff-estimate-info{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;gap:3px!important;min-width:0!important;overflow:hidden!important}
+#staffEstimateQueue .staff-estimate-info strong{display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;overflow:hidden!important;white-space:normal!important;word-break:break-word!important;font-size:11.5px!important;line-height:1.27!important;font-weight:750!important;color:#342b25!important}
+#staffEstimateQueue .staff-estimate-info small{display:block!important;overflow:hidden!important;white-space:nowrap!important;text-overflow:ellipsis!important;font-size:10px!important;color:#827365!important}
+#staffEstimateQueue .staff-estimate-price{flex:0 0 auto!important;white-space:nowrap!important;align-self:center!important;max-width:85px!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:12px!important;line-height:1.3!important;font-weight:800!important;color:#386b4f!important}
+#staffEstimateQueue .staff-estimate-price.price-warning{color:#ad6830!important}
+#staffEstimateQueue .staff-estimate-foot{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;min-width:0!important;margin-top:5px!important;padding-left:48px!important}
+#staffEstimateQueue .staff-estimate-foot a{font-size:10px!important;text-decoration:none!important;color:#7e6b58!important;white-space:nowrap!important}
+#staffEstimateQueue .staff-estimate-actions{display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:5px!important;flex:0 0 auto!important;margin:0!important;padding:0!important}
+#staffEstimateQueue .staff-estimate-actions button{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:auto!important;min-width:0!important;max-width:none!important;height:29px!important;min-height:29px!important;padding:5px 9px!important;border-radius:8px!important;font-size:10.5px!important;line-height:1!important;font-weight:750!important;white-space:nowrap!important;cursor:pointer!important;box-shadow:none!important}
+#staffEstimateQueue .estimate-approve{background:#4c392c!important;color:#fff!important;border:1px solid #4c392c!important}
+#staffEstimateQueue .estimate-reject{background:#fff!important;color:#806957!important;border:1px solid #ded1c4!important}
+#staffEstimateQueue button:disabled{opacity:.5!important;cursor:wait!important}
+#staffEstimateQueue button:focus-visible,#staffEstimateQueue a:focus-visible{outline:2px solid #a8794d!important;outline-offset:2px!important}
+#staffEstimateQueue .staff-estimate-compare{margin:5px 0 2px 48px!important;padding:6px 8px!important;border:1px solid #ecdfd1!important;border-radius:8px!important;background:#fdfaf6!important}
+#staffEstimateQueue .staff-estimate-compare summary{font-size:10.5px!important;cursor:pointer!important;color:#795640!important;font-weight:750!important}
+#staffEstimateQueue .staff-estimate-options{display:grid!important;gap:4px!important;margin-top:5px!important}
+#staffEstimateQueue .staff-estimate-options label{display:flex!important;align-items:center!important;gap:5px!important;font-size:10.5px!important;line-height:1.3!important;color:#4d4036!important;cursor:pointer!important}
+#staffEstimateQueue .staff-estimate-options input{flex:none!important;width:14px!important;height:14px!important;accent-color:#78543b!important}
+#staffEstimateQueue .staff-estimate-empty{margin:8px 0!important;font-size:11px!important;color:#827365!important}
+#staffEstimateQueue #staffEstimateFeedback{display:block!important;font-size:10px!important;color:#806b5c!important}
+#staffEstimateQueue #staffEstimateFeedback:empty{display:none!important}
+#editExistingProduct .modal{width:min(94vw,580px)!important;max-height:calc(100dvh - 36px)!important;overflow:auto!important}
+#editExistingProduct .edit-product-fields{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+#editExistingProduct .edit-product-fields .field{min-width:0!important}
+#editExistingProduct .edit-product-fields .wide{grid-column:1/-1!important}
+#editExistingProduct input,#editExistingProduct select,#editExistingProduct textarea{box-sizing:border-box!important;width:100%!important;max-width:100%!important}
+#editExistingProduct .edit-product-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+.staff-draft-duplicate{padding:9px 11px;margin:8px 0;border:1px solid #e5cda9;border-radius:10px;background:#fff8ed;color:#6f4c30;font-size:12px}
+.staff-draft-duplicate strong{display:block;margin-bottom:4px}
+.staff-draft-duplicate button{display:inline-flex;margin-top:8px;padding:7px 10px;border:1px solid #bca084;border-radius:8px;background:#fff;color:#66452e;font-weight:700;cursor:pointer}
+@media(max-width:440px){
+ #staffEstimateQueue.staff-estimate-v50{padding:9px 10px!important;margin-bottom:10px!important}
+ #staffEstimateQueue #staffEstimateItems{max-height:304px!important}
+ #staffEstimateQueue .staff-estimate-photo,#staffEstimateQueue img.staff-estimate-photo{flex-basis:36px!important;width:36px!important;height:40px!important;min-width:36px!important;min-height:40px!important;max-width:36px!important;max-height:40px!important}
+ #staffEstimateQueue .staff-estimate-line{gap:7px!important}
+ #staffEstimateQueue .staff-estimate-info strong{font-size:11px!important}
+ #staffEstimateQueue .staff-estimate-price{font-size:11.5px!important}
+ #staffEstimateQueue .staff-estimate-foot{padding-left:43px!important}
+ #staffEstimateQueue .staff-estimate-compare{margin-left:43px!important}
+ #staffEstimateQueue .staff-estimate-actions button{padding:5px 8px!important;font-size:10px!important}
+ #editExistingProduct .edit-product-fields{grid-template-columns:1fr!important}
+}
+@media(prefers-reduced-motion:reduce){#staffEstimateQueue *{transition:none!important;animation:none!important}}

@@ -92,7 +92,37 @@ export function openProductProposal({db,user,catalog,notify,seed,opener}) {
   const fields=['product_name','brand','pack_size','category','barcode','estimated_price'];
   badge.hidden=!fields.some(name=>generated.has(name)&&field(name).value===generated.get(name));
  }
+ // Do not submit a new suggestion when the store already owns this exact item.
+ // Barcode matches are definitive; unbarcoded items require name AND pack size.
+ const normalizedProduct=v=>String(v||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
+ function catalogDuplicate(){
+  const code=String(field('barcode').value||'').trim();
+  if(code)return catalog.find(p=>p.active!==false&&p.barcode&&barcodeEquivalent(p.barcode,code))||null;
+  const name=normalizedProduct(field('product_name').value),size=normalizedProduct(field('pack_size').value);
+  return name&&size?catalog.find(p=>p.active!==false&&normalizedProduct(p.name)===name&&normalizedProduct(p.pack_size)===size)||null:null;
+ }
+ const duplicateNotice=document.createElement('div');
+ duplicateNotice.className='staff-draft-duplicate';duplicateNotice.hidden=true;
+ duplicateNotice.setAttribute('role','status');
+ duplicateNotice.innerHTML='<strong>Already in the store catalog</strong><span></span><button type="button">View catalog product</button>';
+ form.insertBefore(duplicateNotice,submit);
+ duplicateNotice.querySelector('button').onclick=()=>{
+  const match=catalogDuplicate();
+  if(!match)return;
+  dialog.close();if(originatingDialog?.open)originatingDialog.close();
+  document.querySelector('[data-page="catalog"]')?.click();
+  const input=document.querySelector('#staffCatalogSearch');
+  if(input){input.value=match.barcode||match.name;input.dispatchEvent(new Event('input',{bubbles:true}));input.focus({preventScroll:true});}
+ };
+ function refreshDuplicate(){
+  const match=catalogDuplicate();
+  duplicateNotice.hidden=!match;
+  if(match)duplicateNotice.querySelector('span').textContent=match.name+' · '+(match.pack_size||match.unit||'Store product')+'. Ask the Owner to edit its details or price.';
+  if(!submitting)submit.disabled=Boolean(match);
+  return match;
+ }
  const generated=new Map();
+ refreshDuplicate();
  const brokenPhotos=new Set();
  refreshHero();
  let revision=0,previewRevision=0,timer,controller,uploadUrl='',submitting=false;
@@ -122,6 +152,7 @@ export function openProductProposal({db,user,catalog,notify,seed,opener}) {
    '';
   localHint.hidden=!filled.length;
   refreshHero();
+  refreshDuplicate();
  }
  function sourceLink(url,text){
   const link=document.createElement('a');
@@ -157,6 +188,7 @@ export function openProductProposal({db,user,catalog,notify,seed,opener}) {
    generated.delete('estimated_price');
   }
   updateEvidence();
+  refreshDuplicate();
   const duplicate=catalog.some(product=>product.active!==false&&validGtin(item.code)&&barcodeEquivalent(product.barcode,item.code));
   status.replaceChildren(basis+'. ',...(safeReferenceUrl(item.source_url)?[sourceLink(item.source_url,item.source||'View product source'),'. ']:[]),
    duplicate?'This barcode already appears in the store catalog.':referencePrice(item)?'Review the filled details.':'Enter an estimate if a price is unavailable.');
@@ -221,6 +253,7 @@ export function openProductProposal({db,user,catalog,notify,seed,opener}) {
  for(const name of ['product_name','brand','pack_size','barcode']){
   field(name).addEventListener('input',()=>{
    generated.delete(name);stopLookup();clearAutomaticValues();fillLocalHints();
+   refreshDuplicate();
    timer=setTimeout(findMatches,1000);
   });
  }
@@ -280,6 +313,7 @@ export function openProductProposal({db,user,catalog,notify,seed,opener}) {
    const label=code?{barcode:code}:await readProductLabel(image);
    if(!dialog.open||submitting||uploaded.files?.[0]!==image)return;
    if(label.barcode)setValue('barcode',label.barcode);
+   refreshDuplicate();
    if(label.name&&label.confidence>=55)photoHint=label.name;
    if(photoHint&&label.pack)setValue('pack_size',label.pack);
    fillLocalHints();
@@ -295,6 +329,7 @@ export function openProductProposal({db,user,catalog,notify,seed,opener}) {
   if(submitting)return;
   const values=new FormData(form),name=String(values.get('product_name')||'').trim(),amount=Number(values.get('estimated_price'));
   const barcode=String(values.get('barcode')||'').trim(),file=values.get('photo');
+  if(refreshDuplicate()){status.textContent='This product already exists. View it in the catalog instead.';return;}
   if(name.length<2||!Number.isFinite(amount)||amount<=0||amount>200000){
    status.textContent='Enter a product name and a valid peso estimate.';return;
   }

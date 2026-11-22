@@ -188,7 +188,7 @@ function productTable(){
  const products=state.ownerMissingPhotosOnly?state.products.filter(p=>p.active!==false&&!productHasPhotoView(p.id,'front')):state.products;
  const groups=groupCatalog(products,state.search,state.ownerCatalogCategory);
  if(!groups.length)return empty('No matching products','Choose a different category or search.');
- return `<div class="catalog-owner-groups">${groups.map(g=>`<section class="catalog-owner-group"><h3>${html(g.category)} <small>${g.products.length}</small></h3><div class="table-wrap"><table><thead><tr><th>Product</th><th>SKU / Barcode</th><th class="right">Owner-approved price</th><th>Manage</th></tr></thead><tbody>${g.products.map(p=>`<tr><td><div class="product-cell">${photo(p,'small')}<div><b>${html(p.name)}</b><div class="muted">${html(p.pack_size||p.unit)}</div><span class="photo-proof ${productHasPhotoView(p.id,'front')?'verified':'missing'}">${productHasPhotoView(p.id,'front')?'✓ Front photo':'○ Front photo needed'}</span>${productHasPhotoView(p.id,'barcode')?'<span class="photo-proof verified">✓ Barcode photo</span>':''}</div></div></td><td>${html(p.sku)}<br><span class="muted">${html(p.barcode||'No barcode')}</span></td><td class="right"><b>${peso(p.selling_price)}</b></td><td><div class="table-actions"><button class="btn outline small" data-editprice="${p.id}">Price</button><button class="btn outline small" data-editmedia="${p.id}">Photos</button></div></td></tr>`).join('')}</tbody></table></div></section>`).join('')}</div>`;
+ return `<div class="catalog-owner-groups">${groups.map(g=>`<section class="catalog-owner-group"><h3>${html(g.category)} <small>${g.products.length}</small></h3><div class="table-wrap"><table><thead><tr><th>Product</th><th>SKU / Barcode</th><th class="right">Owner-approved price</th><th>Manage</th></tr></thead><tbody>${g.products.map(p=>`<tr><td><div class="product-cell">${photo(p,'small')}<div><b>${html(p.name)}</b><div class="muted">${html(p.pack_size||p.unit)}</div><span class="photo-proof ${productHasPhotoView(p.id,'front')?'verified':'missing'}">${productHasPhotoView(p.id,'front')?'✓ Front photo':'○ Front photo needed'}</span>${productHasPhotoView(p.id,'barcode')?'<span class="photo-proof verified">✓ Barcode photo</span>':''}</div></div></td><td>${html(p.sku)}<br><span class="muted">${html(p.barcode||'No barcode')}</span></td><td class="right"><b>${peso(p.selling_price)}</b></td><td><div class="table-actions"><button class="btn outline small" data-editproduct="${p.id}">Edit</button><button class="btn outline small" data-editprice="${p.id}">Price</button><button class="btn outline small" data-editmedia="${p.id}">Photos</button></div></td></tr>`).join('')}</tbody></table></div></section>`).join('')}</div>`;
 }
 function catalogPage(){
  const groups=groupCatalog(state.products,state.staffCatalogSearch,state.staffCatalogCategory);
@@ -1176,7 +1176,51 @@ function openMediaDialog(p){
  modal.querySelector('#mediaForm').onsubmit=e=>{e.preventDefault();const f=form(e.currentTarget),url=f.image_url.trim();if(url&&!/^https:\/\/[^\s]+$/i.test(url))return warn('Use an HTTPS photo link');task(async()=>{const {error}=await db.from('products').update({image_url:url||null,aliases:f.aliases.split(',').map(x=>x.trim()).filter(Boolean)}).eq('id',p.id);if(error)throw error;warn('Product search names saved',true);await load()})};
 }
 
-function bindProductActions(){document.querySelectorAll('[data-editmedia]').forEach(b=>b.onclick=()=>openMediaDialog(productBy(b.dataset.editmedia)));document.querySelectorAll('[data-editprice]').forEach(b=>b.onclick=()=>openPriceDialog(productBy(b.dataset.editprice)))}
+function openEditProductDialog(p){
+ if(!p||!owner())return;
+ document.querySelector('#editExistingProduct')?.remove();
+ const cover=document.createElement('div');
+ cover.className='modalcover';cover.id='editExistingProduct';
+ cover.setAttribute('role','dialog');cover.setAttribute('aria-modal','true');
+ cover.setAttribute('aria-label','Edit existing catalog product');
+ cover.innerHTML='<div class="modal"><div class="sectiontop"><div><span class="eyebrow">EXISTING CATALOG PRODUCT</span><h2>Edit product</h2></div><button type="button" class="btn outline small" id="closeExistingProduct">✕</button></div>'+
+ '<form id="editExistingProductForm"><div class="edit-product-fields">'+
+ '<div class="field wide"><label>Product name</label><input name="name" required maxlength="180" value="'+html(p.name)+'"></div>'+
+ '<div class="field"><label>Barcode</label><input name="barcode" maxlength="14" inputmode="numeric" value="'+html(p.barcode||'')+'"></div>'+
+ '<div class="field"><label>SKU</label><input name="sku" required value="'+html(p.sku||'')+'"></div>'+
+ '<div class="field"><label>Pack size</label><input name="pack_size" maxlength="50" value="'+html(p.pack_size||'')+'"></div>'+
+ '<div class="field"><label>Category</label><select name="category">'+CATEGORY_ORDER.map(c=>'<option value="'+html(c)+'" '+(c===p.category?'selected':'')+'>'+html(c)+'</option>').join('')+'</select></div>'+
+ '<div class="field"><label>Stock unit</label><select name="unit">'+['piece','pack','loaf','kg'].map(u=>'<option value="'+u+'" '+(u===p.unit?'selected':'')+'>'+u+'</option>').join('')+'</select></div>'+
+ '<div class="field"><label>Search names</label><input name="aliases" value="'+html((p.aliases||[]).join(', '))+'"></div>'+
+ '<div class="field wide"><label>Description</label><textarea name="description" maxlength="400" rows="2">'+html(p.description||'')+'</textarea></div>'+
+ '</div><p class="hints">Use Price to change the approved selling price and Photos to manage product images.</p>'+
+ '<div class="edit-product-actions"><button type="button" class="btn outline" id="cancelExistingProduct">Cancel</button><button type="submit" class="btn">Save changes</button></div></form></div>';
+ document.body.append(cover);
+ const close=()=>cover.remove();
+ cover.querySelector('#closeExistingProduct').onclick=close;
+ cover.querySelector('#cancelExistingProduct').onclick=close;
+ cover.addEventListener('click',e=>{if(e.target===cover)close()});
+ cover.querySelector('form').onsubmit=e=>{
+  e.preventDefault();
+  const f=form(e.currentTarget);
+  const name=f.name.trim(),sku=f.sku.trim(),barcodeText=f.barcode.trim();
+  if(!name||!sku)return warn('Product name and SKU are required.');
+  if(barcodeText&&!validGtin(barcodeText))return warn('Enter a valid EAN/UPC barcode or leave blank.');
+  const submit=e.currentTarget.querySelector('[type=submit]');
+  submit.disabled=true;submit.textContent='Saving…';
+  task(async()=>{
+   const {error}=await db.from('products').update({
+    name,sku,barcode:barcodeText||null,pack_size:f.pack_size.trim()||null,
+    category:f.category.trim()||'General',unit:f.unit,
+    aliases:f.aliases.split(',').map(v=>v.trim()).filter(Boolean),
+    description:f.description.trim()||null
+   }).eq('id',p.id);
+   if(error)throw error;
+   close();warn('Catalog product updated',true);await load();
+  }).finally(()=>{if(submit.isConnected){submit.disabled=false;submit.textContent='Save changes';}});
+ };
+}
+function bindProductActions(){document.querySelectorAll('[data-editproduct]').forEach(b=>b.onclick=()=>openEditProductDialog(productBy(b.dataset.editproduct)));document.querySelectorAll('[data-editmedia]').forEach(b=>b.onclick=()=>openMediaDialog(productBy(b.dataset.editmedia)));document.querySelectorAll('[data-editprice]').forEach(b=>b.onclick=()=>openPriceDialog(productBy(b.dataset.editprice)))}
 
 function bind(){document.querySelectorAll('#logout,.logoutbtn,#profileLogout').forEach(logout=>logout.onclick=async()=>{const userId=state.user?.id;await db.auth.signOut();if(userId)try{localStorage.removeItem(cacheKey(userId))}catch{}state.user=null;state.profile=null;state.cart=[];state.offline=false;render()});$('#loginform')?.addEventListener('submit',e=>{e.preventDefault();task(async()=>{let x=form(e.currentTarget);let{error}=await db.auth.signInWithPassword({email:x.email,password:x.password});if(error)throw error;await refreshAuth()})});
 document.querySelectorAll('[data-authtab]').forEach(b=>b.onclick=()=>{state.authTab=b.dataset.authtab;state.authMessage='';render()});
@@ -1320,3 +1364,5 @@ if('serviceWorker' in navigator){
 window.addEventListener('offline',()=>{if(state.profile){state.offline=true;state.page='lookup';state.externalResults=[];state.referenceIndex=null;state.cart=[];render();}});
 window.addEventListener('online',()=>{if(state.profile&&state.offline)refreshAuth().catch(()=>{});});
 if(!configured)render();else{render();refreshSetupState();refreshAuth();db.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){state.user=null;state.profile=null;render()}});db.channel('approved-product-prices').on('postgres_changes',{event:'UPDATE',schema:'public',table:'products'},()=>{if(state.profile)load()}).subscribe()}
+
+window.addEventListener('jhb:staff-estimates-reviewed',()=>{if(state.profile?.role==='owner')void load();});
