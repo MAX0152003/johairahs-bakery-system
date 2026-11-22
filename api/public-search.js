@@ -13,7 +13,7 @@ const PINOY_URL = 'https://pinoynegosyo.net/sari-sari-store-price-list-1632.html
 const DAILY_URL = 'https://www.daily.com.ph';
 const DAILY = 'Daily Supermarket';
 const groceryExclusions = new Map([
- ['rice',/\b(?:bars?|beverages?|crackers?|drinks?|flour|milk|noodles?|puffed|rolls?|sauce|snacks?|syrup|vermicelli)\b/i],
+ ['rice',/\b(?:bars?|beverages?|cats?|crackers?|dogs?|drinks?|flour|kittens?|milk|noodles?|pets?|pupp(?:y|ies)|puffed|rolls?|sauce|smart\s*heart|snacks?|syrup|vermicelli|whiskas|pedigree)\b/i],
  ['flour',/\b(?:sifters?|sieves?)\b/i],
  ['ice cream',/\b(?:makers?|playsets?|scoops?|toys?|trips?)\b/i]
 ]);
@@ -80,7 +80,8 @@ function parseDailyProduct(markup,url){
  const image=publicImageUrl(content('image'));
  const amount=content('priceCurrency')==='PHP'?money(content('price')):null;
  const retrieved=new Date().toISOString();
- return {code:'',product_name:name,brands:'',quantity:firstSize(name),image_url:image,image_front_small_url:'',
+ const label=name.replace(/\b(\d+(?:[.,/]\d+)?\s*(?:kg|g|ml|l))(\d+['’]?s)\b/gi,'$1 $2');
+ return {code:'',product_name:name,brands:'',quantity:firstSize(label),image_url:image,image_front_small_url:'',
   source:DAILY,source_url:url,image_source:image?DAILY:'',image_source_url:image?url:'',country_ph:true,retrieved_at:retrieved,
   public_price:amount?{price:amount,currency:'PHP',kind:'retailer',source:DAILY,source_url:url,price_per:'UNIT',retrieved_at:retrieved}:null};
 }

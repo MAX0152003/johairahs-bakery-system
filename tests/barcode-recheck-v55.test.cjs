@@ -86,7 +86,7 @@ test('public search handles local terms, typos and multipacks without mixing var
 });
 
 test('grocery search ranks Philippine products and preserves fractional pack sizes', () => {
-  const {parsePinoyPriceList, merge} = search._test;
+  const {parseDailyProduct, parsePinoyPriceList, merge} = search._test;
   const markup = '<tr><td>Flour All-Purpose (1/4 kg)</td><td>1</td><td>20</td><td>25</td></tr>';
   const [quarter] = parsePinoyPriceList(markup,'flour');
   assert.equal(quarter.quantity,'1/4 kg');
@@ -96,9 +96,13 @@ test('grocery search ranks Philippine products and preserves fractional pack siz
   const grocery = merge([
     row('White Rice','1 kg'),
     row('Rice Milk','1 L',{code:'012345678905'}),
+    row('SmartHeart Adult Chicken w/ Rice 85g','85g',{code:'',country_ph:true,public_price:{price:30}}),
     row('Rice Sinandomeng','1 kg',{code:'',country_ph:true,public_price:{price:60}})
   ],'rice');
   assert.deepEqual(grocery.map(item=>item.product_name),['Rice Sinandomeng','White Rice']);
+  const iceCream = parseDailyProduct('<span id="hikashop_product_name_main">Ice Cream Pop 95g8s</span>',
+    'https://www.daily.com.ph/categories/p/1-ice-cream.html');
+  assert.equal(iceCream.quantity,'8 x 95 g');
 });
 
 test('a hung price request preserves other products and their available prices', async () => {
