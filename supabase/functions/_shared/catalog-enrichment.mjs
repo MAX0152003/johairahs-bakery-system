@@ -395,7 +395,7 @@ export async function enrichCatalogProduct(db, product, {
   const manufacturerPhoto = mayUpdatePhoto ? verifiedIdentityFor(p) : null;
   if(manufacturerPhoto?.image_url && safeCatalogImage(manufacturerPhoto.image_url) &&
      (!clean(p.image_url)||isDeprecatedCatalogImage(p.image_url)||
-       /^https:\/\/(?:encrypted-tbn\\d+\\.gstatic\\.com|www\\.google\\.com\/aclk)/i.test(p.image_url))){
+       /^https:\/\/(?:encrypted-tbn\d+\.gstatic\.com|www\.google\.com\/aclk)/i.test(p.image_url))){
     const dimensions=await inspectCatalogImage(manufacturerPhoto.image_url,fetcher);
     if(dimensions?.width>=140&&dimensions?.height>=140&&
        Math.max(dimensions.width,dimensions.height)>=320){
