@@ -4,7 +4,7 @@ import {CATEGORY_ORDER,categoryOf,groupCatalog,suggestCategory,bestCatalogDispla
 import {cropAvatar} from './avatar-crop.js';
 import {addReferenceEvidence, extractPack, fetchReferenceDetails, referencePrice, referencePriceDate, safeReferenceUrl, safeRetailProductImage, searchPublicProducts,cachedPublicResults} from './product-assist.js';
 import {precacheProductImages} from './offline-evidence-v68.mjs';
-import {resolveProductPhoto,googleImageVerificationUrl} from './product-photo-recovery-v70.mjs';
+import {resolveProductPhoto,locallySavedPhoto,googleImageVerificationUrl} from './product-photo-recovery-v70.mjs';
 import {assessProductImage,photoQualityScore,approvedFactsImage,auditFactsImage,factsImage} from './product-photo-quality-v68.mjs';
 import {captureProductFrame, photoQuality, readBarcodeFromPhoto, readProductLabel, scanQualitySampler,warmOfflineBarcodeReader} from './scan-assist.js';
 import {openProductProposal} from './staff-product-drafts.js?v=70';
@@ -925,7 +925,10 @@ const photoNeedsRetailer = product => !product?.image_url || deprecatedFactsPhot
 const displayCatalogPhotoUrl = value => deprecatedFactsPhoto(value)&&!approvedFactsImage(value,state.user?.id)?'':safeReferenceUrl(value);
 function photo(p,size='medium'){
  const confirmed=state.productPhotos.filter(x=>x.product_id===p?.id).sort((a,b)=>Number(b.is_primary)-Number(a.is_primary)||Number(b.angle==='front')-Number(a.angle==='front'))[0];
- const url=confirmed?db.storage.from('catalog-product-photos').getPublicUrl(confirmed.storage_path).data.publicUrl:displayCatalogPhotoUrl(p?.image_url);
+ // Use an independently matched local fallback when the original catalog URL
+ // is empty, unpresentable or blocked; a user-uploaded photo still wins.
+ const url=confirmed?db.storage.from('catalog-product-photos').getPublicUrl(confirmed.storage_path).data.publicUrl:
+   (displayCatalogPhotoUrl(p?.image_url)||locallySavedPhoto(p)?.image_url||'');
  return /^https:\/\/[^\s]+$/i.test(url)?`<img class="item-photo ${size}" src="${html(url)}" alt="${html(p.name)} product" loading="lazy" referrerpolicy="no-referrer"/>`:`<span class="item-photo ${size} photo-empty" aria-label="Approved product photo unavailable">${uiIcon('products')}</span>`;
 }
 function photoGallery(product){
@@ -1998,7 +2001,7 @@ function scheduleSmartCatalogAudit(){
  if(navigator.connection?.saveData)return;
  catalogAuditTimer=setTimeout(()=>{
   catalogAuditTimer=null;void runSmartCatalogAudit();
- },8000);
+ },2500);
 }
 async function auditRetailPhotoForApprovedProduct(product){
  if(!owner()||state.offline||!navigator.onLine||!product?.id||!product.pack_size||
@@ -2029,7 +2032,7 @@ async function runSmartCatalogAudit(){
   now-Number(stored[p.id]||catalogAuditCooldown.get(p.id)||0)>=2*60*60*1000)
   .sort((a,b)=>Number(Boolean(b.barcode))-Number(Boolean(a.barcode))||
     Number(!b.brand)-Number(!a.brand)||String(a.id).localeCompare(String(b.id)));
- const picked=candidates.slice(0,3);
+ const picked=candidates.slice(0,5);
  if(picked.length){
   state.smartCatalogMessage='Checking incomplete products in the background';
   const status=document.querySelector('#smartCatalogStatus');
@@ -2044,8 +2047,15 @@ async function runSmartCatalogAudit(){
    try{localStorage.setItem(storageKey,JSON.stringify(stored));}catch{}
    checked++;
    if(await enrichApprovedProduct(p))improved++;
-   if(owner()&&photoNeedsRetailer(state.products.find(x=>x.id===p.id))&&
-     await auditRetailPhotoForApprovedProduct(p))photoImproved++;
+   if(owner()&&photoNeedsRetailer(state.products.find(x=>x.id===p.id))){
+    const done=await auditRetailPhotoForApprovedProduct(p);
+    if(done)photoImproved++;
+    else if(locallySavedPhoto(state.products.find(x=>x.id===p.id))){
+      // A white-background legacy photo may be usable locally even if
+      // the retailer-approved database URL cannot be changed.
+      deferCatalogRender();
+    }
+   }
    await new Promise(resolve=>setTimeout(resolve,1300));
   }
  }finally{
@@ -2061,7 +2071,7 @@ async function runSmartCatalogAudit(){
  }
 }
 window.JohairahCatalogEnrichment={enrichApprovedProduct,runSmartCatalogAudit};
-setInterval(()=>{if(document.visibilityState==='visible'&&owner()&&!state.offline)scheduleSmartCatalogAudit()},15*60*1000);
+setInterval(()=>{if(document.visibilityState==='visible'&&owner()&&!state.offline)scheduleSmartCatalogAudit()},4*60*1000);
 function exactStoreMatches(code){
  const query=code.toLowerCase();
  return state.products.filter(product=>product.active!==false&&
