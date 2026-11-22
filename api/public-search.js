@@ -158,7 +158,7 @@ async function iloiloSearch(query){
 async function foodFacts(q, original){
  const numeric=codePattern.test(q);
  const exclusions=groceryExclusion(q);
- const fields='code,product_name,product_name_en,generic_name,brands,quantity,categories,image_front_url,image_front_small_url,image_url,ingredients_text,allergens,labels,last_modified_t,countries_tags';
+ const fields='code,product_name,product_name_en,generic_name,brands,quantity,categories,ingredients_text,allergens,labels,last_modified_t,countries_tags';
  const sources=[
   {source:'Open Food Facts',host:'https://world.openfoodfacts.org'},
   {source:'Open Beauty Facts',host:'https://world.openbeautyfacts.org'},
@@ -194,11 +194,11 @@ async function foodFacts(q, original){
    const item={code:clean(p.code,20),product_name:clean(p.product_name||p.product_name_en),brands:clean(Array.isArray(p.brands)?p.brands.join(', '):p.brands,100),quantity:clean(p.quantity,48)};
    if(exclusions&&!matchesQuery(item,q)&&p.product_name_en)item.product_name=clean(p.product_name_en);
    const quantity=productSize(item)||item.quantity;
-   const image=publicImageUrl(p.image_front_url)||publicImageUrl(p.image_url)||publicImageUrl(p.image_front_small_url);
+   // Community facts supply metadata, never image URLs.
    const productUrl=codePattern.test(item.code)?source.host+'/product/'+item.code:'';
-   return {...item,quantity,description:clean(p.generic_name,300),categories:clean(p.categories,150),image_url:image,
-    image_front_small_url:publicImageUrl(p.image_front_small_url),source:source.source,source_url:productUrl,
-    image_source:image?source.source:'',image_source_url:image?productUrl:'',public_price:null,
+   return {...item,quantity,description:clean(p.generic_name,300),categories:clean(p.categories,150),image_url:'',
+    image_front_small_url:'',source:source.source,source_url:productUrl,
+    image_source:'',image_source_url:'',public_price:null,
     country_ph:Array.isArray(p.countries_tags)&&p.countries_tags.includes('en:philippines'),
     source_facts:{ingredients:clean(p.ingredients_text,340),allergens:clean(p.allergens,170),labels:clean(p.labels,140),source_updated_at:Number(p.last_modified_t)>0&&Number(p.last_modified_t)<4102444800?new Date(Number(p.last_modified_t)*1000).toISOString():null},
     information_quality:'Community-supplied data · check original package',retrieved_at:new Date().toISOString()};
@@ -278,9 +278,16 @@ function productRank(product,query){
  return (grocery?Math.min(match,90):match*2)+(product.country_ph?(grocery?180:45):0)+
   (productSize(product)?24:0)+(product.public_price?34:0)+(product.image_url?26:0)+(grocery&&product.brands?15:0);
 }
+const retailerPhotoPreference={
+ 'Iloilo Supermart':3,'Emmaflor Drugstore':2,'MerryMart Wholesale':1
+};
+function photoPreference(record){
+ const image=publicImageUrl(record?.image_url||record?.image_front_small_url);
+ return image?(retailerPhotoPreference[record?.image_source||record?.source]||0):0;
+}
 function photoEvidence(from,match){
- const image=from.image_url||from.image_front_small_url;
- return image?{image_url:image,image_front_small_url:from.image_front_small_url||'',
+ const image=publicImageUrl(from.image_url||from.image_front_small_url);
+ return image?{image_url:image,image_front_small_url:publicImageUrl(from.image_front_small_url),
   image_source:from.image_source||from.source,image_source_url:from.image_source_url||from.source_url,
   image_match_basis:from.image_match_basis||match}:{};
 }
@@ -313,7 +320,7 @@ function merge(products,q,original=q){
    row.photo_candidates??=[];
    if(!row.photo_candidates.some(x=>x.image_url===candidate.image_url))row.photo_candidates.push(candidate);
   }
-  if(!row.image_url&&!row.image_front_small_url)Object.assign(row,photoEvidence(product,basis));
+  if(candidate&&photoPreference(product)>photoPreference(row))Object.assign(row,photoEvidence(product,basis));
   for(const field of ['description','categories','quantity','brands'])if(!row[field]&&product[field])row[field]=product[field];
   const price=product.public_price;
   if(price&&price.currency==='PHP'&&Number(price.price)>0){
@@ -442,7 +449,7 @@ async function lookupReferenceDetails(target,{image=true,price=true,exclude=''}=
  let referencePrice=exactPrice?{...exactPrice,match_basis:'barcode'}:null;
  let photo;
  const select=(records,identity)=>{
-  const hits=records.map(row=>({row,basis:matchIdentity(identity,row)})).filter(x=>x.basis);
+  const hits=records.map(row=>({row,basis:matchIdentity(identity,row)||equivalentBleachVariant(identity,row)})).filter(x=>x.basis);
   const exact=hits.filter(x=>x.basis==='barcode');
   if(exact.length)return exact;
   // More than one variant with its own barcode requires a choice.
@@ -450,7 +457,7 @@ async function lookupReferenceDetails(target,{image=true,price=true,exclude=''}=
   return hits;
  };
  const apply=matches=>{
-  for(const {row,basis} of matches){
+  for(const {row,basis} of [...matches].sort((a,b)=>photoPreference(b.row)-photoPreference(a.row))){
    const url=[row.image_url,row.image_front_small_url].map(publicImageUrl).find(src=>src&&src!==exclude);
    if(image&&!photo&&url)photo=photoEvidence({...row,image_url:url},basis);
    if(price&&!referencePrice&&row.public_price)referencePrice={...row.public_price,match_basis:row.public_price.match_basis||basis};

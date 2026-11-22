@@ -17,6 +17,19 @@ function packKey(value) {
  return size&&(count>1?`${count}x${size}`:size);
 }
 
+const approvedRetailPhotoHosts={
+ 'store.iloilosupermart.com':'/wp-content/uploads/',
+ 'static.wixstatic.com':'/media/',
+ 'ddmmw-assets.s3.ap-southeast-1.amazonaws.com':'/products/'
+};
+export function safeRetailProductImage(value){
+ const url=safeReferenceUrl(value);
+ if(!url)return '';
+ try{
+  const parsed=new URL(url),path=approvedRetailPhotoHosts[parsed.hostname];
+  return path&&parsed.pathname.startsWith(path)?url:'';
+ }catch{return ''}
+}
 export function safeReferenceUrl(value) {
  try {
   const url=new URL(value);
@@ -115,7 +128,7 @@ export function fetchReferenceDetails(ref,{image=true,price=true,exclude=''}={})
 export function addReferenceEvidence(ref,details,{replaceImage=false}={}) {
  if(!details)return ref;
  const result={...ref};
- if((replaceImage||!(ref.image_url||ref.image_front_small_url))&&safeReferenceUrl(details.image_url)){
+ if((replaceImage||!(ref.image_url||ref.image_front_small_url))&&safeRetailProductImage(details.image_url)){
   Object.assign(result,{image_url:details.image_url,image_front_small_url:details.image_front_small_url||'',
    image_source:details.image_source,image_source_url:details.image_source_url,image_match_basis:details.match_confidence});
  }
