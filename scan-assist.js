@@ -45,6 +45,13 @@ export function scanQualitySampler() {
  };
 }
 
+const barcodeDecoderUrl='https://esm.sh/@zxing/browser@0.1.5';
+let decoderWarmup=null;
+export async function warmOfflineBarcodeReader(){
+ if(typeof navigator==='undefined'||!navigator.onLine||navigator.connection?.saveData)return false;
+ if(!decoderWarmup)decoderWarmup=import(barcodeDecoderUrl).then(()=>true,()=>false);
+ return decoderWarmup;
+}
 export async function readBarcodeFromPhoto(image) {
  if(!image?.type?.startsWith('image/'))return '';
  if(typeof BarcodeDetector!=='undefined'){
@@ -61,11 +68,12 @@ export async function readBarcodeFromPhoto(image) {
    }
   }catch{}finally{bitmap?.close();}
  }
- if(!navigator.onLine)return '';
+ // A previously cached ZXing module still works without internet.
+ // Do not disable camera/barcode scanning merely because the app is offline.
  const url=URL.createObjectURL(image);
  let timer;
  try{
-  const {BrowserMultiFormatReader}=await import('https://esm.sh/@zxing/browser@0.1.5');
+  const {BrowserMultiFormatReader}=await import(barcodeDecoderUrl);
   const reader=new BrowserMultiFormatReader();
   const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Photo barcode scan timed out')),5000);});
   const result=await Promise.race([reader.decodeFromImageUrl(url),timeout]);
