@@ -33,7 +33,7 @@ test('Autonomous background catalog worker uses Owner directory and verified ima
  const source=read('supabase/functions/_shared/catalog-enrichment.mjs');
  const sql=read('supabase/v63_autonomous_catalog_recheck_cadence.sql');
  assert.match(worker,/brand_product_reference/);
- assert.match(worker,/background: true, classify, references/);
+ assert.match(worker,/background: true, references/);
  assert.match(source,/johairahs-bakery-ai-preview\.onrender\.com\/api\/public-image/);
  assert.match(source,/johairahs-bakery-system\.vercel\.app\/api\/public-image/);
  assert.match(source,/isDeprecatedCatalogImage/);
