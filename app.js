@@ -18,7 +18,7 @@ const fmtDate=s=>s?new Date(s).toLocaleDateString('en-PH',{month:'short',day:'nu
 const state={user:null,profile:null,page:'dashboard',products:[],brandReferences:[],suppliers:[],stock:[],costs:[],purchases:[],purchaseItems:[],sales:[],saleItems:[],saleCosts:[],priceHistory:[],cart:[],search:'',lookup:null,selectedPurchase:null,notice:'',busy:false,scanning:false,setupOpen:null,authTab:'login',authMessage:'',activateType:'owner',team:[],staffInvites:[],newStaffCode:null,externalResults:[],externalLoading:false,externalError:'',externalQuery:'',ocrText:'',aiSuggestions:[],cameraMessage:'',scanPreviewUrl:null,scanPreviewPending:false,mobileNavOpen:false,refunds:[],refundItems:[],refundCodeConfigured:false,referenceIndex:null,staffEstimate:null,publicSources:[],publicStatus:'',discoveries:[],discoverySources:[],discoveryMatches:[],staffEstimateRecords:[],selectedDiscovery:null,discoveryFilter:'published',discoverySaveNotice:'',reviewLastRead:'2000-01-01T00:00:00Z',offline:false,cacheAsOf:null,productPhotos:[],activeProductPhoto:null,photoProcessing:false,cutoutCache:new Map(),scanIdentity:null,aiReference:null,staffCatalogSearch:'',staffCatalogCategory:'All',ownerCatalogCategory:'All',ownerCatalogArchivedOnly:false,scanPhotoFile:null,scanFeedback:''};
 const icon={dashboard:'▦',products:'▤',suppliers:'♧',receipts:'▧',pricing:'₱',inventory:'▣',compare:'↗',sales:'▥',lookup:'▦',checkout:'◫',transactions:'◷',team:'♟',profile:'♙'};
 const title={catalog:'Staff catalog',discoveries:'Product review',dashboard:'Overview',products:'Product catalog',suppliers:'Suppliers',receipts:'Supplier receipts',pricing:'Selling prices',inventory:'Inventory',compare:'Supplier comparison',sales:'Sales & profit',lookup:'Price lookup',checkout:'Cashier',transactions:'My transactions',team:'Team & access',profile:'My profile'};
-const navOwner=['lookup','discoveries','dashboard','products','receipts','pricing','inventory','suppliers','compare','sales','team','checkout','profile'];
+const navOwner=['dashboard','lookup','checkout','products','pricing','inventory','discoveries','receipts','suppliers','compare','sales','team','profile'];
 const navStaff=['lookup','catalog','checkout','transactions','profile'];
 const owner=()=>state.profile?.role==='owner';
 window.JohairahBrandDirectory=()=>state.brandReferences;
@@ -107,7 +107,7 @@ const errorMsg=e=>e?.message||String(e);
 const options=(items,choice='')=>items.map(x=>`<option value="${html(x.id)}" ${choice===x.id?'selected':''}>${html(x.name)}</option>`).join('');
 function categoryOptions(product){
  const selected=product?.category_manual?categoryOf(product):'';
- return '<option value="">Automatic</option>'+CATEGORY_ORDER.map(category=>
+ return '<option value="">Automatic</option>'+CATEGORY_ORDER.slice().sort((a,b)=>a.localeCompare(b)).map(category=>
   '<option value="'+html(category)+'" '+(selected===category?'selected':'')+'>'+html(category)+'</option>').join('');
 }
 function productCategoryFields(values){
@@ -280,14 +280,17 @@ async function claimOwner(name,code){
 function uiIcon(key){const p={trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',discoveries:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h4"/><path d="m15 17 2 2 4-5"/>',dashboard:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',lookup:'<circle cx="10" cy="10" r="7"/><path d="m15.5 15.5 5 5"/>',checkout:'<path d="M3 4h2l2 13h12l2-10H6"/><circle cx="9" cy="21" r="1"/><circle cx="18" cy="21" r="1"/>',products:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/>',receipts:'<path d="M5 3h14v18l-3-2-3 2-3-2-3 2-2-2z"/><path d="M9 8h6M9 12h6"/>',pricing:'<path d="M8 21V3h5a5 5 0 0 1 0 10H8M4 6h15M4 9h15"/>',inventory:'<path d="m3 7 9-5 9 5-9 5zM3 7v10l9 5 9-5V7M12 12v10"/>',suppliers:'<path d="M4 20V8l8-5 8 5v12zM4 11h16M9 16h6"/>',compare:'<path d="M4 19V12M10 19V8M16 19V4M3 21h18"/>',sales:'<path d="M3 3v18h18M6 15l5-5 4 3 5-7"/>',team:'<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M17 7a3 3 0 0 1 0 6M18 16a5 5 0 0 1 3 5"/>',transactions:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',profile:'<circle cx="12" cy="8" r="4"/><path d="M4 22v-2a8 8 0 0 1 16 0v2"/>',camera:'<path d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="4"/>',check:'<path d="m4 12 5 5L20 6"/>',barcode:'<path d="M4 7V4h4M16 4h4v3M4 17v3h4M16 20h4v-3M7 9v6M10 9v6M13 9v6M17 9v6"/>',catalog:'<path d="M4 4h16v16H4zM4 10h16M10 4v16"/>',book:'<path d="M12 5c-2.4-1.5-5.4-1.8-9-1.4v15c3.5-.4 6.6-.1 9 1.4 2.4-1.5 5.5-1.8 9-1.4zM12 5v15"/>',web:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-3 3-4 6-4 9s1 6 4 9M12 3c3 3 4 6 4 9s-1 6-4 9"/>',scan:'<path d="M4 8V5h4M16 5h4v3M20 16v4h-4M8 20H4v-4M4 12h16"/>',logout:'<path d="M10 17l5-5-5-5M15 12H3M13 4h7v16h-7"/>',bakery:'<path d="M5 12c-2-3 1-7 4-6 1-4 6-4 7 0 4-1 6 3 4 6v7H5zM5 13h15M10 13v6M15 13v6"/>'};return `<svg viewBox="0 0 24 24" aria-hidden="true">${p[key]||p.dashboard}</svg>`}
 function shell(body){
  const isOwner=owner();
+ let previousSection='';
  const items=(isOwner?navOwner:navStaff).map(key=>{
-  const group={catalog:'STORE OPERATIONS',discoveries:'PRODUCT WORKFLOW',dashboard:'OVERVIEW',lookup:'STORE OPERATIONS',checkout:'STORE OPERATIONS',products:'MANAGE PRODUCTS',receipts:'PURCHASING',pricing:'MANAGE PRODUCTS',inventory:'MANAGE PRODUCTS',suppliers:'PURCHASING',compare:'PURCHASING',sales:'INSIGHTS',team:'ADMINISTRATION',transactions:'STORE OPERATIONS',profile:'ACCOUNT'}[key];
-   return `<button type="button" data-page="${key}" class="nav-link ${state.page===key?'selected':''}" aria-current="${state.page===key?'page':'false'}" title="${html(title[key])}"><span class="nav-symbol">${uiIcon(key)}</span><span>${html(title[key])}</span>${key==='discoveries'&&pendingStaffEstimates()?`<span class="nav-count">${pendingStaffEstimates()}</span>`:''}</button>`;
+  const group={dashboard:'OVERVIEW',lookup:'STORE OPERATIONS',checkout:'STORE OPERATIONS',catalog:'STORE OPERATIONS',products:'PRODUCT MANAGEMENT',pricing:'PRODUCT MANAGEMENT',inventory:'PRODUCT MANAGEMENT',discoveries:'PRODUCT REVIEW',receipts:'PURCHASING',suppliers:'PURCHASING',compare:'PURCHASING',sales:'REPORTS',transactions:'REPORTS',team:'ADMINISTRATION',profile:'ACCOUNT'}[key]||'GENERAL';
+  const section=group===previousSection?'':'<span class="nav-section-label" aria-hidden="true">'+html(group)+'</span>';
+  previousSection=group;
+   return section+`<button type="button" data-page="${key}" class="nav-link ${state.page===key?'selected':''}" aria-current="${state.page===key?'page':'false'}" title="${html(title[key])}"><span class="nav-symbol">${uiIcon(key)}</span><span>${html(title[key])}</span>${key==='discoveries'&&pendingStaffEstimates()?`<span class="nav-count">${pendingStaffEstimates()}</span>`:''}</button>`;
  }).join('');
  const mobile=isOwner?`<button data-page="lookup" class="${state.page==='lookup'?'selected':''}"><span>${uiIcon('lookup')}</span>Lookup</button><button data-page="discoveries" class="${state.page==='discoveries'?'selected':''}"><span>${uiIcon('discoveries')}</span>Review</button><button data-page="products" class="${state.page==='products'?'selected':''}"><span>${uiIcon('products')}</span>Products</button><button type="button" id="openMobileMenu"><span>${uiIcon('menu')}</span>More</button>`:
  `<button data-page="lookup" class="${state.page==='lookup'?'selected':''}"><span>${uiIcon('lookup')}</span>Lookup</button><button data-page="catalog" class="${state.page==='catalog'?'selected':''}"><span>${uiIcon('catalog')}</span>Catalog</button><button data-page="checkout" class="${state.page==='checkout'?'selected':''}"><span>${uiIcon('checkout')}</span>Cashier</button><button data-page="transactions" class="${state.page==='transactions'?'selected':''}"><span>${uiIcon('transactions')}</span>Sales</button><button data-page="profile" class="${state.page==='profile'?'selected':''}"><span>${uiIcon('profile')}</span>Profile</button>`;
  const desc={catalog:'Browse all approved products',dashboard:'Your store at a glance',lookup:'Instant, Owner-approved selling prices',checkout:'Record purchases and payments',products:'Manage your product catalog',receipts:'Record and verify supplier purchases',pricing:'Review selling prices and margins',inventory:'Keep stock accurate',suppliers:'Your supplier directory',compare:'Compare historical item costs',sales:'Sales, costs, and gross profit',team:'Invite and manage Staff',transactions:'Your completed transactions',profile:'Update your photo, bio and personal details'};
- return `<div class="shell shell-v3"><aside class="sidebar ${state.mobileNavOpen?'is-open':''}" id="mainSidebar"><div class="brand"><span class="brand-icon">${uiIcon('bakery')}</span><div><b>Johairah's</b><small>BAKERY & MINI STORE</small></div><button type="button" class="close-sidebar" id="closeMobileMenu" aria-label="Close menu">✕</button></div><div class="nav-caption">${isOwner?'OWNER WORKSPACE':'STAFF WORKSPACE'}</div><nav class="nav" aria-label="Main navigation">${items}</nav><div class="sidefoot"><button type="button" data-page="profile" class="user-avatar account-avatar" aria-label="My profile">${avatarMarkup()}</button><div><b>${html(state.profile?.full_name||state.user?.email)}</b><span>${isOwner?'Store Owner':'Staff member'}</span></div><button type="button" class="logoutbtn" title="Sign out" aria-label="Sign out">${uiIcon('logout')}</button></div></aside><button class="sidebar-scrim ${state.mobileNavOpen?'visible':''}" id="closeMenuScrim" aria-label="Close menu"></button><main class="content"><header class="topbar"><div class="top-title"><span class="eyebrow">${isOwner?'OWNER WORKSPACE':'STAFF WORKSPACE'} / ${html(title[state.page]||'HOME').toUpperCase()}</span><h1>${html(title[state.page]||'Johairah\'s')}</h1></div><div class="top-actions">${state.offline?'<span class="role-pill offline-pill">Offline • cached prices</span>':`<span class="role-pill">${isOwner?'Owner':'Staff'}</span>`}<button type="button" data-page="profile" class="top-profile" title="Edit profile" aria-label="Open profile"><span class="top-profile-frame">${avatarMarkup()}</span></button></div></header>${body}<footer class="app-footer">Johairah's Bakery & Mini Store · All prices in Philippine pesos · ${state.offline?'Offline lookup only — checkout unavailable':'Live inventory and sales require internet'}</footer></main><nav class="bottom-nav" aria-label="Quick navigation">${mobile}</nav></div><div id="toast" role="status" aria-live="polite"></div>`;
+ return `<div class="shell shell-v3"><aside class="sidebar ${state.mobileNavOpen?'is-open':''}" id="mainSidebar"><div class="brand"><span class="brand-icon">${uiIcon('bakery')}</span><div><b>Johairah's</b><small>BAKERY & MINI STORE</small></div><button type="button" class="close-sidebar" id="closeMobileMenu" aria-label="Close menu">✕</button></div><nav class="nav" aria-label="Main navigation">${items}</nav><div class="sidefoot"><button type="button" data-page="profile" class="user-avatar account-avatar" aria-label="My profile">${avatarMarkup()}</button><div><b>${html(state.profile?.full_name||state.user?.email)}</b><span>${isOwner?'Store Owner':'Staff member'}</span></div><button type="button" class="logoutbtn" title="Sign out" aria-label="Sign out">${uiIcon('logout')}</button></div></aside><button class="sidebar-scrim ${state.mobileNavOpen?'visible':''}" id="closeMenuScrim" aria-label="Close menu"></button><main class="content"><header class="topbar"><div class="top-title"><span class="eyebrow">${isOwner?'OWNER WORKSPACE':'STAFF WORKSPACE'} / ${html(title[state.page]||'HOME').toUpperCase()}</span><h1>${html(title[state.page]||'Johairah\'s')}</h1></div><div class="top-actions">${state.offline?'<span class="role-pill offline-pill">Offline • cached prices</span>':`<span class="role-pill">${isOwner?'Owner':'Staff'}</span>`}<button type="button" data-page="profile" class="top-profile" title="Edit profile" aria-label="Open profile"><span class="top-profile-frame">${avatarMarkup()}</span></button></div></header>${body}<footer class="app-footer">Johairah's Bakery & Mini Store · All prices in Philippine pesos · ${state.offline?'Offline lookup only — checkout unavailable':'Live inventory and sales require internet'}</footer></main><nav class="bottom-nav" aria-label="Quick navigation">${mobile}</nav></div><div id="toast" role="status" aria-live="polite"></div>`;
 }
 const empty=(heading,subtitle)=>`<div class="empty"><b>${html(heading)}</b>${html(subtitle)}</div>`;
 function productBy(id){return state.products.find(p=>p.id===id)}
@@ -305,20 +308,21 @@ function financials(){
 }
 function dashboard(){const f=financials();const spent=state.purchases.filter(p=>p.status==='posted').reduce((s,p)=>s+Number(p.total_cost),0);const low=state.stock.filter(s=>s.on_hand<5).length;let recent=state.sales.slice(0,7);let top=state.saleItems.reduce((a,l)=>{a[l.product_id]=(a[l.product_id]||0)+l.quantity;return a},{});let leaders=Object.entries(top).sort((a,b)=>b[1]-a[1]).slice(0,5);let max=Math.max(1,...leaders.map(x=>x[1]));return `<div class="cards"><div class="card kpi"><span>Net sales revenue</span><strong>${peso(f.revenue)}</strong><small>After ${peso(f.refunded)} refunds</small></div><div class="card kpi"><span>Gross profit</span><strong class="green">${peso(f.gross)}</strong><small>Before operating expenses</small></div><div class="card kpi"><span>Inventory value</span><strong>${peso(f.stockValue)}</strong><small>Moving-average cost</small></div><div class="card kpi"><span>Low-stock products</span><strong>${low}</strong><small>Fewer than five units</small></div></div><div class="grid2"><section class="panel"><div class="sectiontop"><h2>Recent sales</h2><button class="btn outline small" data-page="sales">View all</button></div>${recent.length?`<div class="table-wrap"><table><thead><tr><th>Transaction</th><th>Time</th><th class="right">Total</th></tr></thead><tbody>${recent.map(x=>`<tr><td><b>${html(x.transaction_no)}</b></td><td>${fmtDate(x.created_at)}</td><td class="right"><b>${peso(Number(x.total)-refundedOnSale(x.id))}</b></td></tr>`).join('')}</tbody></table></div>`:empty('No sales yet','Completed checkouts will appear here.')}</section><section class="panel"><div class="sectiontop"><h2>Quick insights</h2><span class="tag">All time</span></div><div class="stack"><div class="subtle">📦 <b>${f.items}</b> pieces on hand</div><button type="button" class="btn outline small" data-page="discoveries">${pendingStaffEstimates()} products to review</button><div class="subtle">🧾 <b>${state.purchases.filter(p=>p.status==='draft').length}</b> receipts awaiting review</div><div class="subtle">💳 <b>${peso(spent)}</b> purchase spending posted</div></div><div class="divider"></div><h3 style="font-size:16px;margin-bottom:12px">Best sellers</h3>${leaders.length?leaders.map(([id,n])=>`<div style="margin-bottom:14px"><div class="sectiontop" style="margin-bottom:0;font-size:12px"><b>${html(productBy(id)?.name||'Product')}</b><span>${n} sold</span></div><div class="bar"><div style="width:${100*n/max}%"></div></div></div>`).join(''):empty('No product trends','Record sales to see your best sellers.')}</section></div>`}
 
-function productsPage(){const activeProducts=state.products.filter(p=>p.active!==false);const frontCount=activeProducts.filter(p=>productHasPhotoView(p.id,'front')).length;const barcodeCount=activeProducts.filter(p=>productHasPhotoView(p.id,'barcode')).length;return `<section class="panel"><div class="sectiontop"><div><span class="eyebrow">PRODUCT CATALOG</span><h2>Store products <span class="muted">(${activeProducts.length} active)</span></h2></div><div class="product-catalog-top-actions"><button type="button" class="btn outline small" id="toggleArchivedProducts" aria-pressed="${state.ownerCatalogArchivedOnly}">${state.ownerCatalogArchivedOnly?'← Active products':'Archived ('+state.products.filter(p=>p.active===false).length+')'}</button><button type="button" class="btn" id="toggleProduct">+ Add product</button></div></div><div id="productform" hidden><form id="addProduct" class="subtle"><h3 style="margin-bottom:12px">New product details</h3><div class="formgrid"><div class="field"><label>Product name</label><input name="name" required placeholder="Great Taste White Twin Pack"/></div><div class="field"><label>SKU (unique)</label><input name="sku" required placeholder="GT-WHITE-50"/></div><div class="field"><label>Barcode (optional)</label><input name="barcode" placeholder="Scan or enter barcode"/></div><div class="field"><label>Brand (optional)</label><input name="brand" maxlength="100" placeholder="Product brand"/></div><div class="field"><label>Category</label><select name="category">${categoryOptions()}</select></div><div class="field"><label>Approved price (₱)</label><input name="price" type="number" min="0" step="0.01" value="0" required/></div><div class="field"><label>Pack size / weight</label><input name="pack_size" maxlength="50" placeholder="60g, 1L, 10 pcs"/></div><div class="field"><label>Product description</label><input name="description" maxlength="400" placeholder="Optional"/></div><div class="field"><label>Stock unit</label><select name="unit"><option value="piece">Piece</option><option value="pack">Pack</option><option value="loaf">Loaf</option><option value="kg">Kilogram</option></select></div><div class="field"><label>Other search names (optional)</label><input name="aliases" placeholder="Great Taste White, GT White"/></div><div class="field"><label>Product image URL (https, optional)</label><input name="image_url" type="url" placeholder="https://..."/></div></div><button type="submit" class="btn">Save new product</button></form><div class="divider"></div></div><div class="catalog-toolbar"><input class="searchinput" id="filterProducts" placeholder="Search products, brands, SKU or barcode" value="${html(state.search)}" aria-label="Filter catalog products"/><select id="ownerCatalogCategory" aria-label="Category filter"><option value="All">All categories</option>${CATEGORY_ORDER.map(c=>`<option value="${html(c)}" ${state.ownerCatalogCategory===c?'selected':''}>${html(c)}</option>`).join('')}</select></div><div class="photo-library-progress"><div class="photo-library-progress-head"><strong>Product photo library</strong><span>${frontCount}/${activeProducts.length} fronts · ${barcodeCount}/${activeProducts.length} barcodes</span></div><div class="photo-library-progress-track" role="progressbar" aria-label="Products with a front photo" aria-valuenow="${frontCount}" aria-valuemin="0" aria-valuemax="${activeProducts.length}"><span style="width:${activeProducts.length?Math.round(frontCount/activeProducts.length*100):100}%"></span></div></div><div id="productsTable">${productTable()}</div></section>`}
+function productsPage(){const activeProducts=state.products.filter(p=>p.active!==false);const frontCount=activeProducts.filter(p=>productHasPhotoView(p.id,'front')).length;const barcodeCount=activeProducts.filter(p=>productHasPhotoView(p.id,'barcode')).length;return `<section class="panel"><div class="sectiontop"><div><span class="eyebrow">PRODUCT CATALOG</span><h2>Store products <span class="muted">(${activeProducts.length} active)</span></h2></div><div class="product-catalog-top-actions"><button type="button" class="btn outline small" id="toggleArchivedProducts" aria-pressed="${state.ownerCatalogArchivedOnly}">${state.ownerCatalogArchivedOnly?'← Active products':'Archived ('+state.products.filter(p=>p.active===false&&!p.archive_hidden_at).length+')'}</button><button type="button" class="btn" id="toggleProduct">+ Add product</button></div></div><div id="productform" hidden><form id="addProduct" class="subtle"><h3 style="margin-bottom:12px">New product details</h3><div class="formgrid"><div class="field"><label>Product name</label><input name="name" required placeholder="Great Taste White Twin Pack"/></div><div class="field"><label>SKU (unique)</label><input name="sku" required placeholder="GT-WHITE-50"/></div><div class="field"><label>Barcode (optional)</label><input name="barcode" placeholder="Scan or enter barcode"/></div><div class="field"><label>Brand (optional)</label><input name="brand" maxlength="100" placeholder="Product brand"/></div><div class="field"><label>Category</label><select name="category">${categoryOptions()}</select></div><div class="field"><label>Approved price (₱)</label><input name="price" type="number" min="0" step="0.01" value="0" required/></div><div class="field"><label>Pack size / weight</label><input name="pack_size" maxlength="50" placeholder="60g, 1L, 10 pcs"/></div><div class="field"><label>Product description</label><input name="description" maxlength="400" placeholder="Optional"/></div><div class="field"><label>Stock unit</label><select name="unit"><option value="piece">Piece</option><option value="pack">Pack</option><option value="loaf">Loaf</option><option value="kg">Kilogram</option></select></div><div class="field"><label>Other search names (optional)</label><input name="aliases" placeholder="Great Taste White, GT White"/></div><div class="field"><label>Product image URL (https, optional)</label><input name="image_url" type="url" placeholder="https://..."/></div></div><button type="submit" class="btn">Save new product</button></form><div class="divider"></div></div><div class="catalog-toolbar"><input class="searchinput" id="filterProducts" placeholder="Search products, brands, SKU or barcode" value="${html(state.search)}" aria-label="Filter catalog products"/><select id="ownerCatalogCategory" aria-label="Category filter"><option value="All">All categories</option>${CATEGORY_ORDER.slice().sort((a,b)=>a.localeCompare(b)).map(c=>`<option value="${html(c)}" ${state.ownerCatalogCategory===c?'selected':''}>${html(c)}</option>`).join('')}</select></div><div class="photo-library-progress"><div class="photo-library-progress-head"><strong>Product photo library</strong><span>${frontCount}/${activeProducts.length} fronts · ${barcodeCount}/${activeProducts.length} barcodes</span></div><div class="photo-library-progress-track" role="progressbar" aria-label="Products with a front photo" aria-valuenow="${frontCount}" aria-valuemin="0" aria-valuemax="${activeProducts.length}"><span style="width:${activeProducts.length?Math.round(frontCount/activeProducts.length*100):100}%"></span></div></div><div id="productsTable">${productTable()}</div></section>`}
 function productTable(){
  const products=state.products.filter(p=>p.active!==false);
  if(state.ownerCatalogArchivedOnly){
   const q=state.search.toLowerCase().trim();
-  const archived=state.products.filter(p=>p.active===false&&
+  const archived=state.products.filter(p=>p.active===false&&!p.archive_hidden_at&&
    (state.ownerCatalogCategory==='All'||categoryOf(p)===state.ownerCatalogCategory)&&
    (!q||[p.name,p.sku,p.barcode,p.pack_size,...(p.aliases||[])].join(' ').toLowerCase().includes(q)))
-   .sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+   .sort((a,b)=>String(a.name).localeCompare(String(b.name,undefined,{numeric:true,sensitivity:'base'})));
   if(!archived.length)return empty('No archived products','Deleted products appear here and can be restored.');
   return '<div class="archived-product-list">'+archived.map(p=>'<article class="archived-product-row">'+photo(p,'small')+
     '<div class="archived-product-copy"><strong>'+html(p.name)+'</strong><small>'+html(p.pack_size||p.unit)+' · '+html(p.sku)+'</small></div>'+
-    (p.merged_into?'<span class="tag">Merged into '+html(productBy(p.merged_into)?.name||'catalog product')+'</span>':
-      '<button type="button" class="btn outline small" data-restoreproduct="'+html(p.id)+'">Restore</button>')+'</article>').join('')+'</div>';
+    '<div class="archived-product-actions">'+(p.merged_into?'<span class="tag">Merged into '+html(productBy(p.merged_into)?.name||'catalog product')+'</span>':
+      '<button type="button" class="btn outline small" data-restoreproduct="'+html(p.id)+'">Restore</button>')+
+      '<button type="button" class="btn light small product-delete-btn" data-deletearchived="'+html(p.id)+'" title="Remove from the archived list">'+uiIcon('trash')+' Delete</button></div></article>').join('')+'</div>';
  }
  const groups=groupCatalog(products,state.search,state.ownerCatalogCategory);
  if(!groups.length)return empty('No matching products','Choose a different category or search.');
@@ -326,7 +330,7 @@ function productTable(){
 }
 function catalogPage(){
  const groups=groupCatalog(state.products,state.staffCatalogSearch,state.staffCatalogCategory);
- const options=['All',...CATEGORY_ORDER].map(c=>`<button type="button" class="category-chip ${state.staffCatalogCategory===c?'selected':''}" data-catalog-category="${html(c)}" aria-pressed="${state.staffCatalogCategory===c}">${html(c)}</button>`).join('');
+ const options=['All',...CATEGORY_ORDER.slice().sort((a,b)=>a.localeCompare(b))].map(c=>`<button type="button" class="category-chip ${state.staffCatalogCategory===c?'selected':''}" data-catalog-category="${html(c)}" aria-pressed="${state.staffCatalogCategory===c}">${html(c)}</button>`).join('');
  return `<section class="panel staff-catalog-page"><div class="sectiontop"><div><span class="eyebrow">APPROVED STORE PRODUCTS</span><h2>Store catalog <span class="muted">${state.products.filter(p=>p.active!==false).length} products</span></h2></div><button type="button" class="btn outline small" data-browse-brands>Browse brands</button></div><label class="catalog-search-box">${uiIcon('lookup')}<input id="staffCatalogSearch" class="searchinput" maxlength="90" autocomplete="off" placeholder="Find product, brand, SKU or barcode" aria-label="Search all approved catalog products" value="${html(state.staffCatalogSearch)}"/></label><div class="category-chip-list" role="group" aria-label="Catalog categories">${options}</div><div id="staffCatalogResults" class="staff-catalog-results">${staffCatalogResults(groups)}</div><div id="staffCatalogSuggestions" aria-live="polite">${staffCatalogSuggestions()}</div></section>`;
 }
 function staffCatalogResults(groups=groupCatalog(state.products,state.staffCatalogSearch,state.staffCatalogCategory)){
@@ -982,16 +986,29 @@ function reviewForm(d){
     `<p class="notice">${d.status==='merged'?'Merged into the preferred product.':d.status==='rejected'?'Rejected by the Owner.':'Published in the catalog.'}</p>`}
   </form>`;
 }
-function discoveriesPage(){
+function reviewHistoryMarkup(){
  const visible=visibleProductReviews();
  const filtered=visible.filter(d=>d.status===state.discoveryFilter);
  const clearedTab=['published','rejected','merged'].includes(state.discoveryFilter);
  const current=activeDiscovery();
- return `<div class="discoveries-head"><div><h2>Product review</h2></div></div><div data-staff-estimate-mount></div>
-  <section class="product-review-history"><h3>Review history</h3><div class="discovery-layout"><section class="panel discovery-list-panel"><div class="review-toolbar"><div class="review-filters">${[['published','Published'],['rejected','Rejected'],['merged','Merged']].map(([key,label])=>`<button type="button" class="review-filter ${state.discoveryFilter===key?'active':''}" data-reviewfilter="${key}">${label}</button>`).join('')}</div>${clearedTab?`<button type="button" id="clearProductReviewHistory" class="btn outline small review-clear-all" ${filtered.length?'':'disabled'} title="Hide completed records from this review tab">${uiIcon('trash')} Clear all</button>`:''}</div>
-  ${filtered.length?`<div class="discovery-list">${filtered.map(d=>`<button type="button" class="discovery-item ${current?.id===d.id?'active':''}" data-discovery="${d.id}">${discoveryPhoto(d,'thumb')}<span class="discovery-copy"><strong>${html(d.product_name)}</strong><small>${html([d.brand,d.pack_size].filter(Boolean).join(' · ')||'Check details')}</small><small>${d.times_seen} search match${d.times_seen===1?'':'es'} · ${fmtDate(d.last_seen)}</small>${d.status==='pending'&&matchFlagCount(d)?`<small class="discovery-flag-badge">${matchFlagCount(d)} possible match${matchFlagCount(d)>1?'es':''}</small>`:''}</span><span class="discovery-arrow">›</span></button>`).join('')}</div>`:`<div class="review-empty"><span class="review-empty-icon">${uiIcon('discoveries')}</span><h3>${state.discoveryFilter==='pending'?'Nothing waiting for review':'No products here'}</h3><p>Public searches no longer create review drafts automatically.</p></div>`}</section>
+ return `<section class="product-review-history"><h3>Review history</h3><div class="discovery-layout"><section class="panel discovery-list-panel"><div class="review-toolbar"><div class="review-filters">${[['published','Published'],['rejected','Rejected'],['merged','Merged']].map(([key,label])=>`<button type="button" class="review-filter ${state.discoveryFilter===key?'active':''}" data-reviewfilter="${key}">${label}</button>`).join('')}</div>${clearedTab?`<button type="button" id="clearProductReviewHistory" class="btn outline small review-clear-all" ${filtered.length?'':'disabled'} title="Hide completed records from this review tab">${uiIcon('trash')} Clear all</button>`:''}</div>
+  ${filtered.length?`<div class="discovery-list">${filtered.map(d=>`<div class="review-list-row"><button type="button" class="discovery-item ${current?.id===d.id?'active':''}" data-discovery="${d.id}">${discoveryPhoto(d,'thumb')}<span class="discovery-copy"><strong>${html(d.product_name)}</strong><small>${html([d.brand,d.pack_size].filter(Boolean).join(' · ')||'Check details')}</small><small>${d.times_seen} search match${d.times_seen===1?'':'es'} · ${fmtDate(d.last_seen)}</small>${d.status==='pending'&&matchFlagCount(d)?`<small class="discovery-flag-badge">${matchFlagCount(d)} possible match${matchFlagCount(d)>1?'es':''}</small>`:''}</span><span class="discovery-arrow">›</span></button><button type="button" class="review-item-delete" data-deletereview="${d.id}" title="Remove this completed review from the list" aria-label="Delete ${html(d.product_name)} from this review list">${uiIcon('trash')}<span>Delete</span></button></div>`).join('')}</div>`:`<div class="review-empty"><span class="review-empty-icon">${uiIcon('discoveries')}</span><h3>${state.discoveryFilter==='pending'?'Nothing waiting for review':'No products here'}</h3><p>Nothing in this review tab.</p></div>`}</section>
   <section class="panel discovery-detail-panel" id="discoveryDetail">${reviewForm(current)}</section></div></section>`;
 }
+function discoveriesPage(){
+ return '<div class="discoveries-head"><div><h2>Product review</h2></div></div><div data-staff-estimate-mount></div>'+reviewHistoryMarkup();
+}
+function refreshReviewHistoryPanel(){
+ const previous=$('.product-review-history');
+ if(!previous)return;
+ const scrollY=window.scrollY,oldHeight=previous.getBoundingClientRect().height;
+ previous.outerHTML=reviewHistoryMarkup();
+ const current=$('.product-review-history');
+ if(current)current.style.minHeight=Math.min(Math.max(oldHeight,270),Math.max(innerHeight*.7,350))+'px';
+ bindDiscoveryActions();
+ requestAnimationFrame(()=>window.scrollTo({top:scrollY,left:0,behavior:'instant'}));
+}
+
 async function saveDiscoveryFields(formElement){
  const d=activeDiscovery();if(!d||d.status!=='pending')throw Error('Select a pending product');
  const f=form(formElement),url=String(f.image_url||'').trim(),barcode=String(f.barcode||'').trim();
@@ -1027,7 +1044,21 @@ function openDiscoveryMatch(kind,id){
 }
 function bindDiscoveryActions(){
  document.querySelectorAll('[data-reviewmatch]').forEach(b=>b.onclick=()=>{const [kind,id]=b.dataset.reviewmatch.split(':');openDiscoveryMatch(kind,id)});
- document.querySelectorAll('[data-reviewfilter]').forEach(b=>b.onclick=()=>{state.discoveryFilter=b.dataset.reviewfilter;state.selectedDiscovery=null;render()});
+ document.querySelectorAll('[data-reviewfilter]').forEach(b=>b.onclick=()=>{state.discoveryFilter=b.dataset.reviewfilter;state.selectedDiscovery=null;refreshReviewHistoryPanel()});
+ document.querySelectorAll('[data-deletereview]').forEach(b=>b.onclick=()=>{
+  if(!owner()||state.offline||state.busy)return;
+  const record=state.discoveries.find(item=>item.id===b.dataset.deletereview);
+  if(!record||!['published','rejected','merged'].includes(record.status))return;
+  if(!confirm('Delete "'+record.product_name+'" from the '+record.status+' list?\n\nThis hides the entry while preserving catalog and audit records.'))return;
+  void task(async()=>{
+   const {data,error}=await db.rpc('hide_completed_review_record',{p_id:record.id});
+   if(error)throw error;
+   if(!data?.hidden)throw Error('Review removal could not be confirmed');
+   state.discoveries=state.discoveries.map(row=>row.id===record.id?{...row,hidden_from_review:true}:row);
+   if(state.selectedDiscovery===record.id)state.selectedDiscovery=null;
+   refreshReviewHistoryPanel();warn('Review entry removed',true);
+  });
+ });
  $('#clearProductReviewHistory')?.addEventListener('click',()=>{
   const status=state.discoveryFilter;
   if(!owner()||!['published','rejected','merged'].includes(status))return;
@@ -1039,11 +1070,12 @@ function bindDiscoveryActions(){
    const {data,error}=await db.rpc('clear_product_review_history',{p_status:status});
    if(error)throw error;
    state.selectedDiscovery=null;
-   await load();
+   state.discoveries=state.discoveries.map(row=>row.status===status?{...row,hidden_from_review:true}:row);
+   refreshReviewHistoryPanel();
    warn((Number(data)||0)+' '+label.toLowerCase()+' record'+(Number(data)===1?'':'s')+' cleared from view.',true);
   });
  });
- document.querySelectorAll('[data-discovery]').forEach(b=>b.onclick=()=>{state.selectedDiscovery=b.dataset.discovery;render();if(innerWidth<820)$('#discoveryDetail')?.scrollIntoView({behavior:'smooth',block:'start'})});
+ document.querySelectorAll('[data-discovery]').forEach(b=>b.onclick=()=>{state.selectedDiscovery=b.dataset.discovery;refreshReviewHistoryPanel();if(innerWidth<820)$('#discoveryDetail')?.scrollIntoView({behavior:'smooth',block:'nearest'})});
  $('#ackReviewAlerts')?.addEventListener('click',()=>task(async()=>{const {data,error}=await db.rpc('mark_review_alerts_read');if(error)throw error;state.reviewLastRead=data;render();warn('Review alerts marked as read',true)}));
  document.querySelectorAll('[data-mergedraft]').forEach(b=>b.onclick=()=>task(async()=>{
   const from=activeDiscovery(),to=state.discoveries.find(d=>d.id===b.dataset.mergedraft);
@@ -1564,9 +1596,16 @@ function openEditProductDialog(p){
     '<button type="button" class="btn light small product-delete-btn" id="archiveFromManager">'+uiIcon('trash')+' Delete</button>')+'</section>'+
   '</div></div>';
  document.body.append(cover);
+ // Lock the underlying page in place so it cannot drift while the editor scrolls.
+ const lockedY=window.scrollY;
+ const bodyBefore={position:document.body.style.position,top:document.body.style.top,
+  left:document.body.style.left,right:document.body.style.right,width:document.body.style.width};
+ Object.assign(document.body.style,{position:'fixed',top:-lockedY+'px',left:'0',right:'0',width:'100%'});
  const status=cover.querySelector('#productManagerSaveStatus');
  const close=()=>{
   cover.remove();
+  Object.assign(document.body.style,bodyBefore);
+  window.scrollTo({top:lockedY,left:0,behavior:'instant'});
   document.removeEventListener('keydown',escapeManager);
   document.querySelector('[data-editproduct="'+p.id+'"]')?.focus({preventScroll:true});
  };
@@ -1703,7 +1742,8 @@ function setCatalogProductActive(p,makeActive,onSuccess){
     state.cart=state.cart.filter(item=>item.id!==p.id);
     dialog.close();
     onSuccess?.();
-    await load();
+    state.products=state.products.map(item=>item.id===p.id?{...item,active:makeActive,archive_hidden_at:makeActive?null:item.archive_hidden_at}:item);
+    persistApprovedCache();refreshProductCatalogPanel();
     warn(makeActive?'Product restored':'Product moved to Archived',true);
    }catch(error){
     message.textContent=errorMsg(error);
@@ -1714,10 +1754,36 @@ function setCatalogProductActive(p,makeActive,onSuccess){
  document.body.append(dialog);
  dialog.showModal();
 }
+function refreshProductCatalogPanel(){
+ const table=$('#productsTable'),button=$('#toggleArchivedProducts');
+ if(!table||!button)return;
+ const oldY=window.scrollY,oldHeight=table.getBoundingClientRect().height;
+ table.style.minHeight=Math.min(Math.max(oldHeight,260),Math.max(innerHeight*.68,340))+'px';
+ table.innerHTML=productTable();
+ button.setAttribute('aria-pressed',String(state.ownerCatalogArchivedOnly));
+ button.textContent=state.ownerCatalogArchivedOnly?'← Active products':
+  'Archived ('+state.products.filter(p=>p.active===false&&!p.archive_hidden_at).length+')';
+ const progress=document.querySelector('.photo-library-progress');
+ if(progress)progress.hidden=state.ownerCatalogArchivedOnly;
+ bindProductActions();
+ requestAnimationFrame(()=>window.scrollTo({top:oldY,left:0,behavior:'instant'}));
+}
+function removeArchivedProductFromList(product){
+ if(!product||!owner()||product.active!==false||product.archive_hidden_at||state.offline)return;
+ if(!confirm('Delete "'+product.name+'" from Archived?\n\nIt will disappear from this list. Sales, receipts, and audit records stay preserved.'))return;
+ void task(async()=>{
+  const {data,error}=await db.rpc('remove_archived_product_from_list',{p_id:product.id});
+  if(error)throw error;
+  if(!data?.hidden)throw Error('Could not confirm archived removal.');
+  state.products=state.products.map(p=>p.id===product.id?{...p,archive_hidden_at:new Date().toISOString()}:p);
+  persistApprovedCache();refreshProductCatalogPanel();warn('Archived item removed',true);
+ });
+}
 function bindProductActions(){
  document.querySelectorAll('[data-editproduct]').forEach(b=>b.onclick=()=>openEditProductDialog(productBy(b.dataset.editproduct)));
  document.querySelectorAll('[data-archiveproduct]').forEach(b=>b.onclick=()=>void setCatalogProductActive(productBy(b.dataset.archiveproduct),false));
  document.querySelectorAll('[data-restoreproduct]').forEach(b=>b.onclick=()=>void setCatalogProductActive(productBy(b.dataset.restoreproduct),true));
+ document.querySelectorAll('[data-deletearchived]').forEach(b=>b.onclick=()=>void removeArchivedProductFromList(productBy(b.dataset.deletearchived)));
  document.querySelectorAll('[data-editmedia]').forEach(b=>b.onclick=()=>openEditProductDialog(productBy(b.dataset.editmedia)));
  document.querySelectorAll('[data-editprice]').forEach(b=>b.onclick=()=>openPriceDialog(productBy(b.dataset.editprice)));
 }
@@ -1751,7 +1817,7 @@ $('#openMobileMenu')?.addEventListener('click',()=>{state.mobileNavOpen=true;con
  $('#toggleProduct')?.addEventListener('click',()=>{$('#productform').hidden=!$('#productform').hidden});
  $('#toggleArchivedProducts')?.addEventListener('click',()=>{
   state.ownerCatalogArchivedOnly=!state.ownerCatalogArchivedOnly;
-  render();
+  refreshProductCatalogPanel();
  });
 bindAutomaticCategory($('#addProduct'));bindBrandAutocomplete($('#addProduct'));
 $('#addProduct')?.addEventListener('submit',e=>{e.preventDefault();let f=form(e.currentTarget);task(async()=>{let {error}=await db.from('products').insert({name:f.name.trim(),sku:f.sku.trim(),barcode:f.barcode.trim()||null,brand:f.brand.trim()||null,...productCategoryFields(f),unit:f.unit,pack_size:f.pack_size.trim()||null,description:f.description.trim()||null,selling_price:Number(f.price),aliases:f.aliases.split(',').map(s=>s.trim()).filter(Boolean),image_url:f.image_url.trim()||null});if(error)throw error;warn('Product added',true);await load()})});

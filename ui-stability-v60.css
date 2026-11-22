@@ -1,0 +1,92 @@
+/* V60: fixed scroll, in-place tab transitions and orderly product lists. */
+html{scrollbar-gutter:stable}
+#productsTable,.product-review-history,#staffEstimateQueue{overflow-anchor:none}
+#productsTable{min-width:0;transition:none}
+#toggleArchivedProducts{min-width:122px;white-space:nowrap}
+#toggleArchivedProducts:focus-visible,[data-reviewfilter]:focus-visible,
+.review-item-delete:focus-visible,[data-deletearchived]:focus-visible{
+ outline:2px solid #a47c55;outline-offset:2px
+}
+.panel:has(#toggleArchivedProducts[aria-pressed="true"]) .photo-library-progress{
+ display:none!important
+}
+.photo-library-progress[hidden]{display:none!important}
+.archived-product-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:flex-end;flex:0 0 auto}
+.archived-product-actions .tag{white-space:normal;max-width:150px;line-height:1.3}
+.archived-product-actions .btn{min-height:33px;display:inline-flex;align-items:center;gap:5px}
+.archived-product-actions .product-delete-btn svg{width:13px;height:13px}
+.nav-section-label{
+ display:block;box-sizing:border-box;color:#bda695;font-size:9px;font-weight:800;
+ letter-spacing:.13em;line-height:1.3;padding:13px 10px 5px;margin-top:3px;
+ border-top:1px solid #f6e2cc21;pointer-events:none
+}
+.nav>.nav-section-label:first-child{border-top:0;margin-top:0;padding-top:8px}
+.nav>.nav-link{min-height:38px}
+.product-review-history .discovery-list{display:grid;gap:5px}
+.product-review-history .review-list-row{display:flex;align-items:center;gap:6px;min-width:0;width:100%}
+.product-review-history .review-list-row>.discovery-item{
+ flex:1 1 auto!important;min-width:0!important;max-width:100%!important
+}
+.product-review-history .review-item-delete{
+ flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;
+ border:1px solid #e5c9c5;background:#fffaf8;color:#9b4f42;
+ border-radius:9px;font-size:10px;font-weight:750;cursor:pointer;
+ padding:7px 9px;min-height:32px
+}
+.product-review-history .review-item-delete svg{width:13px;height:13px;stroke:currentColor}
+.product-review-history .review-item-delete:hover{background:#fff0ed;border-color:#d6a8a1}
+.product-review-history .review-filters{display:flex;gap:5px;flex-wrap:wrap}
+.product-review-history .review-filters button{transition:background-color .12s ease,border-color .12s ease;transform:none!important}
+.product-review-history .discovery-layout,
+.product-review-history .discovery-list-panel,
+.product-review-history .discovery-detail-panel{min-width:0}
+#editExistingProduct.product-manager-cover{
+ position:fixed!important;inset:0!important;
+ width:100vw!important;height:100dvh!important;max-width:100vw!important;
+ overflow:hidden!important;touch-action:none!important;overscroll-behavior:none!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ padding:12px!important
+}
+#editExistingProduct .product-manager-modal{
+ flex:0 1 680px!important;display:flex!important;flex-direction:column!important;
+ width:min(100%,680px)!important;max-height:calc(100dvh - 24px)!important;
+ min-height:0!important;min-width:0!important;overflow:hidden!important;
+ margin:0!important;transform:none!important;
+}
+#editExistingProduct .product-manager-head,
+#editExistingProduct .product-manager-intro{flex-shrink:0!important;min-width:0}
+#editExistingProduct .product-manager-scroll{
+ flex:1 1 auto!important;min-height:0!important;min-width:0!important;
+ max-height:none!important;overflow-y:auto!important;overflow-x:hidden!important;
+ -webkit-overflow-scrolling:touch;touch-action:pan-y!important;
+ overscroll-behavior-y:contain!important;overscroll-behavior-x:none!important
+}
+#editExistingProduct .product-manager-form,
+#editExistingProduct .product-manager-section{min-width:0!important;max-width:100%!important}
+#editExistingProduct .product-manager-head h2{font-size:20px!important}
+#editExistingProduct .product-manager-intro{padding-top:6px;padding-bottom:10px}
+@media(min-width:821px) and (max-width:1100px){
+ .sidebar:not(.is-open) .nav-section-label{
+  overflow:hidden;white-space:nowrap;font-size:0;padding:5px 0;margin:7px auto 1px;
+  width:32px;border-top:1px solid #a98b7180
+ }
+}
+@media(max-width:640px){
+ .archived-product-row{flex-wrap:wrap}
+ .archived-product-actions{justify-content:flex-start;width:100%;padding-left:55px}
+ .product-review-history .review-item-delete{padding:7px 8px}
+ .product-review-history .review-item-delete span{font-size:0}
+ #editExistingProduct.product-manager-cover{padding:0!important;align-items:center!important}
+ #editExistingProduct .product-manager-modal{
+  width:100%!important;max-width:100%!important;
+  max-height:100dvh!important;height:min(100dvh,860px)!important;
+  border-radius:0!important
+ }
+ #editExistingProduct .product-manager-head{padding-top:max(12px,env(safe-area-inset-top))}
+ #editExistingProduct .product-manager-scroll{padding-bottom:max(25px,env(safe-area-inset-bottom))}
+}
+@media(max-height:560px) and (orientation:landscape){
+ #editExistingProduct .product-manager-modal{height:100dvh!important;max-height:100dvh!important}
+ #editExistingProduct.product-manager-cover{padding:0!important}
+}
+@media(prefers-reduced-motion:reduce){.product-review-history .review-filters button{transition:none}}

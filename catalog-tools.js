@@ -102,7 +102,7 @@ export function groupCatalog(items,search='',category='All'){
   return words.every(w=>hay.includes(w));
  }).sort((a,b)=>categoryOf(a).localeCompare(categoryOf(b))||String(a.name).localeCompare(String(b.name),undefined,{numeric:true}));
  const groups=new Map(CATEGORY_ORDER.map(x=>[x,[]]));for(const p of list)groups.get(categoryOf(p)).push(p);
- return CATEGORY_ORDER.filter(key=>groups.get(key).length).map(key=>({category:key,products:groups.get(key)}));
+ return [...groups.keys()].sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:'base'})).filter(key=>groups.get(key).length).map(key=>({category:key,products:groups.get(key)}));
 }
 export function completeDiscovery(item,query,catalog=[]){
  const name=String(item?.product_name||'').trim(),barcode=String(item?.code||'').trim(),size=pack(item?.quantity||name),source=String(item?.source_url||'');
