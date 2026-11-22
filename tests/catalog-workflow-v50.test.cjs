@@ -30,9 +30,11 @@ test('Staff duplicate submission is stopped before photo upload and owner can ed
 });
 test('V50 assets and cache versions are aligned',()=>{
  const h=file('index.html'),sw=file('sw.js');
- for(const asset of ['/app.js?v=50','/staff-estimate-approval.js?v=50','/catalog-workflow-v50.css?v=50']){
+ const version=h.match(/app-build" content="(\d+)"/)?.[1];
+ assert.ok(Number(version)>=50);
+ for(const asset of ['/app.js?v='+version,'/staff-estimate-approval.js?v=50','/catalog-workflow-v50.css?v=50']){
   assert.ok(h.includes(asset),asset+' absent in HTML');
   assert.ok(sw.includes(asset),asset+' absent in service worker');
  }
- assert.ok(sw.includes('johairahs-shell-v50'));
+ assert.ok(sw.includes('johairahs-shell-v'+version));
 });
