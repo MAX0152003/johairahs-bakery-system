@@ -28,7 +28,9 @@ BEGIN
   OR EXISTS(SELECT 1 FROM public.stock_balances WHERE product_id=donor AND on_hand<>0)
   OR EXISTS(SELECT 1 FROM public.stock_balances WHERE product_id=keep AND on_hand<>0)
  THEN RAISE EXCEPTION 'MILO identity, transaction or packaging changed. Abort safe merge';END IF;
- UPDATE public.products SET active=false,merged_into=keep WHERE id=donor;
+ UPDATE public.products SET active=false,merged_into=keep,barcode=NULL WHERE id=donor;
+ -- products.barcode is globally UNIQUE, including inactive records; the former
+ -- barcode remains available in the immutable enrichment event below.
  UPDATE public.products SET
   name='Nestlé MILO Powder Sachet 24g',
   barcode=barcode_value,
