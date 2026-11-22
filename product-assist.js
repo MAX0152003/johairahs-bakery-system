@@ -119,6 +119,19 @@ export function draftMatches(products,{name,brand,pack,barcode,photoName}) {
  return {best:exact.length===1&&!ambiguous?exact[0]:null,choices,basis:wantedPack?'Name and pack size':'Single matching product'};
 }
 
+/**
+ * Free local assistance before an exact public product has been selected.
+ * These hints only echo the user's text or a reliable category rule; they
+ * never guess a barcode, price, brand, expiry date, or packaging photo.
+ */
+export function draftLocalHints({name='',brand='',pack='',photoName=''},catalog=[]) {
+ const product=String(name||photoName||'').trim();
+ const parsedPack=extractPack(product);
+ const suggested=suggestCategory({product_name:product,brand},catalog);
+ const category=suggested.confidence==='unknown'?'':suggested.category;
+ return {pack_size:pack?'':parsedPack,category,source:'On-device text and category rules'};
+}
+
 export function proposalValues(item,catalog) {
  const name=item.product_name||'';
  const pack=item.quantity||extractPack(name);
