@@ -107,10 +107,11 @@ test('Pack rules are Owner-only, persist only on posted receipts, and detect con
 });
 test('V63 PWA caches the Windows scroll CSS and free packaging intelligence',()=>{
  const html=read('index.html'),sw=read('sw.js');
- assert.match(html,/app-build" content="63"/);
- assert.match(html,/\/app\.js\?v=63/);
+ const version=Number(html.match(/app-build" content="(\d+)"/)?.[1]);
+ assert.ok(version>=63,'App build should preserve V63 features');
+ assert.match(html,new RegExp('/app\\.js\\?v='+version));
  assert.match(html,/ui-stability-v63\.css\?v=63/);
- assert.match(sw,/johairahs-shell-v63/);
- for(const asset of ['/app.js?v=63','/ui-stability-v63.css?v=63','/smart-packaging-v63.mjs'])
+ assert.ok(sw.includes('johairahs-shell-v'+version));
+ for(const asset of ['/app.js?v='+version,'/ui-stability-v63.css?v=63','/smart-packaging-v63.mjs'])
   assert.ok(sw.includes(asset),'Missing asset '+asset);
 });
