@@ -116,7 +116,10 @@ export function draftMatches(products,{name,brand,pack,barcode,photoName}) {
  const exactName=item=>[item.product_name,[item.brands,item.product_name].filter(Boolean).join(' ')].some(value=>nameKey(value)===wantedName);
  const exact=compatible.filter(item=>exactName(item)&&(!wantedPack||wantedPack===(packKey(item.quantity)||packKey(item.product_name))));
  const ambiguous=compatible.some(item=>item!==exact[0]&&(!wantedPack||exactName(item)));
- return {best:exact.length===1&&!ambiguous?exact[0]:null,choices,basis:wantedPack?'Name and pack size':'Single matching product'};
+ // A name without a pack-size or exact barcode is not enough evidence to
+ // auto-fill a price, photo or barcode for a specific store SKU.
+ return {best:wantedPack&&exact.length===1&&!ambiguous?exact[0]:null,
+  choices,basis:wantedPack?'Name and pack size':'Select the exact pack and variant'};
 }
 
 /**
