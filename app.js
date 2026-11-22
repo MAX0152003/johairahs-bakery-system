@@ -1062,7 +1062,7 @@ function priceDetailView(){
    <div class="reference-warning">AI identification is not a verified product listing or approved selling price.</div>
   </div>`;
  }
- if(p)return `<span class="eyebrow">OWNER-APPROVED PRICE</span><div class="current-product">${approvalPhotoStage(p)}${state.productPhotos.some(x=>x.product_id===p.id)?'<span class="owner-photo-label">✓ Owner-confirmed product photo</span>':''}<h2>${html(p.name)}</h2><p class="reference-size">${html([p.pack_size,p.unit].filter(Boolean).join(' · '))}</p>${p.description?`<p class="muted">${html(p.description)}</p>`:''}<div class="approved-price">${peso(p.selling_price)}</div><p class="approved-caption">Approved store selling price</p></div>`;
+ if(p)return `<span class="eyebrow">OWNER-APPROVED PRICE</span><div class="current-product">${approvalPhotoStage(p)}${state.productPhotos.some(x=>x.product_id===p.id)?'<span class="owner-photo-label">✓ Owner-confirmed product photo</span>':''}<h2>${html(p.name)}</h2><p class="reference-size">${html([p.pack_size,p.unit].filter(Boolean).join(' · '))}</p>${p.description?`<p class="muted">${html(p.description)}</p>`:''}<div class="approved-price">${peso(p.selling_price)}</div><p class="approved-caption">Approved store selling price</p>${owner()?`<button type="button" class="btn outline small catalog-photo-compare-launch" data-compare-approved-photo="${html(p.id)}">Compare photos</button>`:''} </div>`;
  return `<div class="price-placeholder price-v6-placeholder"><div class="placeholder-symbol">₱</div><h2>Search or scan a product</h2></div>`;
 }
 function lookupPage(){
@@ -1208,13 +1208,13 @@ async function improveApprovedRetailPhoto(product,ref){
  const sourceUrl=safeReferenceUrl(ref.image_source_url||ref.source_url);
  if(!sourceUrl)return false;
  try{
-  let query=db.from('products').update({image_url:proposed,image_source_url:sourceUrl})
-   .eq('id',product.id).eq('active',true);
-  query=current?query.eq('image_url',current):query.is('image_url',null);
-  const {data,error}=await query.select('id,image_url,image_source_url').maybeSingle();
-  if(error||!data)return false;
-  state.products=state.products.map(p=>p.id===product.id?{...p,...data}:p);
-  if(state.lookup?.id===product.id)state.lookup={...state.lookup,...data};
+  const {data,error}=await db.rpc('set_verified_catalog_photo_v65',{
+   p_product_id:product.id,p_new_url:proposed,p_source_url:sourceUrl,p_expected_url:current
+  });
+  if(error||!data?.updated)return false;
+  const saved={id:product.id,image_url:data.image_url,image_source_url:data.image_source_url};
+  state.products=state.products.map(p=>p.id===product.id?{...p,...saved}:p);
+  if(state.lookup?.id===product.id)state.lookup={...state.lookup,...saved};
   persistApprovedCache();deferCatalogRender();
   state.smartCatalogMessage='A matched retailer photo improved an approved product';
   const status=document.querySelector('#smartCatalogStatus');
@@ -1222,6 +1222,59 @@ async function improveApprovedRetailPhoto(product,ref){
   return true;
  }catch{return false}
 }
+function catalogPhotoCandidates(ref){
+ const raw=[ref,...(Array.isArray(ref?.photo_candidates)?ref.photo_candidates.map(x=>({...ref,...x})):[])];
+ return [...new Map(raw.map(x=>[verifiedRetailPhoto(x),x]).filter(([url])=>url)).values()].slice(0,5);
+}
+async function openCatalogPhotoComparison(product,opener){
+ if(!owner()||!product||state.offline)return;
+ const modal=document.createElement('dialog');modal.className='catalog-photo-compare-dialog';
+ modal.setAttribute('aria-label','Compare verified product photos');
+ modal.innerHTML='<div class="photo-compare-heading"><div><strong>Compare product photos</strong><small>'+html(product.name)+' · '+html(product.pack_size||'')+'</small></div><button class="btn outline small" data-photo-compare-close>Close</button></div>'+
+ '<div class="photo-compare-current"><div class="photo-compare-thumb">'+photo(product,'medium')+'</div><div><strong>Current approved photo</strong><small>Owner uploads remain protected</small></div></div>'+
+ '<div data-photo-compare-list role="status" class="photo-compare-options">Searching verified product pages…</div>';
+ document.body.append(modal);modal.showModal();
+ modal.querySelector('[data-photo-compare-close]').onclick=()=>modal.close();
+ modal.addEventListener('click',e=>{if(e.target===modal)modal.close()});
+ modal.addEventListener('close',()=>{modal.remove();opener?.focus({preventScroll:true})},{once:true});
+ const host=modal.querySelector('[data-photo-compare-list]');
+ try{
+  const query=[product.name,product.pack_size].filter(Boolean).join(' ').slice(0,90);
+  const result=await searchPublicProducts(query);
+  if(!modal.isConnected)return;
+  const refs=(result.products||[]).filter(ref=>approvedCatalogMatch(ref,[product])?.id===product.id)
+   .flatMap(ref=>catalogPhotoCandidates(ref)).slice(0,8);
+  const ranked=(await Promise.all(refs.map(async ref=>({ref,quality:await imageSize(ref.image_url)}))))
+   .filter(x=>x.quality&&Math.min(x.quality.width,x.quality.height)>=140)
+   .sort((a,b)=>b.quality.width*b.quality.height-a.quality.width*a.quality.height).slice(0,5);
+  if(!ranked.length){host.textContent='No confidently matched alternative photo was found.';return}
+  host.innerHTML=ranked.map((x,i)=>'<div class="photo-compare-option">'+
+   '<img src="'+html(x.ref.image_url)+'" alt="'+html(product.name)+' photo reference" loading="lazy" referrerpolicy="no-referrer">'+
+   '<div><strong>'+html(x.ref.image_source||x.ref.source||'Public retailer')+'</strong>'+
+   '<small>'+x.quality.width+'×'+x.quality.height+' · Verify packaging</small>'+
+   '<button class="btn outline small" data-select-reference-photo="'+i+'" type="button">Use if better</button></div></div>').join('');
+  host.querySelectorAll('[data-select-reference-photo]').forEach(btn=>btn.onclick=async()=>{
+   const choice=ranked[Number(btn.dataset.selectReferencePhoto)];
+   if(!choice)return;btn.disabled=true;btn.textContent='Checking…';
+   const latest=state.products.find(p=>p.id===product.id);
+   const changed=await improveApprovedRetailPhoto(latest,choice.ref);
+   if(changed){
+    host.textContent='Photo improved and recorded in correction history.';
+   }else{
+    btn.disabled=false;btn.textContent='Not applicable';
+    const note=document.createElement('p');note.className='smart-note';
+    note.textContent='No change: current image may be better, Owner-uploaded, or the reference needs stronger verification.';
+    btn.closest('.photo-compare-option')?.append(note);
+   }
+  });
+ }catch{if(modal.isConnected)host.textContent='Retailer photos are currently unavailable. Current product photo is unchanged.'}
+}
+document.addEventListener('click',e=>{
+ const trigger=e.target.closest('[data-compare-approved-photo]');
+ if(!trigger)return;
+ const p=state.products.find(item=>item.id===trigger.dataset.compareApprovedPhoto&&item.active!==false);
+ if(p)void openCatalogPhotoComparison(p,trigger);
+});
 function improveCatalogFromPublicReferences(references){
  const seen=new Set();
  for(const ref of references){
