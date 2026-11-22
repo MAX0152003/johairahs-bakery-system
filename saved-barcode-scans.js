@@ -100,6 +100,7 @@ export function createSavedBarcodeScans({db, account, openProduct, useReference,
       scheduledHydrationTimer=null;hydrateSavedImages()
      },3500);
   }
+  const approved = row => row?.status==='catalog'||isApprovedBarcode(row?.barcode)||Boolean(approvedScanMatch(row,catalogProducts()));
   const prefix = id => 'jhb-saved-barcode:' + id + ':';
   const setAccount = () => {
     const id = account()?.id || '';
