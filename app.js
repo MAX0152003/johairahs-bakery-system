@@ -1104,13 +1104,40 @@ document.addEventListener('click',event=>{
  button.closest('dialog.brand-directory-dialog')?.close();
  chooseBrandReference(found);
 });
+// Verified public references improve an existing approved SKU rather than creating a duplicate.
+function approvedProductForPublicReference(ref){
+ const barcode=String(ref?.code||'').trim();
+ const products=state.products.filter(p=>p.active!==false&&!p.merged_into);
+ if(validGtin(barcode)){
+  const exact=products.filter(p=>validGtin(p.barcode)&&barcodeEquivalent(p.barcode,barcode));
+  if(exact.length===1)return exact[0];
+  if(exact.length>1)return null;
+ }
+ const name=variantKey(ref?.product_name),pack=variantKey(ref?.quantity||extractPack(ref?.product_name||''));
+ const brand=variantKey(ref?.brands);
+ if(!name||!pack||!brand)return null;
+ const matches=products.filter(p=>variantKey(p.name)===name&&
+  variantKey(p.pack_size||extractPack(p.name))===pack&&variantKey(p.brand)===brand&&
+  (!barcode||!validGtin(p.barcode)||barcodeEquivalent(p.barcode,barcode)));
+ return matches.length===1?matches[0]:null;
+}
+function improveCatalogFromPublicReferences(references){
+ const seen=new Set();
+ for(const ref of references){
+  const product=approvedProductForPublicReference(ref);
+  if(!product||seen.has(product.id))continue;
+  seen.add(product.id);
+  // Server-side catalog-enrich validates structured evidence and protects approved prices.
+  void enrichApprovedProduct(product,validGtin(ref.code)?String(ref.code):'');
+ }
+}
 function lookupResults(){
  if(!state.search.trim())return '';
  const rows=searchProducts().map(p=>({score:scoreProduct(p,state.search),store:true,html:resultCards([p])}));
  if(!state.offline && state.externalQuery===state.search.trim()){
   state.externalResults.forEach((p,i)=>{
    const score=scoreProduct({name:p.product_name,barcode:p.code,pack_size:p.quantity,aliases:[p.brands+' '+p.product_name]},state.search);
-   rows.push({score,store:false,html:publicReferenceRow(p,i)});
+   if(!approvedProductForPublicReference(p))rows.push({score,store:false,html:publicReferenceRow(p,i)});
   });
  }
  rows.sort((a,b)=>Number(b.store)-Number(a.store)||(a.store?b.score-a.score:0));
@@ -1156,7 +1183,7 @@ function staffCatalogSuggestions(){
  if(!state.externalResults.length)return directory+'<p class="online-empty">'+html(state.externalError||'No matching product reference found.')+'</p>'+
   manualEstimateButton();
  return directory+'<section class="lookup-result-group public-match-group"><div class="lookup-group-heading"><strong>Public product suggestions</strong></div>'+
-  '<div class="public-reference-list">'+state.externalResults.slice(0,12).map(publicReferenceRow).join('')+'</div></section>';
+  '<div class="public-reference-list">'+state.externalResults.map((p,i)=>({p,i})).filter(({p})=>!approvedProductForPublicReference(p)).slice(0,12).map(({p,i})=>publicReferenceRow(p,i)).join('')+'</div></section>';
 }
 function showPriceDialog(opener){
  const dialog=document.createElement('dialog');
@@ -1560,6 +1587,7 @@ async function searchExternal(q=state.search,refresh=false){
   const data=await searchPublicProducts(q,{signal:controller.signal,refresh});
   if(controller.signal.aborted||state.externalQuery!==q||publicSearchTerm()!==q||!referenceSearchPage())return;
   state.externalResults=data.products.slice(0,36).map(product=>({...product}));
+  improveCatalogFromPublicReferences(state.externalResults);
   externalStatus=data.source_status==='no_match_or_unavailable'?'no_match':data.source_status;
   // Exact structured-source barcode can identify an existing product missing a barcode.
   if(validGtin(q)){
