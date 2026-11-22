@@ -7,19 +7,22 @@ DECLARE p public.products%rowtype; changed uuid;
 BEGIN
  IF (SELECT auth.uid()) IS NULL OR NOT (SELECT app_private.is_owner()) THEN
   RAISE EXCEPTION 'Owner approval is required' USING ERRCODE='42501'; END IF;
- IF p_new_url IS NULL OR length(p_new_url)>700 OR p_source_url IS NULL OR length(p_source_url)>700 OR
-  NOT (
-    p_new_url ~ '^https://store[.]iloilosupermart[.]com/wp-content/uploads/'
-    OR p_new_url ~ '^https://static[.]wixstatic[.]com/media/'
-    OR p_new_url ~ '^https://ddmmw-assets[.]s3[.]ap-southeast-1[.]amazonaws[.]com/products/'
-    OR p_new_url ~ '^https://assets[.]unileversolutions[.]com/v1/[0-9]+[.](png|webp)$'
-  ) OR NOT (
-    p_source_url ~ '^https://store[.]iloilosupermart[.]com/product/'
-    OR p_source_url ~ '^https://www[.]emmaflordrug[.]com/product-page/'
-    OR p_source_url ~ '^https://www[.]merrymartwholesale[.]com/products/'
-    OR p_source_url ~ '^https://www[.]selectaphilippines[.]com/p/[a-z0-9-]+[.]html/0?[0-9]{12,14}$'
-  )
-  THEN RAISE EXCEPTION 'Invalid verified retail image or product source'; END IF;
+ IF p_new_url IS NULL OR p_source_url IS NULL OR
+   length(p_new_url)>700 OR length(p_source_url)>700 THEN
+  RAISE EXCEPTION 'Photo source required'; END IF;
+ IF NOT (
+   p_new_url LIKE 'https://store.iloilosupermart.com/wp-content/uploads/%'
+   OR p_new_url LIKE 'https://static.wixstatic.com/media/%'
+   OR p_new_url LIKE 'https://ddmmw-assets.s3.ap-southeast-1.amazonaws.com/products/%'
+   OR p_new_url LIKE 'https://assets.unileversolutions.com/v1/%.png'
+   OR p_new_url LIKE 'https://assets.unileversolutions.com/v1/%.webp'
+ ) THEN RAISE EXCEPTION 'Unverified image host'; END IF;
+ IF NOT (
+   p_source_url LIKE 'https://store.iloilosupermart.com/product/%'
+   OR p_source_url LIKE 'https://www.emmaflordrug.com/product-page/%'
+   OR p_source_url LIKE 'https://www.merrymartwholesale.com/products/%'
+   OR p_source_url LIKE 'https://www.selectaphilippines.com/p/%'
+ ) THEN RAISE EXCEPTION 'Unverified product source'; END IF;
  SELECT * INTO p FROM public.products WHERE id=p_product_id FOR UPDATE;
  IF p.id IS NULL OR NOT p.active OR p.merged_into IS NOT NULL
    THEN RAISE EXCEPTION 'Approved product unavailable'; END IF;
