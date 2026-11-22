@@ -51,12 +51,12 @@ function matchScore(a,b){
 }
 function savedMatchFlags(d){
  return (state.discoveryMatches||[]).filter(x=>x.discovery_id===d.id).map(x=>({
-  ...x, item:x.match_kind==='catalog'?state.products.find(p=>p.id===x.match_id):state.discoveries.find(p=>p.id===x.match_id)
+  ...x, item:x.match_kind==='catalog'?state.products.find(p=>p.id===x.match_id):visibleProductReviews().find(p=>p.id===x.match_id)
  })).filter(x=>x.item&&(x.match_kind==='catalog'?x.item.active!==false:x.item.status==='pending'))
  .sort((a,b)=>b.score-a.score).slice(0,6);
 }
 function matchFlagCount(d){return savedMatchFlags(d).length}
-function similarDiscoveryCandidates(d){return state.discoveries.filter(x=>x.id!==d.id&&x.status==='pending')
+function similarDiscoveryCandidates(d){return visibleProductReviews().filter(x=>x.id!==d.id&&x.status==='pending')
  .map(x=>({item:x,score:matchScore(d,x)})).filter(x=>x.score>=68).sort((a,b)=>b.score-a.score).slice(0,4)}
 function catalogDuplicateCandidates(d){return state.products.map(x=>({item:x,score:matchScore(d,x)})).filter(x=>x.score>=73).sort((a,b)=>b.score-a.score).slice(0,3)}
 function priceRefsFor(d,refs){
@@ -549,7 +549,7 @@ function lookupResults(){
    '<details class="product-listing-fallback"><summary>Search more product listings</summary>'+
     productRetailLinks(state.search)+'</details>':'';
  return (approved?`<section class="lookup-result-group approved-match-group"><div class="lookup-group-heading"><strong>${uiIcon('check')} Owner-approved catalog</strong><span>${rows.filter(r=>r.store).length} matched</span></div><div class="approved-match-list">${approved}</div></section>`:'')+
- (publicCards?`<section class="lookup-result-group public-match-group"><div class="lookup-group-heading"><strong>${uiIcon('web')} Public product references</strong><span>${rows.filter(r=>!r.store).length} items · unverified</span></div><div class="public-reference-list">${publicCards}</div></section>`:'')+
+ (publicCards?`<section class="lookup-result-group public-match-group"><div class="lookup-group-heading"><strong>${uiIcon('products')} Public product references</strong><span>${rows.filter(r=>!r.store).length} items · unverified</span></div><div class="public-reference-list">${publicCards}</div></section>`:'')+
  (smartSummary?smartSummary:'')+(notice?`<p class="online-empty" role="status">${html(notice)}</p>`:'')+productDiscovery;
 }
 function showPriceDialog(opener){
