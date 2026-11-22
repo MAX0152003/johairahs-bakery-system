@@ -2028,13 +2028,24 @@ async function runSmartCatalogAudit(){
  let stored={};
  try{stored=JSON.parse(localStorage.getItem(storageKey)||'{}')||{};}catch{}
  const now=Date.now();
+ const metadataDeficits=product=>[
+   !String(product?.brand||'').trim(),
+   !String(product?.pack_size||'').trim(),
+   !String(product?.description||'').trim(),
+   !String(product?.metadata_source||'').trim(),
+   !product?.category_manual&&['General','Other'].includes(product?.category)
+ ].filter(Boolean).length;
  const candidates=state.products.filter(p=>(needsCatalogAudit(p)||(owner()&&photoNeedsRetailer(p)&&!state.productPhotos.some(x=>x.product_id===p.id)))&&
   now-Number(stored[p.id]||catalogAuditCooldown.get(p.id)||0)>=2*60*60*1000)
-  .sort((a,b)=>Number(Boolean(b.barcode))-Number(Boolean(a.barcode))||
-    Number(!b.brand)-Number(!a.brand)||String(a.id).localeCompare(String(b.id)));
+  // Product Catalog first: finish identity, brand, size, description and
+  // category before spending the next background cycle on standalone photos.
+  .sort((a,b)=>metadataDeficits(b)-metadataDeficits(a)||
+    Number(Boolean(b.barcode))-Number(Boolean(a.barcode))||
+    Number(photoNeedsRetailer(b))-Number(photoNeedsRetailer(a))||
+    String(a.id).localeCompare(String(b.id)));
  const picked=candidates.slice(0,5);
  if(picked.length){
-  state.smartCatalogMessage='Checking incomplete products in the background';
+  state.smartCatalogMessage='Approved catalog first · checking product names and information · prices protected';
   const status=document.querySelector('#smartCatalogStatus');
   if(status)status.textContent=state.smartCatalogMessage;
  }
@@ -2064,7 +2075,7 @@ async function runSmartCatalogAudit(){
    const missing=state.products.filter(p=>p.active!==false&&!p.merged_into&&
      !state.productPhotos.some(x=>x.product_id===p.id)&&photoNeedsRetailer(p)).length;
    state.smartCatalogMessage=checked+' checked · '+improved+' details updated · '+
-    photoImproved+' images improved · '+missing+' still lack displayable photos';
+    photoImproved+' images improved · '+missing+' need better photos · Owner prices unchanged';
    const status=document.querySelector('#smartCatalogStatus');
    if(status)status.textContent=state.smartCatalogMessage;
   }
