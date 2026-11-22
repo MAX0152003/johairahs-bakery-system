@@ -86,3 +86,29 @@ export function costComparison(evidence,currentAverage){
  const difference=round(avg-recorded);
  return {status:'compare',difference,percent:round(100*difference/recorded)};
 }
+
+/** Unmatched receipt arithmetic (e.g. 10 x 200.00).
+ * This can help a person verify a purchase line without guessing a product.
+ * It never creates supplier cost evidence until an Owner posts a verified receipt.
+ */
+export function receiptArithmeticHints(ocrText){
+ const lines=String(ocrText||'').split(/\r?\n/).map(s=>s.trim()).slice(0,160);
+ const hints=[],seen=new Set();
+ for(const line of lines){
+  if(skipLine.test(line))continue;
+  // OCR might print 10.0 x #200.00; accept only a clearly integer quantity.
+  const match=line.match(/(?:^|[\s|])(\d{1,4})(?:[.,]0)?\s*[x×]\s*[#₱$~]?\s*(\d{1,6}(?:[.,]\s*\d{2})?)/i);
+  if(!match)continue;
+  const quantity=Number(match[1]),unitPrice=Number(match[2].replace(/\s+/g,'').replace(',','.'));
+  if(!Number.isSafeInteger(quantity)||quantity<1||quantity>1000||!valid(unitPrice))continue;
+  const amount=round(quantity*unitPrice);
+  if(!valid(amount))continue;
+  const key=quantity+'|'+unitPrice+'|'+line;
+  if(seen.has(key))continue;
+  seen.add(key);
+  hints.push({quantity,unitPrice:round(unitPrice),suggestedTotal:amount,rawLine:line.slice(0,180),
+   matchedProduct:false,source:'OCR arithmetic only · product and line total unverified'});
+  if(hints.length>=8)break;
+ }
+ return hints;
+}
