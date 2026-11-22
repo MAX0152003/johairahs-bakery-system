@@ -93,3 +93,24 @@ test('V49 CSS loads last and PWA resources are refreshed',()=>{
  assert.ok(sw.includes('johairahs-shell-v49'));
  assert.ok(sw.includes("'/receipt-cost-assist.js?v=49'"));
 });
+
+test('OCR extracts clear quantity x price arithmetic without inventing product identity',()=>{
+ const hints=receipt.receiptArithmeticHints(
+  '10 x #200.00\nB00 x ~193.00 3,860.00\n10.0 x 88.00 880.01\nTOTAL 3800.00');
+ assert.equal(hints.length,2);
+ assert.equal(hints[0].quantity,10);
+ assert.equal(hints[0].unitPrice,200);
+ assert.equal(hints[0].suggestedTotal,2000);
+ assert.equal(hints[0].matchedProduct,false);
+ assert.equal(hints[1].suggestedTotal,880);
+});
+test('real-world receipt drafts are flagged without pretending a supplier cost has been verified',()=>{
+ const app=load('app.js'),css=load('receipt-pricing-v49.css');
+ assert.ok(app.includes("state.purchases.some(p=>p.status==='draft')"));
+ assert.ok(app.includes('data-review-receipts'));
+ assert.ok(app.includes('data-ocr-math'));
+ assert.ok(app.includes("if(product)product.value=''"));
+ assert.ok(app.includes('product?.focus({preventScroll:true})'));
+ assert.ok(css.includes('.pricing-draft-warning'));
+ assert.ok(css.includes('.receipt-ai-arithmetic'));
+});
