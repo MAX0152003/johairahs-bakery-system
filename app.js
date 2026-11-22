@@ -2835,7 +2835,11 @@ if(!configured)render();else{
    if(session?.user)fromCache=restoreOfflineCache(session);
   }catch{}
   if(fromCache)render();
-  else{render();if(!session?.user)void refreshSetupState();}
+  else if(session?.user){
+   // The user has a saved sign-in but no recent catalog cache. Keep the
+   // static boot screen until the server verifies their active account.
+   state.user=session.user;
+  }else{render();void refreshSetupState();}
   void refreshAuth();
  })();
  db.auth.onAuthStateChange((event)=>{
