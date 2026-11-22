@@ -4,6 +4,8 @@ const publicHosts = new Set([
   'images.openbeautyfacts.org', 'static.openbeautyfacts.org',
   'images.openpetfoodfacts.org', 'static.openpetfoodfacts.org',
   'www.daily.com.ph',
+  'store.iloilosupermart.com','static.wixstatic.com',
+  'ddmmw-assets.s3.ap-southeast-1.amazonaws.com',
 ]);
 
 export function safeCatalogImage(value, { current = false } = {}) {
@@ -15,6 +17,9 @@ export function safeCatalogImage(value, { current = false } = {}) {
       host === 'down-ph.img.susercontent.com' || host === 'www.google.com';
     if (!publicHosts.has(host) && !(current && imported)) return '';
     if (host === 'www.daily.com.ph' && !url.pathname.startsWith('/images/com_hikashop/upload/')) return '';
+    if (host === 'store.iloilosupermart.com' && !url.pathname.startsWith('/wp-content/uploads/')) return '';
+    if (host === 'static.wixstatic.com' && !url.pathname.startsWith('/media/')) return '';
+    if (host === 'ddmmw-assets.s3.ap-southeast-1.amazonaws.com' && !url.pathname.startsWith('/products/')) return '';
     return url.href.length <= 700 ? url.href : '';
   } catch { return ''; }
 }
