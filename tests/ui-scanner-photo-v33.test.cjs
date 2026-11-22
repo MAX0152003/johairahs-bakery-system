@@ -34,8 +34,11 @@ test('the scan guide distinguishes unusable video frames and the OCR parser extr
 test('the source-status button is not loaded into the UI',()=>{
  const html=file('index.html');
  assert.ok(!html.includes('source-health-v30.js'));
- assert.ok(html.includes('catalog-photo-studio-v33.js'));
+ assert.ok(!html.includes('catalog-photo-studio-v33.js'));
  assert.ok(html.includes('catalog-photo-lightbox-v33.js'));
+ assert.ok(html.includes('photo-recovery-v70.css'));
+ assert.ok(file('app.js').includes('resolveProductPhoto'));
+ assert.ok(!file('app.js').includes('APPROVED PHOTO LIBRARY'));
 });
 test('photo proxy rejects unsafe URLs and non-GET requests',async()=>{
  const handler=require('../api/image-proxy.js');

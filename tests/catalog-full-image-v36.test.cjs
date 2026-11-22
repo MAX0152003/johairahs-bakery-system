@@ -17,8 +17,11 @@ test('all product catalog and detail images use full contain fit',()=>{
  assert.ok(css.includes('.product-detail-dialog.catalog-approved-dialog .product-display-stage img'));
  assert.ok(css.includes('transform:none!important'));
 });
-test('latest full-product CSS and safe photo studio are linked',()=>{
+test('latest full-product CSS and verified photo recovery are linked without Photo Library',()=>{
  const index=fromRoot('index.html');
  assert.ok(index.includes('catalog-full-image-v36.css?v=36'));
- assert.ok(index.includes('catalog-photo-studio-v33.js?v=36'));
+ assert.ok(index.includes('photo-recovery-v70.css?v=70'));
+ assert.ok(!index.includes('catalog-photo-studio-v33.js'));
+ assert.ok(index.includes('product-image-white-v69.css?v=69'));
+ assert.ok(fromRoot('app.js').includes('resolveProductPhoto'));
 });
