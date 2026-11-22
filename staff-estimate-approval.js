@@ -3,10 +3,11 @@
 (async()=>{
  const cfg=window.JOHAIRAH_CONFIG||{};
  if(!cfg.url||!cfg.publishableKey)return;
- const [{createClient},compare,{approvedCatalogMatch}]=await Promise.all([
+ const [{createClient},compare,{approvedCatalogMatch},photoFinder]=await Promise.all([
   import('https://esm.sh/@supabase/supabase-js@2.95.0'),
   import('./staff-estimate-evidence-v59.js'),
-  import('./catalog-identity-v65.mjs')
+  import('./catalog-identity-v65.mjs'),
+  import('./product-photo-recovery-v70.mjs')
  ]);
  const db=createClient(cfg.url,cfg.publishableKey,{auth:{persistSession:true,autoRefreshToken:false,detectSessionInUrl:false}});
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -133,7 +134,7 @@
  function renderRow(items,index,catalog){
   let selected=items[0],currentOnline=[],currentReceipt=null;
   let turn=0;
-  const photo=trustedStaffPhoto(selected.draft_photo_url)||trustedStaffPhoto(selected.image_url);
+  const photo=trustedStaffPhoto(selected.draft_photo_url)||trustedStaffPhoto(selected.image_url)||photoFinder.locallySavedPhoto(selected)?.image_url||'';
   const article=document.createElement('article');
   article.className='staff-estimate-row staff-estimate-v59';
   const details=document.createElement('details');
@@ -184,6 +185,40 @@
        '</div></div>'+
     '</form></div>';
   article.append(details);
+  const googleLink=document.createElement('a');
+  googleLink.className='staff-estimate-google-photo';googleLink.target='_blank';
+  googleLink.rel='noopener noreferrer';googleLink.textContent='Verify picture in Google Images';
+  googleLink.href=photoFinder.googleImageVerificationUrl(selected);
+  details.querySelector('.staff-estimate-fields')?.append(googleLink);
+  let requestedPhoto='';
+  function updatePhotoFallback(item){
+   const field=details.querySelector('[name="image_url"]');
+   const google=details.querySelector('.staff-estimate-google-photo');
+   if(google)google.href=photoFinder.googleImageVerificationUrl(item);
+   const signature=[item.id,item.product_name,item.pack_size,item.barcode].join('|');
+   if(requestedPhoto===signature)return;
+   requestedPhoto=signature;
+   void photoFinder.resolveProductPhoto(item).then(async found=>{
+    if(!details.isConnected||selected.id!==item.id||!found?.image_url)return;
+    const url=found.image_url;
+    const display=details.querySelector('summary .staff-estimate-photo');
+    const img=document.createElement('img');
+    img.className='staff-estimate-photo';
+    img.src=url;img.alt=item.product_name+' · verified product photo';
+    img.width=48;img.height=48;img.loading='lazy';img.referrerPolicy='no-referrer';
+    img.onerror=()=>{img.replaceWith(document.createTextNode('▧'))};
+    if(display)display.replaceWith(img);
+    if(field&&!field.value.trim())field.value=url;
+    // Save only verified photos into an empty pending estimate, preserving
+    // any existing Owner/Staff uploaded image. Failed RLS writes are harmless.
+    if(!trustedStaffPhoto(item.draft_photo_url)&&!trustedStaffPhoto(item.image_url)){
+     item.image_url=url;
+     const {error}=await db.from('staff_price_estimates').update({image_url:url})
+      .eq('id',item.id).eq('status','pending').is('image_url',null);
+     if(error)console.info('Estimate photo remains locally cached',error.code);
+    }
+   }).catch(()=>{});
+  }
   const form=details.querySelector('form'),headOnline=details.querySelector('[data-online-head-price]');
   const priceInput=form.elements.namedItem('owner_price');
   const sources=details.querySelector('[data-source-list]');
@@ -243,7 +278,8 @@
    const set=(name,val)=>{form.elements.namedItem(name).value=String(val??'')};
    for(const name of ['product_name','brand','pack_size','barcode','category','description'])
     set(name,selected[name]??'');
-   set('image_url',trustedStaffPhoto(selected.image_url)||trustedStaffPhoto(selected.draft_photo_url));
+   set('image_url',trustedStaffPhoto(selected.image_url)||trustedStaffPhoto(selected.draft_photo_url)||photoFinder.locallySavedPhoto(selected)?.image_url||'');
+   requestedPhoto='';updatePhotoFallback(selected);
    set('owner_price',selected.owner_draft_price??selected.estimated_price);
    set('note',selected.owner_note||'');
    staffHead.textContent=money(selected.estimated_price);
@@ -336,6 +372,7 @@
     headOnline.textContent=prices[0]?money(prices[0].price):'—';
    }
   };
+  queueMicrotask(()=>updatePhotoFallback(selected));
   return article;
  }
  async function loadQueue(){
