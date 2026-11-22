@@ -1,5 +1,6 @@
 import {barcodeEquivalent, canonicalPack, validGtin} from './product-tools.js';
 import {suggestCategory} from './catalog-tools.js';
+import {offlinePublicResults,rememberPublicResults} from './offline-evidence-v68.mjs';
 
 const searchCache = new Map();
 const evidenceCache = new Map();
@@ -77,17 +78,31 @@ async function getJSON(path, {signal, timeout=19000}={}) {
  throw lastError||Error('No public search service was reachable');
 }
 
-export async function searchPublicProducts(query, {signal, refresh=false}={}) {
- const key=query.toLowerCase().trim();
+function userForEvidence(){
+ try{return typeof window==='undefined'?'':String(window.JohairahOfflineUserId?.()||'')}catch{return ''}
+}
+export const cachedPublicResults=query=>offlinePublicResults(query,userForEvidence());
+export async function searchPublicProducts(query,{signal,refresh=false}={}){
+ const key=query.toLowerCase().trim(),account=userForEvidence();
+ const offline=typeof navigator!=='undefined'&&(!navigator.onLine||window.JohairahOfflineActive?.());
+ if(offline)return offlinePublicResults(query,account);
  const cached=searchCache.get(key);
  if(!refresh&&cached&&cached.expires>Date.now()&&!signal?.aborted)return cached.value;
- const data=await getJSON('/api/public-search?'+new URLSearchParams({q:query}),{signal});
- if(!Array.isArray(data.products))throw Error('Invalid product search response');
- if(searchCache.size>=60)searchCache.delete(searchCache.keys().next().value);
- if(['ok','no_match'].includes(data.source_status)){
-  searchCache.set(key,{value:data,expires:Date.now()+(data.source_status==='ok'?5*60*1000:15000)});
+ try{
+  const data=await getJSON('/api/public-search?'+new URLSearchParams({q:query}),{signal});
+  if(!Array.isArray(data.products))throw Error('Invalid product search response');
+  if(searchCache.size>=60)searchCache.delete(searchCache.keys().next().value);
+  if(['ok','no_match'].includes(data.source_status)){
+   searchCache.set(key,{value:data,expires:Date.now()+(data.source_status==='ok'?5*60*1000:15000)});
+   if(data.products.length)rememberPublicResults(query,account,data);
+  }
+  return data;
+ }catch(error){
+  if(signal?.aborted)throw error;
+  const saved=offlinePublicResults(query,account);
+  if(saved.products.length)return {...saved,source_status:'cached_source_unavailable'};
+  throw error;
  }
- return data;
 }
 
 export function referencePrice(ref) {
