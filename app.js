@@ -169,6 +169,7 @@ function deferCatalogRender(){
   if(!state.profile||state.offline||!catalogNeedsRerender())return;
   if(state.busy||document.querySelector('dialog[open],.modalcover')||
      document.activeElement?.matches('input,textarea,select,[contenteditable=true]'))return;
+  if(state.page==='products'){refreshProductCatalogPanel();return;}
   const scrolled=window.scrollY;
   render();
   requestAnimationFrame(()=>window.scrollTo({top:scrolled,left:0,behavior:'instant'}));

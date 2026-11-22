@@ -55,7 +55,7 @@ test('Staff estimates are separate from Product Review list without deleting aud
  assert.ok(app.includes('state.staffEstimateRecords||[]'));
  assert.ok(app.includes("const visible=visibleProductReviews()"));
  assert.ok(app.includes("const filtered=visible.filter("));
- assert.ok(app.includes('Public searches no longer create review drafts automatically.'));
+ assert.ok(app.includes('Nothing in this review tab.'));
  assert.ok(!app.includes("db.rpc('save_discovered_products'"));
 });
 test('V47 release assets and PWA cache match',()=>{

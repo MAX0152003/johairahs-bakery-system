@@ -13,7 +13,7 @@ test('Archived/Active updates only catalog panel and preserves position, while p
  const panel=app.slice(app.indexOf('function refreshProductCatalogPanel(){'),app.indexOf('function removeArchivedProductFromList'));
  assert.match(panel,/table\.innerHTML=productTable\(\)/);
  assert.match(panel,/window\.scrollTo/);
- assert.match(panel,/photoProgress\.hidden=state\.ownerCatalogArchivedOnly/);
+ assert.match(panel,/progress\.hidden=state\.ownerCatalogArchivedOnly/);
  assert.match(css,/photo-library-progress\{/);
  assert.match(css,/display:none!important/);
 });
@@ -41,7 +41,7 @@ test('Review rows include owner-only individual Delete, with safe audit-preservi
   {discoveryFilter:'rejected',selectedDiscovery:null},
   ()=>[{id:'d-1',product_name:'Example Product',status:'rejected',brand:'Demo',pack_size:'20g',times_seen:2,last_seen:'2026-11-22'}],
   ()=>({id:'d-1',status:'rejected'}),
-  s=>String(s),'PHOTO',()=> 'Nov 22',()=> 'ICON',()=> 'DETAIL',()=>0,()=> 'EMPTY'
+  s=>String(s),()=> 'PHOTO',()=> 'Nov 22',()=> 'ICON',()=> 'DETAIL',()=>0,()=> 'EMPTY'
  );
  const html=render();
  assert.match(html,/data-deletereview="d-1"/);
