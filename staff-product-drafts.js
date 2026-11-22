@@ -27,10 +27,10 @@ export function openProductProposal({db,user,catalog,notify,seed,opener}) {
     <label class="staff-draft-wide staff-background-choice" hidden><input type="checkbox" id="staffRemoveBackground"> Remove plain photo background</label>
    </div>
    <div class="staff-autofill-bar">
-    <small class="staff-autofill-status" role="status">Smart autofill: enter a product name, scan barcode or upload a photo. Review all suggested information.</small>
+    <small class="staff-autofill-status" role="status">Enter a name, barcode or photo.</small>
     <button type="button" class="staff-autofill-button">Find matches</button>
    </div>
-   <small class="staff-local-autofill" role="status">On-device suggestions are free. Barcode, photo and online price appear only when supported by a matching product source.</small>
+   <small class="staff-local-autofill" role="status" hidden></small>
    <div class="staff-product-choices" role="group" aria-label="Choose the product variant" hidden></div>
    <div class="staff-matched-photo" hidden><img alt="Matched public product photo" referrerpolicy="no-referrer">
     <div><strong>Public reference photo</strong><a class="staff-matched-photo-source" target="_blank" rel="noopener noreferrer"></a>
@@ -41,7 +41,7 @@ export function openProductProposal({db,user,catalog,notify,seed,opener}) {
     <label>Pack size<input name="pack_size" maxlength="60" placeholder="e.g. 250 g"></label>
     <label>Category<input name="category" maxlength="70" placeholder="General"></label>
     <label>Estimated selling price (₱)<input name="estimated_price" required type="number" min="0.01" max="200000" step="0.01" inputmode="decimal" aria-describedby="proposalPriceSource">
-     <small id="proposalPriceSource">A matched public PHP price may fill this field. If unavailable, enter your estimate for Owner review.</small></label>
+     <small id="proposalPriceSource">From a matched public source · Owner approval required.</small></label>
     <label class="staff-draft-wide">Product details<textarea name="description" maxlength="900" rows="2" placeholder="Description or variant"></textarea></label>
    </div>
    <button type="submit" class="staff-draft-submit">Submit for Owner approval</button>
@@ -114,8 +114,9 @@ export function openProductProposal({db,user,catalog,notify,seed,opener}) {
   for(const [name,value] of Object.entries(values))if(name!=='source')setValue(name,value);
   const filled=['pack_size','category'].filter(name=>generated.has(name)&&field(name).value===generated.get(name));
   localHint.textContent=filled.length?
-   'Suggested from your text: '+filled.map(name=>name==='pack_size'?'pack size':'category').join(' and ')+'. Confirm before submitting.':
-   'Exact product details, photo and price need a matching public source. Owner approves the final selling price.';
+   'Autofilled: '+filled.map(name=>name==='pack_size'?'size':'category').join(' + ')+'. Review before submitting.':
+   '';
+  localHint.hidden=!filled.length;
   refreshHero();
  }
  function sourceLink(url,text){
@@ -125,10 +126,10 @@ export function openProductProposal({db,user,catalog,notify,seed,opener}) {
  }
  function updateEvidence(){
   const price=referencePrice(matched);
-  priceSource.replaceChildren('Enter a price for Owner review. The system cannot invent missing internet prices.');
+  priceSource.replaceChildren('No public price found · enter your estimate.');
   if(price){
    const kind=price.kind==='observed'?'Recorded observation':price.kind==='suggested'?'Suggested retail guide':'Retail listing';
-   priceSource.replaceChildren(document.createTextNode(kind+' · Not an approved store price · '),
+   priceSource.replaceChildren(document.createTextNode(kind+' · public reference only · '),
     sourceLink(price.source_url,`${price.source} · ${peso(price.price)}`),
     document.createTextNode(' · '+referencePriceDate(price)));
   }
