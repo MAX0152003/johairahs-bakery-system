@@ -4,7 +4,7 @@ import {CATEGORY_ORDER,categoryOf,groupCatalog,suggestCategory,bestCatalogDispla
 import {cropAvatar} from './avatar-crop.js';
 import {addReferenceEvidence, extractPack, fetchReferenceDetails, referencePrice, referencePriceDate, safeReferenceUrl, searchPublicProducts} from './product-assist.js';
 import {captureProductFrame, photoQuality, readBarcodeFromPhoto, readProductLabel, scanQualitySampler} from './scan-assist.js';
-import {openProductProposal} from './staff-product-drafts.js?v=57';
+import {openProductProposal} from './staff-product-drafts.js?v=65';
 import {postedUnitEvidence,receiptSuggestions,receiptArithmeticHints,costComparison} from './receipt-cost-assist.js?v=49';
 import {createSavedBarcodeScans, savedBarcodeKey} from './saved-barcode-scans.js';
 import {rankBrandDirectory} from './brand-directory-v57.js';
@@ -619,32 +619,33 @@ function smartOperationsPage(){
  <div><span>Units sold</span><b>${insights.sold}</b></div>
  <div><span>Restock attention</span><b>${restock.length}</b></div>
  <div><span>Possible duplicates</span><b>${duplicates.length}</b></div></div>
+ <div class="smart-filter-bar" role="group" aria-label="Filter smart operations"><button type="button" data-smart-filter="all" aria-pressed="true">All</button><button type="button" data-smart-filter="catalog" aria-pressed="false">Catalog</button><button type="button" data-smart-filter="inventory" aria-pressed="false">Inventory</button><button type="button" data-smart-filter="pricing" aria-pressed="false">Pricing</button><button type="button" data-smart-filter="insights" aria-pressed="false">Insights</button><button type="button" data-smart-filter="tools" aria-pressed="false">Tools</button></div>
  <div class="smart-grid">
- <section class="panel"><div class="sectiontop"><h3>Duplicate audit</h3><span class="tag">${duplicates.length}</span></div>
+ <section class="panel" data-smart-category="catalog"><div class="sectiontop"><h3>Duplicate audit</h3><span class="tag">${duplicates.length}</span></div>
  ${duplicates.length?`<div class="smart-rows">${duplicates.slice(0,20).map(({a,b,priceConflict,needReview,reason})=>
  `<div class="smart-row"><div><strong>${html(a.name)}</strong><small>${html(a.name)} / ${html(b.name)} · ${html(reason)} · ${html(a.sku)} / ${html(b.sku)}</small></div><div class="smart-actions"><button class="btn outline small" data-smart-edit="${html(a.id)}">Inspect</button><button class="btn outline small" data-smart-edit="${html(b.id)}">Other record</button>${!needReview?`<button class="btn light small" data-merge-exact="${html(a.id)}" data-merge-from="${html(b.id)}">Merge exact</button>`:''}</div></div>`).join('')}</div>`:
  '<p class="smart-note">No reliable duplicates detected.</p>'}
  <small class="smart-note">Different barcodes, pack sizes and approved prices are not automatically merged. Review exact matches before merging.</small></section>
- <section class="panel"><div class="sectiontop"><h3>Predictive restocking</h3><span class="tag">30-day history · 7-day lead</span></div>
+ <section class="panel" data-smart-category="inventory"><div class="sectiontop"><h3>Predictive restocking</h3><span class="tag">30-day history · 7-day lead</span></div>
  ${restock.length?`<div class="smart-rows">${restock.map(x=>
  row(x.product.name,`Stock ${x.available} · Sold ${x.sold} in 30 days · ${x.cover===null?'No demand history':x.cover+' days supply'}`,'+'+x.reorder+' est.')).join('')}</div>`:
  '<p class="smart-note">No immediate reorder suggestions.</p>'}
  <small class="smart-note">Forecast uses sales velocity and a safety buffer. No purchase order is created.</small></section>
- <section class="panel"><div class="sectiontop"><h3>Supplier price tracker</h3><button class="btn outline small" data-smart-go="compare">Full comparison</button></div>
+ <section class="panel" data-smart-category="pricing"><div class="sectiontop"><h3>Supplier price tracker</h3><button class="btn outline small" data-smart-go="compare">Full comparison</button></div>
  ${alerts.length?`<div class="smart-rows">${alerts.map(x=>
  row(x.p.name,`${x.e.latest.supplier} · Latest ${peso(x.e.latest.unitCost)}/unit`,
  `<span class="${x.change>0?'smart-warning':'smart-positive'}">${x.change>0?'+':''}${x.change.toFixed(1)}%</span>`)).join('')}</div>`:
  '<p class="smart-note">Need at least two posted receipts per product to compare costs.</p>'}
  <small class="smart-note">Recorded supplier prices only, not invented online quotes.</small></section>
- <section class="panel"><div class="sectiontop"><h3>Profit margin assistant</h3><button class="btn outline small" data-smart-go="pricing">Manage prices</button></div>
+ <section class="panel" data-smart-category="pricing"><div class="sectiontop"><h3>Profit margin assistant</h3><button class="btn outline small" data-smart-go="pricing">Manage prices</button></div>
  <label class="smart-target">Target gross margin <input id="targetSmartMargin" type="number" min="5" max="80" step="5" value="25">%</label>
  <div id="smartMarginResults">${marginMarkup(.25)}</div></section>
- <section class="panel"><div class="sectiontop"><h3>Sales intelligence</h3><span class="tag">Recorded history</span></div>
+ <section class="panel" data-smart-category="insights"><div class="sectiontop"><h3>Sales intelligence</h3><span class="tag">Recorded history</span></div>
  <h4>Best sellers</h4><div class="smart-rows">${insights.top.filter(x=>x.sold>0).map(x=>
  row(x.product.name,`${x.available} remaining`,x.sold+' sold')).join('')||'<p class="smart-note">No recent sales.</p>'}</div>
  <h4>Slow movers</h4><p class="smart-note">${insights.slow.length} stocked products had no sales over the past 30 days.</p>
  <h4>Low margins</h4><p class="smart-note">${insights.lostMargin.length} products fall below 15% margin, based on recorded costs.</p></section>
- <section class="panel smart-expiry-panel"><div class="sectiontop"><h3>Expiry monitoring</h3><span class="tag" id="smartExpiryCount">Checking…</span></div>
+ <section class="panel smart-expiry-panel" data-smart-category="inventory"><div class="sectiontop"><h3>Expiry monitoring</h3><span class="tag" id="smartExpiryCount">Checking…</span></div>
  <p class="smart-note">Record printed expiry dates; inventory remains unchanged.</p>
  <div id="smartExpiryResults" aria-live="polite"><p class="smart-note">Loading dated batches…</p></div>
  <form id="smartExpiryForm" class="smart-expiry-form">
@@ -654,21 +655,21 @@ function smartOperationsPage(){
  <label>Quantity<input name="quantity" type="number" min="1" max="1000000" step="1" placeholder="Lot quantity" required></label>
  <label>Lot code (optional)<input name="batch_code" maxlength="70"></label>
  <button class="btn small" type="submit">Record expiry</button></form></section>
- <section class="panel smart-correction-history"><div class="sectiontop"><h3>Photo correction history</h3><span class="tag">Undo available</span></div>
+ <section class="panel smart-correction-history" data-smart-category="catalog"><div class="sectiontop"><h3>Photo correction history</h3><span class="tag">Undo available</span></div>
  <div id="smartPhotoHistory" aria-live="polite"><p class="smart-note">Loading corrections…</p></div></section>
- <section class="panel"><div class="sectiontop"><h3>Product photo quality</h3><button class="btn outline small" id="checkCatalogImages">Check images</button></div>
+ <section class="panel" data-smart-category="catalog"><div class="sectiontop"><h3>Product photo quality</h3><button class="btn outline small" id="checkCatalogImages">Check images</button></div>
  <p class="smart-note">Checks up to 30 product images for broken links and low resolution. Never replaces photos without exact reference evidence.</p>
  <div id="smartImageResults" aria-live="polite"></div></section>
- <section class="panel"><div class="sectiontop"><h3>Bulk catalog editor</h3><span class="tag">Owner review</span></div>
+ <section class="panel" data-smart-category="catalog"><div class="sectiontop"><h3>Bulk catalog editor</h3><span class="tag">Owner review</span></div>
  <p class="smart-note">CSV: SKU or barcode, plus optional name, brand, pack_size, category, description or image_url. No price or inventory import.</p>
  <input id="smartBulkFile" type="file" accept=".csv,text/csv" aria-label="Bulk product corrections">
  <div class="smart-actions"><button class="btn outline small" id="downloadBulkTemplate">CSV template</button>
  <button class="btn small" id="applyBulkCorrections" disabled>Apply reviewed changes</button></div>
  <div id="smartBulkPreview" aria-live="polite"></div></section>
- <section class="panel"><div class="sectiontop"><h3>Shelf label printer</h3><span class="tag">Approved prices</span></div>
+ <section class="panel" data-smart-category="tools"><div class="sectiontop"><h3>Shelf label printer</h3><span class="tag">Approved prices</span></div>
  <p class="smart-note">Print up to 100 clear price labels with approved name, SKU and barcode.</p>
  <button class="btn light small" id="printShelfLabels">Print labels</button></section>
- <section class="panel"><div class="sectiontop"><h3>Smart receipt converter</h3><button class="btn outline small" data-smart-go="receipts">Open receipts</button></div>
+ <section class="panel" data-smart-category="inventory"><div class="sectiontop"><h3>Smart receipt converter</h3><button class="btn outline small" data-smart-go="receipts">Open receipts</button></div>
  <p class="smart-note">Clarify cases → inner packs → sellable pieces and exactly what the receipt price refers to.</p>
  <p class="smart-example">10 cases × 12 bottles = 120 bottles</p>
  <p class="smart-example">1 box × 50 inner units × 20 packs = 1,000 packs</p></section>
@@ -746,6 +747,15 @@ function bindPhotoCorrectionHistory(){
 }
 function bindSmartOperations(){
  if(state.page!=='smart'||!owner())return;
+ const picker=document.querySelector('.smart-filter-bar');
+ picker?.addEventListener('click',event=>{
+  const choice=event.target.closest('[data-smart-filter]');if(!choice)return;
+  const selected=choice.dataset.smartFilter;
+  picker.querySelectorAll('[data-smart-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b===choice)));
+  document.querySelectorAll('.smart-grid>.panel').forEach(panel=>{
+   panel.hidden=selected!=='all'&&panel.dataset.smartCategory!==selected;
+  });
+ });
  document.querySelectorAll('[data-smart-go]').forEach(b=>b.onclick=()=>{state.page=b.dataset.smartGo;render();});
  document.querySelectorAll('[data-smart-edit]').forEach(b=>b.onclick=()=>{const p=productBy(b.dataset.smartEdit);if(p)openEditProductDialog(p);});
  document.querySelectorAll('[data-merge-exact]').forEach(b=>b.onclick=()=>{

@@ -1,0 +1,42 @@
+/* V65: compact, accessible search, catalog review, expiry and photo comparison. */
+.smart-filter-bar{display:flex;gap:6px;align-items:center;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding:2px 0 5px}
+.smart-filter-bar::-webkit-scrollbar{display:none}
+.smart-filter-bar button{appearance:none;flex:0 0 auto;min-height:36px;padding:6px 12px;border:1px solid #d8cbb9;border-radius:999px;background:#fff;color:#6b5543;font-weight:700;font-size:12px;cursor:pointer}
+.smart-filter-bar button[aria-pressed=true]{color:#fff;background:#4c3d30;border-color:#4c3d30}
+.smart-filter-bar button:focus-visible{outline:2px solid #b38456;outline-offset:2px}
+.smart-grid>.panel[hidden]{display:none!important}
+.catalog-duplicate-indicator{display:inline-flex!important;margin-top:3px;padding:3px 6px;border-radius:7px;background:#fff1e7;color:#a24d25;font-size:10px!important;font-weight:800}
+.smart-expiry-panel .smart-expiry-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;min-width:0}
+.smart-expiry-form label{display:grid;gap:4px;min-width:0;color:#655347;font-size:11px;font-weight:700}
+.smart-expiry-form input,.smart-expiry-form select{width:100%;min-height:39px;box-sizing:border-box;padding:8px 9px;background:#fff;border:1px solid #d6c6b5;border-radius:9px;color:#44362b;font-size:16px}
+.smart-expiry-form button{align-self:end;min-height:39px}
+.smart-expired{color:#a23e39!important}
+.smart-correction-history .smart-row{align-items:center}
+.smart-correction-history button{min-height:32px}
+.catalog-photo-compare-launch{display:inline-flex;align-items:center;justify-content:center;margin-top:10px;min-height:35px}
+.catalog-photo-compare-dialog{width:min(560px,calc(100vw - 20px));max-height:88dvh;overflow-y:auto;overflow-x:hidden;padding:16px;border-radius:17px;border:1px solid #dccab6;background:#fffdfa;color:#3f342a;box-sizing:border-box;box-shadow:0 20px 70px #22170944}
+.catalog-photo-compare-dialog::backdrop{background:rgba(22,18,14,.52)}
+.photo-compare-heading{display:flex;align-items:start;justify-content:space-between;gap:12px;margin-bottom:14px}
+.photo-compare-heading>div{display:grid;gap:3px;min-width:0}
+.photo-compare-heading strong{font-size:16px}
+.photo-compare-heading small,.photo-compare-current small,.photo-compare-option small{font-size:10px;color:#827363}
+.photo-compare-current,.photo-compare-option{display:flex;align-items:center;gap:12px;min-width:0;border:1px solid #e9e0d6;border-radius:12px;padding:10px;margin:8px 0;background:#fff}
+.photo-compare-current .photo-compare-thumb,.photo-compare-option>img{width:96px;height:100px;flex:0 0 96px;display:flex;align-items:center;justify-content:center;object-fit:contain;background:#faf9f6;border-radius:9px;overflow:hidden}
+.photo-compare-current img{width:100%;height:100%;object-fit:contain}
+.photo-compare-current>div:last-child,.photo-compare-option>div{display:grid;gap:5px;min-width:0}
+.photo-compare-option strong{font-size:12px}
+.photo-compare-option button{min-height:33px;justify-self:start;font-size:11px}
+.photo-compare-options{min-width:0}
+.smart-hub .smart-kpis b{font-variant-numeric:tabular-nums}
+.lookup-result-group .lookup-group-heading strong{font-size:12px}
+@media(max-width:620px){
+ .smart-expiry-panel .smart-expiry-form{grid-template-columns:minmax(0,1fr)}
+ .smart-grid{grid-template-columns:minmax(0,1fr)!important}
+ .smart-hub-header{padding:13px!important}
+ .smart-filter-bar{margin:0 -2px;padding:3px 2px 8px}
+ .smart-filter-bar button{font-size:11px}
+ .catalog-photo-compare-dialog{padding:12px;max-height:94dvh}
+ .photo-compare-current .photo-compare-thumb,.photo-compare-option>img{width:78px;height:85px;flex-basis:78px}
+ .photo-compare-heading strong{font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){.smart-filter-bar button,.catalog-photo-compare-dialog{scroll-behavior:auto;transition:none!important}}
