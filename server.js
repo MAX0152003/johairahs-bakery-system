@@ -12,6 +12,14 @@ const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=u
 http.createServer(async(req,res)=>{
  try{
   const url=new URL(req.url,'http://localhost');
+  // Public, read-only search endpoints also support the separate static preview.
+  if(['/api/public-search','/api/public-image','/api/price-trends','/api/source-health'].includes(url.pathname)){
+   res.setHeader('Access-Control-Allow-Origin','*');
+   res.setHeader('Access-Control-Allow-Methods','GET, OPTIONS');
+   res.setHeader('Access-Control-Allow-Headers','Accept, Content-Type');
+   res.setHeader('X-Content-Type-Options','nosniff');
+   if(req.method==='OPTIONS'){res.statusCode=204;return res.end();}
+  }
   if(url.pathname==='/api/image-proxy'){req.query={url:url.searchParams.get('url')||''};return await imageProxy(req,res)}
   if(url.pathname==='/api/source-health')return await sourceHealth(req,res);
   if(url.pathname==='/api/price-trends'){req.query={barcode:url.searchParams.get('barcode')||''};return await priceTrends(req,res)}

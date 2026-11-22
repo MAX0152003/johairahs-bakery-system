@@ -274,6 +274,15 @@ async function collectPublicProducts(q,req){
  const sources=[...new Set(products.flatMap(p=>[p.source,p.image_source,p.public_price?.source]).filter(Boolean))];
  return {products,sources,source_status:limited?'rate_limited':products.length?'ok':'no_match_or_unavailable'};
 }
+// Do not let an unresponsive third-party directory stall the entire search.
+// The underlying lookup can still warm its normal cache for the next query.
+function deadline(promise,ms,fallback){
+ let timer;
+ return Promise.race([
+  Promise.resolve(promise),
+  new Promise(resolve=>{timer=setTimeout(()=>resolve(fallback),ms);})
+ ]).finally(()=>clearTimeout(timer));
+}
 async function findPublicProducts(q,req={}){
  // Preserve decimal and multipack distinctions in the cache key.
  const key=q.toLowerCase().replace(/\s+/g,' ').trim();
@@ -324,9 +333,12 @@ module.exports=async(req,res)=>{
  const q=clean(req.query?.q,100);
  if(q.length<3||q.length>90||!/^[\p{L}\p{N} .+&'’()×,\-_/]+$/u.test(q))return reply(res,400,{error:'Enter a product name or barcode.'});
  try{
-  const data=await findPublicProducts(q,req);
+  const data=await deadline(findPublicProducts(q,req),13500,{
+   products:[],sources:[],source_status:'source_timeout',
+   note:'Public directories are slow. Approved store products remain available.'
+  });
   return reply(res,200,data,data.source_status==='ok'?180:0);
  }catch{return reply(res,502,{error:'Public product sources are temporarily unavailable.'});}
 };
 module.exports.lookupReferenceDetails=lookupReferenceDetails;
-module.exports._test={parsePinoyPriceList,score,merge,firstSize,parseSnippetPrice,sameBarcode,parseDailyProduct,dailySearchLinks,canonicalSearch};
+module.exports._test={parsePinoyPriceList,score,merge,firstSize,parseSnippetPrice,sameBarcode,parseDailyProduct,dailySearchLinks,canonicalSearch,deadline};

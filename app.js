@@ -638,7 +638,7 @@ function lookupResults(){
     productRetailLinks(state.search)+'</details>':'';
  return (approved?`<section class="lookup-result-group approved-match-group"><div class="lookup-group-heading"><strong>${uiIcon('check')} Owner-approved catalog</strong><span>${rows.filter(r=>r.store).length} matched</span></div><div class="approved-match-list">${approved}</div></section>`:'')+
  (publicCards?`<section class="lookup-result-group public-match-group"><div class="lookup-group-heading"><strong>${uiIcon('products')} Public product references</strong><span>${rows.filter(r=>!r.store).length} items · unverified</span></div><div class="public-reference-list">${publicCards}</div></section>`:'')+
- (smartSummary?smartSummary:'')+(notice?`<p class="online-empty" role="status">${html(notice)}</p>`:'')+productDiscovery;
+ (smartSummary?smartSummary:'')+(notice?`<p class="online-empty" role="status">${html(notice)}</p>${state.externalError?'<button type="button" class="btn outline small" id="retryPublicSearch">Retry internet search</button>':''}`:'')+productDiscovery;
 }
 function showPriceDialog(opener){
  const dialog=document.createElement('dialog');
@@ -665,7 +665,9 @@ function bindApprovedPhotoChoices(panel=$('#pricePanel')){
   // The product studio observes the new photo and preserves the approved original.
  });
 }
-function bindReferenceChoices(){document.querySelectorAll('[data-reference]').forEach(b=>b.onclick=()=>{
+function bindReferenceChoices(){
+ document.querySelector('#retryPublicSearch')?.addEventListener('click',()=>schedulePublicSearch(state.search,true));
+ document.querySelectorAll('[data-reference]').forEach(b=>b.onclick=()=>{
  state.referenceIndex=Number(b.dataset.reference);state.lookup=null;state.activeProductPhoto=null;state.staffEstimate=null;
  showPriceDialog(b);
 });observePublicEvidence();}
@@ -920,7 +922,8 @@ async function searchExternal(q=state.search){
    const distinct=[...new Set(matches.map(p=>p.id))];
    if(distinct.length===1)void enrichApprovedProduct(matches[0],q);
   }
-  if(data.source_status==='rate_limited')state.externalError='Product references are temporarily rate-limited. Wait a moment, then search again.';
+  if(data.source_status==='rate_limited')state.externalError='Public sources are temporarily rate-limited. Try again shortly.';
+  if(data.source_status==='source_timeout')state.externalError='Public directories are responding slowly. Try again or use your approved catalog.';
   if(fallbackQuery===q&&!searchProducts().length&&!state.externalResults.length){fallbackQuery='';}
   // Free search does not invoke the paid Gemini provider. Keep UI source metadata current.
   state.publicSources=data.sources||[];state.referenceIndex=null;state.staffEstimate=null;state.discoverySaveNotice='';
@@ -928,7 +931,9 @@ async function searchExternal(q=state.search){
    // Add estimate → Submit for Owner approval action saves Staff proposals.
    state.discoverySaveNotice='';
    if(state.lookup){const detail=$('#pricePanel');if(detail)detail.innerHTML=priceDetailView();}
- }catch(e){if(!controller.signal.aborted&&state.externalQuery===q){state.externalError='Internet search is unavailable right now.';}}
+ }catch(e){if(!controller.signal.aborted&&state.externalQuery===q){
+  state.externalError='Could not reach public product search. Try again or use your approved catalog.';
+ }}
  finally{if(!controller.signal.aborted&&state.externalQuery===q){state.externalLoading=false;updateOnlinePanel();if(selectedPublic()){$('#pricePanel').innerHTML=priceDetailView();bindEstimateForm();}}}
 }
 function updateOnlinePanel(){

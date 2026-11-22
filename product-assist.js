@@ -24,17 +24,36 @@ export function safeReferenceUrl(value) {
  } catch { return ''; }
 }
 
+// The static preview and older Vercel builds may lack an /api backend.
+// Retry read-only public requests against the known AI-preview search service.
+const publicSearchBackend='https://johairahs-bakery-ai-preview.onrender.com';
 async function getJSON(path, {signal, timeout=19000}={}) {
- const controller=new AbortController();
- if(signal?.aborted)throw new DOMException('Request canceled','AbortError');
- const abort=()=>controller.abort();
- signal?.addEventListener('abort',abort,{once:true});
- const timer=setTimeout(abort,timeout);
- try{
-  const response=await fetch(path,{signal:controller.signal,headers:{Accept:'application/json'}});
-  if(!response.ok)throw Error('Public product sources are unavailable');
-  return await response.json();
- }finally{clearTimeout(timer);signal?.removeEventListener('abort',abort);}
+ if(signal?.aborted)throw new DOMException('Search canceled','AbortError');
+ const origin=typeof window!=='undefined'?window.location?.origin:'';
+ const alternative=/^\/api\/(?:public-search|public-image)(?:\?|$)/.test(path)&&
+  origin&&origin!==publicSearchBackend;
+ const targets=alternative?[path,publicSearchBackend+path]:[path];
+ let lastError;
+ for(let i=0;i<targets.length;i++){
+  if(signal?.aborted)throw new DOMException('Search canceled','AbortError');
+  const controller=new AbortController();
+  const cancel=()=>controller.abort();
+  const delay=alternative?(i===0?Math.min(timeout,10500):25000):Math.max(timeout,21000);
+  const timer=setTimeout(()=>controller.abort(),delay);
+  signal?.addEventListener('abort',cancel,{once:true});
+  try{
+   const response=await fetch(targets[i],{signal:controller.signal,credentials:'omit',headers:{Accept:'application/json'}});
+   if(!response.ok)throw Error('Search HTTP '+response.status);
+   // Some static SPA servers return a successful HTML page for unknown /api paths.
+   const kind=response.headers?.get?.('content-type')||'';
+   if(kind&&!/\bapplication\/(?:json|[\w.-]+\+json)\b/i.test(kind))throw Error('Search API returned HTML, not JSON');
+   const data=await response.json();
+   if(!data||typeof data!=='object')throw Error('Invalid search API response');
+   return data;
+  }catch(error){if(signal?.aborted)throw error;lastError=error;}
+  finally{clearTimeout(timer);signal?.removeEventListener('abort',cancel);}
+ }
+ throw lastError||Error('No public search service was reachable');
 }
 
 export async function searchPublicProducts(query, {signal}={}) {

@@ -34,11 +34,12 @@ test('brand field is editable by Owner and Staff proposal gets enrichment',()=>{
 });
 test('fixed responsive layouts and grocery shortcuts are loaded by PWA',()=>{
  const app=read('app.js'),html=read('index.html'),sw=read('sw.js');
- assert.match(html,/app-build" content="53"/);
+ const version=html.match(/app-build" content="(\d+)"/)?.[1];
+ assert.ok(Number(version)>=53);
  assert.ok(html.includes('/layout-search-v53.css?v=53'));
  assert.ok(sw.includes('/layout-search-v53.css?v=53'));
- assert.ok(sw.includes('/app.js?v=53'));
- assert.match(sw,/johairahs-shell-v53/);
+ assert.ok(sw.includes('/app.js?v='+version));
+ assert.ok(sw.includes('johairahs-shell-v'+version));
  assert.match(read('layout-search-v53.css'),/overflow-x:clip/);
  assert.match(app,/data-grocery-search/);
 });
