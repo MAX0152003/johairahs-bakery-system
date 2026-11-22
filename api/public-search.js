@@ -99,38 +99,46 @@ async function daily(query){
 // Iloilo Supermart is a retailer reference, not an authoritative manufacturer catalog.
 // Fetch only public product pages, with tight timeouts and no bulk crawling.
 const ILOILO='https://store.iloilosupermart.com';
-function iloiloLinks(markup){
- const links=new Set();
- for(const m of String(markup).matchAll(/href=["'](https?:\/\/store\.iloilosupermart\.com\/product\/[^"'?#]+\/?)[^"']*["']/gi)){
-  if(links.size>=5)break;
-  links.add(m[1]);
+function iloiloLinks(markup,query){
+ const links=new Map();
+ for(const m of String(markup||'').matchAll(/<a\b[^>]*href\s*=\s*(["'])(.*?)\1/gi)){
+  let url;try{url=new URL(m[2].replace(/&amp;/g,'&'),ILOILO)}catch{continue}
+  if(url.origin!==ILOILO||!/^\/product\/[a-z0-9-]+\/?$/i.test(url.pathname)||url.search)continue;
+  const slug=url.pathname.split('/').filter(Boolean).pop().replace(/-/g,' ');
+  const rank=score(slug,query);
+  if(rank>0)links.set(url.origin+url.pathname,rank);
  }
- return [...links];
+ return [...links].sort((a,b)=>b[1]-a[1]).slice(0,5).map(([url])=>url);
 }
 function iloiloProduct(markup,url){
- const heading=markup.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1];
- const name=clean(decodeHTML(heading||''),150);
+ const heading=markup.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1]||'';
+ const name=clean(decodeHTML(heading),150);
  if(!name)return null;
- const sku=decodeHTML(markup.match(/class=["'][^"']*sku[^"']*["'][^>]*>([\s\S]*?)<\/span>/i)?.[1]||'');
- const code=codePattern.test(sku)?sku:'';
- const size=firstSize(name);
- const imageMeta=markup.match(/<meta\s+[^>]*property=["']og:image["'][^>]*content=["']([^"']+)/i)?.[1]||
- markup.match(/<meta\s+[^>]*content=["']([^"']+)["'][^>]*property=["']og:image["']/i)?.[1]||'';
- const image=publicImageUrl(imageMeta);
- const priceRaw=markup.match(/<meta\s+[^>]*property=["']product:price:amount["'][^>]*content=["']([^"']+)/i)?.[1]||'';
- const amount=money(priceRaw);
+ const meta=(key)=>{for(const tag of markup.match(/<meta\b[^>]*>/gi)||[]){
+  if(new RegExp('(?:property|itemprop|name)=["\\x27]'+key+'["\\x27]','i').test(tag))
+   return tag.match(/content=["']([^"']+)["']/i)?.[1]||'';
+ }return ''};
+ const start=Math.max(0,markup.search(/<h1\b/i)),stage=markup.slice(start,start+7500);
+ const priceArea=stage.match(/<p\b[^>]*class=["'][^"']*\bprice\b[^"']*["'][^>]*>([\s\S]*?)<\/p>/i)?.[1]||'';
+ const candidates=[...decodeHTML(priceArea).matchAll(/₱\s*([\d,]+(?:\.\d{1,2})?)/g)];
+ const raw=candidates.length?candidates[candidates.length-1][1]:meta('product:price:amount')||meta('price');
+ const amount=money(String(raw||'').replace(/,/g,''));
+ const image=publicImageUrl(meta('og:image'))||publicImageUrl(meta('twitter:image'));
+ const sku=decodeHTML(stage.match(/class=["'][^"']*\bsku\b[^"']*["'][^>]*>([\s\S]*?)<\/span>/i)?.[1]||'');
+ const barcode=codePattern.test(sku)?sku:''; // Vendor stock code is not a GTIN.
  const retrieved=new Date().toISOString();
- return {code,product_name:name,brands:'',quantity:size,image_url:image,image_front_small_url:'',
-  source:'Iloilo Supermart',source_url:url,image_source:image?'Iloilo Supermart':'',image_source_url:image?url:'',
-  country_ph:true,retrieved_at:retrieved,
-  public_price:amount?{price:amount,currency:'PHP',kind:'retailer',source:'Iloilo Supermart',source_url:url,price_per:'UNIT',retrieved_at:retrieved}:null};
+ return {code:barcode,product_name:name,brands:'',quantity:firstSize(name),image_url:image,image_front_small_url:'',
+  source:'Iloilo Supermart',source_url:url,image_source:image?'Iloilo Supermart':'',
+  image_source_url:image?url:'',country_ph:true,retrieved_at:retrieved,
+  public_price:amount?{price:amount,currency:'PHP',kind:'retailer',source:'Iloilo Supermart',
+   source_url:url,price_per:'UNIT',retrieved_at:retrieved}:null};
 }
 async function iloiloSearch(query){
  const term=stripSize(query).trim();
  if(term.length<3||codePattern.test(query))return [];
  const url=ILOILO+'/?'+new URLSearchParams({s:term,post_type:'product'});
  const markup=await remember(retailerPages,'iloilo:'+term.toLowerCase(),()=>getHTML(url,4200,'error'),{ttl:900000});
- const links=iloiloLinks(markup);
+ const links=iloiloLinks(markup,query);
  const pages=await Promise.allSettled(links.map(url=>remember(retailerPages,'iloilo-page:'+url,async()=>iloiloProduct(await getHTML(url,3500,'error'),url),{ttl:900000})));
  return pages.flatMap(p=>p.status==='fulfilled'&&p.value&&matchesQuery(p.value,query)&&
   (!packKey(query)||packKey(productSize(p.value))===packKey(query))?[p.value]:[]);
