@@ -300,8 +300,11 @@ export async function enrichCatalogProduct(db, product, {
 
   // Priority 1: fix catalog identity, not its picture. Sources are still
   // checked when product photos are unavailable or not presentable.
+  // Verified product identity is checked even when an Owner-provided brand
+  // looks complete. An unlinked photo or missing evidence is still incomplete.
   const needsInfo = !clean(p.brand)||!clean(p.pack_size)||!clean(p.description)||
-    !clean(p.metadata_source)||/\s{2,}|\(r\)|^([a-z][^A-Z]*)$/.test(clean(p.name));
+    !clean(p.metadata_source)||!clean(p.metadata_source_url)||
+    !clean(p.image_source_url)||/\s{2,}|\(r\)|^([a-z][^A-Z]*)$/.test(clean(p.name));
   const verifiedMetadata = background&&needsInfo
     ? await verifiedCatalogMetadata(p,fetcher):null;
   if(verifiedMetadata){
@@ -317,7 +320,9 @@ export async function enrichCatalogProduct(db, product, {
    if(!clean(p.pack_size)&&verifiedMetadata.pack)set('pack_size',verifiedMetadata.pack);
    if(!clean(p.description)&&verifiedMetadata.description.length>=12)
     set('description',verifiedMetadata.description);
-   if(Object.keys(changes).length){
+   // A verified, product-specific URL is useful independently of whether
+   // the existing Owner-entered name was already correct.
+   if(!clean(p.metadata_source_url)||Object.keys(changes).length){
     set('metadata_source',verifiedMetadata.source);
     set('metadata_source_url',verifiedMetadata.sourceUrl);
    }
@@ -359,8 +364,10 @@ export async function enrichCatalogProduct(db, product, {
     if (!clean(p.description) || sourceOwned && newer && clean(ref.generic_name).length > clean(p.description).length) {
       set('description', clean(ref.generic_name, 400));
     }
-    if (Object.keys(changes).length) {
-      Object.assign(next, { metadata_source: ref.source, metadata_source_url: sourceUrl, metadata_source_updated_at: timestamp });
+    if (Object.keys(changes).length || !clean(p.metadata_source_url)) {
+      set('metadata_source',ref.source);
+      set('metadata_source_url',sourceUrl);
+      if(timestamp) next.metadata_source_updated_at=timestamp;
     }
   }
 
@@ -436,7 +443,7 @@ export async function enrichCatalogProduct(db, product, {
     (local.evidence.length?'Curated brand + label analyzer':'Catalog categorization');
   const audit = await db.from('catalog_enrichment_events').insert({
     product_id: p.id, actor_id: actorId, source_name: source,
-    source_url: photo?.sourceUrl || sourceUrl || verifiedMetadata?.sourceUrl || null, source_barcode: ref?.code || null, changes,
+    source_url: photo?.sourceUrl || verifiedMetadata?.sourceUrl || sourceUrl || '', source_barcode: ref?.code || null, changes,
   });
   if(photo && Object.hasOwn(next,'image_url') && actorId){
     const history=await db.from('catalog_photo_changes_v65').insert({
