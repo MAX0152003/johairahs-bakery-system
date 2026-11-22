@@ -4,7 +4,7 @@ const legacyCategories={'Smoke':'Cigarettes & Tobacco','Cigarettes':'Cigarettes 
 const rules=[
  ['Cigarettes & Tobacco',/\b(?:cigarettes?|tobacco|yosi|sigarilyo|smokes?)\b/],
  ['Condiments & Sauces',/\b(?:mayonnaise|mayo|sandwich spread|dressing|tomato sauce|ketchup|banana ketchup|hot sauce|pasta sauce|sweet chili sauce)\b/],
- ['Ice Cream', /\b(ice ?creams?|sorbetes|gelato|sorbet|popsicles?|ice pops?|cornet{1,2}o|selecta (?:birthday|3 ?in ?1)|aice (?:orange|taro|watermelon|ice)|frozen desserts?)\b/],
+ ['Ice Cream', /\b(ice ?creams?|sorbetes|gelato|sorbet|popsicles?|ice pops?|cornet{1,2}o|selecta (?:birthday|3 ?in ?1)|aice (?:chocolate crispy|coffee crispy|orange|taro|watermelon|ice)|frozen desserts?)\b/],
  ['Powdered Juice & Tea', /\b(?:powdered (?:juice|iced? tea)|juice powder|instant (?:juice|tea)|drink mix|fruit drink powder|tang|nestea|eight o clock|iced tea sachet|juice sachet)\b/],
  ['Energy & Sports Drinks', /\b(?:energy drinks?|sports? drinks?|cobra(?: energy)?|sting(?: energy)?|red bull|gatorade|pocari sweat|extra joss|lipovitan|powerade)\b/],
  ['Bottled Water', /\b(?:mineral water|purified water|drinking water|spring water|nature s spring|wilkins|absolute water|summit bottled water|distilled water)\b/],
