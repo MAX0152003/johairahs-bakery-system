@@ -12,7 +12,7 @@ const $=s=>document.querySelector(s);
 const html=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const peso=n=>'₱'+(Number(n)||0).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
 const fmtDate=s=>s?new Date(s).toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'}):'—';
-const state={user:null,profile:null,page:'dashboard',products:[],suppliers:[],stock:[],costs:[],purchases:[],purchaseItems:[],sales:[],saleItems:[],saleCosts:[],priceHistory:[],cart:[],search:'',lookup:null,selectedPurchase:null,notice:'',busy:false,scanning:false,setupOpen:null,authTab:'login',authMessage:'',activateType:'owner',team:[],staffInvites:[],newStaffCode:null,externalResults:[],externalLoading:false,externalError:'',externalQuery:'',ocrText:'',aiSuggestions:[],cameraMessage:'',scanPreviewUrl:null,scanPreviewPending:false,mobileNavOpen:false,refunds:[],refundItems:[],refundCodeConfigured:false,referenceIndex:null,staffEstimate:null,publicSources:[],publicStatus:'',discoveries:[],discoverySources:[],discoveryMatches:[],selectedDiscovery:null,discoveryFilter:'pending',discoverySaveNotice:'',reviewLastRead:'2000-01-01T00:00:00Z',offline:false,cacheAsOf:null,productPhotos:[],activeProductPhoto:null,photoProcessing:false,cutoutCache:new Map(),scanIdentity:null,aiReference:null,staffCatalogSearch:'',staffCatalogCategory:'All',ownerCatalogCategory:'All',ownerMissingPhotosOnly:false,scanPhotoFile:null,scanFeedback:''};
+const state={user:null,profile:null,page:'dashboard',products:[],suppliers:[],stock:[],costs:[],purchases:[],purchaseItems:[],sales:[],saleItems:[],saleCosts:[],priceHistory:[],cart:[],search:'',lookup:null,selectedPurchase:null,notice:'',busy:false,scanning:false,setupOpen:null,authTab:'login',authMessage:'',activateType:'owner',team:[],staffInvites:[],newStaffCode:null,externalResults:[],externalLoading:false,externalError:'',externalQuery:'',ocrText:'',aiSuggestions:[],cameraMessage:'',scanPreviewUrl:null,scanPreviewPending:false,mobileNavOpen:false,refunds:[],refundItems:[],refundCodeConfigured:false,referenceIndex:null,staffEstimate:null,publicSources:[],publicStatus:'',discoveries:[],discoverySources:[],discoveryMatches:[],staffEstimateRecords:[],selectedDiscovery:null,discoveryFilter:'pending',discoverySaveNotice:'',reviewLastRead:'2000-01-01T00:00:00Z',offline:false,cacheAsOf:null,productPhotos:[],activeProductPhoto:null,photoProcessing:false,cutoutCache:new Map(),scanIdentity:null,aiReference:null,staffCatalogSearch:'',staffCatalogCategory:'All',ownerCatalogCategory:'All',ownerMissingPhotosOnly:false,scanPhotoFile:null,scanFeedback:''};
 const icon={dashboard:'▦',products:'▤',suppliers:'♧',receipts:'▧',pricing:'₱',inventory:'▣',compare:'↗',sales:'▥',lookup:'▦',checkout:'◫',transactions:'◷',team:'♟',profile:'♙'};
 const title={catalog:'Staff catalog',discoveries:'Product review',dashboard:'Overview',products:'Product catalog',suppliers:'Suppliers',receipts:'Supplier receipts',pricing:'Selling prices',inventory:'Inventory',compare:'Supplier comparison',sales:'Sales & profit',lookup:'Price lookup',checkout:'Cashier',transactions:'My transactions',team:'Team & access',profile:'My profile'};
 const navOwner=['lookup','discoveries','dashboard','products','receipts','pricing','inventory','suppliers','compare','sales','team','checkout','profile'];
@@ -73,9 +73,10 @@ function priceRefsFor(d,refs){
 }
 function ownerAlerts(){if(!owner())return {unread:0,newDrafts:[],newPrices:[],changed:[]};
  const seen=Date.parse(state.reviewLastRead||'2000-01-01')||0;
- const newDrafts=state.discoveries.filter(d=>d.status==='pending'&&Date.parse(d.first_seen)>seen);
- const newPrices=state.discoverySources.filter(s=>s.reference_price&&Date.parse(s.first_seen)>seen&&state.discoveries.some(d=>d.id===s.discovery_id&&d.status==='pending'));
- const changed=state.discoveries.filter(d=>d.status==='pending'&&priceRefsFor(d,evidenceFor(d.id)).bigChange);
+ const visible=visibleProductReviews();
+ const newDrafts=visible.filter(d=>d.status==='pending'&&Date.parse(d.first_seen)>seen);
+ const newPrices=state.discoverySources.filter(s=>s.reference_price&&Date.parse(s.first_seen)>seen&&visible.some(d=>d.id===s.discovery_id&&d.status==='pending'));
+ const changed=visible.filter(d=>d.status==='pending'&&priceRefsFor(d,evidenceFor(d.id)).bigChange);
  return {unread:newDrafts.length+newPrices.length,newDrafts,newPrices,changed};
 }
 
@@ -92,9 +93,9 @@ const errorMsg=e=>e?.message||String(e);
 const options=(items,choice='')=>items.map(x=>`<option value="${html(x.id)}" ${choice===x.id?'selected':''}>${html(x.name)}</option>`).join('');
 async function query(t,fields='*',opts={}){let q=db.from(t).select(fields);if(opts.order)q=q.order(opts.order,{ascending:false});if(opts.limit)q=q.limit(opts.limit);const {data,error}=await q;if(error)throw error;return data||[]}
 async function load(){if(!state.profile)return;if(state.offline){render();return;}try{const [basic,productPhotos]=await Promise.all([query('products','*',{order:'created_at'}),query('product_photos','id,product_id,storage_path,angle,is_primary,created_at',{order:'created_at'})]);state.products=basic;state.productPhotos=productPhotos;
- if(owner()){const [suppliers,stock,costs,purchases,items,sales,lines,ct,prices,team,staffInvites,discoveries,discoverySources,discoveryMatches]=await Promise.all([
- query('suppliers'),query('stock_balances'),query('product_costs'),query('purchases','*',{order:'created_at'}),query('purchase_items'),query('sales','*',{order:'created_at'}),query('sale_items'),query('sale_costs'),query('price_history','*',{order:'changed_at'}),query('profiles','user_id,full_name,role,active,created_at'),query('staff_invites','id,created_at,expires_at,used_at,revoked_at',{order:'created_at'}),query('product_discoveries','*',{order:'last_seen',limit:250}),query('product_discovery_sources','*',{order:'last_seen',limit:1000}),query('discovery_match_flags','*',{limit:1000})]);
- Object.assign(state,{suppliers,stock,costs,purchases,purchaseItems:items,sales,saleItems:lines,saleCosts:ct,priceHistory:prices,team,staffInvites,discoveries,discoverySources,discoveryMatches});
+ if(owner()){const [suppliers,stock,costs,purchases,items,sales,lines,ct,prices,team,staffInvites,discoveries,discoverySources,discoveryMatches,staffEstimateRecords]=await Promise.all([
+ query('suppliers'),query('stock_balances'),query('product_costs'),query('purchases','*',{order:'created_at'}),query('purchase_items'),query('sales','*',{order:'created_at'}),query('sale_items'),query('sale_costs'),query('price_history','*',{order:'changed_at'}),query('profiles','user_id,full_name,role,active,created_at'),query('staff_invites','id,created_at,expires_at,used_at,revoked_at',{order:'created_at'}),query('product_discoveries','*',{order:'last_seen',limit:250}),query('product_discovery_sources','*',{order:'last_seen',limit:1000}),query('discovery_match_flags','*',{limit:1000}),query('staff_price_estimates','id,product_name,brand,pack_size,barcode,status',{order:'created_at',limit:500}).catch(()=>[])]);
+ Object.assign(state,{suppliers,stock,costs,purchases,purchaseItems:items,sales,saleItems:lines,saleCosts:ct,priceHistory:prices,team,staffInvites,discoveries,discoverySources,discoveryMatches,staffEstimateRecords});
  }else{const [sales,lines]=await Promise.all([query('sales','*',{order:'created_at'}),query('sale_items')]);state.sales=sales;state.saleItems=lines;}
  const [refunds,refundItems]=await Promise.all([query('sale_refunds','*',{order:'created_at'}),query('sale_refund_items')]);state.refunds=refunds;state.refundItems=refundItems;
  if(owner()){const {data}=await db.rpc('refund_code_status');state.refundCodeConfigured=!!data?.configured;}
@@ -490,7 +491,7 @@ function priceDetailView(){
    <form id="estimateReference" class="estimate-form compact-estimate-form">
     <label class="sr-only" for="estimateAmount">Your price estimate in Philippine pesos</label>
     <div class="estimate-controls"><input type="number" inputmode="decimal" id="estimateAmount" name="amount" min="0.01" max="200000" step="0.01" value="${html(state.staffEstimate||'')}" placeholder="Enter estimate (₱)" aria-label="Your price estimate in pesos"/><button class="btn light small" type="submit">Apply</button></div></form>
-   <button type="button" id="proposePublicReference" class="btn reference-propose-button" title="Suggest this product for Owner approval">＋ Add to catalog request</button>
+   <button type="button" id="proposePublicReference" class="btn reference-propose-button" title="Choose this product to submit a Staff price estimate for Owner review">＋ Add estimate</button>
   </div>`;
  }
  if(state.aiReference&&!p){
@@ -661,7 +662,20 @@ function discoveryPhoto(p,size='review'){
  const url=String(p?.image_url||'');
  return /^https:\/\/[^\s]+$/i.test(url)?`<img class="discovery-photo ${size}" src="${html(url)}" alt="${html(p.product_name)}" loading="lazy" referrerpolicy="no-referrer"/>`:`<span class="discovery-photo ${size} photo-empty">${uiIcon('products')}</span>`;
 }
-function activeDiscovery(){return state.discoveries.find(d=>d.id===state.selectedDiscovery)||state.discoveries.find(d=>d.status===state.discoveryFilter)||null}
+function sameEstimateProduct(a,b){
+ const ac=String(a.barcode||''),bc=String(b.barcode||'');
+ if(/^\d{8,14}$/.test(ac)&&/^\d{8,14}$/.test(bc))return ac===bc;
+ if(ac&&bc&&ac!==bc)return false;
+ const pack=variantKey(a.pack_size||''),other=variantKey(b.pack_size||'');
+ return Boolean(pack&&pack===other&&variantKey(a.product_name)===variantKey(b.product_name)&&variantKey(a.brand)===variantKey(b.brand));
+}
+function visibleProductReviews(){
+ // Product Review and Staff Estimate Review are separate workflows.
+ // Preserve legacy discovery rows for audit; hide only records that clearly
+ // match explicitly submitted Staff estimates.
+ return state.discoveries.filter(d=>!(state.staffEstimateRecords||[]).some(e=>sameEstimateProduct(d,e)));
+}
+function activeDiscovery(){const visible=visibleProductReviews();return visible.find(d=>d.id===state.selectedDiscovery)||visible.find(d=>d.status===state.discoveryFilter)||null}
 function evidenceFor(id){return state.discoverySources.filter(s=>s.discovery_id===id).sort((a,b)=>String(b.price_date||'').localeCompare(String(a.price_date||''))||String(b.last_seen).localeCompare(String(a.last_seen)));}
 function reviewForm(d){
  if(!d)return `<div class="review-empty"><span class="review-empty-icon">${uiIcon('discoveries')}</span><h3>No product selected</h3><p>Choose a discovered product to review its picture and sources.</p></div>`;
@@ -693,14 +707,15 @@ function reviewForm(d){
   </form>`;
 }
 function discoveriesPage(){
- const pending=state.discoveries.filter(d=>d.status==='pending').length;
+ const visible=visibleProductReviews();
+ const pending=visible.filter(d=>d.status==='pending').length;
  const alerts=ownerAlerts();
  const alertBar=`<div class="review-alerts"><span>${uiIcon('discoveries')} <b>${alerts.unread} unread updates</b> · ${alerts.newDrafts.length} new drafts · ${alerts.newPrices.length} new priced references${alerts.changed.length?' · '+alerts.changed.length+' notable price changes':''}</span><button type="button" id="ackReviewAlerts" class="btn outline small" ${alerts.unread?'':'disabled'}>Mark read</button></div>`;
- const filtered=state.discoveries.filter(d=>d.status===state.discoveryFilter);
+ const filtered=visible.filter(d=>d.status===state.discoveryFilter);
  const current=activeDiscovery();
  return `<div class="discoveries-head"><div><span class="eyebrow">OWNER REVIEW QUEUE</span><h2>Found online, reviewed by you</h2></div><span class="tag ${pending?'warn':'ok'}">${pending} pending</span></div>
   ${alertBar}<div class="discovery-layout"><section class="panel discovery-list-panel"><div class="review-filters">${[['pending','To review'],['published','Published'],['rejected','Rejected'],['merged','Merged']].map(([key,label])=>`<button type="button" class="review-filter ${state.discoveryFilter===key?'active':''}" data-reviewfilter="${key}">${label}</button>`).join('')}</div>
-  ${filtered.length?`<div class="discovery-list">${filtered.map(d=>`<button type="button" class="discovery-item ${current?.id===d.id?'active':''}" data-discovery="${d.id}">${discoveryPhoto(d,'thumb')}<span class="discovery-copy"><strong>${html(d.product_name)}</strong><small>${html([d.brand,d.pack_size].filter(Boolean).join(' · ')||'Check details')}</small><small>${d.times_seen} search match${d.times_seen===1?'':'es'} · ${fmtDate(d.last_seen)}</small>${d.status==='pending'&&matchFlagCount(d)?`<small class="discovery-flag-badge">${matchFlagCount(d)} possible match${matchFlagCount(d)>1?'es':''}</small>`:''}</span><span class="discovery-arrow">›</span></button>`).join('')}</div>`:`<div class="review-empty"><span class="review-empty-icon">${uiIcon('discoveries')}</span><h3>${state.discoveryFilter==='pending'?'Nothing waiting for review':'No products here'}</h3><p>Valid source-linked internet matches appear here automatically.</p></div>`}</section>
+  ${filtered.length?`<div class="discovery-list">${filtered.map(d=>`<button type="button" class="discovery-item ${current?.id===d.id?'active':''}" data-discovery="${d.id}">${discoveryPhoto(d,'thumb')}<span class="discovery-copy"><strong>${html(d.product_name)}</strong><small>${html([d.brand,d.pack_size].filter(Boolean).join(' · ')||'Check details')}</small><small>${d.times_seen} search match${d.times_seen===1?'':'es'} · ${fmtDate(d.last_seen)}</small>${d.status==='pending'&&matchFlagCount(d)?`<small class="discovery-flag-badge">${matchFlagCount(d)} possible match${matchFlagCount(d)>1?'es':''}</small>`:''}</span><span class="discovery-arrow">›</span></button>`).join('')}</div>`:`<div class="review-empty"><span class="review-empty-icon">${uiIcon('discoveries')}</span><h3>${state.discoveryFilter==='pending'?'Nothing waiting for review':'No products here'}</h3><p>Public searches no longer create review drafts automatically.</p></div>`}</section>
   <section class="panel discovery-detail-panel" id="discoveryDetail">${reviewForm(current)}</section></div>`;
 }
 async function saveDiscoveryFields(formElement){
@@ -772,8 +787,9 @@ document.addEventListener('click',event=>{
  const button=event.target.closest('#proposePublicReference');
  if(!button)return;
  const ref=state.externalResults[Number(button.closest('[data-public-detail]')?.dataset.publicDetail)];
- if(ref)suggestProduct(button,ref);
+ if(ref)suggestProduct(button,{...ref,staff_estimate:state.staffEstimate});
 });
+window.addEventListener('jhb:staff-estimates-reviewed',()=>{if(owner())void load()});
 function render(){document.querySelector('#app').innerHTML=!state.profile?authView():shell(pageBody());bind();observeCatalogPhotos();}
 function form(f){return Object.fromEntries(new FormData(f).entries())}
 async function task(fn){if(state.busy)return;state.busy=true;try{await fn()}catch(e){warn(errorMsg(e))}finally{state.busy=false}}
@@ -796,7 +812,10 @@ async function searchExternal(q=state.search){
   if(fallbackQuery===q&&!searchProducts().length&&!state.externalResults.length){fallbackQuery='';}
   // Free search does not invoke the paid Gemini provider. Keep UI source metadata current.
   state.publicSources=data.sources||[];state.referenceIndex=null;state.staffEstimate=null;state.discoverySaveNotice='';
-   if(state.externalResults.length && state.profile){const results=selectReviewCandidates(state.externalResults,q,state.products);if(results.length)void db.rpc('save_discovered_products',{p_query:q,p_results:results}).then(({data:stored,error})=>{if(state.externalQuery!==q||state.page!=='lookup')return;state.discoverySaveNotice=error?'Could not save product references for review':Number(stored?.saved||0)>0?'Complete matches sent to Owner review':stored?.limited?'Review queue limit reached':'';const badge=$('#discoverySaved');if(badge)badge.textContent=state.discoverySaveNotice;}).catch(()=>{if(state.externalQuery===q){state.discoverySaveNotice='References found, but not saved';const badge=$('#discoverySaved');if(badge)badge.textContent=state.discoverySaveNotice;}})};if(state.lookup){const detail=$('#pricePanel');if(detail)detail.innerHTML=priceDetailView();}
+   // Searching or viewing a public reference is read-only. Only an explicit
+   // Add estimate → Submit for Owner approval action saves Staff proposals.
+   state.discoverySaveNotice='';
+   if(state.lookup){const detail=$('#pricePanel');if(detail)detail.innerHTML=priceDetailView();}
  }catch(e){if(!controller.signal.aborted&&state.externalQuery===q){state.externalError='Internet search is unavailable right now.';}}
  finally{if(!controller.signal.aborted&&state.externalQuery===q){state.externalLoading=false;updateOnlinePanel();if(selectedPublic()){$('#pricePanel').innerHTML=priceDetailView();bindEstimateForm();}}}
 }
