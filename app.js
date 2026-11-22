@@ -24,6 +24,7 @@ const owner=()=>state.profile?.role==='owner';
 window.JohairahBrandDirectory=()=>state.brandReferences;
 const savedBarcodeScans=createSavedBarcodeScans({
  db, account:()=>state.profile?state.user:null,
+ isApprovedBarcode:code=>state.products.some(p=>p.active!==false&&validGtin(p.barcode)&&barcodeEquivalent(p.barcode,code)),
  openProduct(id,opener){
   const product=productBy(id);
   if(!product||product.active===false)return warn('That catalog product is unavailable. Scan the item again to recheck it.');
@@ -157,15 +158,75 @@ async function load(){if(!state.profile)return;if(state.offline){render();return
  if(state.lookup)state.lookup=state.products.find(p=>p.id===state.lookup.id&&p.active!==false)||null;
  state.cart=state.cart.filter(line=>state.products.some(p=>p.id===line.id&&p.active!==false));
  render();}catch(e){warn('Could not load data: '+errorMsg(e));render()}}
-let catalogRefreshTimer;
+let catalogRefreshTimer,catalogRenderingTimer,estimateRefreshTimer,catalogLightInFlight;
+function catalogNeedsRerender(){
+ return ['products','pricing','lookup','catalog','checkout'].includes(state.page);
+}
+function deferCatalogRender(){
+ if(catalogRenderingTimer)return;
+ catalogRenderingTimer=setTimeout(()=>{
+  catalogRenderingTimer=null;
+  if(!state.profile||state.offline||!catalogNeedsRerender())return;
+  if(state.busy||document.querySelector('dialog[open],.modalcover')||
+     document.activeElement?.matches('input,textarea,select,[contenteditable=true]'))return;
+  const scrolled=window.scrollY;
+  render();
+  requestAnimationFrame(()=>window.scrollTo({top:scrolled,left:0,behavior:'instant'}));
+ },650);
+}
+async function refreshCatalogLight(){
+ if(catalogLightInFlight||!state.profile||state.offline)return catalogLightInFlight;
+ const work=(async()=>{
+  const [products,photos]=await Promise.all([
+   query('products','*',{order:'created_at'}),
+   query('product_photos','id,product_id,storage_path,angle,is_primary,created_at',{order:'created_at'})
+  ]);
+  state.products=products;state.productPhotos=photos;
+  if(state.lookup)state.lookup=products.find(p=>p.id===state.lookup.id&&p.active!==false)||null;
+  state.cart=state.cart.filter(row=>products.some(p=>p.id===row.id&&p.active!==false));
+  persistApprovedCache();savedBarcodeScans.clearApproved();deferCatalogRender();
+ })().catch(()=>{}).finally(()=>{if(catalogLightInFlight===work)catalogLightInFlight=null});
+ catalogLightInFlight=work;return work;
+}
 function queueCatalogRefresh(){
- if(catalogRefreshTimer||!state.profile||state.offline)return;
+ if(!state.profile||state.offline)return;
+ clearTimeout(catalogRefreshTimer);
  catalogRefreshTimer=setTimeout(()=>{
   catalogRefreshTimer=null;
   if(!state.profile||state.offline)return;
-  if(state.busy||document.querySelector('dialog[open],.modalcover,main form :focus'))return queueCatalogRefresh();
-  void load();
- },1200);
+  if(state.busy||document.querySelector('dialog[open],.modalcover'))return queueCatalogRefresh();
+  void refreshCatalogLight();
+ },850);
+}
+function handleRealtimeProduct(payload){
+ if(!state.profile||state.offline)return;
+ const item=payload?.new;
+ // Realtime UPDATE rows normally include the full new record. Do not query
+ // 15+ Owner tables or rebuild the whole app for each Staff metadata update.
+ if(!item?.id||!item?.name||!item?.sku||item.selling_price===undefined){
+  queueCatalogRefresh();return;
+ }
+ const index=state.products.findIndex(p=>p.id===item.id);
+ if(index>=0)state.products[index]={...state.products[index],...item};
+ else state.products.push(item);
+ if(state.lookup?.id===item.id)state.lookup=state.products.find(p=>p.id===item.id);
+ if(item.active===false)state.cart=state.cart.filter(x=>x.id!==item.id);
+ persistApprovedCache();savedBarcodeScans.clearApproved();deferCatalogRender();
+}
+function refreshStaffEstimateQueue(){
+ if(!owner()||state.offline)return;
+ clearTimeout(estimateRefreshTimer);
+ estimateRefreshTimer=setTimeout(async()=>{
+  if(!owner()||state.offline)return;
+  const {data,error}=await db.from('staff_price_estimates')
+   .select('id,product_name,brand,pack_size,barcode,status,submission_action')
+   .eq('status','pending').eq('submission_action','explicit_staff_estimate')
+   .order('created_at',{ascending:false}).limit(250);
+  if(!error){state.staffEstimateRecords=data||[];const badge=document.querySelector('[data-page="discoveries"] .nav-count');
+   if(badge)badge.textContent=String(state.staffEstimateRecords.length);
+   window.dispatchEvent(new Event('jhb:estimate-queue-refresh'));
+  }
+ },900);
 }
 async function refreshAuth(){
  try{
@@ -882,8 +943,14 @@ function sameEstimateProduct(a,b){
  return Boolean(pack&&pack===other&&variantKey(a.product_name)===variantKey(b.product_name)&&variantKey(a.brand)===variantKey(b.brand));
 }
 function visibleProductReviews(){
- // Legacy public matches stay in history. The active queue is for submitted estimates.
- return state.discoveries.filter(d=>d.status!=='pending'&&d.hidden_from_review!==true&&!(state.staffEstimateRecords||[]).some(e=>sameEstimateProduct(d,e)));
+ // Published/approved records belong in the permanent catalog, not the
+ // review-work history list. Keep original database audit entries intact.
+ const approved=d=>state.products.some(p=>p.active!==false&&
+  ((validGtin(d.barcode)&&validGtin(p.barcode)&&barcodeEquivalent(d.barcode,p.barcode))||
+   (canonicalPack(d.pack_size||d.product_name)&&canonicalPack(d.pack_size||d.product_name)===canonicalPack(p.pack_size||p.name)&&
+    norm(d.product_name)===norm(p.name)&&(!d.brand||!p.brand||norm(d.brand)===norm(p.brand)))));
+ return state.discoveries.filter(d=>d.status!=='pending'&&d.hidden_from_review!==true&&
+  !approved(d)&&!(state.staffEstimateRecords||[]).some(e=>sameEstimateProduct(d,e)));
 }
 function activeDiscovery(){const visible=visibleProductReviews();return visible.find(d=>d.id===state.selectedDiscovery)||visible.find(d=>d.status===state.discoveryFilter)||null}
 function evidenceFor(id){return state.discoverySources.filter(s=>s.discovery_id===id).sort((a,b)=>String(b.price_date||'').localeCompare(String(a.price_date||''))||String(b.last_seen).localeCompare(String(a.last_seen)));}
@@ -1012,7 +1079,7 @@ document.addEventListener('click',event=>{
  const ref=state.externalResults[Number(button.closest('[data-public-detail]')?.dataset.publicDetail)];
  if(ref)addProductEstimate(button,{...ref,staff_estimate:state.staffEstimate});
 });
-window.addEventListener('jhb:staff-estimates-reviewed',()=>{if(owner())void load()});
+window.addEventListener('jhb:staff-estimates-reviewed',refreshStaffEstimateQueue);
 function render(){
  const active=document.activeElement;
  const inputId=['scanInput','filterProducts','staffCatalogSearch'].includes(active?.id)?active.id:'';
@@ -1480,18 +1547,18 @@ function openEditProductDialog(p){
     '<div class="product-manager-cost"><small>Recorded average unit cost</small><strong>'+peso(recordedCost)+'</strong>'+
     '<small>'+ (recordedCost>0?'From posted supplier receipts':'No verified supplier cost yet')+'</small></div></div>'+
     '<p class="hints">Changes apply to future sales; past transaction prices stay unchanged.</p></section>'+
-   '<section class="product-manager-section product-manager-image-url" aria-label="Optional product image URL">'+
-    '<div class="field"><label>Additional image URL (optional)<input name="image_url" type="url" placeholder="https://..." value="'+html(p.image_url||'')+'"></label></div></section>'+
-   '<div class="product-manager-save"><button type="submit" class="btn" id="saveProductManager">Save product changes</button>'+
-   '<span id="productManagerSaveStatus" role="status"></span></div>'+
   '</form>'+
-  '<section class="product-manager-section product-manager-media" aria-label="Product photos">'+
-   '<div class="product-manager-section-heading"><h3>Product photos</h3><small>Front · barcode · other views</small></div>'+
+  '<section class="product-manager-section product-manager-media" aria-label="Product photos and image URL">'+
+   '<div class="product-manager-section-heading"><h3>Product photos</h3><small>Upload or image link</small></div>'+
    '<div class="photo-library-grid" id="productLibrary">'+imageMarkup()+'</div>'+
    '<form id="productUploadForm" class="product-manager-upload"><div class="field"><label>Add photo (JPG, PNG or WebP)<input name="photo" type="file" accept="image/png,image/jpeg,image/webp" capture="environment" required></label></div>'+
     '<div class="field"><label>Photo view<select name="angle"><option value="front">Front</option><option value="barcode">Barcode</option><option value="back">Back</option><option value="side">Side</option><option value="other">Other</option></select></label></div>'+
     '<label class="library-check"><input type="checkbox" name="cutout" checked> Remove plain background when safe</label>'+
-    '<div class="product-manager-upload-actions"><button type="submit" class="btn outline">Upload photo</button><span id="catalogPhotoStatus" role="status"></span></div></form></section>'+
+    '<div class="product-manager-upload-actions"><button type="submit" class="btn outline">Upload photo</button><span id="catalogPhotoStatus" role="status"></span></div></form>'+
+   '<div class="field product-manager-image-link"><label>Image URL (optional)<input form="editExistingProductForm" name="image_url" type="url" maxlength="700" placeholder="https://..." value="'+html(p.image_url||'')+'"></label></div>'+
+  '</section>'+
+  '<div class="product-manager-save"><button type="submit" form="editExistingProductForm" class="btn" id="saveProductManager">Save changes</button>'+
+   '<span id="productManagerSaveStatus" role="status"></span></div>'+
   '<section class="product-manager-danger"><div><strong>Remove from catalog</strong><small>Deleted products retain sales, receipts and history.</small></div>'+
    (p.active===false?'<button type="button" class="btn outline small" id="restoreFromManager">Restore</button>':
     '<button type="button" class="btn light small product-delete-btn" id="archiveFromManager">'+uiIcon('trash')+' Delete</button>')+'</section>'+
@@ -1519,7 +1586,7 @@ function openEditProductDialog(p){
   cover.querySelectorAll('[data-primaryphoto]').forEach(button=>button.onclick=()=>task(async()=>{
    const {error}=await db.rpc('select_product_photo',{p_photo_id:button.dataset.primaryphoto});
    if(error)throw error;
-   await reloadLibrary();await load();warn('Main photo updated',true);
+   await reloadLibrary();queueCatalogRefresh();warn('Main photo updated',true);
   }));
   cover.querySelectorAll('[data-removephoto]').forEach(button=>button.onclick=()=>{
    if(!confirm('Remove this product photo from the catalog?'))return;
@@ -1532,7 +1599,7 @@ function openEditProductDialog(p){
      const deleted=await db.storage.from('catalog-product-photos').remove([current.storage_path]);
      if(deleted.error)warn('Photo removed from catalog. Storage cleanup was unavailable.');
     }
-    await load();warn('Product photo removed',true);
+    queueCatalogRefresh();warn('Product photo removed',true);
    });
   });
  };
@@ -1595,7 +1662,7 @@ function openEditProductDialog(p){
     const primary=await db.rpc('select_product_photo',{p_photo_id:inserted.id});
     if(primary.error)throw primary.error;
    }
-   el.reset();await reloadLibrary();await load();
+   el.reset();await reloadLibrary();queueCatalogRefresh();
    status.textContent='Photo uploaded';warn('New product photo uploaded',true);
   });
  };
@@ -1835,9 +1902,13 @@ if(!configured)render();else{
   state.user=null;state.profile=null;state.search='';state.lookup=null;state.cart=[];state.externalResults=[];state.externalQuery='';
   scanSavedMessage='';externalStatus='';render();
  });
- db.channel('approved-product-prices').on('postgres_changes',{event:'UPDATE',schema:'public',table:'products'},()=>{
-  queueCatalogRefresh();
+ db.channel('approved-product-prices').on('postgres_changes',{event:'*',schema:'public',table:'products'},payload=>{
+  handleRealtimeProduct(payload);
+ }).subscribe();
+ db.channel('owner-staff-estimates-v58').on('postgres_changes',{event:'*',schema:'public',table:'staff_price_estimates'},()=>{
+  refreshStaffEstimateQueue();
  }).subscribe();
 }
 
-window.addEventListener('jhb:staff-estimates-reviewed',()=>{if(state.profile?.role==='owner')void load();});
+// The Staff approval queue and navigation count are refreshed independently.
+

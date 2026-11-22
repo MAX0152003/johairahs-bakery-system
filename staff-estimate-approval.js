@@ -46,7 +46,7 @@
   if(target){target.textContent=message;target.classList.add('show');setTimeout(()=>target.classList.remove('show'),3800)}
   else alert(message);
  };
- let busy=false,mountPending=false;
+ let busy=false,mountPending=false,lastReconcile=0,queueRefreshTimer=null;
  async function ownerAccess(){
   const {data:{user},error}=await db.auth.getUser();
   if(error||!user)return false;
@@ -88,9 +88,13 @@
   const count=document.querySelector('#staffEstimateCount');
   if(count)count.textContent='Checking…';
   let merged=0,reconcileError=null;
-  const resolved=await db.rpc('resolve_existing_staff_estimates');
-  if(resolved.error)reconcileError=resolved.error;
-  else merged=Number(resolved.data)||0;
+  // Reconciliation is database-wide; do not run the RPC on every Owner UI redraw.
+  if(Date.now()-lastReconcile>45000){
+   lastReconcile=Date.now();
+   const resolved=await db.rpc('resolve_existing_staff_estimates');
+   if(resolved.error){reconcileError=resolved.error;lastReconcile=0;}
+   else merged=Number(resolved.data)||0;
+  }
   const [estimates,products]=await Promise.all([
    db.from('staff_price_estimates').select('*').eq('status','pending').eq('submission_action','explicit_staff_estimate').order('created_at',{ascending:false}).limit(250),
    db.from('products').select('id,name,barcode,pack_size,active').eq('active',true)
@@ -139,6 +143,13 @@
    await loadQueue();
   }finally{busy=false;if(a.isConnected)a.disabled=false;if(b.isConnected)b.disabled=false;}
  }
+ window.addEventListener('jhb:estimate-queue-refresh',()=>{
+  if(queueRefreshTimer)clearTimeout(queueRefreshTimer);
+  queueRefreshTimer=setTimeout(()=>{
+   queueRefreshTimer=null;
+   if(document.querySelector('#staffEstimateItems'))void loadQueue();
+  },550);
+ });
  const mountTarget='#productform, [data-staff-estimate-mount]';
  async function mount(){
   const anchor=document.querySelector(mountTarget);
