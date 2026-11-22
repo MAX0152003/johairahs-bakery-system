@@ -52,8 +52,10 @@ export function approvedScanMatch(scan,catalog=[]){
 const coreTitle=(name,brand)=>{
  let title=normalizedTitle(name).split(' ');
  const prefixes=normalizedBrand({brand}).split(' ');
- if(prefixes.length&&prefixes.every((part,index)=>title[index]===part))
-  title=title.slice(prefixes.length);
+ if(prefixes.length&&prefixes.every((part,index)=>title[index]===part)){
+  const trimmed=title.slice(prefixes.length);
+  if(trimmed.some(word=>!['sachet','sachets','powder','powdered','pack','single','piece','pieces','pcs','pouch'].includes(word)))title=trimmed;
+ }
  return title.filter(word=>!['sachet','sachets','powder','powdered','pack','single','piece','pieces','pcs','pouch'].includes(word)).join(' ');
 };
 export function duplicateIdentity(a,b){
