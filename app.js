@@ -875,15 +875,22 @@ function publicPhoto(p,size='thumb'){
   ?`<img class="public-photo ${size}" src="${html(visual)}" data-public-url="${html(url)}" alt="${html(p.product_name||'Product')}" loading="${size==='hero'?'eager':'lazy'}" referrerpolicy="no-referrer"/>`
   :`<span class="public-photo ${size} photo-empty" aria-label="Photo unavailable">${uiIcon('products')}</span>`;
 }
-function publicPriceLabel(p){const price=p?.public_price?.price;return Number.isFinite(Number(price))&&Number(price)>0?peso(price):'—'}
+function publicPriceLabel(p){
+ const price=Number(p?.public_price?.price);
+ return Number.isFinite(price)&&price>0?peso(price):'—';
+}
 function publicPriceDescription(p){
  const ref=p?.public_price;
- if(!ref)return 'Price not published';
- const kinds={retailer:'Listed retail price',observed:'Observed price',suggested:'Suggested retail price',snippet:'Web snippet · check listing',ai_reference:'AI web reference · verify'};
- return `${html(kinds[ref.kind]||'Public reference')} · ${html(ref.source||p.source||'Public source')}${ref.date?' · '+html(ref.date):''}`;
+ if(!ref)return 'Price not listed';
+ if(ref.kind==='wholesale_case'&&Number(ref.case_quantity)>0&&Number(ref.case_price)>0)
+  return 'Per piece estimate · case '+peso(ref.case_price)+' / '+ref.case_quantity+' pcs';
+ const kinds={retailer:'Retail price',observed:'Observed price',suggested:'Suggested price',snippet:'Web snippet',ai_reference:'Web reference'};
+ return html((kinds[ref.kind]||'Price reference')+' · '+(ref.source||p.source||'Public source'));
 }
 function publicReferencePrice(p){
- return p.public_price?`${publicPriceLabel(p)}<small>${publicPriceDescription(p)}</small>`:'Price not listed<small>View product details</small>';
+ return p.public_price&&Number(p.public_price.price)>0?
+  '<span class="public-unit-price">'+publicPriceLabel(p)+(p.public_price.kind==='wholesale_case'?' / pc':'')+'</span><small>'+publicPriceDescription(p)+'</small>':
+  'Price unavailable<small>'+html(p.source||'Public source')+'</small>';
 }
 function publicPriceDetail(ref){
  const entry=ref?.public_price;
@@ -891,17 +898,39 @@ function publicPriceDetail(ref){
  const available=Boolean(entry&&entry.currency==='PHP'&&Number.isFinite(amount)&&amount>0);
  const source=safeReferenceUrl(entry?.source_url);
  const sourceName=String(entry?.source||ref?.source||'Public source').slice(0,54);
- const sourceType=entry?.kind==='retailer'?'Retail price':entry?.kind==='observed'?'Recorded price':entry?.kind==='suggested'?'Suggested price':'Reference price';
+ const isWholesale=entry?.kind==='wholesale_case';
+ const sourceType=isWholesale?'Wholesale · per piece estimate':
+  entry?.kind==='retailer'?'Retail reference':entry?.kind==='observed'?'Observed price':
+  entry?.kind==='suggested'?'Suggested price':'Price reference';
  const observationDate=/^\d{4}-\d\d-\d\d$/.test(String(entry?.date||''))?' · '+entry.date:
   /^\d{4}-\d\d-\d\d/.test(String(entry?.retrieved_at||''))?' · checked '+String(entry.retrieved_at).slice(0,10):'';
  const isEstimate=Boolean(state.staffEstimate);
- const amountLabel=isEstimate?peso(state.staffEstimate):available?peso(amount):'Price unavailable';
+ const amountLabel=isEstimate?peso(state.staffEstimate):available?peso(amount)+(isWholesale?' / pc':''):'Price unavailable';
  const provenance=isEstimate?'Your estimate · not approved':
-  available?sourceName+' · '+sourceType+observationDate:sourceName+' · No verified price';
- return `<div class="approved-price reference-amount ${!available&&!isEstimate?'reference-unavailable':''}">${html(amountLabel)}</div>
-  <p class="approved-caption reference-short-source">${source&&!isEstimate?
-   `<a href="${html(source)}" target="_blank" rel="noopener noreferrer" title="Open public price source">${html(provenance)}</a>`:
-   html(provenance)}</p>`;
+  available?sourceName+' · '+sourceType+observationDate:sourceName+' · Price not published';
+ const wholesaleNote=!isEstimate&&available&&isWholesale&&Number(entry?.case_quantity)>0?
+  '<p class="reference-case-note">Case '+peso(entry.case_price)+' ÷ '+Number(entry.case_quantity)+' pcs · calculated, not a retail quote</p>':'';
+ const other=(Array.isArray(ref?.price_references)?ref.price_references:[]).filter(price=>
+  price&&price.currency==='PHP'&&Number(price.price)>0&&price.source_url!==entry?.source_url)
+  .filter((price,i,all)=>all.findIndex(p=>p.source_url===price.source_url)===i).slice(0,3);
+ const prices=other.length&&!isEstimate?
+  '<div class="reference-price-comparison" aria-label="Other public price references">'+
+   other.map(price=>{
+    const href=safeReferenceUrl(price.source_url),wholesale=price.kind==='wholesale_case';
+    const unit=wholesale?' / pc':'';
+    const label=(price.source||'Public source').slice(0,45);
+    const explanation=wholesale&&Number(price.case_quantity)>0?
+     ' · case '+peso(price.case_price)+' / '+Number(price.case_quantity):'';
+    return '<div class="reference-price-compare-row"><span>'+html(label)+
+     (wholesale?' <small>wholesale</small>':'')+'</span>'+
+     (href?'<a href="'+html(href)+'" target="_blank" rel="noopener noreferrer">':'<strong>')+
+     peso(price.price)+unit+html(explanation)+
+     (href?'</a>':'</strong>')+'</div>';
+   }).join('')+'</div>':'';
+ return '<div class="approved-price reference-amount '+(!available&&!isEstimate?'reference-unavailable':'')+'">'+html(amountLabel)+'</div>'+
+  '<p class="approved-caption reference-short-source">'+(source&&!isEstimate?
+   '<a href="'+html(source)+'" target="_blank" rel="noopener noreferrer" title="View retailer price source">'+html(provenance)+'</a>':
+   html(provenance))+'</p>'+wholesaleNote+prices;
 }
 function publicShortDetail(ref){
  const provided=String(ref?.description||'').trim();
@@ -952,7 +981,10 @@ function productRetailLinks(input){
   ['Google Shopping','https://www.google.com/search?tbm=shop&q='+term],
   ['Shopee PH','https://shopee.ph/search?keyword='+plain],
   ['Lazada PH','https://www.lazada.com.ph/catalog/?q='+plain],
-  ['Bing Shopping','https://www.bing.com/shop?q='+term]
+  ['Bing Shopping','https://www.bing.com/shop?q='+term],
+  ['Iloilo Supermart','https://store.iloilosupermart.com/?s='+plain+'&post_type=product'],
+  ['Emmaflor','https://www.google.com/search?q='+encodeURIComponent('site:emmaflordrug.com/product-page '+query)],
+  ['MerryMart Wholesale','https://www.google.com/search?q='+encodeURIComponent('site:merrymartwholesale.com/products '+query)]
  ].map(([name,url])=>'<a href="'+html(url)+'" target="_blank" rel="noopener noreferrer">'+html(name)+' ↗</a>').join('')+'</div>';
 }
 function productPriceTools(ref){
