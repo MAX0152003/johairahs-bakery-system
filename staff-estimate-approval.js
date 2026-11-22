@@ -92,7 +92,7 @@
  }
  async function loadQueue(){
   const area=document.querySelector('#staffEstimateItems');if(!area)return;
-  const {data,error}=await db.from('staff_price_estimates').select('*').eq('status','pending').order('created_at',{ascending:false}).limit(250);
+  const {data,error}=await db.from('staff_price_estimates').select('*').eq('status','pending').eq('submission_action','explicit_staff_estimate').order('created_at',{ascending:false}).limit(250);
   if(!area.isConnected)return;
   if(error){area.textContent='Could not load estimates: '+error.message;return}
   const groups=groupsOf(data||[]);
