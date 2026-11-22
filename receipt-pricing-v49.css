@@ -238,3 +238,51 @@
 @media(prefers-reduced-motion:reduce){
  .staff-estimate-restored *, .owner-pricing-page *{transition:none!important}
 }
+
+.pricing-draft-warning{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:10px;
+ flex-wrap:wrap;
+ margin:0 0 14px;
+ padding:10px 12px;
+ border-radius:12px;
+ background:#fff6e8;
+ border:1px solid #edd9ba;
+ color:#7c583c;
+ font-size:11px;
+ line-height:1.4;
+}
+.pricing-draft-warning button{
+ flex:none;
+ min-height:34px;
+ padding:6px 12px;
+ border:1px solid #d8b88f;
+ border-radius:9px;
+ color:#6b492b;
+ background:#fff;
+ font-size:11px;
+ font-weight:750;
+ cursor:pointer;
+}
+.receipt-ai-arithmetic{
+ display:grid;
+ min-width:0;
+ gap:7px;
+ padding:8px 9px;
+ border:1px solid #eadfce;
+ background:#fcf8f2;
+ border-radius:10px;
+}
+.receipt-ai-arithmetic summary{
+ margin:0 0 7px;
+ cursor:pointer;
+ font-size:11px;
+ font-weight:750;
+ line-height:1.4;
+ color:#6f553c;
+}
+.receipt-ai-arithmetic .receipt-ai-row{margin:6px 0}
+.pricing-draft-warning button:focus-visible,
+.receipt-ai-arithmetic summary:focus-visible{outline:2px solid #a27b4b;outline-offset:2px}
