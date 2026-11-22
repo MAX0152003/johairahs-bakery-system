@@ -905,9 +905,10 @@ const deprecatedFactsPhoto = value => {
  catch{return false}
 };
 const photoNeedsRetailer = product => !product?.image_url || deprecatedFactsPhoto(product.image_url);
+const displayCatalogPhotoUrl = value => deprecatedFactsPhoto(value)?'':safeReferenceUrl(value);
 function photo(p,size='medium'){
  const confirmed=state.productPhotos.filter(x=>x.product_id===p?.id).sort((a,b)=>Number(b.is_primary)-Number(a.is_primary)||Number(b.angle==='front')-Number(a.angle==='front'))[0];
- const url=confirmed?db.storage.from('catalog-product-photos').getPublicUrl(confirmed.storage_path).data.publicUrl:safeRetailProductImage(p?.image_url);
+ const url=confirmed?db.storage.from('catalog-product-photos').getPublicUrl(confirmed.storage_path).data.publicUrl:displayCatalogPhotoUrl(p?.image_url);
  return /^https:\/\/[^\s]+$/i.test(url)?`<img class="item-photo ${size}" src="${html(url)}" alt="${html(p.name)} product" loading="lazy" referrerpolicy="no-referrer"/>`:`<span class="item-photo ${size} photo-empty" aria-label="Approved product photo unavailable">${uiIcon('products')}</span>`;
 }
 function photoGallery(product){
@@ -916,7 +917,7 @@ function photoGallery(product){
 }
 function selectedApprovedPhoto(product){
  const photos=photoGallery(product);
- return photos.find(x=>x.id===state.activeProductPhoto)||photos.find(x=>x.primary)||photos.find(x=>x.angle==='front')||photos[0]||{url:safeRetailProductImage(product.image_url),angle:'front'};
+ return photos.find(x=>x.id===state.activeProductPhoto)||photos.find(x=>x.primary)||photos.find(x=>x.angle==='front')||photos[0]||{url:displayCatalogPhotoUrl(product.image_url),angle:'front'};
 }
 function approvalPhotoStage(product){
  const pics=photoGallery(product),chosen=selectedApprovedPhoto(product);
@@ -1618,7 +1619,7 @@ function pageBody(){switch(state.page){case'discoveries':return discoveriesPage(
 
 
 function discoveryPhoto(p,size='review'){
- const url=String(p?.image_url||'');
+ const url=displayCatalogPhotoUrl(p?.image_url);
  return /^https:\/\/[^\s]+$/i.test(url)?`<img class="discovery-photo ${size}" src="${html(url)}" alt="${html(p.product_name)}" loading="lazy" referrerpolicy="no-referrer"/>`:`<span class="discovery-photo ${size} photo-empty">${uiIcon('products')}</span>`;
 }
 function sameEstimateProduct(a,b){
@@ -1653,7 +1654,7 @@ function reviewForm(d){
    <div class="review-pair"><div class="field"><label>Pack / Weight</label><input name="pack_size" maxlength="50" value="${html(d.pack_size||'')}" placeholder="60g / 1L" ${editable?'':'disabled'}/></div><div class="field"><label>Barcode</label><input name="barcode" inputmode="numeric" maxlength="20" value="${html(d.barcode||'')}" ${editable?'':'disabled'}/></div></div>
    <div class="review-pair"><div class="field"><label>Category</label><input name="category" maxlength="80" value="${html(d.category||'Grocery')}" ${editable?'':'disabled'}/></div><div class="field"><label>Unit</label><select name="unit" ${editable?'':'disabled'}>${['piece','pack','loaf','kg','bottle','sachet'].map(unit=>`<option value="${unit}" ${d.unit===unit?'selected':''}>${unit}</option>`).join('')}</select></div></div>
    <div class="field"><label>Description</label><textarea name="description" maxlength="400" rows="2" ${editable?'':'disabled'}>${html(d.description||'')}</textarea></div>
-   <div class="field"><label>Product photo URL (HTTPS)</label><input name="image_url" type="url" maxlength="700" value="${html(d.image_url||'')}" placeholder="https://…" ${editable?'':'disabled'}/></div>
+   <div class="field"><label>Product photo URL (HTTPS)</label><input name="image_url" type="url" maxlength="700" value="${html(displayCatalogPhotoUrl(d.image_url))}" placeholder="https://…" ${editable?'':'disabled'}/></div>
    ${editable?`<label class="btn outline small review-upload">${uiIcon('products')} Upload a better product picture<input type="file" id="reviewPhotoUpload" accept="image/png,image/jpeg,image/webp" hidden/></label>`:''}
    <div class="review-sources">${comparisonMarkup}<p>Compare exact pack sizes; references are not approved selling prices.</p>${refs.length?refs.map(ref=>`<div class="review-source"><div><b>${html(ref.source_name)}</b><small>${html(ref.price_kind||'Source reference')}${ref.source_location?' · '+html(ref.source_location):''}${ref.price_date?' · '+fmtDate(ref.price_date):' · Undated'} · ${html(priceFreshness({date:ref.price_date}).name)}${!ref.source_location?' · Location unknown':''}</small><a href="${html(ref.price_source_url||ref.source_url)}" rel="noopener noreferrer" target="_blank">View original source</a></div><strong>${ref.reference_price?peso(ref.reference_price):'No PHP price'}</strong></div>`).join(''):'No linked sources.'}</div>
    ${candidates.length?`<div class="duplicate-candidates"><strong>Possible duplicate discoveries</strong><p>Confirm exact brand and size before merging.</p>${candidates.map(c=>`<div class="duplicate-row">${discoveryPhoto(c.item,'thumb')}<span><b>${html(c.item.product_name)}</b><small>${html(c.item.pack_size||'Unknown size')} · ${c.score}% name match</small></span><button type="button" class="btn outline small" data-mergedraft="${c.item.id}">Merge into this</button></div>`).join('')}</div>`:''}
@@ -1692,6 +1693,7 @@ async function saveDiscoveryFields(formElement){
  const d=activeDiscovery();if(!d||d.status!=='pending')throw Error('Select a pending product');
  const f=form(formElement),url=String(f.image_url||'').trim(),barcode=String(f.barcode||'').trim();
  if(url&&!/^https:\/\/[^\s]+$/i.test(url))throw Error('Product photo must use HTTPS');
+ if(deprecatedFactsPhoto(url))throw Error('Community-sourced Open Facts photos are no longer accepted.');
  if(barcode&&!/^\d{8,14}$/.test(barcode))throw Error('Barcode must contain 8–14 digits, or be left empty');
  const price=String(f.approved_price||'').trim(),sku=String(f.sku||'').trim();
  if(price && (!(Number(price)>0)||Number(price)>200000))throw Error('Enter a valid selling price');
@@ -2294,7 +2296,7 @@ function openMediaDialog(p){
  modal.innerHTML=`<div class="modal photo-library-modal"><div class="sectiontop"><div><span class="eyebrow">APPROVED PHOTO LIBRARY</span><h2>${html(p.name)}</h2></div><button class="btn outline small" type="button" id="closeMediaModal">Close</button></div>
  <p class="library-guide">Add a clear <strong>front</strong> photo first. Then add the <strong>barcode</strong> and <strong>size label</strong> views. Only the Owner can choose the main photo.</p><div class="photo-library-grid" id="productLibrary">${gallery()}</div>
  <form id="productUploadForm" class="photo-library-upload"><div class="field"><label for="catalogPhoto">Add product photo (JPG, PNG, WebP)</label><input id="catalogPhoto" name="photo" type="file" accept="image/png,image/jpeg,image/webp" capture="environment" required/></div><div class="field"><label for="catalogAngle">View</label><select id="catalogAngle" name="angle"><option value="front">Front</option><option value="back">Back</option><option value="side">Side</option><option value="barcode">Barcode</option><option value="other">Other</option></select></div><label class="library-check"><input type="checkbox" name="cutout" checked/> Crop & remove plain background</label><div class="layout-actions"><button class="btn" type="submit">Add photo</button><span class="muted" id="catalogPhotoStatus" role="status"></span></div></form>
- <form id="mediaForm" class="stack"><div class="field"><label>External image URL (optional)</label><input type="url" name="image_url" value="${html(p.image_url||'')}" placeholder="https://..."/></div><div class="field"><label>Other search names</label><input name="aliases" value="${html((p.aliases||[]).join(', '))}" placeholder="Alternate name, nickname"/></div><button class="btn outline" type="submit">Save URL and names</button></form></div>`;
+ <form id="mediaForm" class="stack"><div class="field"><label>External image URL (optional)</label><input type="url" name="image_url" value="${html(displayCatalogPhotoUrl(p.image_url))}" placeholder="https://..."/></div><div class="field"><label>Other search names</label><input name="aliases" value="${html((p.aliases||[]).join(', '))}" placeholder="Alternate name, nickname"/></div><button class="btn outline" type="submit">Save URL and names</button></form></div>`;
  document.body.append(modal);
  const reloadLibrary=async()=>{const {data,error}=await db.from('product_photos').select('id,product_id,storage_path,angle,is_primary,created_at').eq('product_id',p.id);if(error)throw error;state.productPhotos=state.productPhotos.filter(x=>x.product_id!==p.id).concat(data||[]);modal.querySelector('#productLibrary').innerHTML=gallery();bindLibrary();};
  const bindLibrary=()=>{
@@ -2314,7 +2316,7 @@ function openMediaDialog(p){
   if(collection().length===0){const primary=await db.rpc('select_product_photo',{p_photo_id:inserted.id});if(primary.error)throw primary.error;}
   el.querySelector('[name=photo]').value='';await reloadLibrary();await load();status.textContent=prepared.transparent?'Background removed · Full photo saved':'Full product photo saved';warn('New product photo uploaded',true);
  })};
- modal.querySelector('#mediaForm').onsubmit=e=>{e.preventDefault();const f=form(e.currentTarget),url=f.image_url.trim();if(url&&!/^https:\/\/[^\s]+$/i.test(url))return warn('Use an HTTPS photo link');task(async()=>{const {error}=await db.from('products').update({image_url:url||null,aliases:f.aliases.split(',').map(x=>x.trim()).filter(Boolean)}).eq('id',p.id);if(error)throw error;warn('Product search names saved',true);await load()})};
+ modal.querySelector('#mediaForm').onsubmit=e=>{e.preventDefault();const f=form(e.currentTarget),url=f.image_url.trim();if(url&&!/^https:\/\/[^\s]+$/i.test(url))return warn('Use an HTTPS photo link');if(deprecatedFactsPhoto(url))return warn('Open Food Facts photos are no longer accepted');task(async()=>{const {error}=await db.from('products').update({image_url:url||null,aliases:f.aliases.split(',').map(x=>x.trim()).filter(Boolean)}).eq('id',p.id);if(error)throw error;warn('Product search names saved',true);await load()})};
 }
 
 /* One product-management screen: details, selling price and photo library.
@@ -2364,7 +2366,7 @@ function openEditProductDialog(p){
    '<div class="manager-photo-help"><strong>Best verified product image</strong>'+
    '<small>Matching product photos are checked automatically. No separate photo view or upload form.</small>'+
    '<span class="manager-photo-source">'+html(p.metadata_source||'Catalog verification enabled')+'</span></div></div>'+
-   '<div class="field product-manager-image-link"><label>Image URL (optional fallback)<input form="editExistingProductForm" name="image_url" type="url" maxlength="700" placeholder="https://..." value="'+html(safeRetailProductImage(p.image_url))+'"></label><small>Only verified Iloilo Supermart, Emmaflor and MerryMart images are suggested automatically.</small></div>'+
+   '<div class="field product-manager-image-link"><label>Image URL (optional fallback)<input form="editExistingProductForm" name="image_url" type="url" maxlength="700" placeholder="https://..." value="'+html(displayCatalogPhotoUrl(p.image_url))+'"></label><small>Only verified Iloilo Supermart, Emmaflor and MerryMart images are suggested automatically.</small></div>'+
   '</section>'+
   '<div class="product-manager-save"><button type="submit" form="editExistingProductForm" class="btn" id="saveProductManager">Save changes</button>'+
    '<span id="productManagerSaveStatus" role="status"></span></div>'+
@@ -2405,6 +2407,7 @@ function openEditProductDialog(p){
   if(code&&!validGtin(code))return warn('Enter a valid EAN or UPC barcode or leave it blank.');
   if(!String(values.price).trim()||!Number.isFinite(price)||price<0||price>200000)return warn('Enter a valid selling price.');
   if(imageUrl&&!/^https:\/\/[^\s]+$/i.test(imageUrl))return warn('Image URL must start with HTTPS.');
+  if(deprecatedFactsPhoto(imageUrl))return warn('Open Food Facts product photos are no longer accepted. Use a retailer image or upload your own.');
   const submit=cover.querySelector('#saveProductManager');
   submit.disabled=true;submit.textContent='Saving…';status.textContent='';
   task(async()=>{

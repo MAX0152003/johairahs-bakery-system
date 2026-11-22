@@ -36,12 +36,20 @@ test('Buyer and supplier details remain unchanged by retailer photo improvements
  assert.match(source,/catalog_photo_changes_v65/);
  assert.match(source,/set\('image_url', photo\.url\)/);
  assert.doesNotMatch(source,/set\('selling_price'/);
- assert.match(app,/safeRetailProductImage\(p\?\.image_url\)/);
+ assert.match(app,/displayCatalogPhotoUrl\(p\?\.image_url\)/);
  assert.match(app,/photoNeedsRetailer/);
  assert.match(app,/deprecatedFactsPhoto/);
- assert.match(app,/safeRetailProductImage\(product\.image_url\)/);
+ assert.match(app,/displayCatalogPhotoUrl\(product\.image_url\)/);
  assert.match(app,/improveApprovedRetailPhoto/);
 });
+test('Owner-uploaded and manually supplied photos are not hidden; legacy Open Facts photos are',()=>{
+ const app=read('app.js'),approval=read('staff-estimate-approval.js');
+ assert.match(app,/const displayCatalogPhotoUrl = value => deprecatedFactsPhoto\(value\)\?'':safeReferenceUrl\(value\)/);
+ assert.match(app,/if\(deprecatedFactsPhoto\(imageUrl\)\)/);
+ assert.match(app,/function discoveryPhoto[\s\S]*displayCatalogPhotoUrl/);
+ assert.match(approval,/trustedStaffPhoto/);
+});
+
 test('Photo source filtering is active on camera, staff drafts and auto-filled photos',()=>{
  const app=read('app.js'),draft=read('staff-product-drafts.js'),assist=read('product-assist.js'),auto=read('automatic-public-images.js');
  assert.match(app,/safeRetailProductImage\(p\?\.image_url\|\|p\?\.image_front_small_url\)/);

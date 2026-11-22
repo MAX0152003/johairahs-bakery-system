@@ -14,6 +14,12 @@
  const amount=v=>Number.isFinite(Number(v))&&Number(v)>0?money(v):'—';
  const https=value=>{try{const u=new URL(String(value||''));return u.protocol==='https:'&&!u.username&&!u.password&&!u.port?u.href:''}catch{return ''}};
  const normalized=compare.normalized,barcode=v=>/^(?:\d{8}|\d{12,14})$/.test(String(v||'').trim())?String(v).trim():'';
+ const trustedStaffPhoto=value=>{
+  const src=https(value);
+  if(!src)return '';
+  try{return /^(images|static)\.open(food|beauty|products|petfood)facts\.org$/i.test(new URL(src).hostname)?'':src}catch{return ''}
+ };
+
  const backend='https://johairahs-bakery-ai-preview.onrender.com';
  const cache=new Map(),receiptCache=new Map();
  let busy=false,mountPending=false,lastReconcile=0,queueRefreshTimer=null,requestSerial=0;
@@ -33,7 +39,7 @@
  }
  const quality=item=>4*Number(Boolean(barcode(item.barcode)))+
   3*Number(Boolean(https(item.source_url)))+
-  2*Number(Boolean(https(item.draft_photo_url)||https(item.image_url)))+
+  2*Number(Boolean(trustedStaffPhoto(item.draft_photo_url)||trustedStaffPhoto(item.image_url)))+
   2*Number(Boolean(item.pack_size))+Number(Boolean(item.brand));
  function groupEstimates(data){
   const items=data.filter(x=>x.status==='pending').sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)));
@@ -127,7 +133,7 @@
  function renderRow(items,index,catalog){
   let selected=items[0],currentOnline=[],currentReceipt=null;
   let turn=0;
-  const photo=https(selected.draft_photo_url)||https(selected.image_url);
+  const photo=trustedStaffPhoto(selected.draft_photo_url)||trustedStaffPhoto(selected.image_url);
   const article=document.createElement('article');
   article.className='staff-estimate-row staff-estimate-v59';
   const details=document.createElement('details');
@@ -155,7 +161,7 @@
        '<label>Barcode<input name="barcode" inputmode="numeric" maxlength="14" value="'+esc(selected.barcode)+'"></label>'+
        '<label>Category<input name="category" maxlength="80" value="'+esc(selected.category||'General')+'"></label>'+
        '<label class="wide">Description<textarea name="description" maxlength="400" rows="2">'+esc(selected.description)+'</textarea></label>'+
-       '<label class="wide">Product image URL (optional)<input name="image_url" type="url" maxlength="700" value="'+esc(selected.image_url||selected.draft_photo_url||'')+'" placeholder="https://..."></label>'+
+       '<label class="wide">Product image URL (optional)<input name="image_url" type="url" maxlength="700" value="'+esc(trustedStaffPhoto(selected.image_url)||trustedStaffPhoto(selected.draft_photo_url))+'" placeholder="https://..."></label>'+
       '</div>'+
       '<div class="staff-estimate-price-grid">'+
        '<div class="staff-estimate-staff-price"><small>Staff suggested selling price</small><strong data-staff-original>'+money(selected.estimated_price)+'</strong><small>Original suggestion is preserved</small></div>'+
@@ -237,7 +243,7 @@
    const set=(name,val)=>{form.elements.namedItem(name).value=String(val??'')};
    for(const name of ['product_name','brand','pack_size','barcode','category','description'])
     set(name,selected[name]??'');
-   set('image_url',selected.image_url||selected.draft_photo_url||'');
+   set('image_url',trustedStaffPhoto(selected.image_url)||trustedStaffPhoto(selected.draft_photo_url));
    set('owner_price',selected.owner_draft_price??selected.estimated_price);
    set('note',selected.owner_note||'');
    staffHead.textContent=money(selected.estimated_price);
