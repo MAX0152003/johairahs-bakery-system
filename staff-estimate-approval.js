@@ -58,13 +58,13 @@
   lastUser=user.id;lastRole=data?.active?data.role:null;
   return lastRole==='owner'?user:null;
  }
- function option(item,preferred){
+ function option(item,preferred,groupName){
   const image=safeUrl(item.image_url)||safeUrl(item.draft_photo_url);
   const origin=safeUrl(item.source_url);
   const label=[item.brand,item.pack_size].filter(Boolean).join(' · ');
   const when=item.created_at?new Date(item.created_at).toLocaleDateString('en-PH',{month:'short',day:'numeric'}):'';
   return '<label class="staff-estimate-option'+(preferred?' is-recommended':'')+'">'+
-   '<input type="radio" name="staffEstimatePick" value="'+esc(item.id)+'" '+(preferred?'checked':'')+' aria-label="Select '+esc(item.product_name)+' estimated at '+peso(item.estimated_price)+'"/>'+
+   '<input type="radio" name="'+esc(groupName)+'" value="'+esc(item.id)+'" '+(preferred?'checked':'')+' aria-label="Select '+esc(item.product_name)+' estimated at '+peso(item.estimated_price)+'"/>'+
    (image?'<img class="staff-estimate-photo" src="'+esc(image)+'" alt="'+esc(item.product_name)+' package" loading="lazy" referrerpolicy="no-referrer"/>':'<span class="staff-estimate-photo no-photo" aria-label="No photo">▧</span>')+
    '<span class="staff-estimate-copy"><strong>'+esc(item.product_name)+'</strong><small>'+esc(label||'Package size unconfirmed')+(when?' · '+esc(when):'')+'</small>'+
    (item.barcode?'<small>Barcode: '+esc(item.barcode)+'</small>':'')+
@@ -81,11 +81,11 @@
    '<small>'+esc(candidate.pack_size||'Size unconfirmed')+' · '+items.length+' Staff estimate'+(items.length===1?'':'s')+'</small></div>'+
    (items.length>1?'<span class="staff-estimate-group-tag">Compare '+items.length+'</span>':'')+'</div>';
   card.innerHTML=title+'<div class="staff-estimate-options" role="radiogroup" aria-label="Select the verified Staff estimate">'+
-   items.map((x,i)=>option(x,i===0)).join('')+'</div>'+
+   items.map((x,i)=>option(x,i===0,'staffEstimatePick-'+index)).join('')+'</div>'+
    '<div class="staff-estimate-group-footer"><small>Recommended by source details, not lowest price. Owner confirms final price.</small>'+
    '<div class="staff-estimate-group-actions"><button type="button" class="staff-estimate-reject">Reject selected</button>'+
    '<button type="button" class="staff-estimate-approve">Approve selected</button></div></div>';
-  const picked=()=>items.find(item=>item.id===card.querySelector('input[name="staffEstimatePick"]:checked')?.value);
+  const picked=()=>items.find(item=>item.id===card.querySelector('input[type="radio"]:checked')?.value);
   const approve=card.querySelector('.staff-estimate-approve');
   const reject=card.querySelector('.staff-estimate-reject');
   approve.addEventListener('click',()=>void review(picked(),true,approve,reject));
