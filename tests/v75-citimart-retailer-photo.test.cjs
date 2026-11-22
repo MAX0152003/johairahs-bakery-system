@@ -58,3 +58,32 @@ test('Both original retailer sources reach public and Supabase photo pipelines',
  assert.match(app,/Photo unavailable/);
  assert.doesNotMatch(edge,/set\('selling_price'/);
 });
+
+test('Citimart EasyStore structured GTIN rescues unlabeled photos and rejects conflicting product identities',async()=>{
+ const url='https://www.citimartdelivery.com.ph/products/1254078';
+ const source=`<html><head><meta property="og:image" content="${photo}"></head><body>
+  <h1>Nature's Spring Purified Water 350mL</h1>
+  <img src="${photo}" alt="1254078.jpg"/>
+  <script type="application/json">{"sku":"1254078","barcode":"4800049720107"}</script>
+ </body></html>`;
+ const row=citimartProduct(source,url);
+ assert.equal(row?.code,'4800049720107');
+ assert.equal(row?.quantity,'350mL');
+ const result=await citimartSearch('4800049720107',{
+  remember:async(_key,load)=>load(),
+  getHTML:async found=>{assert.equal(found,url);return source;}
+ });
+ assert.equal(result.length,1);
+ const conflict=source.replace('alt="1254078.jpg"','alt="4800361393683"');
+ assert.equal(citimartProduct(conflict,url),null);
+});
+test('Citimart can compare verified 12-digit UPC to the leading-zero catalog representation',async()=>{
+ const url='https://www.citimartdelivery.com.ph/products/1022876';
+ const page=`<meta property="og:image" content="${photo}">
+  <h1>Argentina Corned Beef 150g</h1>
+  <script>{"barcode":"748485800431"}</script>`;
+ assert.equal(citimartProduct(page,url)?.code,'748485800431');
+ const results=await citimartSearch('0748485800431',{remember:async(_key,load)=>load(),
+  getHTML:async pageUrl=>{assert.equal(pageUrl,url);return page;}});
+ assert.equal(results.length,1);
+});
