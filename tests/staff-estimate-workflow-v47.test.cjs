@@ -79,3 +79,26 @@ test('V47 UI uses accessible grouped comparison and no accidental search cards',
  assert.ok(app.includes("state.externalResults=data.products.slice(0,36)"));
  assert.ok(app.includes('Search more product listings'));
 });
+
+test('duplicate review groups use the same barcode and do not combine different pack variants',()=>{
+ const script=source('staff-estimate-approval.js');
+ const start=script.indexOf(' const safeUrl='),end=script.indexOf(' let busy=',start);
+ assert.ok(start>0&&end>start);
+ const groupsOf=new Function('URL',script.slice(start,end)+'\nreturn groupsOf;')(require('node:url').URL);
+ const row=(id,code,pack,amount,photo='',sourceUrl='')=>({
+  id,barcode:code,pack_size:pack,product_name:'Sprite Lemon Lime',brand:'Sprite',estimated_price:amount,
+  image_url:photo,source_url:sourceUrl,status:'pending',created_at:'2026-11-22T08:00:00Z'
+ });
+ const groups=groupsOf([
+  row('A','5449000000996','330ml',17,'https://example.com/photo.png','https://example.com/product'),
+  row('B','5449000000996','330ml',12),
+  row('C','5449000054227','500ml',22),
+  row('D','','330ml',15),
+  row('E','9999999999999','330ml',16)
+ ]);
+ assert.equal(groups.length,4);
+ const double=groups.find(group=>group.length===2);
+ assert.ok(double);
+ assert.deepEqual(double.map(x=>x.id),['A','B']);
+ assert.ok(groups.filter(group=>group.length===1).every(group=>['C','D','E'].includes(group[0].id)));
+});
