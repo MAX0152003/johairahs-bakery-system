@@ -535,9 +535,19 @@ function lookupResults(){
  const notice=state.externalLoading?'Searching free public references…':state.externalError||(!rows.length&&state.externalQuery?'No matching public references found. Try a different brand, size or barcode.':'');
  const approved=rows.filter(r=>r.store).map(r=>r.html).join('');
  const publicCards=rows.filter(r=>!r.store).map(r=>r.html).join('');
+ const matchedRefs=state.externalQuery===state.search.trim()?state.externalResults:[];
+ const exactHits=matchedRefs.filter(p=>p.match_basis==='exact_barcode').length;
+ const photoHits=matchedRefs.filter(p=>p.image_url||p.image_front_small_url).length;
+ const pricedHits=matchedRefs.filter(p=>p.public_price&&p.public_price.currency==='PHP').length;
+ const smartSummary=matchedRefs.length?
+  '<div class="smart-search-summary" role="status">'+
+   (exactHits?'Exact barcode match · ':'')+matchedRefs.length+' references · '+photoHits+' photos · '+pricedHits+' PHP price sources</div>':'';
+ const productDiscovery=state.search.trim().length>=3&&!state.offline?
+   '<details class="product-listing-fallback"><summary>Search more product listings</summary>'+
+    productRetailLinks(state.search)+'</details>':'';
  return (approved?`<section class="lookup-result-group approved-match-group"><div class="lookup-group-heading"><strong>${uiIcon('check')} Owner-approved catalog</strong><span>${rows.filter(r=>r.store).length} matched</span></div><div class="approved-match-list">${approved}</div></section>`:'')+
  (publicCards?`<section class="lookup-result-group public-match-group"><div class="lookup-group-heading"><strong>${uiIcon('web')} Public product references</strong><span>${rows.filter(r=>!r.store).length} items · unverified</span></div><div class="public-reference-list">${publicCards}</div></section>`:'')+
- (notice?`<p class="online-empty" role="status">${html(notice)}</p>`:'');
+ (smartSummary?smartSummary:'')+(notice?`<p class="online-empty" role="status">${html(notice)}</p>`:'')+productDiscovery;
 }
 function showPriceDialog(opener){
  const dialog=document.createElement('dialog');
