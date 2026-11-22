@@ -66,5 +66,5 @@ test('Suggest Product does not auto-authorize inventory or invent prices',()=>{
  assert.ok(!s.includes("db.from('products').insert"));
  assert.match(a,/best:wantedPack&&exact\.length===1&&!ambiguous/);
  assert.match(a,/price\.currency!=='PHP'/);
- assert.match(s,/not an approved store price/);
+ assert.match(s,/public reference only/);
 });
