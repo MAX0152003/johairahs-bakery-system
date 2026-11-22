@@ -150,3 +150,5 @@ export async function resolveProductPhoto(item,{candidates=[],allowOnline=true}=
  cache.set(k,job);
  return job.finally(()=>{if(cache.get(k)===job)cache.delete(k)});
 }
+
+export {identityMatches as matchPhotoIdentity};
