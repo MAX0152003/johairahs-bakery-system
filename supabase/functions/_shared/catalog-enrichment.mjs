@@ -202,7 +202,10 @@ export function matchVerifiedCatalogMetadata(product,row){
  const enoughName=currentWords.length>0&&shared>=Math.min(2,currentWords.length)&&
    shared/currentWords.length>=.76;
  if(!enoughName&&!/^(unknown|unidentified|product|item)\s*\d*$/i.test(clean(product.name)))return null;
- if(!exact&&(!before||!after||before!==after||!enoughName))return null;
+ // Without an exact barcode, a single common brand token is not enough to
+ // identify a flavor or variant. Require two meaningful words or the same name.
+ if(!exact&&(!before||!after||before!==after||!enoughName||
+   (currentWords.length<2&&label(product.name)!==label(row.product_name))))return null;
  if(product.brand&&row.brands){
   const stored=norm(product.brand),proposed=norm(row.brands);
   if(!compatibleBrand(stored,proposed)&&!proposed.includes(stored)&&!stored.includes(proposed))
