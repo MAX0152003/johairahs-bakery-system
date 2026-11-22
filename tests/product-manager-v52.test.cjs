@@ -1,0 +1,48 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const fs=require('node:fs'),path=require('node:path');
+const read=n=>fs.readFileSync(path.join(__dirname,'..',n),'utf8');
+test('Owner catalog offers only Manage and Delete, not three separate product actions',()=>{
+ const source=read('app.js');
+ const table=source.slice(source.indexOf('function productTable(){'),source.indexOf('function catalogPage(){'));
+ assert.match(table,/data-editproduct=/);
+ assert.match(table,/data-archiveproduct=/);
+ assert.ok(!table.includes('data-editprice='));
+ assert.ok(!table.includes('data-editmedia='));
+ assert.match(source,/function openEditProductDialog/);
+});
+test('Single manager screen includes details, approved price, existing image library, upload and delete',()=>{
+ const app=read('app.js');
+ const start=app.indexOf('function openEditProductDialog');
+ const end=app.indexOf('async function setCatalogProductActive',start);
+ const screen=app.slice(start,end);
+ for(const term of ['editExistingProductForm','product-manager-price-grid','selling_price','productLibrary','productUploadForm','catalogPhotoStatus','select_product_photo','remove_product_photo','archiveFromManager','restoreFromManager']){
+  assert.ok(screen.includes(term),term+' absent from manager');
+ }
+ assert.match(screen,/selling_price:Math.round\(price\*100\)\/100/);
+ assert.match(screen,/eq\('id',p\.id\)\.select\('id'\)\.single\(\)/);
+});
+test('Delete is non-destructive, owner-gated and protects stock and draft receipts',()=>{
+ const app=read('app.js'),sql=read('supabase/v52_catalog_manager.sql');
+ assert.match(app,/db\.rpc\('set_catalog_product_active'/);
+ assert.match(app,/state\.cart=state\.cart\.filter/);
+ assert.match(app,/ownerCatalogArchivedOnly/);
+ assert.match(app,/data-restoreproduct/);
+ assert.match(sql,/SECURITY INVOKER/);
+ assert.match(sql,/role='owner'/);
+ assert.match(sql,/v_qty<>0/);
+ assert.match(sql,/r.status='draft'/);
+ assert.match(sql,/active=p_active/);
+ assert.match(sql,/REVOKE ALL ON FUNCTION.*PUBLIC,anon/);
+ assert.ok(!sql.includes('DELETE FROM public.products'));
+});
+test('PWA and responsive manager version match',()=>{
+ const html=read('index.html'),sw=read('sw.js'),css=read('product-manager-v52.css');
+ assert.match(html,/app-build" content="52"/);
+ for(const asset of ['/app.js?v=52','/product-manager-v52.css?v=52']){
+  assert.ok(html.includes(asset));assert.ok(sw.includes(asset));
+ }
+ assert.match(sw,/johairahs-shell-v52/);
+ assert.match(css,/@media\(max-width:560px\)/);
+ assert.match(css,/object-fit:contain!important/);
+});

@@ -13,7 +13,7 @@ const $=s=>document.querySelector(s);
 const html=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const peso=n=>'₱'+(Number(n)||0).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
 const fmtDate=s=>s?new Date(s).toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'}):'—';
-const state={user:null,profile:null,page:'dashboard',products:[],suppliers:[],stock:[],costs:[],purchases:[],purchaseItems:[],sales:[],saleItems:[],saleCosts:[],priceHistory:[],cart:[],search:'',lookup:null,selectedPurchase:null,notice:'',busy:false,scanning:false,setupOpen:null,authTab:'login',authMessage:'',activateType:'owner',team:[],staffInvites:[],newStaffCode:null,externalResults:[],externalLoading:false,externalError:'',externalQuery:'',ocrText:'',aiSuggestions:[],cameraMessage:'',scanPreviewUrl:null,scanPreviewPending:false,mobileNavOpen:false,refunds:[],refundItems:[],refundCodeConfigured:false,referenceIndex:null,staffEstimate:null,publicSources:[],publicStatus:'',discoveries:[],discoverySources:[],discoveryMatches:[],staffEstimateRecords:[],selectedDiscovery:null,discoveryFilter:'pending',discoverySaveNotice:'',reviewMergeNotice:'',reviewLastRead:'2000-01-01T00:00:00Z',offline:false,cacheAsOf:null,productPhotos:[],activeProductPhoto:null,photoProcessing:false,cutoutCache:new Map(),scanIdentity:null,aiReference:null,staffCatalogSearch:'',staffCatalogCategory:'All',ownerCatalogCategory:'All',ownerMissingPhotosOnly:false,scanPhotoFile:null,scanFeedback:''};
+const state={user:null,profile:null,page:'dashboard',products:[],suppliers:[],stock:[],costs:[],purchases:[],purchaseItems:[],sales:[],saleItems:[],saleCosts:[],priceHistory:[],cart:[],search:'',lookup:null,selectedPurchase:null,notice:'',busy:false,scanning:false,setupOpen:null,authTab:'login',authMessage:'',activateType:'owner',team:[],staffInvites:[],newStaffCode:null,externalResults:[],externalLoading:false,externalError:'',externalQuery:'',ocrText:'',aiSuggestions:[],cameraMessage:'',scanPreviewUrl:null,scanPreviewPending:false,mobileNavOpen:false,refunds:[],refundItems:[],refundCodeConfigured:false,referenceIndex:null,staffEstimate:null,publicSources:[],publicStatus:'',discoveries:[],discoverySources:[],discoveryMatches:[],staffEstimateRecords:[],selectedDiscovery:null,discoveryFilter:'pending',discoverySaveNotice:'',reviewMergeNotice:'',reviewLastRead:'2000-01-01T00:00:00Z',offline:false,cacheAsOf:null,productPhotos:[],activeProductPhoto:null,photoProcessing:false,cutoutCache:new Map(),scanIdentity:null,aiReference:null,staffCatalogSearch:'',staffCatalogCategory:'All',ownerCatalogCategory:'All',ownerMissingPhotosOnly:false,ownerCatalogArchivedOnly:false,scanPhotoFile:null,scanFeedback:''};
 const icon={dashboard:'▦',products:'▤',suppliers:'♧',receipts:'▧',pricing:'₱',inventory:'▣',compare:'↗',sales:'▥',lookup:'▦',checkout:'◫',transactions:'◷',team:'♟',profile:'♙'};
 const title={catalog:'Staff catalog',discoveries:'Product review',dashboard:'Overview',products:'Product catalog',suppliers:'Suppliers',receipts:'Supplier receipts',pricing:'Selling prices',inventory:'Inventory',compare:'Supplier comparison',sales:'Sales & profit',lookup:'Price lookup',checkout:'Cashier',transactions:'My transactions',team:'Team & access',profile:'My profile'};
 const navOwner=['lookup','discoveries','dashboard','products','receipts','pricing','inventory','suppliers','compare','sales','team','checkout','profile'];
@@ -195,12 +195,23 @@ function financials(){
 }
 function dashboard(){const f=financials();const spent=state.purchases.filter(p=>p.status==='posted').reduce((s,p)=>s+Number(p.total_cost),0);const low=state.stock.filter(s=>s.on_hand<5).length;let recent=state.sales.slice(0,7);let top=state.saleItems.reduce((a,l)=>{a[l.product_id]=(a[l.product_id]||0)+l.quantity;return a},{});let leaders=Object.entries(top).sort((a,b)=>b[1]-a[1]).slice(0,5);let max=Math.max(1,...leaders.map(x=>x[1]));return `<div class="cards"><div class="card kpi"><span>Net sales revenue</span><strong>${peso(f.revenue)}</strong><small>After ${peso(f.refunded)} refunds</small></div><div class="card kpi"><span>Gross profit</span><strong class="green">${peso(f.gross)}</strong><small>Before operating expenses</small></div><div class="card kpi"><span>Inventory value</span><strong>${peso(f.stockValue)}</strong><small>Moving-average cost</small></div><div class="card kpi"><span>Low-stock products</span><strong>${low}</strong><small>Fewer than five units</small></div></div><div class="grid2"><section class="panel"><div class="sectiontop"><h2>Recent sales</h2><button class="btn outline small" data-page="sales">View all</button></div>${recent.length?`<div class="table-wrap"><table><thead><tr><th>Transaction</th><th>Time</th><th class="right">Total</th></tr></thead><tbody>${recent.map(x=>`<tr><td><b>${html(x.transaction_no)}</b></td><td>${fmtDate(x.created_at)}</td><td class="right"><b>${peso(Number(x.total)-refundedOnSale(x.id))}</b></td></tr>`).join('')}</tbody></table></div>`:empty('No sales yet','Completed checkouts will appear here.')}</section><section class="panel"><div class="sectiontop"><h2>Quick insights</h2><span class="tag">All time</span></div><div class="stack"><div class="subtle">📦 <b>${f.items}</b> pieces on hand</div><button type="button" class="btn outline small" data-page="discoveries">${state.discoveries.filter(x=>x.status==='pending').length} products to review</button><div class="subtle">🧾 <b>${state.purchases.filter(p=>p.status==='draft').length}</b> receipts awaiting review</div><div class="subtle">💳 <b>${peso(spent)}</b> purchase spending posted</div></div><div class="divider"></div><h3 style="font-size:16px;margin-bottom:12px">Best sellers</h3>${leaders.length?leaders.map(([id,n])=>`<div style="margin-bottom:14px"><div class="sectiontop" style="margin-bottom:0;font-size:12px"><b>${html(productBy(id)?.name||'Product')}</b><span>${n} sold</span></div><div class="bar"><div style="width:${100*n/max}%"></div></div></div>`).join(''):empty('No product trends','Record sales to see your best sellers.')}</section></div>`}
 
-function productsPage(){const activeProducts=state.products.filter(p=>p.active!==false);const frontCount=activeProducts.filter(p=>productHasPhotoView(p.id,'front')).length;const barcodeCount=activeProducts.filter(p=>productHasPhotoView(p.id,'barcode')).length;return `<section class="panel"><div class="sectiontop"><div><span class="eyebrow">PRODUCT CATALOG</span><h2>All store products <span class="muted">(${state.products.length})</span></h2></div><button type="button" class="btn" id="toggleProduct">+ Add product</button></div><div id="productform" hidden><form id="addProduct" class="subtle"><h3 style="margin-bottom:12px">New product details</h3><div class="formgrid"><div class="field"><label>Product name</label><input name="name" required placeholder="Great Taste White Twin Pack"/></div><div class="field"><label>SKU (unique)</label><input name="sku" required placeholder="GT-WHITE-50"/></div><div class="field"><label>Barcode (optional)</label><input name="barcode" placeholder="Scan or enter barcode"/></div><div class="field"><label>Category</label><select name="category">${CATEGORY_ORDER.map(c=>`<option value="${html(c)}">${html(c)}</option>`).join('')}</select></div><div class="field"><label>Approved price (₱)</label><input name="price" type="number" min="0" step="0.01" value="0" required/></div><div class="field"><label>Pack size / weight</label><input name="pack_size" maxlength="50" placeholder="60g, 1L, 10 pcs"/></div><div class="field"><label>Product description</label><input name="description" maxlength="400" placeholder="Optional"/></div><div class="field"><label>Stock unit</label><select name="unit"><option value="piece">Piece</option><option value="pack">Pack</option><option value="loaf">Loaf</option><option value="kg">Kilogram</option></select></div><div class="field"><label>Other search names (optional)</label><input name="aliases" placeholder="Great Taste White, GT White"/></div><div class="field"><label>Product image URL (https, optional)</label><input name="image_url" type="url" placeholder="https://..."/></div></div><button type="submit" class="btn">Save new product</button></form><div class="divider"></div></div><div class="catalog-toolbar"><input class="searchinput" id="filterProducts" placeholder="Search products, brands, SKU or barcode" value="${html(state.search)}" aria-label="Filter catalog products"/><select id="ownerCatalogCategory" aria-label="Category filter"><option value="All">All categories</option>${CATEGORY_ORDER.map(c=>`<option value="${html(c)}" ${state.ownerCatalogCategory===c?'selected':''}>${html(c)}</option>`).join('')}</select><button type="button" class="btn outline photo-filter ${state.ownerMissingPhotosOnly?'is-active':''}" id="missingPhotoFilter" aria-pressed="${state.ownerMissingPhotosOnly}">${uiIcon('camera')} Needs front photo (${state.products.filter(p=>p.active!==false&&!productHasPhotoView(p.id,'front')).length})</button><button type="button" id="organizeCatalog" class="btn outline">${uiIcon('catalog')} Suggest categories</button></div><div class="photo-library-progress"><div class="photo-library-progress-head"><strong>Product photo library</strong><span>${frontCount}/${activeProducts.length} fronts · ${barcodeCount}/${activeProducts.length} barcodes</span></div><div class="photo-library-progress-track" role="progressbar" aria-label="Products with a front photo" aria-valuenow="${frontCount}" aria-valuemin="0" aria-valuemax="${activeProducts.length}"><span style="width:${activeProducts.length?Math.round(frontCount/activeProducts.length*100):100}%"></span></div><small>Start with a clear front label, then add the barcode view. Only Owner-uploaded photos appear here.</small></div><div id="productsTable">${productTable()}</div></section>`}
+function productsPage(){const activeProducts=state.products.filter(p=>p.active!==false);const frontCount=activeProducts.filter(p=>productHasPhotoView(p.id,'front')).length;const barcodeCount=activeProducts.filter(p=>productHasPhotoView(p.id,'barcode')).length;return `<section class="panel"><div class="sectiontop"><div><span class="eyebrow">PRODUCT CATALOG</span><h2>Store products <span class="muted">(${activeProducts.length} active)</span></h2></div><div class="product-catalog-top-actions"><button type="button" class="btn outline small" id="toggleArchivedProducts" aria-pressed="${state.ownerCatalogArchivedOnly}">${state.ownerCatalogArchivedOnly?'← Active products':'Archived ('+state.products.filter(p=>p.active===false).length+')'}</button><button type="button" class="btn" id="toggleProduct">+ Add product</button></div></div><div id="productform" hidden><form id="addProduct" class="subtle"><h3 style="margin-bottom:12px">New product details</h3><div class="formgrid"><div class="field"><label>Product name</label><input name="name" required placeholder="Great Taste White Twin Pack"/></div><div class="field"><label>SKU (unique)</label><input name="sku" required placeholder="GT-WHITE-50"/></div><div class="field"><label>Barcode (optional)</label><input name="barcode" placeholder="Scan or enter barcode"/></div><div class="field"><label>Category</label><select name="category">${CATEGORY_ORDER.map(c=>`<option value="${html(c)}">${html(c)}</option>`).join('')}</select></div><div class="field"><label>Approved price (₱)</label><input name="price" type="number" min="0" step="0.01" value="0" required/></div><div class="field"><label>Pack size / weight</label><input name="pack_size" maxlength="50" placeholder="60g, 1L, 10 pcs"/></div><div class="field"><label>Product description</label><input name="description" maxlength="400" placeholder="Optional"/></div><div class="field"><label>Stock unit</label><select name="unit"><option value="piece">Piece</option><option value="pack">Pack</option><option value="loaf">Loaf</option><option value="kg">Kilogram</option></select></div><div class="field"><label>Other search names (optional)</label><input name="aliases" placeholder="Great Taste White, GT White"/></div><div class="field"><label>Product image URL (https, optional)</label><input name="image_url" type="url" placeholder="https://..."/></div></div><button type="submit" class="btn">Save new product</button></form><div class="divider"></div></div><div class="catalog-toolbar"><input class="searchinput" id="filterProducts" placeholder="Search products, brands, SKU or barcode" value="${html(state.search)}" aria-label="Filter catalog products"/><select id="ownerCatalogCategory" aria-label="Category filter"><option value="All">All categories</option>${CATEGORY_ORDER.map(c=>`<option value="${html(c)}" ${state.ownerCatalogCategory===c?'selected':''}>${html(c)}</option>`).join('')}</select><button type="button" class="btn outline photo-filter ${state.ownerMissingPhotosOnly?'is-active':''}" id="missingPhotoFilter" aria-pressed="${state.ownerMissingPhotosOnly}">${uiIcon('camera')} Needs front photo (${state.products.filter(p=>p.active!==false&&!productHasPhotoView(p.id,'front')).length})</button><button type="button" id="organizeCatalog" class="btn outline">${uiIcon('catalog')} Suggest categories</button></div><div class="photo-library-progress"><div class="photo-library-progress-head"><strong>Product photo library</strong><span>${frontCount}/${activeProducts.length} fronts · ${barcodeCount}/${activeProducts.length} barcodes</span></div><div class="photo-library-progress-track" role="progressbar" aria-label="Products with a front photo" aria-valuenow="${frontCount}" aria-valuemin="0" aria-valuemax="${activeProducts.length}"><span style="width:${activeProducts.length?Math.round(frontCount/activeProducts.length*100):100}%"></span></div><small>Start with a clear front label, then add the barcode view. Only Owner-uploaded photos appear here.</small></div><div id="productsTable">${productTable()}</div></section>`}
 function productTable(){
- const products=state.ownerMissingPhotosOnly?state.products.filter(p=>p.active!==false&&!productHasPhotoView(p.id,'front')):state.products;
+ const products=state.products.filter(p=>p.active!==false&&(!state.ownerMissingPhotosOnly||!productHasPhotoView(p.id,'front')));
+ if(state.ownerCatalogArchivedOnly){
+  const q=state.search.toLowerCase().trim();
+  const archived=state.products.filter(p=>p.active===false&&
+   (state.ownerCatalogCategory==='All'||categoryOf(p)===state.ownerCatalogCategory)&&
+   (!q||[p.name,p.sku,p.barcode,p.pack_size,...(p.aliases||[])].join(' ').toLowerCase().includes(q)))
+   .sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+  if(!archived.length)return empty('No archived products','Deleted products appear here and can be restored.');
+  return '<div class="archived-product-list">'+archived.map(p=>'<article class="archived-product-row">'+photo(p,'small')+
+    '<div class="archived-product-copy"><strong>'+html(p.name)+'</strong><small>'+html(p.pack_size||p.unit)+' · '+html(p.sku)+'</small></div>'+
+    '<button type="button" class="btn outline small" data-restoreproduct="'+html(p.id)+'">Restore</button></article>').join('')+'</div>';
+ }
  const groups=groupCatalog(products,state.search,state.ownerCatalogCategory);
  if(!groups.length)return empty('No matching products','Choose a different category or search.');
- return `<div class="catalog-owner-groups">${groups.map(g=>`<section class="catalog-owner-group"><h3>${html(g.category)} <small>${g.products.length}</small></h3><div class="table-wrap"><table><thead><tr><th>Product</th><th>SKU / Barcode</th><th class="right">Owner-approved price</th><th>Manage</th></tr></thead><tbody>${g.products.map(p=>`<tr><td><div class="product-cell">${photo(p,'small')}<div><b>${html(p.name)}</b><div class="muted">${html(p.pack_size||p.unit)}</div><span class="photo-proof ${productHasPhotoView(p.id,'front')?'verified':'missing'}">${productHasPhotoView(p.id,'front')?'✓ Front photo':'○ Front photo needed'}</span>${productHasPhotoView(p.id,'barcode')?'<span class="photo-proof verified">✓ Barcode photo</span>':''}</div></div></td><td>${html(p.sku)}<br><span class="muted">${html(p.barcode||'No barcode')}</span></td><td class="right"><b>${peso(p.selling_price)}</b></td><td><div class="table-actions"><button class="btn outline small" data-editproduct="${p.id}">Edit</button><button class="btn outline small" data-editprice="${p.id}">Price</button><button class="btn outline small" data-editmedia="${p.id}">Photos</button></div></td></tr>`).join('')}</tbody></table></div></section>`).join('')}</div>`;
+ return `<div class="catalog-owner-groups">${groups.map(g=>`<section class="catalog-owner-group"><h3>${html(g.category)} <small>${g.products.length}</small></h3><div class="table-wrap"><table><thead><tr><th>Product</th><th>SKU / Barcode</th><th class="right">Owner-approved price</th><th>Manage</th></tr></thead><tbody>${g.products.map(p=>`<tr><td><div class="product-cell">${photo(p,'small')}<div><b>${html(p.name)}</b><div class="muted">${html(p.pack_size||p.unit)}</div><span class="photo-proof ${productHasPhotoView(p.id,'front')?'verified':'missing'}">${productHasPhotoView(p.id,'front')?'✓ Front photo':'○ Front photo needed'}</span>${productHasPhotoView(p.id,'barcode')?'<span class="photo-proof verified">✓ Barcode photo</span>':''}</div></div></td><td>${html(p.sku)}<br><span class="muted">${html(p.barcode||'No barcode')}</span></td><td class="right"><b>${peso(p.selling_price)}</b></td><td><div class="table-actions product-catalog-actions"><button type="button" class="btn outline small product-manage-btn" data-editproduct="${p.id}" title="Edit product, images and selling price">${uiIcon('products')} Manage</button><button type="button" class="btn light small product-delete-btn" data-archiveproduct="${p.id}" title="Delete product from active catalog">${uiIcon('trash')} Delete</button></div></td></tr>`).join('')}</tbody></table></div></section>`).join('')}</div>`;
 }
 function catalogPage(){
  const groups=groupCatalog(state.products,state.staffCatalogSearch,state.staffCatalogCategory);
@@ -1204,51 +1215,196 @@ function openMediaDialog(p){
  modal.querySelector('#mediaForm').onsubmit=e=>{e.preventDefault();const f=form(e.currentTarget),url=f.image_url.trim();if(url&&!/^https:\/\/[^\s]+$/i.test(url))return warn('Use an HTTPS photo link');task(async()=>{const {error}=await db.from('products').update({image_url:url||null,aliases:f.aliases.split(',').map(x=>x.trim()).filter(Boolean)}).eq('id',p.id);if(error)throw error;warn('Product search names saved',true);await load()})};
 }
 
+/* One product-management screen: details, selling price and photo library.
+   Deletes archive a product, preserving past sales, receipts and traceability. */
 function openEditProductDialog(p){
  if(!p||!owner())return;
  document.querySelector('#editExistingProduct')?.remove();
  const cover=document.createElement('div');
- cover.className='modalcover';cover.id='editExistingProduct';
- cover.setAttribute('role','dialog');cover.setAttribute('aria-modal','true');
- cover.setAttribute('aria-label','Edit existing catalog product');
- cover.innerHTML='<div class="modal"><div class="sectiontop"><div><span class="eyebrow">EXISTING CATALOG PRODUCT</span><h2>Edit product</h2></div><button type="button" class="btn outline small" id="closeExistingProduct">✕</button></div>'+
- '<form id="editExistingProductForm"><div class="edit-product-fields">'+
- '<div class="field wide"><label>Product name</label><input name="name" required maxlength="180" value="'+html(p.name)+'"></div>'+
- '<div class="field"><label>Barcode</label><input name="barcode" maxlength="14" inputmode="numeric" value="'+html(p.barcode||'')+'"></div>'+
- '<div class="field"><label>SKU</label><input name="sku" required value="'+html(p.sku||'')+'"></div>'+
- '<div class="field"><label>Pack size</label><input name="pack_size" maxlength="50" value="'+html(p.pack_size||'')+'"></div>'+
- '<div class="field"><label>Category</label><select name="category">'+CATEGORY_ORDER.map(c=>'<option value="'+html(c)+'" '+(c===p.category?'selected':'')+'>'+html(c)+'</option>').join('')+'</select></div>'+
- '<div class="field"><label>Stock unit</label><select name="unit">'+['piece','pack','loaf','kg'].map(u=>'<option value="'+u+'" '+(u===p.unit?'selected':'')+'>'+u+'</option>').join('')+'</select></div>'+
- '<div class="field"><label>Search names</label><input name="aliases" value="'+html((p.aliases||[]).join(', '))+'"></div>'+
- '<div class="field wide"><label>Description</label><textarea name="description" maxlength="400" rows="2">'+html(p.description||'')+'</textarea></div>'+
- '</div><p class="hints">Use Price to change the approved selling price and Photos to manage product images.</p>'+
- '<div class="edit-product-actions"><button type="button" class="btn outline" id="cancelExistingProduct">Cancel</button><button type="submit" class="btn">Save changes</button></div></form></div>';
+ cover.className='modalcover product-manager-cover';
+ cover.id='editExistingProduct';
+ cover.setAttribute('role','dialog');
+ cover.setAttribute('aria-modal','true');
+ cover.setAttribute('aria-label','Manage catalog product');
+ const stockCount=Number(state.stock.find(x=>x.product_id===p.id)?.on_hand||0);
+ const recordedCost=costOf(p.id);
+ const photoRows=()=>state.productPhotos.filter(x=>x.product_id===p.id).sort((a,b)=>Number(b.is_primary)-Number(a.is_primary));
+ const imageMarkup=()=>photoRows().length?photoRows().map(x=>{
+  const src=db.storage.from('catalog-product-photos').getPublicUrl(x.storage_path).data.publicUrl;
+  return '<article class="library-photo"><div class="library-photo-stage"><img src="'+html(src)+'" alt="'+html(p.name)+' '+html(x.angle)+'" loading="lazy"/></div>'+
+   '<small>'+html(x.angle)+(x.is_primary?' · Main':'')+'</small><div class="library-actions">'+
+   '<button type="button" class="btn outline small" data-primaryphoto="'+html(x.id)+'" '+(x.is_primary?'disabled':'')+'>Use as main</button>'+
+   '<button type="button" class="btn light small" data-removephoto="'+html(x.id)+'">Remove</button></div></article>';
+ }).join(''):'<p class="muted">No photo uploaded yet. Start with a clear front image.</p>';
+ cover.innerHTML='<div class="modal product-manager-modal" tabindex="-1">'+
+  '<div class="product-manager-head"><div><span class="eyebrow">PRODUCT CATALOG</span><h2>Manage product</h2></div>'+
+  '<button type="button" class="product-manager-close" id="closeExistingProduct" aria-label="Close product manager">✕</button></div>'+
+  '<div class="product-manager-intro">'+photo(p,'medium')+'<div><strong>'+html(p.name)+'</strong><small>'+html(p.sku)+' · '+html(p.pack_size||p.unit)+'</small>'+
+  '<span class="tag '+(p.active===false?'warn':'ok')+'">'+(p.active===false?'Archived':'Active')+'</span></div></div>'+
+  '<div class="product-manager-scroll">'+
+  '<form id="editExistingProductForm" class="product-manager-form">'+
+   '<section class="product-manager-section" aria-label="Product details"><div class="product-manager-section-heading"><h3>Product details</h3><small>Identity and category</small></div>'+
+    '<div class="edit-product-fields">'+
+     '<div class="field wide"><label>Product name<input name="name" required maxlength="180" value="'+html(p.name)+'"></label></div>'+
+     '<div class="field"><label>Barcode<input name="barcode" maxlength="14" inputmode="numeric" value="'+html(p.barcode||'')+'"></label></div>'+
+     '<div class="field"><label>SKU<input name="sku" required maxlength="65" value="'+html(p.sku||'')+'"></label></div>'+
+     '<div class="field"><label>Pack size<input name="pack_size" maxlength="50" placeholder="e.g. 200ml" value="'+html(p.pack_size||'')+'"></label></div>'+
+     '<div class="field"><label>Category<select name="category">'+[...new Set([...CATEGORY_ORDER,p.category].filter(Boolean))].map(c=>'<option value="'+html(c)+'" '+(c===p.category?'selected':'')+'>'+html(c)+'</option>').join('')+'</select></label></div>'+
+     '<div class="field"><label>Stock unit<select name="unit">'+[...new Set(['piece','pack','loaf','kg',p.unit].filter(Boolean))].map(u=>'<option value="'+html(u)+'" '+(u===p.unit?'selected':'')+'>'+html(u)+'</option>').join('')+'</select></label></div>'+
+     '<div class="field"><label>Other search names<input name="aliases" value="'+html((p.aliases||[]).join(', '))+'" placeholder="Separate with commas"></label></div>'+
+     '<div class="field wide"><label>Description<textarea name="description" maxlength="400" rows="2">'+html(p.description||'')+'</textarea></label></div>'+
+    '</div></section>'+
+   '<section class="product-manager-section" aria-label="Selling price">'+
+    '<div class="product-manager-section-heading"><h3>Selling price</h3><small>Owner approved</small></div>'+
+    '<div class="product-manager-price-grid"><div class="field"><label>Approved selling price (₱)<input name="price" type="number" inputmode="decimal" min="0" max="200000" step="0.01" required value="'+html(p.selling_price)+'"></label></div>'+
+    '<div class="product-manager-cost"><small>Recorded average unit cost</small><strong>'+peso(recordedCost)+'</strong>'+
+    '<small>'+ (recordedCost>0?'From posted supplier receipts':'No verified supplier cost yet')+'</small></div></div>'+
+    '<p class="hints">Changes apply to future sales; past transaction prices stay unchanged.</p></section>'+
+   '<section class="product-manager-section product-manager-image-url" aria-label="Optional product image URL">'+
+    '<div class="field"><label>Additional image URL (optional)<input name="image_url" type="url" placeholder="https://..." value="'+html(p.image_url||'')+'"></label></div></section>'+
+   '<div class="product-manager-save"><button type="submit" class="btn" id="saveProductManager">Save product changes</button>'+
+   '<span id="productManagerSaveStatus" role="status"></span></div>'+
+  '</form>'+
+  '<section class="product-manager-section product-manager-media" aria-label="Product photos">'+
+   '<div class="product-manager-section-heading"><h3>Product photos</h3><small>Front · barcode · other views</small></div>'+
+   '<div class="photo-library-grid" id="productLibrary">'+imageMarkup()+'</div>'+
+   '<form id="productUploadForm" class="product-manager-upload"><div class="field"><label>Add photo (JPG, PNG or WebP)<input name="photo" type="file" accept="image/png,image/jpeg,image/webp" capture="environment" required></label></div>'+
+    '<div class="field"><label>Photo view<select name="angle"><option value="front">Front</option><option value="barcode">Barcode</option><option value="back">Back</option><option value="side">Side</option><option value="other">Other</option></select></label></div>'+
+    '<label class="library-check"><input type="checkbox" name="cutout" checked> Remove plain background when safe</label>'+
+    '<div class="product-manager-upload-actions"><button type="submit" class="btn outline">Upload photo</button><span id="catalogPhotoStatus" role="status"></span></div></form></section>'+
+  '<section class="product-manager-danger"><div><strong>Remove from catalog</strong><small>Deleted products retain sales, receipts and history.</small></div>'+
+   (p.active===false?'<button type="button" class="btn outline small" id="restoreFromManager">Restore</button>':
+    '<button type="button" class="btn light small product-delete-btn" id="archiveFromManager">'+uiIcon('trash')+' Delete</button>')+'</section>'+
+  '</div></div>';
  document.body.append(cover);
- const close=()=>cover.remove();
- cover.querySelector('#closeExistingProduct').onclick=close;
- cover.querySelector('#cancelExistingProduct').onclick=close;
- cover.addEventListener('click',e=>{if(e.target===cover)close()});
- cover.querySelector('form').onsubmit=e=>{
-  e.preventDefault();
-  const f=form(e.currentTarget);
-  const name=f.name.trim(),sku=f.sku.trim(),barcodeText=f.barcode.trim();
-  if(!name||!sku)return warn('Product name and SKU are required.');
-  if(barcodeText&&!validGtin(barcodeText))return warn('Enter a valid EAN/UPC barcode or leave blank.');
-  const submit=e.currentTarget.querySelector('[type=submit]');
-  submit.disabled=true;submit.textContent='Saving…';
-  task(async()=>{
-   const {error}=await db.from('products').update({
-    name,sku,barcode:barcodeText||null,pack_size:f.pack_size.trim()||null,
-    category:f.category.trim()||'General',unit:f.unit,
-    aliases:f.aliases.split(',').map(v=>v.trim()).filter(Boolean),
-    description:f.description.trim()||null
-   }).eq('id',p.id);
-   if(error)throw error;
-   close();warn('Catalog product updated',true);await load();
-  }).finally(()=>{if(submit.isConnected){submit.disabled=false;submit.textContent='Save changes';}});
+ const status=cover.querySelector('#productManagerSaveStatus');
+ const close=()=>{
+  cover.remove();
+  document.removeEventListener('keydown',escapeManager);
+  document.querySelector('[data-editproduct="'+p.id+'"]')?.focus({preventScroll:true});
  };
+ const escapeManager=e=>{if(e.key==='Escape'&&!state.busy){e.preventDefault();close();}};
+ document.addEventListener('keydown',escapeManager);
+ cover.querySelector('#closeExistingProduct').onclick=close;
+ cover.addEventListener('click',e=>{if(e.target===cover&&!state.busy)close()});
+ const reloadLibrary=async()=>{
+  const {data,error}=await db.from('product_photos').select('id,product_id,storage_path,angle,is_primary,created_at').eq('product_id',p.id);
+  if(error)throw error;
+  state.productPhotos=state.productPhotos.filter(x=>x.product_id!==p.id).concat(data||[]);
+  if(!cover.isConnected)return;
+  cover.querySelector('#productLibrary').innerHTML=imageMarkup();
+  bindLibrary();
+ };
+ const bindLibrary=()=>{
+  cover.querySelectorAll('[data-primaryphoto]').forEach(button=>button.onclick=()=>task(async()=>{
+   const {error}=await db.rpc('select_product_photo',{p_photo_id:button.dataset.primaryphoto});
+   if(error)throw error;
+   await reloadLibrary();await load();warn('Main photo updated',true);
+  }));
+  cover.querySelectorAll('[data-removephoto]').forEach(button=>button.onclick=()=>{
+   if(!confirm('Remove this product photo from the catalog?'))return;
+   task(async()=>{
+    const current=photoRows().find(x=>x.id===button.dataset.removephoto);
+    const {error}=await db.rpc('remove_product_photo',{p_photo_id:button.dataset.removephoto});
+    if(error)throw error;
+    await reloadLibrary();
+    if(current){
+     const deleted=await db.storage.from('catalog-product-photos').remove([current.storage_path]);
+     if(deleted.error)warn('Photo removed from catalog. Storage cleanup was unavailable.');
+    }
+    await load();warn('Product photo removed',true);
+   });
+  });
+ };
+ bindLibrary();
+ cover.querySelector('#editExistingProductForm').onsubmit=e=>{
+  e.preventDefault();
+  if(state.busy)return;
+  const values=form(e.currentTarget);
+  const name=String(values.name||'').trim();
+  const sku=String(values.sku||'').trim();
+  const code=String(values.barcode||'').trim();
+  const price=Number(values.price);
+  const imageUrl=String(values.image_url||'').trim();
+  if(!name||!sku)return warn('Product name and SKU are required.');
+  if(!/^[A-Za-z0-9][A-Za-z0-9_-]{1,64}$/.test(sku))return warn('Enter a valid SKU (2–65 letters, numbers, - or _).');
+  if(code&&!validGtin(code))return warn('Enter a valid EAN or UPC barcode or leave it blank.');
+  if(!String(values.price).trim()||!Number.isFinite(price)||price<0||price>200000)return warn('Enter a valid selling price.');
+  if(imageUrl&&!/^https:\/\/[^\s]+$/i.test(imageUrl))return warn('Image URL must start with HTTPS.');
+  const submit=cover.querySelector('#saveProductManager');
+  submit.disabled=true;submit.textContent='Saving…';status.textContent='';
+  task(async()=>{
+   const {data,error}=await db.from('products').update({
+    name,sku,barcode:code||null,
+    pack_size:String(values.pack_size||'').trim()||null,
+    category:String(values.category||'').trim()||'Other',
+    unit:values.unit,
+    aliases:String(values.aliases||'').split(',').map(x=>x.trim()).filter(Boolean),
+    description:String(values.description||'').trim()||null,
+    image_url:imageUrl||null,
+    selling_price:Math.round(price*100)/100
+   }).eq('id',p.id).select('id').single();
+   if(error)throw error;
+   if(!data)throw Error('Product no longer exists');
+   status.textContent='Saved';warn('Product details and price saved',true);
+   close();await load();
+  }).finally(()=>{if(submit.isConnected){submit.disabled=false;submit.textContent='Save product changes';}});
+ };
+ cover.querySelector('#productUploadForm').onsubmit=e=>{
+  e.preventDefault();
+  if(state.busy)return;
+  const el=e.currentTarget;
+  task(async()=>{
+   const details=new FormData(el),file=el.querySelector('[name=photo]').files?.[0];
+   if(!file)throw Error('Choose a product photo first');
+   if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>8*1024*1024)throw Error('Choose a JPG, PNG or WebP photo under 8 MB.');
+   const status=cover.querySelector('#catalogPhotoStatus');
+   status.textContent='Preparing photo…';
+   const prepared=await prepareProductPhoto(file,{removeBackground:details.has('cutout')});
+   const path=state.user.id+'/'+p.id+'/'+crypto.randomUUID()+'.png';
+   status.textContent='Uploading…';
+   const uploaded=await db.storage.from('catalog-product-photos').upload(path,prepared.blob,{upsert:false,contentType:'image/png'});
+   if(uploaded.error)throw uploaded.error;
+   const {data:inserted,error}=await db.from('product_photos').insert({
+    product_id:p.id,storage_path:path,angle:details.get('angle')||'front',created_by:state.user.id
+   }).select('id').single();
+   if(error){await db.storage.from('catalog-product-photos').remove([path]);throw error;}
+   if(photoRows().length===0){
+    const primary=await db.rpc('select_product_photo',{p_photo_id:inserted.id});
+    if(primary.error)throw primary.error;
+   }
+   el.reset();await reloadLibrary();await load();
+   status.textContent='Photo uploaded';warn('New product photo uploaded',true);
+  });
+ };
+ cover.querySelector('#archiveFromManager')?.addEventListener('click',()=>void setCatalogProductActive(p,false,close));
+ cover.querySelector('#restoreFromManager')?.addEventListener('click',()=>void setCatalogProductActive(p,true,close));
+ cover.querySelector('.product-manager-modal')?.focus({preventScroll:true});
 }
-function bindProductActions(){document.querySelectorAll('[data-editproduct]').forEach(b=>b.onclick=()=>openEditProductDialog(productBy(b.dataset.editproduct)));document.querySelectorAll('[data-editmedia]').forEach(b=>b.onclick=()=>openMediaDialog(productBy(b.dataset.editmedia)));document.querySelectorAll('[data-editprice]').forEach(b=>b.onclick=()=>openPriceDialog(productBy(b.dataset.editprice)))}
+async function setCatalogProductActive(p,makeActive,onSuccess){
+ if(!p||!owner()||state.offline||state.busy)return;
+ const stockCount=Number(state.stock.find(x=>x.product_id===p.id)?.on_hand||0);
+ if(!makeActive){
+  if(stockCount!==0){warn('Cannot delete while stock remains ('+stockCount+'). Adjust inventory first.');return;}
+  if(!confirm('Delete "'+p.name+'" from active products?\n\nThis archives the product and hides it from Staff lookup and checkout. Sales and receipts stay saved. You can restore it from Archived.'))return;
+ }else if(!confirm('Restore "'+p.name+'" to the active catalog?'))return;
+ await task(async()=>{
+  const {data,error}=await db.rpc('set_catalog_product_active',{p_id:p.id,p_active:makeActive});
+  if(error)throw error;
+  if(!data||data.active!==makeActive)throw Error('Product status was not updated.');
+  state.cart=state.cart.filter(x=>x.id!==p.id);
+  onSuccess?.();
+  await load();
+  warn(makeActive?'Product restored':'Product deleted from active catalog',true);
+ });
+}
+function bindProductActions(){
+ document.querySelectorAll('[data-editproduct]').forEach(b=>b.onclick=()=>openEditProductDialog(productBy(b.dataset.editproduct)));
+ document.querySelectorAll('[data-archiveproduct]').forEach(b=>b.onclick=()=>void setCatalogProductActive(productBy(b.dataset.archiveproduct),false));
+ document.querySelectorAll('[data-restoreproduct]').forEach(b=>b.onclick=()=>void setCatalogProductActive(productBy(b.dataset.restoreproduct),true));
+ document.querySelectorAll('[data-editmedia]').forEach(b=>b.onclick=()=>openEditProductDialog(productBy(b.dataset.editmedia)));
+ document.querySelectorAll('[data-editprice]').forEach(b=>b.onclick=()=>openPriceDialog(productBy(b.dataset.editprice)));
+}
 
 function bind(){document.querySelectorAll('#logout,.logoutbtn,#profileLogout').forEach(logout=>logout.onclick=async()=>{const userId=state.user?.id;await db.auth.signOut();if(userId)try{localStorage.removeItem(cacheKey(userId))}catch{}state.user=null;state.profile=null;state.cart=[];state.offline=false;render()});$('#loginform')?.addEventListener('submit',e=>{e.preventDefault();task(async()=>{let x=form(e.currentTarget);let{error}=await db.auth.signInWithPassword({email:x.email,password:x.password});if(error)throw error;await refreshAuth()})});
 document.querySelectorAll('[data-authtab]').forEach(b=>b.onclick=()=>{state.authTab=b.dataset.authtab;state.authMessage='';render()});
@@ -1277,6 +1433,11 @@ $('#claimOwnerForm')?.addEventListener('submit',e=>{e.preventDefault();const x=f
 $('#openMobileMenu')?.addEventListener('click',()=>{state.mobileNavOpen=true;const side=$('#mainSidebar');side?.classList.add('is-open');$('#closeMenuScrim')?.classList.add('visible')});
  ['#closeMobileMenu','#closeMenuScrim'].forEach(id=>$(id)?.addEventListener('click',()=>{state.mobileNavOpen=false;$('#mainSidebar')?.classList.remove('is-open');$('#closeMenuScrim')?.classList.remove('visible')}));
  $('#toggleProduct')?.addEventListener('click',()=>{$('#productform').hidden=!$('#productform').hidden});
+ $('#toggleArchivedProducts')?.addEventListener('click',()=>{
+  state.ownerCatalogArchivedOnly=!state.ownerCatalogArchivedOnly;
+  state.ownerMissingPhotosOnly=false;
+  render();
+ });
 $('#addProduct')?.addEventListener('submit',e=>{e.preventDefault();let f=form(e.currentTarget);task(async()=>{let {error}=await db.from('products').insert({name:f.name.trim(),sku:f.sku.trim(),barcode:f.barcode.trim()||null,category:f.category.trim()||'General',unit:f.unit,pack_size:f.pack_size.trim()||null,description:f.description.trim()||null,selling_price:Number(f.price),aliases:f.aliases.split(',').map(s=>s.trim()).filter(Boolean),image_url:f.image_url.trim()||null});if(error)throw error;warn('Product added',true);await load()})});
 $('#addSupplier')?.addEventListener('submit',e=>{e.preventDefault();let f=form(e.currentTarget);task(async()=>{let{error}=await db.from('suppliers').insert({name:f.name.trim(),phone:f.phone.trim()||null,notes:f.notes.trim()||null});if(error)throw error;warn('Supplier added',true);await load()})});
 $('#addReceipt')?.addEventListener('submit',e=>{e.preventDefault();const f=e.currentTarget;task(()=>createReceipt(f))});
@@ -1319,7 +1480,8 @@ document.querySelectorAll('[data-cost-receipt]').forEach(button=>button.onclick=
 });
 document.querySelectorAll('[data-deleteitem]').forEach(b=>b.onclick=()=>task(async()=>{let{error}=await db.from('purchase_items').delete().eq('id',b.dataset.deleteitem);if(error)throw error;await load()}));
 document.querySelectorAll('[data-openreceipt]').forEach(b=>b.onclick=()=>task(async()=>{let p=state.purchases.find(x=>x.id===b.dataset.openreceipt);if(!p?.receipt_path)return;let{data,error}=await db.storage.from('supplier-receipts').createSignedUrl(p.receipt_path,120);if(error)throw error;window.open(data.signedUrl,'_blank','noopener,noreferrer')}));
-document.querySelectorAll('[data-editprice]').forEach(b=>b.onclick=()=>{let p=productBy(b.dataset.editprice);let value=prompt('Set approved selling price for '+p.name,p.selling_price);if(value===null)return;let n=Number(value);if(!Number.isFinite(n)||n<0)return warn('Enter a valid price');task(async()=>{let {error}=await db.from('products').update({selling_price:Math.round(n*100)/100}).eq('id',p.id);if(error)throw error;warn('New selling price approved',true);await load()})});
+/* Product pricing in the Owner catalog is handled by the unified Manage screen.
+ Pricing dashboard controls continue to use bindProductActions(). */
 document.querySelectorAll('[data-stock]').forEach(b=>b.onclick=()=>{let p=productBy(b.dataset.stock);let raw=prompt('Inventory adjustment for '+p.name+'\nEnter signed units (+5 or -2):','0');if(raw===null)return;let n=Number(raw);if(!Number.isInteger(n)||!n)return warn('Enter non-zero whole-number units');let reason=prompt('Reason for adjustment (required):');if(!reason)return;task(async()=>{let {error}=await db.rpc('adjust_stock',{p_product_id:p.id,p_delta:n,p_reason:reason});if(error)throw error;warn('Inventory adjusted',true);await load()})});
 $('#filterProducts')?.addEventListener('input',e=>{state.search=e.target.value;$('#productsTable').innerHTML=productTable();bindProductActions()});$('#ownerCatalogCategory')?.addEventListener('change',e=>{state.ownerCatalogCategory=e.target.value;$('#productsTable').innerHTML=productTable();bindProductActions()});$('#organizeCatalog')?.addEventListener('click',organizeCatalog);$('#missingPhotoFilter')?.addEventListener('click',()=>{state.ownerMissingPhotosOnly=!state.ownerMissingPhotosOnly;render()});$('#staffCatalogSearch')?.addEventListener('input',e=>{state.staffCatalogSearch=e.target.value;$('#staffCatalogResults').innerHTML=staffCatalogResults();observeCatalogPhotos()});document.querySelectorAll('[data-catalog-category]').forEach(b=>b.addEventListener('click',()=>{state.staffCatalogCategory=b.dataset.catalogCategory;document.querySelectorAll('[data-catalog-category]').forEach(x=>{x.classList.toggle('selected',x===b);x.setAttribute('aria-pressed',String(x===b))});$('#staffCatalogResults').innerHTML=staffCatalogResults();observeCatalogPhotos()}));
  bindProductActions();
