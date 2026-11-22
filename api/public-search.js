@@ -3,6 +3,7 @@ const {FREE_AI_ONLY}=require('./free-ai-policy.js');
 const {clean,codePattern,firstSize,packKey,productSize,stripSize,sameBarcode,
  matchIdentity,score,httpsUrl,publicImageUrl}=require('../lib/public-product-match.js');
 const {retailerSearch}=require('../lib/retailer-sources.js');
+const {citimartSearch}=require('../lib/citimart-photos.js');
 const {manufacturerReferences}=require('../lib/manufacturer-references.js');
 // Third-party references only. No result from this endpoint is an approved store price.
 const cache = new Map();
@@ -280,7 +281,7 @@ function productRank(product,query){
   (productSize(product)?24:0)+(product.public_price?34:0)+(product.image_url?26:0)+(grocery&&product.brands?15:0);
 }
 const retailerPhotoPreference={
- 'Nestlé MILO':6,'Selecta Philippines':5,'Iloilo Supermart':3,'Emmaflor Drugstore':2,'MerryMart Wholesale':1
+ 'Nestlé MILO':6,'Selecta Philippines':5,'Citimart Delivery':4,'Iloilo Supermart':3,'Emmaflor Drugstore':2,'MerryMart Wholesale':1
 };
 function photoPreference(record){
  const image=publicImageUrl(record?.image_url||record?.image_front_small_url);
@@ -376,19 +377,22 @@ async function collectPublicProducts(q,req){
  const limited=!barcodeSearch&&keywordSearchTimes.length>=8;
  if(!barcodeSearch&&!limited)keywordSearchTimes.push(now);
  const priced=barcodeSearch?openPrice(q):null;
- const [factsResult,marketResult,retailResult,iloiloResult,retailerResult]=await Promise.allSettled([
+ const [factsResult,marketResult,retailResult,iloiloResult,retailerResult,citimartResult]=await Promise.allSettled([
   limited?null:deadline(foodFacts(lookup,q),8700,null),
   barcodeSearch?null:pinoy(lookup),
   barcodeSearch||limited?null:daily(lookup),
   barcodeSearch?null:deadline(iloiloSearch(lookup),9800,[]),
   barcodeSearch?null:deadline(retailerSearch(lookup,{
    getHTML,remember:(key,loader)=>remember(retailerPages,key,loader,{ttl:10*60*1000})
-  }),9800,[])
+  }),9800,[]),
+  limited&&!barcodeSearch?null:deadline(citimartSearch(lookup,{
+   getHTML,remember:(key,loader)=>remember(retailerPages,key,loader,{ttl:15*60*1000})
+  }),9000,[])
  ]);
  const food=factsResult.value?.items??[];
  const benchmark=marketResult.value??[];
- const retail=[...(retailResult.value??[]),...(iloiloResult.value??[]),...(retailerResult.value??[])];
- const checked=(factsResult.value?.checked??0)+Number(Array.isArray(marketResult.value))+Number(Array.isArray(retailResult.value))+Number(Array.isArray(iloiloResult.value))+Number(Array.isArray(retailerResult.value));
+ const retail=[...(retailResult.value??[]),...(iloiloResult.value??[]),...(retailerResult.value??[]),...(citimartResult.value??[])];
+ const checked=(factsResult.value?.checked??0)+Number(Array.isArray(marketResult.value))+Number(Array.isArray(retailResult.value))+Number(Array.isArray(iloiloResult.value))+Number(Array.isArray(retailerResult.value))+Number(Array.isArray(citimartResult.value));
  const hasPublicResults=food.length>0||benchmark.length>0||retail.length>0;
  let extra=[];if(!FREE_AI_ONLY && process.env.ENABLE_PAID_SEARCH==='true' && q.length>=6 && (process.env.BRAVE_SEARCH_API_KEY||process.env.GEMINI_API_KEY||process.env.OPENAI_API_KEY)&&await premiumAllowed(req)){
   const parts=await Promise.all([process.env.BRAVE_SEARCH_API_KEY?brave(q):[],process.env.ENABLE_GEMINI_WEB_SEARCH==='true'&&!hasPublicResults&&process.env.GEMINI_API_KEY?geminiSearch(q):[],!hasPublicResults&&process.env.OPENAI_API_KEY?openAISearch(q):[]]);extra=parts.flat();

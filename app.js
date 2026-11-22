@@ -361,7 +361,7 @@ function productTable(){
  }
  const groups=groupCatalog(products,state.search,state.ownerCatalogCategory);
  if(!groups.length)return empty('No matching products','Choose a different category or search.');
- return `<div class="catalog-owner-groups">${groups.map(g=>`<section class="catalog-owner-group"><h3>${html(g.category)} <small>${g.products.length}</small></h3><div class="table-wrap"><table><thead><tr><th>Product</th><th>SKU / Barcode</th><th class="right">Owner-approved price</th><th>Manage</th></tr></thead><tbody>${g.products.map(p=>`<tr><td><div class="product-cell">${photo(p,'small')}<div><b>${html(p.name)}</b><div class="muted">${html([p.brand,p.pack_size||p.unit].filter(Boolean).join(' · '))}</div><span class="photo-proof ${productHasPhotoView(p.id,'front')||Boolean(displayCatalogPhotoUrl(p.image_url))?'verified':'missing'}">${productHasPhotoView(p.id,'front')||Boolean(displayCatalogPhotoUrl(p.image_url))?'✓ Product photo':'○ Finding verified photo'}</span></div></div></td><td>${html(p.sku)}<br><span class="muted">${html(p.barcode||'No barcode')}</span></td><td class="right"><b>${peso(p.selling_price)}</b></td><td><div class="table-actions product-catalog-actions"><button type="button" class="btn outline small product-manage-btn" data-editproduct="${p.id}" title="Edit product, images and selling price">${uiIcon('products')} Manage</button><button type="button" class="btn light small product-delete-btn" data-archiveproduct="${p.id}" title="Delete product from active catalog">${uiIcon('trash')} Delete</button></div></td></tr>`).join('')}</tbody></table></div></section>`).join('')}</div>`;
+ return `<div class="catalog-owner-groups">${groups.map(g=>`<section class="catalog-owner-group"><h3>${html(g.category)} <small>${g.products.length}</small></h3><div class="table-wrap"><table><thead><tr><th>Product</th><th>SKU / Barcode</th><th class="right">Owner-approved price</th><th>Manage</th></tr></thead><tbody>${g.products.map(p=>`<tr><td><div class="product-cell">${photo(p,'small')}<div><b>${html(p.name)}</b><div class="muted">${html([p.brand,p.pack_size||p.unit].filter(Boolean).join(' · '))}</div><span class="photo-proof ${productHasPhotoView(p.id,'front')||Boolean(!photoNeedsRetailer(p)&&displayCatalogPhotoUrl(p.image_url))?'verified':'missing'}">${productHasPhotoView(p.id,'front')||Boolean(!photoNeedsRetailer(p)&&displayCatalogPhotoUrl(p.image_url))?'✓ Product photo':'○ Photo unavailable'}</span></div></div></td><td>${html(p.sku)}<br><span class="muted">${html(p.barcode||'No barcode')}</span></td><td class="right"><b>${peso(p.selling_price)}</b></td><td><div class="table-actions product-catalog-actions"><button type="button" class="btn outline small product-manage-btn" data-editproduct="${p.id}" title="Edit product, images and selling price">${uiIcon('products')} Manage</button><button type="button" class="btn light small product-delete-btn" data-archiveproduct="${p.id}" title="Delete product from active catalog">${uiIcon('trash')} Delete</button></div></td></tr>`).join('')}</tbody></table></div></section>`).join('')}</div>`;
 }
 function catalogPage(){
  const groups=groupCatalog(state.products,state.staffCatalogSearch,state.staffCatalogCategory);
@@ -1269,6 +1269,7 @@ const retailPhotoCheckAt=new Map();
 function verifiedRetailPhoto(ref){
  const hosts={
   'Iloilo Supermart':['store.iloilosupermart.com','/wp-content/uploads/'],
+  'Citimart Delivery':['cdn.store-assets.com','/s/377840/i/'],
   'Emmaflor Drugstore':['static.wixstatic.com','/media/'],
   'MerryMart Wholesale':['ddmmw-assets.s3.ap-southeast-1.amazonaws.com','/products/'],
   'Selecta Philippines':['assets.unileversolutions.com','/v1/'],
@@ -1278,7 +1279,8 @@ function verifiedRetailPhoto(ref){
  if(!source)return '';
  const safe=safeReferenceUrl(ref?.image_url);
  if(!safe)return '';
- try{const u=new URL(safe);return u.hostname===source[0]&&u.pathname.startsWith(source[1])?safe:''}catch{return ''}
+ try{const u=new URL(safe);return u.hostname===source[0]&&u.pathname.startsWith(source[1])&&
+   (u.hostname!=='cdn.store-assets.com'||/^\/s\/377840\/i\/\d+\.(?:jpe?g|png|webp)$/i.test(u.pathname))?safe:''}catch{return ''}
 }
 function imageSize(url){
  return new Promise(resolve=>{

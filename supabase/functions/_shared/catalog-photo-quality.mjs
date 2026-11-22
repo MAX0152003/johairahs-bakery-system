@@ -2,7 +2,7 @@
 // Legacy Open Facts URLs are allowed as *current* only for replacement comparisons.
 const publicHosts = new Set([
  'store.iloilosupermart.com','static.wixstatic.com',
- 'ddmmw-assets.s3.ap-southeast-1.amazonaws.com','assets.unileversolutions.com','www.milo.com.ph','aice.co.id',
+ 'ddmmw-assets.s3.ap-southeast-1.amazonaws.com','assets.unileversolutions.com','www.milo.com.ph','aice.co.id','cdn.store-assets.com',
 ]);
 const deprecatedImageHosts = new Set([
  'images.openfoodfacts.org','static.openfoodfacts.org',
@@ -26,6 +26,7 @@ export function safeCatalogImage(value, { current = false } = {}) {
     if (host === 'ddmmw-assets.s3.ap-southeast-1.amazonaws.com' && !url.pathname.startsWith('/products/')) return '';
     if (host === 'assets.unileversolutions.com' && !/^\/v1\/\d+\.(png|webp|jpg)$/i.test(url.pathname)) return '';
     if (host === 'www.milo.com.ph' && !url.pathname.startsWith('/sites/default/files/')) return '';
+    if (host === 'cdn.store-assets.com' && !/^\/s\/377840\/i\/\d+\.(?:jpe?g|png|webp)$/i.test(url.pathname)) return '';
     if (host === 'aice.co.id' && !/^\/cfind\/convert\/webp\/thumb\/images\/[a-z0-9_/-]+\.(?:png|jpg|jpeg)\.webp$/i.test(url.pathname)) return '';
     return url.href.length <= 700 ? url.href : '';
   } catch { return ''; }

@@ -23,14 +23,16 @@ const approvedRetailPhotoHosts={
  'static.wixstatic.com':'/media/',
  'ddmmw-assets.s3.ap-southeast-1.amazonaws.com':'/products/',
  'assets.unileversolutions.com':'/v1/',
- 'www.milo.com.ph':'/sites/default/files/'
+ 'www.milo.com.ph':'/sites/default/files/',
+ 'cdn.store-assets.com':'/s/377840/i/'
 };
 export function safeRetailProductImage(value){
  const url=safeReferenceUrl(value);
  if(!url)return '';
  try{
   const parsed=new URL(url),path=approvedRetailPhotoHosts[parsed.hostname];
-  return path&&parsed.pathname.startsWith(path)?url:'';
+  return path&&parsed.pathname.startsWith(path)&&
+   (parsed.hostname!=='cdn.store-assets.com'||/^\/s\/377840\/i\/\d+\.(?:jpe?g|png|webp)$/i.test(parsed.pathname))?url:'';
  }catch{return ''}
 }
 export function safeReferenceUrl(value) {
