@@ -317,10 +317,10 @@ export function openProductProposal({db,user,catalog,notify,seed,opener}) {
    const record={submitted_by:user.id,product_name:name,brand:String(values.get('brand')||'').trim(),
     pack_size:String(values.get('pack_size')||'').trim(),barcode,category:String(values.get('category')||'').trim()||'General',
     description:String(values.get('description')||'').trim(),image_url:uploadedUrl||publicPhoto,draft_photo_url:uploadedUrl,
-    source_url:priceUrl||safeReferenceUrl(matched?.source_url),estimated_price:amount,status:'pending'};
+    source_url:priceUrl||safeReferenceUrl(matched?.source_url),estimated_price:amount,status:'pending',submission_action:'explicit_staff_estimate'};
    const {error}=await db.from('staff_price_estimates').insert(record);
    if(error)throw error;
-   dialog.close();notify('Product suggestion sent for Owner approval.');
+   dialog.close();notify('Staff estimate submitted for Owner review.');
   }catch(error){status.textContent='Could not submit the suggestion. '+error.message;}
   finally{submitting=false;submit.disabled=false;submit.textContent='Submit for Owner approval';}
  };
@@ -335,6 +335,13 @@ export function openProductProposal({db,user,catalog,notify,seed,opener}) {
  dialog.showModal();
  if(seed){
   field('product_name').value=seed.product_name;
-  void selectMatch(seed,'Selected product reference',revision);
+  const chosen=Number(seed.staff_estimate);
+  void selectMatch(seed,'Selected product reference',revision).then(()=>{
+   if(!dialog.open||!Number.isFinite(chosen)||chosen<=0||chosen>200000)return;
+   field('estimated_price').value=chosen.toFixed(2);
+   generated.delete('estimated_price');
+   priceSource.textContent='Your selected estimate · Owner confirms final selling price.';
+   refreshHero();
+  });
  }
 }
