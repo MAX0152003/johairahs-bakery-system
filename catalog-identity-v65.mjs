@@ -56,11 +56,11 @@ export function duplicateIdentity(a,b){
  const b1=normalizedBrand(a),b2=normalizedBrand(b);
  if(b1&&b2&&b1!==b2)return null;
  const c1=String(a?.barcode||''),c2=String(b?.barcode||'');
- const bothCodes=validGtin(c1)&&validGtin(c2);
- const codeMatch=bothCodes&&barcodeEquivalent(c1,c2);
+ const bothCodes=Boolean(c1&&c2);
+ const codeMatch=bothCodes&&validGtin(c1)&&validGtin(c2)&&barcodeEquivalent(c1,c2);
  const exactName=n1&&n1===n2;
  if(codeMatch)return {confidence:'exact barcode',canMerge:Boolean(p1&&p2&&exactName)};
  if(!p1||!p2||!exactName)return null;
  return {confidence:bothCodes?'same label · different barcodes':'same label · same pack',
-  canMerge:!bothCodes||barcodeEquivalent(c1,c2),barcodeConflict:bothCodes&&!barcodeEquivalent(c1,c2)};
+  canMerge:!bothCodes||codeMatch,barcodeConflict:bothCodes&&!codeMatch};
 }
