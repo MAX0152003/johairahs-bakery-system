@@ -273,13 +273,35 @@ function photoEvidence(from,match){
   image_source:from.image_source||from.source,image_source_url:from.image_source_url||from.source_url,
   image_match_basis:from.image_match_basis||match}:{};
 }
+// One retailer may omit the generic word "bleach" without changing the variant.
+// Only this narrow, exact-brand + exact-pack normalization is allowed.
+function equivalentBleachVariant(a,b){
+ const pa=packKey(productSize(a)),pb=packKey(productSize(b));
+ if(!pa||!pb||pa!==pb)return '';
+ if(a.code&&b.code&&!sameBarcode(a.code,b.code))return '';
+ const normName=value=>stripSize(value).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()
+  .replace(/^zonrox bleach\b/,'zonrox').replace(/\s+/g,' ');
+ const na=normName(a.product_name),nb=normName(b.product_name);
+ return na.startsWith('zonrox ')&&na.length>=12&&na===nb?'name_and_pack_size':'';
+}
+function photoCandidate(product){
+ const image=publicImageUrl(product.image_url||product.image_front_small_url);
+ return image?{image_url:image,image_source:product.image_source||product.source,
+  image_source_url:product.image_source_url||product.source_url}:null;
+}
 function merge(products,q,original=q){
  const unique=[];
  for(const product of products){
-  const candidates=unique.map(row=>({row,basis:matchIdentity(row,product)})).filter(x=>x.basis);
+  const candidates=unique.map(row=>({row,basis:matchIdentity(row,product)||equivalentBleachVariant(row,product)})).filter(x=>x.basis);
   const matched=candidates.find(x=>x.basis==='barcode')||(candidates.length===1?candidates[0]:null);
-  if(!matched){unique.push({...product,price_references:product.public_price?[product.public_price]:[]});continue}
+  if(!matched){unique.push({...product,price_references:product.public_price?[product.public_price]:[],
+   photo_candidates:photoCandidate(product)?[photoCandidate(product)]:[]});continue}
   const {row,basis}=matched;
+  const candidate=photoCandidate(product);
+  if(candidate){
+   row.photo_candidates??=[];
+   if(!row.photo_candidates.some(x=>x.image_url===candidate.image_url))row.photo_candidates.push(candidate);
+  }
   if(!row.image_url&&!row.image_front_small_url)Object.assign(row,photoEvidence(product,basis));
   for(const field of ['description','categories','quantity','brands'])if(!row[field]&&product[field])row[field]=product[field];
   const price=product.public_price;
