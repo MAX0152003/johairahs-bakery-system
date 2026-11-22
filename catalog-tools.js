@@ -2,6 +2,7 @@
 export const CATEGORY_ORDER=['Drinks','Coffee','Powdered Juice & Tea','Energy & Sports Drinks','Bottled Water','Chocolate & Malt Drinks','Canned Goods','Noodles','Ingredients','Seasonings','Snacks','Biscuits & Cookies','Candies & Chocolates','Bread & Bakery','Dairy & Chilled','Ice Cream','Frozen Foods','Rice & Grains','Eggs & Fresh','Meat & Seafood','Personal Care','Baby Care','Cleaning Supplies','Household Essentials','Other'];
 const legacyCategories={'Frozen & Ice Cream':'Frozen Foods','Junk Food':'Snacks','Junkfoods':'Snacks','Powder Juices':'Powdered Juice & Tea','Powdered Juices':'Powdered Juice & Tea','Energy Drinks':'Energy & Sports Drinks','Bottled Drinks':'Drinks'};
 const rules=[
+ ['Ice Cream', /\b(ice ?creams?|sorbetes|gelato|sorbet|popsicles?|ice pops?|cornet{1,2}o|selecta (?:birthday|3 ?in ?1)|frozen desserts?)\b/],
  ['Powdered Juice & Tea', /\b(?:powdered (?:juice|iced? tea)|juice powder|instant (?:juice|tea)|drink mix|fruit drink powder|tang|nestea|eight o clock|iced tea sachet|juice sachet)\b/],
  ['Energy & Sports Drinks', /\b(?:energy drinks?|sports? drinks?|cobra(?: energy)?|sting(?: energy)?|red bull|gatorade|pocari sweat|extra joss|lipovitan|powerade)\b/],
  ['Bottled Water', /\b(?:mineral water|purified water|drinking water|spring water|nature s spring|wilkins|absolute water|summit bottled water|distilled water)\b/],
@@ -11,7 +12,6 @@ const rules=[
  ['Biscuits & Cookies', /\b(?:biscuits?|cookies?|crackers?|skyflakes|rebisco|hansel|cream o|oreo|fita|magic flakes|presto wafer|butter coconut|bingo biscuit|nissin wafer)\b/],
  ['Snacks', /\b(?:kopiko coffee candy|kopiko candy)\b/],
  ['Candies & Chocolates', /\b(?:cand(?:y|ies)|chocolates?|mentos|choc nut|cloud 9|goya chocolate|hany|flat tops|nips|toblerone|cadbury|lollipops?|maxx candy)\b/],
- ['Ice Cream', /\b(ice ?creams?|sorbetes|gelato|sorbet|popsicles?|ice pops?|cornet{1,2}o|selecta (?:birthday|3 ?in ?1)|frozen desserts?)\b/],
  ['Frozen Foods', /\bfrozen\b/],
  ['Cleaning Supplies', /\b(detergent|dishwashing|laundry|bleach|fabric softener|dish soap|zonrox|downy|ariel|tide|surf|breeze|cleaner|disinfectant)\b/],
  ['Personal Care', /\b(shampoo|soap|toothpaste|toothbrush|colgate|deodorant|lotion|conditioner|feminine|diapers?|tissue|alcohol|sanitary)\b/],

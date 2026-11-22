@@ -99,9 +99,10 @@ test('Manage Product dialog locks background scroll and restores exact page offs
 });
 test('V60 app and CSS assets are synchronized with offline service worker',()=>{
  const html=read('index.html'),sw=read('sw.js');
- assert.match(html,/app-build" content="60"/);
- for(const asset of ['/app.js?v=60','/ui-stability-v60.css?v=60']){
+ const version=html.match(/app-build" content="(\\d+)"/)?.[1];
+ assert.ok(Number(version)>=60);
+ for(const asset of ['/app.js?v='+version,'/ui-stability-v60.css?v=60']){
   assert.ok(html.includes(asset));assert.ok(sw.includes(asset));
  }
- assert.match(sw,/johairahs-shell-v60/);
+ assert.ok(sw.includes('johairahs-shell-v'+version));
 });
