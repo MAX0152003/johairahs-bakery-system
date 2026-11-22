@@ -1,0 +1,224 @@
+/* V49 · Restore the original compact Staff Price Estimates layout.
+ * Deliberately override global product image and card declarations.
+ */
+#staffEstimateQueue.staff-estimate-restored{
+ box-sizing:border-box!important;
+ width:100%!important;
+ max-width:100%!important;
+ min-width:0!important;
+ margin:12px 0 20px!important;
+ padding:12px!important;
+ border:1px solid #e9ddd1!important;
+ border-radius:16px!important;
+ background:#fffdfa!important;
+ box-shadow:none!important;
+ overflow:hidden!important;
+}
+#staffEstimateQueue.staff-estimate-restored .staff-estimate-heading{
+ display:flex!important;
+ align-items:center!important;
+ justify-content:space-between!important;
+ gap:10px!important;
+ flex-wrap:nowrap!important;
+ margin:0 0 4px!important;
+}
+#staffEstimateQueue.staff-estimate-restored .staff-estimate-heading h3{
+ font-size:15px!important;
+ font-weight:800!important;
+ color:#433429!important;
+ margin:0!important;
+ line-height:1.3!important;
+}
+#staffEstimateQueue.staff-estimate-restored #refreshStaffEstimates{
+ flex:none!important;
+ min-width:0!important;
+ min-height:36px!important;
+ border:1px solid #e3d6ca!important;
+ background:#fff!important;
+ color:#5d4531!important;
+ border-radius:9px!important;
+ font-size:11px!important;
+ font-weight:700!important;
+ padding:6px 10px!important;
+}
+#staffEstimateQueue.staff-estimate-restored #staffEstimateCount{
+ display:block!important;
+ color:#8a7868!important;
+ font-size:11px!important;
+ padding:0 0 10px!important;
+}
+#staffEstimateQueue.staff-estimate-restored #staffEstimateItems{
+ display:grid!important;
+ gap:8px!important;
+ width:100%!important;
+ min-width:0!important;
+}
+#staffEstimateQueue.staff-estimate-restored .staff-estimate-item.staff-estimate-old-view{
+ display:grid!important;
+ width:100%!important;
+ min-width:0!important;
+ box-sizing:border-box!important;
+ gap:8px!important;
+ padding:10px!important;
+ border:1px solid #eee5db!important;
+ border-radius:12px!important;
+ background:#fff!important;
+ margin:0!important;
+ overflow:hidden!important;
+}
+#staffEstimateQueue.staff-estimate-restored .staff-estimate-summary{
+ display:flex!important;
+ align-items:center!important;
+ flex-direction:row!important;
+ gap:9px!important;
+ min-width:0!important;
+ width:100%!important;
+}
+#staffEstimateQueue.staff-estimate-restored .staff-estimate-thumb,
+#staffEstimateQueue.staff-estimate-restored img.staff-estimate-thumb{
+ display:block!important;
+ position:static!important;
+ flex:0 0 52px!important;
+ width:52px!important;
+ height:54px!important;
+ max-width:52px!important;
+ max-height:54px!important;
+ min-width:52px!important;
+ min-height:54px!important;
+ object-fit:contain!important;
+ object-position:center!important;
+ background:transparent!important;
+ border:0!important;
+ border-radius:0!important;
+ box-shadow:none!important;
+ padding:0!important;
+ margin:0!important;
+ transform:none!important;
+ float:none!important;
+}
+#staffEstimateQueue.staff-estimate-restored .staff-estimate-thumb.staff-estimate-no-photo{
+ display:grid!important;place-items:center!important;
+ color:#9e8877!important;background:#f6f3ef!important;border-radius:8px!important;
+ font-size:20px!important;
+}
+#staffEstimateQueue.staff-estimate-restored .staff-estimate-desc{
+ flex:1 1 auto!important;
+ display:grid!important;
+ gap:3px!important;
+ min-width:0!important;
+ overflow-wrap:anywhere!important;
+ line-height:1.3!important;
+}
+#staffEstimateQueue.staff-estimate-restored .staff-estimate-desc strong{
+ display:block!important;
+ font-size:12px!important;
+ line-height:1.35!important;
+ font-weight:760!important;
+ color:#3e3026!important;
+ overflow-wrap:anywhere!important;
+}
+#staffEstimateQueue.staff-estimate-restored .staff-estimate-desc small{
+ display:block!important;
+ font-size:10px!important;
+ line-height:1.4!important;
+ color:#837566!important;
+ overflow-wrap:anywhere!important;
+}
+#staffEstimateQueue.staff-estimate-restored .staff-estimate-desc a{
+ display:inline!important;
+ font-size:10px!important;
+ color:#306e58!important;
+ text-decoration:underline!important;
+}
+#staffEstimateQueue.staff-estimate-restored .staff-estimate-amount{
+ flex:0 0 auto!important;
+ align-self:center!important;
+ margin:0!important;
+ padding:0!important;
+ font-size:13px!important;
+ font-weight:800!important;
+ white-space:nowrap!important;
+ color:#168154!important;
+}
+#staffEstimateQueue.staff-estimate-restored .staff-estimate-compare{
+ margin:2px 0!important;
+ padding:7px 8px!important;
+ border:1px solid #e9e1d9!important;
+ border-radius:9px!important;
+ background:#fdf9f4!important;
+ min-width:0!important;
+}
+#staffEstimateQueue.staff-estimate-restored .staff-estimate-compare summary{
+ font-size:11px!important;
+ font-weight:700!important;
+ color:#78553b!important;
+ cursor:pointer!important;
+}
+#staffEstimateQueue.staff-estimate-restored .staff-estimate-choices{
+ display:grid!important;gap:4px!important;margin-top:8px!important;
+}
+#staffEstimateQueue.staff-estimate-restored .staff-estimate-choice{
+ display:flex!important;
+ flex-wrap:wrap!important;
+ align-items:center!important;
+ gap:7px!important;
+ margin:0!important;
+ padding:6px 7px!important;
+ border-radius:8px!important;
+ background:#fff!important;
+ font-size:11px!important;
+ line-height:1.35!important;
+ color:#65503e!important;
+}
+#staffEstimateQueue.staff-estimate-restored .staff-estimate-choice:has(input:checked){
+ background:#eef6ee!important;
+}
+#staffEstimateQueue.staff-estimate-restored .staff-estimate-choice input{
+ width:16px!important;height:16px!important;flex:none!important;
+ accent-color:#5f845d!important;
+}
+#staffEstimateQueue.staff-estimate-restored .staff-estimate-choice span{
+ flex:1!important;min-width:90px!important;overflow-wrap:anywhere!important;
+}
+#staffEstimateQueue.staff-estimate-restored .staff-estimate-choice small{
+ color:#3b7c52!important;font-size:9px!important;
+}
+#staffEstimateQueue.staff-estimate-restored .staff-estimate-actions{
+ display:flex!important;
+ align-items:center!important;
+ flex-wrap:wrap!important;
+ justify-content:flex-end!important;
+ gap:7px!important;
+ width:100%!important;
+ margin:0!important;
+ padding:0!important;
+}
+#staffEstimateQueue.staff-estimate-restored .staff-estimate-actions button{
+ min-height:35px!important;
+ min-width:0!important;
+ max-width:100%!important;
+ flex:1 1 105px!important;
+ border-radius:9px!important;
+ font-size:11px!important;
+ font-weight:760!important;
+ line-height:1.3!important;
+ padding:7px 8px!important;
+ cursor:pointer!important;
+}
+#staffEstimateQueue.staff-estimate-restored .staff-estimate-confirm{
+ background:#3d2b21!important;border:1px solid #3d2b21!important;color:#fff!important;
+}
+#staffEstimateQueue.staff-estimate-restored .staff-estimate-decline{
+ background:#f7eee6!important;border:1px solid #e8d9c9!important;color:#79533c!important;
+}
+@media(max-width:440px){
+ #staffEstimateQueue.staff-estimate-restored{padding:10px!important}
+ #staffEstimateQueue.staff-estimate-restored .staff-estimate-item.staff-estimate-old-view{padding:8px!important}
+ #staffEstimateQueue.staff-estimate-restored .staff-estimate-summary{gap:7px!important}
+ #staffEstimateQueue.staff-estimate-restored img.staff-estimate-thumb{width:46px!important;height:48px!important;max-width:46px!important;max-height:48px!important;min-width:46px!important;min-height:48px!important;flex-basis:46px!important}
+ #staffEstimateQueue.staff-estimate-restored .staff-estimate-desc strong{font-size:11px!important}
+ #staffEstimateQueue.staff-estimate-restored .staff-estimate-amount{font-size:12px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ #staffEstimateQueue.staff-estimate-restored *{transition:none!important}
+}
