@@ -49,3 +49,18 @@ test('Curated verified identity memory corrects names and brands on an exact GTI
  assert.match(source,/set\('aliases',aliases\)/);
  assert.match(source,/!p\.category_manual/);
 });
+
+test('Official Aice photo is accepted only from manufacturer asset path and exact product identity',async()=>{
+ const {safeCatalogImage}=await import('../supabase/functions/_shared/catalog-photo-quality.mjs');
+ const {verifiedIdentityFor}=await import('../verified-catalog-identity-v74.mjs');
+ const product={name:'Aice Chocolate Crispy',brand:'Aice',barcode:'8885013130058',pack_size:'60g'};
+ const approved=verifiedIdentityFor(product);
+ assert.match(approved?.image_url||'',/^https:\/\/aice\.co\.id\/cfind\/convert\/webp\/thumb\/images\//);
+ assert.equal(safeCatalogImage(approved.image_url),approved.image_url);
+ assert.equal(safeCatalogImage('https://aice.co.id/random/unrelated-product.webp'),'');
+ assert.equal(verifiedIdentityFor({...product,pack_size:'100g'}),null);
+ const enrichment=read('supabase/functions/_shared/catalog-enrichment.mjs');
+ assert.match(enrichment,/const manufacturerPhoto = mayUpdatePhoto \? verifiedIdentityFor\(p\) : null/);
+ assert.match(enrichment,/inspectCatalogImage\(manufacturerPhoto\.image_url,fetcher\)/);
+ assert.match(enrichment,/Object\.hasOwn\(next,'image_url'\)/);
+});
