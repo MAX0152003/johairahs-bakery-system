@@ -11,7 +11,8 @@ test('wide free product search expands rice, flour, ice cream and local names',(
  assert.match(read('catalog-tools.js'),/Frozen & Ice Cream/);
 });
 test('Trusted repeat scans enrich metadata; Owner selling price is never set by scan',()=>{
- const app=read('app.js'),source=read('supabase/functions/catalog-enrich/index.ts');
+ const app=read('app.js'),route=read('supabase/functions/catalog-enrich/index.ts');
+ const source=read('supabase/functions/_shared/catalog-enrichment.mjs');
  assert.match(app,/db\.functions\.invoke\('catalog-enrich'/);
  assert.match(app,/void enrichApprovedProduct\(product,state\.search\)/);
  assert.match(app,/void enrichApprovedProduct\(matched\[0\]\)/);
@@ -19,9 +20,11 @@ test('Trusted repeat scans enrich metadata; Owner selling price is never set by 
  assert.match(app,/distinct\.length===1\)void enrichApprovedProduct/);
  assert.match(app,/selling_price:latest\.selling_price/);
  assert.match(source,/catalog_enrichment_events/);
- assert.match(source,/auth\.getUser\(token\)/);
- assert.match(source,/db\.from\("products"\)\.update\(next\)/);
- assert.match(source,/if\(!oldCode\)set\("barcode"/);
+ assert.match(route,/auth\.getUser\(token\)/);
+ assert.match(route,/enrichCatalogProduct\(db, product/);
+ assert.match(source,/db\.from\('products'\)\.update\(next\)/);
+ assert.match(source,/if \(!oldCode\)/);
+ assert.match(source,/set\('barcode', String\(ref.code\)\)/);
  assert.ok(!source.includes('next.selling_price'));
 });
 test('brand field is editable by Owner and Staff proposal gets enrichment',()=>{

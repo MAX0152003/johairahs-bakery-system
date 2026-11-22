@@ -14,7 +14,7 @@ test('Owner catalog offers only Manage and Delete, not three separate product ac
 test('Single manager screen includes details, approved price, existing image library, upload and delete',()=>{
  const app=read('app.js');
  const start=app.indexOf('function openEditProductDialog');
- const end=app.indexOf('async function setCatalogProductActive',start);
+ const end=app.indexOf('function setCatalogProductActive',start);
  const screen=app.slice(start,end);
  for(const term of ['editExistingProductForm','product-manager-price-grid','selling_price','productLibrary','productUploadForm','catalogPhotoStatus','select_product_photo','remove_product_photo','archiveFromManager','restoreFromManager']){
   assert.ok(screen.includes(term),term+' absent from manager');
@@ -40,7 +40,9 @@ test('PWA and responsive manager version match',()=>{
  const html=read('index.html'),sw=read('sw.js'),css=read('product-manager-v52.css');
  const version=html.match(/app-build" content="(\d+)"/)?.[1];
  assert.ok(Number(version)>=52);
- for(const asset of ['/app.js?v='+version,'/product-manager-v52.css?v=52']){
+ const managerAsset=html.match(/\/product-manager-v52\.css\?v=\d+/)?.[0];
+ assert.ok(managerAsset);
+ for(const asset of ['/app.js?v='+version,managerAsset]){
   assert.ok(html.includes(asset));assert.ok(sw.includes(asset));
  }
  assert.ok(sw.includes('johairahs-shell-v'+version));

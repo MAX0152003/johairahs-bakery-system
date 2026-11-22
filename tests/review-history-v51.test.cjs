@@ -12,9 +12,10 @@ test('Clear all appears on finished review tabs, never pending, and confirms bef
  assert.match(app,/clear_product_review_history/);
  assert.match(app,/hidden_from_review!==true/);
 });
-test('Automatic duplicate reconciliation precedes review fetch and preserves exact source matches',()=>{
+test('Legacy online reviews retain their history while pending matches stay out of the estimate queue',()=>{
  const app=read('app.js'),sql=read('supabase/v51_review_history.sql');
- assert.ok(app.indexOf("db.rpc('auto_merge_product_reviews')")<app.indexOf("query('product_discoveries'"));
+ assert.match(app,/state\.discoveries\.filter\(d=>d\.status!=='pending'/);
+ assert.match(app,/data-staff-estimate-mount/);
  assert.match(sql,/catalog_product_id=x\.product_id/);
  assert.match(sql,/PERFORM public\.merge_discovered_products/);
  assert.match(sql,/app_private\.normalized_review_text\(d\.pack_size\)/);

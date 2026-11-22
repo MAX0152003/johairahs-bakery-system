@@ -139,11 +139,12 @@
    await loadQueue();
   }finally{busy=false;if(a.isConnected)a.disabled=false;if(b.isConnected)b.disabled=false;}
  }
+ const mountTarget='#productform, [data-staff-estimate-mount]';
  async function mount(){
-  const form=document.querySelector('#productform');
-  const parent=form?.parentElement;
-  if(!form||!parent||document.querySelector('#staffEstimateQueue'))return;
-  if(!await ownerAccess()||!form.isConnected||document.querySelector('#staffEstimateQueue'))return;
+  const anchor=document.querySelector(mountTarget);
+  const parent=anchor?.parentElement;
+  if(!anchor||!parent||document.querySelector('#staffEstimateQueue'))return;
+  if(!await ownerAccess()||!anchor.isConnected||document.querySelector('#staffEstimateQueue'))return;
   const panel=document.createElement('section');
   panel.id='staffEstimateQueue';panel.className='staff-estimate-v50';
   panel.setAttribute('aria-label','Pending Staff price estimates');
@@ -154,13 +155,13 @@
      '<path d="M20 7v5h-5M4 17v-5h5"/><path d="M6 9a7 7 0 0 1 12-2l2 2M4 15l2 2a7 7 0 0 0 12-2"/></svg></button></div>'+
    '<div id="staffEstimateItems" aria-live="polite"><p class="staff-estimate-empty">Loading…</p></div>'+
    '<small id="staffEstimateFeedback" role="status"></small>';
-  parent.insertBefore(panel,form);
+  parent.insertBefore(panel,anchor);
   panel.querySelector('#refreshStaffEstimates').onclick=()=>void loadQueue();
   await loadQueue();
  }
  const root=document.querySelector('#app')||document.body;
  new MutationObserver(mutations=>{
-  if(mountPending||!mutations.some(m=>[...m.addedNodes].some(n=>n.nodeType===1&&(n.id==='productform'||n.querySelector?.('#productform')))))return;
+  if(mountPending||!mutations.some(m=>[...m.addedNodes].some(n=>n.nodeType===1&&(n.matches(mountTarget)||n.querySelector(mountTarget)))))return;
   mountPending=true;
   setTimeout(()=>{mountPending=false;void mount()},140);
  }).observe(root,{childList:true,subtree:true});

@@ -32,7 +32,9 @@ test('V50 assets and cache versions are aligned',()=>{
  const h=file('index.html'),sw=file('sw.js');
  const version=h.match(/app-build" content="(\d+)"/)?.[1];
  assert.ok(Number(version)>=50);
- for(const asset of ['/app.js?v='+version,'/staff-estimate-approval.js?v=50','/catalog-workflow-v50.css?v=50']){
+ const estimateAsset=h.match(/\/staff-estimate-approval\.js\?v=\d+/)?.[0];
+ assert.ok(estimateAsset);
+ for(const asset of ['/app.js?v='+version,estimateAsset,'/catalog-workflow-v50.css?v=50']){
   assert.ok(h.includes(asset),asset+' absent in HTML');
   assert.ok(sw.includes(asset),asset+' absent in service worker');
  }

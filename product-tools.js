@@ -15,9 +15,11 @@ export function barcodeEquivalent(a,b){
  if(x.length===8||y.length===8)return false; // EAN-8 is a separate namespace.
  return x.padStart(14,'0')===y.padStart(14,'0');
 }
+const packPattern=/\b(?:(\d+)\s*[x×]\s*)?(\d+(?:[.,/]\d+)?)\s*(kg|g|grams?|mg|ml|millilit(?:er|re)s?|l|lit(?:er|re)s?|oz|lbs?|pcs?|pieces?|sachets?)\b(?:\s*[x×]\s*(\d+)\b|\s+(\d+)\s*['’]?s\b)?/i;
+export const stripProductPack=value=>String(value||'').replace(packPattern,' ').replace(/\s+/g,' ').trim();
 export function canonicalPack(value){
  const text=String(value||'').toLowerCase().replace(/,/g,'.').replace(/\s+/g,' ');
- const match=text.match(/\b(?:(\d+)\s*[x×]\s*)?(\d+(?:[./]\d+)?)\s*(kg|g|grams?|mg|ml|millilit(?:er|re)s?|l|lit(?:er|re)s?|oz|lbs?|pcs?|pieces?|sachets?)\b(?:\s*[x×]\s*(\d+)\b|\s+(\d+)\s*['’]?s\b)?/i);
+ const match=text.match(packPattern);
  if(!match)return '';
  const count=Number(match[1]||match[4]||match[5]||1);
  const [amount,denominator='1']=match[2].split('/');

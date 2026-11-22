@@ -25,7 +25,7 @@ function candidateCard(row, index) {
     '<div><strong>' + escape(row.product_name) + '</strong>' +
     '<small>' + escape([row.brands, row.quantity, row.code].filter(Boolean).join(' · ')) + '</small>' +
     (url ? '<a href="' + escape(url) + '" target="_blank" rel="noopener noreferrer">' + escape(row.source || 'Public source') + ' ↗</a>' : '') +
-    '</div><button type="button" class="btn light small" data-scan-option="' + index + '">Use reference</button></li>';
+    '</div><button type="button" class="btn light small" data-scan-option="' + index + '">Add estimate</button></li>';
 }
 
 function scanCard(scan) {

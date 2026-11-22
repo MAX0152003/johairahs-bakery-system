@@ -1,0 +1,261 @@
+import { suggestCategory } from '../../../catalog-tools.js';
+import { barcodeEquivalent, canonicalPack, stripProductPack, validGtin } from '../../../product-tools.js';
+import { barcodeForms } from './barcode-references.mjs';
+import { inspectCatalogImage, isBetterCatalogPhoto, safeCatalogImage } from './catalog-photo-quality.mjs';
+
+const sources = [
+  ['Open Food Facts', 'openfoodfacts.org'],
+  ['Open Products Facts', 'openproductsfacts.org'],
+];
+const fields = 'code,product_name,product_name_en,generic_name,brands,quantity,categories,image_front_url,image_front_small_url,image_url,last_modified_t';
+const headers = { Accept: 'application/json', 'User-Agent': 'JohairahsBakeryEnrichment/2.0' };
+const catalogReferenceApi = 'https://johairahs-bakery-system.vercel.app/api/public-image';
+const clean = (value, limit = 180) => String(value ?? '').replace(/[\x00-\x1f\x7f]/g, '').trim().slice(0, limit);
+const norm = value => clean(value, 400).normalize('NFKD').toLowerCase()
+  .replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+const label = value => norm(stripProductPack(value));
+const brandOf = ref => clean(ref?.brands, 100).split(',')[0].trim();
+const valid = code => validGtin(code) && !/^0+$/.test(code);
+const same = (a, b) => valid(a) && valid(b) && barcodeEquivalent(a, b);
+
+const examples = {
+  'Drinks': 'soda fruit juice energy beverage powdered tea and bottled water',
+  'Coffee': 'ground coffee beans espresso instant coffee latte and coffee creamer sachets',
+  'Canned Goods': 'canned tuna sardines corned beef luncheon meat and preserved foods in tins',
+  'Noodles': 'instant ramen pancit canton dried noodles soup cups',
+  'Ingredients': 'baking flour starch cocoa sugar cooking oil baking powder and yeast',
+  'Seasonings': 'soy sauce salt condiments vinegar bouillon and recipe seasoning',
+  'Snacks': 'potato chips crisps crackers biscuits chocolate candy and crunchy snacks',
+  'Bread & Bakery': 'fresh bread pandesal buns pastries and cakes',
+  'Dairy & Chilled': 'refrigerated milk cream cheese yogurt butter and margarine',
+  'Ice Cream': 'frozen ice cream ice cream cones sorbet ice pops frozen dairy dessert',
+  'Frozen Foods': 'frozen ready meals frozen fries frozen mixed vegetables and packaged frozen food',
+  'Rice & Grains': 'raw white rice oats dry beans grains and cereal',
+  'Eggs & Fresh': 'fresh eggs vegetables fruit and produce',
+  'Meat & Seafood': 'raw chicken pork beef fish and seafood',
+  'Personal Care': 'toothpaste shampoo grooming soap hygiene and cosmetics',
+  'Cleaning Supplies': 'laundry detergent dishwashing cleaners and disinfectants',
+};
+
+export function createCatalogClassifier(embed) {
+  if (!embed) return null;
+  let anchors;
+  return async labelText => {
+    if (!labelText || norm(labelText).length < 8) return '';
+    try {
+      anchors ??= (async () => {
+        const entries = [];
+        for (const [category, context] of Object.entries(examples)) entries.push([category, await embed(context)]);
+        return entries;
+      })().catch(error => { anchors = undefined; throw error; });
+      const query = await embed(labelText);
+      const scores = (await anchors).map(([category, vector]) => ({
+        category, similarity: vector.reduce((sum, number, i) => sum + number * (query[i] || 0), 0),
+      })).sort((a, b) => b.similarity - a.similarity);
+      const [first, second] = scores;
+      return first?.similarity >= 0.72 && first.similarity - second.similarity >= 0.06 ? first.category : '';
+    } catch { return ''; }
+  };
+}
+
+function listedPack(size, name) {
+  const packs = [canonicalPack(size), canonicalPack(name)].filter(Boolean);
+  return packs.find(pack => /^\d+x/.test(pack)) || packs[0] || '';
+}
+
+function compatibleBrand(a, b) {
+  return !a || !b || norm(a) === norm(b);
+}
+
+function compatibleName(a, b) {
+  const first = label(a), second = label(b);
+  if (!first || !second) return false;
+  if (first === second) return true;
+  const words = first.split(' ').filter(word => word.length > 1);
+  return words.length >= 2 && words.every(word => second.split(' ').includes(word));
+}
+
+export function isVerifiedCatalogReference(product, ref, hint = '') {
+  const code = clean(ref.code, 20), stored = clean(product.barcode, 20);
+  if (!valid(code) || (stored && !same(stored, code)) || (hint && !same(hint, code))) return false;
+  const size = listedPack(product.pack_size, product.name), found = listedPack(ref.quantity, ref.product_name);
+  if (size && found && size !== found) return false;
+  if (!compatibleBrand(product.brand, brandOf(ref))) return false;
+  const exactCode = same(stored, code);
+  if (exactCode) return compatibleName(product.name, ref.product_name) ||
+    compatibleName(product.name, ref.product_name_en) || compatibleName(product.name, ref.generic_name) ||
+    /^(unknown|unidentified|product|item)( \d+)?$/.test(label(product.name));
+  const named = label(product.name).replace(/\s/g, '');
+  return Boolean(size && size === found && named.length >= 6 &&
+    [ref.product_name, ref.product_name_en].some(name => label(name).replace(/\s/g, '') === named));
+}
+
+async function findSource([source, domain], code, query, fetcher) {
+  const request = async path => {
+    const reply = await fetcher('https://world.' + domain + path, { headers, signal: AbortSignal.timeout(2600) });
+    if (reply.status === 404) return {};
+    if (!reply.ok) throw Error('Source unavailable');
+    return reply.json();
+  };
+  if (code) {
+    const forms = barcodeForms(code);
+    for (const form of forms) {
+      const value = await request('/api/v2/product/' + form + '.json?fields=' + fields);
+      if (value.product && same(code, value.product.code)) return [{ ...value.product, source, domain }];
+    }
+    return [];
+  }
+  const parameters = new URLSearchParams({
+    search_terms: query, search_simple: '1', action: 'process', json: '1', page_size: '20', fields,
+  });
+  const value = await request('/cgi/search.pl?' + parameters);
+  return (Array.isArray(value.products) ? value.products : []).slice(0, 20).map(row => ({ ...row, source, domain }));
+}
+
+function verifiedSourcePage(value) {
+  try {
+    const url = new URL(value);
+    if (url.protocol !== 'https:' || url.port || url.username || url.password) return '';
+    if (/^world\.open(?:food|products|beauty|petfood)facts\.org$/.test(url.hostname) && /^\/product\/\d{8,14}(\/|$)/.test(url.pathname)) return url.href;
+    if (url.hostname === 'www.daily.com.ph' && /^\/categories\/p\/\d+-[a-z0-9-]+\.html$/i.test(url.pathname)) return url.href;
+  } catch { /* The response must contain a supported product page. */ }
+  return '';
+}
+
+async function retailerPhoto(product, fetcher) {
+  const size = listedPack(product.pack_size, product.name);
+  if (!size || label(product.name).split(' ').length < 2) return null;
+  const code = valid(product.barcode) ? product.barcode : '';
+  const params = new URLSearchParams({ name: product.name, brand: product.brand || '',
+    pack: product.pack_size || '', barcode: code, fields: 'image', exclude: product.image_url || '' });
+  try {
+    const reply = await fetcher(catalogReferenceApi + '?' + params, { headers, signal: AbortSignal.timeout(9500) });
+    if (!reply.ok) return null;
+    const ref = await reply.json();
+    const url = safeCatalogImage(ref.image_url);
+    const sourceUrl = verifiedSourcePage(ref.image_source_url);
+    if (!url || !sourceUrl || !['barcode','name_and_pack_size'].includes(ref.image_match_basis)) return null;
+    return { url, sourceUrl, sourceName: clean(ref.image_source, 80) || 'Public product directory' };
+  } catch { return null; }
+}
+
+async function betterCatalogPhoto(product, matches, { fetcher, allowRetail }) {
+  const oldUrl = clean(product.image_url, 700);
+  const currentUrl = safeCatalogImage(oldUrl, { current: true });
+  if (oldUrl && !currentUrl) return null;
+  const current = currentUrl ? inspectCatalogImage(currentUrl, fetcher) : Promise.resolve({ unavailable: true });
+  const options = new Map();
+  for (const ref of matches) {
+    const sourceUrl = 'https://world.' + ref.domain + '/product/' + ref.code;
+    for (const raw of [ref.image_front_url, ref.image_url, ref.image_front_small_url]) {
+      const url = safeCatalogImage(raw);
+      if (url && url !== currentUrl && new URL(url).hostname === 'images.' + ref.domain) {
+        options.set(url, { url, sourceUrl, sourceName: ref.source });
+      }
+    }
+  }
+  async function best(optionsToCheck) {
+    const results = await Promise.all(optionsToCheck.map(async option => ({
+      ...option, size: await inspectCatalogImage(option.url, fetcher),
+    })));
+    const previous = await current;
+    return results.filter(option => isBetterCatalogPhoto(option.size, previous))
+      .sort((a, b) => b.size.width * b.size.height - a.size.width * a.size.height)[0] || null;
+  }
+  const verified = await best([...options.values()].slice(0, 5));
+  if (verified || !allowRetail) return verified;
+  const previous = await current;
+  if (!previous || (previous.width && Math.max(previous.width, previous.height) >= 700)) return null;
+  const listing = await retailerPhoto(product, fetcher);
+  return listing && listing.url !== currentUrl ? best([listing]) : null;
+}
+
+export async function enrichCatalogProduct(db, product, {
+  hint = '', actorId = null, classify = null, fetcher = fetch, background = false,
+} = {}) {
+  const p = product;
+  const oldCode = clean(p.barcode, 20);
+  const seedCode = valid(oldCode) ? oldCode : hint;
+  if (hint && oldCode && !same(hint, oldCode)) return { updated: false, reason: 'Barcode mismatch' };
+  if (!background && p.metadata_enriched_at && Date.now() - Date.parse(p.metadata_enriched_at) < 12 * 60 * 1000) {
+    return { updated: false, reason: 'Recently updated' };
+  }
+
+  const hasPack = Boolean(listedPack(p.pack_size, p.name));
+  const productQuery = [label(p.name), p.pack_size].filter(Boolean).join(' ').slice(0, 100);
+  const batch = seedCode || hasPack ? await Promise.allSettled(sources.map(source => findSource(source, seedCode, productQuery, fetcher))) : [];
+  const matches = batch.flatMap(part => part.status === 'fulfilled' ? part.value : [])
+    .filter(ref => isVerifiedCatalogReference(p, ref, hint))
+    .sort((a, b) => Number(Boolean(b.image_front_url)) - Number(Boolean(a.image_front_url)) ||
+      Number(Boolean(brandOf(b))) - Number(Boolean(brandOf(a))));
+  const distinct = new Set(matches.map(ref => barcodeForms(String(ref.code)).at(-1)));
+  if (!seedCode && distinct.size > 1) matches.length = 0;
+  const ref = matches[0];
+  const sourceUrl = ref ? 'https://world.' + ref.domain + '/product/' + ref.code : '';
+  const next = {}, changes = {};
+  const set = (key, value) => {
+    if (value === null || value === undefined || String(value).trim() === '' || String(p[key] ?? '') === String(value)) return;
+    next[key] = value;
+    changes[key] = { from: p[key] ?? null, to: value };
+  };
+
+  if (ref) {
+    const stamp = Number(ref.last_modified_t);
+    const timestamp = stamp > 0 && stamp < 4102444800 ? new Date(stamp * 1000).toISOString() : null;
+    const newer = timestamp && (!p.metadata_source_updated_at || Date.parse(timestamp) > Date.parse(p.metadata_source_updated_at));
+    const sourceOwned = ref.source === p.metadata_source;
+    if (!oldCode) {
+      const { data: existing, error } = await db.from('products').select('id').eq('barcode', String(ref.code)).maybeSingle();
+      if (!error && !existing) set('barcode', String(ref.code));
+    }
+    if (!clean(p.brand) || sourceOwned && newer) set('brand', brandOf(ref));
+    if (!clean(p.pack_size)) set('pack_size', clean(ref.quantity, 50));
+    const sourceName = clean(ref.product_name_en || ref.product_name);
+    if (sourceName.length > clean(p.name).length &&
+      (label(sourceName) === label(p.name) || sourceOwned && newer || /^(unknown|unidentified|product|item)( \d+)?$/.test(label(p.name)))) {
+      set('name', sourceName);
+    }
+    if (!clean(p.description) || sourceOwned && newer && clean(ref.generic_name).length > clean(p.description).length) {
+      set('description', clean(ref.generic_name, 400));
+    }
+    if (Object.keys(changes).length) {
+      Object.assign(next, { metadata_source: ref.source, metadata_source_url: sourceUrl, metadata_source_updated_at: timestamp });
+    }
+  }
+
+  const photo = await betterCatalogPhoto(p, matches, { fetcher, allowRetail: background });
+  if (photo) {
+    set('image_url', photo.url);
+    set('image_source_url', photo.sourceUrl);
+  }
+
+  if (!p.category_manual) {
+    const local = suggestCategory({ ...p, ...next });
+    const evidence = ref && suggestCategory({ name: ref.product_name_en || ref.product_name, brand: brandOf(ref) });
+    const category = local.confidence === 'keyword' ? local.category : evidence?.confidence === 'keyword' ? evidence.category :
+      local.confidence === 'existing' ? local.category :
+      await classify?.(clean([p.name, p.brand, next.description || p.description, ref?.categories].filter(Boolean).join(' '), 340));
+    set('category', category);
+  }
+
+  if (!Object.keys(changes).length) {
+    return { updated: false, retry: batch.length > 0 && batch.every(result => result.status === 'rejected'),
+      reason: 'No better verified catalog details found' };
+  }
+
+  // A concurrent Owner edit wins. The patch never includes a selling price or inventory field.
+  next.metadata_enriched_at = new Date().toISOString();
+  let update = db.from('products').update(next).eq('id', p.id).eq('active', true);
+  update = p.updated_at ? update.eq('updated_at', p.updated_at) : update.is('updated_at', null);
+  const { data: saved, error } = await update
+    .select('id,name,brand,barcode,pack_size,category,category_manual,description,image_url,image_source_url,selling_price,metadata_source')
+    .maybeSingle();
+  if (error || !saved) return { updated: false, retry: true, reason: 'Product changed during enrichment' };
+  const source = photo?.sourceName || ref?.source || 'Catalog categorization';
+  const audit = await db.from('catalog_enrichment_events').insert({
+    product_id: p.id, actor_id: actorId, source_name: source,
+    source_url: photo?.sourceUrl || sourceUrl, source_barcode: ref?.code || null, changes,
+  });
+  if (audit.error) console.error('catalog_enrichment_audit', audit.error.code);
+  return { updated: true, product: saved, fields: Object.keys(changes), source };
+}

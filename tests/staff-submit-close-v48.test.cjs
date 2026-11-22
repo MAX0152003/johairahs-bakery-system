@@ -29,11 +29,12 @@ test('Cancel returns to originating control, success leaves search ready for ano
 });
 test('V48 app and installed PWA both use new Staff module',()=>{
  const app=read('app.js'),html=read('index.html'),sw=read('sw.js');
- assert.ok(app.includes("staff-product-drafts.js?v=48"));
+ const proposalAsset=app.match(/staff-product-drafts\.js\?v=\d+/)?.[0];
+ assert.ok(proposalAsset);
  const version=html.match(/app-build" content="(\d+)"/)?.[1];
  assert.ok(Number(version)>=48);
  assert.ok(html.includes('/app.js?v='+version));
  assert.ok(sw.includes('johairahs-shell-v'+version));
  assert.ok(sw.includes("'/app.js?v="+version+"'"));
- assert.ok(sw.includes("'/staff-product-drafts.js?v=48'"));
+ assert.ok(sw.includes("'/"+proposalAsset+"'"));
 });

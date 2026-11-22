@@ -63,11 +63,12 @@ test('V47 release assets and PWA cache match',()=>{
  const version=html.match(/app-build" content="(\d+)"/)?.[1];
  assert.ok(Number(version)>=47);
  assert.ok(html.includes('/app.js?v='+version));
- assert.ok(html.includes('/staff-estimate-approval.js?v=50'));
+ const estimateAsset=html.match(/\/staff-estimate-approval\.js\?v=\d+/)?.[0];
+ assert.ok(estimateAsset);
  assert.ok(html.includes('/catalog-workflow-v50.css?v=50'));
  assert.ok(sw.includes('johairahs-shell-v'+version));
  assert.ok(sw.includes("'/app.js?v="+version+"'"));
- assert.ok(sw.includes("'/staff-estimate-approval.js?v=50'"));
+ assert.ok(sw.includes("'"+estimateAsset+"'"));
  assert.ok(sw.includes("'/catalog-workflow-v50.css?v=50'"));
 });
 test('V47 UI uses accessible grouped comparison and no accidental search cards',()=>{

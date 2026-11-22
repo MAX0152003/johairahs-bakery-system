@@ -1,5 +1,6 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.95.0';
 import { recheckBarcode } from '../_shared/barcode-references.mjs';
+import { createCatalogClassifier, enrichCatalogProduct } from '../_shared/catalog-enrichment.mjs';
 
 type Job = {
   barcode_key: string;
@@ -19,6 +20,30 @@ const embed = (text: string) => {
   model ??= new Supabase.ai.Session('gte-small');
   return model.run(text, { mean_pool: true, normalize: true });
 };
+const classify = createCatalogClassifier(embed);
+
+async function maintainCatalog(db: ReturnType<typeof createClient>, token: string) {
+  const { data, error } = await db.rpc('claim_catalog_maintenance', { p_token: token });
+  if (error) throw Error(error.code);
+  const jobs = (data?.jobs ?? []) as { product_id: string; lease_id: string }[];
+  const runs = await Promise.allSettled(jobs.map(async job => {
+    let retry = true;
+    try {
+      const { data: product, error } = await db.from('products').select('*')
+        .eq('id', job.product_id).eq('active', true).maybeSingle();
+      if (error) throw Error(error.code);
+      if (!product) { retry = false; return false; }
+      const result = await enrichCatalogProduct(db, product, { background: true, classify });
+      retry = Boolean(result.retry);
+      return result.updated === true;
+    } finally {
+      await db.rpc('finish_catalog_maintenance', { p_id: job.product_id, p_lease: job.lease_id, p_retry: retry });
+    }
+  }));
+  const failed = runs.filter(run => run.status === 'rejected').length;
+  if (failed) console.error('Catalog maintenance failed', failed);
+  return { checked: jobs.length, updated: runs.filter(run => run.status === 'fulfilled' && run.value).length, merged: data?.merged ?? 0, failed };
+}
 
 Deno.serve(async (request: Request) => {
   if (request.method !== 'POST') return Response.json({ error: 'Use POST' }, { status: 405 });
@@ -37,7 +62,7 @@ Deno.serve(async (request: Request) => {
   }
 
   const jobs = (data ?? []) as Job[];
-  const completed = await Promise.allSettled(jobs.map(async job => {
+  const barcodeChecks = Promise.allSettled(jobs.map(async job => {
     const productId = job.catalog_ids.length === 1 ? job.catalog_ids[0] : null;
     const result = productId ? { status: 'catalog', candidates: [] } : await recheckBarcode(job, { embed });
     const { data: saved, error } = await db.rpc('finish_saved_barcode_scan', {
@@ -47,8 +72,13 @@ Deno.serve(async (request: Request) => {
     if (error) throw error;
     return saved === true;
   }));
+  const catalogChecks = maintainCatalog(db, token).catch(error => {
+    console.error('Catalog claim failed', error instanceof Error ? error.message : 'Unknown error');
+    return { checked: 0, updated: 0, merged: 0, failed: 1 };
+  });
+  const [completed, catalog] = await Promise.all([barcodeChecks, catalogChecks]);
   const failures = completed.filter(job => job.status === 'rejected').length;
   if (failures) console.error('Barcode completion failed', failures);
-  return Response.json({ claimed: jobs.length, completed: completed.filter(job => job.status === 'fulfilled' && job.value).length },
-    { status: failures ? 503 : 200 });
+  return Response.json({ claimed: jobs.length, completed: completed.filter(job => job.status === 'fulfilled' && job.value).length, catalog },
+    { status: failures || catalog.failed ? 503 : 200 });
 });

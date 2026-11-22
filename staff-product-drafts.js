@@ -6,7 +6,7 @@ import {photoQuality, readBarcodeFromPhoto, readProductLabel} from './scan-assis
 const imageTypes=['image/jpeg','image/png','image/webp'];
 const peso=amount=>new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP'}).format(amount);
 
-export function openProductProposal({db,user,catalog,notify,seed,opener}) {
+export function openProductProposal({db,user,catalog,notify,seed,term,opener}) {
  // The proposal may have been opened from a public-product detail dialog.
  // On successful submission, close BOTH screens so Staff can start the next task.
  const originatingDialog=opener?.closest('dialog');
@@ -15,7 +15,7 @@ export function openProductProposal({db,user,catalog,notify,seed,opener}) {
  dialog.className='staff-draft-dialog';
  dialog.setAttribute('aria-labelledby','productProposalTitle');
  dialog.innerHTML=`
-  <header class="staff-draft-dialog-head"><div><h3 id="productProposalTitle">Suggest a product</h3><small>Smart autofill from your product information</small></div>
+  <header class="staff-draft-dialog-head"><div><h3 id="productProposalTitle">Add estimate</h3></div>
    <button type="button" class="staff-draft-close" aria-label="Close product form">✕</button></header>
   <form class="staff-draft-form">
    <div class="staff-draft-fields">
@@ -32,7 +32,6 @@ export function openProductProposal({db,user,catalog,notify,seed,opener}) {
    </div>
    <div class="staff-autofill-bar">
     <small class="staff-autofill-status" role="status">Enter a name, barcode or photo.</small>
-    <button type="button" class="staff-autofill-button">Find matches</button>
    </div>
    <small class="staff-local-autofill" role="status" hidden></small>
    <div class="staff-product-choices" role="group" aria-label="Choose the product variant" hidden></div>
@@ -53,7 +52,7 @@ export function openProductProposal({db,user,catalog,notify,seed,opener}) {
  document.body.append(dialog);
  const form=dialog.querySelector('form');
  const field=name=>form.elements.namedItem(name);
- const status=form.querySelector('.staff-autofill-status'),findButton=form.querySelector('.staff-autofill-button');
+ const status=form.querySelector('.staff-autofill-status');
  const choiceList=form.querySelector('.staff-product-choices'),priceSource=form.querySelector('#proposalPriceSource');
  const localHint=form.querySelector('.staff-local-autofill'),photoQualityNote=form.querySelector('.staff-photo-quality');
  const uploaded=field('photo'),photoPreview=form.querySelector('.staff-matched-photo');
@@ -137,7 +136,7 @@ export function openProductProposal({db,user,catalog,notify,seed,opener}) {
  let matched=null,photoHint='',removedPhoto=false;
 
  function stopLookup(){
-  clearTimeout(timer);controller?.abort();revision++;findButton.disabled=false;
+  clearTimeout(timer);controller?.abort();revision++;
  }
  function clearAutomaticValues(){
   for(const [name,value] of generated)if(field(name).value===value)field(name).value='';
@@ -251,7 +250,6 @@ export function openProductProposal({db,user,catalog,notify,seed,opener}) {
   if(query.length<3){status.textContent='Enter a product name, a valid barcode or a clear photo.';return;}
   if(!navigator.onLine){status.textContent='You can enter details while offline. Connect to look up a reference.';return;}
   const version=revision;controller=new AbortController();
-  findButton.disabled=true;
   status.textContent='Finding product details, photos and price references…';
   try{
    const result=await searchPublicProducts(query,{signal:controller.signal});
@@ -265,9 +263,7 @@ export function openProductProposal({db,user,catalog,notify,seed,opener}) {
      'No matching reference yet. Add the brand or pack size, or enter the details.';
    }
   }catch{if(current(version))status.textContent='Product lookup is unavailable. You can enter the details.';}
-  finally{if(current(version))findButton.disabled=false;}
  }
- findButton.onclick=()=>void findMatches();
  for(const name of ['product_name','brand','pack_size','barcode']){
   field(name).addEventListener('input',()=>{
    generated.delete(name);stopLookup();clearAutomaticValues();fillLocalHints();
@@ -408,5 +404,10 @@ export function openProductProposal({db,user,catalog,notify,seed,opener}) {
    priceSource.textContent='Your selected estimate · Owner confirms final selling price.';
    refreshHero();
   });
+ }else if(term){
+  field(validGtin(term)?'barcode':'product_name').value=term;
+  fillLocalHints();
+  refreshDuplicate();
+  void findMatches();
  }
 }

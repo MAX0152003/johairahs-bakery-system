@@ -81,3 +81,11 @@
  .product-catalog-actions{flex-wrap:wrap!important}
 }
 @media(prefers-reduced-motion:reduce){.product-manager-cover *, .product-manager-modal *{animation:none!important;transition:none!important}}
+
+.catalog-action-dialog form { display: grid; gap: .75rem; padding: 1rem; }
+.catalog-action-dialog form > p { margin: 0; }
+.catalog-action-dialog .actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; }
+.catalog-action-dialog strong, .archived-product-row .tag { overflow-wrap: anywhere; }
+.catalog-action-error { color: #8b2f25; }
+.product-review-history > h3 { margin: 1.25rem 0 .6rem; }
+#staffCatalogSuggestions:not(:empty) { margin-top: 1rem; }
