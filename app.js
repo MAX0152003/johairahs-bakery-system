@@ -789,7 +789,7 @@ async function searchExternal(q=state.search){
  try{
   const data=await searchPublicProducts(q,{signal:controller.signal});
   if(controller.signal.aborted||state.externalQuery!==q||state.page!=='lookup')return;
-  state.externalResults=data.products.slice(0,24).map(product=>({...product}));
+  state.externalResults=data.products.slice(0,36).map(product=>({...product}));
   if(data.source_status==='rate_limited')state.externalError='Product references are temporarily rate-limited. Wait a moment, then search again.';
   if(fallbackQuery===q&&!searchProducts().length&&!state.externalResults.length){fallbackQuery='';}
   // Free search does not invoke the paid Gemini provider. Keep UI source metadata current.
