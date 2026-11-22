@@ -20,7 +20,8 @@ test('Approved scan references are excluded and no prior Photo Library is render
  assert.doesNotMatch(app,/APPROVED PHOTO LIBRARY|Product photo library/);
  assert.ok(app.includes('resolveProductPhoto('));
  assert.ok(app.includes('locallySavedPhoto('));
- assert.ok(app.includes('still lack displayable photos'));
+ assert.ok(app.includes('need better photos'));
+ assert.ok(app.includes('Owner prices unchanged'));
 });
 test('Staff Estimates automatically recover image or offer Google image verification',()=>{
  const approval=read('staff-estimate-approval.js');
@@ -33,10 +34,11 @@ test('Staff Estimates automatically recover image or offer Google image verifica
 });
 test('V72 PWA updates scripts and retains trusted images offline',()=>{
  const html=read('index.html'),sw=read('sw.js');
- assert.match(html,/app-build" content="72"/);
- assert.match(html,/app\.js\?v=72/);
- assert.match(sw,/johairahs-shell-v72/);
- assert.match(sw,/app\.js\?v=72/);
+ const version=Number(html.match(/app-build" content="(\d+)"/)?.[1]);
+ assert.ok(version>=72);
+ assert.ok(html.includes('app.js?v='+version));
+ assert.ok(sw.includes('johairahs-shell-v'+version));
+ assert.ok(sw.includes('app.js?v='+version));
  assert.match(sw,/product-photo-recovery-v70\.mjs/);
  assert.match(sw,/PRODUCT_PHOTOS/);
 });

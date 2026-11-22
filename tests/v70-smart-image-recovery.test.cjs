@@ -53,7 +53,7 @@ test('The obsolete Photo Library is removed and Smart Catalog reports unresolved
  assert.doesNotMatch(html,/catalog-photo-studio-v33\.js/);
  assert.doesNotMatch(app,/Smart catalog checks completed/);
  assert.match(app,/photoImproved/);
- assert.match(app,/still lack displayable photos/);
+ assert.match(app,/need better photos/);
  const version=html.match(/app-build" content="(\d+)"/)?.[1];
  assert.ok(Number(version)>=70);
  assert.ok(sw.includes('johairahs-shell-v'+version));
