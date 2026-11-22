@@ -1,0 +1,2198 @@
+{
+  "version": 57,
+  "source": "Owner-provided curated list 2026-11-22; no product SKU/price/stock inferred",
+  "count": 219,
+  "departments": 18,
+  "entries": [
+    {
+      "ref_key": "beverages-coffee__instant-coffee-creamer__nescafe__brand",
+      "department": "Beverages & Coffee",
+      "segment": "Instant Coffee & Creamer",
+      "brand": "Nescafé",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Nescafé Instant Coffee & Creamer Beverages & Coffee",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "beverages-coffee__instant-coffee-creamer__kopiko__brand",
+      "department": "Beverages & Coffee",
+      "segment": "Instant Coffee & Creamer",
+      "brand": "Kopiko",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Kopiko Instant Coffee & Creamer Beverages & Coffee",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "beverages-coffee__instant-coffee-creamer__great-taste__brand",
+      "department": "Beverages & Coffee",
+      "segment": "Instant Coffee & Creamer",
+      "brand": "Great Taste",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Great Taste Instant Coffee & Creamer Beverages & Coffee",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "beverages-coffee__instant-coffee-creamer__san-mig-coffee__brand",
+      "department": "Beverages & Coffee",
+      "segment": "Instant Coffee & Creamer",
+      "brand": "San Mig Coffee",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "San Mig Coffee Instant Coffee & Creamer Beverages & Coffee",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "beverages-coffee__instant-coffee-creamer__bear-brand__brand",
+      "department": "Beverages & Coffee",
+      "segment": "Instant Coffee & Creamer",
+      "brand": "Bear Brand",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Bear Brand Instant Coffee & Creamer Beverages & Coffee",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "beverages-coffee__instant-coffee-creamer__bear-brand__adult",
+      "department": "Beverages & Coffee",
+      "segment": "Instant Coffee & Creamer",
+      "brand": "Bear Brand",
+      "product_line": "adult",
+      "entry_kind": "product_line",
+      "search_terms": "Bear Brand adult Instant Coffee & Creamer Beverages & Coffee",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "beverages-coffee__instant-coffee-creamer__bear-brand__choco",
+      "department": "Beverages & Coffee",
+      "segment": "Instant Coffee & Creamer",
+      "brand": "Bear Brand",
+      "product_line": "choco",
+      "entry_kind": "product_line",
+      "search_terms": "Bear Brand choco Instant Coffee & Creamer Beverages & Coffee",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "beverages-coffee__instant-coffee-creamer__milo__brand",
+      "department": "Beverages & Coffee",
+      "segment": "Instant Coffee & Creamer",
+      "brand": "Milo",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Milo Instant Coffee & Creamer Beverages & Coffee",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "beverages-coffee__instant-coffee-creamer__swiss-miss__brand",
+      "department": "Beverages & Coffee",
+      "segment": "Instant Coffee & Creamer",
+      "brand": "Swiss Miss",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Swiss Miss Instant Coffee & Creamer Beverages & Coffee",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "beverages-coffee__instant-coffee-creamer__coffee-mate__brand",
+      "department": "Beverages & Coffee",
+      "segment": "Instant Coffee & Creamer",
+      "brand": "Coffee-Mate",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Coffee-Mate Instant Coffee & Creamer Beverages & Coffee",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "beverages-coffee__instant-coffee-creamer__krem-top__brand",
+      "department": "Beverages & Coffee",
+      "segment": "Instant Coffee & Creamer",
+      "brand": "Krem-Top",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Krem-Top Instant Coffee & Creamer Beverages & Coffee",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "beverages-coffee__powdered-juice-tea__tang__brand",
+      "department": "Beverages & Coffee",
+      "segment": "Powdered Juice & Tea",
+      "brand": "Tang",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Tang Powdered Juice & Tea Beverages & Coffee",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "beverages-coffee__powdered-juice-tea__nestea__brand",
+      "department": "Beverages & Coffee",
+      "segment": "Powdered Juice & Tea",
+      "brand": "Nestea",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Nestea Powdered Juice & Tea Beverages & Coffee",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "beverages-coffee__powdered-juice-tea__eight-o-clock__brand",
+      "department": "Beverages & Coffee",
+      "segment": "Powdered Juice & Tea",
+      "brand": "Eight O'Clock",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Eight O'Clock Powdered Juice & Tea Beverages & Coffee",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "beverages-coffee__soda-water-energy-drinks__coca-cola__brand",
+      "department": "Beverages & Coffee",
+      "segment": "Soda, Water & Energy Drinks",
+      "brand": "Coca-Cola",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Coca-Cola Soda, Water & Energy Drinks Beverages & Coffee",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "beverages-coffee__soda-water-energy-drinks__sprite__brand",
+      "department": "Beverages & Coffee",
+      "segment": "Soda, Water & Energy Drinks",
+      "brand": "Sprite",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Sprite Soda, Water & Energy Drinks Beverages & Coffee",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "beverages-coffee__soda-water-energy-drinks__royal__brand",
+      "department": "Beverages & Coffee",
+      "segment": "Soda, Water & Energy Drinks",
+      "brand": "Royal",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Royal Soda, Water & Energy Drinks Beverages & Coffee",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "beverages-coffee__soda-water-energy-drinks__pepsi__brand",
+      "department": "Beverages & Coffee",
+      "segment": "Soda, Water & Energy Drinks",
+      "brand": "Pepsi",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Pepsi Soda, Water & Energy Drinks Beverages & Coffee",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "beverages-coffee__soda-water-energy-drinks__mountain-dew__brand",
+      "department": "Beverages & Coffee",
+      "segment": "Soda, Water & Energy Drinks",
+      "brand": "Mountain Dew",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Mountain Dew Soda, Water & Energy Drinks Beverages & Coffee",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "beverages-coffee__soda-water-energy-drinks__rc-cola__brand",
+      "department": "Beverages & Coffee",
+      "segment": "Soda, Water & Energy Drinks",
+      "brand": "RC Cola",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "RC Cola Soda, Water & Energy Drinks Beverages & Coffee",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "beverages-coffee__soda-water-energy-drinks__zest-o__brand",
+      "department": "Beverages & Coffee",
+      "segment": "Soda, Water & Energy Drinks",
+      "brand": "Zest-O",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Zest-O Soda, Water & Energy Drinks Beverages & Coffee",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "beverages-coffee__soda-water-energy-drinks__c2__brand",
+      "department": "Beverages & Coffee",
+      "segment": "Soda, Water & Energy Drinks",
+      "brand": "C2",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "C2 Soda, Water & Energy Drinks Beverages & Coffee",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "beverages-coffee__soda-water-energy-drinks__wilkins__brand",
+      "department": "Beverages & Coffee",
+      "segment": "Soda, Water & Energy Drinks",
+      "brand": "Wilkins",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Wilkins Soda, Water & Energy Drinks Beverages & Coffee",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "beverages-coffee__soda-water-energy-drinks__nature-s-spring__brand",
+      "department": "Beverages & Coffee",
+      "segment": "Soda, Water & Energy Drinks",
+      "brand": "Nature's Spring",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Nature's Spring Soda, Water & Energy Drinks Beverages & Coffee",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "beverages-coffee__soda-water-energy-drinks__absolute__brand",
+      "department": "Beverages & Coffee",
+      "segment": "Soda, Water & Energy Drinks",
+      "brand": "Absolute",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Absolute Soda, Water & Energy Drinks Beverages & Coffee",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "beverages-coffee__soda-water-energy-drinks__summit__brand",
+      "department": "Beverages & Coffee",
+      "segment": "Soda, Water & Energy Drinks",
+      "brand": "Summit",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Summit Soda, Water & Energy Drinks Beverages & Coffee",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "beverages-coffee__soda-water-energy-drinks__cobra__brand",
+      "department": "Beverages & Coffee",
+      "segment": "Soda, Water & Energy Drinks",
+      "brand": "Cobra",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Cobra Soda, Water & Energy Drinks Beverages & Coffee",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "beverages-coffee__soda-water-energy-drinks__sting__brand",
+      "department": "Beverages & Coffee",
+      "segment": "Soda, Water & Energy Drinks",
+      "brand": "Sting",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Sting Soda, Water & Energy Drinks Beverages & Coffee",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "beverages-coffee__soda-water-energy-drinks__extra-joss__brand",
+      "department": "Beverages & Coffee",
+      "segment": "Soda, Water & Energy Drinks",
+      "brand": "Extra Joss",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Extra Joss Soda, Water & Energy Drinks Beverages & Coffee",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "beverages-coffee__soda-water-energy-drinks__red-bull__brand",
+      "department": "Beverages & Coffee",
+      "segment": "Soda, Water & Energy Drinks",
+      "brand": "Red Bull",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Red Bull Soda, Water & Energy Drinks Beverages & Coffee",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "beverages-coffee__soda-water-energy-drinks__gatorade__brand",
+      "department": "Beverages & Coffee",
+      "segment": "Soda, Water & Energy Drinks",
+      "brand": "Gatorade",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Gatorade Soda, Water & Energy Drinks Beverages & Coffee",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "beverages-coffee__soda-water-energy-drinks__pocari-sweat__brand",
+      "department": "Beverages & Coffee",
+      "segment": "Soda, Water & Energy Drinks",
+      "brand": "Pocari Sweat",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Pocari Sweat Soda, Water & Energy Drinks Beverages & Coffee",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "beverages-coffee__alcohol-beer__san-miguel__brand",
+      "department": "Beverages & Coffee",
+      "segment": "Alcohol & Beer",
+      "brand": "San Miguel",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "San Miguel Alcohol & Beer Beverages & Coffee",
+      "regulatory_note": "Alcohol reference only · comply with local age and licensing rules"
+    },
+    {
+      "ref_key": "beverages-coffee__alcohol-beer__san-miguel__pale-pilsen",
+      "department": "Beverages & Coffee",
+      "segment": "Alcohol & Beer",
+      "brand": "San Miguel",
+      "product_line": "Pale Pilsen",
+      "entry_kind": "product_line",
+      "search_terms": "San Miguel Pale Pilsen Alcohol & Beer Beverages & Coffee",
+      "regulatory_note": "Alcohol reference only · comply with local age and licensing rules"
+    },
+    {
+      "ref_key": "beverages-coffee__alcohol-beer__san-miguel__red-horse",
+      "department": "Beverages & Coffee",
+      "segment": "Alcohol & Beer",
+      "brand": "San Miguel",
+      "product_line": "Red Horse",
+      "entry_kind": "product_line",
+      "search_terms": "San Miguel Red Horse Alcohol & Beer Beverages & Coffee",
+      "regulatory_note": "Alcohol reference only · comply with local age and licensing rules"
+    },
+    {
+      "ref_key": "beverages-coffee__alcohol-beer__san-miguel__san-mig-light",
+      "department": "Beverages & Coffee",
+      "segment": "Alcohol & Beer",
+      "brand": "San Miguel",
+      "product_line": "San Mig Light",
+      "entry_kind": "product_line",
+      "search_terms": "San Miguel San Mig Light Alcohol & Beer Beverages & Coffee",
+      "regulatory_note": "Alcohol reference only · comply with local age and licensing rules"
+    },
+    {
+      "ref_key": "beverages-coffee__alcohol-beer__tanduay__brand",
+      "department": "Beverages & Coffee",
+      "segment": "Alcohol & Beer",
+      "brand": "Tanduay",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Tanduay Alcohol & Beer Beverages & Coffee",
+      "regulatory_note": "Alcohol reference only · comply with local age and licensing rules"
+    },
+    {
+      "ref_key": "beverages-coffee__alcohol-beer__emperador__brand",
+      "department": "Beverages & Coffee",
+      "segment": "Alcohol & Beer",
+      "brand": "Emperador",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Emperador Alcohol & Beer Beverages & Coffee",
+      "regulatory_note": "Alcohol reference only · comply with local age and licensing rules"
+    },
+    {
+      "ref_key": "beverages-coffee__alcohol-beer__ginebra-san-miguel__brand",
+      "department": "Beverages & Coffee",
+      "segment": "Alcohol & Beer",
+      "brand": "Ginebra San Miguel",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Ginebra San Miguel Alcohol & Beer Beverages & Coffee",
+      "regulatory_note": "Alcohol reference only · comply with local age and licensing rules"
+    },
+    {
+      "ref_key": "beverages-coffee__alcohol-beer__gsm-blue__brand",
+      "department": "Beverages & Coffee",
+      "segment": "Alcohol & Beer",
+      "brand": "GSM Blue",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "GSM Blue Alcohol & Beer Beverages & Coffee",
+      "regulatory_note": "Alcohol reference only · comply with local age and licensing rules"
+    },
+    {
+      "ref_key": "beverages-coffee__alcohol-beer__alfonso__brand",
+      "department": "Beverages & Coffee",
+      "segment": "Alcohol & Beer",
+      "brand": "Alfonso",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Alfonso Alcohol & Beer Beverages & Coffee",
+      "regulatory_note": "Alcohol reference only · comply with local age and licensing rules"
+    },
+    {
+      "ref_key": "noodles-canned-goods-cooking-staples__instant-noodles__lucky-me__brand",
+      "department": "Noodles, Canned Goods & Cooking Staples",
+      "segment": "Instant Noodles",
+      "brand": "Lucky Me!",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Lucky Me! Instant Noodles Noodles, Canned Goods & Cooking Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "noodles-canned-goods-cooking-staples__instant-noodles__payless__brand",
+      "department": "Noodles, Canned Goods & Cooking Staples",
+      "segment": "Instant Noodles",
+      "brand": "Payless",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Payless Instant Noodles Noodles, Canned Goods & Cooking Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "noodles-canned-goods-cooking-staples__instant-noodles__nissin__brand",
+      "department": "Noodles, Canned Goods & Cooking Staples",
+      "segment": "Instant Noodles",
+      "brand": "Nissin",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Nissin Instant Noodles Noodles, Canned Goods & Cooking Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "noodles-canned-goods-cooking-staples__instant-noodles__quickchow__brand",
+      "department": "Noodles, Canned Goods & Cooking Staples",
+      "segment": "Instant Noodles",
+      "brand": "Quickchow",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Quickchow Instant Noodles Noodles, Canned Goods & Cooking Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "noodles-canned-goods-cooking-staples__instant-noodles__ho-mi__brand",
+      "department": "Noodles, Canned Goods & Cooking Staples",
+      "segment": "Instant Noodles",
+      "brand": "Ho-Mi",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Ho-Mi Instant Noodles Noodles, Canned Goods & Cooking Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "noodles-canned-goods-cooking-staples__canned-fish-meat__century-tuna__brand",
+      "department": "Noodles, Canned Goods & Cooking Staples",
+      "segment": "Canned Fish & Meat",
+      "brand": "Century Tuna",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Century Tuna Canned Fish & Meat Noodles, Canned Goods & Cooking Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "noodles-canned-goods-cooking-staples__canned-fish-meat__555__brand",
+      "department": "Noodles, Canned Goods & Cooking Staples",
+      "segment": "Canned Fish & Meat",
+      "brand": "555",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "555 Canned Fish & Meat Noodles, Canned Goods & Cooking Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "noodles-canned-goods-cooking-staples__canned-fish-meat__mega__brand",
+      "department": "Noodles, Canned Goods & Cooking Staples",
+      "segment": "Canned Fish & Meat",
+      "brand": "Mega",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Mega Canned Fish & Meat Noodles, Canned Goods & Cooking Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "noodles-canned-goods-cooking-staples__canned-fish-meat__ligo__brand",
+      "department": "Noodles, Canned Goods & Cooking Staples",
+      "segment": "Canned Fish & Meat",
+      "brand": "Ligo",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Ligo Canned Fish & Meat Noodles, Canned Goods & Cooking Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "noodles-canned-goods-cooking-staples__canned-fish-meat__young-s-town__brand",
+      "department": "Noodles, Canned Goods & Cooking Staples",
+      "segment": "Canned Fish & Meat",
+      "brand": "Young's Town",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Young's Town Canned Fish & Meat Noodles, Canned Goods & Cooking Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "noodles-canned-goods-cooking-staples__canned-fish-meat__argentina__brand",
+      "department": "Noodles, Canned Goods & Cooking Staples",
+      "segment": "Canned Fish & Meat",
+      "brand": "Argentina",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Argentina Canned Fish & Meat Noodles, Canned Goods & Cooking Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "noodles-canned-goods-cooking-staples__canned-fish-meat__purefoods__brand",
+      "department": "Noodles, Canned Goods & Cooking Staples",
+      "segment": "Canned Fish & Meat",
+      "brand": "Purefoods",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Purefoods Canned Fish & Meat Noodles, Canned Goods & Cooking Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "noodles-canned-goods-cooking-staples__canned-fish-meat__cdo__brand",
+      "department": "Noodles, Canned Goods & Cooking Staples",
+      "segment": "Canned Fish & Meat",
+      "brand": "CDO",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "CDO Canned Fish & Meat Noodles, Canned Goods & Cooking Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "noodles-canned-goods-cooking-staples__canned-fish-meat__highland__brand",
+      "department": "Noodles, Canned Goods & Cooking Staples",
+      "segment": "Canned Fish & Meat",
+      "brand": "Highland",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Highland Canned Fish & Meat Noodles, Canned Goods & Cooking Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "noodles-canned-goods-cooking-staples__canned-fish-meat__san-marino__brand",
+      "department": "Noodles, Canned Goods & Cooking Staples",
+      "segment": "Canned Fish & Meat",
+      "brand": "San Marino",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "San Marino Canned Fish & Meat Noodles, Canned Goods & Cooking Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "noodles-canned-goods-cooking-staples__canned-fish-meat__pampanga-s-best__brand",
+      "department": "Noodles, Canned Goods & Cooking Staples",
+      "segment": "Canned Fish & Meat",
+      "brand": "Pampanga's Best",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Pampanga's Best Canned Fish & Meat Noodles, Canned Goods & Cooking Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "noodles-canned-goods-cooking-staples__canned-fish-meat__holiday__brand",
+      "department": "Noodles, Canned Goods & Cooking Staples",
+      "segment": "Canned Fish & Meat",
+      "brand": "Holiday",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Holiday Canned Fish & Meat Noodles, Canned Goods & Cooking Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "noodles-canned-goods-cooking-staples__canned-fish-meat__winner__brand",
+      "department": "Noodles, Canned Goods & Cooking Staples",
+      "segment": "Canned Fish & Meat",
+      "brand": "Winner",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Winner Canned Fish & Meat Noodles, Canned Goods & Cooking Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "noodles-canned-goods-cooking-staples__condiments-sauces__datu-puti__brand",
+      "department": "Noodles, Canned Goods & Cooking Staples",
+      "segment": "Condiments & Sauces",
+      "brand": "Datu Puti",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Datu Puti Condiments & Sauces Noodles, Canned Goods & Cooking Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "noodles-canned-goods-cooking-staples__condiments-sauces__silver-swan__brand",
+      "department": "Noodles, Canned Goods & Cooking Staples",
+      "segment": "Condiments & Sauces",
+      "brand": "Silver Swan",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Silver Swan Condiments & Sauces Noodles, Canned Goods & Cooking Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "noodles-canned-goods-cooking-staples__condiments-sauces__marca-pina__brand",
+      "department": "Noodles, Canned Goods & Cooking Staples",
+      "segment": "Condiments & Sauces",
+      "brand": "Marca Piña",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Marca Piña Condiments & Sauces Noodles, Canned Goods & Cooking Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "noodles-canned-goods-cooking-staples__condiments-sauces__ufc__brand",
+      "department": "Noodles, Canned Goods & Cooking Staples",
+      "segment": "Condiments & Sauces",
+      "brand": "UFC",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "UFC Condiments & Sauces Noodles, Canned Goods & Cooking Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "noodles-canned-goods-cooking-staples__condiments-sauces__del-monte__brand",
+      "department": "Noodles, Canned Goods & Cooking Staples",
+      "segment": "Condiments & Sauces",
+      "brand": "Del Monte",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Del Monte Condiments & Sauces Noodles, Canned Goods & Cooking Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "noodles-canned-goods-cooking-staples__condiments-sauces__mang-tomas__brand",
+      "department": "Noodles, Canned Goods & Cooking Staples",
+      "segment": "Condiments & Sauces",
+      "brand": "Mang Tomas",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Mang Tomas Condiments & Sauces Noodles, Canned Goods & Cooking Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "noodles-canned-goods-cooking-staples__condiments-sauces__knorr__brand",
+      "department": "Noodles, Canned Goods & Cooking Staples",
+      "segment": "Condiments & Sauces",
+      "brand": "Knorr",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Knorr Condiments & Sauces Noodles, Canned Goods & Cooking Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "noodles-canned-goods-cooking-staples__condiments-sauces__maggi__brand",
+      "department": "Noodles, Canned Goods & Cooking Staples",
+      "segment": "Condiments & Sauces",
+      "brand": "Maggi",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Maggi Condiments & Sauces Noodles, Canned Goods & Cooking Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "noodles-canned-goods-cooking-staples__condiments-sauces__mama-sita-s__brand",
+      "department": "Noodles, Canned Goods & Cooking Staples",
+      "segment": "Condiments & Sauces",
+      "brand": "Mama Sita's",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Mama Sita's Condiments & Sauces Noodles, Canned Goods & Cooking Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "noodles-canned-goods-cooking-staples__condiments-sauces__jufran__brand",
+      "department": "Noodles, Canned Goods & Cooking Staples",
+      "segment": "Condiments & Sauces",
+      "brand": "Jufran",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Jufran Condiments & Sauces Noodles, Canned Goods & Cooking Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "noodles-canned-goods-cooking-staples__condiments-sauces__clara-ole__brand",
+      "department": "Noodles, Canned Goods & Cooking Staples",
+      "segment": "Condiments & Sauces",
+      "brand": "Clara Olé",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Clara Olé Condiments & Sauces Noodles, Canned Goods & Cooking Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "noodles-canned-goods-cooking-staples__cooking-oil-sugar-dairy__minola__brand",
+      "department": "Noodles, Canned Goods & Cooking Staples",
+      "segment": "Cooking Oil, Sugar & Dairy",
+      "brand": "Minola",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Minola Cooking Oil, Sugar & Dairy Noodles, Canned Goods & Cooking Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "noodles-canned-goods-cooking-staples__cooking-oil-sugar-dairy__baguio-oil__brand",
+      "department": "Noodles, Canned Goods & Cooking Staples",
+      "segment": "Cooking Oil, Sugar & Dairy",
+      "brand": "Baguio Oil",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Baguio Oil Cooking Oil, Sugar & Dairy Noodles, Canned Goods & Cooking Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "noodles-canned-goods-cooking-staples__cooking-oil-sugar-dairy__jolly__brand",
+      "department": "Noodles, Canned Goods & Cooking Staples",
+      "segment": "Cooking Oil, Sugar & Dairy",
+      "brand": "Jolly",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Jolly Cooking Oil, Sugar & Dairy Noodles, Canned Goods & Cooking Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "noodles-canned-goods-cooking-staples__cooking-oil-sugar-dairy__golden-fiesta__brand",
+      "department": "Noodles, Canned Goods & Cooking Staples",
+      "segment": "Cooking Oil, Sugar & Dairy",
+      "brand": "Golden Fiesta",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Golden Fiesta Cooking Oil, Sugar & Dairy Noodles, Canned Goods & Cooking Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "noodles-canned-goods-cooking-staples__cooking-oil-sugar-dairy__victoria__brand",
+      "department": "Noodles, Canned Goods & Cooking Staples",
+      "segment": "Cooking Oil, Sugar & Dairy",
+      "brand": "Victoria",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Victoria Cooking Oil, Sugar & Dairy Noodles, Canned Goods & Cooking Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "noodles-canned-goods-cooking-staples__cooking-oil-sugar-dairy__star-margarine__brand",
+      "department": "Noodles, Canned Goods & Cooking Staples",
+      "segment": "Cooking Oil, Sugar & Dairy",
+      "brand": "Star Margarine",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Star Margarine Cooking Oil, Sugar & Dairy Noodles, Canned Goods & Cooking Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "noodles-canned-goods-cooking-staples__cooking-oil-sugar-dairy__dari-creme__brand",
+      "department": "Noodles, Canned Goods & Cooking Staples",
+      "segment": "Cooking Oil, Sugar & Dairy",
+      "brand": "Dari Creme",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Dari Creme Cooking Oil, Sugar & Dairy Noodles, Canned Goods & Cooking Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "noodles-canned-goods-cooking-staples__cooking-oil-sugar-dairy__eden__brand",
+      "department": "Noodles, Canned Goods & Cooking Staples",
+      "segment": "Cooking Oil, Sugar & Dairy",
+      "brand": "Eden",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Eden Cooking Oil, Sugar & Dairy Noodles, Canned Goods & Cooking Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "noodles-canned-goods-cooking-staples__cooking-oil-sugar-dairy__cheez-whiz__brand",
+      "department": "Noodles, Canned Goods & Cooking Staples",
+      "segment": "Cooking Oil, Sugar & Dairy",
+      "brand": "Cheez Whiz",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Cheez Whiz Cooking Oil, Sugar & Dairy Noodles, Canned Goods & Cooking Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "noodles-canned-goods-cooking-staples__cooking-oil-sugar-dairy__magnolia__brand",
+      "department": "Noodles, Canned Goods & Cooking Staples",
+      "segment": "Cooking Oil, Sugar & Dairy",
+      "brand": "Magnolia",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Magnolia Cooking Oil, Sugar & Dairy Noodles, Canned Goods & Cooking Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "noodles-canned-goods-cooking-staples__cooking-oil-sugar-dairy__alaska__brand",
+      "department": "Noodles, Canned Goods & Cooking Staples",
+      "segment": "Cooking Oil, Sugar & Dairy",
+      "brand": "Alaska",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Alaska Cooking Oil, Sugar & Dairy Noodles, Canned Goods & Cooking Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "noodles-canned-goods-cooking-staples__cooking-oil-sugar-dairy__carnation__brand",
+      "department": "Noodles, Canned Goods & Cooking Staples",
+      "segment": "Cooking Oil, Sugar & Dairy",
+      "brand": "Carnation",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Carnation Cooking Oil, Sugar & Dairy Noodles, Canned Goods & Cooking Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "noodles-canned-goods-cooking-staples__cooking-oil-sugar-dairy__cow-bell__brand",
+      "department": "Noodles, Canned Goods & Cooking Staples",
+      "segment": "Cooking Oil, Sugar & Dairy",
+      "brand": "Cow Bell",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Cow Bell Cooking Oil, Sugar & Dairy Noodles, Canned Goods & Cooking Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "noodles-canned-goods-cooking-staples__cooking-oil-sugar-dairy__angel__brand",
+      "department": "Noodles, Canned Goods & Cooking Staples",
+      "segment": "Cooking Oil, Sugar & Dairy",
+      "brand": "Angel",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Angel Cooking Oil, Sugar & Dairy Noodles, Canned Goods & Cooking Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "noodles-canned-goods-cooking-staples__cooking-oil-sugar-dairy__jolly-cow__brand",
+      "department": "Noodles, Canned Goods & Cooking Staples",
+      "segment": "Cooking Oil, Sugar & Dairy",
+      "brand": "Jolly Cow",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Jolly Cow Cooking Oil, Sugar & Dairy Noodles, Canned Goods & Cooking Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "noodles-canned-goods-cooking-staples__cooking-oil-sugar-dairy__birch-tree__brand",
+      "department": "Noodles, Canned Goods & Cooking Staples",
+      "segment": "Cooking Oil, Sugar & Dairy",
+      "brand": "Birch Tree",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Birch Tree Cooking Oil, Sugar & Dairy Noodles, Canned Goods & Cooking Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "noodles-canned-goods-cooking-staples__cooking-oil-sugar-dairy__bear-brand__brand",
+      "department": "Noodles, Canned Goods & Cooking Staples",
+      "segment": "Cooking Oil, Sugar & Dairy",
+      "brand": "Bear Brand",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Bear Brand Cooking Oil, Sugar & Dairy Noodles, Canned Goods & Cooking Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "noodles-canned-goods-cooking-staples__cooking-oil-sugar-dairy__nido__brand",
+      "department": "Noodles, Canned Goods & Cooking Staples",
+      "segment": "Cooking Oil, Sugar & Dairy",
+      "brand": "Nido",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Nido Cooking Oil, Sugar & Dairy Noodles, Canned Goods & Cooking Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "noodles-canned-goods-cooking-staples__cooking-oil-sugar-dairy__lactum__brand",
+      "department": "Noodles, Canned Goods & Cooking Staples",
+      "segment": "Cooking Oil, Sugar & Dairy",
+      "brand": "Lactum",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Lactum Cooking Oil, Sugar & Dairy Noodles, Canned Goods & Cooking Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "noodles-canned-goods-cooking-staples__cooking-oil-sugar-dairy__bonakid__brand",
+      "department": "Noodles, Canned Goods & Cooking Staples",
+      "segment": "Cooking Oil, Sugar & Dairy",
+      "brand": "Bonakid",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Bonakid Cooking Oil, Sugar & Dairy Noodles, Canned Goods & Cooking Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "snacks-biscuits-bakery-staples__chips-savory-snacks__oishi__brand",
+      "department": "Snacks, Biscuits & Bakery Staples",
+      "segment": "Chips & Savory Snacks",
+      "brand": "Oishi",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Oishi Chips & Savory Snacks Snacks, Biscuits & Bakery Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "snacks-biscuits-bakery-staples__chips-savory-snacks__jack-n-jill__brand",
+      "department": "Snacks, Biscuits & Bakery Staples",
+      "segment": "Chips & Savory Snacks",
+      "brand": "Jack 'n Jill",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Jack 'n Jill Chips & Savory Snacks Snacks, Biscuits & Bakery Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "snacks-biscuits-bakery-staples__chips-savory-snacks__jack-n-jill__piattos",
+      "department": "Snacks, Biscuits & Bakery Staples",
+      "segment": "Chips & Savory Snacks",
+      "brand": "Jack 'n Jill",
+      "product_line": "Piattos",
+      "entry_kind": "product_line",
+      "search_terms": "Jack 'n Jill Piattos Chips & Savory Snacks Snacks, Biscuits & Bakery Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "snacks-biscuits-bakery-staples__chips-savory-snacks__jack-n-jill__nova",
+      "department": "Snacks, Biscuits & Bakery Staples",
+      "segment": "Chips & Savory Snacks",
+      "brand": "Jack 'n Jill",
+      "product_line": "Nova",
+      "entry_kind": "product_line",
+      "search_terms": "Jack 'n Jill Nova Chips & Savory Snacks Snacks, Biscuits & Bakery Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "snacks-biscuits-bakery-staples__chips-savory-snacks__jack-n-jill__chippy",
+      "department": "Snacks, Biscuits & Bakery Staples",
+      "segment": "Chips & Savory Snacks",
+      "brand": "Jack 'n Jill",
+      "product_line": "Chippy",
+      "entry_kind": "product_line",
+      "search_terms": "Jack 'n Jill Chippy Chips & Savory Snacks Snacks, Biscuits & Bakery Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "snacks-biscuits-bakery-staples__chips-savory-snacks__jack-n-jill__vcut",
+      "department": "Snacks, Biscuits & Bakery Staples",
+      "segment": "Chips & Savory Snacks",
+      "brand": "Jack 'n Jill",
+      "product_line": "Vcut",
+      "entry_kind": "product_line",
+      "search_terms": "Jack 'n Jill Vcut Chips & Savory Snacks Snacks, Biscuits & Bakery Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "snacks-biscuits-bakery-staples__chips-savory-snacks__leslie-s__brand",
+      "department": "Snacks, Biscuits & Bakery Staples",
+      "segment": "Chips & Savory Snacks",
+      "brand": "Leslie's",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Leslie's Chips & Savory Snacks Snacks, Biscuits & Bakery Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "snacks-biscuits-bakery-staples__chips-savory-snacks__leslie-s__clover",
+      "department": "Snacks, Biscuits & Bakery Staples",
+      "segment": "Chips & Savory Snacks",
+      "brand": "Leslie's",
+      "product_line": "Clover",
+      "entry_kind": "product_line",
+      "search_terms": "Leslie's Clover Chips & Savory Snacks Snacks, Biscuits & Bakery Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "snacks-biscuits-bakery-staples__chips-savory-snacks__leslie-s__cheezy",
+      "department": "Snacks, Biscuits & Bakery Staples",
+      "segment": "Chips & Savory Snacks",
+      "brand": "Leslie's",
+      "product_line": "Cheezy",
+      "entry_kind": "product_line",
+      "search_terms": "Leslie's Cheezy Chips & Savory Snacks Snacks, Biscuits & Bakery Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "snacks-biscuits-bakery-staples__chips-savory-snacks__regent__brand",
+      "department": "Snacks, Biscuits & Bakery Staples",
+      "segment": "Chips & Savory Snacks",
+      "brand": "Regent",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Regent Chips & Savory Snacks Snacks, Biscuits & Bakery Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "snacks-biscuits-bakery-staples__chips-savory-snacks__boy-bawang__brand",
+      "department": "Snacks, Biscuits & Bakery Staples",
+      "segment": "Chips & Savory Snacks",
+      "brand": "Boy Bawang",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Boy Bawang Chips & Savory Snacks Snacks, Biscuits & Bakery Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "snacks-biscuits-bakery-staples__chips-savory-snacks__ding-dong__brand",
+      "department": "Snacks, Biscuits & Bakery Staples",
+      "segment": "Chips & Savory Snacks",
+      "brand": "Ding Dong",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Ding Dong Chips & Savory Snacks Snacks, Biscuits & Bakery Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "snacks-biscuits-bakery-staples__chips-savory-snacks__nagaraya__brand",
+      "department": "Snacks, Biscuits & Bakery Staples",
+      "segment": "Chips & Savory Snacks",
+      "brand": "Nagaraya",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Nagaraya Chips & Savory Snacks Snacks, Biscuits & Bakery Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "snacks-biscuits-bakery-staples__chips-savory-snacks__tomi__brand",
+      "department": "Snacks, Biscuits & Bakery Staples",
+      "segment": "Chips & Savory Snacks",
+      "brand": "Tomi",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Tomi Chips & Savory Snacks Snacks, Biscuits & Bakery Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "snacks-biscuits-bakery-staples__chips-savory-snacks__pillows__brand",
+      "department": "Snacks, Biscuits & Bakery Staples",
+      "segment": "Chips & Savory Snacks",
+      "brand": "Pillows",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Pillows Chips & Savory Snacks Snacks, Biscuits & Bakery Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "snacks-biscuits-bakery-staples__biscuits-bread-bakery-chains__skyflakes__brand",
+      "department": "Snacks, Biscuits & Bakery Staples",
+      "segment": "Biscuits, Bread & Bakery Chains",
+      "brand": "SkyFlakes",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "SkyFlakes Biscuits, Bread & Bakery Chains Snacks, Biscuits & Bakery Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "snacks-biscuits-bakery-staples__biscuits-bread-bakery-chains__fita__brand",
+      "department": "Snacks, Biscuits & Bakery Staples",
+      "segment": "Biscuits, Bread & Bakery Chains",
+      "brand": "Fita",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Fita Biscuits, Bread & Bakery Chains Snacks, Biscuits & Bakery Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "snacks-biscuits-bakery-staples__biscuits-bread-bakery-chains__rebisco__brand",
+      "department": "Snacks, Biscuits & Bakery Staples",
+      "segment": "Biscuits, Bread & Bakery Chains",
+      "brand": "Rebisco",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Rebisco Biscuits, Bread & Bakery Chains Snacks, Biscuits & Bakery Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "snacks-biscuits-bakery-staples__biscuits-bread-bakery-chains__hansel__brand",
+      "department": "Snacks, Biscuits & Bakery Staples",
+      "segment": "Biscuits, Bread & Bakery Chains",
+      "brand": "Hansel",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Hansel Biscuits, Bread & Bakery Chains Snacks, Biscuits & Bakery Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "snacks-biscuits-bakery-staples__biscuits-bread-bakery-chains__cream-o__brand",
+      "department": "Snacks, Biscuits & Bakery Staples",
+      "segment": "Biscuits, Bread & Bakery Chains",
+      "brand": "Cream-O",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Cream-O Biscuits, Bread & Bakery Chains Snacks, Biscuits & Bakery Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "snacks-biscuits-bakery-staples__biscuits-bread-bakery-chains__oreo__brand",
+      "department": "Snacks, Biscuits & Bakery Staples",
+      "segment": "Biscuits, Bread & Bakery Chains",
+      "brand": "Oreo",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Oreo Biscuits, Bread & Bakery Chains Snacks, Biscuits & Bakery Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "snacks-biscuits-bakery-staples__biscuits-bread-bakery-chains__presto__brand",
+      "department": "Snacks, Biscuits & Bakery Staples",
+      "segment": "Biscuits, Bread & Bakery Chains",
+      "brand": "Presto",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Presto Biscuits, Bread & Bakery Chains Snacks, Biscuits & Bakery Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "snacks-biscuits-bakery-staples__biscuits-bread-bakery-chains__bingo__brand",
+      "department": "Snacks, Biscuits & Bakery Staples",
+      "segment": "Biscuits, Bread & Bakery Chains",
+      "brand": "Bingo",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Bingo Biscuits, Bread & Bakery Chains Snacks, Biscuits & Bakery Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "snacks-biscuits-bakery-staples__biscuits-bread-bakery-chains__magic-flakes__brand",
+      "department": "Snacks, Biscuits & Bakery Staples",
+      "segment": "Biscuits, Bread & Bakery Chains",
+      "brand": "Magic Flakes",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Magic Flakes Biscuits, Bread & Bakery Chains Snacks, Biscuits & Bakery Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "snacks-biscuits-bakery-staples__biscuits-bread-bakery-chains__monde__brand",
+      "department": "Snacks, Biscuits & Bakery Staples",
+      "segment": "Biscuits, Bread & Bakery Chains",
+      "brand": "Monde",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Monde Biscuits, Bread & Bakery Chains Snacks, Biscuits & Bakery Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "snacks-biscuits-bakery-staples__biscuits-bread-bakery-chains__nissin__brand",
+      "department": "Snacks, Biscuits & Bakery Staples",
+      "segment": "Biscuits, Bread & Bakery Chains",
+      "brand": "Nissin",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Nissin Biscuits, Bread & Bakery Chains Snacks, Biscuits & Bakery Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "snacks-biscuits-bakery-staples__biscuits-bread-bakery-chains__nissin__butter-coconut",
+      "department": "Snacks, Biscuits & Bakery Staples",
+      "segment": "Biscuits, Bread & Bakery Chains",
+      "brand": "Nissin",
+      "product_line": "Butter Coconut",
+      "entry_kind": "product_line",
+      "search_terms": "Nissin Butter Coconut Biscuits, Bread & Bakery Chains Snacks, Biscuits & Bakery Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "snacks-biscuits-bakery-staples__biscuits-bread-bakery-chains__nissin__wafer",
+      "department": "Snacks, Biscuits & Bakery Staples",
+      "segment": "Biscuits, Bread & Bakery Chains",
+      "brand": "Nissin",
+      "product_line": "Wafer",
+      "entry_kind": "product_line",
+      "search_terms": "Nissin Wafer Biscuits, Bread & Bakery Chains Snacks, Biscuits & Bakery Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "snacks-biscuits-bakery-staples__biscuits-bread-bakery-chains__gardenia__brand",
+      "department": "Snacks, Biscuits & Bakery Staples",
+      "segment": "Biscuits, Bread & Bakery Chains",
+      "brand": "Gardenia",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Gardenia Biscuits, Bread & Bakery Chains Snacks, Biscuits & Bakery Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "snacks-biscuits-bakery-staples__biscuits-bread-bakery-chains__marby__brand",
+      "department": "Snacks, Biscuits & Bakery Staples",
+      "segment": "Biscuits, Bread & Bakery Chains",
+      "brand": "Marby",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Marby Biscuits, Bread & Bakery Chains Snacks, Biscuits & Bakery Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "snacks-biscuits-bakery-staples__biscuits-bread-bakery-chains__julie-s-bakeshop__brand",
+      "department": "Snacks, Biscuits & Bakery Staples",
+      "segment": "Biscuits, Bread & Bakery Chains",
+      "brand": "Julie's Bakeshop",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Julie's Bakeshop Biscuits, Bread & Bakery Chains Snacks, Biscuits & Bakery Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "snacks-biscuits-bakery-staples__biscuits-bread-bakery-chains__goldilocks__brand",
+      "department": "Snacks, Biscuits & Bakery Staples",
+      "segment": "Biscuits, Bread & Bakery Chains",
+      "brand": "Goldilocks",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Goldilocks Biscuits, Bread & Bakery Chains Snacks, Biscuits & Bakery Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "snacks-biscuits-bakery-staples__biscuits-bread-bakery-chains__red-ribbon__brand",
+      "department": "Snacks, Biscuits & Bakery Staples",
+      "segment": "Biscuits, Bread & Bakery Chains",
+      "brand": "Red Ribbon",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Red Ribbon Biscuits, Bread & Bakery Chains Snacks, Biscuits & Bakery Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "snacks-biscuits-bakery-staples__biscuits-bread-bakery-chains__pan-de-manila__brand",
+      "department": "Snacks, Biscuits & Bakery Staples",
+      "segment": "Biscuits, Bread & Bakery Chains",
+      "brand": "Pan de Manila",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Pan de Manila Biscuits, Bread & Bakery Chains Snacks, Biscuits & Bakery Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "snacks-biscuits-bakery-staples__candies-chocolates__maxx__brand",
+      "department": "Snacks, Biscuits & Bakery Staples",
+      "segment": "Candies & Chocolates",
+      "brand": "Maxx",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Maxx Candies & Chocolates Snacks, Biscuits & Bakery Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "snacks-biscuits-bakery-staples__candies-chocolates__snow-bear__brand",
+      "department": "Snacks, Biscuits & Bakery Staples",
+      "segment": "Candies & Chocolates",
+      "brand": "Snow Bear",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Snow Bear Candies & Chocolates Snacks, Biscuits & Bakery Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "snacks-biscuits-bakery-staples__candies-chocolates__mentos__brand",
+      "department": "Snacks, Biscuits & Bakery Staples",
+      "segment": "Candies & Chocolates",
+      "brand": "Mentos",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Mentos Candies & Chocolates Snacks, Biscuits & Bakery Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "snacks-biscuits-bakery-staples__candies-chocolates__judge__brand",
+      "department": "Snacks, Biscuits & Bakery Staples",
+      "segment": "Candies & Chocolates",
+      "brand": "Judge",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Judge Candies & Chocolates Snacks, Biscuits & Bakery Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "snacks-biscuits-bakery-staples__candies-chocolates__doublemint__brand",
+      "department": "Snacks, Biscuits & Bakery Staples",
+      "segment": "Candies & Chocolates",
+      "brand": "Doublemint",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Doublemint Candies & Chocolates Snacks, Biscuits & Bakery Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "snacks-biscuits-bakery-staples__candies-chocolates__fres__brand",
+      "department": "Snacks, Biscuits & Bakery Staples",
+      "segment": "Candies & Chocolates",
+      "brand": "Fres",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Fres Candies & Chocolates Snacks, Biscuits & Bakery Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "snacks-biscuits-bakery-staples__candies-chocolates__goya__brand",
+      "department": "Snacks, Biscuits & Bakery Staples",
+      "segment": "Candies & Chocolates",
+      "brand": "Goya",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Goya Candies & Chocolates Snacks, Biscuits & Bakery Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "snacks-biscuits-bakery-staples__candies-chocolates__cloud-9__brand",
+      "department": "Snacks, Biscuits & Bakery Staples",
+      "segment": "Candies & Chocolates",
+      "brand": "Cloud 9",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Cloud 9 Candies & Chocolates Snacks, Biscuits & Bakery Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "snacks-biscuits-bakery-staples__candies-chocolates__choc-nut__brand",
+      "department": "Snacks, Biscuits & Bakery Staples",
+      "segment": "Candies & Chocolates",
+      "brand": "Choc Nut",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Choc Nut Candies & Chocolates Snacks, Biscuits & Bakery Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "snacks-biscuits-bakery-staples__candies-chocolates__hany__brand",
+      "department": "Snacks, Biscuits & Bakery Staples",
+      "segment": "Candies & Chocolates",
+      "brand": "Hany",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Hany Candies & Chocolates Snacks, Biscuits & Bakery Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "snacks-biscuits-bakery-staples__candies-chocolates__flat-tops__brand",
+      "department": "Snacks, Biscuits & Bakery Staples",
+      "segment": "Candies & Chocolates",
+      "brand": "Flat Tops",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Flat Tops Candies & Chocolates Snacks, Biscuits & Bakery Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "snacks-biscuits-bakery-staples__candies-chocolates__nips__brand",
+      "department": "Snacks, Biscuits & Bakery Staples",
+      "segment": "Candies & Chocolates",
+      "brand": "Nips",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Nips Candies & Chocolates Snacks, Biscuits & Bakery Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "snacks-biscuits-bakery-staples__candies-chocolates__toblerone__brand",
+      "department": "Snacks, Biscuits & Bakery Staples",
+      "segment": "Candies & Chocolates",
+      "brand": "Toblerone",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Toblerone Candies & Chocolates Snacks, Biscuits & Bakery Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "snacks-biscuits-bakery-staples__candies-chocolates__cadbury__brand",
+      "department": "Snacks, Biscuits & Bakery Staples",
+      "segment": "Candies & Chocolates",
+      "brand": "Cadbury",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Cadbury Candies & Chocolates Snacks, Biscuits & Bakery Staples",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "personal-care-hygiene__soap-body-wash__safeguard__brand",
+      "department": "Personal Care & Hygiene",
+      "segment": "Soap & Body Wash",
+      "brand": "Safeguard",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Safeguard Soap & Body Wash Personal Care & Hygiene",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "personal-care-hygiene__soap-body-wash__dove__brand",
+      "department": "Personal Care & Hygiene",
+      "segment": "Soap & Body Wash",
+      "brand": "Dove",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Dove Soap & Body Wash Personal Care & Hygiene",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "personal-care-hygiene__soap-body-wash__palmolive__brand",
+      "department": "Personal Care & Hygiene",
+      "segment": "Soap & Body Wash",
+      "brand": "Palmolive",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Palmolive Soap & Body Wash Personal Care & Hygiene",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "personal-care-hygiene__soap-body-wash__bioderm__brand",
+      "department": "Personal Care & Hygiene",
+      "segment": "Soap & Body Wash",
+      "brand": "Bioderm",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Bioderm Soap & Body Wash Personal Care & Hygiene",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "personal-care-hygiene__soap-body-wash__silka__brand",
+      "department": "Personal Care & Hygiene",
+      "segment": "Soap & Body Wash",
+      "brand": "Silka",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Silka Soap & Body Wash Personal Care & Hygiene",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "personal-care-hygiene__soap-body-wash__kojie-san__brand",
+      "department": "Personal Care & Hygiene",
+      "segment": "Soap & Body Wash",
+      "brand": "Kojie San",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Kojie San Soap & Body Wash Personal Care & Hygiene",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "personal-care-hygiene__soap-body-wash__johnsons__brand",
+      "department": "Personal Care & Hygiene",
+      "segment": "Soap & Body Wash",
+      "brand": "Johnsons",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Johnsons Soap & Body Wash Personal Care & Hygiene",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "personal-care-hygiene__soap-body-wash__tender-care__brand",
+      "department": "Personal Care & Hygiene",
+      "segment": "Soap & Body Wash",
+      "brand": "Tender Care",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Tender Care Soap & Body Wash Personal Care & Hygiene",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "personal-care-hygiene__soap-body-wash__irish-spring__brand",
+      "department": "Personal Care & Hygiene",
+      "segment": "Soap & Body Wash",
+      "brand": "Irish Spring",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Irish Spring Soap & Body Wash Personal Care & Hygiene",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "personal-care-hygiene__shampoo-hair-care__sunsilk__brand",
+      "department": "Personal Care & Hygiene",
+      "segment": "Shampoo & Hair Care",
+      "brand": "Sunsilk",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Sunsilk Shampoo & Hair Care Personal Care & Hygiene",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "personal-care-hygiene__shampoo-hair-care__head-shoulders__brand",
+      "department": "Personal Care & Hygiene",
+      "segment": "Shampoo & Hair Care",
+      "brand": "Head & Shoulders",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Head & Shoulders Shampoo & Hair Care Personal Care & Hygiene",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "personal-care-hygiene__shampoo-hair-care__pantene__brand",
+      "department": "Personal Care & Hygiene",
+      "segment": "Shampoo & Hair Care",
+      "brand": "Pantene",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Pantene Shampoo & Hair Care Personal Care & Hygiene",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "personal-care-hygiene__shampoo-hair-care__cream-silk__brand",
+      "department": "Personal Care & Hygiene",
+      "segment": "Shampoo & Hair Care",
+      "brand": "Cream Silk",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Cream Silk Shampoo & Hair Care Personal Care & Hygiene",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "personal-care-hygiene__shampoo-hair-care__palmolive__brand",
+      "department": "Personal Care & Hygiene",
+      "segment": "Shampoo & Hair Care",
+      "brand": "Palmolive",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Palmolive Shampoo & Hair Care Personal Care & Hygiene",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "personal-care-hygiene__shampoo-hair-care__clear__brand",
+      "department": "Personal Care & Hygiene",
+      "segment": "Shampoo & Hair Care",
+      "brand": "Clear",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Clear Shampoo & Hair Care Personal Care & Hygiene",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "personal-care-hygiene__shampoo-hair-care__dove__brand",
+      "department": "Personal Care & Hygiene",
+      "segment": "Shampoo & Hair Care",
+      "brand": "Dove",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Dove Shampoo & Hair Care Personal Care & Hygiene",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "personal-care-hygiene__shampoo-hair-care__gard__brand",
+      "department": "Personal Care & Hygiene",
+      "segment": "Shampoo & Hair Care",
+      "brand": "Gard",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Gard Shampoo & Hair Care Personal Care & Hygiene",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "personal-care-hygiene__shampoo-hair-care__hana__brand",
+      "department": "Personal Care & Hygiene",
+      "segment": "Shampoo & Hair Care",
+      "brand": "Hana",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Hana Shampoo & Hair Care Personal Care & Hygiene",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "personal-care-hygiene__oral-care-deodorant__colgate__brand",
+      "department": "Personal Care & Hygiene",
+      "segment": "Oral Care & Deodorant",
+      "brand": "Colgate",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Colgate Oral Care & Deodorant Personal Care & Hygiene",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "personal-care-hygiene__oral-care-deodorant__close-up__brand",
+      "department": "Personal Care & Hygiene",
+      "segment": "Oral Care & Deodorant",
+      "brand": "Close-Up",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Close-Up Oral Care & Deodorant Personal Care & Hygiene",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "personal-care-hygiene__oral-care-deodorant__hapee__brand",
+      "department": "Personal Care & Hygiene",
+      "segment": "Oral Care & Deodorant",
+      "brand": "Hapee",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Hapee Oral Care & Deodorant Personal Care & Hygiene",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "personal-care-hygiene__oral-care-deodorant__sensodyne__brand",
+      "department": "Personal Care & Hygiene",
+      "segment": "Oral Care & Deodorant",
+      "brand": "Sensodyne",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Sensodyne Oral Care & Deodorant Personal Care & Hygiene",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "personal-care-hygiene__oral-care-deodorant__listerine__brand",
+      "department": "Personal Care & Hygiene",
+      "segment": "Oral Care & Deodorant",
+      "brand": "Listerine",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Listerine Oral Care & Deodorant Personal Care & Hygiene",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "personal-care-hygiene__oral-care-deodorant__rexona__brand",
+      "department": "Personal Care & Hygiene",
+      "segment": "Oral Care & Deodorant",
+      "brand": "Rexona",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Rexona Oral Care & Deodorant Personal Care & Hygiene",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "personal-care-hygiene__oral-care-deodorant__dove__brand",
+      "department": "Personal Care & Hygiene",
+      "segment": "Oral Care & Deodorant",
+      "brand": "Dove",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Dove Oral Care & Deodorant Personal Care & Hygiene",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "personal-care-hygiene__oral-care-deodorant__nivea__brand",
+      "department": "Personal Care & Hygiene",
+      "segment": "Oral Care & Deodorant",
+      "brand": "Nivea",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Nivea Oral Care & Deodorant Personal Care & Hygiene",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "personal-care-hygiene__oral-care-deodorant__axe__brand",
+      "department": "Personal Care & Hygiene",
+      "segment": "Oral Care & Deodorant",
+      "brand": "Axe",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Axe Oral Care & Deodorant Personal Care & Hygiene",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "personal-care-hygiene__oral-care-deodorant__tawas__brand",
+      "department": "Personal Care & Hygiene",
+      "segment": "Oral Care & Deodorant",
+      "brand": "Tawas",
+      "product_line": "",
+      "entry_kind": "generic",
+      "search_terms": "Tawas Oral Care & Deodorant Personal Care & Hygiene",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "personal-care-hygiene__oral-care-deodorant__tawas__generic-local-packs",
+      "department": "Personal Care & Hygiene",
+      "segment": "Oral Care & Deodorant",
+      "brand": "Tawas",
+      "product_line": "generic/local packs",
+      "entry_kind": "generic",
+      "search_terms": "Tawas generic/local packs Oral Care & Deodorant Personal Care & Hygiene",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "personal-care-hygiene__skin-feminine-baby-care__eskinol__brand",
+      "department": "Personal Care & Hygiene",
+      "segment": "Skin, Feminine & Baby Care",
+      "brand": "Eskinol",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Eskinol Skin, Feminine & Baby Care Personal Care & Hygiene",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "personal-care-hygiene__skin-feminine-baby-care__pond-s__brand",
+      "department": "Personal Care & Hygiene",
+      "segment": "Skin, Feminine & Baby Care",
+      "brand": "Pond's",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Pond's Skin, Feminine & Baby Care Personal Care & Hygiene",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "personal-care-hygiene__skin-feminine-baby-care__master__brand",
+      "department": "Personal Care & Hygiene",
+      "segment": "Skin, Feminine & Baby Care",
+      "brand": "Master",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Master Skin, Feminine & Baby Care Personal Care & Hygiene",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "personal-care-hygiene__skin-feminine-baby-care__gatsby__brand",
+      "department": "Personal Care & Hygiene",
+      "segment": "Skin, Feminine & Baby Care",
+      "brand": "Gatsby",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Gatsby Skin, Feminine & Baby Care Personal Care & Hygiene",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "personal-care-hygiene__skin-feminine-baby-care__bench__brand",
+      "department": "Personal Care & Hygiene",
+      "segment": "Skin, Feminine & Baby Care",
+      "brand": "Bench",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Bench Skin, Feminine & Baby Care Personal Care & Hygiene",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "personal-care-hygiene__skin-feminine-baby-care__bench__colognes",
+      "department": "Personal Care & Hygiene",
+      "segment": "Skin, Feminine & Baby Care",
+      "brand": "Bench",
+      "product_line": "colognes",
+      "entry_kind": "product_line",
+      "search_terms": "Bench colognes Skin, Feminine & Baby Care Personal Care & Hygiene",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "personal-care-hygiene__skin-feminine-baby-care__bench__gels",
+      "department": "Personal Care & Hygiene",
+      "segment": "Skin, Feminine & Baby Care",
+      "brand": "Bench",
+      "product_line": "gels",
+      "entry_kind": "product_line",
+      "search_terms": "Bench gels Skin, Feminine & Baby Care Personal Care & Hygiene",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "personal-care-hygiene__skin-feminine-baby-care__juicy-cologne__brand",
+      "department": "Personal Care & Hygiene",
+      "segment": "Skin, Feminine & Baby Care",
+      "brand": "Juicy Cologne",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Juicy Cologne Skin, Feminine & Baby Care Personal Care & Hygiene",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "personal-care-hygiene__skin-feminine-baby-care__modess__brand",
+      "department": "Personal Care & Hygiene",
+      "segment": "Skin, Feminine & Baby Care",
+      "brand": "Modess",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Modess Skin, Feminine & Baby Care Personal Care & Hygiene",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "personal-care-hygiene__skin-feminine-baby-care__whisper__brand",
+      "department": "Personal Care & Hygiene",
+      "segment": "Skin, Feminine & Baby Care",
+      "brand": "Whisper",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Whisper Skin, Feminine & Baby Care Personal Care & Hygiene",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "personal-care-hygiene__skin-feminine-baby-care__sisters__brand",
+      "department": "Personal Care & Hygiene",
+      "segment": "Skin, Feminine & Baby Care",
+      "brand": "Sisters",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Sisters Skin, Feminine & Baby Care Personal Care & Hygiene",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "personal-care-hygiene__skin-feminine-baby-care__charmee__brand",
+      "department": "Personal Care & Hygiene",
+      "segment": "Skin, Feminine & Baby Care",
+      "brand": "Charmee",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Charmee Skin, Feminine & Baby Care Personal Care & Hygiene",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "personal-care-hygiene__skin-feminine-baby-care__eq__brand",
+      "department": "Personal Care & Hygiene",
+      "segment": "Skin, Feminine & Baby Care",
+      "brand": "EQ",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "EQ Skin, Feminine & Baby Care Personal Care & Hygiene",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "personal-care-hygiene__skin-feminine-baby-care__pampers__brand",
+      "department": "Personal Care & Hygiene",
+      "segment": "Skin, Feminine & Baby Care",
+      "brand": "Pampers",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Pampers Skin, Feminine & Baby Care Personal Care & Hygiene",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "personal-care-hygiene__skin-feminine-baby-care__huggies__brand",
+      "department": "Personal Care & Hygiene",
+      "segment": "Skin, Feminine & Baby Care",
+      "brand": "Huggies",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Huggies Skin, Feminine & Baby Care Personal Care & Hygiene",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "personal-care-hygiene__skin-feminine-baby-care__mamypoko__brand",
+      "department": "Personal Care & Hygiene",
+      "segment": "Skin, Feminine & Baby Care",
+      "brand": "Mamypoko",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Mamypoko Skin, Feminine & Baby Care Personal Care & Hygiene",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "household-laundry-everyday-essentials__laundry-dishwashing__surf__brand",
+      "department": "Household, Laundry & Everyday Essentials",
+      "segment": "Laundry & Dishwashing",
+      "brand": "Surf",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Surf Laundry & Dishwashing Household, Laundry & Everyday Essentials",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "household-laundry-everyday-essentials__laundry-dishwashing__tide__brand",
+      "department": "Household, Laundry & Everyday Essentials",
+      "segment": "Laundry & Dishwashing",
+      "brand": "Tide",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Tide Laundry & Dishwashing Household, Laundry & Everyday Essentials",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "household-laundry-everyday-essentials__laundry-dishwashing__ariel__brand",
+      "department": "Household, Laundry & Everyday Essentials",
+      "segment": "Laundry & Dishwashing",
+      "brand": "Ariel",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Ariel Laundry & Dishwashing Household, Laundry & Everyday Essentials",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "household-laundry-everyday-essentials__laundry-dishwashing__breeze__brand",
+      "department": "Household, Laundry & Everyday Essentials",
+      "segment": "Laundry & Dishwashing",
+      "brand": "Breeze",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Breeze Laundry & Dishwashing Household, Laundry & Everyday Essentials",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "household-laundry-everyday-essentials__laundry-dishwashing__champion__brand",
+      "department": "Household, Laundry & Everyday Essentials",
+      "segment": "Laundry & Dishwashing",
+      "brand": "Champion",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Champion Laundry & Dishwashing Household, Laundry & Everyday Essentials",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "household-laundry-everyday-essentials__laundry-dishwashing__pride__brand",
+      "department": "Household, Laundry & Everyday Essentials",
+      "segment": "Laundry & Dishwashing",
+      "brand": "Pride",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Pride Laundry & Dishwashing Household, Laundry & Everyday Essentials",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "household-laundry-everyday-essentials__laundry-dishwashing__wings__brand",
+      "department": "Household, Laundry & Everyday Essentials",
+      "segment": "Laundry & Dishwashing",
+      "brand": "Wings",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Wings Laundry & Dishwashing Household, Laundry & Everyday Essentials",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "household-laundry-everyday-essentials__laundry-dishwashing__calla__brand",
+      "department": "Household, Laundry & Everyday Essentials",
+      "segment": "Laundry & Dishwashing",
+      "brand": "Calla",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Calla Laundry & Dishwashing Household, Laundry & Everyday Essentials",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "household-laundry-everyday-essentials__laundry-dishwashing__zonrox__brand",
+      "department": "Household, Laundry & Everyday Essentials",
+      "segment": "Laundry & Dishwashing",
+      "brand": "Zonrox",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Zonrox Laundry & Dishwashing Household, Laundry & Everyday Essentials",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "household-laundry-everyday-essentials__laundry-dishwashing__downy__brand",
+      "department": "Household, Laundry & Everyday Essentials",
+      "segment": "Laundry & Dishwashing",
+      "brand": "Downy",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Downy Laundry & Dishwashing Household, Laundry & Everyday Essentials",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "household-laundry-everyday-essentials__laundry-dishwashing__del__brand",
+      "department": "Household, Laundry & Everyday Essentials",
+      "segment": "Laundry & Dishwashing",
+      "brand": "Del",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Del Laundry & Dishwashing Household, Laundry & Everyday Essentials",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "household-laundry-everyday-essentials__laundry-dishwashing__joy__brand",
+      "department": "Household, Laundry & Everyday Essentials",
+      "segment": "Laundry & Dishwashing",
+      "brand": "Joy",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Joy Laundry & Dishwashing Household, Laundry & Everyday Essentials",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "household-laundry-everyday-essentials__laundry-dishwashing__smart__brand",
+      "department": "Household, Laundry & Everyday Essentials",
+      "segment": "Laundry & Dishwashing",
+      "brand": "Smart",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Smart Laundry & Dishwashing Household, Laundry & Everyday Essentials",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "household-laundry-everyday-essentials__paper-foil-pest-control__sanicare__brand",
+      "department": "Household, Laundry & Everyday Essentials",
+      "segment": "Paper, Foil & Pest Control",
+      "brand": "Sanicare",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Sanicare Paper, Foil & Pest Control Household, Laundry & Everyday Essentials",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "household-laundry-everyday-essentials__paper-foil-pest-control__femme__brand",
+      "department": "Household, Laundry & Everyday Essentials",
+      "segment": "Paper, Foil & Pest Control",
+      "brand": "Femme",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Femme Paper, Foil & Pest Control Household, Laundry & Everyday Essentials",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "household-laundry-everyday-essentials__paper-foil-pest-control__twins__brand",
+      "department": "Household, Laundry & Everyday Essentials",
+      "segment": "Paper, Foil & Pest Control",
+      "brand": "Twins",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Twins Paper, Foil & Pest Control Household, Laundry & Everyday Essentials",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "household-laundry-everyday-essentials__paper-foil-pest-control__reynolds__brand",
+      "department": "Household, Laundry & Everyday Essentials",
+      "segment": "Paper, Foil & Pest Control",
+      "brand": "Reynolds",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Reynolds Paper, Foil & Pest Control Household, Laundry & Everyday Essentials",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "household-laundry-everyday-essentials__paper-foil-pest-control__baygon__brand",
+      "department": "Household, Laundry & Everyday Essentials",
+      "segment": "Paper, Foil & Pest Control",
+      "brand": "Baygon",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Baygon Paper, Foil & Pest Control Household, Laundry & Everyday Essentials",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "household-laundry-everyday-essentials__paper-foil-pest-control__katol__brand",
+      "department": "Household, Laundry & Everyday Essentials",
+      "segment": "Paper, Foil & Pest Control",
+      "brand": "Katol",
+      "product_line": "",
+      "entry_kind": "generic",
+      "search_terms": "Katol Paper, Foil & Pest Control Household, Laundry & Everyday Essentials",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "household-laundry-everyday-essentials__paper-foil-pest-control__katol__lion-tiger",
+      "department": "Household, Laundry & Everyday Essentials",
+      "segment": "Paper, Foil & Pest Control",
+      "brand": "Katol",
+      "product_line": "Lion-Tiger",
+      "entry_kind": "generic",
+      "search_terms": "Katol Lion-Tiger Paper, Foil & Pest Control Household, Laundry & Everyday Essentials",
+      "regulatory_note": ""
+    },
+    {
+      "ref_key": "household-laundry-everyday-essentials__over-the-counter-store-counter-basics__biogesic__brand",
+      "department": "Household, Laundry & Everyday Essentials",
+      "segment": "Over-the-Counter & Store Counter Basics",
+      "brand": "Biogesic",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Biogesic Over-the-Counter & Store Counter Basics Household, Laundry & Everyday Essentials",
+      "regulatory_note": "Counter/OTC reference only · verify lawful sale and product details"
+    },
+    {
+      "ref_key": "household-laundry-everyday-essentials__over-the-counter-store-counter-basics__neozep__brand",
+      "department": "Household, Laundry & Everyday Essentials",
+      "segment": "Over-the-Counter & Store Counter Basics",
+      "brand": "Neozep",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Neozep Over-the-Counter & Store Counter Basics Household, Laundry & Everyday Essentials",
+      "regulatory_note": "Counter/OTC reference only · verify lawful sale and product details"
+    },
+    {
+      "ref_key": "household-laundry-everyday-essentials__over-the-counter-store-counter-basics__bioflu__brand",
+      "department": "Household, Laundry & Everyday Essentials",
+      "segment": "Over-the-Counter & Store Counter Basics",
+      "brand": "Bioflu",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Bioflu Over-the-Counter & Store Counter Basics Household, Laundry & Everyday Essentials",
+      "regulatory_note": "Counter/OTC reference only · verify lawful sale and product details"
+    },
+    {
+      "ref_key": "household-laundry-everyday-essentials__over-the-counter-store-counter-basics__alaxan__brand",
+      "department": "Household, Laundry & Everyday Essentials",
+      "segment": "Over-the-Counter & Store Counter Basics",
+      "brand": "Alaxan",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Alaxan Over-the-Counter & Store Counter Basics Household, Laundry & Everyday Essentials",
+      "regulatory_note": "Counter/OTC reference only · verify lawful sale and product details"
+    },
+    {
+      "ref_key": "household-laundry-everyday-essentials__over-the-counter-store-counter-basics__kremil-s__brand",
+      "department": "Household, Laundry & Everyday Essentials",
+      "segment": "Over-the-Counter & Store Counter Basics",
+      "brand": "Kremil-S",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Kremil-S Over-the-Counter & Store Counter Basics Household, Laundry & Everyday Essentials",
+      "regulatory_note": "Counter/OTC reference only · verify lawful sale and product details"
+    },
+    {
+      "ref_key": "household-laundry-everyday-essentials__over-the-counter-store-counter-basics__diatabs__brand",
+      "department": "Household, Laundry & Everyday Essentials",
+      "segment": "Over-the-Counter & Store Counter Basics",
+      "brand": "Diatabs",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Diatabs Over-the-Counter & Store Counter Basics Household, Laundry & Everyday Essentials",
+      "regulatory_note": "Counter/OTC reference only · verify lawful sale and product details"
+    },
+    {
+      "ref_key": "household-laundry-everyday-essentials__over-the-counter-store-counter-basics__medicol__brand",
+      "department": "Household, Laundry & Everyday Essentials",
+      "segment": "Over-the-Counter & Store Counter Basics",
+      "brand": "Medicol",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Medicol Over-the-Counter & Store Counter Basics Household, Laundry & Everyday Essentials",
+      "regulatory_note": "Counter/OTC reference only · verify lawful sale and product details"
+    },
+    {
+      "ref_key": "household-laundry-everyday-essentials__over-the-counter-store-counter-basics__solmux__brand",
+      "department": "Household, Laundry & Everyday Essentials",
+      "segment": "Over-the-Counter & Store Counter Basics",
+      "brand": "Solmux",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Solmux Over-the-Counter & Store Counter Basics Household, Laundry & Everyday Essentials",
+      "regulatory_note": "Counter/OTC reference only · verify lawful sale and product details"
+    },
+    {
+      "ref_key": "household-laundry-everyday-essentials__over-the-counter-store-counter-basics__dolfenal__brand",
+      "department": "Household, Laundry & Everyday Essentials",
+      "segment": "Over-the-Counter & Store Counter Basics",
+      "brand": "Dolfenal",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Dolfenal Over-the-Counter & Store Counter Basics Household, Laundry & Everyday Essentials",
+      "regulatory_note": "Counter/OTC reference only · verify lawful sale and product details"
+    },
+    {
+      "ref_key": "household-laundry-everyday-essentials__over-the-counter-store-counter-basics__efficascent-oil__brand",
+      "department": "Household, Laundry & Everyday Essentials",
+      "segment": "Over-the-Counter & Store Counter Basics",
+      "brand": "Efficascent Oil",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Efficascent Oil Over-the-Counter & Store Counter Basics Household, Laundry & Everyday Essentials",
+      "regulatory_note": "Counter/OTC reference only · verify lawful sale and product details"
+    },
+    {
+      "ref_key": "household-laundry-everyday-essentials__over-the-counter-store-counter-basics__katinko__brand",
+      "department": "Household, Laundry & Everyday Essentials",
+      "segment": "Over-the-Counter & Store Counter Basics",
+      "brand": "Katinko",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Katinko Over-the-Counter & Store Counter Basics Household, Laundry & Everyday Essentials",
+      "regulatory_note": "Counter/OTC reference only · verify lawful sale and product details"
+    },
+    {
+      "ref_key": "household-laundry-everyday-essentials__over-the-counter-store-counter-basics__white-flower__brand",
+      "department": "Household, Laundry & Everyday Essentials",
+      "segment": "Over-the-Counter & Store Counter Basics",
+      "brand": "White Flower",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "White Flower Over-the-Counter & Store Counter Basics Household, Laundry & Everyday Essentials",
+      "regulatory_note": "Counter/OTC reference only · verify lawful sale and product details"
+    },
+    {
+      "ref_key": "household-laundry-everyday-essentials__over-the-counter-store-counter-basics__vicks__brand",
+      "department": "Household, Laundry & Everyday Essentials",
+      "segment": "Over-the-Counter & Store Counter Basics",
+      "brand": "Vicks",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Vicks Over-the-Counter & Store Counter Basics Household, Laundry & Everyday Essentials",
+      "regulatory_note": "Counter/OTC reference only · verify lawful sale and product details"
+    },
+    {
+      "ref_key": "household-laundry-everyday-essentials__over-the-counter-store-counter-basics__band-aid__brand",
+      "department": "Household, Laundry & Everyday Essentials",
+      "segment": "Over-the-Counter & Store Counter Basics",
+      "brand": "Band-Aid",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Band-Aid Over-the-Counter & Store Counter Basics Household, Laundry & Everyday Essentials",
+      "regulatory_note": "Counter/OTC reference only · verify lawful sale and product details"
+    },
+    {
+      "ref_key": "household-laundry-everyday-essentials__over-the-counter-store-counter-basics__eveready__brand",
+      "department": "Household, Laundry & Everyday Essentials",
+      "segment": "Over-the-Counter & Store Counter Basics",
+      "brand": "Eveready",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Eveready Over-the-Counter & Store Counter Basics Household, Laundry & Everyday Essentials",
+      "regulatory_note": "Counter/OTC reference only · verify lawful sale and product details"
+    },
+    {
+      "ref_key": "household-laundry-everyday-essentials__over-the-counter-store-counter-basics__energizer__brand",
+      "department": "Household, Laundry & Everyday Essentials",
+      "segment": "Over-the-Counter & Store Counter Basics",
+      "brand": "Energizer",
+      "product_line": "",
+      "entry_kind": "brand",
+      "search_terms": "Energizer Over-the-Counter & Store Counter Basics Household, Laundry & Everyday Essentials",
+      "regulatory_note": "Counter/OTC reference only · verify lawful sale and product details"
+    }
+  ]
+}
