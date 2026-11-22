@@ -4,7 +4,7 @@ import {CATEGORY_ORDER,categoryOf,groupCatalog,suggestCategory,bestCatalogDispla
 import {cropAvatar} from './avatar-crop.js';
 import {addReferenceEvidence, extractPack, fetchReferenceDetails, referencePrice, referencePriceDate, safeReferenceUrl, safeRetailProductImage, searchPublicProducts} from './product-assist.js';
 import {captureProductFrame, photoQuality, readBarcodeFromPhoto, readProductLabel, scanQualitySampler} from './scan-assist.js';
-import {openProductProposal} from './staff-product-drafts.js?v=65';
+import {openProductProposal} from './staff-product-drafts.js?v=66';
 import {postedUnitEvidence,receiptSuggestions,receiptArithmeticHints,costComparison} from './receipt-cost-assist.js?v=49';
 import {createSavedBarcodeScans, savedBarcodeKey} from './saved-barcode-scans.js';
 import {rankBrandDirectory} from './brand-directory-v57.js';

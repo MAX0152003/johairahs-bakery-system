@@ -36,7 +36,8 @@ test('Autonomous background catalog worker uses Owner directory and verified ima
  assert.match(worker,/background: true, classify, references/);
  assert.match(source,/johairahs-bakery-ai-preview\.onrender\.com\/api\/public-image/);
  assert.match(source,/johairahs-bakery-system\.vercel\.app\/api\/public-image/);
- assert.match(source,/unreliable/);
+ assert.match(source,/isDeprecatedCatalogImage/);
+ assert.doesNotMatch(source,/const verified = await best/);
  assert.match(source,/isBetterCatalogPhoto/);
  assert.match(source,/typoEquivalent/);
  assert.match(sql,/claim_catalog_maintenance/);
