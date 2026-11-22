@@ -63,3 +63,20 @@ test('Read-only search can combine MerryMart case with Emmaflor unavailable quot
  assert.ok(products.some(p=>p.public_price?.case_quantity===72));
  assert.ok(products.some(p=>p.source==='Emmaflor Drugstore'&&!p.public_price));
 });
+
+test('Exact same 100ml variant keeps both retail and wholesale prices, with image choices',()=>{
+ const {merge}=require('../api/public-search.js')._test;
+ const a={code:'',product_name:'Zonrox Bleach Original 100ml',brands:'Zonrox',quantity:'100ml',
+  source:'MerryMart Wholesale',source_url:merry,
+  image_url:'https://ddmmw-assets.s3.ap-southeast-1.amazonaws.com/products/20/10011524.png',
+  public_price:{price:10.24,currency:'PHP',kind:'wholesale_case',source:'MerryMart Wholesale',source_url:merry,case_price:737.47,case_quantity:72}};
+ const b={code:'',product_name:'Zonrox Original 100ml',brands:'',quantity:'100ml',
+  source:'Iloilo Supermart',source_url:'https://store.iloilosupermart.com/product/zonrox-bleach-original-100ml/',
+  image_url:'https://store.iloilosupermart.com/wp-content/uploads/zonrox100ml.jpg',
+  public_price:{price:11,currency:'PHP',kind:'retailer',source:'Iloilo Supermart',source_url:'https://store.iloilosupermart.com/product/zonrox-bleach-original-100ml/'}};
+ const rows=merge([a,b],'Zonrox Original 100ml');
+ assert.equal(rows.length,1);
+ assert.equal(rows[0].public_price.price,11);
+ assert.equal(rows[0].price_references.length,2);
+ assert.equal(rows[0].photo_candidates.length,2);
+});
