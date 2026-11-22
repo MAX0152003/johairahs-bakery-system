@@ -208,7 +208,7 @@ export function matchVerifiedCatalogMetadata(product,row){
    (currentWords.length<2&&label(product.name)!==label(row.product_name))))return null;
  if(product.brand&&row.brands){
   const stored=norm(product.brand),proposed=norm(row.brands);
-  if(!compatibleBrand(stored,proposed)&&!proposed.includes(stored)&&!stored.includes(proposed))
+  if(!exact&&!compatibleBrand(stored,proposed)&&!proposed.includes(stored)&&!stored.includes(proposed))
    return null;
  }
  return {name:clean(row.product_name,180),brand:clean(row.brands,100),
@@ -313,7 +313,7 @@ export async function enrichCatalogProduct(db, product, {
     set('name',candidate);
     set('aliases',[...new Set([...(Array.isArray(p.aliases)?p.aliases:[]),base])].filter(Boolean).slice(0,20));
    }
-   if(!clean(p.brand)&&verifiedMetadata.brand)set('brand',verifiedMetadata.brand);
+   if(verifiedMetadata.brand&&(!clean(p.brand)||(verifiedMetadata.match_basis==='barcode'&&norm(p.brand)!==norm(verifiedMetadata.brand)))) set('brand',verifiedMetadata.brand);
    if(!clean(p.pack_size)&&verifiedMetadata.pack)set('pack_size',verifiedMetadata.pack);
    if(!clean(p.description)&&verifiedMetadata.description.length>=12)
     set('description',verifiedMetadata.description);
@@ -432,11 +432,11 @@ export async function enrichCatalogProduct(db, product, {
     .select('id,name,brand,barcode,pack_size,aliases,category,category_manual,description,image_url,image_source_url,selling_price,metadata_source')
     .maybeSingle();
   if (error || !saved) return { updated: false, retry: true, reason: 'Product changed during enrichment' };
-  const source = photo?.sourceName || ref?.source ||
+  const source = photo?.sourceName || ref?.source || verifiedMetadata?.source ||
     (local.evidence.length?'Curated brand + label analyzer':'Catalog categorization');
   const audit = await db.from('catalog_enrichment_events').insert({
     product_id: p.id, actor_id: actorId, source_name: source,
-    source_url: photo?.sourceUrl || sourceUrl, source_barcode: ref?.code || null, changes,
+    source_url: photo?.sourceUrl || sourceUrl || verifiedMetadata?.sourceUrl || null, source_barcode: ref?.code || null, changes,
   });
   if(photo && Object.hasOwn(next,'image_url') && actorId){
     const history=await db.from('catalog_photo_changes_v65').insert({
