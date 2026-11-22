@@ -5,7 +5,7 @@ import {cropAvatar} from './avatar-crop.js';
 import {addReferenceEvidence, extractPack, fetchReferenceDetails, referencePrice, referencePriceDate, safeReferenceUrl, safeRetailProductImage, searchPublicProducts,cachedPublicResults} from './product-assist.js';
 import {precacheProductImages} from './offline-evidence-v68.mjs';
 import {assessProductImage,photoQualityScore,approvedFactsImage,auditFactsImage,factsImage} from './product-photo-quality-v68.mjs';
-import {captureProductFrame, photoQuality, readBarcodeFromPhoto, readProductLabel, scanQualitySampler} from './scan-assist.js';
+import {captureProductFrame, photoQuality, readBarcodeFromPhoto, readProductLabel, scanQualitySampler,warmOfflineBarcodeReader} from './scan-assist.js';
 import {openProductProposal} from './staff-product-drafts.js?v=67';
 import {postedUnitEvidence,receiptSuggestions,receiptArithmeticHints,costComparison} from './receipt-cost-assist.js?v=49';
 import {createSavedBarcodeScans, savedBarcodeKey} from './saved-barcode-scans.js';
@@ -189,7 +189,9 @@ async function load(){if(!state.profile)return;if(state.offline){render();return
  persistApprovedCache();savedBarcodeScans.clearApproved();
  if(state.lookup)state.lookup=state.products.find(p=>p.id===state.lookup.id&&p.active!==false)||null;
  state.cart=state.cart.filter(line=>state.products.some(p=>p.id===line.id&&p.active!==false));
- render();scheduleSmartCatalogAudit();void auditStoredFactsPhotoQuality();}catch(e){warn('Could not load data: '+errorMsg(e));render()}}
+ render();scheduleSmartCatalogAudit();void auditStoredFactsPhotoQuality();
+ if(navigator.onLine&&!navigator.connection?.saveData)setTimeout(()=>void warmOfflineBarcodeReader(),4500);
+ }catch(e){warn('Could not load data: '+errorMsg(e));render()}}
 let catalogRefreshTimer,catalogRenderingTimer,estimateRefreshTimer,catalogLightInFlight;
 function catalogNeedsRerender(){
  return ['products','pricing','lookup','catalog','checkout'].includes(state.page);
