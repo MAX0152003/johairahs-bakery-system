@@ -1,13 +1,18 @@
+// Only these three stores may provide newly selected catalog images.
+// Legacy Open Facts URLs are allowed as *current* only for replacement comparisons.
 const publicHosts = new Set([
-  'images.openfoodfacts.org', 'static.openfoodfacts.org',
-  'images.openproductsfacts.org', 'static.openproductsfacts.org',
-  'images.openbeautyfacts.org', 'static.openbeautyfacts.org',
-  'images.openpetfoodfacts.org', 'static.openpetfoodfacts.org',
-  'www.daily.com.ph',
-  'store.iloilosupermart.com','static.wixstatic.com',
-  'ddmmw-assets.s3.ap-southeast-1.amazonaws.com',
+ 'store.iloilosupermart.com','static.wixstatic.com',
+ 'ddmmw-assets.s3.ap-southeast-1.amazonaws.com',
 ]);
-
+const deprecatedImageHosts = new Set([
+ 'images.openfoodfacts.org','static.openfoodfacts.org',
+ 'images.openbeautyfacts.org','static.openbeautyfacts.org',
+ 'images.openproductsfacts.org','static.openproductsfacts.org',
+ 'images.openpetfoodfacts.org','static.openpetfoodfacts.org',
+]);
+export function isDeprecatedCatalogImage(value) {
+ try { return deprecatedImageHosts.has(new URL(value).hostname); } catch { return false }
+}
 export function safeCatalogImage(value, { current = false } = {}) {
   try {
     const url = new URL(value);
@@ -15,8 +20,7 @@ export function safeCatalogImage(value, { current = false } = {}) {
     const host = url.hostname;
     const imported = /^encrypted-tbn[0-9]+\.gstatic\.com$/.test(host) ||
       host === 'down-ph.img.susercontent.com' || host === 'www.google.com';
-    if (!publicHosts.has(host) && !(current && imported)) return '';
-    if (host === 'www.daily.com.ph' && !url.pathname.startsWith('/images/com_hikashop/upload/')) return '';
+    if (!publicHosts.has(host) && !(current && (imported || deprecatedImageHosts.has(host)))) return '';
     if (host === 'store.iloilosupermart.com' && !url.pathname.startsWith('/wp-content/uploads/')) return '';
     if (host === 'static.wixstatic.com' && !url.pathname.startsWith('/media/')) return '';
     if (host === 'ddmmw-assets.s3.ap-southeast-1.amazonaws.com' && !url.pathname.startsWith('/products/')) return '';

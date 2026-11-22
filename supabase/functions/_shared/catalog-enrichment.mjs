@@ -2,15 +2,15 @@ import { suggestCategory } from '../../../catalog-tools.js';
 import { inferredCatalogPatch } from '../../../catalog-smart-v61.mjs';
 import { barcodeEquivalent, canonicalPack, stripProductPack, validGtin } from '../../../product-tools.js';
 import { barcodeForms } from './barcode-references.mjs';
-import { inspectCatalogImage, isBetterCatalogPhoto, safeCatalogImage } from './catalog-photo-quality.mjs';
+import { inspectCatalogImage, isBetterCatalogPhoto, safeCatalogImage, isDeprecatedCatalogImage } from './catalog-photo-quality.mjs';
 
 const sources = [
   ['Open Food Facts', 'openfoodfacts.org'],
   ['Open Products Facts', 'openproductsfacts.org'],
 ];
-const fields = 'code,product_name,product_name_en,generic_name,brands,quantity,categories,image_front_url,image_front_small_url,image_url,last_modified_t';
+const fields = 'code,product_name,product_name_en,generic_name,brands,quantity,categories,last_modified_t';
 const headers = { Accept: 'application/json', 'User-Agent': 'JohairahsBakeryEnrichment/2.0' };
-const catalogReferenceApis=['https://johairahs-bakery-system.vercel.app/api/public-image','https://johairahs-bakery-ai-preview.onrender.com/api/public-image'];
+const catalogReferenceApis=['https://johairahs-bakery-ai-preview.onrender.com/api/public-image','https://johairahs-bakery-system.vercel.app/api/public-image'];
 const clean = (value, limit = 180) => String(value ?? '').replace(/[\x00-\x1f\x7f]/g, '').trim().slice(0, limit);
 const norm = value => clean(value, 400).normalize('NFKD').toLowerCase()
   .replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
@@ -167,36 +167,21 @@ async function retailerPhoto(product, fetcher) {
   return null;
 }
 
+// Open Food/Products/Beauty Facts data is metadata-only. Only exact
+// retailer page matches can supply an automatically selected product image.
 async function betterCatalogPhoto(product, matches, { fetcher, allowRetail }) {
-  const oldUrl = clean(product.image_url, 700);
-  const currentUrl = safeCatalogImage(oldUrl, { current: true });
-  const unreliable=/^https:\/\/(?:encrypted-tbn\d*\.gstatic\.com|www\.google\.com\/aclk)/i.test(oldUrl);
-  const current=unreliable||!currentUrl?
-    Promise.resolve({unavailable:true}):inspectCatalogImage(currentUrl,fetcher);
-  const options = new Map();
-  for (const ref of matches) {
-    const sourceUrl = 'https://world.' + ref.domain + '/product/' + ref.code;
-    for (const raw of [ref.image_front_url, ref.image_url, ref.image_front_small_url]) {
-      const url = safeCatalogImage(raw);
-      if (url && url !== currentUrl && new URL(url).hostname === 'images.' + ref.domain) {
-        options.set(url, { url, sourceUrl, sourceName: ref.source });
-      }
-    }
-  }
-  async function best(optionsToCheck) {
-    const results = await Promise.all(optionsToCheck.map(async option => ({
-      ...option, size: await inspectCatalogImage(option.url, fetcher),
-    })));
-    const previous = await current;
-    return results.filter(option => isBetterCatalogPhoto(option.size, previous))
-      .sort((a, b) => b.size.width * b.size.height - a.size.width * a.size.height)[0] || null;
-  }
-  const verified = await best([...options.values()].slice(0, 5));
-  if (verified || !allowRetail) return verified;
-  const previous = await current;
-  if (!previous || (previous.width && Math.max(previous.width, previous.height) >= 700)) return null;
-  const listing = await retailerPhoto(product, fetcher);
-  return listing && listing.url !== currentUrl ? best([listing]) : null;
+ if(!allowRetail)return null;
+ const oldUrl=clean(product.image_url,700);
+ const currentRetailUrl=safeCatalogImage(oldUrl);
+ const retired=isDeprecatedCatalogImage(oldUrl);
+ // Do not replace a photo with unknown or manually chosen provenance.
+ if(oldUrl&&!currentRetailUrl&&!retired)return null;
+ if(oldUrl&&currentRetailUrl&&!/^https:\/\/(?:store\.iloilosupermart\.com|www\.emmaflordrug\.com|www\.merrymartwholesale\.com)\//i.test(product.image_source_url||''))return null;
+ const listing=await retailerPhoto(product,fetcher);
+ if(!listing||listing.url===oldUrl||!safeCatalogImage(listing.url))return null;
+ const candidate=await inspectCatalogImage(listing.url,fetcher);
+ const previous=currentRetailUrl?await inspectCatalogImage(currentRetailUrl,fetcher):{unavailable:true};
+ return isBetterCatalogPhoto(candidate,previous)?listing:null;
 }
 
 export async function enrichCatalogProduct(db, product, {
@@ -275,7 +260,13 @@ export async function enrichCatalogProduct(db, product, {
     }
   }
 
-  const photo = await betterCatalogPhoto(p, matches, { fetcher, allowRetail: true });
+  // An Owner-uploaded photo always wins over an external retailer listing.
+  const { data: ownerPhotos, error: ownerPhotosError } = await db.from('product_photos')
+    .select('id').eq('product_id',p.id).limit(1);
+  const mayUpdatePhoto = !ownerPhotosError && !ownerPhotos?.length;
+  const photo = mayUpdatePhoto
+    ? await betterCatalogPhoto(p, matches, { fetcher, allowRetail: true })
+    : null;
   if (photo) {
     set('image_url', photo.url);
     set('image_source_url', photo.sourceUrl);
@@ -309,6 +300,13 @@ export async function enrichCatalogProduct(db, product, {
     product_id: p.id, actor_id: actorId, source_name: source,
     source_url: photo?.sourceUrl || sourceUrl, source_barcode: ref?.code || null, changes,
   });
+  if(photo && Object.hasOwn(next,'image_url') && actorId){
+    const history=await db.from('catalog_photo_changes_v65').insert({
+      product_id:p.id,old_image_url:p.image_url||null,old_source_url:p.image_source_url||null,
+      new_image_url:photo.url,new_source_url:photo.sourceUrl,changed_by:actorId,action:'apply'
+    });
+    if(history.error)console.error('catalog_photo_history',history.error.code);
+  }
   if (audit.error) console.error('catalog_enrichment_audit', audit.error.code);
   return { updated: true, product: saved, fields: Object.keys(changes), source };
 }
