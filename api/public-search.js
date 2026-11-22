@@ -12,6 +12,12 @@ const pinoyDocument={markup:'',expires:0};
 const PINOY_URL = 'https://pinoynegosyo.net/sari-sari-store-price-list-1632.html';
 const DAILY_URL = 'https://www.daily.com.ph';
 const DAILY = 'Daily Supermarket';
+const groceryExclusions = new Map([
+ ['rice',/\b(?:bars?|beverages?|crackers?|drinks?|flour|milk|noodles?|puffed|rolls?|sauce|snacks?|syrup|vermicelli)\b/i],
+ ['flour',/\b(?:sifters?|sieves?)\b/i],
+ ['ice cream',/\b(?:makers?|playsets?|scoops?|toys?|trips?)\b/i]
+]);
+const groceryExclusion=query=>groceryExclusions.get(stripSize(query).toLowerCase());
 const barcodeTools = import('../supabase/functions/_shared/barcode-references.mjs');
 const DATE_PINOY = ''; // Publication date not independently verified; never invent freshness.
 const HEADERS = {Accept: 'application/json', 'User-Agent': 'JohairahsBakery/1.0 (https://johairahs-bakery-system.vercel.app; product reference search)'};
@@ -41,8 +47,8 @@ function parsePinoyPriceList(markup,q){
   // Published list: Product | Pack Qty | Wholesale Cost | Suggested SRP | Notes.
   const raw=cells[3].replace(/[₱,\s]/g,'');const p=money(raw);
   if(!p)continue;
-  const size=firstSize(cells[0]);
-  records.push({code:'',product_name:clean(cells[0]),brands:'',quantity:size,image_url:'',image_front_small_url:'',source:'PinoyNegosyo',source_url:PINOY_URL,public_price:{price:p,currency:'PHP',date:DATE_PINOY,kind:'suggested',source:'PinoyNegosyo',source_url:PINOY_URL,price_per:'UNIT'}});
+  const size=firstSize(cells[0])||(/\bper kilo(?:gram)?\b/i.test(cells[0])?'1 kg':'');
+  records.push({code:'',product_name:clean(cells[0]),brands:'',quantity:size,image_url:'',image_front_small_url:'',source:'PinoyNegosyo',source_url:PINOY_URL,country_ph:true,public_price:{price:p,currency:'PHP',date:DATE_PINOY,kind:'suggested',source:'PinoyNegosyo',source_url:PINOY_URL,price_per:'UNIT'}});
  }
  return records.sort((a,b)=>score(b.product_name,q)-score(a.product_name,q)).slice(0,8);
 }
@@ -58,11 +64,12 @@ async function pinoy(q){
 }
 function dailySearchLinks(markup,query){
  const links=new Map();
+ const exclusions=groceryExclusion(query);
  for(const match of markup.matchAll(/<div\s+class="result-title">[\s\S]*?<a\s+href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi)){
   const path=match[1].replace(/^https:\/\/www\.daily\.com\.ph/i,'');
   if(!/^\/categories\/p\/\d+-[a-z0-9-]+\.html$/i.test(path))continue;
   const name=decodeHTML(match[2]),rank=score(name,query);
-  if(rank)links.set(DAILY_URL+path,rank);
+  if(rank&&!exclusions?.test(name))links.set(DAILY_URL+path,rank);
  }
  return [...links].sort((a,b)=>b[1]-a[1]).slice(0,4).map(([url])=>url);
 }
@@ -88,6 +95,7 @@ async function daily(query){
 }
 async function foodFacts(q, original){
  const numeric=codePattern.test(q);
+ const exclusions=groceryExclusion(q);
  const fields='code,product_name,product_name_en,generic_name,brands,quantity,categories,image_front_url,image_front_small_url,image_url,ingredients_text,allergens,labels,last_modified_t,countries_tags';
  const sources=[
   {source:'Open Food Facts',host:'https://world.openfoodfacts.org'},
@@ -96,7 +104,8 @@ async function foodFacts(q, original){
   {source:'Open Products Facts',host:'https://world.openproductsfacts.org'}
  ];
  const forms=numeric?(await barcodeTools).barcodeForms(q):[];
- const results=await Promise.allSettled(sources.map(async source=>{
+ const applicable=exclusions?sources.slice(0,1):sources;
+ const results=await Promise.allSettled(applicable.map(async source=>{
   let data;
   if(numeric){
    for(const code of forms){
@@ -108,7 +117,8 @@ async function foodFacts(q, original){
    const keyword=value=>stripSize(value).replace(/[&/+_-]+/g,' ').replace(/\s+/g,' ').trim();
    const term=keyword(q),originalTerm=keyword(original);
    if(source.source==='Open Food Facts'){
-    const terms=[...new Set([term,originalTerm].filter(Boolean))].slice(0,2);
+    const terms=exclusions?[term+' countries_tags:"en:philippines"',term]:
+     [...new Set([term,originalTerm].filter(Boolean))];
     const lookups=await Promise.allSettled(terms.map(search=>getJSON('https://search.openfoodfacts.org/search?'+
      new URLSearchParams({q:search,page_size:'60',fields}),3600)));
     const hits=lookups.flatMap(row=>row.status==='fulfilled'&&Array.isArray(row.value?.hits)?row.value.hits:[]);
@@ -120,6 +130,7 @@ async function foodFacts(q, original){
   const products=numeric?(data?.product?[data.product]:[]):(data?.hits||data?.products||[]);
   return products.filter(p=>p?.product_name||p?.product_name_en).map(p=>{
    const item={code:clean(p.code,20),product_name:clean(p.product_name||p.product_name_en),brands:clean(Array.isArray(p.brands)?p.brands.join(', '):p.brands,100),quantity:clean(p.quantity,48)};
+   if(exclusions&&!matchesQuery(item,q)&&p.product_name_en)item.product_name=clean(p.product_name_en);
    const quantity=productSize(item)||item.quantity;
    const image=publicImageUrl(p.image_front_url)||publicImageUrl(p.image_url)||publicImageUrl(p.image_front_small_url);
    const productUrl=codePattern.test(item.code)?source.host+'/product/'+item.code:'';
@@ -129,7 +140,8 @@ async function foodFacts(q, original){
     country_ph:Array.isArray(p.countries_tags)&&p.countries_tags.includes('en:philippines'),
     source_facts:{ingredients:clean(p.ingredients_text,340),allergens:clean(p.allergens,170),labels:clean(p.labels,140),source_updated_at:Number(p.last_modified_t)>0&&Number(p.last_modified_t)<4102444800?new Date(Number(p.last_modified_t)*1000).toISOString():null},
     information_quality:'Community-supplied data · check original package',retrieved_at:new Date().toISOString()};
-  }).filter(p=>(matchesQuery(p,q)||matchesQuery(p,original))&&(!packKey(q)||packKey(productSize(p))===packKey(q)));
+  }).filter(p=>!exclusions?.test([p.product_name,p.categories].join(' '))&&
+   (matchesQuery(p,q)||matchesQuery(p,original))&&(!packKey(q)||packKey(productSize(p))===packKey(q)));
  }));
  const raw=results.flatMap(result=>result.status==='fulfilled'?result.value:[]);
  return {items:raw.sort((a,b)=>productRank(b,q)-productRank(a,q)).slice(0,45),
@@ -199,8 +211,10 @@ async function openAISearch(q){
 const reply=(res,status,body,maxage=0)=>{res.statusCode=status;res.setHeader('Content-Type','application/json; charset=utf-8');res.setHeader('Cache-Control',maxage?`public, s-maxage=${maxage}, stale-while-revalidate=300`:'no-store');res.end(JSON.stringify(body));};
 const priceRank={retailer:5,observed:4,suggested:3,snippet:2,ai_reference:1};
 function productRank(product,query){
- return Number(matchesQuery(product,query))*2+(product.country_ph?45:0)+(productSize(product)?24:0)+
-  (product.public_price?34:0)+(product.image_url?26:0);
+ const match=Number(matchesQuery(product,query));
+ const grocery=Boolean(groceryExclusion(query));
+ return (grocery?Math.min(match,90):match*2)+(product.country_ph?(grocery?180:45):0)+
+  (productSize(product)?24:0)+(product.public_price?34:0)+(product.image_url?26:0)+(grocery&&product.brands?15:0);
 }
 function photoEvidence(from,match){
  const image=from.image_url||from.image_front_small_url;
@@ -225,8 +239,9 @@ function merge(products,q,original=q){
  }
  const rank=p=>Math.max(productRank(p,q),productRank(p,original));
  const requestedPack=packKey(q);
+ const exclusions=groceryExclusion(q);
  // Disallow known different variants. Unknown pack sizes can still appear as labeled references.
- return unique.filter(p=>(matchesQuery(p,q)||matchesQuery(p,original))&&
+ return unique.filter(p=>!exclusions?.test(p.product_name)&&(matchesQuery(p,q)||matchesQuery(p,original))&&
   (!requestedPack||!packKey(productSize(p))||packKey(productSize(p))===requestedPack))
   .sort((a,b)=>rank(b)-rank(a)).slice(0,36);
 }

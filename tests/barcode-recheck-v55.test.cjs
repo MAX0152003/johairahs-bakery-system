@@ -85,6 +85,22 @@ test('public search handles local terms, typos and multipacks without mixing var
   assert.deepEqual(options.map(item=>item.quantity), ['1 kg']);
 });
 
+test('grocery search ranks Philippine products and preserves fractional pack sizes', () => {
+  const {parsePinoyPriceList, merge} = search._test;
+  const markup = '<tr><td>Flour All-Purpose (1/4 kg)</td><td>1</td><td>20</td><td>25</td></tr>';
+  const [quarter] = parsePinoyPriceList(markup,'flour');
+  assert.equal(quarter.quantity,'1/4 kg');
+  assert.equal(quarter.public_price.price,25);
+  assert.equal(merge([quarter],'flour 250 g').length,1);
+  assert.equal(merge([quarter],'flour 4 kg').length,0);
+  const grocery = merge([
+    row('White Rice','1 kg'),
+    row('Rice Milk','1 L',{code:'012345678905'}),
+    row('Rice Sinandomeng','1 kg',{code:'',country_ph:true,public_price:{price:60}})
+  ],'rice');
+  assert.deepEqual(grocery.map(item=>item.product_name),['Rice Sinandomeng','White Rice']);
+});
+
 test('a hung price request preserves other products and their available prices', async () => {
   const original = global.fetch;
   const body = {};

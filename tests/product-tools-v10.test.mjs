@@ -16,6 +16,7 @@ test('size normalization',()=>{
  assert.equal(canonicalPack('60 grams chips'),'60g');
  assert.equal(canonicalPack('2 × 1.001 kg'),'2x1001g');
  assert.equal(canonicalPack('250 ml 6’s'),'6x250ml');
+ assert.equal(canonicalPack('Flour 1/4 kg'),'250g');
 });
 test('different packs never auto match',()=>{
  const prod={name:'Lucky Me Original',pack_size:'80 g',barcode:null};

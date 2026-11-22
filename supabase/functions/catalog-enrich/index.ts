@@ -8,14 +8,16 @@ const clean=(x:any,n=180)=>String(x??"").replace(/[\x00-\x1f\x7f]/g,"").trim().s
 const norm=(x:any)=>clean(x,400).normalize("NFKD").toLowerCase().replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();
 const valid=(x:any)=>{const s=clean(x,20);if(!/^(?:\d{8}|\d{12}|\d{13}|\d{14})$/.test(s))return false;const a=[...s].map(Number),check=a.pop();let w=3,sum=0;for(let i=a.length-1;i>=0;i--){sum+=a[i]*w;w=w===3?1:3;}return (10-sum%10)%10===check;};
 const same=(a:any,b:any)=>{const x=clean(a,20),y=clean(b,20);return valid(x)&&valid(y)&&(x===y||(x.length!==8&&y.length!==8&&x.padStart(14,"0")===y.padStart(14,"0")));};
-const packPattern=/\b(?:(\d+)\s*[x×]\s*)?(\d+(?:[.,]\d+)?)\s*(kg|grams?|g|ml|millilit(?:er|re)s?|l|lit(?:er|re)s?|pcs?|pieces?)\b(?:\s*[x×]\s*(\d+)\b|\s+(\d+)\s*['’]?s\b)?/i;
+const packPattern=/\b(?:(\d+)\s*[x×]\s*)?(\d+(?:[.,/]\d+)?)\s*(kg|grams?|g|ml|millilit(?:er|re)s?|l|lit(?:er|re)s?|oz|lbs?|pcs?|pieces?)\b(?:\s*[x×]\s*(\d+)\b|\s+(\d+)\s*['’]?s\b)?/i;
 function pack(x:any){
  const m=clean(x,250).match(packPattern);
  if(!m)return "";
  const count=Number(m[1]||m[4]||m[5]||1);
- let n=Number(m[2].replace(",",".")),u=m[3].toLowerCase();
+ const [amount,denominator="1"]=m[2].replace(",",".").split("/");
+ let n=Number(amount)/Number(denominator),u=m[3].toLowerCase();
+ if(!Number.isFinite(n)||n<=0)return "";
  if(u==="kg"){n*=1000;u="g";}else if(u==="l"||u.startsWith("lit")){n*=1000;u="ml";}
- else if(u.startsWith("gram"))u="g";else if(u.startsWith("millil"))u="ml";else if(u.startsWith("pc")||u.startsWith("piece"))u="pcs";
+ else if(u.startsWith("gram"))u="g";else if(u.startsWith("millil"))u="ml";else if(u==="lbs")u="lb";else if(u.startsWith("pc")||u.startsWith("piece"))u="pcs";
  return `${count}x${Number(n.toPrecision(12))}${u}`;
 }
 function listedPack(size:any,name:any){

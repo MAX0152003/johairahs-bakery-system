@@ -1,8 +1,7 @@
 const gtin = /^(?:\d{8}|\d{12,14})$/;
 const text = (value, limit = 130) => String(value ?? '').replace(/[\x00-\x1f\x7f]/g, '').trim().slice(0, limit);
 const label = value => text(value, 240).normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-const units = '(kg|mg|g|ml|l|pcs?|pieces?|sachets?)';
-const packPattern = new RegExp('(?:\\b(\\d+)\\s*[x×]\\s*)?(\\d+(?:[.,]\\d+)?)\\s*' + units + '\\b(?:\\s*[x×]\\s*(\\d+)\\b|\\s+(\\d+)\\s*[’\']?s\\b)?', 'i');
+const packPattern = /\b(?:(\d+)\s*[x×]\s*)?(\d+(?:[.,/]\d+)?)\s*(kg|mg|g|ml|l|oz|lbs?|pcs?|pieces?|sachets?)\b(?:\s*[x×]\s*(\d+)\b|\s+(\d+)\s*['’]?s\b)?/i;
 const headers = { Accept: 'application/json', 'User-Agent': 'JohairahsBakery/1.0 (https://johairahs-bakery-ai-preview.onrender.com)' };
 const fields = 'code,product_name,product_name_en,brands,quantity,image_front_url,image_front_small_url,countries_tags';
 const facts = [
@@ -22,14 +21,17 @@ function pack(value) {
   const match = text(value, 240).match(packPattern);
   if (!match) return '';
   const [, prefix, size, unit, postfix, count] = match;
-  let amount = Number(size.replace(',', '.'));
+  const [numerator, denominator = '1'] = size.replace(',', '.').split('/');
+  let amount = Number(numerator) / Number(denominator);
+  if (!Number.isFinite(amount) || amount <= 0) return '';
   let measure = unit.toLowerCase();
   if (measure === 'kg' || measure === 'l') {
     amount *= 1000;
     measure = measure === 'kg' ? 'g' : 'ml';
   }
   if (/^(pc|piece)/.test(measure)) measure = 'pcs';
-  return `${prefix || postfix || count || '1'}x${amount}${measure}`;
+  if (measure === 'lbs') measure = 'lb';
+  return `${prefix || postfix || count || '1'}x${Number(amount.toPrecision(12))}${measure}`;
 }
 
 const productPack = row => {

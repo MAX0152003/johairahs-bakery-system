@@ -17,15 +17,17 @@ export function barcodeEquivalent(a,b){
 }
 export function canonicalPack(value){
  const text=String(value||'').toLowerCase().replace(/,/g,'.').replace(/\s+/g,' ');
- const match=text.match(/\b(?:(\d+)\s*[x×]\s*)?(\d+(?:\.\d+)?)\s*(kg|g|grams?|mg|ml|millilit(?:er|re)s?|l|lit(?:er|re)s?|oz|pcs?|pieces?|sachets?)\b(?:\s*[x×]\s*(\d+)\b|\s+(\d+)\s*['’]?s\b)?/i);
+ const match=text.match(/\b(?:(\d+)\s*[x×]\s*)?(\d+(?:[./]\d+)?)\s*(kg|g|grams?|mg|ml|millilit(?:er|re)s?|l|lit(?:er|re)s?|oz|lbs?|pcs?|pieces?|sachets?)\b(?:\s*[x×]\s*(\d+)\b|\s+(\d+)\s*['’]?s\b)?/i);
  if(!match)return '';
  const count=Number(match[1]||match[4]||match[5]||1);
- let qty=Number(match[2]),unit=match[3].toLowerCase();
+ const [amount,denominator='1']=match[2].split('/');
+ let qty=Number(amount)/Number(denominator),unit=match[3].toLowerCase();
  if(!Number.isFinite(qty)||qty<=0)return '';
  if(unit==='kg'){qty*=1000;unit='g'}
  else if(unit==='l'||unit.startsWith('lit')){qty*=1000;unit='ml'}
  else if(unit.startsWith('gram'))unit='g';
  else if(unit.startsWith('millil'))unit='ml';
+ else if(unit==='lbs')unit='lb';
  else if(unit.startsWith('pc')||unit.startsWith('piece'))unit='pcs';
  else if(unit==='sachet')unit='sachets';
  qty=Number(qty.toPrecision(12));
