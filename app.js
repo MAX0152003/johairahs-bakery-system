@@ -1212,7 +1212,7 @@ function offlineSalesPanel(){
 function queueCashSale(payment){
  if(!state.user?.id||!state.profile||!state.cart.length)throw Error('Sign in and add products first.');
  if(payment.method!=='cash')throw Error('Offline GCash cannot be verified. Use confirmed cash only.');
- const items=state.cart.map(x=>({product_id:x.id,quantity:x.qty}));
+ const items=state.cart.map(x=>({product_id:x.id,quantity:x.qty,expected_price:Number(productBy(x.id)?.selling_price)}));
  const amount=state.cart.reduce((n,x)=>n+Number(productBy(x.id)?.selling_price||0)*x.qty,0);
  const received=Number(payment.received);
  if(!Number.isFinite(received)||received<amount)throw Error('Cash received is below the cached selling total.');
@@ -1241,7 +1241,9 @@ async function syncOfflineSales(){
      Number(lookup.get(old.id)?.selling_price)!==Number(old.price));
     if(changed)throw Error('Owner price/product changed; review before retrying.');
     const {data,error}=await db.rpc('checkout_sale_v62',{
-     p_items:job.items,p_payment_method:'cash',p_received:job.received,p_request_id:job.id
+     p_items:job.items.map(item=>({
+      ...item,expected_price:job.prices.find(p=>p.id===item.product_id)?.price
+     })),p_payment_method:'cash',p_received:job.received,p_request_id:job.id
     });
     if(error)throw error;
     if(!data?.sale_id)throw Error('Could not confirm sale creation');
@@ -2343,7 +2345,7 @@ $('#checkoutForm')?.addEventListener('submit',e=>{
  if(!state.cart.length)return;
  if(state.offline||!navigator.onLine){try{queueCashSale(f)}catch(err){warn(errorMsg(err))}return;}
  task(async()=>{
-  const items=state.cart.map(x=>({product_id:x.id,quantity:x.qty}));
+  const items=state.cart.map(x=>({product_id:x.id,quantity:x.qty,expected_price:Number(productBy(x.id)?.selling_price)}));
   const signature=JSON.stringify({items,method:f.method,received:f.received});
   if(onlineCheckoutAttempt.signature!==signature)onlineCheckoutAttempt={signature,id:crypto.randomUUID()};
   if(!confirm('Complete sale for '+peso(state.cart.reduce((s,x)=>s+Number(productBy(x.id)?.selling_price||0)*x.qty,0))+'?'))return;
