@@ -122,10 +122,10 @@ export function openProductProposal({db,user,catalog,notify,seed,opener}) {
   return match;
  }
  const generated=new Map();
- refreshDuplicate();
  const brokenPhotos=new Set();
  refreshHero();
  let revision=0,previewRevision=0,timer,controller,uploadUrl='',submitting=false;
+ refreshDuplicate();
  let matched=null,photoHint='',removedPhoto=false;
 
  function stopLookup(){
