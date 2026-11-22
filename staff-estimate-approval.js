@@ -13,6 +13,8 @@
  const barcode=s=>/^(?:\d{8}|\d{12,14})$/.test(String(s||''))?String(s):'';
  const sameProduct=(a,b)=>{
   const ac=barcode(a.barcode),bc=barcode(b.barcode);
+  // A missing barcode cannot safely bridge two different labeled barcodes.
+  if(Boolean(ac)!==Boolean(bc))return false;
   if(ac&&bc)return ac===bc;
   const pack=normalized(a.pack_size);
   if(!pack||pack!==normalized(b.pack_size))return false;
@@ -38,7 +40,7 @@
    const group=[first];seen.add(first.id);
    // Keep matching transitive groups together while avoiding cross-variant merges.
    for(let j=0;j<group.length;j++)for(const item of pending){
-    if(seen.has(item.id)||!sameProduct(group[j],item))continue;
+    if(seen.has(item.id)||!group.every(existing=>sameProduct(existing,item)))continue;
     group.push(item);seen.add(item.id);
    }
    group.sort((a,b)=>evidence(b)-evidence(a)||new Date(b.created_at)-new Date(a.created_at));
