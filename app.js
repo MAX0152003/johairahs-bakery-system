@@ -1,6 +1,6 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.90.1';
 import {validGtin, barcodeEquivalent, canonicalPack, verifyCandidate, prepareProductPhoto} from './product-tools.js';
-import {CATEGORY_ORDER,categoryOf,groupCatalog,suggestCategory} from './catalog-tools.js';
+import {CATEGORY_ORDER,categoryOf,groupCatalog,suggestCategory,bestCatalogDisplay} from './catalog-tools.js';
 import {cropAvatar} from './avatar-crop.js';
 import {addReferenceEvidence, extractPack, fetchReferenceDetails, referencePrice, referencePriceDate, safeReferenceUrl, searchPublicProducts} from './product-assist.js';
 import {captureProductFrame, photoQuality, readBarcodeFromPhoto, readProductLabel, scanQualitySampler} from './scan-assist.js';
@@ -387,16 +387,16 @@ function pricingMobileCard(p){
  <div class="pricing-mobile-bottom"><span>Estimated margin: <b>${margin}</b></span>
  <button type="button" class="btn outline small" data-editprice="${p.id}">Set price</button></div></article>`;
 }
-function pricingPage(){return `<section class="panel owner-pricing-page"><div class="sectiontop"><h2>Approved selling prices</h2><span class="tag">Owner only</span></div>
+function pricingPage(){const shown=bestCatalogDisplay(state.products);return `<section class="panel owner-pricing-page"><div class="sectiontop"><h2>Approved selling prices</h2><span class="tag">Owner only</span></div>
  <p class="pricing-cost-guidance">Supplier cost = posted receipt line total ÷ verified sellable pieces. Compare the latest and receipt-weighted costs before setting a selling price.</p>
  ${state.purchases.some(p=>p.status==='draft')?`<div class="pricing-draft-warning">${state.purchases.filter(p=>p.status==='draft').length} supplier receipt draft(s) awaiting verification. Costs appear after receipt items are checked and posted. <button type="button" data-review-receipts>Review receipts</button></div>`:'' }
- ${state.products.length?`<div class="table-wrap pricing-desktop-table"><table><thead><tr><th>Product</th><th>Latest supplier cost / piece</th><th class="right">Approved price</th><th class="right">Estimated gross profit / piece</th><th class="right">Margin</th><th>Action</th></tr></thead><tbody>
- ${state.products.map(p=>{let info=supplierUnitEvidence(p),c=info.hasReceipts?info.baseline:null,price=Number(p.selling_price);return `<tr><td><b>${html(p.name)}</b></td>
+ ${shown.length?`<div class="table-wrap pricing-desktop-table"><table><thead><tr><th>Product</th><th>Latest supplier cost / piece</th><th class="right">Approved price</th><th class="right">Estimated gross profit / piece</th><th class="right">Margin</th><th>Action</th></tr></thead><tbody>
+ ${shown.map(p=>{let info=supplierUnitEvidence(p),c=info.hasReceipts?info.baseline:null,price=Number(p.selling_price);return `<tr><td><b>${html(p.name)}</b></td>
  <td>${supplierCostDetails(p)}</td><td class="right"><b>${peso(price)}</b></td>
  <td class="right">${c>0?peso(price-c):'—'}</td>
  <td class="right">${c>0&&price>0?(((price-c)/price)*100).toFixed(1)+'%':'—'}</td>
  <td><button class="btn outline small" data-editprice="${p.id}">Set price</button></td></tr>`}).join('')}</tbody></table></div>
- <div class="pricing-mobile-cards">${state.products.map(pricingMobileCard).join('')}</div>`:empty('No products','Create products in the product catalog.')}</section>
+ <div class="pricing-mobile-cards">${shown.map(pricingMobileCard).join('')}</div>`:empty('No products','Create products in the product catalog.')}</section>
  <section class="panel" style="margin-top:18px"><h2>Recent price adjustments</h2><div class="table-wrap"><table><thead><tr><th>Product</th><th>Previous</th><th>New</th><th>Date</th></tr></thead>
  <tbody>${state.priceHistory.slice(0,20).map(h=>`<tr><td>${html(productBy(h.product_id)?.name||'Product')}</td><td>${h.old_price===null?'Initial':peso(h.old_price)}</td><td><b>${peso(h.new_price)}</b></td><td>${fmtDate(h.changed_at)}</td></tr>`).join('')}</tbody></table></div></section>`}
 function inventoryPage(){return `<section class="panel"><div class="sectiontop"><h2>Stock monitor</h2><span class="tag">Owner only</span></div><div class="notice">Price lookup never changes stock. Stock increases when a receipt is posted, and decreases when checkout completes. Adjustments require an Owner reason.</div>${state.products.length?`<div class="table-wrap"><table><thead><tr><th>Product</th><th class="right">On hand</th><th>Stock level</th><th class="right">Valuation</th><th>Action</th></tr></thead><tbody>${state.products.map(p=>{let n=stockOf(p.id);return `<tr><td><b>${html(p.name)}</b></td><td class="right">${n} ${html(p.unit)}(s)</td><td><span class="tag ${n<5?'warn':'ok'}">${n===0?'Out of stock':n<5?'Low stock':'In stock'}</span></td><td class="right">${peso(n*costOf(p.id))}</td><td><button class="btn outline small" data-stock="${p.id}">Adjust</button></td></tr>`}).join('')}</tbody></table></div>`:empty('No inventory','Add products and post receipts.')}</section>`}
@@ -465,7 +465,7 @@ function smartSearch(search,products=state.products,limit=20){
   .map(p=>({p,score:scoreProduct(p,q)})).filter(x=>!q||x.score>0)
   .sort((a,b)=>b.score-a.score||a.p.name.localeCompare(b.p.name)).slice(0,limit).map(x=>x.p);
 }
-function searchProducts(){return state.search.trim()?smartSearch(state.search,state.products,9):[]}
+function searchProducts(){return state.search.trim()?smartSearch(state.search,bestCatalogDisplay(state.products),9):[]}
 function photo(p,size='medium'){
  const confirmed=state.productPhotos.filter(x=>x.product_id===p?.id).sort((a,b)=>Number(b.is_primary)-Number(a.is_primary)||Number(b.angle==='front')-Number(a.angle==='front'))[0];
  const url=confirmed?db.storage.from('catalog-product-photos').getPublicUrl(confirmed.storage_path).data.publicUrl:String(p?.image_url||'');
@@ -1209,7 +1209,7 @@ function lookupCode(code){
  state.ocrText='';state.externalResults=[];state.externalError='';state.externalQuery='';state.externalLoading=false;
  state.referenceIndex=null;state.staffEstimate=null;state.activeProductPhoto=null;state.aiReference=null;externalStatus='';
  scanSavedMessage='';
- const matches=exactStoreMatches(state.search);
+ const matches=bestCatalogDisplay(exactStoreMatches(state.search));
  const product=matches.length===1?matches[0]:null;
  state.lookup=product;
  if(product){
