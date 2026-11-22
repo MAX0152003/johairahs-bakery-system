@@ -94,6 +94,47 @@ async function daily(query){
  if(results.length&&results.every(result=>result.status==='rejected'))throw Error('retailer_unavailable');
  return results.flatMap(r=>r.status==='fulfilled'&&r.value&&(!packKey(query)||packKey(productSize(r.value))===packKey(query))?[r.value]:[]);
 }
+
+// Iloilo Supermart is a retailer reference, not an authoritative manufacturer catalog.
+// Fetch only public product pages, with tight timeouts and no bulk crawling.
+const ILOILO='https://store.iloilosupermart.com';
+function iloiloLinks(markup){
+ const links=new Set();
+ for(const m of String(markup).matchAll(/href=["'](https?:\/\/store\.iloilosupermart\.com\/product\/[^"'?#]+\/?)[^"']*["']/gi)){
+  if(links.size>=5)break;
+  links.add(m[1]);
+ }
+ return [...links];
+}
+function iloiloProduct(markup,url){
+ const heading=markup.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1];
+ const name=clean(decodeHTML(heading||''),150);
+ if(!name)return null;
+ const sku=decodeHTML(markup.match(/class=["'][^"']*sku[^"']*["'][^>]*>([\s\S]*?)<\/span>/i)?.[1]||'');
+ const code=codePattern.test(sku)?sku:'';
+ const size=firstSize(name);
+ const imageMeta=markup.match(/<meta\s+[^>]*property=["']og:image["'][^>]*content=["']([^"']+)/i)?.[1]||
+ markup.match(/<meta\s+[^>]*content=["']([^"']+)["'][^>]*property=["']og:image["']/i)?.[1]||'';
+ const image=publicImageUrl(imageMeta);
+ const priceRaw=markup.match(/<meta\s+[^>]*property=["']product:price:amount["'][^>]*content=["']([^"']+)/i)?.[1]||'';
+ const amount=money(priceRaw);
+ const retrieved=new Date().toISOString();
+ return {code,product_name:name,brands:'',quantity:size,image_url:image,image_front_small_url:'',
+  source:'Iloilo Supermart',source_url:url,image_source:image?'Iloilo Supermart':'',image_source_url:image?url:'',
+  country_ph:true,retrieved_at:retrieved,
+  public_price:amount?{price:amount,currency:'PHP',kind:'retailer',source:'Iloilo Supermart',source_url:url,price_per:'UNIT',retrieved_at:retrieved}:null};
+}
+async function iloiloSearch(query){
+ const term=stripSize(query).trim();
+ if(term.length<3||codePattern.test(query))return [];
+ const url=ILOILO+'/?'+new URLSearchParams({s:term,post_type:'product'});
+ const markup=await remember(retailerPages,'iloilo:'+term.toLowerCase(),()=>getHTML(url,4200,'error'),{ttl:900000});
+ const links=iloiloLinks(markup);
+ const pages=await Promise.allSettled(links.map(url=>remember(retailerPages,'iloilo-page:'+url,async()=>iloiloProduct(await getHTML(url,3500,'error'),url),{ttl:900000})));
+ return pages.flatMap(p=>p.status==='fulfilled'&&p.value&&matchesQuery(p.value,query)&&
+  (!packKey(query)||packKey(productSize(p.value))===packKey(query))?[p.value]:[]);
+}
+
 async function foodFacts(q, original){
  const numeric=codePattern.test(q);
  const exclusions=groceryExclusion(q);
@@ -280,15 +321,16 @@ async function collectPublicProducts(q,req){
  const limited=!barcodeSearch&&keywordSearchTimes.length>=8;
  if(!barcodeSearch&&!limited)keywordSearchTimes.push(now);
  const priced=barcodeSearch?openPrice(q):null;
- const [factsResult,marketResult,retailResult]=await Promise.allSettled([
+ const [factsResult,marketResult,retailResult,iloiloResult]=await Promise.allSettled([
   limited?null:deadline(foodFacts(lookup,q),8700,null),
   barcodeSearch?null:pinoy(lookup),
-  barcodeSearch||limited?null:daily(lookup)
+  barcodeSearch||limited?null:daily(lookup),
+  barcodeSearch||limited?null:iloiloSearch(lookup)
  ]);
  const food=factsResult.value?.items??[];
  const benchmark=marketResult.value??[];
- const retail=retailResult.value??[];
- const checked=(factsResult.value?.checked??0)+Number(Array.isArray(marketResult.value))+Number(Array.isArray(retailResult.value));
+ const retail=[...(retailResult.value??[]),...(iloiloResult.value??[])];
+ const checked=(factsResult.value?.checked??0)+Number(Array.isArray(marketResult.value))+Number(Array.isArray(retailResult.value))+Number(Array.isArray(iloiloResult.value));
  const hasPublicResults=food.length>0||benchmark.length>0||retail.length>0;
  let extra=[];if(!FREE_AI_ONLY && process.env.ENABLE_PAID_SEARCH==='true' && q.length>=6 && (process.env.BRAVE_SEARCH_API_KEY||process.env.GEMINI_API_KEY||process.env.OPENAI_API_KEY)&&await premiumAllowed(req)){
   const parts=await Promise.all([process.env.BRAVE_SEARCH_API_KEY?brave(q):[],process.env.ENABLE_GEMINI_WEB_SEARCH==='true'&&!hasPublicResults&&process.env.GEMINI_API_KEY?geminiSearch(q):[],!hasPublicResults&&process.env.OPENAI_API_KEY?openAISearch(q):[]]);extra=parts.flat();
@@ -385,4 +427,4 @@ module.exports=async(req,res)=>{
  }catch{return reply(res,502,{error:'Public product sources are temporarily unavailable.'});}
 };
 module.exports.lookupReferenceDetails=lookupReferenceDetails;
-module.exports._test={parsePinoyPriceList,score,merge,firstSize,parseSnippetPrice,sameBarcode,parseDailyProduct,dailySearchLinks,canonicalSearch,deadline};
+module.exports._test={parsePinoyPriceList,score,merge,firstSize,parseSnippetPrice,sameBarcode,parseDailyProduct,dailySearchLinks,iloiloLinks,iloiloProduct,canonicalSearch,deadline};
