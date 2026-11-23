@@ -1111,7 +1111,7 @@ function displayReadyPublicReference(ref){
  const brand=String(ref?.brands||'').trim().length>=2;
  const retailer=new Set(['Sta. Lucia Grocers','Citimart Delivery','Iloilo Supermart',
   'Emmaflor Drugstore','MerryMart Wholesale','Daily Supermarket',
-  'Nestlé MILO','Selecta Philippines']).has(ref?.source);
+  'Nestlé MILO','Selecta Philippines','Lazada PH']).has(ref?.source);
  // Incomplete evidence still helps internal catalog matching, but the
  // visible staff list only shows complete or substantially complete SKUs.
  if(name.length<4||!safeReferenceUrl(source))return false;
@@ -1282,14 +1282,17 @@ function verifiedRetailPhoto(ref){
   'Emmaflor Drugstore':['static.wixstatic.com','/media/'],
   'MerryMart Wholesale':['ddmmw-assets.s3.ap-southeast-1.amazonaws.com','/products/'],
   'Selecta Philippines':['assets.unileversolutions.com','/v1/'],
-  'Nestlé MILO':['www.milo.com.ph','/sites/default/files/']
+  'Nestlé MILO':['www.milo.com.ph','/sites/default/files/'],
+  'Sta. Lucia Grocers':['media.staluciagrocers.com','/products/'],
+  'Lazada PH':['ph-live-01.slatic.net','/p/']
  };
  const source=hosts[ref?.image_source||ref?.source];
  if(!source)return '';
  const safe=safeReferenceUrl(ref?.image_url);
  if(!safe)return '';
  try{const u=new URL(safe);return u.hostname===source[0]&&u.pathname.startsWith(source[1])&&
-   (u.hostname!=='cdn.store-assets.com'||/^\/s\/377840\/i\/\d+\.(?:jpe?g|png|webp)$/i.test(u.pathname))?safe:''}catch{return ''}
+   (u.hostname!=='cdn.store-assets.com'||/^\/s\/377840\/i\/\d+\.(?:jpe?g|png|webp)$/i.test(u.pathname))&&
+   (u.hostname!=='ph-live-01.slatic.net'||/^\/p\/[a-f0-9]{32}\.(?:jpe?g|png|webp)$/i.test(u.pathname))?safe:''}catch{return ''}
 }
 function imageSize(url){
  return new Promise(resolve=>{
