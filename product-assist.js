@@ -146,7 +146,7 @@ export {cachedPublicResults};
 export function referencePrice(ref) {
  const price=ref?.public_price;
  const amount=Number(price?.price);
- if(!['observed','suggested','retailer'].includes(price?.kind)||price.currency!=='PHP'||
+ if(!['observed','suggested','retailer','wholesale_case'].includes(price?.kind)||price.currency!=='PHP'||
   !safeReferenceUrl(price.source_url)||!Number.isFinite(amount)||amount<=0||amount>200000||
   (price.price_per&&price.price_per!=='UNIT'))return null;
  return price;
