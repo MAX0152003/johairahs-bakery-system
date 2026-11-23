@@ -366,7 +366,7 @@ function productTable(){
 function catalogPage(){
  const groups=groupCatalog(state.products,state.staffCatalogSearch,state.staffCatalogCategory);
  const options=['All',...CATEGORY_ORDER.slice().sort((a,b)=>a.localeCompare(b))].map(c=>`<button type="button" class="category-chip ${state.staffCatalogCategory===c?'selected':''}" data-catalog-category="${html(c)}" aria-pressed="${state.staffCatalogCategory===c}">${html(c)}</button>`).join('');
- return `<section class="panel staff-catalog-page"><div class="sectiontop"><div><span class="eyebrow">APPROVED STORE PRODUCTS</span><h2>Store catalog <span class="muted">${state.products.filter(p=>p.active!==false).length} products</span></h2></div><button type="button" class="btn outline small" data-browse-brands>Browse brands</button></div><label class="catalog-search-box">${uiIcon('lookup')}<input id="staffCatalogSearch" class="searchinput" maxlength="90" autocomplete="off" placeholder="Find product, brand, SKU or barcode" aria-label="Search all approved catalog products" value="${html(state.staffCatalogSearch)}"/></label><div class="category-chip-list" role="group" aria-label="Catalog categories">${options}</div><div id="staffCatalogResults" class="staff-catalog-results">${staffCatalogResults(groups)}</div><div id="staffCatalogSuggestions" aria-live="polite">${staffCatalogSuggestions()}</div></section>`;
+ return `<section class="panel staff-catalog-page"><div class="sectiontop"><div><span class="eyebrow">APPROVED STORE PRODUCTS</span><h2>Store catalog <span class="muted">${state.products.filter(p=>p.active!==false).length} products</span></h2></div></div><label class="catalog-search-box">${uiIcon('lookup')}<input id="staffCatalogSearch" class="searchinput" maxlength="90" autocomplete="off" placeholder="Find product, brand, SKU or barcode" aria-label="Search all approved catalog products" value="${html(state.staffCatalogSearch)}"/></label><div class="category-chip-list" role="group" aria-label="Catalog categories">${options}</div><div id="staffCatalogResults" class="staff-catalog-results">${staffCatalogResults(groups)}</div><div id="staffCatalogSuggestions" aria-live="polite">${staffCatalogSuggestions()}</div></section>`;
 }
 function staffCatalogResults(groups=groupCatalog(state.products,state.staffCatalogSearch,state.staffCatalogCategory)){
  if(!groups.length)return empty('No matching products','Try a different product name or category.');
@@ -1528,10 +1528,18 @@ function bindApprovedPhotoChoices(panel=$('#pricePanel')){
 function bindReferenceChoices(){
  const retry=document.querySelector('#retryPublicSearch');
  if(retry)retry.onclick=()=>schedulePublicSearch(publicSearchTerm(),true,true);
- document.querySelectorAll('[data-reference]').forEach(b=>b.onclick=()=>{
- state.referenceIndex=Number(b.dataset.reference);state.lookup=null;state.activeProductPhoto=null;state.staffEstimate=null;
- showPriceDialog(b);
-});observePublicEvidence();}
+ // Public reference cards are handled by one delegated click listener below,
+ // including cards rendered after an asynchronous search refresh.
+ observePublicEvidence();}
+document.addEventListener('click',event=>{
+ const card=event.target.closest?.('[data-reference].public-reference-card');
+ if(!card)return;
+ event.preventDefault();
+ const index=Number(card.dataset.reference);
+ if(!Number.isInteger(index)||index<0||!state.externalResults[index])return;
+ state.referenceIndex=index;state.lookup=null;state.activeProductPhoto=null;state.staffEstimate=null;
+ showPriceDialog(card);
+});
 const referenceRequests=new WeakMap();
 let publicEvidenceObserver;
 const visibleEvidenceBudget=new WeakMap();
