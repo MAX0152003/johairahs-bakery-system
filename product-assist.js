@@ -56,6 +56,8 @@ export function safeReferenceUrl(value) {
 // The static preview and older Vercel builds may lack an /api backend.
 // Retry read-only public requests against the known AI-preview search service.
 const publicSearchBackend='https://johairahs-bakery-ai-preview.onrender.com';
+const publicSearchBackup='https://johairahs-bakery-system.vercel.app';
+let renderApiCoolingUntil=0;
 async function getJSON(path, {signal, timeout=19000}={}) {
  if(signal?.aborted)throw new DOMException('Search canceled','AbortError');
  const origin=typeof window!=='undefined'?window.location?.origin:'';
@@ -64,13 +66,20 @@ async function getJSON(path, {signal, timeout=19000}={}) {
  // The Render UI is a static server; requesting /api there returns an HTML
  // fallback after a long delay. Call the existing Render AI backend directly.
  const staticRender=origin==='https://johairahs-bakery-preview.onrender.com';
- const targets=alternative?(staticRender?[publicSearchBackend+path]:[path,publicSearchBackend+path]):[path];
+ const render=publicSearchBackend+path,backup=publicSearchBackup+path;
+ // Free Render web services can show HTTP 503 "Application loading" while waking.
+ // Use the already-running backup for 90 seconds after a Render API failure.
+ const cooling=Date.now()<renderApiCoolingUntil;
+ const targets=alternative
+  ?(staticRender?(cooling?[backup,render]:[render,backup]):
+    [...new Set([path,render,backup])]):[path];
  let lastError, fallbackData;
  for(let i=0;i<targets.length;i++){
   if(signal?.aborted)throw new DOMException('Search canceled','AbortError');
   const controller=new AbortController();
   const cancel=()=>controller.abort();
-  const delay=alternative?(i===0?Math.min(timeout,11500):25000):Math.max(timeout,21000);
+  const remote=targets[i].startsWith(publicSearchBackend);
+  const delay=alternative?(remote?Math.min(timeout,12000):23000):Math.max(timeout,21000);
   const timer=setTimeout(()=>controller.abort(),delay);
   signal?.addEventListener('abort',cancel,{once:true});
   try{
@@ -83,13 +92,18 @@ async function getJSON(path, {signal, timeout=19000}={}) {
    if(!data||typeof data!=='object')throw Error('Invalid search API response');
    if(/^\/api\/public-search\?/.test(path)){
     if(!Array.isArray(data.products))throw Error('Invalid product search response');
-    if(i<targets.length-1&&!data.products.length&&['source_timeout','source_unavailable'].includes(data.source_status)){
+    if(i<targets.length-1&&!data.products.length&&['source_timeout','source_unavailable','rate_limited'].includes(data.source_status)){
      fallbackData=data;
      continue;
     }
    }
+   if(remote)renderApiCoolingUntil=0;
    return data;
-  }catch(error){if(signal?.aborted)throw error;lastError=error;}
+  }catch(error){
+   if(signal?.aborted)throw error;
+   if(remote)renderApiCoolingUntil=Date.now()+90000;
+   lastError=error;
+  }
   finally{clearTimeout(timer);signal?.removeEventListener('abort',cancel);}
  }
  if(fallbackData)return fallbackData;
