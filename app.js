@@ -1511,7 +1511,9 @@ function publicReferenceRow(product,index){
   '" aria-label="View public reference for '+html(product.product_name)+'"><span class="public-reference-visual">'+publicPhoto(product)+
   '</span><span class="reference-row-copy"><strong>'+html(product.product_name)+'</strong><small>'+
   html([product.brands,product.quantity].filter(Boolean).join(' · ')||'Variant unconfirmed')+
-  '</small><span class="public-source-label">'+html(product.source||'Public database')+'</span></span>'+
+  '</small><span class="public-source-label">'+html(product.source||'Public database')+
+  (Array.isArray(product.evidence_sources)&&product.evidence_sources.length>1?
+   ' · '+html(product.evidence_sources.length+' sources combined'):'')+'</span></span>'+
   '<span class="reference-row-price">'+publicReferencePrice(product)+(product.offline_reference?'<small>Saved offline · verify freshness</small>':'')+'</span></button>';
 }
 const publicSearchTerm=()=>String(state.page==='catalog'?state.staffCatalogSearch:state.search).trim();
