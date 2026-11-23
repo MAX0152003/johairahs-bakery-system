@@ -6,6 +6,7 @@ const {lookupReferenceDetails}=require('./public-search.js');
 module.exports=async(req,res)=>{
  const send=(status,body)=>{
   res.statusCode=status;
+  res.setHeader('Access-Control-Allow-Origin','*');
   res.setHeader('Content-Type','application/json; charset=utf-8');
   res.setHeader('Cache-Control',status===200?'public, s-maxage=60':'no-store');
   res.setHeader('X-Content-Type-Options','nosniff');
