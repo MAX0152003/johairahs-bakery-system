@@ -6,11 +6,13 @@ on:
       - 'app.js'
       - 'catalog-tools.js'
       - 'catalog-compact-v94.css'
+      - 'catalog-showcase-v95.css'
       - 'product-tools.js'
       - 'api/image-proxy.js'
       - 'index.html'
       - 'sw.js'
       - 'tests/catalog-v94.test.mjs'
+      - 'tests/product-showcase-v95.test.mjs'
       - '.github/workflows/catalog-v94.yml'
   workflow_dispatch:
 jobs:
@@ -29,4 +31,4 @@ jobs:
           node --check api/image-proxy.js
           node --check sw.js
       - name: Test category classifications, compact layout and safe image hosts
-        run: node --test tests/catalog-v94.test.mjs
+        run: node --test tests/catalog-v94.test.mjs tests/product-showcase-v95.test.mjs
