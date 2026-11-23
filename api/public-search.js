@@ -190,7 +190,7 @@ async function iloiloSearch(query){
 async function foodFacts(q, original){
  const numeric=codePattern.test(q);
  const exclusions=groceryExclusion(q);
- const fields='code,product_name,product_name_en,generic_name,brands,quantity,categories,ingredients_text,allergens,labels,last_modified_t,countries_tags';
+ const fields='code,product_name,product_name_en,generic_name,brands,quantity,categories,ingredients_text,allergens,labels,last_modified_t,countries_tags,image_url,image_front_url,image_front_small_url';
  const sources=[
   {source:'Open Food Facts',host:'https://world.openfoodfacts.org'},
   {source:'Open Beauty Facts',host:'https://world.openbeautyfacts.org'},
@@ -228,9 +228,9 @@ async function foodFacts(q, original){
    const quantity=productSize(item)||item.quantity;
    // Community facts supply metadata, never image URLs.
    const productUrl=codePattern.test(item.code)?source.host+'/product/'+item.code:'';
-   return {...item,quantity,description:clean(p.generic_name,300),categories:clean(p.categories,150),image_url:'',
-    image_front_small_url:'',source:source.source,source_url:productUrl,
-    image_source:'',image_source_url:'',public_price:null,
+   return {...item,quantity,description:clean(p.generic_name,300),categories:clean(p.categories,150),image_url:publicImageUrl(p.image_front_url||p.image_url),
+    image_front_small_url:publicImageUrl(p.image_front_small_url),source:source.source,source_url:productUrl,
+    image_source:p.image_front_url||p.image_url?source.source:'',image_source_url:p.image_front_url||p.image_url?productUrl:'',public_price:null,
     country_ph:Array.isArray(p.countries_tags)&&p.countries_tags.includes('en:philippines'),
     source_facts:{ingredients:clean(p.ingredients_text,340),allergens:clean(p.allergens,170),labels:clean(p.labels,140),source_updated_at:Number(p.last_modified_t)>0&&Number(p.last_modified_t)<4102444800?new Date(Number(p.last_modified_t)*1000).toISOString():null},
     information_quality:'Community-supplied data · check original package',retrieved_at:new Date().toISOString()};
@@ -547,6 +547,7 @@ async function lookupReferenceDetails(target,{image=true,price=true,exclude='',f
  if(fast){
   const localCache=(key,loader)=>remember(retailerPages,key,loader,{ttl:900000});
   const jobs=[
+   ...(verifiedBarcode?[deadline(foodFacts(target.code,target.code).then(r=>r.items),5200,[])]:[]),
    deadline(citimartSearch(verifiedBarcode?target.code:keyword,{
     getHTML,remember:localCache
    }),8400,[]),
