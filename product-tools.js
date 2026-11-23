@@ -144,6 +144,22 @@ export async function prepareProductPhoto(file,{removeBackground=false,maxDimens
   if(innerLost/innerCount>.64)return output(false,'transparent-package-risk');
   for(let i=0;i<w*h;i++)if(mask[i])px[i*4+3]=0;
   ctx.putImageData(data,0,0);
-  return output(true,'uniform-edge-background');
+  // Tight silhouette framing leaves a modest transparent margin so the
+  // actual package appears large and consistent in equal-sized catalog tiles.
+  // The original source is never overwritten or cropped in the database.
+  const pad=Math.max(6,Math.round(Math.max(w,h)*.045));
+  const x0=Math.max(0,left-pad),y0=Math.max(0,top-pad);
+  const x1=Math.min(w,right+pad+1),y1=Math.min(h,bottom+pad+1);
+  const outWidth=x1-x0,outHeight=y1-y0;
+  if(outWidth<90||outHeight<90)return output(true,'uniform-edge-background');
+  const trimmed=document.createElement('canvas');
+  trimmed.width=outWidth;trimmed.height=outHeight;
+  const stage=trimmed.getContext('2d');
+  if(!stage)return output(true,'uniform-edge-background');
+  stage.clearRect(0,0,outWidth,outHeight);
+  stage.drawImage(canvas,x0,y0,outWidth,outHeight,0,0,outWidth,outHeight);
+  const blob=await new Promise(resolve=>trimmed.toBlob(resolve,'image/png'));
+  if(!blob||blob.size>5*1024*1024)return output(true,'uniform-edge-background');
+  return {blob,transparent:true,width:outWidth,height:outHeight,reason:'verified-background-removed-and-trimmed'};
  }finally{source.close?.()}
 }
