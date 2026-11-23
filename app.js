@@ -2700,7 +2700,7 @@ function refreshProductCatalogPanel(){
  button.setAttribute('aria-pressed',String(state.ownerCatalogArchivedOnly));
  button.textContent=state.ownerCatalogArchivedOnly?'← Active products':
   'Archived ('+state.products.filter(p=>p.active===false&&!p.archive_hidden_at).length+')';
- bindProductActions();
+ bindProductActions();observeCatalogPhotos();
  // Catalog updates in place; do not change Windows scroll position.
 }
 function removeArchivedProductFromList(product){
@@ -2721,6 +2721,20 @@ function bindProductActions(){
  document.querySelectorAll('[data-deletearchived]').forEach(b=>b.onclick=()=>void removeArchivedProductFromList(productBy(b.dataset.deletearchived)));
  document.querySelectorAll('[data-editmedia]').forEach(b=>b.onclick=()=>openEditProductDialog(productBy(b.dataset.editmedia)));
  document.querySelectorAll('[data-editprice]').forEach(b=>b.onclick=()=>openPriceDialog(productBy(b.dataset.editprice)));
+ const more=$('#ownerLoadMore');
+ if(more)more.onclick=()=>{
+  state.ownerCatalogVisible=Math.min(state.ownerCatalogVisible+24,10000);
+  $('#productsTable').innerHTML=productTable();
+  bindProductActions();observeCatalogPhotos();
+ };
+}
+function bindStaffCatalogMore(){
+ const more=$('#staffLoadMore');
+ if(more)more.onclick=()=>{
+  state.staffCatalogVisible=Math.min(state.staffCatalogVisible+24,10000);
+  $('#staffCatalogResults').innerHTML=staffCatalogResults();
+  observeCatalogPhotos();bindStaffCatalogMore();
+ };
 }
 
 function bind(){document.querySelectorAll('#logout,.logoutbtn,#profileLogout').forEach(logout=>logout.onclick=async()=>{const userId=state.user?.id;await db.auth.signOut();if(userId)try{localStorage.removeItem(cacheKey(userId))}catch{}state.user=null;state.profile=null;state.cart=[];state.offline=false;render()});$('#loginform')?.addEventListener('submit',e=>{e.preventDefault();task(async()=>{let x=form(e.currentTarget);let{error}=await db.auth.signInWithPassword({email:x.email,password:x.password});if(error)throw error;await refreshAuth()})});
@@ -2860,8 +2874,21 @@ document.querySelectorAll('[data-openreceipt]').forEach(b=>b.onclick=()=>task(as
 /* Product pricing in the Owner catalog is handled by the unified Manage screen.
  Pricing dashboard controls continue to use bindProductActions(). */
 document.querySelectorAll('[data-stock]').forEach(b=>b.onclick=()=>{let p=productBy(b.dataset.stock);let raw=prompt('Inventory adjustment for '+p.name+'\nEnter signed units (+5 or -2):','0');if(raw===null)return;let n=Number(raw);if(!Number.isInteger(n)||!n)return warn('Enter non-zero whole-number units');let reason=prompt('Reason for adjustment (required):');if(!reason)return;task(async()=>{let {error}=await db.rpc('adjust_stock',{p_product_id:p.id,p_delta:n,p_reason:reason});if(error)throw error;warn('Inventory adjusted',true);await load()})});
-$('#filterProducts')?.addEventListener('input',e=>{state.search=e.target.value;$('#productsTable').innerHTML=productTable();bindProductActions()});$('#ownerCatalogCategory')?.addEventListener('change',e=>{state.ownerCatalogCategory=e.target.value;$('#productsTable').innerHTML=productTable();bindProductActions()});$('#staffCatalogSearch')?.addEventListener('input',e=>{state.staffCatalogSearch=e.target.value;$('#staffCatalogResults').innerHTML=staffCatalogResults();observeCatalogPhotos();schedulePublicSearch(state.staffCatalogSearch)});document.querySelectorAll('[data-catalog-category]').forEach(b=>b.addEventListener('click',()=>{state.staffCatalogCategory=b.dataset.catalogCategory;document.querySelectorAll('[data-catalog-category]').forEach(x=>{x.classList.toggle('selected',x===b);x.setAttribute('aria-pressed',String(x===b))});$('#staffCatalogResults').innerHTML=staffCatalogResults();observeCatalogPhotos()}));
- bindProductActions();bindSmartOperations();
+$('#filterProducts')?.addEventListener('input',e=>{state.search=e.target.value;state.ownerCatalogVisible=24;$('#productsTable').innerHTML=productTable();bindProductActions();observeCatalogPhotos()});
+ $('#ownerCatalogCategory')?.addEventListener('change',e=>{state.ownerCatalogCategory=e.target.value;state.ownerCatalogVisible=24;$('#productsTable').innerHTML=productTable();bindProductActions();observeCatalogPhotos()});
+ $('#staffCatalogSearch')?.addEventListener('input',e=>{state.staffCatalogSearch=e.target.value;state.staffCatalogVisible=24;$('#staffCatalogResults').innerHTML=staffCatalogResults();observeCatalogPhotos();bindStaffCatalogMore();schedulePublicSearch(state.staffCatalogSearch)});
+ const selectStaffCategory=category=>{
+  state.staffCatalogCategory=category;
+  state.staffCatalogVisible=24;
+  const picker=$('#staffCategoryPicker');if(picker)picker.value=category;
+  document.querySelectorAll('[data-catalog-category]').forEach(b=>{const chosen=b.dataset.catalogCategory===category;b.classList.toggle('selected',chosen);b.setAttribute('aria-pressed',String(chosen))});
+  const results=$('#staffCatalogResults');
+  if(results)results.innerHTML=staffCatalogResults();
+  observeCatalogPhotos();bindStaffCatalogMore();
+ };
+ $('#staffCategoryPicker')?.addEventListener('change',e=>selectStaffCategory(e.target.value));
+ document.querySelectorAll('[data-catalog-category]').forEach(b=>b.addEventListener('click',()=>selectStaffCategory(b.dataset.catalogCategory)));
+ bindProductActions();bindStaffCatalogMore();bindSmartOperations();
 $('#scanInput')?.addEventListener('input',e=>{
  fallbackQuery='';scanSavedMessage='';const feedback=document.querySelector('[data-scan-feedback]');if(feedback)feedback.hidden=true;
  state.scanPhotoFile=null;state.search=e.target.value;state.ocrText='';state.aiSuggestions=[];state.aiReference=null;
