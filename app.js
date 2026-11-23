@@ -1478,7 +1478,9 @@ function improveCatalogFromPublicReferences(references){
 }
 function lookupResults(){
  if(!state.search.trim())return '';
- const rows=searchProducts().map(p=>({score:scoreProduct(p,state.search),store:true,html:resultCards([p])}));
+ const inferred=state.externalQuery===state.search.trim()?state.externalResults.map(approvedProductForPublicReference).filter(Boolean):[];
+ const approved=[...new Map([...searchProducts(),...inferred].filter(Boolean).map(p=>[p.id,p])).values()];
+ const rows=approved.map(p=>({score:scoreProduct(p,state.search),store:true,html:resultCards([p])}));
  if(state.externalQuery===state.search.trim()){
   state.externalResults.forEach((p,i)=>{
    if(!displayReadyPublicReference(p))return;
@@ -1507,14 +1509,12 @@ function lookupResults(){
  (currentQuery&&!state.offline&&!state.externalLoading&&!rows.length?manualEstimateButton():'');
 }
 function publicReferenceRow(product,index){
- return '<button type="button" class="external-card reference-row public-reference-card" data-reference="'+index+
-  '" aria-label="View public reference for '+html(product.product_name)+'"><span class="public-reference-visual">'+publicPhoto(product)+
-  '</span><span class="reference-row-copy"><strong>'+html(product.product_name)+'</strong><small>'+
-  html([product.brands,product.quantity].filter(Boolean).join(' · ')||'Variant unconfirmed')+
-  '</small><span class="public-source-label">'+html(product.source||'Public database')+
-  (Array.isArray(product.evidence_sources)&&product.evidence_sources.length>1?
-   ' · '+html(product.evidence_sources.length+' sources combined'):'')+'</span></span>'+
-  '<span class="reference-row-price">'+publicReferencePrice(product)+(product.offline_reference?'<small>Saved offline · verify freshness</small>':'')+'</span></button>';
+ // Keep the search list concise; details and photos stay inside the popup.
+ const display=String(product.product_name||'Product').replace(/\s*\(Fortified with B-Vitamins\)/ig,'').trim();
+ const online=referencePrice(product);
+ return '<button type="button" class="external-card reference-row public-reference-card compact-public-reference" data-reference="'+index+
+  '" aria-label="View public reference for '+html(display)+'"><span class="reference-row-copy"><strong>'+html(display)+'</strong></span>'+
+  '<span class="reference-row-price">'+(online?'<span class="public-unit-price">'+peso(online.price)+'</span>':'<span class="public-price-missing">Price unavailable</span>')+'</span></button>';
 }
 const publicSearchTerm=()=>String(state.page==='catalog'?state.staffCatalogSearch:state.search).trim();
 const referenceSearchPage=()=>state.page==='lookup'||state.page==='catalog';
@@ -1525,12 +1525,20 @@ function staffCatalogHasMatch(query){
 function staffCatalogSuggestions(){
  const query=publicSearchTerm();
  const directory=brandReferenceMarkup(query,7);
- if(query.length<3||state.externalQuery!==query||staffCatalogHasMatch(query))return '';
- if(state.externalLoading)return '<p class="online-empty" role="status">Finding product suggestions…</p>';
- if(!state.externalResults.length)return directory+'<p class="online-empty">'+html(state.externalError||'No matching product reference found.')+'</p>'+
+ if(query.length<3||state.externalQuery!==query||staffCatalogHasMatch(query)&&!validGtin(query))return '';
+ if(state.externalLoading&&!state.externalResults.length)return '<p class="online-empty" role="status">Finding product suggestions…</p>';
+ const matches=[...new Map(state.externalResults.map(approvedProductForPublicReference)
+  .filter(Boolean).map(p=>[p.id,p])).values()];
+ const approved=matches.length?
+  '<section class="lookup-result-group approved-match-group"><div class="lookup-group-heading"><strong>Owner-approved catalog</strong></div>'+
+  '<div class="approved-match-list">'+resultCards(matches)+'</div></section>':'';
+ const refs=state.externalResults.map((p,i)=>({p,i}))
+  .filter(({p})=>displayReadyPublicReference(p)&&!approvedProductForPublicReference(p)).slice(0,12);
+ if(!approved&&!refs.length)return directory+'<p class="online-empty">'+html(state.externalError||'No matching product reference found.')+'</p>'+
   manualEstimateButton();
- return directory+'<section class="lookup-result-group public-match-group"><div class="lookup-group-heading"><strong>Public product suggestions</strong></div>'+
-  '<div class="public-reference-list">'+state.externalResults.map((p,i)=>({p,i})).filter(({p})=>!approvedProductForPublicReference(p)).slice(0,12).map(({p,i})=>publicReferenceRow(p,i)).join('')+'</div></section>';
+ return approved+(refs.length?'<section class="lookup-result-group public-match-group">'+
+  '<div class="lookup-group-heading"><strong>Public product references</strong></div>'+
+  '<div class="public-reference-list">'+refs.map(({p,i})=>publicReferenceRow(p,i)).join('')+'</div></section>':'');
 }
 function showPriceDialog(opener){
  const dialog=document.createElement('dialog');
@@ -1983,6 +1991,7 @@ function updateOnlinePanel(){
   const suggestions=$('#staffCatalogSuggestions');
   if(suggestions)suggestions.innerHTML=staffCatalogSuggestions();
   bindReferenceChoices();
+  bindDelegatedLookup();
   return;
  }
  const area=$('#lookupMatches');
