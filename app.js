@@ -1464,14 +1464,46 @@ document.addEventListener('click',e=>{
  const p=state.products.find(item=>item.id===trigger.dataset.compareApprovedPhoto&&item.active!==false);
  if(p)void openCatalogPhotoComparison(p,trigger);
 });
+const barcodeLinkAttempts=new Map();
+async function linkApprovedBarcode(product,barcode){
+ if(!product||!validGtin(barcode)||state.offline||!navigator.onLine||!db?.functions?.invoke)return false;
+ if(validGtin(product.barcode)&&!barcodeEquivalent(product.barcode,barcode))return false;
+ const needsLink=!validGtin(product.barcode);
+ const needsPhoto=!product.image_url||untrustworthyCatalogPhoto(product.image_url);
+ if(!needsLink&&!needsPhoto)return false;
+ const key=product.id+':'+barcode,now=Date.now();
+ if(now-(barcodeLinkAttempts.get(key)||0)<8*60*1000)return false;
+ barcodeLinkAttempts.set(key,now);
+ try{
+  // Server independently rechecks the scanned GTIN, exact packaging and
+  // verified reference. Staff cannot overwrite an Owner-approved price.
+  const {data,error}=await db.functions.invoke('catalog-reference-link',{
+   body:{product_id:product.id,barcode}
+  });
+  if(error||!data?.updated||!data.product)return false;
+  const current=state.products.find(p=>p.id===product.id);
+  if(!current)return false;
+  const updated={...current,...data.product,name:current.name,
+   selling_price:current.selling_price,image_url_locked:current.image_url_locked};
+  if(current.image_url_locked)updated.image_url=current.image_url;
+  state.products=state.products.map(p=>p.id===current.id?updated:p);
+  if(state.lookup?.id===current.id)state.lookup=updated;
+  persistApprovedCache();savedBarcodeScans.clearApproved();
+  // A result may have arrived asynchronously after a barcode scan.
+  if(referenceSearchPage())updateOnlinePanel();
+  return true;
+ }catch{return false;}
+}
 function improveCatalogFromPublicReferences(references){
  const seen=new Set();
  for(const ref of references){
   const product=approvedProductForPublicReference(ref);
   if(!product||seen.has(product.id))continue;
   seen.add(product.id);
-  // Product metadata changes stay under the server's verification rules.
-  void enrichApprovedProduct(product,validGtin(ref.code)?String(ref.code):'');
+  // Preserve the Owner's short display name. An authenticated server check
+  // can attach an independently verified barcode and image to the same SKU.
+  if(validGtin(ref.code))void linkApprovedBarcode(product,String(ref.code));
+  else void enrichApprovedProduct(product);
   // Retailer photos are only applied to exact matches with better resolution.
   if(owner())void bestRetailPhotoReference(ref).then(photo=>photo&&improveApprovedRetailPhoto(product,photo)).catch(()=>{});
  }
@@ -1965,11 +1997,13 @@ async function searchExternal(q=state.search,refresh=false){
   externalStatus=data.source_status==='no_match_or_unavailable'?'no_match':data.source_status;
   // Exact structured-source barcode can identify an existing product missing a barcode.
   if(validGtin(q)){
-   const matches=state.externalResults.filter(r=>validGtin(r.code)&&barcodeEquivalent(r.code,q)&&
-    ['Open Food Facts','Open Products Facts'].includes(r.source))
-    .map(matchingUncodedCatalogProduct).filter(Boolean);
-   const distinct=[...new Set(matches.map(p=>p.id))];
-   if(distinct.length===1)void enrichApprovedProduct(matches[0],q);
+   const matches=[...new Map(state.externalResults
+    .filter(r=>validGtin(r.code)&&barcodeEquivalent(r.code,q))
+    .map(approvedProductForPublicReference).filter(Boolean).map(p=>[p.id,p])).values()];
+   if(matches.length===1){
+    state.lookup=matches[0];
+    void linkApprovedBarcode(matches[0],q);
+   }
   }
   if(data.source_status==='rate_limited')state.externalError='Public sources are temporarily rate-limited. Try again shortly.';
   if(data.source_status==='source_timeout')state.externalError='Public directories are responding slowly. Try again or use your approved catalog.';
@@ -2036,6 +2070,10 @@ function matchingUncodedCatalogProduct(ref){
 const catalogEnrichmentAttempts=new Map();
 async function enrichApprovedProduct(product,barcodeHint=''){
  if(!product||product.active===false||!db?.functions?.invoke||state.offline||!navigator.onLine)return false;
+ // When an approved short name has a longer verified alias, do not let
+ // automated metadata cleanup replace the Owner's chosen display name.
+ if(validGtin(product.barcode)&&(product.aliases||[]).some(alias=>
+  String(alias||'').length>String(product.name||'').length+8))return false;
  const hint=validGtin(barcodeHint)?String(barcodeHint):'';
  const key=product.id+':'+hint,now=Date.now();
  if(now-(catalogEnrichmentAttempts.get(key)||0)<6*60*1000)return false;
@@ -2168,7 +2206,8 @@ function lookupCode(code){
  const product=matches.length===1?matches[0]:null;
  state.lookup=product;
  if(product){
-  void enrichApprovedProduct(product,state.search);
+  if(validGtin(state.search))void linkApprovedBarcode(product,state.search);
+  else void enrichApprovedProduct(product);
   if(state.page==='checkout')return cartAdd(product.id);
  }
  if(!matches.length)scanSavedMessage=savedBarcodeScans.remember(state.search);
