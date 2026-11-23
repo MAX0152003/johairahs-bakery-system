@@ -1,6 +1,6 @@
 /** Catalog categories, local label matching, and public reference filtering. */
-export const CATEGORY_ORDER=['Drinks','Coffee','Powdered Juice & Tea','Energy & Sports Drinks','Bottled Water','Chocolate & Malt Drinks','Canned Goods','Noodles','Ingredients','Seasonings','Condiments & Sauces','Snacks','Biscuits & Cookies','Candies & Chocolates','Bread & Bakery','Dairy & Chilled','Ice Cream','Cigarettes & Tobacco','Frozen Foods','Rice & Grains','Eggs & Fresh','Meat & Seafood','Personal Care','Baby Care','Cleaning Supplies','Household Essentials','Other'];
-const legacyCategories={'Smoke':'Cigarettes & Tobacco','Cigarettes':'Cigarettes & Tobacco','Smoking':'Cigarettes & Tobacco','Frozen & Ice Cream':'Frozen Foods','Junk Food':'Snacks','Junkfoods':'Snacks','Powder Juices':'Powdered Juice & Tea','Powdered Juices':'Powdered Juice & Tea','Energy Drinks':'Energy & Sports Drinks','Bottled Drinks':'Drinks'};
+export const CATEGORY_ORDER=['Drinks','Coffee','Powdered Juice & Tea','Energy & Sports Drinks','Bottled Water','Malt & Breakfast Drinks','Canned Goods','Noodles','Ingredients','Seasonings','Condiments & Sauces','Snacks','Biscuits & Cookies','Candies & Chocolates','Bread & Bakery','Dairy & Chilled','Ice Cream','Cigarettes & Tobacco','Frozen Foods','Rice & Grains','Eggs & Fresh','Meat & Seafood','Personal Care','Baby Care','Cleaning Supplies','Household Essentials','Other'];
+const legacyCategories={'Smoke':'Cigarettes & Tobacco','Cigarettes':'Cigarettes & Tobacco','Smoking':'Cigarettes & Tobacco','Frozen & Ice Cream':'Frozen Foods','Junk Food':'Snacks','Junkfoods':'Snacks','Powder Juices':'Powdered Juice & Tea','Powdered Juices':'Powdered Juice & Tea','Energy Drinks':'Energy & Sports Drinks','Bottled Drinks':'Drinks','Chocolate & Malt Drinks':'Malt & Breakfast Drinks','Breakfast Drinks':'Malt & Breakfast Drinks'};
 const rules=[
  ['Cigarettes & Tobacco',/\b(?:cigarettes?|tobacco|yosi|sigarilyo|smokes?)\b/],
  ['Condiments & Sauces',/\b(?:mayonnaise|mayo|sandwich spread|dressing|tomato sauce|ketchup|banana ketchup|hot sauce|pasta sauce|sweet chili sauce)\b/],
@@ -8,7 +8,7 @@ const rules=[
  ['Powdered Juice & Tea', /\b(?:powdered (?:juice|iced? tea)|juice powder|instant (?:juice|tea)|drink mix|fruit drink powder|tang|nestea|eight o clock|iced tea sachet|juice sachet)\b/],
  ['Energy & Sports Drinks', /\b(?:energy drinks?|sports? drinks?|cobra(?: energy)?|sting(?: energy)?|red bull|gatorade|pocari sweat|extra joss|lipovitan|powerade)\b/],
  ['Bottled Water', /\b(?:mineral water|purified water|drinking water|spring water|nature s spring|wilkins|absolute water|summit bottled water|distilled water)\b/],
- ['Chocolate & Malt Drinks', /\b(?:milo(?: sachet| powder| drink| choco)?|ovaltine|swiss miss|chocolate milk powder|choco malt|malt drink|hot chocolate powder|cocoa drink mix)\b/],
+ ['Malt & Breakfast Drinks', /\b(?:milo(?: sachet| powder| drink| choco)?|energen|ovaltine|swiss miss|chocolate milk powder|choco malt|malt drink|hot chocolate powder|cocoa drink mix|breakfast cereals? drink)\b/],
  ['Baby Care', /\b(?:pampers|huggies|mamypoko|baby wipes|baby diaper|baby shampoo|baby soap|baby powder|eq diaper|baby care|nestogen)\b/],
  ['Household Essentials', /\b(?:sanicare|paper towels?|aluminum foil|cling wrap|food wrap|reynolds foil|baygon|mosquito coil|eveready|energizer|batter(?:y|ies)|matches|garbage bags?)\b/],
  ['Biscuits & Cookies', /\b(?:biscuits?|cookies?|crackers?|skyflakes|rebisco|hansel|cream o|oreo|fita|magic flakes|presto wafer|butter coconut|bingo biscuit|nissin wafer)\b/],
@@ -18,11 +18,12 @@ const rules=[
  ['Cleaning Supplies', /\b(detergent|dishwashing|laundry|bleach|fabric softener|dish soap|zonrox|downy|ariel|tide|surf|breeze|cleaner|disinfectant)\b/],
  ['Personal Care', /\b(shampoo|soap|toothpaste|toothbrush|colgate|deodorant|lotion|conditioner|feminine|diapers?|tissue|alcohol|sanitary)\b/],
  ['Noodles', /\b(noodles?|pancit|pansit|canton|lucky me|payless|yakisoba|ramen|bihon|sotanghon|misua|instant mami|indomie|mi sedaap|quickchow|maggi perisa|lm (?:beef|chicken))\b/],
- ['Canned Goods', /\b(canned|sardines?|tuna|corned beef|meat loaf|meatloaf|spam|vienna sausage|555|argentina|luncheon meat|pineapple tidbits)\b/],
+ ['Canned Goods', /\b(canned|sardines?|tuna|corned beef|meat loaf|meatloaf|spam|vienna sausage|555|argentina|luncheon meat|pineapple tidbits|pineapple slices|green peas)\b/],
  ['Ingredients', /\b(flour|harina|sugar|asukal|baking (?:powder|soda|calumet)|pancake (?:and )?waffle mix|pancake mix|yeast|cornstarch|starch|cooking oil|vegetable oil|shortening|vanilla extract|gelatin|coco mama)\b/],
  ['Bread & Bakery', /\b(bread|loaf|pandesal|pan de sal|cake|buns?|ensaymada|mamon|hopia|pastry)\b/],
  ['Snacks', /\b(chips|chippy|piattos|nova|crackers?|cand(?:y|ies)|wafers?|peanuts?|nuts|chicharon|potato crisps?|snacks?|junk ?foods?|marshmallows?|biscuits?|cookies?|cheezy corn|corn crunch|martys)\b/],
- ['Coffee', /\b(coffee|kap[eé]|kopiko|great taste|nescafe|coffee mate|espresso|cappuccino|latte|instant kape)\b/],
+ ['Dairy & Chilled', /\b(?:coffee mate|non dairy creamer|margarine|evaporada|evaporated milk|all purpose cream|dairy creamer)\b/],
+ ['Coffee', /\b(coffee|kap[eé]|kopiko|great taste|nescafe|espresso|cappuccino|latte|instant kape)\b/],
  ['Drinks', /\b(coke|coca ?cola|pepsi|sprite|royal|fanta|mountain dew|7 ?up|juice|soft ?drinks?|soda|water|milo|tea|drinks?|gatorade|c2|zesto|yakult|nestea|red bull|pocari sweat|lipovitan|tru orange|tang|extra joss)\b/],
  ['Dairy & Chilled', /\b(milk|cheese|butter|yogurt|yoghurt|margarine|evaporated|condensed|fresh cream|vitamilk)\b/],
  ['Seasonings', /\b(seasoning|asin|salt|pepper|sinigang|magic sarap|ajinomoto|msg|patis|fish sauce|soy sauce|toyo|suka|sukang|vinegar|bouillon|knorr cube|oyster sauce|tamarind mix|soup mix|mama sita|mayonnaise)\b/],
