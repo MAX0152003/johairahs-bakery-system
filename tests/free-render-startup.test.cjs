@@ -37,7 +37,7 @@ function worker(){
  };
 }
 test('repeat visit serves cached bakery HTML rather than Render wake page',async()=>{
- const w=worker(),cache=await w.caches.open('johairahs-shell-v94');
+ const w=worker(),cache=await w.caches.open('johairahs-shell-v95');
  const original='<!doctype html><meta name="app-build" content="92"><div id="app"></div>';
  await cache.put('/index.html',new Response(original,{headers:{'Content-Type':'text/html'}}));
  w.setResponder(async()=>new Response('<title>Render Application Loading</title>',{
@@ -49,7 +49,7 @@ test('repeat visit serves cached bakery HTML rather than Render wake page',async
  assert.equal(await (await cache.match('/index.html')).text(),original);
 });
 test('navigation refresh accepts only actual bakery HTML, not platform splash',async()=>{
- const w=worker(),cache=await w.caches.open('johairahs-shell-v94');
+ const w=worker(),cache=await w.caches.open('johairahs-shell-v95');
  await cache.put('/index.html',new Response('old app'));
  const current='<meta name="app-build" content="92"><div id="app"></div>';
  w.setResponder(async()=>new Response(current,{headers:{'Content-Type':'text/html'}}));
@@ -59,9 +59,9 @@ test('navigation refresh accepts only actual bakery HTML, not platform splash',a
  assert.equal(await (await cache.match('/index.html')).text(),current);
 });
 test('cached application JS does not request sleeping Render',async()=>{
- const w=worker(),cache=await w.caches.open('johairahs-shell-v94');
- await cache.put('/app.js?v=94',new Response('cached bakery app'));
- const event=w.emit({method:'GET',url:origin+'/app.js?v=94',mode:'cors',destination:'script'});
+ const w=worker(),cache=await w.caches.open('johairahs-shell-v95');
+ await cache.put('/app.js?v=95',new Response('cached bakery app'));
+ const event=w.emit({method:'GET',url:origin+'/app.js?v=95',mode:'cors',destination:'script'});
  assert.equal(await (await event.promise).text(),'cached bakery app');
  assert.equal(w.requests.length,0);
 });
