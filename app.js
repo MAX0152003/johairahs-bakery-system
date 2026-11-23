@@ -1511,8 +1511,8 @@ function improveCatalogFromPublicReferences(references){
 function lookupResults(){
  if(!state.search.trim())return '';
  const inferred=state.externalQuery===state.search.trim()?state.externalResults.map(approvedProductForPublicReference).filter(Boolean):[];
- const approved=[...new Map([...searchProducts(),...inferred].filter(Boolean).map(p=>[p.id,p])).values()];
- const rows=approved.map(p=>({score:scoreProduct(p,state.search),store:true,html:resultCards([p])}));
+ const approvedProducts=[...new Map([...searchProducts(),...inferred].filter(Boolean).map(p=>[p.id,p])).values()];
+ const rows=approvedProducts.map(p=>({score:scoreProduct(p,state.search),store:true,html:resultCards([p])}));
  if(state.externalQuery===state.search.trim()){
   state.externalResults.forEach((p,i)=>{
    if(!displayReadyPublicReference(p))return;
