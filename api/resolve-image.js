@@ -119,7 +119,7 @@ async function resolveImageAddress(value,{fetcher=fetch}={}){
  }
 }
 module.exports=async(req,res)=>{
- const send=(code,body)=>{res.statusCode=code;res.setHeader('Content-Type','application/json; charset=utf-8');
+ const send=(code,body)=>{res.statusCode=code;res.setHeader('Access-Control-Allow-Origin','*');res.setHeader('Content-Type','application/json; charset=utf-8');
   res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');res.end(JSON.stringify(body))};
  if(req.method!=='GET'){res.setHeader('Allow','GET');return send(405,{error:'Only GET supported'});}
  const input=String(req.query?.url||'').trim();
