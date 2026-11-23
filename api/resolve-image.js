@@ -67,7 +67,7 @@ function extractProductImage(markup){
 async function pageMarkup(page,fetcher=fetch){
  let next=page;
  for(let n=0;n<3;n++){
-  if(!knownImagePage(next))throw Error('unsupported_page');
+  if(!knownImagePage(next)){const target=new URL(next);throw Error('unsupported_page:'+target.hostname+target.pathname.slice(0,60));}
   const response=await fetcher(next,{
    redirect:'manual',signal:AbortSignal.timeout(6500),
    headers:{Accept:'text/html,application/xhtml+xml','User-Agent':'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'}
@@ -114,7 +114,7 @@ async function resolveImageAddress(value,{fetcher=fetch}={}){
  }catch(error){
   const reason=String(error?.message||'');
   return {error:'The source page is unavailable or does not expose a public image.',
-   error_code:['unsupported_page','redirect_missing','unavailable_page','not_html','oversize_page','empty_page','too_many_redirects'].includes(reason)?reason:'source_request_failed'};
+   error_code:reason.startsWith('unsupported_page:')?reason.slice(0,100):['unsupported_page','redirect_missing','unavailable_page','not_html','oversize_page','empty_page','too_many_redirects'].includes(reason)?reason:'source_request_failed'};
  }
 }
 module.exports=async(req,res)=>{
