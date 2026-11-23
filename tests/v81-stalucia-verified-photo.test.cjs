@@ -22,3 +22,17 @@ test('Product card photo recovery and PWA cache support the verified source on m
  assert.match(sw,/media\.staluciagrocers\.com/);
  assert.match(sw,/johairahs-shell-v79/);
 });
+
+test('Sta Lucia product pages expose original public product pictures via OpenGraph metadata',async()=>{
+ const link='https://staluciagrocers.com/products/selecta-creamdae-hapi-pack-chocolate-flavored-ice-cream-400ml';
+ const image='https://media.staluciagrocers.com/products/4800086044372-iTREaURE4v1lygo1oEgignfvQ9d8VX.jpg';
+ assert.equal(require('../api/resolve-image.js')._test.knownImagePage(link),true);
+ const markup='<meta property="og:image" content="'+image+'">'+
+  '<h1>Selecta Creamdae Hapi Pack Chocolate Flavored Ice Cream 400mL</h1>';
+ const output=await require('../api/resolve-image.js')._test.resolveImageAddress(link,{
+  fetcher:async request=>{assert.equal(request,link);return new Response(markup,{headers:{'content-type':'text/html'}});}
+ });
+ assert.equal(output.image_url,image);
+ assert.equal(output.kind,'retailer_page');
+ assert.equal(output.source_url,link);
+});

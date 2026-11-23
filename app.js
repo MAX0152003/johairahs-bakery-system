@@ -2481,7 +2481,7 @@ function openEditProductDialog(p){
    if(imageUrl&&imageUrl!==(p.image_url||'')){
     status.textContent='Resolving product photo…';
     const isPage=googleImagesSharePage(imageUrl)||
-      /^https:\/\/(?:store\.iloilosupermart\.com\/product\/|www\.citimartdelivery\.com\.ph\/products\/)/i.test(imageUrl);
+      /^https:\/\/(?:store\.iloilosupermart\.com\/product\/|www\.citimartdelivery\.com\.ph\/products\/|staluciagrocers\.com\/products\/)/i.test(imageUrl);
     let resolved=isPage?await resolveImageLink(imageUrl):null;
     if(resolved?.image_url){
      actualImageUrl=resolved.image_url;

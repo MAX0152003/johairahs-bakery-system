@@ -5,7 +5,7 @@
  */
 const PAGE_ORIGINS=new Set([
  'https://share.google','https://www.google.com','https://google.com',
- 'https://store.iloilosupermart.com','https://www.citimartdelivery.com.ph',
+ 'https://store.iloilosupermart.com','https://www.citimartdelivery.com.ph','https://staluciagrocers.com',
 ]);
 const clean=s=>String(s||'').replace(/&amp;/gi,'&').replace(/&quot;/gi,'"')
  .replace(/&#39;|&#x27;|&apos;/gi,"'").replace(/&lt;/gi,'<').replace(/&gt;/gi,'>');
@@ -28,6 +28,7 @@ const knownImagePage=value=>{
   if(u.hostname.includes('google.com'))return /^\/(?:imgres|url|search|share\.google)(?:\/|$)/.test(u.pathname);
   if(u.hostname==='store.iloilosupermart.com')return /^\/product\/[a-z0-9-]+\/?$/i.test(u.pathname);
   if(u.hostname==='www.citimartdelivery.com.ph')return /^\/products\/\d+\/?$/.test(u.pathname);
+  if(u.hostname==='staluciagrocers.com')return /^\/products\/[a-z0-9-]+\/?$/i.test(u.pathname);
   return false;
  }catch{return false}
 };
