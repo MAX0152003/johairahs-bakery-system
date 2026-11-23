@@ -932,7 +932,7 @@ function photo(p,size='medium'){
  // is empty, unpresentable or blocked; a user-uploaded photo still wins.
  const url=confirmed?db.storage.from('catalog-product-photos').getPublicUrl(confirmed.storage_path).data.publicUrl:
    (displayCatalogPhotoUrl(p?.image_url)||locallySavedPhoto(p)?.image_url||'');
- return /^https:\/\/[^\s]+$/i.test(url)?`<img class="item-photo ${size}" src="${html(url)}" alt="${html(p.name)} product" loading="lazy" referrerpolicy="no-referrer"/>`:`<span class="item-photo ${size} photo-empty" aria-label="Approved product photo unavailable">${uiIcon('products')}</span>`;
+ return /^https:\/\/[^\s]+$/i.test(url)?`<img class="item-photo ${size}" data-catalog-photo="1" data-product-name="${html(p.name)}" data-product-brand="${html(p.brand||'')}" data-product-pack="${html(p.pack_size||'')}" data-product-barcode="${html(p.barcode||'')}" src="${html(url)}" alt="${html(p.name)} product" loading="lazy" referrerpolicy="no-referrer"/>`:`<span class="item-photo ${size} photo-empty" data-catalog-photo="1" data-product-name="${html(p.name)}" data-product-brand="${html(p.brand||'')}" data-product-pack="${html(p.pack_size||'')}" data-product-barcode="${html(p.barcode||'')}" aria-label="Approved product photo unavailable">${uiIcon('products')}</span>`;
 }
 function photoGallery(product){
  const photos=state.productPhotos.filter(x=>x.product_id===product.id).sort((a,b)=>Number(b.is_primary)-Number(a.is_primary));
