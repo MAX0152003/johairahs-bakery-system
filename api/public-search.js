@@ -9,6 +9,7 @@ const {lazadaSearch}=require('../lib/lazada-search.js');
 const {manufacturerReferences}=require('../lib/manufacturer-references.js');
 const {freePhilippineRetailerSearch}=require('../lib/ph-retailer-search.js');
 const {combineBarcodeEvidence}=require('../lib/barcode-evidence.js');
+const {mergeCooperativeEvidence}=require('../lib/cooperative-product-evidence.js');
 // Third-party references only. No result from this endpoint is an approved store price.
 const cache = new Map();
 const pending = new Map();
@@ -554,51 +555,58 @@ async function collectBarcodeProducts(q){
 async function collectPublicProducts(q,req){
  if(codePattern.test(q))return collectBarcodeProducts(q);
  const lookup=canonicalSearch(q);
- const barcodeSearch=codePattern.test(q);
  const now=Date.now();
  while(keywordSearchTimes.length&&keywordSearchTimes[0]<now-60000)keywordSearchTimes.shift();
- // Do not starve shared staff search after eight products: throttle only large bursts.
- const limited=!barcodeSearch&&keywordSearchTimes.length>=60;
- if(!barcodeSearch&&!limited)keywordSearchTimes.push(now);
- const priced=barcodeSearch?openPrice(q):null;
- const [factsResult,marketResult,retailResult,iloiloResult,retailerResult,citimartResult,staLuciaResult,lazadaResult]=await Promise.allSettled([
-  limited?null:deadline(foodFacts(lookup,q),8700,null),
-  barcodeSearch?null:pinoy(lookup),
-  barcodeSearch||limited?null:daily(lookup),
-  deadline(iloiloSearch(lookup),11500,[]),
-  barcodeSearch?null:deadline(retailerSearch(lookup,{
-   getHTML,remember:(key,loader)=>remember(retailerPages,key,loader,{ttl:10*60*1000})
-  }),9800,[]),
-  limited&&!barcodeSearch?null:deadline(citimartSearch(lookup,{
-   getHTML,remember:(key,loader)=>remember(retailerPages,key,loader,{ttl:15*60*1000})
-  }),9000,[]),
-  deadline(staLuciaSearch(lookup,{
-   getHTML,remember:(key,loader)=>remember(retailerPages,key,loader,{ttl:12*60*1000})
-  }),9500,[]),
-  barcodeSearch||limited?null:deadline(lazadaSearch(lookup,{
-   getJSON,remember:(key,loader)=>remember(retailerPages,key,loader,{ttl:8*60*1000})
-  }),8500,[])
- ]);
- const food=factsResult.value?.items??[];
- const benchmark=marketResult.value??[];
- const retail=[...(retailResult.value??[]),...(iloiloResult.value??[]),...(retailerResult.value??[]),...(citimartResult.value??[]),...(staLuciaResult.value??[]),...(lazadaResult.value??[])];
- const checked=(factsResult.value?.checked??0)+Number(Array.isArray(marketResult.value))+Number(Array.isArray(retailResult.value))+Number(Array.isArray(iloiloResult.value))+Number(Array.isArray(retailerResult.value))+Number(Array.isArray(citimartResult.value))+Number(Array.isArray(staLuciaResult.value))+Number(Array.isArray(lazadaResult.value));
- const hasPublicResults=food.length>0||benchmark.length>0||retail.length>0;
- let extra=[];if(!FREE_AI_ONLY && process.env.ENABLE_PAID_SEARCH==='true' && q.length>=6 && (process.env.BRAVE_SEARCH_API_KEY||process.env.GEMINI_API_KEY||process.env.OPENAI_API_KEY)&&await premiumAllowed(req)){
-  const parts=await Promise.all([process.env.BRAVE_SEARCH_API_KEY?brave(q):[],process.env.ENABLE_GEMINI_WEB_SEARCH==='true'&&!hasPublicResults&&process.env.GEMINI_API_KEY?geminiSearch(q):[],!hasPublicResults&&process.env.OPENAI_API_KEY?openAISearch(q):[]]);extra=parts.flat();
+ const limited=keywordSearchTimes.length>=60;
+ if(!limited)keywordSearchTimes.push(now);
+ const localRemember=(key,loader)=>remember(retailerPages,key,loader,{ttl:12*60*1000});
+ // All enabled free sources work together during ONE bounded request.
+ // Previously UPC and five PH retailers ran only after an 11.5 s first batch,
+ // exceeding the endpoint's 13.5 s deadline and losing useful evidence.
+ const [factsResult,marketResult,retailResult,iloiloResult,retailerResult,
+   citimartResult,staLuciaResult,lazadaResult,phRetailResult,upcResult]=
+  await Promise.allSettled([
+   limited?null:deadline(foodFacts(lookup,q),6800,null),
+   deadline(pinoy(lookup),6100,[]),
+   limited?null:deadline(daily(lookup),6300,[]),
+   deadline(iloiloSearch(lookup),7800,[]),
+   limited?null:deadline(retailerSearch(lookup,{getHTML,remember:localRemember}),7400,[]),
+   limited?null:deadline(citimartSearch(lookup,{getHTML,remember:localRemember}),7400,[]),
+   deadline(staLuciaSearch(lookup,{getHTML,remember:localRemember}),7400,[]),
+   limited?null:deadline(lazadaSearch(lookup,{getJSON,remember:localRemember}),7200,[]),
+   limited?{items:[],checks:{}}:deadline(freePhilippineRetailerSearch(lookup,{
+    getHTML,remember:localRemember
+   }),5200,{items:[],checks:{}}),
+   limited?[]:deadline(freeUpcitemdbFallback(q),3300,[])
+  ]);
+ const value=result=>result.status==='fulfilled'?result.value:null;
+ const food=value(factsResult)?.items||[];
+ const benchmark=value(marketResult)||[];
+ const retail=[...(value(retailResult)||[]),...(value(iloiloResult)||[]),
+  ...(value(retailerResult)||[]),...(value(citimartResult)||[]),
+  ...(value(staLuciaResult)||[]),...(value(lazadaResult)||[])];
+ const phRetail=value(phRetailResult)||{items:[],checks:{}};
+ const upcFallback=value(upcResult)||[];
+ const checked=(value(factsResult)?.checked||0)+
+  [marketResult,retailResult,iloiloResult,retailerResult,citimartResult,
+   staLuciaResult,lazadaResult].filter(result=>Array.isArray(value(result))).length;
+ const hasPublicResults=food.length>0||benchmark.length>0||retail.length>0||
+  phRetail.items.length>0||upcFallback.length>0;
+ let extra=[];
+ if(!FREE_AI_ONLY&&process.env.ENABLE_PAID_SEARCH==='true'&&q.length>=6&&
+   (process.env.BRAVE_SEARCH_API_KEY||process.env.GEMINI_API_KEY||process.env.OPENAI_API_KEY)&&
+   await premiumAllowed(req)){
+  const parts=await Promise.all([
+   process.env.BRAVE_SEARCH_API_KEY?brave(q):[],
+   process.env.ENABLE_GEMINI_WEB_SEARCH==='true'&&!hasPublicResults&&process.env.GEMINI_API_KEY?geminiSearch(q):[],
+   !hasPublicResults&&process.env.OPENAI_API_KEY?openAISearch(q):[]
+  ]);
+  extra=parts.flat();
  }
- const phRetail=barcodeSearch||limited?{items:[],checks:{}}:await deadline(freePhilippineRetailerSearch(lookup,{
-  getHTML,remember:(key,loader)=>remember(retailerPages,key,loader,{ttl:15*60*1000})
- }),4600,{items:[],checks:{}});
  const manufacturer=manufacturerReferences(q);
- // Only consult the free barcode fallback when existing sources did not identify the item.
- const existingEvidence=[...food,...retail,...benchmark,...phRetail.items];
- const needsEvidence=existingEvidence.length===0||!existingEvidence.some(p=>
-  Boolean(publicImageUrl(p.image_url||p.image_front_small_url))&&
-  Number(p.public_price?.price)>0&&p.public_price?.currency==='PHP');
- // Incomplete product records must not suppress free enrichment attempts.
- const upcFallback=needsEvidence&&!limited?await deadline(freeUpcitemdbFallback(q),3300,[]):[];
- const products=merge([...manufacturer,...food,...retail,...benchmark,...phRetail.items,...upcFallback,...extra],lookup,q);
+ const contributions=[...manufacturer,...food,...retail,...benchmark,
+  ...(phRetail.items||[]),...upcFallback,...extra];
+ const products=merge(mergeCooperativeEvidence(contributions,{query:lookup}),lookup,q);
  const withCodes=products.filter(p=>p.code&&!p.public_price).slice(0,4);
  await Promise.all(withCodes.map(async product=>{
   const catalogCodePrice=openPrice(product.code);
@@ -640,12 +648,14 @@ async function collectPublicProducts(q,req){
   'Iloilo Supermart':providerStatus(iloiloResult),
   'Emmaflor Drugstore / MerryMart Wholesale':providerStatus(retailerResult),
   'Daily Supermarket':providerStatus(retailResult),
-  'UPCitemdb free trial':!needsEvidence?'not_needed':limited?'rate_limited':upcFallback.length?'matched':'no_match_or_unavailable',
-  'Open Facts':factsResult.status==='fulfilled'&&factsResult.value?.checked?
+  'UPCitemdb free trial':limited?'rate_limited':upcFallback.length?'matched':'no_match_or_quota',
+  'Open Facts':value(factsResult)?.checked?
     (food.length?'matched':'no_match'):'unavailable'
  };
  Object.assign(provider_checks,phRetail.checks);
- return {products,sources,source_status,evidence_status,checked_sources:checked+Object.keys(phRetail.checks).length,provider_checks};
+ return {products,sources,source_status,evidence_status,
+  checked_sources:checked+Object.keys(phRetail.checks).length+Number(Array.isArray(value(upcResult))),
+  provider_checks,search_mode:'parallel_cooperative_evidence'};
 }
 // Do not let an unresponsive third-party directory stall the entire search.
 // The underlying lookup can still warm its normal cache for the next query.
