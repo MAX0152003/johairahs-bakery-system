@@ -67,8 +67,8 @@ test('Installed app reaches separate Render resolver and preserves approved pric
  assert.match(server,/resolveImage\(req,res\)/);
  assert.match(app,/selling_price:Math\.round\(price\*100\)\/100/);
  const html=read('index.html');
- assert.match(html,/app-build" content="78"/);
- assert.match(read('sw.js'),/johairahs-shell-v78/);
+ assert.match(html,/app-build" content="79"/);
+ assert.match(read('sw.js'),/johairahs-shell-v79/);
 });
 
 test("Google shared-image redirects can pass through Google's share landing URL",async()=>{

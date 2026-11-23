@@ -10,7 +10,10 @@
    const u=new URL(value),hosts={
     'store.iloilosupermart.com':'/wp-content/uploads/',
     'static.wixstatic.com':'/media/',
-    'ddmmw-assets.s3.ap-southeast-1.amazonaws.com':'/products/'
+    'ddmmw-assets.s3.ap-southeast-1.amazonaws.com':'/products/',
+    'cdn.store-assets.com':'/s/377840/i/',
+    'assets.unileversolutions.com':'/v1/',
+    'www.milo.com.ph':'/sites/default/files/'
    };
    return u.protocol==='https:'&&!u.port&&!u.username&&!u.password&&Boolean(hosts[u.hostname]?.length)&&u.pathname.startsWith(hosts[u.hostname]);
   }catch{return false}
@@ -38,8 +41,11 @@
   if(!cache.has(key))cache.set(key,(async()=>{
    try{
     const params=new URLSearchParams(info);
-    const r=await fetch('/api/public-image?'+params.toString(),{signal:AbortSignal.timeout(9800),headers:{Accept:'application/json'}});
-    if(!r.ok)return null;
+    const remote=location.origin==='https://johairahs-bakery-preview.onrender.com'
+     ? 'https://johairahs-bakery-ai-preview.onrender.com' : '';
+    const endpoint=remote+'/api/public-image?'+params.toString();
+    const r=await fetch(endpoint,{signal:AbortSignal.timeout(21000),credentials:'omit',headers:{Accept:'application/json'}});
+    if(!r.ok||!/application\/json/i.test(r.headers.get('content-type')||''))return null;
     const data=await r.json();return https(data?.image_url)?data:null;
    }catch{return null}
   })());

@@ -7,7 +7,7 @@ import {precacheProductImages} from './offline-evidence-v68.mjs';
 import {resolveProductPhoto,locallySavedPhoto,googleImageVerificationUrl} from './product-photo-recovery-v70.mjs';
 import {assessProductImage,photoQualityScore,approvedFactsImage,auditFactsImage,factsImage} from './product-photo-quality-v68.mjs';
 import {captureProductFrame, photoQuality, readBarcodeFromPhoto, readProductLabel, scanQualitySampler,warmOfflineBarcodeReader} from './scan-assist.js';
-import {openProductProposal} from './staff-product-drafts.js?v=78';
+import {openProductProposal} from './staff-product-drafts.js?v=79';
 import {postedUnitEvidence,receiptSuggestions,receiptArithmeticHints,costComparison} from './receipt-cost-assist.js?v=49';
 import {createSavedBarcodeScans, savedBarcodeKey} from './saved-barcode-scans.js';
 import {rankBrandDirectory} from './brand-directory-v57.js';
@@ -998,9 +998,11 @@ const brokenReferencePhotos=new Set();
 function publicPhoto(p,size='thumb'){
  const url=safeRetailProductImage(p?.image_url||p?.image_front_small_url);
  const visual=state.cutoutCache.get(url)||url;
+ const photoInfo=' data-public-name="'+html(p?.product_name||'')+'" data-public-pack="'+
+  html(p?.quantity||extractPack(p?.product_name)||'')+'" data-public-barcode="'+html(p?.code||'')+'"';
  return url&&!brokenReferencePhotos.has(url)
-  ?`<img class="public-photo ${size}" src="${html(visual)}" data-public-url="${html(url)}" alt="${html(p.product_name||'Product')}" loading="${size==='hero'?'eager':'lazy'}" referrerpolicy="no-referrer"/>`
-  :`<span class="public-photo ${size} photo-empty" aria-label="Photo unavailable">${uiIcon('products')}</span>`;
+  ?`<img class="public-photo ${size}" src="${html(visual)}" data-public-url="${html(url)}"${photoInfo} alt="${html(p.product_name||'Product')}" loading="${size==='hero'?'eager':'lazy'}" referrerpolicy="no-referrer"/>`
+  :`<span class="public-photo ${size} photo-empty"${photoInfo} aria-label="Photo unavailable">${uiIcon('products')}</span>`;
 }
 function publicPriceLabel(p){
  const price=Number(p?.public_price?.price);
