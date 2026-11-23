@@ -6,7 +6,9 @@ on:
       - 'api/public-search.js'
       - 'lib/public-product-match.js'
       - 'lib/barcode-evidence.js'
+      - 'lib/cooperative-product-evidence.js'
       - 'tests/barcode-evidence.test.cjs'
+      - 'tests/cooperative-product-evidence.test.cjs'
       - '.github/workflows/barcode-public-reference.yml'
   workflow_dispatch:
 jobs:
@@ -22,5 +24,6 @@ jobs:
           node --check api/public-search.js
           node --check lib/public-product-match.js
           node --check lib/barcode-evidence.js
+          node --check lib/cooperative-product-evidence.js
       - name: Test barcode image and price matching
-        run: node --test tests/barcode-evidence.test.cjs
+        run: node --test tests/barcode-evidence.test.cjs tests/cooperative-product-evidence.test.cjs
