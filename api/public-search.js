@@ -381,7 +381,10 @@ function merge(products,q,original=q){
   }
   if(product.country_ph)row.country_ph=true;
  }
- const rank=p=>Math.max(productRank(p,q),productRank(p,original));
+ const rank=p=>Math.max(productRank(p,q),productRank(p,original))+
+  (publicImageUrl(p.image_url||p.image_front_small_url)?24:0)+
+  (p.public_price?.currency==='PHP'&&Number(p.public_price.price)>0?22:0)+
+  (p.image_url&&p.public_price?.currency==='PHP'&&Number(p.public_price.price)>0?12:0);
  const requestedPack=packKey(q);
  const exclusions=groceryExclusion(q);
  // Disallow known different variants. Unknown pack sizes can still appear as labeled references.
@@ -514,6 +517,13 @@ async function collectPublicProducts(q,req){
   p.product_source_url=p.source_url||'';
   p.catalog_approved=false;
  }
+ // Display the strongest verified image+price evidence first; do not manufacture either.
+ products.sort((a,b)=>{
+  const quality=p=>(publicImageUrl(p.image_url||p.image_front_small_url)?2:0)+
+   (p.public_price?.currency==='PHP'&&Number(p.public_price.price)>0?2:0)+
+   (p.country_ph?0.5:0);
+  return quality(b)-quality(a);
+ });
  const sources=[...new Set(products.flatMap(p=>[p.source,p.image_source,p.public_price?.source]).filter(Boolean))];
  const source_status=products.length?'ok':limited?'rate_limited':checked?'no_match':'source_unavailable';
  const evidence_status=products.length?(products.some(p=>p.image_url||p.image_front_small_url)?'products_with_photos':'products_without_photos'):'no_products_found';
