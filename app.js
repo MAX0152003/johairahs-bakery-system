@@ -1198,7 +1198,7 @@ function priceDetailView(){
 function lookupPage(){
  const searched=state.search.trim().length>0;
  return `<div class="lookup-layout lookup-v6"><section class="panel lookup-workspace">
-  <div class="sectiontop compact-heading lookup-title"><div><span class="eyebrow">PRICE LOOKUP</span><h2>Find an item</h2></div><div class="brand-directory-actions"><button type="button" class="btn outline small" data-browse-brands>Browse brands</button>${savedScansButton()}</div></div>
+  <div class="sectiontop compact-heading lookup-title"><div><span class="eyebrow">PRICE LOOKUP</span><h2>Find an item</h2></div><div class="brand-directory-actions">${savedScansButton()}</div></div>
   ${state.offline?`<div class="offline-hint" role="status">${uiIcon('lookup')} Offline lookup · Last synced ${html(state.cacheAsOf?new Date(state.cacheAsOf).toLocaleString('en-PH'):'unknown')} · Prices may have changed. Checkout disabled.</div>`:''}<div class="lookup-entry"><div class="searchbar-wrap"><svg class="search-inline-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="scanInput" class="searchinput" maxlength="90" value="${html(state.search)}" placeholder="Search product, brand, weight or barcode" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-label="Search by product name, weight, brand or barcode"/><button type="button" id="clearSearch" class="clear-search" aria-label="Clear search">✕</button></div>
    <div class="lookup-controls"><button type="button" class="btn camera-cta" id="cameraScan"><svg class="scan-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M3 12h18M8 9v6m3-6v6m3-6v6"/></svg> Scan / identify</button><button type="button" class="btn light" id="lookupSubmit">Search</button></div></div>
    <p class="saved-scan-feedback" data-scan-feedback role="status" ${scanSavedMessage?'':'hidden'}>${html(scanSavedMessage)}</p>
@@ -1531,15 +1531,22 @@ function bindReferenceChoices(){
  // Public reference cards are handled by one delegated click listener below,
  // including cards rendered after an asynchronous search refresh.
  observePublicEvidence();}
-document.addEventListener('click',event=>{
- const card=event.target.closest?.('[data-reference].public-reference-card');
+// Capture reference clicks before page-level handlers rerender search results.
+function openPublicReferenceCard(event){
+ const card=event.target?.closest?.('[data-reference].public-reference-card');
  if(!card)return;
  event.preventDefault();
+ event.stopPropagation();
  const index=Number(card.dataset.reference);
- if(!Number.isInteger(index)||index<0||!state.externalResults[index])return;
+ const product=state.externalResults[index];
+ if(!Number.isInteger(index)||index<0||!product)return;
  state.referenceIndex=index;state.lookup=null;state.activeProductPhoto=null;state.staffEstimate=null;
- showPriceDialog(card);
-});
+ try{showPriceDialog(card)}catch(error){
+  console.error('Public reference dialog failed',error);
+  warn('Unable to open this reference. Please try again.');
+ }
+}
+document.addEventListener('click',openPublicReferenceCard,true);
 const referenceRequests=new WeakMap();
 let publicEvidenceObserver;
 const visibleEvidenceBudget=new WeakMap();
