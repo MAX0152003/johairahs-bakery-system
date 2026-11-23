@@ -8,6 +8,7 @@ const {staLuciaSearch}=require('../lib/stalucia-search.js');
 const {lazadaSearch}=require('../lib/lazada-search.js');
 const {manufacturerReferences}=require('../lib/manufacturer-references.js');
 const {freePhilippineRetailerSearch}=require('../lib/ph-retailer-search.js');
+const {combineBarcodeEvidence}=require('../lib/barcode-evidence.js');
 // Third-party references only. No result from this endpoint is an approved store price.
 const cache = new Map();
 const pending = new Map();
@@ -358,7 +359,7 @@ function merge(products,q,original=q){
    row.photo_candidates??=[];
    if(!row.photo_candidates.some(x=>x.image_url===candidate.image_url))row.photo_candidates.push(candidate);
   }
-  if(candidate&&photoPreference(product)>photoPreference(row))Object.assign(row,photoEvidence(product,basis));
+  if(candidate&&(!publicImageUrl(row.image_url||row.image_front_small_url)||photoPreference(product)>photoPreference(row)))Object.assign(row,photoEvidence(product,basis));
   // A fully verified retailer page is stronger product identity evidence than
   // community metadata. Keep the community-provided ingredients as auxiliary
   // facts, but label the public reference with the actual retailer source.
@@ -446,13 +447,98 @@ async function freeUpcitemdbFallback(q){
    return {code,product_name:title,brands:clean(item.brand||'',90),
     quantity:firstSize(title),description:clean(item.description||'',180),
     categories:clean(item.category||'',100),
-    image_url:publicImageUrl((Array.isArray(item.images)?item.images:[])[0]||'')||'',
+    image_url:(Array.isArray(item.images)?item.images:[]).slice(0,10).map(publicImageUrl).find(Boolean)||'',
     source:'UPCitemdb',source_url:url,country_ph:false,public_price:null};
   }).filter(item=>item.product_name);
   upcTrialCache.set(key,mapped);return mapped;
  }catch{upcTrialCache.set(key,[]);return [];}
 }
+// First resolve a scanned GTIN, then look up its IDENTIFIED NAME at Philippine
+// retailers. Searching a barcode directly on name-only retailer sites was the
+// regression: it skipped nearly every source able to supply a PHP price.
+async function collectBarcodeProducts(q){
+ const [factsResult,upcResult,priceResult]=await Promise.allSettled([
+  deadline(foodFacts(q,q),6100,{items:[],checked:0}),
+  deadline(freeUpcitemdbFallback(q),3200,[]),
+  deadline(openPrice(q),3600,null)
+ ]);
+ const facts=factsResult.status==='fulfilled'?factsResult.value?.items||[]:[];
+ const upc=upcResult.status==='fulfilled'?upcResult.value||[]:[];
+ const identified=merge([...facts,...upc].filter(item=>sameBarcode(item.code,q)),q,q);
+ const observed=priceResult.status==='fulfilled'?priceResult.value:null;
+ const provider_checks={
+  'Open Facts':facts.length?'matched':factsResult.status==='rejected'?'unavailable':'no_match',
+  'UPCitemdb barcode':upc.length?'matched':upcResult.status==='rejected'?'unavailable':'no_match_or_quota',
+  'Open Prices PHP':observed?'matched':'no_matching_PHP_observation'
+ };
+ if(!identified.length)return {
+  products:[],sources:[],source_status:'no_match',evidence_status:'no_products_found',
+  checked_sources:3,provider_checks,search_mode:'barcode_identity_not_found'
+ };
+ const best=[...identified].sort((a,b)=>
+  Number(Boolean(productSize(b)))-Number(Boolean(productSize(a)))||
+  (b.product_name?.length||0)-(a.product_name?.length||0))[0];
+ const name=clean(best.product_name,125),pack=productSize(best);
+ const brand=clean(best.brands,80);
+ const keyword=clean([name.toLowerCase().includes(brand.toLowerCase())?'':brand,name,
+  pack&&!name.includes(pack)?pack:''].filter(Boolean).join(' '),90);
+ let retail=[],phRetail={items:[],checks:{}};
+ if(keyword.length>=4){
+  const localRemember=(key,loader)=>remember(retailerPages,key,loader,{ttl:12*60*1000});
+  const searchTasks=[
+   ['Iloilo Supermart',deadline(iloiloSearch(keyword),6000,[])],
+   ['Citimart Delivery',deadline(citimartSearch(keyword,{getHTML,remember:localRemember}),6000,[])],
+   ['Sta. Lucia Grocers',deadline(staLuciaSearch(keyword,{getHTML,remember:localRemember}),6000,[])],
+   ['Emmaflor Drugstore / MerryMart Wholesale',deadline(retailerSearch(keyword,{getHTML,remember:localRemember}),6000,[])],
+   ['Daily Supermarket',deadline(daily(keyword),5800,[])],
+   ['Lazada PH',deadline(lazadaSearch(keyword,{getJSON,remember:localRemember}),6000,[])],
+   ['PinoyNegosyo',deadline(pinoy(keyword),5800,[])],
+   ['Additional PH retailers',deadline(freePhilippineRetailerSearch(keyword,{getHTML,remember:localRemember}),6000,{items:[],checks:{}})]
+  ];
+  const results=await Promise.allSettled(searchTasks.map(x=>x[1]));
+  for(let i=0;i<searchTasks.length;i++){
+   const value=results[i].status==='fulfilled'?results[i].value:null;
+   if(i===searchTasks.length-1){
+    phRetail=value||{items:[],checks:{}};
+    provider_checks[searchTasks[i][0]]=phRetail.items.length?'matched':'no_match_or_unavailable';
+   }else{
+    if(Array.isArray(value))retail.push(...value);
+    provider_checks[searchTasks[i][0]]=Array.isArray(value)?
+     value.length?'matched':'no_match_or_unavailable':'unavailable';
+   }
+  }
+ }
+ if(observed&&observed.currency==='PHP'){
+  for(const item of identified){
+   const exact={...observed,match_basis:'barcode'};
+   item.price_references??=[];
+   if(!item.price_references.some(p=>p.source_url===exact.source_url))item.price_references.push(exact);
+   item.public_price=exact;
+  }
+ }
+ combineBarcodeEvidence(identified,[...retail,...(phRetail.items||[])]);
+ for(const p of identified){
+  p.match_basis='exact_barcode';
+  p.match_confidence='Barcode verified · retail images/prices additionally matched by product name and pack';
+  p.product_source_url=p.source_url||'';
+  p.catalog_approved=false;
+ }
+ identified.sort((a,b)=>(
+  Number(Boolean(publicImageUrl(b.image_url||b.image_front_small_url)))+
+  Number(Boolean(b.public_price?.currency==='PHP'&&Number(b.public_price.price)>0))
+ )-(
+  Number(Boolean(publicImageUrl(a.image_url||a.image_front_small_url)))+
+  Number(Boolean(a.public_price?.currency==='PHP'&&Number(a.public_price.price)>0))
+ ));
+ const sources=[...new Set(identified.flatMap(p=>[p.source,p.image_source,p.public_price?.source]).filter(Boolean))];
+ const evidence_status=identified.some(p=>publicImageUrl(p.image_url||p.image_front_small_url))?
+  'products_with_photos':'products_without_photos';
+ return {products:identified,sources,source_status:'ok',evidence_status,
+  checked_sources:3+(keyword.length>=4?8:0),provider_checks:{...provider_checks,...phRetail.checks},
+  search_mode:'barcode_to_verified_product_retail_enrichment'};
+}
 async function collectPublicProducts(q,req){
+ if(codePattern.test(q))return collectBarcodeProducts(q);
  const lookup=canonicalSearch(q);
  const barcodeSearch=codePattern.test(q);
  const now=Date.now();
