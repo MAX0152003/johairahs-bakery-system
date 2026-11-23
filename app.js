@@ -2000,7 +2000,7 @@ function schedulePublicSearch(q=state.search,immediate=false,refresh=false){
   state.externalError='Offline · saved product references and prices only.';
   updateOnlinePanel();return;
  }
- if(q.length<3||state.page==='catalog'&&staffCatalogHasMatch(q)){
+ if(q.length<3||state.page==='catalog'&&staffCatalogHasMatch(q)&&!validGtin(q)){
   state.externalResults=[];state.externalQuery='';state.externalError='';state.externalLoading=false;state.discoverySaveNotice='';updateOnlinePanel();return;
  }
  if(state.externalQuery!==q){state.externalResults=[];state.externalError='';state.discoverySaveNotice='';}
@@ -2148,6 +2148,8 @@ function exactStoreMatches(code){
 function lookupCode(code){
  clearTimeout(onlineTimer);onlineController?.abort();
  state.search=String(code||'').trim();
+ // The Staff Catalog uses a separate input state; synchronize it with scans.
+ if(state.page==='catalog')state.staffCatalogSearch=state.search;
  state.ocrText='';state.externalResults=[];state.externalError='';state.externalQuery='';state.externalLoading=false;
  state.referenceIndex=null;state.staffEstimate=null;state.activeProductPhoto=null;state.aiReference=null;externalStatus='';
  scanSavedMessage='';
@@ -2160,7 +2162,7 @@ function lookupCode(code){
  }
  if(!matches.length)scanSavedMessage=savedBarcodeScans.remember(state.search);
  render();
- if(state.page==='lookup')schedulePublicSearch(state.search,true);
+ if(referenceSearchPage())schedulePublicSearch(state.search,true,true);
  if(matches.length>1)return warn('Several catalog products match this code. Choose the exact package.');
  if(product)return warn('Found '+product.name,true);
  if(!scanSavedMessage)warn('No catalog match. Check the barcode or try the product name.');
