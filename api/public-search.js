@@ -4,6 +4,7 @@ const {clean,codePattern,firstSize,packKey,productSize,stripSize,sameBarcode,
  matchIdentity,score,httpsUrl,publicImageUrl}=require('../lib/public-product-match.js');
 const {retailerSearch}=require('../lib/retailer-sources.js');
 const {citimartSearch,gtinValid}=require('../lib/citimart-photos.js');
+const {staLuciaSearch}=require('../lib/stalucia-search.js');
 const {manufacturerReferences}=require('../lib/manufacturer-references.js');
 // Third-party references only. No result from this endpoint is an approved store price.
 const cache = new Map();
@@ -305,11 +306,16 @@ const priceRank={retailer:6,wholesale_case:5,observed:4,suggested:3,snippet:2,ai
 function productRank(product,query){
  const match=Number(matchesQuery(product,query));
  const grocery=Boolean(groceryExclusion(query));
+ const store=new Set(['Sta. Lucia Grocers','Citimart Delivery','Iloilo Supermart',
+  'Emmaflor Drugstore','MerryMart Wholesale','Daily Supermarket']);
  return (grocery?Math.min(match,90):match*2)+(product.country_ph?(grocery?180:45):0)+
-  (productSize(product)?24:0)+(product.public_price?34:0)+(product.image_url?26:0)+(grocery&&product.brands?15:0);
+  (productSize(product)?38:0)+(product.public_price?34:0)+(product.image_url?32:0)+
+  (product.code&&gtinValid(product.code)?55:0)+(store.has(product.source)?90:0)+
+  (product.verified_product_page?45:0)+(grocery&&product.brands?15:0);
 }
 const retailerPhotoPreference={
- 'Nestlé MILO':6,'Selecta Philippines':5,'Citimart Delivery':4,'Iloilo Supermart':3,'Emmaflor Drugstore':2,'MerryMart Wholesale':1
+ 'Nestlé MILO':8,'Selecta Philippines':7,'Sta. Lucia Grocers':6,'Citimart Delivery':5,
+ 'Iloilo Supermart':4,'Emmaflor Drugstore':3,'MerryMart Wholesale':2
 };
 function photoPreference(record){
  const image=publicImageUrl(record?.image_url||record?.image_front_small_url);
@@ -351,6 +357,16 @@ function merge(products,q,original=q){
    if(!row.photo_candidates.some(x=>x.image_url===candidate.image_url))row.photo_candidates.push(candidate);
   }
   if(candidate&&photoPreference(product)>photoPreference(row))Object.assign(row,photoEvidence(product,basis));
+  // A fully verified retailer page is stronger product identity evidence than
+  // community metadata. Keep the community-provided ingredients as auxiliary
+  // facts, but label the public reference with the actual retailer source.
+  if(product.verified_product_page&&basis==='barcode'&&row.source!==product.source){
+   if(product.product_name)row.product_name=product.product_name;
+   if(product.brands)row.brands=product.brands;
+   if(product.quantity)row.quantity=product.quantity;
+   row.source=product.source;row.source_url=product.source_url;
+   row.verified_product_page=true;
+  }
   for(const field of ['description','categories','quantity','brands'])if(!row[field]&&product[field])row[field]=product[field];
   const price=product.public_price;
   if(price&&price.currency==='PHP'&&Number(price.price)>0){
@@ -405,7 +421,7 @@ async function collectPublicProducts(q,req){
  const limited=!barcodeSearch&&keywordSearchTimes.length>=60;
  if(!barcodeSearch&&!limited)keywordSearchTimes.push(now);
  const priced=barcodeSearch?openPrice(q):null;
- const [factsResult,marketResult,retailResult,iloiloResult,retailerResult,citimartResult]=await Promise.allSettled([
+ const [factsResult,marketResult,retailResult,iloiloResult,retailerResult,citimartResult,staLuciaResult]=await Promise.allSettled([
   limited?null:deadline(foodFacts(lookup,q),8700,null),
   barcodeSearch?null:pinoy(lookup),
   barcodeSearch||limited?null:daily(lookup),
@@ -415,12 +431,15 @@ async function collectPublicProducts(q,req){
   }),9800,[]),
   limited&&!barcodeSearch?null:deadline(citimartSearch(lookup,{
    getHTML,remember:(key,loader)=>remember(retailerPages,key,loader,{ttl:15*60*1000})
-  }),9000,[])
+  }),9000,[]),
+  deadline(staLuciaSearch(lookup,{
+   getHTML,remember:(key,loader)=>remember(retailerPages,key,loader,{ttl:12*60*1000})
+  }),9500,[])
  ]);
  const food=factsResult.value?.items??[];
  const benchmark=marketResult.value??[];
- const retail=[...(retailResult.value??[]),...(iloiloResult.value??[]),...(retailerResult.value??[]),...(citimartResult.value??[])];
- const checked=(factsResult.value?.checked??0)+Number(Array.isArray(marketResult.value))+Number(Array.isArray(retailResult.value))+Number(Array.isArray(iloiloResult.value))+Number(Array.isArray(retailerResult.value))+Number(Array.isArray(citimartResult.value));
+ const retail=[...(retailResult.value??[]),...(iloiloResult.value??[]),...(retailerResult.value??[]),...(citimartResult.value??[]),...(staLuciaResult.value??[])];
+ const checked=(factsResult.value?.checked??0)+Number(Array.isArray(marketResult.value))+Number(Array.isArray(retailResult.value))+Number(Array.isArray(iloiloResult.value))+Number(Array.isArray(retailerResult.value))+Number(Array.isArray(citimartResult.value))+Number(Array.isArray(staLuciaResult.value));
  const hasPublicResults=food.length>0||benchmark.length>0||retail.length>0;
  let extra=[];if(!FREE_AI_ONLY && process.env.ENABLE_PAID_SEARCH==='true' && q.length>=6 && (process.env.BRAVE_SEARCH_API_KEY||process.env.GEMINI_API_KEY||process.env.OPENAI_API_KEY)&&await premiumAllowed(req)){
   const parts=await Promise.all([process.env.BRAVE_SEARCH_API_KEY?brave(q):[],process.env.ENABLE_GEMINI_WEB_SEARCH==='true'&&!hasPublicResults&&process.env.GEMINI_API_KEY?geminiSearch(q):[],!hasPublicResults&&process.env.OPENAI_API_KEY?openAISearch(q):[]]);extra=parts.flat();
@@ -515,6 +534,12 @@ async function lookupReferenceDetails(target,{image=true,price=true,exclude='',f
     getHTML,remember:localCache
    }),8400,[])]),
    deadline(iloiloSearch(keyword),9400,[]),
+   deadline(staLuciaSearch(keyword,{
+    getHTML,remember:localCache
+   }),9500,[]),
+   ...(!verifiedBarcode?[deadline(retailerSearch(keyword,{
+    getHTML,remember:localCache
+   }),8700,[])]:[]),
    Promise.resolve(manufacturerReferences(keyword))
   ];
   const answers=await Promise.allSettled(jobs);
