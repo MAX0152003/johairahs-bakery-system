@@ -477,7 +477,8 @@ async function collectPublicProducts(q,req){
    (result.value.length?'matched':'no_match'):'unavailable';
  const provider_checks={
   'Sta. Lucia Grocers':providerStatus(staLuciaResult),
-  'Lazada PH':providerStatus(lazadaResult),
+  'Lazada PH':lazadaResult.status==='rejected'?
+   'unavailable:'+clean(lazadaResult.reason?.message||'connection failed',80):providerStatus(lazadaResult),
   'Citimart Delivery':providerStatus(citimartResult),
   'Iloilo Supermart':providerStatus(iloiloResult),
   'Emmaflor Drugstore / MerryMart Wholesale':providerStatus(retailerResult),
