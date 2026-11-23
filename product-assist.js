@@ -71,11 +71,16 @@ async function getJSON(path, {signal, timeout=19000}={}) {
  // Use the already-running backup for 90 seconds after a Render API failure.
  const cooling=Date.now()<renderApiCoolingUntil;
  const targets=alternative
-  ?(staticRender?(cooling?[backup,render]:[render,backup]):
-    [...new Set([path,render,backup])]):[path];
+  ?(staticRender?(cooling?[backup,render,render]:[render,backup,render,render]):
+    [...new Set([path,render,backup,render])]):[path];
  let lastError, fallbackData;
  for(let i=0;i<targets.length;i++){
   if(signal?.aborted)throw new DOMException('Search canceled','AbortError');
+  // A second request can reach the free-tier instance after its 503 boot screen.
+  if(targets[i].startsWith(publicSearchBackend)&&i>0){
+   await new Promise(resolve=>setTimeout(resolve,Math.min(4300,i*1500)));
+   if(signal?.aborted)throw new DOMException('Search canceled','AbortError');
+  }
   const controller=new AbortController();
   const cancel=()=>controller.abort();
   const remote=targets[i].startsWith(publicSearchBackend);
