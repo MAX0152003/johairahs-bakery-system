@@ -8,7 +8,7 @@ const {staLuciaSearch}=require('../lib/stalucia-search.js');
 const {lazadaSearch}=require('../lib/lazada-search.js');
 const {manufacturerReferences}=require('../lib/manufacturer-references.js');
 const {freePhilippineRetailerSearch}=require('../lib/ph-retailer-search.js');
-const {combineBarcodeEvidence}=require('../lib/barcode-evidence.js');
+
 const {mergeCooperativeEvidence}=require('../lib/cooperative-product-evidence.js');
 // Third-party references only. No result from this endpoint is an approved store price.
 const cache = new Map();
@@ -476,7 +476,8 @@ async function collectBarcodeProducts(q){
  const upc=upcResult.status==='fulfilled'?upcResult.value||[]:[];
  const barcodeRetail=[citimartBarcode,iloiloBarcode,staLuciaBarcode].flatMap(outcome=>
   outcome.status==='fulfilled'&&Array.isArray(outcome.value)?outcome.value:[]);
- const identified=merge([...barcodeRetail,...facts,...upc].filter(item=>sameBarcode(item.code,q)),q,q);
+ let identified=mergeCooperativeEvidence([...barcodeRetail,...facts,...upc]
+  .filter(item=>sameBarcode(item.code,q)),{query:q,onlyBarcode:q});
  const observed=priceResult.status==='fulfilled'?priceResult.value:null;
  const provider_checks={
   'Open Facts':facts.length?'matched':factsResult.status==='rejected'?'unavailable':'no_match',
@@ -531,7 +532,10 @@ async function collectBarcodeProducts(q){
    item.public_price=exact;
   }
  }
- combineBarcodeEvidence(identified,[...retail,...(phRetail.items||[])]);
+ // Join every supplier's independently sourced fields into the exact scanned
+ // GTIN; unmatched flavors/packs remain separate and cannot contaminate it.
+ identified=mergeCooperativeEvidence([...identified,...retail,...(phRetail.items||[])],
+  {query:keyword,onlyBarcode:q});
  for(const p of identified){
   p.match_basis='exact_barcode';
   p.match_confidence='Barcode verified · retail images/prices additionally matched by product name and pack';
@@ -610,7 +614,7 @@ async function collectPublicProducts(q,req){
  const withCodes=products.filter(p=>p.code&&!p.public_price).slice(0,4);
  await Promise.all(withCodes.map(async product=>{
   const catalogCodePrice=openPrice(product.code);
-  const priceLoads=priced&&product.code!==q?[priced,catalogCodePrice]:[catalogCodePrice];
+  const priceLoads=[catalogCodePrice];
   const prices=await Promise.all(priceLoads.map(load=>deadline(load,1200,null)));
   const price=prices.filter(Boolean).sort((a,b)=>b.date.localeCompare(a.date))[0];
   if(price)product.public_price={...price,match_basis:'barcode'};
