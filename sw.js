@@ -1,11 +1,12 @@
-const CACHE='johairahs-shell-v81';
+const CACHE='johairahs-shell-v87';
 const SCRIPTS='johairahs-scripts-v81';
 const PRODUCT_PHOTOS='johairahs-product-images-v81';
 const imageOrigins=new Set([
  'store.iloilosupermart.com','static.wixstatic.com','ddmmw-assets.s3.ap-southeast-1.amazonaws.com',
  'images.openfoodfacts.org','static.openfoodfacts.org','images.openproductsfacts.org',
  'images.openbeautyfacts.org','images.openpetfoodfacts.org',
- 'assets.unileversolutions.com','www.milo.com.ph','www.daily.com.ph','down-ph.img.susercontent.com','cdn.store-assets.com','media.staluciagrocers.com','ph-live-01.slatic.net'
+ 'assets.unileversolutions.com','www.milo.com.ph','www.daily.com.ph','down-ph.img.susercontent.com','cdn.store-assets.com','media.staluciagrocers.com','ph-live-01.slatic.net',
+ 'm.media-amazon.com','images-na.ssl-images-amazon.com','cdn.shopify.com','i5.walmartimages.com','i.ebayimg.com'
 ]);
 const approvedImage=(url)=>{
  if(url.protocol!=='https:')return false;
@@ -54,7 +55,7 @@ const STATIC=[
  '/ui-refinement-v26.css?v=26','/workflow-ui-v27.css?v=27','/public-proposal-v28.css?v=28','/ui-v30.css?v=30',
  '/catalog-uniform-v31.css?v=31','/ui-integration-v32.css?v=43','/catalog-photo-v33.css?v=33','/chatgpt-readiness-v35.css?v=35',
  '/catalog-full-image-v36.css?v=36','/catalog-image-v37.css?v=38','/config.js','/free-ai-mode.js?v=34',
- '/app.js?v=81','/automatic-search-quality.js?v=22','/automatic-public-images.js?v=81','/workflow-ui-v27.js?v=27',
+ '/app.js?v=87','/product-assist.js?v=87','/automatic-search-quality.js?v=22','/automatic-public-images.js?v=81','/workflow-ui-v27.js?v=27',
  '/smart-search-v30.js?v=30','/catalog-photo-lightbox-v33.js?v=33','/chatgpt-readiness-v35.js?v=35',
  '/product-image-ai-v37.js?v=38','/icon-192.png','/icon-512.png','/product-tools.js','/product-photo-recovery-v70.mjs','/product-photo-quality-v68.mjs','/photo-recovery-v70.css?v=70',
  '/catalog-tools.js','/smart-operations-v62.mjs','/smart-packaging-v63.mjs','/catalog-smart-v61.mjs','/avatar-crop.js','/product-assist.js','/scan-assist.js','/brand-directory-v57.js',
