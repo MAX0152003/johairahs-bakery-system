@@ -10,7 +10,7 @@ import {assessProductImage,photoQualityScore,factsImage} from './product-photo-q
 const allowedHosts=new Set([
  'store.iloilosupermart.com','static.wixstatic.com',
  'ddmmw-assets.s3.ap-southeast-1.amazonaws.com',
- 'assets.unileversolutions.com','www.milo.com.ph','cdn.store-assets.com','media.staluciagrocers.com',
+ 'assets.unileversolutions.com','www.milo.com.ph','cdn.store-assets.com','media.staluciagrocers.com','ph-live-01.slatic.net',
  'images.openfoodfacts.org','images.openproductsfacts.org',
  'images.openbeautyfacts.org','images.openpetfoodfacts.org'
 ]);
@@ -26,6 +26,7 @@ const verifiedImage=url=>{
   if(u.hostname==='www.milo.com.ph'&&!u.pathname.startsWith('/sites/default/files/'))return '';
   if(u.hostname==='cdn.store-assets.com'&&!/^\/s\/377840\/i\/\d+\.(?:jpe?g|png|webp)$/i.test(u.pathname))return '';
   if(u.hostname==='media.staluciagrocers.com'&&!/^\/products\/\d{8,14}-[A-Za-z0-9_-]+\.(?:jpe?g|png|webp)$/i.test(u.pathname))return '';
+  if(u.hostname==='ph-live-01.slatic.net'&&!/^\/p\/[a-f0-9]{32}\.(?:jpe?g|png|webp)$/i.test(u.pathname))return '';
   return safe;
  }catch{return ''}
 };
