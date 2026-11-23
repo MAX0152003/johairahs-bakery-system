@@ -1028,25 +1028,56 @@ function priceFreshness(ref){
 }
 function priceFreshnessTag(ref){const f=priceFreshness(ref);return `<span class="price-freshness ${f.kind}">${html(f.name)}</span>`;}
 const cutoutPending=new Set();
+const cutoutProxyHosts=new Set([
+ 'encrypted-tbn0.gstatic.com','down-ph.img.susercontent.com','images.openfoodfacts.org',
+ 'images.openproductsfacts.org','images.openbeautyfacts.org','images.openpetfoodfacts.org',
+ 'cdn.store-assets.com','store.iloilosupermart.com','media.staluciagrocers.com',
+ 'ph-live-01.slatic.net','assets.unileversolutions.com','www.milo.com.ph',
+ 'ddmmw-assets.s3.ap-southeast-1.amazonaws.com'
+]);
 async function tryRemoteProductCutout(ref,panel){
  if(!ref||state.offline)return;
  const url=String(ref.image_url||ref.image_front_small_url||'');
  if(!/^https:\/\/[^\s]+$/i.test(url)||cutoutPending.has(url))return;
- const img=panel?.querySelector('.product-display-stage img');
- if(state.cutoutCache.has(url)){const cached=state.cutoutCache.get(url);if(cached){if(img)img.src=cached;else document.querySelectorAll('.staff-product-tile img').forEach(el=>{if(el.getAttribute('src')===url)el.src=cached})}return}
+ const detail=panel?.querySelector('.product-display-stage img');
+ if(state.cutoutCache.has(url)){
+  const found=state.cutoutCache.get(url);
+  applyCatalogCutout(url,found);
+  if(detail&&found)detail.src=found;
+  return;
+ }
  cutoutPending.add(url);
  try{
-  const response=await fetch(url,{mode:'cors',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(9000)});
-  const type=response.headers.get('content-type')||'';
-  if(!response.ok||!type.startsWith('image/')||Number(response.headers.get('content-length')||0)>4_000_000)throw Error('Not safe to process');
-  const blob=await response.blob();if(blob.size>4_000_000)throw Error('Image too large');
-  const file=new File([blob],'public-product.jpg',{type:['image/jpeg','image/png','image/webp'].includes(blob.type)?blob.type:'image/jpeg'});
-  const result=await prepareProductPhoto(file,{removeBackground:true,maxDimension:900});
-  if(result.transparent){const object=URL.createObjectURL(result.blob);state.cutoutCache.set(url,object);
-   document.querySelectorAll('img').forEach(el=>{if(el.getAttribute('src')===url)el.src=object});
+  const source=new URL(url);
+  if(source.username||source.password||source.port)throw Error('Untrusted photo URL');
+  // Only public image hosts get proxied. Never proxy uploaded private files.
+  const proxy=cutoutProxyHosts.has(source.hostname);
+  const candidate=proxy?'/api/image-proxy?url='+encodeURIComponent(url):url;
+  const response=await fetch(candidate,{
+   mode:'cors',credentials:'omit',referrerPolicy:'no-referrer',
+   signal:AbortSignal.timeout(7800)
+  });
+  const type=(response.headers.get('content-type')||'').split(';')[0].trim().toLowerCase();
+  if(!response.ok||!['image/jpeg','image/png','image/webp'].includes(type)||
+   Number(response.headers.get('content-length')||0)>2_800_000)throw Error('Photo not processable');
+  const blob=await response.blob();
+  if(!blob.size||blob.size>2_800_000)throw Error('Photo not processable');
+  const file=new File([blob],'catalog-product.'+(type==='image/png'?'png':type==='image/webp'?'webp':'jpg'),{type});
+  const result=await prepareProductPhoto(file,{removeBackground:true,maxDimension:680});
+  if(result.transparent){
+   const object=URL.createObjectURL(result.blob);
+   state.cutoutCache.set(url,object);
+   applyCatalogCutout(url,object);
+   if(detail)detail.src=object;
+  }else if(result.reason==='already-transparent'){
+   state.cutoutCache.set(url,url);
+   applyCatalogCutout(url,url);
   }else state.cutoutCache.set(url,'');
- }catch{state.cutoutCache.set(url,'')}
- finally{cutoutPending.delete(url)}
+ }catch{
+  // Leave the real original image visible if the source disallows safe processing
+  // or if the background is too complex to remove without harming the package.
+  state.cutoutCache.set(url,'');
+ }finally{cutoutPending.delete(url)}
 }
 function displayReferencePhoto(product){
  if(state.page!=='lookup'||state.externalQuery!==state.search.trim()||!validGtin(product.barcode))return null;
