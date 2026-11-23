@@ -1,0 +1,32 @@
+name: Product catalog visual and category QA
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'app.js'
+      - 'catalog-tools.js'
+      - 'catalog-compact-v94.css'
+      - 'product-tools.js'
+      - 'api/image-proxy.js'
+      - 'index.html'
+      - 'sw.js'
+      - 'tests/catalog-v94.test.mjs'
+      - '.github/workflows/catalog-v94.yml'
+  workflow_dispatch:
+jobs:
+  catalog-qa:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Validate app, catalog rules and image processing syntax
+        run: |
+          node --check app.js
+          node --check catalog-tools.js
+          node --check product-tools.js
+          node --check api/image-proxy.js
+          node --check sw.js
+      - name: Test category classifications, compact layout and safe image hosts
+        run: node --test tests/catalog-v94.test.mjs
