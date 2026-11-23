@@ -417,26 +417,36 @@ function canonicalSearch(q){
 // Conservative in-process budget; never send requests when a free quota is exhausted.
 const upcTrialCache=new Map();
 let upcTrialDay='',upcTrialCalls=0;
-async function freeUpcitemdbBarcode(q){
- if(!codePattern.test(q)||!gtinValid(q))return [];
+// Free UPCitemdb trial is a last-resort identity lookup, never a price source.
+// Per-instance daily budget is deliberately below published free-tier ceilings.
+async function freeUpcitemdbFallback(q){
+ const numeric=codePattern.test(q);
+ if(numeric&&!gtinValid(q))return [];
+ const term=numeric?q:stripSize(q).replace(/[^\\p{L}\\p{N} .-]/gu,' ').trim();
+ if(!numeric&&(term.length<4||term.length>70))return [];
+ const key=(numeric?'barcode:':'keyword:')+term.toLowerCase();
  const day=new Date().toISOString().slice(0,10);
  if(upcTrialDay!==day){upcTrialDay=day;upcTrialCalls=0;upcTrialCache.clear();}
- if(upcTrialCache.has(q))return upcTrialCache.get(q);
+ if(upcTrialCache.has(key))return upcTrialCache.get(key);
  if(upcTrialCalls>=25)return [];
  upcTrialCalls++;
  try{
-  const data=await getJSON('https://api.upcitemdb.com/prod/trial/lookup?upc='+encodeURIComponent(q),2800);
-  const items=(Array.isArray(data.items)?data.items:[]).filter(item=>sameBarcode(String(item.ean||item.upc||''),q));
-  const mapped=items.slice(0,4).map(item=>({
-   code:String(item.ean||item.upc||q),product_name:clean(item.title||'',160),
-   brands:clean(item.brand||'',90),quantity:firstSize(item.title||''),
-   description:clean(item.description||'',180),categories:clean(item.category||'',100),
-   image_url:publicImageUrl((item.images||[])[0]||'')||'',
-   source:'UPCitemdb',source_url:'https://www.upcitemdb.com/upc/'+encodeURIComponent(q),
-   country_ph:false,public_price:null
-  })).filter(item=>item.product_name);
-  upcTrialCache.set(q,mapped);return mapped;
- }catch{upcTrialCache.set(q,[]);return [];}
+  const path=numeric?'lookup?upc=':'search?s=';
+  const data=await getJSON('https://api.upcitemdb.com/prod/trial/'+path+encodeURIComponent(term),3000);
+  const items=(Array.isArray(data.items)?data.items:[]).filter(item=>
+   numeric?sameBarcode(String(item.ean||item.upc||''),term):
+   score([item.brand,item.title].filter(Boolean).join(' '),term)>0);
+  const mapped=items.slice(0,6).map(item=>{
+   const title=clean(item.title||'',160),code=String(item.ean||item.upc||'');
+   const url=/^\\d{8,14}$/.test(code)?'https://www.upcitemdb.com/upc/'+code:'https://www.upcitemdb.com/';
+   return {code,product_name:title,brands:clean(item.brand||'',90),
+    quantity:firstSize(title),description:clean(item.description||'',180),
+    categories:clean(item.category||'',100),
+    image_url:publicImageUrl((Array.isArray(item.images)?item.images:[])[0]||'')||'',
+    source:'UPCitemdb',source_url:url,country_ph:false,public_price:null};
+  }).filter(item=>item.product_name);
+  upcTrialCache.set(key,mapped);return mapped;
+ }catch{upcTrialCache.set(key,[]);return [];}
 }
 async function collectPublicProducts(q,req){
  const lookup=canonicalSearch(q);
@@ -475,7 +485,7 @@ async function collectPublicProducts(q,req){
  }
  const manufacturer=manufacturerReferences(q);
  // Only consult the free barcode fallback when existing sources did not identify the item.
- const upcFallback=barcodeSearch&&!hasPublicResults?await deadline(freeUpcitemdbBarcode(q),3000,[]):[];
+ const upcFallback=!hasPublicResults&&!limited?await deadline(freeUpcitemdbFallback(q),3300,[]):[];
  const products=merge([...manufacturer,...food,...retail,...benchmark,...upcFallback,...extra],lookup,q);
  const withCodes=products.filter(p=>p.code&&!p.public_price).slice(0,4);
  await Promise.all(withCodes.map(async product=>{
@@ -511,7 +521,7 @@ async function collectPublicProducts(q,req){
   'Iloilo Supermart':providerStatus(iloiloResult),
   'Emmaflor Drugstore / MerryMart Wholesale':providerStatus(retailerResult),
   'Daily Supermarket':providerStatus(retailResult),
-  'UPCitemdb free trial':!barcodeSearch?'not_applicable':hasPublicResults?'not_needed':upcFallback.length?'matched':'no_match_or_unavailable',
+  'UPCitemdb free trial':hasPublicResults?'not_needed':limited?'rate_limited':upcFallback.length?'matched':'no_match_or_unavailable',
   'Open Facts':factsResult.status==='fulfilled'&&factsResult.value?.checked?
     (food.length?'matched':'no_match'):'unavailable'
  };
