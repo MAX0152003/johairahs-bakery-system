@@ -1101,20 +1101,24 @@ function publicFactsMarkup(ref){
  <p>Community and web references can be incomplete or outdated. Always inspect the label for ingredients, allergens and the exact package variant.</p></div>`;
 }
 function selectedPublic(){return Number.isInteger(state.referenceIndex)?state.externalResults[state.referenceIndex]||null:null}
-function productRetailLinks(input){
- const query=String(input||'').trim().slice(0,100);
- if(!query)return '';
- const term=encodeURIComponent(query+' Philippines');
- const plain=encodeURIComponent(query);
- return '<div class="product-retail-links" role="group" aria-label="Search product listings">'+[
-  ['Google Shopping','https://www.google.com/search?tbm=shop&q='+term],
-  ['Shopee PH','https://shopee.ph/search?keyword='+plain],
-  ['Lazada PH','https://www.lazada.com.ph/catalog/?q='+plain],
-  ['Bing Shopping','https://www.bing.com/shop?q='+term],
-  ['Iloilo Supermart','https://store.iloilosupermart.com/?s='+plain+'&post_type=product'],
-  ['Emmaflor','https://www.google.com/search?q='+encodeURIComponent('site:emmaflordrug.com/product-page '+query)],
-  ['MerryMart Wholesale','https://www.google.com/search?q='+encodeURIComponent('site:merrymartwholesale.com/products '+query)]
- ].map(([name,url])=>'<a href="'+html(url)+'" target="_blank" rel="noopener noreferrer">'+html(name)+' ↗</a>').join('')+'</div>';
+function displayReadyPublicReference(ref){
+ const name=String(ref?.product_name||'').trim();
+ const pack=String(ref?.quantity||extractPack(name)||'').trim();
+ const source=ref?.source_url||ref?.product_source_url||'';
+ const photo=safeRetailProductImage(ref?.image_url||ref?.image_front_small_url);
+ const price=referencePrice(ref);
+ const barcode=validGtin(ref?.code);
+ const brand=String(ref?.brands||'').trim().length>=2;
+ const retailer=new Set(['Sta. Lucia Grocers','Citimart Delivery','Iloilo Supermart',
+  'Emmaflor Drugstore','MerryMart Wholesale','Daily Supermarket',
+  'Nestlé MILO','Selecta Philippines']).has(ref?.source);
+ // Incomplete evidence still helps internal catalog matching, but the
+ // visible staff list only shows complete or substantially complete SKUs.
+ if(name.length<4||!safeReferenceUrl(source))return false;
+ if(!pack)return Boolean(barcode&&photo&&price);
+ return Boolean((retailer&&(photo||price))||
+  (photo&&(barcode||brand||price))||
+  (barcode&&(brand||price))||(brand&&price));
 }
 function productPriceTools(ref){
  const exactBarcode=validGtin(ref?.code)?String(ref.code):'';
@@ -1444,6 +1448,7 @@ function lookupResults(){
  const rows=searchProducts().map(p=>({score:scoreProduct(p,state.search),store:true,html:resultCards([p])}));
  if(state.externalQuery===state.search.trim()){
   state.externalResults.forEach((p,i)=>{
+   if(!displayReadyPublicReference(p))return;
    const score=scoreProduct({name:p.product_name,barcode:p.code,pack_size:p.quantity,aliases:[p.brands+' '+p.product_name]},state.search);
    if(!approvedProductForPublicReference(p))rows.push({score,store:false,html:publicReferenceRow(p,i)});
   });
@@ -1455,21 +1460,18 @@ function lookupResults(){
   state.externalError||(!rows.length&&externalStatus==='no_match'?'No matching product reference. Try the brand and package size.':'')):'';
  const approved=rows.filter(r=>r.store).map(r=>r.html).join('');
  const publicCards=rows.filter(r=>!r.store).map(r=>r.html).join('');
- const matchedRefs=state.externalQuery===state.search.trim()?state.externalResults:[];
+ const matchedRefs=state.externalQuery===state.search.trim()?state.externalResults.filter(displayReadyPublicReference):[];
  const exactHits=matchedRefs.filter(p=>p.match_basis==='exact_barcode').length;
  const photoHits=matchedRefs.filter(p=>p.image_url||p.image_front_small_url).length;
  const pricedHits=matchedRefs.filter(p=>p.public_price&&p.public_price.currency==='PHP').length;
  const smartSummary=matchedRefs.length?
   '<div class="smart-search-summary" role="status">'+
    (exactHits?'Exact barcode match · ':'')+matchedRefs.length+' products · '+photoHits+' photos · '+pricedHits+' price references</div>':'';
- const productDiscovery=state.search.trim().length>=3&&!state.offline?
-   '<details class="product-listing-fallback"><summary>Search more product listings</summary>'+
-    productRetailLinks(state.search)+'</details>':'';
  return (approved?`<section class="lookup-result-group approved-match-group"><div class="lookup-group-heading"><strong>${uiIcon('check')} Owner-approved catalog</strong><span>${rows.filter(r=>r.store).length} matched</span></div><div class="approved-match-list">${approved}</div></section>`:'')+
  (publicCards?`<section class="lookup-result-group public-match-group"><div class="lookup-group-heading"><strong>${uiIcon('products')} Public product references</strong><span>${rows.filter(r=>!r.store).length} items · unverified</span></div><div class="public-reference-list">${publicCards}</div></section>`:'')+
  (brandReferenceMarkup(state.search))+
  (smartSummary?smartSummary:'')+(notice?`<p class="online-empty" role="status">${html(notice)}</p>${!state.offline&&state.externalError?'<button type="button" class="btn outline small" id="retryPublicSearch">Retry internet search</button>':''}`:'')+
- (currentQuery&&!state.offline&&!state.externalLoading&&!rows.length?manualEstimateButton():'')+productDiscovery;
+ (currentQuery&&!state.offline&&!state.externalLoading&&!rows.length?manualEstimateButton():'');
 }
 function publicReferenceRow(product,index){
  return '<button type="button" class="external-card reference-row public-reference-card" data-reference="'+index+
