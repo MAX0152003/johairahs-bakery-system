@@ -361,7 +361,7 @@ function productTable(){
  }
  const groups=groupCatalog(products,state.search,state.ownerCatalogCategory);
  if(!groups.length)return empty('No matching products','Choose a different category or search.');
- return `<div class="catalog-owner-groups">${groups.map(g=>`<section class="catalog-owner-group"><h3>${html(g.category)} <small>${g.products.length}</small></h3><div class="table-wrap"><table><thead><tr><th>Product</th><th>SKU / Barcode</th><th class="right">Owner-approved price</th><th>Manage</th></tr></thead><tbody>${g.products.map(p=>`<tr><td><div class="product-cell">${photo(p,'small')}<div><b>${html(p.name)}</b><div class="muted">${html([p.brand,p.pack_size||p.unit].filter(Boolean).join(' · '))}</div><span class="photo-proof ${productHasPhotoView(p.id,'front')||Boolean(!photoNeedsRetailer(p)&&displayCatalogPhotoUrl(p.image_url))?'verified':'missing'}">${productHasPhotoView(p.id,'front')||Boolean(!photoNeedsRetailer(p)&&displayCatalogPhotoUrl(p.image_url))?'✓ Product photo':'○ Photo unavailable'}</span></div></div></td><td>${html(p.sku)}<br><span class="muted">${html(p.barcode||'No barcode')}</span></td><td class="right"><b>${peso(p.selling_price)}</b></td><td><div class="table-actions product-catalog-actions"><button type="button" class="btn outline small product-manage-btn" data-editproduct="${p.id}" title="Edit product, images and selling price">${uiIcon('products')} Manage</button><button type="button" class="btn light small product-delete-btn" data-archiveproduct="${p.id}" title="Delete product from active catalog">${uiIcon('trash')} Delete</button></div></td></tr>`).join('')}</tbody></table></div></section>`).join('')}</div>`;
+ return `<div class="catalog-owner-groups">${groups.map(g=>`<section class="catalog-owner-group"><h3>${html(g.category)} <small>${g.products.length}</small></h3><div class="table-wrap"><table><thead><tr><th>Product</th><th>SKU / Barcode</th><th class="right">Owner-approved price</th><th>Manage</th></tr></thead><tbody>${g.products.map(p=>`<tr><td><div class="product-cell">${photo(p,'small')}<div><b>${html(p.name)}</b><div class="muted">${html([p.brand,p.pack_size||p.unit].filter(Boolean).join(' · '))}</div><span class="photo-proof ${productHasPhotoView(p.id,'front')||Boolean(displayCatalogPhotoUrl(p.image_url)||locallySavedPhoto(p)?.image_url)?'verified':'missing'}">${productHasPhotoView(p.id,'front')||Boolean(displayCatalogPhotoUrl(p.image_url)||locallySavedPhoto(p)?.image_url)?'✓ Product photo':'○ Photo unavailable'}</span></div></div></td><td>${html(p.sku)}<br><span class="muted">${html(p.barcode||'No barcode')}</span></td><td class="right"><b>${peso(p.selling_price)}</b></td><td><div class="table-actions product-catalog-actions"><button type="button" class="btn outline small product-manage-btn" data-editproduct="${p.id}" title="Edit product, images and selling price">${uiIcon('products')} Manage</button><button type="button" class="btn light small product-delete-btn" data-archiveproduct="${p.id}" title="Delete product from active catalog">${uiIcon('trash')} Delete</button></div></td></tr>`).join('')}</tbody></table></div></section>`).join('')}</div>`;
 }
 function catalogPage(){
  const groups=groupCatalog(state.products,state.staffCatalogSearch,state.staffCatalogCategory);
@@ -2048,14 +2048,14 @@ async function runSmartCatalogAudit(){
    !product?.category_manual&&['General','Other'].includes(product?.category)
  ].filter(Boolean).length;
  const candidates=state.products.filter(p=>(needsCatalogAudit(p)||(owner()&&photoNeedsRetailer(p)&&!state.productPhotos.some(x=>x.product_id===p.id)))&&
-  now-Number(stored[p.id]||catalogAuditCooldown.get(p.id)||0)>=2*60*60*1000)
+  now-Number(stored[p.id]||catalogAuditCooldown.get(p.id)||0)>=15*60*1000)
   // Product Catalog first: finish identity, brand, size, description and
   // category before spending the next background cycle on standalone photos.
   .sort((a,b)=>metadataDeficits(b)-metadataDeficits(a)||
     Number(Boolean(b.barcode))-Number(Boolean(a.barcode))||
     Number(photoNeedsRetailer(b))-Number(photoNeedsRetailer(a))||
     String(a.id).localeCompare(String(b.id)));
- const picked=candidates.slice(0,5);
+ const picked=candidates.slice(0,15);
  if(picked.length){
   state.smartCatalogMessage='Approved catalog first · checking product names and information · prices protected';
   const status=document.querySelector('#smartCatalogStatus');
@@ -2094,7 +2094,7 @@ async function runSmartCatalogAudit(){
  }
 }
 window.JohairahCatalogEnrichment={enrichApprovedProduct,runSmartCatalogAudit};
-setInterval(()=>{if(document.visibilityState==='visible'&&owner()&&!state.offline)scheduleSmartCatalogAudit()},4*60*1000);
+setInterval(()=>{if(document.visibilityState==='visible'&&owner()&&!state.offline)scheduleSmartCatalogAudit()},60*1000);
 function exactStoreMatches(code){
  const query=code.toLowerCase();
  return state.products.filter(product=>product.active!==false&&
