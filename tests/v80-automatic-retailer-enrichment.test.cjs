@@ -58,9 +58,9 @@ test('Mobile and Windows PWA actually load auto-recovery with exact name, pack a
  assert.match(app,/data-public-barcode/);
  assert.match(app,/data-public-pack/);
  assert.match(app,/data-public-name/);
- assert.match(html,/automatic-public-images\.js\?v=80/);
- assert.match(sw,/automatic-public-images\.js\?v=80/);
+ assert.match(html,/automatic-public-images\.js\?v=81/);
+ assert.match(sw,/automatic-public-images\.js\?v=81/);
  assert.match(script,/johairahs-bakery-ai-preview\.onrender\.com/);
  assert.match(script,/cdn\.store-assets\.com/);
- assert.match(sw,/johairahs-shell-v80/);
+ assert.match(sw,/johairahs-shell-v81/);
 });
