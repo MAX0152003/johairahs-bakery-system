@@ -14,9 +14,11 @@
     'cdn.store-assets.com':'/s/377840/i/',
     'assets.unileversolutions.com':'/v1/',
     'www.milo.com.ph':'/sites/default/files/',
-    'media.staluciagrocers.com':'/products/'
+    'media.staluciagrocers.com':'/products/',
+    'ph-live-01.slatic.net':'/p/'
    };
-   return u.protocol==='https:'&&!u.port&&!u.username&&!u.password&&Boolean(hosts[u.hostname]?.length)&&u.pathname.startsWith(hosts[u.hostname]);
+   return u.protocol==='https:'&&!u.port&&!u.username&&!u.password&&Boolean(hosts[u.hostname]?.length)&&u.pathname.startsWith(hosts[u.hostname])&&
+    (u.hostname!=='ph-live-01.slatic.net'||/^\/p\/[a-f0-9]{32}\.(?:jpe?g|png|webp)$/i.test(u.pathname));
   }catch{return false}
  };
  const canSearch=card=>{
