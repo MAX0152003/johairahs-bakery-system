@@ -20,7 +20,7 @@ test('Product card photo recovery and PWA cache support the verified source on m
  assert.ok(worker.includes('8,14'), 'Photo path must retain GTIN-length validation');
  assert.match(auto,/media\.staluciagrocers\.com/);
  assert.match(sw,/media\.staluciagrocers\.com/);
- assert.match(sw,/johairahs-shell-v80/);
+ assert.match(sw,/johairahs-shell-v81/);
 });
 
 test('Sta Lucia product pages expose original public product pictures via OpenGraph metadata',async()=>{
