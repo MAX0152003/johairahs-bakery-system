@@ -5,6 +5,7 @@ const {clean,codePattern,firstSize,packKey,productSize,stripSize,sameBarcode,
 const {retailerSearch}=require('../lib/retailer-sources.js');
 const {citimartSearch,gtinValid}=require('../lib/citimart-photos.js');
 const {staLuciaSearch}=require('../lib/stalucia-search.js');
+const {lazadaSearch}=require('../lib/lazada-search.js');
 const {manufacturerReferences}=require('../lib/manufacturer-references.js');
 // Third-party references only. No result from this endpoint is an approved store price.
 const cache = new Map();
@@ -307,7 +308,7 @@ function productRank(product,query){
  const match=Number(matchesQuery(product,query));
  const grocery=Boolean(groceryExclusion(query));
  const store=new Set(['Sta. Lucia Grocers','Citimart Delivery','Iloilo Supermart',
-  'Emmaflor Drugstore','MerryMart Wholesale','Daily Supermarket']);
+  'Emmaflor Drugstore','MerryMart Wholesale','Daily Supermarket','Lazada PH']);
  return (grocery?Math.min(match,90):match*2)+(product.country_ph?(grocery?180:45):0)+
   (productSize(product)?38:0)+(product.public_price?34:0)+(product.image_url?32:0)+
   (product.code&&gtinValid(product.code)?55:0)+(store.has(product.source)?90:0)+
@@ -315,7 +316,7 @@ function productRank(product,query){
 }
 const retailerPhotoPreference={
  'Nestlé MILO':8,'Selecta Philippines':7,'Sta. Lucia Grocers':6,'Citimart Delivery':5,
- 'Iloilo Supermart':4,'Emmaflor Drugstore':3,'MerryMart Wholesale':2
+ 'Iloilo Supermart':4,'Emmaflor Drugstore':3,'MerryMart Wholesale':2,'Lazada PH':1
 };
 function photoPreference(record){
  const image=publicImageUrl(record?.image_url||record?.image_front_small_url);
@@ -421,7 +422,7 @@ async function collectPublicProducts(q,req){
  const limited=!barcodeSearch&&keywordSearchTimes.length>=60;
  if(!barcodeSearch&&!limited)keywordSearchTimes.push(now);
  const priced=barcodeSearch?openPrice(q):null;
- const [factsResult,marketResult,retailResult,iloiloResult,retailerResult,citimartResult,staLuciaResult]=await Promise.allSettled([
+ const [factsResult,marketResult,retailResult,iloiloResult,retailerResult,citimartResult,staLuciaResult,lazadaResult]=await Promise.allSettled([
   limited?null:deadline(foodFacts(lookup,q),8700,null),
   barcodeSearch?null:pinoy(lookup),
   barcodeSearch||limited?null:daily(lookup),
@@ -434,12 +435,15 @@ async function collectPublicProducts(q,req){
   }),9000,[]),
   deadline(staLuciaSearch(lookup,{
    getHTML,remember:(key,loader)=>remember(retailerPages,key,loader,{ttl:12*60*1000})
-  }),9500,[])
+  }),9500,[]),
+  barcodeSearch||limited?null:deadline(lazadaSearch(lookup,{
+   getJSON,remember:(key,loader)=>remember(retailerPages,key,loader,{ttl:8*60*1000})
+  }),8500,[])
  ]);
  const food=factsResult.value?.items??[];
  const benchmark=marketResult.value??[];
- const retail=[...(retailResult.value??[]),...(iloiloResult.value??[]),...(retailerResult.value??[]),...(citimartResult.value??[]),...(staLuciaResult.value??[])];
- const checked=(factsResult.value?.checked??0)+Number(Array.isArray(marketResult.value))+Number(Array.isArray(retailResult.value))+Number(Array.isArray(iloiloResult.value))+Number(Array.isArray(retailerResult.value))+Number(Array.isArray(citimartResult.value))+Number(Array.isArray(staLuciaResult.value));
+ const retail=[...(retailResult.value??[]),...(iloiloResult.value??[]),...(retailerResult.value??[]),...(citimartResult.value??[]),...(staLuciaResult.value??[]),...(lazadaResult.value??[])];
+ const checked=(factsResult.value?.checked??0)+Number(Array.isArray(marketResult.value))+Number(Array.isArray(retailResult.value))+Number(Array.isArray(iloiloResult.value))+Number(Array.isArray(retailerResult.value))+Number(Array.isArray(citimartResult.value))+Number(Array.isArray(staLuciaResult.value))+Number(Array.isArray(lazadaResult.value));
  const hasPublicResults=food.length>0||benchmark.length>0||retail.length>0;
  let extra=[];if(!FREE_AI_ONLY && process.env.ENABLE_PAID_SEARCH==='true' && q.length>=6 && (process.env.BRAVE_SEARCH_API_KEY||process.env.GEMINI_API_KEY||process.env.OPENAI_API_KEY)&&await premiumAllowed(req)){
   const parts=await Promise.all([process.env.BRAVE_SEARCH_API_KEY?brave(q):[],process.env.ENABLE_GEMINI_WEB_SEARCH==='true'&&!hasPublicResults&&process.env.GEMINI_API_KEY?geminiSearch(q):[],!hasPublicResults&&process.env.OPENAI_API_KEY?openAISearch(q):[]]);extra=parts.flat();
@@ -537,6 +541,9 @@ async function lookupReferenceDetails(target,{image=true,price=true,exclude='',f
    deadline(staLuciaSearch(keyword,{
     getHTML,remember:localCache
    }),9500,[]),
+   deadline(lazadaSearch(keyword,{
+    getJSON,remember:localCache
+   }),8200,[]),
    ...(!verifiedBarcode?[deadline(retailerSearch(keyword,{
     getHTML,remember:localCache
    }),8700,[])]:[]),
