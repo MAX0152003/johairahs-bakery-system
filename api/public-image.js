@@ -18,7 +18,7 @@ module.exports=async(req,res)=>{
  if(name.length<4&&!code)return send(400,{error:'Provide a product name or valid barcode'});
  try{
   const evidence=await lookupReferenceDetails({product_name:name,quantity:pack,code,brands},{
-   image:fields.includes('image'),price:fields.includes('price'),exclude:publicImageUrl(req.query?.exclude)
+   image:fields.includes('image'),price:fields.includes('price'),exclude:publicImageUrl(req.query?.exclude),fast:String(req.query?.fast||'')==='1'
   });
   return send(200,evidence);
  }catch{return send(502,{error:'Product evidence is temporarily unavailable'});}

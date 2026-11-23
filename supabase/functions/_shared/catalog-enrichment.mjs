@@ -157,10 +157,10 @@ async function retailerPhoto(product, fetcher) {
   if (!size || label(product.name).split(' ').length < 2) return null;
   const code = valid(product.barcode) ? product.barcode : '';
   const params = new URLSearchParams({ name: product.name, brand: product.brand || '',
-    pack: product.pack_size || '', barcode: code, fields: 'image', exclude: product.image_url || '' });
+    pack: product.pack_size || '', barcode: code, fields: 'image', fast: '1', exclude: product.image_url || '' });
   for (const api of catalogReferenceApis) {
     try {
-      const reply=await fetcher(api+'?'+params,{headers,signal:AbortSignal.timeout(5200)});
+      const reply=await fetcher(api+'?'+params,{headers,signal:AbortSignal.timeout(12500)});
       if(!reply.ok)continue;
       const ref=await reply.json(),url=safeCatalogImage(ref.image_url);
       const sourceUrl=verifiedSourcePage(ref.image_source_url);
@@ -225,7 +225,7 @@ async function verifiedCatalogMetadata(product,fetcher){
  if(query.length<3)return null;
  try{
   const response=await fetcher(metadataSearchAPI+'?q='+encodeURIComponent(query),{
-   headers:{Accept:'application/json'},signal:AbortSignal.timeout(4200)
+   headers:{Accept:'application/json'},signal:AbortSignal.timeout(11500)
   });
   if(!response.ok)return null;
   const data=await response.json();
@@ -275,6 +275,8 @@ export async function enrichCatalogProduct(db, product, {
   if (!background && p.metadata_enriched_at && Date.now() - Date.parse(p.metadata_enriched_at) < 12 * 60 * 1000) {
     return { updated: false, reason: 'Recently updated' };
   }
+  // Run retailer photo search concurrently with public metadata validation.
+  const retailPhotoJob=retailerPhoto(p,fetcher).catch(()=>null);
 
   const hasPack = Boolean(listedPack(p.pack_size, p.name));
   const productQuery = [label(p.name), p.pack_size].filter(Boolean).join(' ').slice(0, 100);
@@ -379,10 +381,7 @@ export async function enrichCatalogProduct(db, product, {
   const mayUpdatePhoto = !ownerPhotosError && !ownerPhotos?.length;
   // Priority 2: photo recovery. Never allow a slow or unavailable image
   // source to hold verified names/brands/descriptions hostage.
-  const verifiedRetailListing = background&&needsInfo&&Object.keys(changes).length
-    ? await Promise.race([retailerPhoto(p,fetcher),
-        new Promise(resolve=>setTimeout(()=>resolve(null),1400))])
-    : await retailerPhoto(p,fetcher);
+  const verifiedRetailListing = await retailPhotoJob;
   const photo = mayUpdatePhoto
     ? await betterCatalogPhoto(p, verifiedRetailListing, { fetcher, allowRetail: true })
     : null;

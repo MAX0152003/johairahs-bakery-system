@@ -162,18 +162,25 @@ async function iloiloSearch(query){
  const term=(numeric?query:stripSize(query)).trim();
  if(term.length<3)return [];
  const searchParams=new URLSearchParams({s:term,post_type:'product'});
- const searchUrls=[ILOILO+'/?'+searchParams,
-  ILOILO+'/page/2/?'+searchParams,ILOILO+'/page/3/?'+searchParams];
+ const base=ILOILO+'/?'+searchParams;
  const requests=[
-  ...searchUrls.map(url=>remember(retailerPages,'iloilo-search:'+url,
-    ()=>getHTML(url,5200,'error'),{ttl:900000})),
+  remember(retailerPages,'iloilo-search:'+base,()=>getHTML(base,4600,'error'),{ttl:900000}),
   ...(!numeric?iloiloCategoryPaths(query).map(path=>remember(retailerPages,'iloilo-cat:'+path,
-    ()=>getHTML(ILOILO+path,5000,'error'),{ttl:900000})):[])
+    ()=>getHTML(ILOILO+path,4600,'error'),{ttl:900000})):[])
  ];
  const pages=await Promise.allSettled(requests);
- const links=[...new Set(pages.flatMap(page=>page.status==='fulfilled'?iloiloLinks(page.value,query):[]))].slice(0,15);
+ let links=[...new Set(pages.flatMap(page=>page.status==='fulfilled'?iloiloLinks(page.value,query):[]))].slice(0,9);
+ // Search older pages only after the first search/category failed, rather
+ // than opening 3 search pages and 15 detail pages for every single query.
+ if(!links.length&&!numeric){
+  const next=ILOILO+'/page/2/?'+searchParams;
+  try{
+   const html=await remember(retailerPages,'iloilo-search:'+next,()=>getHTML(next,4300,'error'),{ttl:900000});
+   links=iloiloLinks(html,query).slice(0,7);
+  }catch{/* Other retailer references still work. */}
+ }
  const items=await Promise.allSettled(links.map(url=>remember(retailerPages,'iloilo-page:'+url,
-  async()=>iloiloProduct(await getHTML(url,4900,'error'),url),{ttl:900000})));
+  async()=>iloiloProduct(await getHTML(url,4500,'error'),url),{ttl:900000})));
  return items.flatMap(p=>p.status==='fulfilled'&&p.value&&matchesQuery(p.value,query)&&
   (!packKey(query)||!packKey(productSize(p.value))||packKey(productSize(p.value))===packKey(query))?[p.value]:[]);
 }
@@ -394,8 +401,8 @@ async function collectPublicProducts(q,req){
  const barcodeSearch=codePattern.test(q);
  const now=Date.now();
  while(keywordSearchTimes.length&&keywordSearchTimes[0]<now-60000)keywordSearchTimes.shift();
- // Keep keyword requests below the public providers' search limit.
- const limited=!barcodeSearch&&keywordSearchTimes.length>=8;
+ // Do not starve shared staff search after eight products: throttle only large bursts.
+ const limited=!barcodeSearch&&keywordSearchTimes.length>=60;
  if(!barcodeSearch&&!limited)keywordSearchTimes.push(now);
  const priced=barcodeSearch?openPrice(q):null;
  const [factsResult,marketResult,retailResult,iloiloResult,retailerResult,citimartResult]=await Promise.allSettled([
@@ -467,7 +474,7 @@ async function findPublicProducts(q,req={}){
  pending.set(key,job);
  return job;
 }
-async function lookupReferenceDetails(target,{image=true,price=true,exclude=''}={}){
+async function lookupReferenceDetails(target,{image=true,price=true,exclude='',fast=false}={}){
  const verifiedBarcode=codePattern.test(target.code);
  const size=productSize(target);
  const name=stripSize(target.product_name);
@@ -496,6 +503,26 @@ async function lookupReferenceDetails(target,{image=true,price=true,exclude=''}=
    if(price&&!referencePrice&&row.public_price)referencePrice={...row.public_price,match_basis:row.public_price.match_basis||basis};
   }
  };
+ // A fast, bounded photo path for scheduled catalog recovery. The normal
+ // interactive public search still retains the full multi-provider lookup.
+ if(fast){
+  const localCache=(key,loader)=>remember(retailerPages,key,loader,{ttl:900000});
+  const jobs=[
+   deadline(citimartSearch(verifiedBarcode?target.code:keyword,{
+    getHTML,remember:localCache
+   }),8400,[]),
+   ...(!verifiedBarcode?[]:[deadline(citimartSearch(keyword,{
+    getHTML,remember:localCache
+   }),8400,[])]),
+   deadline(iloiloSearch(keyword),9400,[]),
+   Promise.resolve(manufacturerReferences(keyword))
+  ];
+  const answers=await Promise.allSettled(jobs);
+  const evidence=answers.flatMap(x=>x.status==='fulfilled'&&Array.isArray(x.value)?x.value:[]);
+  apply(select(evidence,target));
+  return {...photo,match_confidence:photo?.image_match_basis||'none',
+   image_url:photo?.image_url||null,public_price:referencePrice||null};
+ }
  if(initial)apply(select(initial.products,target));
  if((image&&!photo||price&&!referencePrice)&&keyword.length>=4&&size){
   const result=await findPublicProducts(keyword);
