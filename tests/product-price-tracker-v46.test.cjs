@@ -69,16 +69,15 @@ test('product results use four official databases and never trust web snippets a
 });
 test('retail website links are product-only, history stays collapsed and triggered on user action',()=>{
  const app=read('app.js'),index=read('index.html'),css=read('product-search-v46.css');
- assert.ok(app.includes("function productRetailLinks("));
- assert.ok(app.includes('Google Shopping'));
- assert.ok(app.includes('Shopee PH'));
- assert.ok(app.includes('Lazada PH'));
- assert.ok(app.includes('Bing Shopping'));
+ assert.ok(app.includes("function displayReadyPublicReference("));
+ assert.ok(!app.includes("function productRetailLinks("));
+ assert.ok(read('api/public-search.js').includes('lazadaSearch(lookup'));
+ assert.ok(read('api/public-search.js').includes('staLuciaSearch(lookup'));
  assert.ok(app.includes("function productPriceTools(ref)"));
  assert.ok(app.includes('<details class="product-price-tools"'));
  assert.ok(app.includes("if(details.open)void hydratePriceTools(details)"));
  assert.ok(app.includes("'/api/price-trends?barcode='"));
- assert.ok(app.includes('Search more product listings'));
+ assert.ok(!app.includes('Search more product listings'));
  assert.ok(!app.includes('Wider web discovery'));
  assert.ok(index.includes('product-search-v46.css?v=46'));
  assert.match(index,/app\.js\?v=\d+/);
