@@ -1,4 +1,4 @@
-const CACHE='johairahs-shell-v90';
+const CACHE='johairahs-shell-v92';
 const SCRIPTS='johairahs-scripts-v81';
 const PRODUCT_PHOTOS='johairahs-product-images-v81';
 const imageOrigins=new Set([
@@ -69,13 +69,43 @@ self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=
 self.addEventListener('fetch',event=>{
  const req=event.request,url=new URL(req.url);
  if(req.method!=='GET')return;
- // Cache only product-photo assets, never auth/API responses.
+ // Only the PUBLIC, static app shell can be served before Render wakes.
+ // Never cache authentication, account data, price approvals or /api/*.
+ // On subsequent visits this bypasses Render's free-tier wake-up splash.
+ if(url.origin===self.location.origin&&req.mode==='navigate'&&
+    (url.pathname==='/'||url.pathname==='/index.html')){
+  event.respondWith((async()=>{
+   const cache=await caches.open(CACHE);
+   const saved=(await cache.match('/index.html'))||(await cache.match('/'));
+   const revalidate=async()=>{
+    try{
+     const response=await fetch(req,{cache:'no-store'});
+     if(response.ok&&/text\/html/i.test(response.headers.get('content-type')||'')){
+      const content=await response.clone().text();
+      // Render serves its OWN HTML loading splash during a cold start.
+      // Do not replace a working app shell with that temporary splash.
+      if(content.includes('name="app-build"')&&content.includes('id="app"'))
+       await cache.put('/index.html',response.clone());
+     }
+     return response;
+    }catch{return null;}
+   };
+   if(saved){
+    event.waitUntil(revalidate());
+    return saved;
+   }
+   const live=await revalidate();
+   return live||new Response('The application is temporarily unavailable. Reconnect and reload.',{
+    status:503,headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'}
+   });
+  })());return;
+ }
+ // Cache only approved product-photo assets, never auth/API responses.
  if(req.destination==='image'&&approvedImage(url)){
   event.respondWith((async()=>{
    const cache=await caches.open(PRODUCT_PHOTOS);
    const saved=await cache.match(req,{ignoreVary:true});
    if(saved){
-    // Cached images appear immediately online and offline.
     event.waitUntil(fetch(req).then(r=>imageCachePut(cache,req,r)).catch(()=>{}));
     return saved;
    }
@@ -98,8 +128,16 @@ self.addEventListener('fetch',event=>{
  if(url.origin!==self.location.origin||url.pathname.startsWith('/api/'))return;
  const shell=STATIC.includes(url.pathname+url.search)||STATIC.includes(url.pathname);
  if(!shell)return;
- event.respondWith(fetch(req).then(async res=>{
-  if(res.ok){const cache=await caches.open(CACHE);await cache.put(req,res.clone());}
-  return res;
- }).catch(async()=>await caches.match(req)||await caches.match(url.pathname)));
+ // After SW installation, serve versioned JS/CSS and icons locally rather
+ // than waiting for an idle Render instance for every static resource.
+ event.respondWith((async()=>{
+  const cache=await caches.open(CACHE);
+  const saved=await cache.match(req);
+  if(saved)return saved;
+  try{
+   const res=await fetch(req);
+   if(res.ok)await cache.put(req,res.clone());
+   return res;
+  }catch{return await cache.match(url.pathname)||Response.error()}
+ })());
 });
