@@ -25,7 +25,7 @@ const knownImagePage=value=>{
   const u=new URL(value);
   if(!PAGE_ORIGINS.has(u.origin))return false;
   if(u.hostname==='share.google')return /^\/images\/[A-Za-z0-9_-]+\/?$/.test(u.pathname);
-  if(u.hostname.includes('google.com'))return /^\/(?:imgres|url|search)(?:\/|$)/.test(u.pathname);
+  if(u.hostname.includes('google.com'))return /^\/(?:imgres|url|search|share\.google)(?:\/|$)/.test(u.pathname);
   if(u.hostname==='store.iloilosupermart.com')return /^\/product\/[a-z0-9-]+\/?$/i.test(u.pathname);
   if(u.hostname==='www.citimartdelivery.com.ph')return /^\/products\/\d+\/?$/.test(u.pathname);
   return false;
