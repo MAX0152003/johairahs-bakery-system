@@ -925,7 +925,7 @@ const untrustworthyCatalogPhoto = value => /^https:\/\/(?:encrypted-tbn\d+\.gsta
 const googleImagesSharePage = value => /^https:\/\/(?:share\.google(?:\/|$)|(?:www\.)?google\.[a-z.]+\/(?:imgres|url)(?:[/?#]|$))/i.test(String(value||''));
 const photoNeedsRetailer = product => !product?.image_url || deprecatedFactsPhoto(product.image_url)||
  untrustworthyCatalogPhoto(product.image_url);
-const displayCatalogPhotoUrl = value => deprecatedFactsPhoto(value)&&!approvedFactsImage(value,state.user?.id)?'':safeReferenceUrl(value);
+const displayCatalogPhotoUrl = value => safeReferenceUrl(value); // Existing source-backed catalog photos remain visible while better images are verified.
 function photo(p,size='medium'){
  const confirmed=state.productPhotos.filter(x=>x.product_id===p?.id).sort((a,b)=>Number(b.is_primary)-Number(a.is_primary)||Number(b.angle==='front')-Number(a.angle==='front'))[0];
  // Use an independently matched local fallback when the original catalog URL
