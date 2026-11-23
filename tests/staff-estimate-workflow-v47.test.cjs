@@ -79,7 +79,8 @@ test('V47 UI uses accessible grouped comparison and no accidental search cards',
  assert.ok(css.includes('object-fit:contain'));
  const app=source('app.js');
  assert.ok(app.includes("state.externalResults=data.products.slice(0,36)"));
- assert.ok(app.includes('Search more product listings'));
+ assert.ok(app.includes('displayReadyPublicReference'));
+ assert.ok(!app.includes('Search more product listings'));
 });
 
 test('duplicate estimates group only matching barcode variants',async()=>{
