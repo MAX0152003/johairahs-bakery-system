@@ -2886,7 +2886,27 @@ document.addEventListener('error',event=>{
   if(brokenReferencePhotos.size>=80)brokenReferencePhotos.delete(brokenReferencePhotos.values().next().value);
   brokenReferencePhotos.add(url);
   const index=holder?Number(holder.dataset.reference??holder.dataset.publicDetail):state.externalResults.findIndex(ref=>(ref.image_url||ref.image_front_small_url)===url);
-  if(Number.isInteger(index)&&index>=0)void hydrateReference(index,url);
+  if(Number.isInteger(index)&&index>=0){
+   const ref=state.externalResults[index];
+   const alternate=(Array.isArray(ref?.photo_candidates)?ref.photo_candidates:[])
+    .find(candidate=>{
+     const photo=safeRetailProductImage(candidate.image_url);
+     return photo&&photo!==url&&!brokenReferencePhotos.has(photo);
+    });
+   if(alternate){
+    // Use another verified contributing source immediately, without a new
+    // network lookup. If this photo also fails, the next candidate is tried.
+    ref.image_url=alternate.image_url;
+    ref.image_source=alternate.image_source||ref.image_source;
+    ref.image_source_url=alternate.image_source_url||ref.image_source_url;
+    const card=document.querySelector('[data-reference="'+index+'"] .public-reference-visual');
+    if(card)card.innerHTML=publicPhoto(ref);
+    document.querySelectorAll('[data-public-detail="'+index+'"] [data-reference-image]').forEach(stage=>{
+     stage.innerHTML=publicPhoto(ref,'hero');
+     stage.classList.replace('no-image','has-image');
+    });
+   }else void hydrateReference(index,url);
+  }
  }
 
 },true);
