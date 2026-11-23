@@ -1,0 +1,10 @@
+/* Consistent single-product presentation without modifying product pixels. */
+.item-photo, .public-photo, .reference-product img, .public-reference-card img,
+.product-photo, .catalog-product-photo {
+ background:#fff!important;
+ object-fit:contain!important;
+ object-position:center center!important;
+ padding:clamp(4px,1.2vw,10px)!important;
+ border-radius:12px;
+}
+.item-photo.photo-empty{background:#fff!important}
