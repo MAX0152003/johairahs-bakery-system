@@ -2,7 +2,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.90.1';
 import {validGtin, barcodeEquivalent, canonicalPack, verifyCandidate, prepareProductPhoto} from './product-tools.js';
 import {CATEGORY_ORDER,categoryOf,groupCatalog,suggestCategory,bestCatalogDisplay} from './catalog-tools.js';
 import {cropAvatar} from './avatar-crop.js';
-import {addReferenceEvidence, extractPack, fetchReferenceDetails, referencePrice, referencePriceDate, resolveImageLink, safeReferenceUrl, safeRetailProductImage, searchPublicProducts,cachedPublicResults} from './product-assist.js';
+import {addReferenceEvidence, extractPack, fetchReferenceDetails, referencePrice, referencePriceDate, resolveImageLink, safeReferenceUrl, safeRetailProductImage, searchPublicProducts,cachedPublicResults} from './product-assist.js?v=87';
 import {precacheProductImages} from './offline-evidence-v68.mjs';
 import {resolveProductPhoto,locallySavedPhoto,googleImageVerificationUrl} from './product-photo-recovery-v70.mjs';
 import {assessProductImage,photoQualityScore,approvedFactsImage,auditFactsImage,factsImage} from './product-photo-quality-v68.mjs';
@@ -1115,7 +1115,9 @@ function displayReadyPublicReference(ref){
  // Incomplete evidence still helps internal catalog matching, but the
  // visible staff list only shows complete or substantially complete SKUs.
  if(name.length<4||!safeReferenceUrl(source))return false;
- if(!pack)return Boolean(barcode&&photo&&price);
+ // A scanned GTIN plus a real public photograph is sufficient to display
+ // the product even when no public PHP price has been published.
+ if(!pack)return Boolean(barcode&&(photo||price));
  return Boolean((retailer&&(photo||price))||
   (photo&&(barcode||brand||price))||
   (barcode&&(brand||price))||(brand&&price));
