@@ -300,7 +300,7 @@ async function openAISearch(q){
   }).filter(Boolean).slice(0,3);
  }catch{return []}
 }
-const reply=(res,status,body,maxage=0)=>{res.statusCode=status;res.setHeader('Content-Type','application/json; charset=utf-8');res.setHeader('Cache-Control',maxage?`public, s-maxage=${maxage}, stale-while-revalidate=300`:'no-store');res.end(JSON.stringify(body));};
+const reply=(res,status,body,maxage=0)=>{res.setHeader('Access-Control-Allow-Origin','*');res.statusCode=status;res.setHeader('Content-Type','application/json; charset=utf-8');res.setHeader('Cache-Control',maxage?`public, s-maxage=${maxage}, stale-while-revalidate=300`:'no-store');res.end(JSON.stringify(body));};
 const priceRank={retailer:6,wholesale_case:5,observed:4,suggested:3,snippet:2,ai_reference:1};
 function productRank(product,query){
  const match=Number(matchesQuery(product,query));
