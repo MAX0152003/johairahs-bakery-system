@@ -1120,6 +1120,20 @@ function displayReadyPublicReference(ref){
   (photo&&(barcode||brand||price))||
   (barcode&&(brand||price))||(brand&&price));
 }
+function productRetailLinks(query){
+ const term=String(query||'').trim().slice(0,140);
+ if(!term)return '';
+ const encoded=encodeURIComponent(term);
+ const sources=[
+  ['Google Shopping','https://www.google.com/search?tbm=shop&q='+encoded],
+  ['Shopee PH','https://shopee.ph/search?keyword='+encoded],
+  ['Lazada PH','https://www.lazada.com.ph/catalog/?q='+encoded],
+  ['Bing Shopping','https://www.bing.com/shop?q='+encoded]
+ ];
+ return '<div class="reference-shop-links">'+sources.map(([label,url])=>
+  '<a href="'+html(url)+'" target="_blank" rel="noopener noreferrer">'+html(label)+' ↗</a>'
+ ).join('')+'</div>';
+}
 function productPriceTools(ref){
  const exactBarcode=validGtin(ref?.code)?String(ref.code):'';
  const productName=[ref?.brands,ref?.product_name,ref?.quantity].filter(Boolean).join(' ').slice(0,100);
