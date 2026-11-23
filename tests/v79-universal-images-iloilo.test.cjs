@@ -71,7 +71,7 @@ test('Installed app reaches separate Render resolver and preserves approved pric
  assert.match(read('sw.js'),/johairahs-shell-v78/);
 });
 
-test('Google shared-image redirects can pass through Google's share landing URL',async()=>{
+test("Google shared-image redirects can pass through Google's share landing URL",async()=>{
  const from='https://share.google/images/9iuSd6nyWrLv2J3Cv';
  const landing='https://www.google.com/share.google';
  const picture='https://store.iloilosupermart.com/wp-content/uploads/2020/05/78788544523.jpg';
