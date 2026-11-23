@@ -5,10 +5,11 @@ const imageOrigins=new Set([
  'store.iloilosupermart.com','static.wixstatic.com','ddmmw-assets.s3.ap-southeast-1.amazonaws.com',
  'images.openfoodfacts.org','static.openfoodfacts.org','images.openproductsfacts.org',
  'images.openbeautyfacts.org','images.openpetfoodfacts.org',
- 'assets.unileversolutions.com','www.milo.com.ph','www.daily.com.ph','down-ph.img.susercontent.com','cdn.store-assets.com'
+ 'assets.unileversolutions.com','www.milo.com.ph','www.daily.com.ph','down-ph.img.susercontent.com','cdn.store-assets.com','media.staluciagrocers.com'
 ]);
 const approvedImage=(url)=>{
  if(url.protocol!=='https:')return false;
+ if(url.hostname==='media.staluciagrocers.com')return /^\/products\/[a-z0-9_-]+\.(?:jpe?g|png|webp)$/i.test(url.pathname);
  if(imageOrigins.has(url.hostname))return true;
  if(/^encrypted-tbn\d+\.gstatic\.com$/.test(url.hostname))return true;
  return url.hostname.endsWith('.supabase.co')&&url.pathname.startsWith('/storage/v1/object/public/catalog-product-photos/');

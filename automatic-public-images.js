@@ -13,7 +13,8 @@
     'ddmmw-assets.s3.ap-southeast-1.amazonaws.com':'/products/',
     'cdn.store-assets.com':'/s/377840/i/',
     'assets.unileversolutions.com':'/v1/',
-    'www.milo.com.ph':'/sites/default/files/'
+    'www.milo.com.ph':'/sites/default/files/',
+    'media.staluciagrocers.com':'/products/'
    };
    return u.protocol==='https:'&&!u.port&&!u.username&&!u.password&&Boolean(hosts[u.hostname]?.length)&&u.pathname.startsWith(hosts[u.hostname]);
   }catch{return false}
