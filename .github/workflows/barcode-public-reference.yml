@@ -1,0 +1,26 @@
+name: Barcode public reference checks
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'api/public-search.js'
+      - 'lib/public-product-match.js'
+      - 'lib/barcode-evidence.js'
+      - 'tests/barcode-evidence.test.cjs'
+      - '.github/workflows/barcode-public-reference.yml'
+  workflow_dispatch:
+jobs:
+  test-barcode-references:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Validate backend syntax
+        run: |
+          node --check api/public-search.js
+          node --check lib/public-product-match.js
+          node --check lib/barcode-evidence.js
+      - name: Test barcode image and price matching
+        run: node --test tests/barcode-evidence.test.cjs
