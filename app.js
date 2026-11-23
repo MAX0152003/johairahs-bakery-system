@@ -1029,11 +1029,12 @@ function priceFreshness(ref){
 function priceFreshnessTag(ref){const f=priceFreshness(ref);return `<span class="price-freshness ${f.kind}">${html(f.name)}</span>`;}
 const cutoutPending=new Set();
 const cutoutProxyHosts=new Set([
- 'encrypted-tbn0.gstatic.com','down-ph.img.susercontent.com','images.openfoodfacts.org',
+ 'encrypted-tbn0.gstatic.com','down-ph.img.susercontent.com','down-vn.img.susercontent.com','images.openfoodfacts.org',
  'images.openproductsfacts.org','images.openbeautyfacts.org','images.openpetfoodfacts.org',
  'cdn.store-assets.com','store.iloilosupermart.com','media.staluciagrocers.com',
  'ph-live-01.slatic.net','assets.unileversolutions.com','www.milo.com.ph',
- 'ddmmw-assets.s3.ap-southeast-1.amazonaws.com'
+ 'ddmmw-assets.s3.ap-southeast-1.amazonaws.com',
+ 'www.rosepharmacy.com','images.freshop.ncrcloud.com','aice.co.id','cdn.buldak.com'
 ]);
 async function tryRemoteProductCutout(ref,panel){
  if(!ref||state.offline)return;
