@@ -470,7 +470,22 @@ async function collectPublicProducts(q,req){
  }
  const sources=[...new Set(products.flatMap(p=>[p.source,p.image_source,p.public_price?.source]).filter(Boolean))];
  const source_status=products.length?'ok':limited?'rate_limited':checked?'no_match':'source_unavailable';
- return {products,sources,source_status,checked_sources:checked};
+ // Internal per-source diagnostics make missing product evidence debuggable
+ // without adding more buttons or noise to the Staff search interface.
+ const providerStatus=result=>result.status==='rejected'?'unavailable':
+  result.value===null?'not_checked':Array.isArray(result.value)?
+   (result.value.length?'matched':'no_match'):'unavailable';
+ const provider_checks={
+  'Sta. Lucia Grocers':providerStatus(staLuciaResult),
+  'Lazada PH':providerStatus(lazadaResult),
+  'Citimart Delivery':providerStatus(citimartResult),
+  'Iloilo Supermart':providerStatus(iloiloResult),
+  'Emmaflor Drugstore / MerryMart Wholesale':providerStatus(retailerResult),
+  'Daily Supermarket':providerStatus(retailResult),
+  'Open Facts':factsResult.status==='fulfilled'&&factsResult.value?.checked?
+    (food.length?'matched':'no_match'):'unavailable'
+ };
+ return {products,sources,source_status,checked_sources:checked,provider_checks};
 }
 // Do not let an unresponsive third-party directory stall the entire search.
 // The underlying lookup can still warm its normal cache for the next query.
