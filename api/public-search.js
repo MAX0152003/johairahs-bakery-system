@@ -489,7 +489,12 @@ async function collectPublicProducts(q,req){
  }),4600,{items:[],checks:{}});
  const manufacturer=manufacturerReferences(q);
  // Only consult the free barcode fallback when existing sources did not identify the item.
- const upcFallback=!hasPublicResults&&!limited?await deadline(freeUpcitemdbFallback(q),3300,[]):[];
+ const existingEvidence=[...food,...retail,...benchmark,...phRetail.items];
+ const needsEvidence=existingEvidence.length===0||!existingEvidence.some(p=>
+  Boolean(publicImageUrl(p.image_url||p.image_front_small_url))&&
+  Number(p.public_price?.price)>0&&p.public_price?.currency==='PHP');
+ // Incomplete product records must not suppress free enrichment attempts.
+ const upcFallback=needsEvidence&&!limited?await deadline(freeUpcitemdbFallback(q),3300,[]):[];
  const products=merge([...manufacturer,...food,...retail,...benchmark,...phRetail.items,...upcFallback,...extra],lookup,q);
  const withCodes=products.filter(p=>p.code&&!p.public_price).slice(0,4);
  await Promise.all(withCodes.map(async product=>{
@@ -525,7 +530,7 @@ async function collectPublicProducts(q,req){
   'Iloilo Supermart':providerStatus(iloiloResult),
   'Emmaflor Drugstore / MerryMart Wholesale':providerStatus(retailerResult),
   'Daily Supermarket':providerStatus(retailResult),
-  'UPCitemdb free trial':hasPublicResults?'not_needed':limited?'rate_limited':upcFallback.length?'matched':'no_match_or_unavailable',
+  'UPCitemdb free trial':!needsEvidence?'not_needed':limited?'rate_limited':upcFallback.length?'matched':'no_match_or_unavailable',
   'Open Facts':factsResult.status==='fulfilled'&&factsResult.value?.checked?
     (food.length?'matched':'no_match'):'unavailable'
  };
