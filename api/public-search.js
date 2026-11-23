@@ -352,9 +352,36 @@ function merge(products,q,original=q){
  for(const product of products){
   const candidates=unique.map(row=>({row,basis:matchIdentity(row,product)||equivalentBleachVariant(row,product)})).filter(x=>x.basis);
   const matched=candidates.find(x=>x.basis==='barcode')||(candidates.length===1?candidates[0]:null);
-  if(!matched){unique.push({...product,price_references:product.public_price?[product.public_price]:[],
-   photo_candidates:photoCandidate(product)?[photoCandidate(product)]:[]});continue}
+  if(!matched){
+   unique.push({...product,
+    price_references:product.price_references?.length?[...product.price_references]:
+     product.public_price?[product.public_price]:[],
+    photo_candidates:product.photo_candidates?.length?[...product.photo_candidates]:
+     photoCandidate(product)?[photoCandidate(product)]:[],
+    source_evidence:[...(product.source_evidence||[])],
+    field_sources:{...(product.field_sources||{})}
+   });continue;
+  }
   const {row,basis}=matched;
+  row.source_evidence??=[];
+  row.field_sources??={};
+  for(const entry of product.source_evidence||[]){
+   if(!row.source_evidence.some(e=>e.source===entry.source&&e.source_url===entry.source_url))
+    row.source_evidence.push(entry);
+  }
+  for(const [key,source] of Object.entries(product.field_sources||{}))
+   if(!row.field_sources[key])row.field_sources[key]=source;
+  row.photo_candidates??=[];
+  for(const photo of product.photo_candidates||[]){
+   if(photo.image_url&&!row.photo_candidates.some(x=>x.image_url===photo.image_url))
+    row.photo_candidates.push(photo);
+  }
+  row.price_references??=[];
+  for(const price of product.price_references||[]){
+   if(price.currency==='PHP'&&Number(price.price)>0&&
+     !row.price_references.some(p=>p.source_url===price.source_url&&p.kind===price.kind&&Number(p.price)===Number(price.price)))
+    row.price_references.push(price);
+  }
   const candidate=photoCandidate(product);
   if(candidate){
    row.photo_candidates??=[];
@@ -382,6 +409,16 @@ function merge(products,q,original=q){
    row.public_price={...price,match_basis:price.match_basis||basis};
   }
   if(product.country_ph)row.country_ph=true;
+ }
+ for(const item of unique){
+  if(item.source_evidence?.length)
+   item.evidence_sources=[...new Set(item.source_evidence.map(p=>p.source).filter(Boolean))];
+  item.evidence_completeness={
+   barcode:Boolean(item.code),name:Boolean(item.product_name),brand:Boolean(item.brands),
+   pack:Boolean(productSize(item)),image:Boolean(publicImageUrl(item.image_url||item.image_front_small_url)),
+   price:Boolean(item.public_price?.currency==='PHP'&&Number(item.public_price.price)>0),
+   source_count:item.evidence_sources?.length||1
+  };
  }
  const rank=p=>Math.max(productRank(p,q),productRank(p,original))+
   (publicImageUrl(p.image_url||p.image_front_small_url)?24:0)+
