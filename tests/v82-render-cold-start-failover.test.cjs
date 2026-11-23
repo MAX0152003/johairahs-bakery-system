@@ -6,7 +6,7 @@ test('Render app keeps the existing public URL and uses Vercel search during 503
  assert.match(code,/const publicSearchBackend='https:\/\/johairahs-bakery-ai-preview\.onrender\.com'/);
  assert.match(code,/const publicSearchBackup='https:\/\/johairahs-bakery-system\.vercel\.app'/);
  assert.match(code,/renderApiCoolingUntil=Date\.now\(\)\+90000/);
- assert.match(code,/staticRender\?\(cooling\?\[backup,render\]:\[render,backup\]\)/);
+ assert.match(code,/staticRender\?\(cooling\?\[backup,render,render\]:\[render,backup,render,render\]\)/);
  assert.match(code,/\['source_timeout','source_unavailable','rate_limited'\]/);
  assert.match(code,/Search API returned HTML, not JSON/);
  assert.match(code,/signal\?\.aborted/);
@@ -21,7 +21,8 @@ test('Missing public images retry a second safe provider after a cold-start 503'
  const code=read('automatic-public-images.js');
  assert.match(code,/johairahs-bakery-ai-preview\.onrender\.com/);
  assert.match(code,/johairahs-bakery-system\.vercel\.app/);
- assert.match(code,/new Set\(sources\)/);
+ assert.match(code,/backup,render/);
+ assert.match(code,/setTimeout\(resolve,1800\)/);
  assert.match(code,/image_match_basis/);
 });
 test('PWA installs new search/auto-photo scripts on all screen sizes',()=>{
