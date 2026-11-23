@@ -1,0 +1,24 @@
+name: Render startup resilience
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'sw.js'
+      - 'server.js'
+      - 'tests/free-render-startup.test.cjs'
+      - '.github/workflows/free-render-startup.yml'
+  workflow_dispatch:
+jobs:
+  check-cold-start:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Validate web server and service worker syntax
+        run: |
+          node --check sw.js
+          node --check server.js
+      - name: Test cached startup and private API bypass
+        run: node --test tests/free-render-startup.test.cjs
