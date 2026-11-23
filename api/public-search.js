@@ -7,6 +7,7 @@ const {citimartSearch,gtinValid}=require('../lib/citimart-photos.js');
 const {staLuciaSearch}=require('../lib/stalucia-search.js');
 const {lazadaSearch}=require('../lib/lazada-search.js');
 const {manufacturerReferences}=require('../lib/manufacturer-references.js');
+const {freePhilippineRetailerSearch}=require('../lib/ph-retailer-search.js');
 // Third-party references only. No result from this endpoint is an approved store price.
 const cache = new Map();
 const pending = new Map();
@@ -483,10 +484,13 @@ async function collectPublicProducts(q,req){
  let extra=[];if(!FREE_AI_ONLY && process.env.ENABLE_PAID_SEARCH==='true' && q.length>=6 && (process.env.BRAVE_SEARCH_API_KEY||process.env.GEMINI_API_KEY||process.env.OPENAI_API_KEY)&&await premiumAllowed(req)){
   const parts=await Promise.all([process.env.BRAVE_SEARCH_API_KEY?brave(q):[],process.env.ENABLE_GEMINI_WEB_SEARCH==='true'&&!hasPublicResults&&process.env.GEMINI_API_KEY?geminiSearch(q):[],!hasPublicResults&&process.env.OPENAI_API_KEY?openAISearch(q):[]]);extra=parts.flat();
  }
+ const phRetail=barcodeSearch||limited?{items:[],checks:{}}:await deadline(freePhilippineRetailerSearch(lookup,{
+  getHTML,remember:(key,loader)=>remember(retailerPages,key,loader,{ttl:15*60*1000})
+ }),4600,{items:[],checks:{}});
  const manufacturer=manufacturerReferences(q);
  // Only consult the free barcode fallback when existing sources did not identify the item.
  const upcFallback=!hasPublicResults&&!limited?await deadline(freeUpcitemdbFallback(q),3300,[]):[];
- const products=merge([...manufacturer,...food,...retail,...benchmark,...upcFallback,...extra],lookup,q);
+ const products=merge([...manufacturer,...food,...retail,...benchmark,...phRetail.items,...upcFallback,...extra],lookup,q);
  const withCodes=products.filter(p=>p.code&&!p.public_price).slice(0,4);
  await Promise.all(withCodes.map(async product=>{
   const catalogCodePrice=openPrice(product.code);
@@ -525,7 +529,8 @@ async function collectPublicProducts(q,req){
   'Open Facts':factsResult.status==='fulfilled'&&factsResult.value?.checked?
     (food.length?'matched':'no_match'):'unavailable'
  };
- return {products,sources,source_status,evidence_status,checked_sources:checked,provider_checks};
+ Object.assign(provider_checks,phRetail.checks);
+ return {products,sources,source_status,evidence_status,checked_sources:checked+Object.keys(phRetail.checks).length,provider_checks};
 }
 // Do not let an unresponsive third-party directory stall the entire search.
 // The underlying lookup can still warm its normal cache for the next query.
