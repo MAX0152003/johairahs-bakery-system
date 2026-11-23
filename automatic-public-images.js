@@ -42,12 +42,21 @@
   if(!cache.has(key))cache.set(key,(async()=>{
    try{
     const params=new URLSearchParams(info);
-    const remote=location.origin==='https://johairahs-bakery-preview.onrender.com'
-     ? 'https://johairahs-bakery-ai-preview.onrender.com' : '';
-    const endpoint=remote+'/api/public-image?'+params.toString();
-    const r=await fetch(endpoint,{signal:AbortSignal.timeout(21000),credentials:'omit',headers:{Accept:'application/json'}});
-    if(!r.ok||!/application\/json/i.test(r.headers.get('content-type')||''))return null;
-    const data=await r.json();return https(data?.image_url)?data:null;
+    const render='https://johairahs-bakery-ai-preview.onrender.com';
+    const backup='https://johairahs-bakery-system.vercel.app';
+    const sources=location.origin==='https://johairahs-bakery-preview.onrender.com'
+     ?[render,backup]:[location.origin,render,backup];
+    for(const origin of [...new Set(sources)]){
+     try{
+      const r=await fetch(origin+'/api/public-image?'+params,
+       {signal:AbortSignal.timeout(origin===render?12000:20000),
+        credentials:'omit',headers:{Accept:'application/json'}});
+      if(!r.ok||!/application\/json/i.test(r.headers.get('content-type')||''))continue;
+      const data=await r.json();
+      if(https(data?.image_url)&&['barcode','name_and_pack_size'].includes(data.image_match_basis))return data;
+     }catch{/* Retry a second verified source after a Render cold start. */}
+    }
+    return null;
    }catch{return null}
   })());
   const data=await cache.get(key);
