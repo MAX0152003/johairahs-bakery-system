@@ -1177,6 +1177,20 @@ function bindPriceTools(dialog){
   });
  });
 }
+function approvedOnlinePriceComparison(product){
+ const matches=state.externalResults.filter(ref=>
+  approvedProductForPublicReference(ref)?.id===product.id&&
+  ref.public_price?.currency==='PHP'&&Number(ref.public_price.price)>0&&
+  ref.public_price.kind!=='wholesale_case');
+ const best=matches.sort((a,b)=>Number(Boolean(b.public_price?.source_url))-Number(Boolean(a.public_price?.source_url)))[0];
+ if(!best)return '<div class="approved-online-compare"><small>Online price · Not available for this exact product</small></div>';
+ const entry=best.public_price,amount=Number(entry.price),difference=Number(product.selling_price)-amount;
+ const source=safeReferenceUrl(entry.source_url);
+ return '<div class="approved-online-compare"><small>Online reference · '+html(entry.source||best.source||'Public source')+'</small>'+
+ '<strong>'+peso(amount)+'</strong><small>Store vs online: '+(difference===0?'Same price':peso(Math.abs(difference))+(difference>0?' higher':' lower'))+'</small>'+
+ (source?'<a href="'+html(source)+'" target="_blank" rel="noopener noreferrer">View source ↗</a>':'')+
+ '<small>Unverified public price · check date and pack size</small></div>';
+}
 function priceDetailView(){
  const ref=selectedPublic(),p=state.lookup;
  if(ref){
@@ -1206,7 +1220,7 @@ function priceDetailView(){
    <div class="reference-warning">AI identification is not a verified product listing or approved selling price.</div>
   </div>`;
  }
- if(p)return `<span class="eyebrow">OWNER-APPROVED PRICE</span><div class="current-product">${approvalPhotoStage(p)}${state.productPhotos.some(x=>x.product_id===p.id)?'<span class="owner-photo-label">✓ Owner-confirmed product photo</span>':''}<h2>${html(p.name)}</h2><p class="reference-size">${html([p.pack_size,p.unit].filter(Boolean).join(' · '))}</p>${p.description?`<p class="muted">${html(p.description)}</p>`:''}<div class="approved-price">${peso(p.selling_price)}</div><p class="approved-caption">Approved store selling price</p>${owner()?`<button type="button" class="btn outline small catalog-photo-compare-launch" data-compare-approved-photo="${html(p.id)}">Compare photos</button>`:''} </div>`;
+ if(p)return `<span class="eyebrow">OWNER-APPROVED PRICE</span><div class="current-product">${approvalPhotoStage(p)}${state.productPhotos.some(x=>x.product_id===p.id)?'<span class="owner-photo-label">✓ Owner-confirmed product photo</span>':''}<h2>${html(p.name)}</h2><p class="reference-size">${html([p.pack_size,p.unit].filter(Boolean).join(' · '))}</p>${p.description?`<p class="muted">${html(p.description)}</p>`:''}<div class="approved-price">${peso(p.selling_price)}</div><p class="approved-caption">Approved store selling price</p>${approvedOnlinePriceComparison(p)}${owner()?`<button type="button" class="btn outline small catalog-photo-compare-launch" data-compare-approved-photo="${html(p.id)}">Compare photos</button>`:''} </div>`;
  return `<div class="price-placeholder price-v6-placeholder"><div class="placeholder-symbol">₱</div><h2>Search or scan a product</h2></div>`;
 }
 function lookupPage(){
