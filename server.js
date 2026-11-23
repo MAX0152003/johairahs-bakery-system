@@ -32,6 +32,14 @@ http.createServer(async(req,res)=>{
    req.query={q:url.searchParams.get('q')||''};
    return await search(req,res);
   }
+  // Lightweight liveness response for diagnosis. No auth, sessions or store
+  // data; this cannot disable Render free-tier sleeping.
+  if(url.pathname==='/healthz'){
+   if(req.method!=='GET'&&req.method!=='HEAD'){res.writeHead(405);return res.end();}
+   res.writeHead(200,{'Content-Type':'application/json; charset=utf-8',
+    'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});
+   return res.end(req.method==='HEAD'?'':JSON.stringify({status:'ok',service:'johairahs-bakery',uptimeSeconds:Math.floor(process.uptime())}));
+  }
   if(url.pathname.startsWith('/api/')){res.writeHead(404,{'Content-Type':'application/json'});return res.end(JSON.stringify({error:'API endpoint not configured on preview'}));}
   if(req.method!=='GET'&&req.method!=='HEAD'){res.writeHead(405);return res.end();}
   const asset=decodeURIComponent(url.pathname==='/'?'/index.html':url.pathname);
@@ -42,7 +50,7 @@ http.createServer(async(req,res)=>{
   const file=path.join(root,asset);
   let stat;try{stat=fs.statSync(file)}catch{res.writeHead(404);return res.end('Not found')}
   if(!stat.isFile()){res.writeHead(404);return res.end('Not found')}
-  res.writeHead(200,{'Content-Type':mime[path.extname(file)]||'application/octet-stream','Cache-Control':url.pathname==='/index.html'?'no-cache':'public, max-age=120','X-Content-Type-Options':'nosniff'});
+  res.writeHead(200,{'Content-Type':mime[path.extname(file)]||'application/octet-stream','Cache-Control':(url.pathname==='/'||url.pathname==='/index.html')?'no-cache, max-age=0':'public, max-age=120','X-Content-Type-Options':'nosniff'});
   if(req.method==='HEAD')return res.end();
   fs.createReadStream(file).pipe(res);
  }catch(e){if(!res.headersSent)res.writeHead(500,{'Content-Type':'application/json'});res.end(JSON.stringify({error:'Server request failed'}));}
