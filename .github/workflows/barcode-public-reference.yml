@@ -8,6 +8,7 @@ on:
       - 'lib/barcode-evidence.js'
       - 'lib/cooperative-product-evidence.js'
       - 'lib/ph-retailer-search.js'
+      - 'lib/citimart-photos.js'
       - 'catalog-identity-v65.mjs'
       - 'app.js'
       - 'supabase/functions/catalog-reference-link/index.ts'
@@ -15,6 +16,7 @@ on:
       - 'tests/cooperative-product-evidence.test.cjs'
       - 'tests/ph-retailer-structured.test.cjs'
       - 'tests/approved-barcode-link.test.mjs'
+      - 'tests/citimart-barcode-price.test.cjs'
       - '.github/workflows/barcode-public-reference.yml'
   workflow_dispatch:
 jobs:
@@ -34,5 +36,6 @@ jobs:
           node --check lib/barcode-evidence.js
           node --check lib/cooperative-product-evidence.js
           node --check lib/ph-retailer-search.js
+          node --check lib/citimart-photos.js
       - name: Test barcode image and price matching
-        run: node --test tests/barcode-evidence.test.cjs tests/cooperative-product-evidence.test.cjs tests/ph-retailer-structured.test.cjs
+        run: node --test tests/barcode-evidence.test.cjs tests/cooperative-product-evidence.test.cjs tests/ph-retailer-structured.test.cjs tests/approved-barcode-link.test.mjs tests/citimart-barcode-price.test.cjs
