@@ -144,6 +144,8 @@ function verifiedSourcePage(value) {
     if (url.hostname === 'www.daily.com.ph' && /^\/categories\/p\/\d+-[a-z0-9-]+\.html$/i.test(url.pathname)) return url.href;
     if (url.hostname === 'store.iloilosupermart.com' && /^\/product\/[a-z0-9-]+\/?$/i.test(url.pathname)) return url.href;
     if (url.hostname === 'www.citimartdelivery.com.ph' && /^\/products\/\d{4,12}\/?$/.test(url.pathname) && !url.search) return url.href;
+    if (url.hostname === 'staluciagrocers.com' && /^\/products\/[a-z0-9-]{5,170}\/?$/i.test(url.pathname) && !url.search) return url.href;
+    if (url.hostname === 'www.lazada.com.ph' && /^\/products\/(?:pdp-i\d+|[a-z0-9-]+-i\d+(?:-s\d+)?)\.html$/i.test(url.pathname) && !url.search) return url.href;
     if (url.hostname === 'www.emmaflordrug.com' && /^\/product-page\/[a-z0-9-]+\/?$/i.test(url.pathname)) return url.href;
     if (url.hostname === 'www.merrymartwholesale.com' && /^\/products\/[a-z0-9-]+\/?$/i.test(url.pathname)) return url.href;
     if (url.hostname === 'www.selectaphilippines.com' && /^\/p\/[a-z0-9-]+\.html\/0?\d{12,14}$/i.test(url.pathname)) return url.href;
@@ -179,7 +181,7 @@ async function retailerPhoto(product, fetcher) {
 // Owner-approved catalog names, brands, variants, or category corrections.
 const metadataSources=new Set([
  'Nestlé MILO','Selecta Philippines','Iloilo Supermart',
- 'Emmaflor Drugstore','MerryMart Wholesale','Citimart Delivery'
+ 'Emmaflor Drugstore','MerryMart Wholesale','Citimart Delivery','Sta. Lucia Grocers'
 ]);
 const metadataSearchAPI='https://johairahs-bakery-ai-preview.onrender.com/api/public-search';
 const variantWords=value=>label(value).split(' ').filter(word=>
@@ -258,7 +260,7 @@ async function betterCatalogPhoto(product, listing, { fetcher, allowRetail }) {
   /^https:\/\/(?:encrypted-tbn\d+\.gstatic\.com|www\.google\.com\/aclk)/i.test(oldUrl);
  // Do not replace a photo with unknown or manually chosen provenance.
  if(oldUrl&&!currentRetailUrl&&!retired)return null;
- if(oldUrl&&currentRetailUrl&&!/^https:\/\/(?:store\.iloilosupermart\.com|www\.citimartdelivery\.com\.ph|www\.emmaflordrug\.com|www\.merrymartwholesale\.com)\//i.test(product.image_source_url||''))return null;
+ if(oldUrl&&currentRetailUrl&&!/^https:\/\/(?:store\.iloilosupermart\.com|www\.citimartdelivery\.com\.ph|www\.emmaflordrug\.com|www\.merrymartwholesale\.com|staluciagrocers\.com|www\.lazada\.com\.ph)\//i.test(product.image_source_url||''))return null;
  if(!listing||listing.url===oldUrl||!safeCatalogImage(listing.url))return null;
  const candidate=await inspectCatalogImage(listing.url,fetcher);
  const previous=currentRetailUrl?await inspectCatalogImage(currentRetailUrl,fetcher):{unavailable:true};
@@ -420,7 +422,7 @@ export async function enrichCatalogProduct(db, product, {
    const sameBrand=compatibleBrand(p.brand,verifiedRetailListing.listedBrand)||
      (p.brand&&afterName.includes(label(p.brand)));
    const richer=listedName.length>clean(p.name).length+5&&!afterName.includes('case includes');
-   const reliableStore=['Nestlé MILO','Selecta Philippines','Iloilo Supermart','Citimart Delivery','Emmaflor Drugstore','MerryMart Wholesale']
+   const reliableStore=['Nestlé MILO','Selecta Philippines','Iloilo Supermart','Citimart Delivery','Emmaflor Drugstore','MerryMart Wholesale','Sta. Lucia Grocers']
      .includes(verifiedRetailListing.sourceName);
    // The exact validated barcode can correct a stale variant adjective while
    // preserving the old name as a search alias. Never use this shortcut on
