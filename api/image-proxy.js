@@ -2,7 +2,35 @@
 /* Limited same-origin access for product photos already displayed in the catalog.
    Never proxy arbitrary web hosts, private IP addresses or redirected URLs. */
 const cache=new Map();
-const allow=new Set(['down-ph.img.susercontent.com','encrypted-tbn0.gstatic.com','images.openfoodfacts.org','images.openbeautyfacts.org','images.openproductsfacts.org','static.openfoodfacts.org','static.openbeautyfacts.org','static.openproductsfacts.org']);
+const allow=new Set([
+ 'down-ph.img.susercontent.com','down-vn.img.susercontent.com',
+ 'encrypted-tbn0.gstatic.com','images.openfoodfacts.org','images.openbeautyfacts.org',
+ 'images.openproductsfacts.org','images.openpetfoodfacts.org','static.openfoodfacts.org',
+ 'static.openbeautyfacts.org','static.openproductsfacts.org',
+ 'cdn.store-assets.com','store.iloilosupermart.com','media.staluciagrocers.com',
+ 'ph-live-01.slatic.net','assets.unileversolutions.com','www.milo.com.ph',
+ 'ddmmw-assets.s3.ap-southeast-1.amazonaws.com',
+ 'www.rosepharmacy.com','images.freshop.ncrcloud.com','aice.co.id','cdn.buldak.com'
+]);
+function trustedProductPhoto(url){
+ if(!url||url.protocol!=='https:'||!allow.has(url.hostname)||url.username||url.password||url.port)return false;
+ const h=url.hostname,p=url.pathname;
+ if(h==='encrypted-tbn0.gstatic.com')return p==='/images'&&url.searchParams.has('q');
+ if(h.endsWith('img.susercontent.com'))return p.startsWith('/file/');
+ if(h.startsWith('images.open')||h.startsWith('static.open'))return p.startsWith('/images/products/');
+ if(h==='cdn.store-assets.com')return /^\/s\/\d+\/i\/\d+\.(?:jpe?g|png|webp)$/i.test(p);
+ if(h==='store.iloilosupermart.com')return p.startsWith('/wp-content/uploads/');
+ if(h==='media.staluciagrocers.com')return /^\/products\/[A-Za-z0-9_-]+\.(?:jpe?g|png|webp)$/i.test(p);
+ if(h==='ph-live-01.slatic.net')return /^\/p\/[a-f0-9]{32}\.(?:jpe?g|png|webp)$/i.test(p);
+ if(h==='assets.unileversolutions.com')return p.startsWith('/v1/');
+ if(h==='www.milo.com.ph')return p.startsWith('/sites/default/files/');
+ if(h.startsWith('ddmmw-assets'))return p.startsWith('/products/');
+ if(h==='www.rosepharmacy.com')return p.startsWith('/ph1/wp-content/uploads/');
+ if(h==='images.freshop.ncrcloud.com')return /^\/\d{12,}\//.test(p);
+ if(h==='aice.co.id')return p.startsWith('/cfind/convert/');
+ if(h==='cdn.buldak.com')return p.startsWith('/images/');
+ return false;
+}
 const MAX=2_800_000;
 module.exports=async(req,res)=>{
  // Exact-host, bounded image bytes only: allowing cross-origin Canvas checks
@@ -15,7 +43,7 @@ module.exports=async(req,res)=>{
  if(req.method==='OPTIONS'){res.statusCode=204;return res.end()}
  if(req.method!=='GET')return reply(405,'Only GET allowed');
  let url;
- try{url=new URL(String(req.query?.url||''));if(url.protocol!=='https:'||!allow.has(url.hostname)||url.username||url.password||url.port)throw Error('untrusted')}catch{return reply(400,'Untrusted image address')}
+ try{url=new URL(String(req.query?.url||''));if(!trustedProductPhoto(url))throw Error('untrusted')}catch{return reply(400,'Untrusted image address')}
  const key=url.href,existing=cache.get(key);
  if(existing&&existing.expires>Date.now()){res.statusCode=200;res.setHeader('Content-Type',existing.type);res.setHeader('Cache-Control','public, max-age=300');res.setHeader('X-Content-Type-Options','nosniff');return res.end(existing.bytes)}
  try{
@@ -30,3 +58,5 @@ module.exports=async(req,res)=>{
   res.statusCode=200;res.setHeader('Content-Type',type);res.setHeader('Cache-Control','public, max-age=300');res.setHeader('X-Content-Type-Options','nosniff');return res.end(bytes);
  }catch{return reply(502,'Image source unavailable')}
 };
+
+module.exports.trustedProductPhoto=trustedProductPhoto;
