@@ -88,7 +88,34 @@ export async function prepareProductPhoto(file,{removeBackground=false,maxDimens
   // Transparent images are already isolated; do not make them less reliable.
   let alpha=0;
   for(let i=3;i<px.length;i+=Math.max(1,Math.floor(w*h/3000))*4)if(px[i]<240)alpha++;
-  if(alpha>18)return output(false,'already-transparent');
+  if(alpha>18){
+   // Many retailer PNGs already have a transparent canvas around a tiny
+   // package. Remove that EMPTY canvas before the common-size CSS stage.
+   // Keep the silhouette intact, including thin sticks and sachets.
+   let left=w,top=h,right=-1,bottom=-1,solid=0;
+   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const i=(y*w+x)*4;
+    if(px[i+3]<36)continue;
+    solid++;if(x<left)left=x;if(x>right)right=x;
+    if(y<top)top=y;if(y>bottom)bottom=y;
+   }
+   if(!solid||solid/(w*h)<.008||right-left<5||bottom-top<5)
+    return output(true,'already-transparent');
+   const gap=Math.max(5,Math.round(Math.max(w,h)*.045));
+   const x0=Math.max(0,left-gap),y0=Math.max(0,top-gap);
+   const x1=Math.min(w,right+gap+1),y1=Math.min(h,bottom+gap+1);
+   const cw=x1-x0,ch=y1-y0;
+   if(cw>=w*.97&&ch>=h*.97)return output(true,'already-transparent');
+   const trimmed=document.createElement('canvas');
+   trimmed.width=cw;trimmed.height=ch;
+   const out=trimmed.getContext('2d');
+   if(!out)return output(true,'already-transparent');
+   out.clearRect(0,0,cw,ch);
+   out.drawImage(canvas,x0,y0,cw,ch,0,0,cw,ch);
+   const blob=await new Promise(resolve=>trimmed.toBlob(resolve,'image/png'));
+   if(!blob||blob.size>5*1024*1024)return output(true,'already-transparent');
+   return {blob,transparent:true,width:cw,height:ch,reason:'already-transparent-trimmed'};
+  }
   const sampleAt=(x,y)=>{
    const i=(Math.max(0,Math.min(h-1,y))*w+Math.max(0,Math.min(w-1,x)))*4;
    return [px[i],px[i+1],px[i+2]];
