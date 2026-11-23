@@ -48,3 +48,16 @@ test('Server search and automatic photo recovery use non-community retailer sour
  assert.match(source,/staLuciaSearch\(keyword/);
  assert.match(source,/Sta\. Lucia Grocers/);
 });
+
+test('Multi-pack retailer listings never silently become single retail units',()=>{
+ const packed={"@context":"https://schema.org","@type":"Product",
+  name:"Nestlé Milo Chocomalt Milk Drink (6 Packs x 180mL)",
+  sku:"4800361414791",image:[photo],offers:{"@type":"Offer",url:page,price:"162.25",priceCurrency:"PHP"}};
+ const ref=staLuciaProduct(ldj(packed),page);
+ assert.equal(ref.quantity,'6 x 180mL');
+ const {packKey}=require('../lib/public-product-match.js');
+ assert.notEqual(packKey(ref.quantity),packKey('180mL'));
+ assert.equal(staLuciaListings(ldj({"@context":"https://schema.org","@type":"ItemList",
+  itemListElement:[{"@type":"ListItem",url:page,item:{...packed,url:page,image:photo}}]}),
+  'Nestlé Milo Chocomalt Milk Drink 180mL').length,0);
+});
