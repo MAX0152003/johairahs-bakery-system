@@ -1340,7 +1340,7 @@ async function auditStoredFactsPhotoQuality(){
 }
 setInterval(()=>{if(document.visibilityState==='visible')void auditStoredFactsPhotoQuality()},47000);
 async function improveApprovedRetailPhoto(product,ref){
- if(!owner()||!db||state.offline||!navigator.onLine||!product||state.productPhotos.some(x=>x.product_id===product.id))return false;
+ if(!owner()||!db||state.offline||!navigator.onLine||!product||product.image_url_locked||state.productPhotos.some(x=>x.product_id===product.id))return false;
  if(approvedProductForPublicReference(ref)?.id!==product.id&&
    !(['barcode','name_and_pack_size'].includes(ref?.match_basis)&&
     ref.image_source_url&&ref.image_url))return false;
@@ -1990,7 +1990,7 @@ async function enrichApprovedProduct(product,barcodeHint=''){
   const latest=state.products.find(p=>p.id===product.id);
   if(!latest||latest.active===false)return false;
   // Only server-verified metadata is accepted. The Owner price stays unchanged.
-  const merged={...latest,...data.product,selling_price:latest.selling_price};
+  const merged={...latest,...data.product,selling_price:latest.selling_price,image_url:latest.image_url_locked?latest.image_url:data.product.image_url??latest.image_url,image_url_locked:latest.image_url_locked};
   state.products=state.products.map(p=>p.id===product.id?merged:p);
   if(state.lookup?.id===product.id)state.lookup=merged;
   persistApprovedCache();
@@ -2016,10 +2016,10 @@ function scheduleSmartCatalogAudit(){
  },2500);
 }
 async function auditRetailPhotoForApprovedProduct(product){
- if(!owner()||state.offline||!navigator.onLine||!product?.id||!product.pack_size||
+ if(!owner()||state.offline||!navigator.onLine||!product?.id||product.image_url_locked||!product.pack_size||
   state.productPhotos.some(x=>x.product_id===product.id))return false;
  const latest=state.products.find(p=>p.id===product.id);
- if(!latest||latest.active===false||!photoNeedsRetailer(latest))return false;
+ if(!latest||latest.active===false||latest.image_url_locked||!photoNeedsRetailer(latest))return false;
  try{
   const result=await resolveProductPhoto({
    name:latest.name,product_name:latest.name,
@@ -2514,6 +2514,7 @@ function openEditProductDialog(p){
     aliases:String(values.aliases||'').split(',').map(x=>x.trim()).filter(Boolean),
     description:String(values.description||'').trim()||null,
     image_url:actualImageUrl||null,
+    image_url_locked:actualImageUrl!==(p.image_url||'')?Boolean(actualImageUrl):Boolean(p.image_url_locked),
     ...(actualImageUrl!==(p.image_url||'')?{image_source_url:photoPage||null}:{}),
     selling_price:Math.round(price*100)/100
    }).eq('id',p.id).select('id').single();
