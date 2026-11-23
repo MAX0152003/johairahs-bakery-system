@@ -30,10 +30,21 @@ export function safeRetailProductImage(value){
  const url=safeReferenceUrl(value);
  if(!url)return '';
  try{
-  const parsed=new URL(url),path=approvedRetailPhotoHosts[parsed.hostname];
-  return path&&parsed.pathname.startsWith(path)&&
-   (parsed.hostname!=='cdn.store-assets.com'||/^\/s\/377840\/i\/\d+\.(?:jpe?g|png|webp)$/i.test(parsed.pathname))?url:'';
+  const parsed=new URL(url),host=parsed.hostname.toLowerCase();
+  if(host==='localhost'||host==='share.google'||host.endsWith('.local')||
+    host.endsWith('.internal')||host.includes(':')||
+    /^\d{1,3}(?:\.\d{1,3}){3}$/.test(host))return '';
+  if((host==='store.iloilosupermart.com'&&parsed.pathname.startsWith('/product/'))||
+    (host==='www.citimartdelivery.com.ph'&&parsed.pathname.startsWith('/products/')))return '';
+  return url;
  }catch{return ''}
+}
+export async function resolveImageLink(input) {
+ const url=safeReferenceUrl(input);if(!url)return null;
+ try {
+  const response=await getJSON('/api/resolve-image?'+new URLSearchParams({url}),{timeout:14000});
+  return response?.image_url&&safeReferenceUrl(response.image_url)?response:null;
+ }catch{return null}
 }
 export function safeReferenceUrl(value) {
  try {
@@ -48,7 +59,7 @@ const publicSearchBackend='https://johairahs-bakery-ai-preview.onrender.com';
 async function getJSON(path, {signal, timeout=19000}={}) {
  if(signal?.aborted)throw new DOMException('Search canceled','AbortError');
  const origin=typeof window!=='undefined'?window.location?.origin:'';
- const alternative=/^\/api\/(?:public-search|public-image)(?:\?|$)/.test(path)&&
+ const alternative=/^\/api\/(?:public-search|public-image|resolve-image)(?:\?|$)/.test(path)&&
   origin&&origin!==publicSearchBackend;
  // The Render UI is a static server; requesting /api there returns an HTML
  // fallback after a long delay. Call the existing Render AI backend directly.

@@ -2,12 +2,12 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.90.1';
 import {validGtin, barcodeEquivalent, canonicalPack, verifyCandidate, prepareProductPhoto} from './product-tools.js';
 import {CATEGORY_ORDER,categoryOf,groupCatalog,suggestCategory,bestCatalogDisplay} from './catalog-tools.js';
 import {cropAvatar} from './avatar-crop.js';
-import {addReferenceEvidence, extractPack, fetchReferenceDetails, referencePrice, referencePriceDate, safeReferenceUrl, safeRetailProductImage, searchPublicProducts,cachedPublicResults} from './product-assist.js';
+import {addReferenceEvidence, extractPack, fetchReferenceDetails, referencePrice, referencePriceDate, resolveImageLink, safeReferenceUrl, safeRetailProductImage, searchPublicProducts,cachedPublicResults} from './product-assist.js';
 import {precacheProductImages} from './offline-evidence-v68.mjs';
 import {resolveProductPhoto,locallySavedPhoto,googleImageVerificationUrl} from './product-photo-recovery-v70.mjs';
 import {assessProductImage,photoQualityScore,approvedFactsImage,auditFactsImage,factsImage} from './product-photo-quality-v68.mjs';
 import {captureProductFrame, photoQuality, readBarcodeFromPhoto, readProductLabel, scanQualitySampler,warmOfflineBarcodeReader} from './scan-assist.js';
-import {openProductProposal} from './staff-product-drafts.js?v=77';
+import {openProductProposal} from './staff-product-drafts.js?v=78';
 import {postedUnitEvidence,receiptSuggestions,receiptArithmeticHints,costComparison} from './receipt-cost-assist.js?v=49';
 import {createSavedBarcodeScans, savedBarcodeKey} from './saved-barcode-scans.js';
 import {rankBrandDirectory} from './brand-directory-v57.js';
@@ -2417,7 +2417,7 @@ function openEditProductDialog(p){
    '<div class="manager-photo-help"><strong>Best verified product image</strong>'+
    '<small>Matching product photos are checked automatically. No separate photo view or upload form.</small>'+
    '<span class="manager-photo-source">'+html(p.metadata_source||'Catalog verification enabled')+'</span></div></div>'+
-   '<div class="field product-manager-image-link"><label>Image URL (optional fallback)<input form="editExistingProductForm" name="image_url" type="url" maxlength="700" placeholder="https://..." value="'+html(displayCatalogPhotoUrl(p.image_url))+'"></label><small id="productImageUrlHint" role="status">Paste a direct product image address, not a Google Images Share link. Verified retailer pictures are prioritized.</small><a class="manager-google-photo" href="'+html(googleImageVerificationUrl(p))+'" target="_blank" rel="noopener noreferrer">Verify image with Google</a></div>'+
+   '<div class="field product-manager-image-link"><label>Image URL (optional fallback)<input form="editExistingProductForm" name="image_url" type="url" maxlength="700" placeholder="https://..." value="'+html(displayCatalogPhotoUrl(p.image_url))+'"></label><small id="productImageUrlHint" role="status">Paste any public HTTPS picture, Google Images share link, or supported retailer product page. We will extract and check the photo.</small><a class="manager-google-photo" href="'+html(googleImageVerificationUrl(p))+'" target="_blank" rel="noopener noreferrer">Verify image with Google</a></div>'+
   '</section>'+
   '<div class="product-manager-save"><button type="submit" form="editExistingProductForm" class="btn" id="saveProductManager">Save changes</button>'+
    '<span id="productManagerSaveStatus" role="status"></span></div>'+
@@ -2448,8 +2448,8 @@ function openEditProductDialog(p){
   const value=imageField.value.trim();
   if(!imageHint)return;
   imageHint.textContent=googleImagesSharePage(value)
-   ? 'This Google link shares a results page, not a picture. Open the source retailer page and copy the image address.'
-   : 'Use a direct, publicly visible HTTPS image URL. The picture will be checked before saving.';
+   ? 'Google Images share link detected. The system will extract the original picture when you save.'
+   : 'Paste any public HTTPS image address or supported retailer product page. Image content is checked on save.';
  });
  cover.addEventListener('click',e=>{if(e.target===cover&&!state.busy)close()});
  bindAutomaticCategory(cover.querySelector('#editExistingProductForm'));
@@ -2467,19 +2467,36 @@ function openEditProductDialog(p){
   if(code&&!validGtin(code))return warn('Enter a valid EAN or UPC barcode or leave it blank.');
   if(!String(values.price).trim()||!Number.isFinite(price)||price<0||price>200000)return warn('Enter a valid selling price.');
   if(imageUrl&&!/^https:\/\/[^\s]+$/i.test(imageUrl))return warn('Image URL must start with HTTPS.');
-  if(googleImagesSharePage(imageUrl))return warn('Google Images Share links cannot display as product photos. Copy the original image address from the source website.');
-  if(deprecatedFactsPhoto(imageUrl))return warn('Open Food Facts product photos are no longer accepted. Use a retailer image or upload your own.');
+  // Google Shares, retailer pages and all public HTTPS photo hosts are now
+  // resolved or checked during saving. Do not reject by website name.
   const submit=cover.querySelector('#saveProductManager');
   submit.disabled=true;submit.textContent='Saving…';status.textContent='';
   task(async()=>{
-   // The old form saved any HTTPS page as a photo; test that the picture
-   // actually loads before changing a trusted catalog item.
+   // Accept any public HTTPS image host. Product pages and Google Image
+   // shares are first converted to the actual picture URL by the read-only
+   // server resolver; the browser checks if the resulting image displays.
+   let actualImageUrl=imageUrl,photoPage='';
    if(imageUrl&&imageUrl!==(p.image_url||'')){
-    status.textContent='Checking product image…';
-    const dims=await imageSize(imageUrl);
+    status.textContent='Resolving product photo…';
+    const isPage=googleImagesSharePage(imageUrl)||
+      /^https:\/\/(?:store\.iloilosupermart\.com\/product\/|www\.citimartdelivery\.com\.ph\/products\/)/i.test(imageUrl);
+    let resolved=isPage?await resolveImageLink(imageUrl):null;
+    if(resolved?.image_url){
+     actualImageUrl=resolved.image_url;
+     photoPage=resolved.source_url||'';
+    }
+    status.textContent='Checking image display…';
+    let dims=await imageSize(actualImageUrl);
+    if(!dims&&!isPage){
+     resolved=await resolveImageLink(imageUrl);
+     if(resolved?.image_url&&resolved.image_url!==actualImageUrl){
+      actualImageUrl=resolved.image_url;photoPage=resolved.source_url||'';
+      dims=await imageSize(actualImageUrl);
+     }
+    }
     if(!dims||dims.width<40||dims.height<40){
-      status.textContent='Photo link is not an image or is blocked.';
-      throw Error('This link does not load a usable product picture. Use a direct image address from the retailer, not a Google sharing page.');
+     status.textContent='Unable to load this image.';
+     throw Error('This link could not be displayed as a product picture. Try an original product photo or its source retailer page.');
     }
    }
    const {data,error}=await db.from('products').update({
@@ -2489,8 +2506,8 @@ function openEditProductDialog(p){
     unit:values.unit,
     aliases:String(values.aliases||'').split(',').map(x=>x.trim()).filter(Boolean),
     description:String(values.description||'').trim()||null,
-    image_url:imageUrl||null,
-    ...(imageUrl!==(p.image_url||'')?{image_source_url:null}:{}),
+    image_url:actualImageUrl||null,
+    ...(actualImageUrl!==(p.image_url||'')?{image_source_url:photoPage||null}:{}),
     selling_price:Math.round(price*100)/100
    }).eq('id',p.id).select('id').single();
    if(error)throw error;

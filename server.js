@@ -3,6 +3,7 @@ const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
 const search=require('./api/public-search.js');
 const aiWorkforce=require('./api/ai-workforce.js');
 const publicImage=require('./api/public-image.js');
+const resolveImage=require('./api/resolve-image.js');
 const imageProxy=require('./api/image-proxy.js');
 const sourceHealth=require('./api/source-health.js');
 const priceTrends=require('./api/price-trends.js');
@@ -13,7 +14,7 @@ http.createServer(async(req,res)=>{
  try{
   const url=new URL(req.url,'http://localhost');
   // Public, read-only search endpoints also support the separate static preview.
-  if(['/api/public-search','/api/public-image','/api/price-trends','/api/source-health'].includes(url.pathname)){
+  if(['/api/public-search','/api/public-image','/api/resolve-image','/api/price-trends','/api/source-health'].includes(url.pathname)){
    res.setHeader('Access-Control-Allow-Origin','*');
    res.setHeader('Access-Control-Allow-Methods','GET, OPTIONS');
    res.setHeader('Access-Control-Allow-Headers','Accept, Content-Type');
@@ -25,6 +26,7 @@ http.createServer(async(req,res)=>{
   if(url.pathname==='/api/price-trends'){req.query={barcode:url.searchParams.get('barcode')||''};return await priceTrends(req,res)}
   if(url.pathname==='/api/chatgpt-readiness')return await chatgptReadiness(req,res);
   if(url.pathname==='/api/public-image'){req.query=Object.fromEntries(url.searchParams);return await publicImage(req,res)}
+  if(url.pathname==='/api/resolve-image'){req.query={url:url.searchParams.get('url')||''};return await resolveImage(req,res)}
   if(url.pathname==='/api/ai-workforce')return await aiWorkforce(req,res);
   if(url.pathname==='/api/public-search'){
    req.query={q:url.searchParams.get('q')||''};

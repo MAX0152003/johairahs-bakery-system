@@ -3,7 +3,7 @@ const {FREE_AI_ONLY}=require('./free-ai-policy.js');
 const {clean,codePattern,firstSize,packKey,productSize,stripSize,sameBarcode,
  matchIdentity,score,httpsUrl,publicImageUrl}=require('../lib/public-product-match.js');
 const {retailerSearch}=require('../lib/retailer-sources.js');
-const {citimartSearch}=require('../lib/citimart-photos.js');
+const {citimartSearch,gtinValid}=require('../lib/citimart-photos.js');
 const {manufacturerReferences}=require('../lib/manufacturer-references.js');
 // Third-party references only. No result from this endpoint is an approved store price.
 const cache = new Map();
@@ -101,16 +101,20 @@ async function daily(query){
 // Iloilo Supermart is a retailer reference, not an authoritative manufacturer catalog.
 // Fetch only public product pages, with tight timeouts and no bulk crawling.
 const ILOILO='https://store.iloilosupermart.com';
+// WooCommerce product slugs can contain OLD pack sizes. A search-result
+// card's actual <h2> title, followed by the product-page <h1>, is authoritative.
+// Never reject a listing because its URL slug says 25g while its title says 20g.
 function iloiloLinks(markup,query){
  const links=new Map();
- for(const m of String(markup||'').matchAll(/<a\b[^>]*href\s*=\s*(["'])(.*?)\1/gi)){
+ for(const m of String(markup||'').matchAll(/<a\b[^>]*href\s*=\s*(["'])(.*?)\1[^>]*>([\s\S]*?)<\/a>/gi)){
   let url;try{url=new URL(m[2].replace(/&amp;/g,'&'),ILOILO)}catch{continue}
   if(url.origin!==ILOILO||!/^\/product\/[a-z0-9-]+\/?$/i.test(url.pathname)||url.search)continue;
+  const title=decodeHTML(m[3].match(/<h2\b[^>]*class=["'][^"']*woocommerce-loop-product__title[^"']*["'][^>]*>([\s\S]*?)<\/h2>/i)?.[1]||'');
   const slug=url.pathname.split('/').filter(Boolean).pop().replace(/-/g,' ');
-  const rank=score(slug,query);
-  if(rank>0)links.set(url.origin+url.pathname,rank);
+  const rank=score(title||slug,query);
+  if(rank>0)links.set(url.origin+url.pathname,Math.max(rank,links.get(url.origin+url.pathname)||0));
  }
- return [...links].sort((a,b)=>b[1]-a[1]).slice(0,5).map(([url])=>url);
+ return [...links].sort((a,b)=>b[1]-a[1]).slice(0,10).map(([url])=>url);
 }
 function iloiloProduct(markup,url){
  const heading=markup.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1]||'';
@@ -120,14 +124,20 @@ function iloiloProduct(markup,url){
   if(new RegExp('(?:property|itemprop|name)=["\\x27]'+key+'["\\x27]','i').test(tag))
    return tag.match(/content=["']([^"']+)["']/i)?.[1]||'';
  }return ''};
- const start=Math.max(0,markup.search(/<h1\b/i)),stage=markup.slice(start,start+7500);
+ const start=Math.max(0,markup.search(/<h1\b/i)),stage=markup.slice(start,start+12000);
  const priceArea=stage.match(/<p\b[^>]*class=["'][^"']*\bprice\b[^"']*["'][^>]*>([\s\S]*?)<\/p>/i)?.[1]||'';
  const candidates=[...decodeHTML(priceArea).matchAll(/₱\s*([\d,]+(?:\.\d{1,2})?)/g)];
  const raw=candidates.length?candidates[candidates.length-1][1]:meta('product:price:amount')||meta('price');
  const amount=money(String(raw||'').replace(/,/g,''));
- const image=publicImageUrl(meta('og:image'))||publicImageUrl(meta('twitter:image'));
+ const imageTag=stage.match(/<img\b[^>]*(?:wp-post-image|data-large_image)[^>]*>/i)?.[0]||'';
+ const galleryImage=imageTag.match(/\bdata-large_image=["']([^"']+)["']/i)?.[1]||
+  imageTag.match(/\bdata-src=["']([^"']+)["']/i)?.[1]||
+  imageTag.match(/\bsrc=["']([^"']+)["']/i)?.[1]||'';
+ const image=publicImageUrl(meta('og:image'))||publicImageUrl(meta('twitter:image'))||
+  publicImageUrl(galleryImage);
  const sku=decodeHTML(stage.match(/class=["'][^"']*\bsku\b[^"']*["'][^>]*>([\s\S]*?)<\/span>/i)?.[1]||'');
- const barcode=codePattern.test(sku)?sku:''; // Vendor stock code is not a GTIN.
+ // WooCommerce SKUs may be private vendor codes. Verify the GTIN check digit.
+ const barcode=codePattern.test(sku)&&gtinValid(sku)?sku:'';
  const retrieved=new Date().toISOString();
  return {code:barcode,product_name:name,brands:'',quantity:firstSize(name),image_url:image,image_front_small_url:'',
   source:'Iloilo Supermart',source_url:url,image_source:image?'Iloilo Supermart':'',
@@ -135,24 +145,35 @@ function iloiloProduct(markup,url){
   public_price:amount?{price:amount,currency:'PHP',kind:'retailer',source:'Iloilo Supermart',
    source_url:url,price_per:'UNIT',retrieved_at:retrieved}:null};
 }
-// Category fallback covers local rice, grains, and pantry products not indexed by barcodes.
+// Actual categories as observed on the live Iloilo Supermart WordPress store.
 const categoryRules = [
- {match:/\b(?:rice|bigas|sinandomeng|dinorado|japonica|milagrosa|jasmine)\b/i,paths:['/product-category/rice-grains/rice-rice-grains/','/product-category/rice-grains/']},
+ {match:/\b(?:milo|chocolate|choco|cocoa|malt)\b/i,paths:['/product-category/beverage/choco-powder/']},
+ {match:/\b(?:coffee|kape|tea|nescafe|kopiko)\b/i,paths:['/product-category/beverage/bottled-juices/']},
+ {match:/\b(?:milk|creamer|dairy)\b/i,paths:['/product-category/dairy-eggs/milk-cream/']},
+ {match:/\b(?:rice|bigas|sinandomeng|dinorado|japonica|milagrosa|jasmine)\b/i,paths:['/product-category/rice-grains/']},
  {match:/\b(?:flour|harina|sugar|asukal|oil|mantika|vinegar|toyo|condiment|baking|sardines|canned|noodles|pancit|pasta)\b/i,paths:['/product-category/pantry/']},
- {match:/\b(?:coffee|kape|tea|milo|powdered|juice)\b/i,paths:['/product-category/beverages/']},
- {match:/\b(?:ice cream|sorbetes)\b/i,paths:['/product-category/ice-cream-and-desserts/']}
+ {match:/\b(?:water|juice|softdrink|beverage|cola|sprite|royal|mountain dew)\b/i,paths:['/product-category/beverage/']},
+ {match:/\b(?:ice cream|sorbetes)\b/i,paths:['/product-category/ice-cream-and-desserts/']},
+ {match:/\b(?:chips|snack|crisps|cracker|biscuit|wafer)\b/i,paths:['/product-category/snacks/']}
 ];
 function iloiloCategoryPaths(query){return categoryRules.find(x=>x.match.test(query))?.paths.slice(0,2)||[]}
 async function iloiloSearch(query){
- const term=stripSize(query).trim();
- if(term.length<3||codePattern.test(query))return [];
- const base=ILOILO+'/?'+new URLSearchParams({s:term,post_type:'product'});
- const requests=[remember(retailerPages,'iloilo-search:'+term.toLowerCase(),()=>getHTML(base,4200,'error'),{ttl:900000}),
- ...iloiloCategoryPaths(query).map(path=>remember(retailerPages,'iloilo-cat:'+path,()=>getHTML(ILOILO+path,4200,'error'),{ttl:900000}))];
+ const numeric=codePattern.test(query);
+ const term=(numeric?query:stripSize(query)).trim();
+ if(term.length<3)return [];
+ const searchParams=new URLSearchParams({s:term,post_type:'product'});
+ const searchUrls=[ILOILO+'/?'+searchParams,
+  ILOILO+'/page/2/?'+searchParams,ILOILO+'/page/3/?'+searchParams];
+ const requests=[
+  ...searchUrls.map(url=>remember(retailerPages,'iloilo-search:'+url,
+    ()=>getHTML(url,5200,'error'),{ttl:900000})),
+  ...(!numeric?iloiloCategoryPaths(query).map(path=>remember(retailerPages,'iloilo-cat:'+path,
+    ()=>getHTML(ILOILO+path,5000,'error'),{ttl:900000})):[])
+ ];
  const pages=await Promise.allSettled(requests);
- const links=[...new Set(pages.flatMap(page=>page.status==='fulfilled'?iloiloLinks(page.value,query):[]))].slice(0,9);
+ const links=[...new Set(pages.flatMap(page=>page.status==='fulfilled'?iloiloLinks(page.value,query):[]))].slice(0,15);
  const items=await Promise.allSettled(links.map(url=>remember(retailerPages,'iloilo-page:'+url,
-  async()=>iloiloProduct(await getHTML(url,3500,'error'),url),{ttl:900000})));
+  async()=>iloiloProduct(await getHTML(url,4900,'error'),url),{ttl:900000})));
  return items.flatMap(p=>p.status==='fulfilled'&&p.value&&matchesQuery(p.value,query)&&
   (!packKey(query)||!packKey(productSize(p.value))||packKey(productSize(p.value))===packKey(query))?[p.value]:[]);
 }
@@ -381,7 +402,7 @@ async function collectPublicProducts(q,req){
   limited?null:deadline(foodFacts(lookup,q),8700,null),
   barcodeSearch?null:pinoy(lookup),
   barcodeSearch||limited?null:daily(lookup),
-  barcodeSearch?null:deadline(iloiloSearch(lookup),9800,[]),
+  deadline(iloiloSearch(lookup),11500,[]),
   barcodeSearch?null:deadline(retailerSearch(lookup,{
    getHTML,remember:(key,loader)=>remember(retailerPages,key,loader,{ttl:10*60*1000})
   }),9800,[]),
