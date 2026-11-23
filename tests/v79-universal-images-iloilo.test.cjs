@@ -70,3 +70,16 @@ test('Installed app reaches separate Render resolver and preserves approved pric
  assert.match(html,/app-build" content="78"/);
  assert.match(read('sw.js'),/johairahs-shell-v78/);
 });
+
+test('Google shared-image redirects can pass through Google's share landing URL',async()=>{
+ const from='https://share.google/images/9iuSd6nyWrLv2J3Cv';
+ const landing='https://www.google.com/share.google';
+ const picture='https://store.iloilosupermart.com/wp-content/uploads/2020/05/78788544523.jpg';
+ assert.equal(resolver.knownImagePage(landing),true);
+ const result=await resolver.resolveImageAddress(from,{fetcher:async url=>{
+  if(url===from)return new Response(null,{status:302,headers:{location:landing}});
+  if(url===landing)return new Response('<title>Google Image Result for '+picture+'</title>',{headers:{'content-type':'text/html'}});
+  throw Error('unexpected location');
+ }});
+ assert.equal(result.image_url,picture);
+});
