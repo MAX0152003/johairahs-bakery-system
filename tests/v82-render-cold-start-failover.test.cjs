@@ -27,9 +27,9 @@ test('Missing public images retry a second safe provider after a cold-start 503'
 });
 test('PWA installs new search/auto-photo scripts on all screen sizes',()=>{
  const html=read('index.html'),sw=read('sw.js');
- assert.match(html,/app-build" content="80"/);
- assert.match(html,/app\.js\?v=80/);
- assert.match(html,/automatic-public-images\.js\?v=80/);
- assert.match(sw,/johairahs-shell-v80/);
- assert.match(sw,/automatic-public-images\.js\?v=80/);
+ assert.match(html,/app-build" content="81"/);
+ assert.match(html,/app\.js\?v=81/);
+ assert.match(html,/automatic-public-images\.js\?v=81/);
+ assert.match(sw,/johairahs-shell-v81/);
+ assert.match(sw,/automatic-public-images\.js\?v=81/);
 });
