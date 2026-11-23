@@ -26,12 +26,21 @@ export function approvedCatalogMatch(ref,catalog=[]){
  const choices=items.filter(p=>{
   const actualPack=packageIdentity(p);
   if(!actualPack||actualPack!==psize)return false;
-  if(normalizedTitle(p.name)!==name)return false;
+  const approvedNames=[p.name,...(Array.isArray(p.aliases)?p.aliases:[])];
+  const sameApprovedName=approvedNames.some(label=>normalizedTitle(label)===name);
+  // Only treat Royal Mismo as Royal Tru-Orange when the photographed/verified
+  // scanned barcode belongs to the same 290 mL retail variant.
+  const royalMismo=normalizedIdentity(p.name)==='royal mismo' &&
+   normalizedIdentity(p.brand||'royal')==='royal' &&
+   actualPack===canonicalPack('290 ml') &&
+   /^royal\b/.test(name) && /\b(?:tru orange|orange)\b/.test(name) &&
+   !/\b(?:zero|diet|sugar free|lemon|swakto)\b/.test(name);
+  if(!sameApprovedName&&!royalMismo)return false;
   if(validGtin(code)&&validGtin(p.barcode)&&!barcodeEquivalent(code,p.barcode))return false;
   const pb=normalizedBrand(p);
   if(brand&&pb&&brand!==pb)return false;
   // A name missing the recorded brand is not enough to infer identity.
-  if(!brand&&pb&&name!==pb&&!name.startsWith(pb+' '))return false;
+  if(!brand&&pb&&name!==pb&&!name.startsWith(pb+' ')&&!royalMismo)return false;
   return true;
  });
  return choices.length===1?choices[0]:null;
