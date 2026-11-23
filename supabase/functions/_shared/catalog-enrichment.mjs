@@ -157,7 +157,7 @@ async function retailerPhoto(product, fetcher) {
   if (!size || label(product.name).split(' ').length < 2) return null;
   const code = valid(product.barcode) ? product.barcode : '';
   const params = new URLSearchParams({ name: product.name, brand: product.brand || '',
-    pack: product.pack_size || '', barcode: code, fields: 'image', fast: '1', exclude: product.image_url || '' });
+    pack: product.pack_size || '', barcode: code, fields: 'image', fast: '1' });
   for (const api of catalogReferenceApis) {
     try {
       const reply=await fetcher(api+'?'+params,{headers,signal:AbortSignal.timeout(12500)});
@@ -167,7 +167,7 @@ async function retailerPhoto(product, fetcher) {
       if(!url||!sourceUrl||!['barcode','name_and_pack_size'].includes(ref.image_match_basis))continue;
       return {url,sourceUrl,sourceName:clean(ref.image_source,80)||'Public product directory',
         listedName:clean(ref.reference_name,160),listedBrand:clean(ref.reference_brand,80),
-        listedPack:clean(ref.reference_pack,50)};
+        listedPack:clean(ref.reference_pack,50),matchBasis:ref.image_match_basis};
     }catch{ /* Trusted fallback remains available. */ }
   }
   return null;
@@ -420,9 +420,14 @@ export async function enrichCatalogProduct(db, product, {
    const sameBrand=compatibleBrand(p.brand,verifiedRetailListing.listedBrand)||
      (p.brand&&afterName.includes(label(p.brand)));
    const richer=listedName.length>clean(p.name).length+5&&!afterName.includes('case includes');
-   const reliableStore=['Nestlé MILO','Selecta Philippines','Iloilo Supermart','Emmaflor Drugstore','MerryMart Wholesale']
+   const reliableStore=['Nestlé MILO','Selecta Philippines','Iloilo Supermart','Citimart Delivery','Emmaflor Drugstore','MerryMart Wholesale']
      .includes(verifiedRetailListing.sourceName);
-   if(reliableStore&&samePack&&sameBrand&&strictOverlap&&richer){
+   // The exact validated barcode can correct a stale variant adjective while
+   // preserving the old name as a search alias. Never use this shortcut on
+   // name-only matches, mismatched pack sizes, or different flavors.
+   const sameGTIN=verifiedRetailListing.matchBasis==='barcode';
+   const sourceBackedRename=sameGTIN&&shared>=2&&beforeName!==afterName;
+   if(reliableStore&&samePack&&sameBrand&&((strictOverlap&&richer)||sourceBackedRename)){
     set('name',listedName);
     set('aliases',[...new Set([...(Array.isArray(p.aliases)?p.aliases:[]),p.name])]
       .filter(Boolean).slice(0,20));
