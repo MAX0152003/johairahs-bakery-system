@@ -413,6 +413,31 @@ function canonicalSearch(q){
  ])s=s.replace(pattern,replacement);
  return s.replace(/\s+/g,' ').trim().slice(0,90);
 }
+// UPCitemdb's public trial endpoint: barcode-only fallback, no paid credentials.
+// Conservative in-process budget; never send requests when a free quota is exhausted.
+const upcTrialCache=new Map();
+let upcTrialDay='',upcTrialCalls=0;
+async function freeUpcitemdbBarcode(q){
+ if(!codePattern.test(q)||!gtinValid(q))return [];
+ const day=new Date().toISOString().slice(0,10);
+ if(upcTrialDay!==day){upcTrialDay=day;upcTrialCalls=0;upcTrialCache.clear();}
+ if(upcTrialCache.has(q))return upcTrialCache.get(q);
+ if(upcTrialCalls>=25)return [];
+ upcTrialCalls++;
+ try{
+  const data=await getJSON('https://api.upcitemdb.com/prod/trial/lookup?upc='+encodeURIComponent(q),2800);
+  const items=(Array.isArray(data.items)?data.items:[]).filter(item=>sameBarcode(String(item.ean||item.upc||''),q));
+  const mapped=items.slice(0,4).map(item=>({
+   code:String(item.ean||item.upc||q),product_name:clean(item.title||'',160),
+   brands:clean(item.brand||'',90),quantity:firstSize(item.title||''),
+   description:clean(item.description||'',180),categories:clean(item.category||'',100),
+   image_url:publicImageUrl((item.images||[])[0]||'')||'',
+   source:'UPCitemdb',source_url:'https://www.upcitemdb.com/upc/'+encodeURIComponent(q),
+   country_ph:false,public_price:null
+  })).filter(item=>item.product_name);
+  upcTrialCache.set(q,mapped);return mapped;
+ }catch{upcTrialCache.set(q,[]);return [];}
+}
 async function collectPublicProducts(q,req){
  const lookup=canonicalSearch(q);
  const barcodeSearch=codePattern.test(q);
@@ -449,7 +474,9 @@ async function collectPublicProducts(q,req){
   const parts=await Promise.all([process.env.BRAVE_SEARCH_API_KEY?brave(q):[],process.env.ENABLE_GEMINI_WEB_SEARCH==='true'&&!hasPublicResults&&process.env.GEMINI_API_KEY?geminiSearch(q):[],!hasPublicResults&&process.env.OPENAI_API_KEY?openAISearch(q):[]]);extra=parts.flat();
  }
  const manufacturer=manufacturerReferences(q);
- const products=merge([...manufacturer,...food,...retail,...benchmark,...extra],lookup,q);
+ // Only consult the free barcode fallback when existing sources did not identify the item.
+ const upcFallback=barcodeSearch&&!hasPublicResults?await deadline(freeUpcitemdbBarcode(q),3000,[]):[];
+ const products=merge([...manufacturer,...food,...retail,...benchmark,...upcFallback,...extra],lookup,q);
  const withCodes=products.filter(p=>p.code&&!p.public_price).slice(0,4);
  await Promise.all(withCodes.map(async product=>{
   const catalogCodePrice=openPrice(product.code);
@@ -470,6 +497,7 @@ async function collectPublicProducts(q,req){
  }
  const sources=[...new Set(products.flatMap(p=>[p.source,p.image_source,p.public_price?.source]).filter(Boolean))];
  const source_status=products.length?'ok':limited?'rate_limited':checked?'no_match':'source_unavailable';
+ const evidence_status=products.length?(products.some(p=>p.image_url||p.image_front_small_url)?'products_with_photos':'products_without_photos'):'no_products_found';
  // Internal per-source diagnostics make missing product evidence debuggable
  // without adding more buttons or noise to the Staff search interface.
  const providerStatus=result=>result.status==='rejected'?'unavailable':
@@ -483,10 +511,11 @@ async function collectPublicProducts(q,req){
   'Iloilo Supermart':providerStatus(iloiloResult),
   'Emmaflor Drugstore / MerryMart Wholesale':providerStatus(retailerResult),
   'Daily Supermarket':providerStatus(retailResult),
+  'UPCitemdb free trial':!barcodeSearch?'not_applicable':hasPublicResults?'not_needed':upcFallback.length?'matched':'no_match_or_unavailable',
   'Open Facts':factsResult.status==='fulfilled'&&factsResult.value?.checked?
     (food.length?'matched':'no_match'):'unavailable'
  };
- return {products,sources,source_status,checked_sources:checked,provider_checks};
+ return {products,sources,source_status,evidence_status,checked_sources:checked,provider_checks};
 }
 // Do not let an unresponsive third-party directory stall the entire search.
 // The underlying lookup can still warm its normal cache for the next query.
