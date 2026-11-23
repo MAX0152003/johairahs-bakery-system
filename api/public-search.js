@@ -462,23 +462,32 @@ async function freeUpcitemdbFallback(q){
 // retailers. Searching a barcode directly on name-only retailer sites was the
 // regression: it skipped nearly every source able to supply a PHP price.
 async function collectBarcodeProducts(q){
- const [factsResult,upcResult,priceResult]=await Promise.allSettled([
+ const cacheHTML=(key,loader)=>remember(retailerPages,key,loader,{ttl:12*60*1000});
+ const [factsResult,upcResult,priceResult,citimartBarcode,iloiloBarcode,staLuciaBarcode]=await Promise.allSettled([
   deadline(foodFacts(q,q),6100,{items:[],checked:0}),
   deadline(freeUpcitemdbFallback(q),3200,[]),
-  deadline(openPrice(q),3600,null)
+  deadline(openPrice(q),3600,null),
+  deadline(citimartSearch(q,{getHTML,remember:cacheHTML}),5400,[]),
+  deadline(iloiloSearch(q),5400,[]),
+  deadline(staLuciaSearch(q,{getHTML,remember:cacheHTML}),5400,[])
  ]);
  const facts=factsResult.status==='fulfilled'?factsResult.value?.items||[]:[];
  const upc=upcResult.status==='fulfilled'?upcResult.value||[]:[];
- const identified=merge([...facts,...upc].filter(item=>sameBarcode(item.code,q)),q,q);
+ const barcodeRetail=[citimartBarcode,iloiloBarcode,staLuciaBarcode].flatMap(outcome=>
+  outcome.status==='fulfilled'&&Array.isArray(outcome.value)?outcome.value:[]);
+ const identified=merge([...barcodeRetail,...facts,...upc].filter(item=>sameBarcode(item.code,q)),q,q);
  const observed=priceResult.status==='fulfilled'?priceResult.value:null;
  const provider_checks={
   'Open Facts':facts.length?'matched':factsResult.status==='rejected'?'unavailable':'no_match',
   'UPCitemdb barcode':upc.length?'matched':upcResult.status==='rejected'?'unavailable':'no_match_or_quota',
-  'Open Prices PHP':observed?'matched':'no_matching_PHP_observation'
+  'Open Prices PHP':observed?'matched':'no_matching_PHP_observation',
+  'Citimart barcode':barcodeRetail.some(p=>p.source==='Citimart Delivery'&&sameBarcode(p.code,q))?'matched':'no_match_or_unavailable',
+  'Iloilo barcode':barcodeRetail.some(p=>p.source==='Iloilo Supermart'&&sameBarcode(p.code,q))?'matched':'no_match_or_unavailable',
+  'Sta. Lucia barcode':barcodeRetail.some(p=>p.source==='Sta. Lucia Grocers'&&sameBarcode(p.code,q))?'matched':'no_match_or_unavailable'
  };
  if(!identified.length)return {
   products:[],sources:[],source_status:'no_match',evidence_status:'no_products_found',
-  checked_sources:3,provider_checks,search_mode:'barcode_identity_not_found'
+  checked_sources:6,provider_checks,search_mode:'barcode_identity_not_found'
  };
  const best=[...identified].sort((a,b)=>
   Number(Boolean(productSize(b)))-Number(Boolean(productSize(a)))||
@@ -539,7 +548,7 @@ async function collectBarcodeProducts(q){
  const evidence_status=identified.some(p=>publicImageUrl(p.image_url||p.image_front_small_url))?
   'products_with_photos':'products_without_photos';
  return {products:identified,sources,source_status:'ok',evidence_status,
-  checked_sources:3+(keyword.length>=4?8:0),provider_checks:{...provider_checks,...phRetail.checks},
+  checked_sources:6+(keyword.length>=4?8:0),provider_checks:{...provider_checks,...phRetail.checks},
   search_mode:'barcode_to_verified_product_retail_enrichment'};
 }
 async function collectPublicProducts(q,req){
