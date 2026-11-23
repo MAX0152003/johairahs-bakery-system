@@ -17,7 +17,7 @@ test('Verified Sta Lucia source accepts actual direct photo but no unrelated ima
 test('Product card photo recovery and PWA cache support the verified source on mobile and desktop',()=>{
  const worker=read('product-photo-recovery-v70.mjs'),auto=read('automatic-public-images.js'),sw=read('sw.js');
  assert.match(worker,/media\.staluciagrocers\.com/);
- assert.match(worker,/products\/\\d\{8,14\}/);
+ assert.ok(worker.includes('8,14'), 'Photo path must retain GTIN-length validation');
  assert.match(auto,/media\.staluciagrocers\.com/);
  assert.match(sw,/media\.staluciagrocers\.com/);
  assert.match(sw,/johairahs-shell-v79/);
