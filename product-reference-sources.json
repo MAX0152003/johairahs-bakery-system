@@ -5,57 +5,80 @@
     {
       "key": "barcloud_ph",
       "url": "https://www.barcloud.ph/",
-      "mode": "api_key"
+      "mode": "api_key",
+      "enabled": false,
+      "free_only": true
     },
     {
       "key": "open_food_facts_ph",
       "url": "https://ph.openfoodfacts.org/",
-      "mode": "api_free"
+      "mode": "api_free",
+      "enabled": true,
+      "free_only": true
     },
     {
       "key": "upcitemdb",
       "url": "https://www.upcitemdb.com/",
-      "mode": "api_free"
+      "mode": "api_free",
+      "enabled": true,
+      "free_only": true
     },
     {
       "key": "barcode_lookup",
       "url": "https://www.barcodelookup.com/",
-      "mode": "api_key"
+      "mode": "api_key",
+      "enabled": false,
+      "free_only": true
     },
     {
       "key": "philippine_products",
       "url": "https://philippineproducts.info/",
-      "mode": "website_reference"
+      "mode": "website_reference",
+      "enabled": false,
+      "free_only": true
     },
     {
       "key": "gs1_verified",
       "url": "https://www.gs1.org/services/verified-by-gs1",
-      "mode": "manual_verification"
+      "mode": "manual_verification",
+      "enabled": false,
+      "free_only": true
     },
     {
       "key": "puregold_sally",
       "url": "https://www.puregold.com.ph/",
-      "mode": "website_reference"
+      "mode": "website_reference",
+      "enabled": false,
+      "free_only": true
     },
     {
       "key": "robinsons_supermarket",
       "url": "https://www.robinsonssupermarket.com.ph/",
-      "mode": "website_reference"
+      "mode": "website_reference",
+      "enabled": false,
+      "free_only": true
     },
     {
       "key": "waltermart_delivery",
       "url": "https://www.waltermartdelivery.com.ph/",
-      "mode": "website_reference"
+      "mode": "website_reference",
+      "enabled": false,
+      "free_only": true
     },
     {
       "key": "watsons_ph",
       "url": "https://www.watsons.com.ph/",
-      "mode": "website_reference"
+      "mode": "website_reference",
+      "enabled": false,
+      "free_only": true
     },
     {
       "key": "mercury_drug",
       "url": "https://www.mercurydrug.com/",
-      "mode": "website_reference"
+      "mode": "website_reference",
+      "enabled": false,
+      "free_only": true
     }
-  ]
+  ],
+  "policy": "Free-only: never subscribe, purchase credits, or call a paid API. Other sources remain reference-only until a free and authorized access method is verified."
 }
