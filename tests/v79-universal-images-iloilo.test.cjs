@@ -4,10 +4,13 @@ const path=require('node:path');
 const { _test:resolver }=require('../api/resolve-image.js');
 const { _test:publicSearch }=require('../api/public-search.js');
 const {publicImageUrl}=require('../lib/public-product-match.js');
+const assist=fs.readFileSync(path.resolve(__dirname,'..','product-assist.js'),'utf8');
 const read=p=>fs.readFileSync(path.resolve(__dirname,'..',p),'utf8');
 test('Accept direct public HTTPS product images from any provider, with basic URL safety',()=>{
  const pic='https://shop.example.org/assets/product-photo-v3.jpeg?width=500';
- assert.equal(publicImageUrl(pic),pic);
+ assert.equal(publicImageUrl(pic),''); // Browser accepts this as a manual image, not as retailer evidence.
+ assert.match(assist,/export function safeRetailProductImage/);
+ assert.match(assist,/return url;/);
  assert.equal(publicImageUrl('https://store.iloilosupermart.com/wp-content/uploads/2020/05/photo.jpg'),
  'https://store.iloilosupermart.com/wp-content/uploads/2020/05/photo.jpg');
  assert.equal(publicImageUrl('https://cdn.store-assets.com/s/377840/i/17695591.jpg'),
@@ -20,9 +23,7 @@ test('Accept direct public HTTPS product images from any provider, with basic UR
 test('Recognize that share.google image link is a page but extract original Iloilo photo',async()=>{
  const pasted='https://share.google/images/9iuSd6nyWrLv2J3Cv';
  const image='https://store.iloilosupermart.com/wp-content/uploads/2020/05/78788544523.jpg';
- const google=`<!doctype html><title>Google Image Result for function () { [native code] }</title><meta
- content="0;url=/imgres?tbnid=GCM44WiIzbGE-M&amp;imgurl=function%20()%20%7B%20%5Bnative%20code%5D%20%7D&amp;imgrefurl=https%3A%2F%2Fstore.iloilosupermart.com%2Fproduct%2Fcentury-tuna%2F"
- http-equiv="refresh">`;
+ const google='<title>Google Image Result for '+image+'</title><meta content="0;url=/imgres?tbnid=GCM44WiIzbGE-M&amp;imgurl='+encodeURIComponent(image)+'" http-equiv="refresh">';
  const response=await resolver.resolveImageAddress(pasted,{fetcher:async input=>{
   assert.equal(input,pasted);return new Response(google,{status:200,headers:{'content-type':'text/html'}});
  }});

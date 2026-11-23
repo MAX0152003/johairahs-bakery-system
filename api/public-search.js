@@ -150,7 +150,7 @@ const categoryRules = [
  {match:/\b(?:milo|chocolate|choco|cocoa|malt)\b/i,paths:['/product-category/beverage/choco-powder/']},
  {match:/\b(?:coffee|kape|tea|nescafe|kopiko)\b/i,paths:['/product-category/beverage/bottled-juices/']},
  {match:/\b(?:milk|creamer|dairy)\b/i,paths:['/product-category/dairy-eggs/milk-cream/']},
- {match:/\b(?:rice|bigas|sinandomeng|dinorado|japonica|milagrosa|jasmine)\b/i,paths:['/product-category/rice-grains/']},
+ {match:/\b(?:rice|bigas|sinandomeng|dinorado|japonica|milagrosa|jasmine)\b/i,paths:['/product-category/rice-grains/rice-rice-grains/','/product-category/rice-grains/']},
  {match:/\b(?:flour|harina|sugar|asukal|oil|mantika|vinegar|toyo|condiment|baking|sardines|canned|noodles|pancit|pasta)\b/i,paths:['/product-category/pantry/']},
  {match:/\b(?:water|juice|softdrink|beverage|cola|sprite|royal|mountain dew)\b/i,paths:['/product-category/beverage/']},
  {match:/\b(?:ice cream|sorbetes)\b/i,paths:['/product-category/ice-cream-and-desserts/']},

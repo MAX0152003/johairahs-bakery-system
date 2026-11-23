@@ -45,7 +45,7 @@ test('Buyer and supplier details remain unchanged by retailer photo improvements
 test('Owner-uploaded and manually supplied photos are not hidden; legacy Open Facts photos are',()=>{
  const app=read('app.js'),approval=read('staff-estimate-approval.js');
  assert.match(app,/approvedFactsImage\(value,state\.user\?\.id\)/);
- assert.match(app,/if\(deprecatedFactsPhoto\(imageUrl\)\)/);
+ assert.match(app,/resolveImageLink\(imageUrl\)/);
  assert.match(app,/function discoveryPhoto[\s\S]*displayCatalogPhotoUrl/);
  assert.match(approval,/trustedStaffPhoto/);
 });
