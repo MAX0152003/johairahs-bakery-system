@@ -421,7 +421,8 @@ function canonicalSearch(q){
 // UPCitemdb's public trial endpoint: barcode-only fallback, no paid credentials.
 // Conservative in-process budget; never send requests when a free quota is exhausted.
 const upcTrialCache=new Map();
-let upcTrialDay='',upcTrialCalls=0;
+const upcTrialMinute=[];
+let upcTrialDay='',upcTrialCalls=0,upcKeywordCalls=0;
 // Free UPCitemdb trial is a last-resort identity lookup, never a price source.
 // Per-instance daily budget is deliberately below published free-tier ceilings.
 async function freeUpcitemdbFallback(q){
@@ -431,10 +432,14 @@ async function freeUpcitemdbFallback(q){
  if(!numeric&&(term.length<4||term.length>70))return [];
  const key=(numeric?'barcode:':'keyword:')+term.toLowerCase();
  const day=new Date().toISOString().slice(0,10);
- if(upcTrialDay!==day){upcTrialDay=day;upcTrialCalls=0;upcTrialCache.clear();}
+ if(upcTrialDay!==day){upcTrialDay=day;upcTrialCalls=0;upcKeywordCalls=0;upcTrialCache.clear();upcTrialMinute.length=0;}
  if(upcTrialCache.has(key))return upcTrialCache.get(key);
- if(upcTrialCalls>=25)return [];
- upcTrialCalls++;
+ const now=Date.now();
+ while(upcTrialMinute.length&&upcTrialMinute[0]<now-60000)upcTrialMinute.shift();
+ // UPCitemdb documents 100 free requests/day and six per minute. Reserve
+ // capacity for scanned GTINs instead of exhausting it on keyword searches.
+ if(upcTrialCalls>=90||(!numeric&&upcKeywordCalls>=20)||upcTrialMinute.length>=5)return [];
+ upcTrialCalls++;if(!numeric)upcKeywordCalls++;upcTrialMinute.push(now);
  try{
   const path=numeric?'lookup?upc=':'search?s=';
   const data=await getJSON('https://api.upcitemdb.com/prod/trial/'+path+encodeURIComponent(term),3000);
@@ -451,7 +456,7 @@ async function freeUpcitemdbFallback(q){
     source:'UPCitemdb',source_url:url,country_ph:false,public_price:null};
   }).filter(item=>item.product_name);
   upcTrialCache.set(key,mapped);return mapped;
- }catch{upcTrialCache.set(key,[]);return [];}
+ }catch{return [];}
 }
 // First resolve a scanned GTIN, then look up its IDENTIFIED NAME at Philippine
 // retailers. Searching a barcode directly on name-only retailer sites was the
