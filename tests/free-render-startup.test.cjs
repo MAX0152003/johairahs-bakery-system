@@ -60,8 +60,8 @@ test('navigation refresh accepts only actual bakery HTML, not platform splash',a
 });
 test('cached application JS does not request sleeping Render',async()=>{
  const w=worker(),cache=await w.caches.open('johairahs-shell-v94');
- await cache.put('/app.js?v=90',new Response('cached bakery app'));
- const event=w.emit({method:'GET',url:origin+'/app.js?v=90',mode:'cors',destination:'script'});
+ await cache.put('/app.js?v=94',new Response('cached bakery app'));
+ const event=w.emit({method:'GET',url:origin+'/app.js?v=94',mode:'cors',destination:'script'});
  assert.equal(await (await event.promise).text(),'cached bakery app');
  assert.equal(w.requests.length,0);
 });
