@@ -32,7 +32,7 @@ test('Grocery search has rice-specific fallback without opening unrestricted web
  const source=read('api/public-search.js'),retailer=read('lib/retailer-sources.js');
  assert.match(source,/iloiloCategoryPaths/);
  assert.match(source,/rice-grains\/rice-rice-grains/);
- assert.match(source,/deadline\(iloiloSearch\(lookup\),9800/);
+ assert.match(source,/deadline\(iloiloSearch\(lookup\),11500/);
  assert.match(retailer,/categories\/rice-77/);
  assert.match(retailer,/slice\(0,8\)/);
 });
