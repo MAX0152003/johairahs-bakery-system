@@ -70,11 +70,15 @@ async function pageMarkup(page,fetcher=fetch){
   if(!knownImagePage(next))throw Error('unsupported_page');
   const response=await fetcher(next,{
    redirect:'manual',signal:AbortSignal.timeout(6500),
-   headers:{Accept:'text/html,application/xhtml+xml','User-Agent':'JohairahsBakery/1.0 (public image link resolver)'}
+   headers:{Accept:'text/html,application/xhtml+xml','User-Agent':'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'}
   });
   if([301,302,303,307,308].includes(response.status)){
    const dest=response.headers.get('location');if(!dest)throw Error('redirect_missing');
-   next=new URL(dest,next).href;continue;
+   const nextUrl=new URL(dest,next).href;
+   // A Google imgres redirect already includes the original image URL.
+   const embedded=googleImageParams(nextUrl);
+   if(embedded&&new URL(next).hostname.includes('google'))return {markup:'<title>Google Image Result for '+embedded+'</title>',page:next};
+   next=nextUrl;continue;
   }
   if(!response.ok)throw Error('unavailable_page');
   const type=response.headers.get('content-type')||'';
@@ -103,11 +107,15 @@ async function resolveImageAddress(value,{fetcher=fetch}={}){
   const {markup,page}=await pageMarkup(candidate,fetcher);
   const isGoogle=new URL(page).hostname.includes('google');
   const image=isGoogle?extractSharedImage(markup):extractProductImage(markup);
-  if(!image)return {error:'This page did not expose a usable product picture.'};
+  if(!image)return {error:'This page did not expose a usable product picture.',error_code:'no_image_found'};
   const imageUrl=validPublicUrl(image);
   if(!imageUrl)return {error:'The extracted image address is not public HTTPS.'};
   return {image_url:imageUrl,source_url:isGoogle?'':page,kind:isGoogle?'google_share':'retailer_page'};
- }catch{return {error:'The source page is unavailable or does not expose a public image.'}}
+ }catch(error){
+  const reason=String(error?.message||'');
+  return {error:'The source page is unavailable or does not expose a public image.',
+   error_code:['unsupported_page','redirect_missing','unavailable_page','not_html','oversize_page','empty_page','too_many_redirects'].includes(reason)?reason:'source_request_failed'};
+ }
 }
 module.exports=async(req,res)=>{
  const send=(code,body)=>{res.statusCode=code;res.setHeader('Content-Type','application/json; charset=utf-8');
