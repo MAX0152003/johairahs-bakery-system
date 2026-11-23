@@ -8,9 +8,13 @@ on:
       - 'lib/barcode-evidence.js'
       - 'lib/cooperative-product-evidence.js'
       - 'lib/ph-retailer-search.js'
+      - 'catalog-identity-v65.mjs'
+      - 'app.js'
+      - 'supabase/functions/catalog-reference-link/index.ts'
       - 'tests/barcode-evidence.test.cjs'
       - 'tests/cooperative-product-evidence.test.cjs'
       - 'tests/ph-retailer-structured.test.cjs'
+      - 'tests/approved-barcode-link.test.mjs'
       - '.github/workflows/barcode-public-reference.yml'
   workflow_dispatch:
 jobs:
@@ -23,6 +27,8 @@ jobs:
           node-version: '24'
       - name: Validate backend syntax
         run: |
+          node --check app.js
+          node --check catalog-identity-v65.mjs
           node --check api/public-search.js
           node --check lib/public-product-match.js
           node --check lib/barcode-evidence.js
