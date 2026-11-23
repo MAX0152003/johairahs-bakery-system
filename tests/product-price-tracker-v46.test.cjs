@@ -61,7 +61,7 @@ test('product results use four official databases and never trust web snippets a
  const api=read('api/public-search.js'),helpers=read('product-assist.js');
  for(const name of ['Open Food Facts','Open Beauty Facts','Open Pet Food Facts','Open Products Facts'])
   assert.ok(api.includes(name));
- assert.ok(api.includes('keywordSearchTimes.length>=8'));
+ assert.ok(api.includes('keywordSearchTimes.length>=60'));
  assert.ok(api.includes('slice(0,36)'));
  assert.ok(helpers.includes("price.currency!=='PHP'"));
  assert.ok(helpers.includes("['observed','suggested','retailer']"));

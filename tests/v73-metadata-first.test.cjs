@@ -29,9 +29,10 @@ test('Different variants, packaging, untrusted sites and price-only records neve
 test('Approved catalog names and information run before photos; prices cannot be rewritten',()=>{
  const src=read('supabase/functions/_shared/catalog-enrichment.mjs');
  const start=src.indexOf('const verifiedMetadata = background&&needsInfo');
- const photo=src.indexOf('const verifiedRetailListing = background&&needsInfo');
+ const photo=src.indexOf('const verifiedRetailListing = await retailPhotoJob');
  assert.ok(start>0&&photo>start,'Metadata must precede photo recovery');
- assert.match(src,/Promise\.race\(\[retailerPhoto/);
+ assert.match(src,/const retailPhotoJob=retailerPhoto\(p,fetcher\)/);
+ assert.doesNotMatch(src,/setTimeout\(\(\)=>resolve\(null\),1400\)/);
  assert.match(src,/set\('metadata_source',verifiedMetadata\.source\)/);
  assert.match(src,/set\('description',verifiedMetadata\.description\)/);
  assert.doesNotMatch(src,/set\('selling_price'/);

@@ -67,7 +67,7 @@ test('V41 restores old live product list with safe idle delay',()=>{
 test('Free product source search respects rate limits and caching',()=>{
  const api=content('api/public-search.js');
  assert.ok(api.includes("'/cgi/search.pl?action=process&search_simple=1&json=1&search_terms='"));
- assert.ok(api.includes('keywordSearchTimes.length>=8'));
+ assert.ok(api.includes('keywordSearchTimes.length>=60'));
  assert.ok(api.includes('rate_limited'));
  assert.ok(api.includes('pinoyDocument.expires'));
 });
