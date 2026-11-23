@@ -45,8 +45,10 @@
     const render='https://johairahs-bakery-ai-preview.onrender.com';
     const backup='https://johairahs-bakery-system.vercel.app';
     const sources=location.origin==='https://johairahs-bakery-preview.onrender.com'
-     ?[render,backup]:[location.origin,render,backup];
-    for(const origin of [...new Set(sources)]){
+     ?[render,backup,render]:[location.origin,render,backup,render];
+    for(let i=0;i<sources.length;i++){
+     const origin=sources[i];
+     if(origin===render&&i>0)await new Promise(resolve=>setTimeout(resolve,1800));
      try{
       const r=await fetch(origin+'/api/public-image?'+params,
        {signal:AbortSignal.timeout(origin===render?12000:20000),
