@@ -437,7 +437,7 @@ function staffCatalogResults(groups=groupCatalog(state.products,state.staffCatal
   return {...g,visible:g.products.slice(0,count)};
  }).filter(g=>g.visible.length);
  const rendered=showing.reduce((n,g)=>n+g.visible.length,0);
- const results=showing.map(g=>`<section class="staff-category-group"><div class="staff-category-heading"><h3>${html(g.category)}</h3><span>${g.products.length} items</span></div><div class="staff-product-grid">${g.visible.map(p=>`<button type="button" class="staff-product-tile" data-catalog-product="${html(p.id)}" aria-label="${html(p.name)}, ${peso(p.selling_price)}"><span class="store-product-visual" aria-hidden="true">${photo(p,'small')}<b class="store-price-tag">${peso(p.selling_price)}</b></span><span class="staff-product-copy"><strong>${html(p.name)}</strong><small>${html([p.brand,p.pack_size||p.unit||'Piece'].filter(Boolean).join(' · '))}</small>${flagged.has(p.id)?'<span class="catalog-duplicate-indicator">Check duplicate</span>':''}</span></button>`).join('')}</div></section>`).join('');
+ const results=showing.map(g=>`<section class="staff-category-group"><div class="staff-category-heading"><h3>${html(g.category)}</h3><span>${g.products.length} items</span></div><div class="staff-product-grid">${g.visible.map(p=>`<button type="button" class="staff-product-tile" data-catalog-product="${html(p.id)}" aria-label="${html(p.name)}, ${peso(p.selling_price)}"><span class="store-product-visual" aria-hidden="true">${photo(p,'small')}</span><span class="staff-product-copy"><b class="store-price-tag">${peso(p.selling_price)}</b><strong>${html(p.name)}</strong><small>${html([p.brand,p.pack_size||p.unit||'Piece'].filter(Boolean).join(' · '))}</small>${flagged.has(p.id)?'<span class="catalog-duplicate-indicator">Check duplicate</span>':''}</span></button>`).join('')}</div></section>`).join('');
  return results+`<div class="catalog-page-progress"><span>Showing ${rendered} of ${total} products</span>${rendered<total?'<button type="button" id="staffLoadMore" class="btn outline small">Show 24 more</button>':''}</div>`;
 }
 
@@ -1027,6 +1027,33 @@ function priceFreshness(ref){
  return {name:'Outdated · '+age+' days old',kind:'stale'};
 }
 function priceFreshnessTag(ref){const f=priceFreshness(ref);return `<span class="price-freshness ${f.kind}">${html(f.name)}</span>`;}
+const PRODUCT_CUTOUT_CACHE='johairahs-verified-product-cutouts-v96';
+function productCutoutCacheKey(url){
+ // Synthetic same-origin key: never fetched by the service worker or backend.
+ return new Request(location.origin+'/__verified_product_cutout_v96__/'+encodeURIComponent(url));
+}
+async function findPersistedCatalogCutout(url){
+ if(!('caches' in window))return '';
+ try{
+  const storage=await caches.open(PRODUCT_CUTOUT_CACHE);
+  const cached=await storage.match(productCutoutCacheKey(url));
+  if(!cached||cached.headers.get('content-type')!=='image/png')return '';
+  const blob=await cached.blob();
+  if(!blob.size||blob.size>3_000_000)return '';
+  return URL.createObjectURL(blob);
+ }catch{return ''}
+}
+async function storePersistedCatalogCutout(url,blob){
+ if(!('caches' in window)||blob?.type!=='image/png'||blob.size>3_000_000)return;
+ try{
+  const storage=await caches.open(PRODUCT_CUTOUT_CACHE);
+  const keys=await storage.keys();
+  // Bounded persistent gallery cache; never stores private product details.
+  if(keys.length>=90)await storage.delete(keys[0]);
+  await storage.put(productCutoutCacheKey(url),
+   new Response(blob,{headers:{'Content-Type':'image/png','Cache-Control':'public, max-age=2592000'}}));
+ }catch{ /* Private browsing/storage pressure must not interrupt the gallery. */ }
+}
 const cutoutPending=new Set();
 const cutoutProxyHosts=new Set([
  'encrypted-tbn0.gstatic.com','down-ph.img.susercontent.com','down-vn.img.susercontent.com','images.openfoodfacts.org',
@@ -1049,6 +1076,13 @@ async function tryRemoteProductCutout(ref,panel){
  }
  cutoutPending.add(url);
  try{
+  const previouslyPrepared=await findPersistedCatalogCutout(url);
+  if(previouslyPrepared){
+   state.cutoutCache.set(url,previouslyPrepared);
+   applyCatalogCutout(url,previouslyPrepared);
+   if(detail)detail.src=previouslyPrepared;
+   return;
+  }
   const source=new URL(url);
   if(source.username||source.password||source.port)throw Error('Untrusted photo URL');
   // Only public image hosts get proxied. Never proxy uploaded private files.
@@ -1070,6 +1104,7 @@ async function tryRemoteProductCutout(ref,panel){
    state.cutoutCache.set(url,object);
    applyCatalogCutout(url,object);
    if(detail)detail.src=object;
+   void storePersistedCatalogCutout(url,result.blob);
   }else if(result.reason==='already-transparent'){
    state.cutoutCache.set(url,url);
    applyCatalogCutout(url,url);
