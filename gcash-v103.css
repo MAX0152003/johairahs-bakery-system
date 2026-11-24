@@ -8,3 +8,13 @@
 .gc-receipt-extra{border:1px solid #e5dbce;border-radius:12px;padding:10px 12px}.gc-receipt-extra summary{cursor:pointer;font-weight:650;min-height:30px}.gc-receipt-extra .gc-field{margin-top:10px}.gc-required-hint,.gc-time-warning{font-size:12px}.gc-time-warning{color:#885320}
 
 .gc-receiving-account{padding:10px 12px;background:#f2ede4;border-radius:10px;font-size:13px;overflow-wrap:anywhere;color:#49392c}
+
+/* V110: prevent Safari native date/time controls from exceeding the card. */
+.gcash-panel,.gcash-panel form,.gc-receipt-extra,.gc-field{min-width:0;max-width:100%;box-sizing:border-box}
+.gcash-panel form{grid-template-columns:minmax(0,1fr)}
+.gc-receipt-extra .gc-field input,.gcash-panel input[type="datetime-local"]{display:block;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;border-radius:10px;padding:10px 9px;font-size:16px;line-height:1.4}
+.gcash-panel input[type="datetime-local"]{-webkit-appearance:none;appearance:none;min-height:44px;text-align:left}
+.gcash-panel input[type="datetime-local"]::-webkit-date-and-time-value{text-align:left;min-width:0;max-width:100%;margin:0}
+.gcash-panel .gc-field>input{border-radius:10px}
+.gc-recipient-warning{border:1px solid #d0a58b;background:#fff4e9;color:#773d20;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.gc-receipt-extra small{display:block;margin-top:8px;font-size:11px}

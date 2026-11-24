@@ -37,6 +37,25 @@ export function receiptFields(text){
 }
 
 // The mobile number and masked name are receipt-side metadata, not proof of payment.
+
+// Repair only the masked-name OCR pattern, not ordinary lowercase letters in names.
+export function cleanMaskedRecipient(value){
+ const name=String(value||'').trim().replace(/[●∙·]/g,'•');
+ // GCash's mask dots can be read as lowercase e/o/c in an otherwise uppercase masked name.
+ // Require an internal run of at least two identical mask-like glyphs between capitals.
+ const masked=/[A-Z](?:e{2,}|o{2,}|c{2,})[A-Z]/.test(name)&&!/[a-df-np-z]/.test(name.replace(/[ec o]/g,''));
+ if(!masked)return name;
+ return name.replace(/(?<=[A-Z])(?:e{2,}|o{2,}|c{2,})(?=[A-Z])/g,m=>'•'.repeat(m.length)).replace(/(?<=[A-Z])[eoc](?=\s|$)/g,'•');
+}
+export function normalizeGCashNumber(value){
+ const raw=String(value||'').trim();if(!/^\+?[\d \t()-]+$/.test(raw))return '';
+ const n=raw.replace(/\D/g,'');const local=n.startsWith('63')?'0'+n.slice(2):n;return /^09\d{9}$/.test(local)?local:'';
+}
+export function receivingComparison(receipt,configured,label=''){
+ const actual=normalizeGCashNumber(receipt),expected=normalizeGCashNumber(configured)||normalizeGCashNumber(label);
+ return !actual||!expected?'unknown':actual===expected?'match':'mismatch';
+}
+
 export function receiptIdentity(text){
  const lines=String(text||'').normalize('NFKC').replace(/\r/g,'').split('\n').map(l=>l.trim()).filter(Boolean);
  const phones=new Map();
@@ -50,7 +69,7 @@ export function receiptIdentity(text){
  const [number,i]=[...phones][0];
  const near=lines.slice(Math.max(0,i-2),i).reverse();
  const name=near.map(s=>s.replace(/^(?:recipient(?: name)?|sent to|to|name)\s*:\s*/i,'')).find(s=>s.length>=3&&s.length<=80&&/^[\p{L}\p{M}\s.'’•●*·-]+$/u.test(s)&&/\p{L}/u.test(s)&&!/\b(gcash|amount|reference|payment|transaction|successful|receipt|send money|sent via|success)\b/i.test(s))||'';
- return {recipientName:name,recipientNumber:number};
+ return {recipientName:cleanMaskedRecipient(name),recipientNumber:number};
 }
 export function receiptScanFields(text){return {...receiptFields(text),...receiptIdentity(text)}}
 
@@ -88,7 +107,7 @@ async function readLocalArchive(id){
 }
 
 export function gcashPage(isOwner,workspace='admin'){
- return '<section class="panel gcash-panel" id="gcashModule"><div class="gc-head"><h2>GCash Validator</h2><span class="tag">Pilot · no live payouts</span></div><p class="gc-pilot-note">Test mode · Live cash release disabled.</p><div id="gcReceivingAccount" class="gc-receiving-account">Loading receiving account…</div>'+ (isOwner?'<div class="gc-tabs" role="group" aria-label="GCash sections"><button type="button" class="gc-tab" data-gc-tab="verify">Verify</button><button type="button" class="gc-tab" data-gc-tab="status">Status</button><button type="button" class="gc-tab" data-gc-tab="history">History</button><button type="button" class="gc-tab" data-gc-tab="settings">Settings</button></div>':'')+'<div id="gcNotice" role="status" aria-live="polite"></div><div data-gc-panel="verify"><div class="gc-actions"><label class="btn outline">Scan receipt<input type="file" id="gcCamera" accept="image/*" capture="environment" hidden></label><label class="btn outline">Upload receipt<input type="file" id="gcUpload" accept="image/*" hidden></label></div><form id="gcVerify">'+input('ref','Reference number','inputmode="numeric" maxlength="40" pattern="(?:[0-9]| |&#45;){8,40}"')+input('amount','Amount (₱)','type="number" min="0.01" step="0.01"')+'<details class="gc-receipt-extra" id="gcReceiptDetails"><summary>Receipt details (optional)</summary>'+input('recipientName','Recipient name','maxlength="100" autocomplete="off"',false)+input('recipientNumber','GCash mobile number','type="tel" inputmode="tel" maxlength="20" autocomplete="off"',false)+input('time','Receipt date & time (Philippine time)','type="datetime-local"',false)+'</details><p class="muted gc-required-hint">Only reference number and amount are required.</p>'+'<label class="gc-check"><input type="checkbox" name="test"> Test transaction only</label><button class="btn">Verify transaction</button></form><div id="gcResult" role="status" aria-live="polite"></div></div>'+
+ return '<section class="panel gcash-panel" id="gcashModule"><div class="gc-head"><h2>GCash Validator</h2><span class="tag">Pilot · no live payouts</span></div><p class="gc-pilot-note">Test mode · Live cash release disabled.</p><div id="gcReceivingAccount" class="gc-receiving-account">Loading receiving account…</div>'+ (isOwner?'<div class="gc-tabs" role="group" aria-label="GCash sections"><button type="button" class="gc-tab" data-gc-tab="verify">Verify</button><button type="button" class="gc-tab" data-gc-tab="status">Status</button><button type="button" class="gc-tab" data-gc-tab="history">History</button><button type="button" class="gc-tab" data-gc-tab="settings">Settings</button></div>':'')+'<div id="gcNotice" role="status" aria-live="polite"></div><div data-gc-panel="verify"><div class="gc-actions"><label class="btn outline">Scan receipt<input type="file" id="gcCamera" accept="image/*" capture="environment" hidden></label><label class="btn outline">Upload receipt<input type="file" id="gcUpload" accept="image/*" hidden></label></div><form id="gcVerify">'+input('ref','Reference number','inputmode="numeric" maxlength="40" pattern="(?:[0-9]| |&#45;){8,40}"')+input('amount','Amount (₱)','type="number" min="0.01" step="0.01"')+'<details class="gc-receipt-extra" id="gcReceiptDetails"><summary>Receipt details (optional)</summary>'+input('recipientName','Recipient name','maxlength="100" autocomplete="off"',false)+input('recipientNumber','GCash mobile number','type="tel" inputmode="tel" maxlength="20" autocomplete="off"',false)+input('time','Receipt date & time (Philippine time)','type="datetime-local"',false)+'<small class="muted">Name may be masked on the original receipt.</small></details><div id="gcRecipientWarning" class="gc-recipient-warning" role="status" hidden></div><p class="muted gc-required-hint">Only reference number and amount are required.</p>'+'<label class="gc-check"><input type="checkbox" name="test"> Test transaction only</label><button class="btn">Verify transaction</button></form><div id="gcResult" role="status" aria-live="polite"></div></div>'+
  (isOwner?'<div data-gc-panel="status" hidden><div class="gc-toolbar"><h3>Transaction status</h3><button type="button" class="btn outline small" id="gcRefresh">Refresh</button></div><label class="gc-check"><input type="checkbox" id="gcTestFilter"> Show test transactions</label><div id="gcSummary"></div><div id="gcIncoming"></div><details class="gc-owner" id="gcRecordPanel"><summary>Confirm or import incoming payment</summary><p>Confirm only money actually received in your GCash transaction history.</p><form id="gcRecord">'+input('ref','Reference number','inputmode="numeric" pattern="[0-9]{8,24}"')+input('amount','Received amount (₱)','type="number" min="0.01" step="0.01"')+input('time','Actual transaction date & time','type="datetime-local"')+'<label class="gc-field">Masked sender (optional)<input name="sender" maxlength="100"></label><label class="gc-field">Source<select name="source"><option value="owner">GCash app history</option><option value="history">Official statement</option><option value="test">Test only</option></select></label><label class="gc-check"><input type="checkbox" required> I checked the incoming transaction or am creating a test record.</label><button class="btn">Save confirmed record</button></form></details></div><div data-gc-panel="history" hidden><div class="gc-toolbar"><h3>Transaction history</h3><button type="button" class="btn outline small" id="gcExport">Export local archive</button></div><p class="muted">Recent server records and completed claims saved on this device.</p><div class="gc-history-controls"><input id="gcSearchHistory" aria-label="Search transaction reference" placeholder="Search reference" inputmode="numeric"><select id="gcHistoryFilter" aria-label="Filter transaction status"><option value="all">All statuses</option><option value="pending">Pending</option><option value="unclaimed">Unclaimed</option><option value="reserved">Processing</option><option value="claimed">Claimed</option></select><label class="gc-check"><input type="checkbox" id="gcHistoryTest"> Test only</label></div><div id="gcHistory"></div></div><div data-gc-panel="settings" hidden><details class="gc-owner" open><summary>Fee and receiving account</summary><form id="gcSettings">'+input('recipient','Receiving account name','maxlength="100"')+input('recipientNumber','Receiving mobile number (optional)','type="tel" inputmode="tel" placeholder="09XXXXXXXXX" maxlength="20"',false)+'<div class="gc-fee-schedule"><b>Fixed service fee</b><div><span>₱500 and below</span><strong>₱15</strong></div><div><span>₱500.01–₱1,000</span><strong>₱20</strong></div><div><span>₱1,000.01–₱2,000</span><strong>₱40</strong></div><div><span>₱2,000.01–₱3,000</span><strong>₱60</strong></div><small>Above ₱500, ₱20 per started ₱1,000. Calculated on the server.</small></div><button class="btn">Save receiving account</button></form></details><details class="gc-owner"><summary>Owner · automatic import setup</summary><p>Generate a write-only key for iPhone Shortcuts and Gmail. Rotating it disconnects previous automations. Never send your MPIN or OTP. Imports remain pending until you verify the actual payment.</p><button type="button" class="btn outline" id="gcKey">Generate / rotate import key</button><div id="gcKeyResult"></div><p><a href="/gcash-setup.html" target="_blank" rel="noopener">Integration setup guide</a></p></details></div>':'')+'</section>';
 }
 export function mountGCash({db,isOwner,userId,workspace='admin'}){
@@ -106,7 +125,15 @@ export function mountGCash({db,isOwner,userId,workspace='admin'}){
  const show=(result,p)=>{const labels={unclaimed:'Verified · Unclaimed',claimed:'Already claimed',reserved:'Claim in progress',pending:'Pending confirmation',suspicious:'Suspicious · details do not match'};const target=get('gcResult');target.innerHTML='<div class="gc-verdict" data-status="'+esc(result.status)+'"><strong>'+esc(labels[result.status]||result.status)+'</strong>'+(result.test?'<p>TEST ONLY · do not release cash</p>':'<p>Live cash release disabled</p>')+(result.amount_cents!=null?'<h2>'+peso(result.amount_cents)+'</h2><p>Fee '+peso(result.fee_cents)+' · Net '+peso(result.net_cents)+'</p><p>'+esc(result.recipient||'')+(result.receiving_number?' · '+esc(result.receiving_number):'')+'</p>'+(result.occurred_at?'<p>Confirmed transaction: '+esc(dateLabel(result.occurred_at))+'</p>':'')+(result.receipt_time_mismatch?'<p class="gc-time-warning">Receipt time differs from the confirmed transaction. Review before proceeding.</p>':'')+'':'')+(result.claim_allowed?'<button class="btn" id="gcReserve">Reserve test claim</button>':'')+'</div>';
  const reserve=get('gcReserve');if(reserve)reserve.onclick=()=>busy(reserve,async()=>{const {p_test,...args}=p;await rpc('gcash_test_claim',{...args,p_complete:false});target.innerHTML='<div class="gc-verdict"><strong>Test claim reserved</strong><p>Simulation only — do not give cash.</p><button id="gcComplete" class="btn">Complete test claim</button></div>';const complete=get('gcComplete');complete.onclick=()=>busy(complete,async()=>{await rpc('gcash_test_claim',{...args,p_complete:true});show({status:'claimed',test:true},p);if(isOwner)await refresh()})});
  };
- const verify=get('gcVerify');verify.addEventListener('input',()=>get('gcResult').replaceChildren());verify.onsubmit=e=>{e.preventDefault();busy(verify,async()=>{const p=params(formData(verify));show(await rpc('gcash_verify',p),p)})};
+ let receivingAccount={};let verifySequence=0;
+ const verify=get('gcVerify');
+ function updateRecipientWarning(){
+  const state=receivingComparison(verify.elements.recipientNumber.value,receivingAccount.receiving_number,receivingAccount.recipient_label);
+  const el=get('gcRecipientWarning');el.hidden=state!=='mismatch';
+  el.textContent=state==='mismatch'?'Recipient number differs from your registered receiving account. Check the actual incoming payment. Do not release cash based on this receipt.':'';
+ }
+ verify.addEventListener('input',()=>{verifySequence++;get('gcResult').replaceChildren();updateRecipientWarning()});
+ verify.onsubmit=e=>{e.preventDefault();busy(verify,async()=>{const seq=++verifySequence,p=params(formData(verify)),result=await rpc('gcash_verify',p);if(!root.isConnected||seq!==verifySequence)return;updateRecipientWarning();show(result,p)})};
 
  let scanSequence=0;
 
@@ -125,10 +152,10 @@ export function mountGCash({db,isOwner,userId,workspace='admin'}){
  }
  for(const id of ['gcCamera','gcUpload'])get(id).onchange=async e=>{
   const file=e.target.files?.[0];if(!file)return;
-  const seq=++scanSequence,current=()=>root.isConnected&&seq===scanSequence;
+  const seq=++scanSequence,current=()=>root.isConnected&&seq===scanSequence;verifySequence++;
   const fields=['ref','amount','time','recipientName','recipientNumber'],submit=verify.querySelector('button');
   for(const key of fields){verify.elements[key].value='';verify.elements[key].removeAttribute('data-ocr-filled')}
-  get('gcResult').replaceChildren();
+  get('gcResult').replaceChildren();updateRecipientWarning();get('gcReceiptDetails').open=false;
   if(file.size>10000000){status('Use an image under 10 MB');e.target.value='';submit.disabled=false;return;}
   let worker;submit.disabled=true;
   try{
@@ -151,7 +178,9 @@ export function mountGCash({db,isOwner,userId,workspace='admin'}){
     }
    }
    for(const k of fields){const el=verify.elements[k];if(f[k]&&!el.value){el.value=f[k];if(el.value)el.dataset.ocrFilled='1'}}
-   if(['time','recipientName','recipientNumber'].some(k=>verify.elements[k].value))get('gcReceiptDetails').open=true;
+   updateRecipientWarning();
+   // Keep optional details compact after scanning; staff can expand whenever needed.
+   get('gcReceiptDetails').open=false;
    const missing=['ref','amount'].filter(k=>!verify.elements[k].value).map(k=>k==='ref'?'reference number':'amount');
    status(missing.length?'Enter unreadable required fields: '+missing.join(', ')+'.':'Reference and amount ready. Verify transaction.');
   }catch{if(current())status('OCR unavailable or image unreadable. Enter reference and amount manually.')}
@@ -186,7 +215,8 @@ export function mountGCash({db,isOwner,userId,workspace='admin'}){
   const {data,error}=await db.from('gcash_settings').select('recipient_label,receiving_number').single();
   if(!root.isConnected)return;
   if(error){get('gcReceivingAccount').textContent='Receiving account unavailable';return;}
-  const label=[data?.recipient_label,data?.receiving_number].filter(Boolean).join(' · ');
+  receivingAccount=data||{};updateRecipientWarning();
+  const label=[...new Set([data?.recipient_label,data?.receiving_number].filter(Boolean))].join(' · ');
   get('gcReceivingAccount').textContent=label?'Receiving account: '+label:'Receiving account not configured';
   if(isOwner){get('gcSettings').elements.recipient.value=data?.recipient_label||'';get('gcSettings').elements.recipientNumber.value=data?.receiving_number||''}
  }
