@@ -1,0 +1,12 @@
+// Per-account supplier draft queue. No GCash, OTPs, credentials or auth tokens.
+const DB='jhb-offline-operations-v127', STORE='supplierDrafts';
+const account=id=>{if(!id||typeof id!=='string')throw Error('Account required');return id};
+const requestResult=req=>new Promise((resolve,reject)=>{req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)});
+async function openDB(){const req=indexedDB.open(DB,1);req.onupgradeneeded=()=>{const store=req.result.createObjectStore(STORE,{keyPath:['user','id']});store.createIndex('user','user')};return requestResult(req)}
+async function operation(mode,fn){const db=await openDB();try{const tx=db.transaction(STORE,mode);const finished=new Promise((resolve,reject)=>{tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error('Local write aborted'))});const result=await fn(tx.objectStore(STORE));await finished;return result}finally{db.close()}}
+export async function queueReceipt(user,row){account(user);if(!row.id||!row.values?.supplier_id||!row.values?.purchased_on)throw Error('Supplier and receipt date required');if(row.file?.size>24*1024*1024)throw Error('Receipt exceeds local file limit');const saved={user,id:row.id,values:row.values,file:row.file||null,createdAt:Date.now()};return operation('readwrite',store=>requestResult(store.put(saved)))}
+export function readReceipts(user){return operation('readonly',store=>requestResult(store.index('user').getAll(account(user)))).then(rows=>rows.sort((a,b)=>a.createdAt-b.createdAt))}
+export function deleteReceipt(user,id){return operation('readwrite',store=>requestResult(store.delete([account(user),id])))}
+export function ownerSnapshot(state){return {suppliers:(state.suppliers||[]).map(x=>({id:x.id,name:x.name})),stock:(state.stock||[]).map(x=>({product_id:x.product_id,on_hand:x.on_hand})),costs:(state.costs||[]).map(x=>({product_id:x.product_id,avg_unit_cost:x.avg_unit_cost})),packagingRules:(state.packagingRules||[]).map(x=>({...x}))}}
+export function offlineStock(stock,jobs,id){const baseline=Number(stock.find(x=>x.product_id===id)?.on_hand||0);return Math.max(0,baseline-jobs.flatMap(x=>x.items||[]).filter(x=>x.product_id===id).reduce((n,x)=>n+Number(x.quantity||0),0))}
+export function allowedOfflinePage(page,isOwner){return ['lookup','catalog','checkout','profile'].includes(page)||Boolean(isOwner&&['inventory','products','pricing','suppliers','compare','receipts'].includes(page))}

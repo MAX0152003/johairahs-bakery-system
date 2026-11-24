@@ -1,4 +1,4 @@
-const CACHE='johairahs-shell-v126';
+const CACHE='johairahs-shell-v127';
 const PRODUCT_CUTOUTS='johairahs-verified-product-cutouts-v98';
 const SCRIPTS='johairahs-scripts-v81';
 const PRODUCT_PHOTOS='johairahs-product-images-v81';
@@ -56,14 +56,14 @@ const STATIC=[
  '/ui-refinement-v26.css?v=26','/workflow-ui-v27.css?v=27','/public-proposal-v28.css?v=28','/ui-v30.css?v=30',
  '/catalog-uniform-v31.css?v=31','/ui-integration-v32.css?v=43','/catalog-photo-v33.css?v=33','/chatgpt-readiness-v35.css?v=35',
  '/catalog-full-image-v36.css?v=36','/catalog-image-v37.css?v=38','/config.js','/free-ai-mode.js?v=34',
- '/workspace-v104.mjs?v=105','/workspace-v104.css?v=106','/gcash-overview-v106.mjs?v=122','/gcash-v103.js?v=126','/gcash-v103.css?v=124','/gcash-setup.html','/offline-evidence-v68.mjs?v=103','/app.js?v=126','/product-assist.js?v=89','/automatic-search-quality.js?v=22','/automatic-public-images.js?v=81','/workflow-ui-v27.js?v=27',
+ '/workspace-v104.mjs?v=105','/workspace-v104.css?v=106','/gcash-overview-v106.mjs?v=122','/gcash-v103.js?v=126','/gcash-v103.css?v=124','/gcash-setup.html','/offline-evidence-v68.mjs?v=127','/app.js?v=127','/product-assist.js?v=89','/automatic-search-quality.js?v=22','/automatic-public-images.js?v=81','/workflow-ui-v27.js?v=27',
  '/smart-search-v30.js?v=30','/catalog-photo-lightbox-v33.js?v=33','/chatgpt-readiness-v35.js?v=35',
  '/product-image-ai-v37.js?v=38','/icon-192.png','/icon-512.png','/product-tools.js','/product-tools.js?v=102','/product-photo-recovery-v70.mjs','/product-photo-quality-v68.mjs','/photo-recovery-v70.css?v=70',
  '/catalog-tools.js','/catalog-tools.js?v=100','/smart-operations-v62.mjs','/smart-packaging-v63.mjs','/catalog-smart-v61.mjs','/avatar-crop.js','/product-assist.js','/scan-assist.js','/brand-directory-v57.js',
  '/saved-barcode-scans.js','/saved-barcode-scans.js?v=102','/saved-barcode-scans.css?v=55',
  '/staff-product-drafts.js?v=81','/receipt-cost-assist.js?v=49', '/staff-estimate-approval.js?v=81','/staff-estimate-evidence-v59.js',
  '/product-modals-v44.css?v=44','/public-reference-v45.css?v=45','/product-search-v46.css?v=46', '/staff-estimate-restored-v49.css?v=49','/receipt-pricing-v49.css?v=49','/review-history-v51.css?v=51','/catalog-workflow-v50.css?v=50','/product-manager-v52.css?v=56','/layout-search-v53.css?v=53','/brand-directory-v57.css?v=57','/product-manager-v58.css?v=58','/staff-estimate-expand-v59.css?v=59','/ui-stability-v60.css?v=60','/mobile-form-smart-v61.css?v=61','/smart-operations-v62.css?v=62','/ui-stability-v63.css?v=63','/ui-refinement-v65.css?v=65','/catalog-identity-v65.mjs','/catalog-identity-v65.mjs?v=102','/retailer-source-v64.css?v=64',
- '/receipt-media-v126.mjs','/receipt-boot-v126.js','/catalog-photo-standards-v83.css?v=83','/catalog-auto-photo-v82.js?v=82','/public-compact-v90.css?v=90','/catalog-compact-v94.css?v=94','/catalog-showcase-v95.css?v=95','/catalog-photo-fix-v96.css?v=101','/offline-evidence-v68.mjs','/product-image-white-v69.css?v=69'
+ '/offline-store-v127.mjs','/receipt-media-v126.mjs','/receipt-boot-v126.js','/catalog-photo-standards-v83.css?v=83','/catalog-auto-photo-v82.js?v=82','/public-compact-v90.css?v=90','/catalog-compact-v94.css?v=94','/catalog-showcase-v95.css?v=95','/catalog-photo-fix-v96.css?v=101','/offline-evidence-v68.mjs','/product-image-white-v69.css?v=69'
 ];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(STATIC)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('johairahs-shell-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
@@ -118,7 +118,7 @@ self.addEventListener('fetch',event=>{
   })());return;
  }
  // Cache public ESM modules after the first online visit; no Auth, API, or account data is cached by the service worker.
- if(url.hostname==='esm.sh'&&req.destination==='script'){
+ if(url.hostname==='esm.sh'&&(req.destination==='script'||req.destination==='worker')){
   event.respondWith(caches.open(SCRIPTS).then(async cache=>{
    const cached=await cache.match(req);
    if(cached)return cached;

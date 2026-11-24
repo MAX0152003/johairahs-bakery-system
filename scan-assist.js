@@ -49,7 +49,7 @@ const barcodeDecoderUrl='https://esm.sh/@zxing/browser@0.1.5';
 let decoderWarmup=null;
 export async function warmOfflineBarcodeReader(){
  if(typeof navigator==='undefined'||!navigator.onLine||navigator.connection?.saveData)return false;
- if(!decoderWarmup)decoderWarmup=import(barcodeDecoderUrl).then(()=>true,()=>false);
+ if(!decoderWarmup)decoderWarmup=import(barcodeDecoderUrl).then(()=>true,()=>{decoderWarmup=null;return false;});
  return decoderWarmup;
 }
 export async function readBarcodeFromPhoto(image) {

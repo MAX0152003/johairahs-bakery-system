@@ -7,7 +7,8 @@ import {validGtin, barcodeEquivalent, canonicalPack, verifyCandidate, preparePro
 import {CATEGORY_ORDER,categoryOf,groupCatalog,suggestCategory,bestCatalogDisplay} from './catalog-tools.js?v=100';
 import {cropAvatar} from './avatar-crop.js';
 import {addReferenceEvidence, extractPack, fetchReferenceDetails, referencePrice, referencePriceDate, resolveImageLink, safeReferenceUrl, safeRetailProductImage, searchPublicProducts,cachedPublicResults} from './product-assist.js?v=89';
-import {precacheProductImages} from './offline-evidence-v68.mjs?v=103';
+import {precacheProductImages} from './offline-evidence-v68.mjs?v=127';
+import {queueReceipt,readReceipts,deleteReceipt,ownerSnapshot,offlineStock,allowedOfflinePage} from './offline-store-v127.mjs';
 import {resolveProductPhoto,locallySavedPhoto,googleImageVerificationUrl} from './product-photo-recovery-v70.mjs';
 import {assessProductImage,photoQualityScore,approvedFactsImage,auditFactsImage,factsImage} from './product-photo-quality-v68.mjs';
 import {captureProductFrame, photoQuality, readBarcodeFromPhoto, readProductLabel, scanQualitySampler,warmOfflineBarcodeReader} from './scan-assist.js';
@@ -36,11 +37,11 @@ const workspaceKey=id=>'jhb-workspace-v104:'+String(id||'');
 const selectedWorkspace=()=>workspaceFor(state.profile?.role,state.workspace);
 function restoreWorkspace(){state.workspace='admin';if(owner()&&state.user?.id)try{state.workspace=workspaceFor('owner',localStorage.getItem(workspaceKey(state.user.id)))}catch{}}
 function switchWorkspace(){
- if(!owner()||state.offline||!navigator.onLine||state.busy)return;
+ if(!owner()||state.busy)return;
  const next=selectedWorkspace()==='admin'?'owner':'admin';
  state.workspace=next;
  try{localStorage.setItem(workspaceKey(state.user.id),next)}catch{}
- state.page=homeFor('owner',next);state.mobileNavOpen=false;state.search='';state.lookup=null;state.referenceIndex=null;state.staffEstimate=null;
+ state.page=state.offline?'lookup':homeFor('owner',next);state.mobileNavOpen=false;state.search='';state.lookup=null;state.referenceIndex=null;state.staffEstimate=null;
  onlineController?.abort();clearTimeout(onlineTimer);clearScanPhoto();lastRenderedPage=null;lastNavScrollTop=0;lastSidebarScrollTop=0;
  const oldNav=$('#mainSidebar .nav'),oldSidebar=$('#mainSidebar');if(oldNav)oldNav.scrollTop=0;if(oldSidebar)oldSidebar.scrollTop=0;
  render();
@@ -48,7 +49,7 @@ function switchWorkspace(){
 function workspaceSwitch(){
  if(!owner())return '';
  const target=selectedWorkspace()==='admin'?'Owner':'Admin';
- return '<button type="button" class="btn outline workspace-switch" data-workspace-switch '+(state.offline?'disabled':'')+'>'+uiIcon('switch')+'<span>Switch to '+target+'</span></button>';
+ return '<button type="button" class="btn outline workspace-switch" data-workspace-switch '+''+'>'+uiIcon('switch')+'<span>Switch to '+target+'</span></button>';
 }
 window.JohairahBrandDirectory=()=>state.brandReferences;
 const savedBarcodeScans=createSavedBarcodeScans({
@@ -72,7 +73,7 @@ function persistApprovedCache(){
   profile:{user_id:state.user.id,full_name:state.profile.full_name,role:state.profile.role,active:true},
   products:state.products.filter(p=>p.active!==false).map(p=>({id:p.id,name:p.name,sku:p.sku,barcode:p.barcode,brand:p.brand,aliases:p.aliases||[],pack_size:p.pack_size,unit:p.unit,category:p.category,category_manual:p.category_manual,merged_skus:p.merged_skus,image_url:p.image_url,image_source_url:p.image_source_url,description:p.description,selling_price:p.selling_price,active:p.active})),
   productPhotos:state.productPhotos.map(p=>({id:p.id,product_id:p.product_id,storage_path:p.storage_path,angle:p.angle,is_primary:p.is_primary})),
-  brandReferences:state.brandReferences};
+  brandReferences:state.brandReferences,ownerData:owner()?ownerSnapshot(state):null};
   localStorage.setItem(cacheKey(state.user.id),JSON.stringify(record));state.cacheAsOf=record.savedAt;
   precacheProductImages(state.products,state.productPhotos,db);}catch{}
 }
@@ -87,6 +88,7 @@ function restoreOfflineCache(session){
   state.brandReferences=Array.isArray(c.brandReferences)?c.brandReferences:[];
   state.productPhotos=Array.isArray(c.productPhotos)?c.productPhotos:[];
   state.offline=true;state.cacheAsOf=c.savedAt;
+  for(const key of ['suppliers','stock','costs','packagingRules'])state[key]=owner()&&Array.isArray(c.ownerData?.[key])?c.ownerData[key]:[];
   state.page='lookup';state.search='';state.referenceIndex=null;state.lookup=null;
   queueMicrotask(()=>{precacheProductImages(state.products,state.productPhotos,db);void auditStoredFactsPhotoQuality()});return true;}catch{return false}
 }
@@ -258,7 +260,7 @@ async function load(){if(!state.profile)return;if(state.offline){render();return
   state.brandReferences.length?Promise.resolve(state.brandReferences):
    query('brand_product_reference','ref_key,department,segment,brand,product_line,entry_kind,search_terms,regulatory_note',{limit:500}).catch(()=>state.brandReferences)
  ]);state.products=basic;state.productPhotos=productPhotos;state.brandReferences=brandReferences;
- if(initial&&(state.page==='lookup'||state.page==='catalog')){persistApprovedCache();render();}
+ if(initial&&(state.page==='lookup'||state.page==='catalog')){render();}
  if(owner()){const [suppliers,stock,costs,purchases,items,sales,lines,ct,prices,team,staffInvites,discoveries,discoverySources,discoveryMatches,staffEstimateRecords,packagingRules]=await Promise.all([
  query('suppliers'),query('stock_balances'),query('product_costs'),query('purchases','*',{order:'created_at'}),query('purchase_items'),query('sales','*',{order:'created_at'}),query('sale_items'),query('sale_costs'),query('price_history','*',{order:'changed_at'}),query('profiles','user_id,full_name,role,active,created_at'),query('staff_invites','id,created_at,expires_at,used_at,revoked_at',{order:'created_at'}),query('product_discoveries','*',{order:'last_seen',limit:250}),query('product_discovery_sources','*',{order:'last_seen',limit:1000}),query('discovery_match_flags','*',{limit:1000}),query('staff_price_estimates','id,product_name,brand,pack_size,barcode,status,submission_action',{order:'created_at',limit:500}).then(rows=>rows.filter(row=>row.submission_action==='explicit_staff_estimate')).catch(()=>[]),query('product_packaging_rules_v63','*',{limit:500}).catch(()=>[])]);
  Object.assign(state,{suppliers,stock,costs,purchases,purchaseItems:items,sales,saleItems:lines,saleCosts:ct,priceHistory:prices,team,staffInvites,discoveries,discoverySources,discoveryMatches,staffEstimateRecords,packagingRules});
@@ -274,6 +276,7 @@ async function load(){if(!state.profile)return;if(state.offline){render();return
  state.cart=state.cart.filter(line=>state.products.some(p=>p.id===line.id&&p.active!==false));
  render();scheduleSmartCatalogAudit();void auditStoredFactsPhotoQuality();
  if(navigator.onLine&&!navigator.connection?.saveData)setTimeout(()=>void warmOfflineBarcodeReader(),4500);
+ if(owner())void syncQueuedReceipts();
  }catch(e){warn('Could not load data: '+errorMsg(e));render()}}
 let catalogRefreshTimer,catalogRenderingTimer,estimateRefreshTimer,catalogLightInFlight;
 function catalogNeedsRerender(){
@@ -409,12 +412,12 @@ function shell(body){
  const mobile=isOwner?(isAdmin?quick('admin','Admin')+quick('lookup','Lookup')+quick('products','Products')+quick('gcash','GCash')+more:quick('dashboard','Owner')+quick('sales','Sales')+quick('pricing','Prices')+quick('gcash','GCash')+more):
  `<button data-page="lookup" class="${state.page==='lookup'?'selected':''}"><span>${uiIcon('lookup')}</span>Lookup</button><button data-page="catalog" class="${state.page==='catalog'?'selected':''}"><span>${uiIcon('catalog')}</span>Catalog</button><button data-page="checkout" class="${state.page==='checkout'?'selected':''}"><span>${uiIcon('checkout')}</span>Cashier</button><button data-page="gcash" class="${state.page==='gcash'?'selected':''}"><span>${uiIcon('gcash')}</span>GCash</button><button data-page="profile" class="${state.page==='profile'?'selected':''}"><span>${uiIcon('profile')}</span>Profile</button>`;
  const desc={gcash:'Verify incoming transactions',smart:'Smart analyses and safe operational tools',catalog:'Browse all approved products',dashboard:'Your store at a glance',lookup:'Instant, Owner-approved selling prices',checkout:'Record purchases and payments',products:'Manage your product catalog',receipts:'Record and verify supplier purchases',pricing:'Review selling prices and margins',inventory:'Keep stock accurate',suppliers:'Your supplier directory',compare:'Compare historical item costs',sales:'Sales, costs, and gross profit',team:'Invite and manage Staff',transactions:'Your completed transactions',profile:'Update your photo, bio and personal details'};
- return `<div class="shell shell-v3"><aside class="sidebar ${state.mobileNavOpen?'is-open':''}" id="mainSidebar"><div class="brand"><span class="brand-icon">${uiIcon('bakery')}</span><div><b>Johairah's</b><small>BAKERY & MINI STORE</small></div><button type="button" class="close-sidebar" id="closeMobileMenu" aria-label="Close menu">✕</button></div>${isOwner?`<div class="workspace-sidebar-switch">${workspaceSwitch()}</div>`:''}<nav class="nav" aria-label="Main navigation">${items}</nav><div class="sidefoot"><button type="button" data-page="profile" class="user-avatar account-avatar" aria-label="My profile">${avatarMarkup()}</button><div><b>${html(state.profile?.full_name||state.user?.email)}</b><span>${isOwner?(isAdmin?'Admin workspace':'Store Owner'):'Staff member'}</span></div><button type="button" class="logoutbtn" title="Sign out" aria-label="Sign out">${uiIcon('logout')}</button></div></aside><button class="sidebar-scrim ${state.mobileNavOpen?'visible':''}" id="closeMenuScrim" aria-label="Close menu"></button><main class="content"><header class="topbar"><div class="top-title"><span class="eyebrow">${isOwner?(isAdmin?'ADMIN WORKSPACE':'OWNER WORKSPACE'):'STAFF WORKSPACE'} / ${html(title[state.page]||'HOME').toUpperCase()}</span><h1>${html(title[state.page]||'Johairah\'s')}</h1></div><div class="top-actions">${isOwner?workspaceSwitch():''}${state.offline?'<span class="role-pill offline-pill">Offline • cached prices</span>':`<span class="role-pill">${isOwner?(isAdmin?'Admin':'Owner'):'Staff'}</span>`}<button type="button" data-page="profile" class="top-profile" title="Edit profile" aria-label="Open profile"><span class="top-profile-frame">${avatarMarkup()}</span></button></div></header>${body}<footer class="app-footer">Johairah's Bakery & Mini Store · All prices in Philippine pesos · ${state.offline?'Offline lookup only — checkout unavailable':'Live inventory and sales require internet'}</footer></main><nav class="bottom-nav" aria-label="Quick navigation">${mobile}</nav></div><div id="toast" role="status" aria-live="polite"></div>`;
+ return `<div class="shell shell-v3"><aside class="sidebar ${state.mobileNavOpen?'is-open':''}" id="mainSidebar"><div class="brand"><span class="brand-icon">${uiIcon('bakery')}</span><div><b>Johairah's</b><small>BAKERY & MINI STORE</small></div><button type="button" class="close-sidebar" id="closeMobileMenu" aria-label="Close menu">✕</button></div>${isOwner?`<div class="workspace-sidebar-switch">${workspaceSwitch()}</div>`:''}<nav class="nav" aria-label="Main navigation">${items}</nav><div class="sidefoot"><button type="button" data-page="profile" class="user-avatar account-avatar" aria-label="My profile">${avatarMarkup()}</button><div><b>${html(state.profile?.full_name||state.user?.email)}</b><span>${isOwner?(isAdmin?'Admin workspace':'Store Owner'):'Staff member'}</span></div><button type="button" class="logoutbtn" title="Sign out" aria-label="Sign out">${uiIcon('logout')}</button></div></aside><button class="sidebar-scrim ${state.mobileNavOpen?'visible':''}" id="closeMenuScrim" aria-label="Close menu"></button><main class="content"><header class="topbar"><div class="top-title"><span class="eyebrow">${isOwner?(isAdmin?'ADMIN WORKSPACE':'OWNER WORKSPACE'):'STAFF WORKSPACE'} / ${html(title[state.page]||'HOME').toUpperCase()}</span><h1>${html(title[state.page]||'Johairah\'s')}</h1></div><div class="top-actions">${isOwner?workspaceSwitch():''}${state.offline?'<span class="role-pill offline-pill">Offline • local records</span>':`<span class="role-pill">${isOwner?(isAdmin?'Admin':'Owner'):'Staff'}</span>`}<button type="button" data-page="profile" class="top-profile" title="Edit profile" aria-label="Open profile"><span class="top-profile-frame">${avatarMarkup()}</span></button></div></header>${body}<footer class="app-footer">Johairah's Bakery & Mini Store · All prices in Philippine pesos · ${state.offline?'Offline • cash sales and receipt drafts queue for sync':'Live inventory and sales require internet'}</footer></main><nav class="bottom-nav" aria-label="Quick navigation">${mobile}</nav></div><div id="toast" role="status" aria-live="polite"></div>`;
 }
 const empty=(heading,subtitle)=>`<div class="empty"><b>${html(heading)}</b>${html(subtitle)}</div>`;
 function productBy(id){return state.products.find(p=>p.id===id)}
 function productHasPhotoView(id,view='front'){return state.productPhotos.some(x=>x.product_id===id&&x.angle===view)}
-function stockOf(id){return state.stock.find(p=>p.product_id===id)?.on_hand||0}
+function stockOf(id){return state.offline?offlineStock(state.stock,offlineSales(),id):state.stock.find(p=>p.product_id===id)?.on_hand||0}
 function costOf(id){return Number(state.costs.find(p=>p.product_id===id)?.avg_unit_cost)||0}
 function refundedOnSale(id){return state.refunds.filter(r=>r.sale_id===id).reduce((sum,r)=>sum+Number(r.amount),0)}
 function financials(){
@@ -1410,7 +1413,7 @@ function lookupPage(){
  const searched=state.search.trim().length>0;
  return `<div class="lookup-layout lookup-v6"><section class="panel lookup-workspace">
   <div class="sectiontop compact-heading lookup-title"><div><span class="eyebrow">PRICE LOOKUP</span><h2>Find an item</h2></div><div class="brand-directory-actions">${savedScansButton()}</div></div>
-  ${state.offline?`<div class="offline-hint" role="status">${uiIcon('lookup')} Offline lookup · Last synced ${html(state.cacheAsOf?new Date(state.cacheAsOf).toLocaleString('en-PH'):'unknown')} · Prices may have changed. Checkout disabled.</div>`:''}<div class="lookup-entry"><div class="searchbar-wrap"><svg class="search-inline-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="scanInput" class="searchinput" maxlength="90" value="${html(state.search)}" placeholder="Search product, brand, weight or barcode" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-label="Search by product name, weight, brand or barcode"/><button type="button" id="clearSearch" class="clear-search" aria-label="Clear search">✕</button></div>
+  ${state.offline?`<div class="offline-hint" role="status">${uiIcon('lookup')} Offline lookup · Last synced ${html(state.cacheAsOf?new Date(state.cacheAsOf).toLocaleString('en-PH'):'unknown')} · Prices may have changed. Confirmed cash sales can be queued.</div>`:''}<div class="lookup-entry"><div class="searchbar-wrap"><svg class="search-inline-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="scanInput" class="searchinput" maxlength="90" value="${html(state.search)}" placeholder="Search product, brand, weight or barcode" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-label="Search by product name, weight, brand or barcode"/><button type="button" id="clearSearch" class="clear-search" aria-label="Clear search">✕</button></div>
    <div class="lookup-controls"><button type="button" class="btn camera-cta" id="cameraScan"><svg class="scan-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M3 12h18M8 9v6m3-6v6m3-6v6"/></svg> Scan / identify</button><button type="button" class="btn light" id="lookupSubmit">Search</button></div></div>
    <p class="saved-scan-feedback" data-scan-feedback role="status" ${scanSavedMessage?'':'hidden'}>${html(scanSavedMessage)}</p>
    ${!searched?'<div class="grocery-quick-search" role="group" aria-label="Explore product categories"><small>Explore</small>'+['Rice','Flour','Ice cream','Sugar','Eggs','Milk','Cooking oil','Frozen foods'].map(q=>'<button type="button" class="grocery-search-chip" data-grocery-search="'+html(q)+'">'+html(q)+'</button>').join('')+'</div>':''}
@@ -1877,20 +1880,20 @@ let onlineCheckoutAttempt={signature:'',id:''};
 function offlineSaleStorageKey(){return 'jhb-offline-sales-v62:'+(state.user?.id||'none')}
 function offlineSales(){
  try{const rows=JSON.parse(localStorage.getItem(offlineSaleStorageKey())||'[]');
-  return Array.isArray(rows)?rows.filter(x=>x&&x.id&&Array.isArray(x.items)).slice(0,20):[];
+  return Array.isArray(rows)?rows.filter(x=>x&&x.id&&Array.isArray(x.items)):[];
  }catch{return []}
 }
 function saveOfflineSales(rows){
- localStorage.setItem(offlineSaleStorageKey(),JSON.stringify(rows.slice(0,20)));
+ localStorage.setItem(offlineSaleStorageKey(),JSON.stringify(rows));
 }
 function offlineSalesPanel(){
  const rows=offlineSales();
  return rows.length?'<div class="offline-sale-queue"><strong>'+rows.length+' queued cash sale(s)</strong>'+
-  '<small>Payment confirmed locally · stock not deducted until server validation</small>'+
+  '<small>Payment confirmed locally · server stock changes only after validation</small>'+
   (rows.find(x=>x.error)?'<small class="smart-warning">Needs review: '+html(rows.find(x=>x.error).error)+'</small>':'')+
   '<div class="smart-actions"><button type="button" class="btn small" id="syncQueuedSales" '+(state.offline?'disabled':'')+
   '>Sync safely</button><button type="button" class="btn outline small" id="discardQueuedSales">Discard queued sale</button></div></div>':
-  (state.offline?'<div class="offline-sale-queue"><strong>Offline cashier</strong><small>Cash sales can be queued after payment. Stock updates once a connection returns.</small></div>':'');
+  (state.offline?'<div class="offline-sale-queue"><strong>Offline cashier</strong><small>Cash sales can be queued after payment. Cached owner stock reflects pending sales; server stock updates on reconnect.</small></div>':'');
 }
 function queueCashSale(payment){
  if(!state.user?.id||!state.profile||!state.cart.length)throw Error('Sign in and add products first.');
@@ -1899,7 +1902,8 @@ function queueCashSale(payment){
  const amount=state.cart.reduce((n,x)=>n+Number(productBy(x.id)?.selling_price||0)*x.qty,0);
  const received=Number(payment.received);
  if(!Number.isFinite(received)||received<amount)throw Error('Cash received is below the cached selling total.');
- const jobs=offlineSales();if(jobs.length>=20)throw Error('Maximum 20 queued sales. Reconnect before making more.');
+ const jobs=offlineSales();if(jobs.length>=200)throw Error('Maximum 200 queued sales. Reconnect before making more.');
+ if(owner()&&state.stock.length&&items.some(item=>item.quantity>stockOf(item.product_id)))throw Error('Insufficient last-synced stock after queued sales. Check physical stock before continuing.');
  if(!confirm('Customer already paid '+peso(received)+' cash?\n\nQueue this sale offline for later stock validation. Do not queue until payment is confirmed.'))return false;
  jobs.push({id:crypto.randomUUID(),items,received,method:'cash',amount,
   prices:items.map(x=>({id:x.product_id,price:Number(productBy(x.product_id)?.selling_price)})),
@@ -1941,7 +1945,7 @@ async function syncOfflineSales(){
 }
 function checkoutPage(){let total=state.cart.reduce((s,x)=>s+Number(productBy(x.id)?.selling_price||0)*x.qty,0);return `<div class="grid2"><section class="panel"><div class="sectiontop lookup-title"><h2>Choose products</h2>${savedScansButton()}</div><p class="saved-scan-feedback" data-scan-feedback role="status" ${scanSavedMessage?'':'hidden'}>${html(scanSavedMessage)}</p><div class="field"><label for="scanInput">Barcode or product search</label><input id="scanInput" class="searchinput" value="${html(state.search)}" placeholder="Scan product or type name..."/></div><div class="actions"><button class="btn outline" id="cameraScan">Scan barcode</button></div><div class="divider"></div><div id="lookupMatches">${searchProducts().map(p=>`<div class="cartline"><div><b>${html(p.name)}</b><br><span class="muted">${html(p.sku)}</span></div><div class="actions"><b>${peso(p.selling_price)}</b><button class="btn light small" data-addcart="${p.id}">+ Add</button></div></div>`).join('')||empty('No products','Create or search products first.')}</div></section><section class="panel"><div class="sectiontop"><h2>Current cart</h2><span class="tag">${state.cart.reduce((s,x)=>s+x.qty,0)} pcs</span></div>${state.cart.map(x=>{let p=productBy(x.id);return p?`<div class="cartline"><div><b>${html(p.name)}</b><br><span class="muted">${peso(p.selling_price)} each</span></div><div class="qtyrow"><button data-cartminus="${x.id}">−</button><b>${x.qty}</b><button data-cartplus="${x.id}">+</button></div></div>`:''}).join('')||empty('Cart is empty','Add products to start a checkout.')}<div class="total"><span>Total</span><span>${peso(total)}</span></div><form id="checkoutForm"><div class="field"><label>Payment method</label><select name="method" id="paymentMethod"><option value="cash">Cash</option><option value="gcash">GCash — manually confirmed</option></select></div><div class="field"><label>Cash received (₱)</label><input type="number" step="0.01" min="0" name="received" value="${total.toFixed(2)}" required/></div><button class="btn" style="width:100%" ${state.cart.length?'':'disabled'}>✓ Complete sale & deduct stock</button></form><p class="hints" style="margin-top:12px">Online sales are atomic. Offline cash sales require confirmed payment and idempotent server validation.</p>${offlineSalesPanel()}</section></div>`}
 function profilePage(){return `<div class="profile-layout profile-v5"><section class="panel profile-main"><div class="profile-hero"><div class="profile-avatar">${avatarMarkup()}</div><div><strong>${html(state.profile.full_name)}</strong><small>${html(state.user?.email||'')}</small><span class="tag">${owner()?'Owner':'Staff'}</span></div><label class="btn light small profile-photo-btn">Change photo<input id="avatarUpload" type="file" accept="image/jpeg,image/png,image/webp" hidden/></label></div><form id="updateProfileForm" class="profile-form"><div class="field"><label>Display name</label><input name="full_name" required minlength="2" maxlength="80" autocomplete="name" value="${html(state.profile.full_name||'')}"/></div><div class="field"><label>Bio</label><textarea name="bio" maxlength="280" rows="3" placeholder="About me">${html(state.profile.bio||'')}</textarea></div><div class="field"><label>Contact number</label><input type="tel" name="phone" maxlength="30" autocomplete="tel" value="${html(state.profile.phone||'')}" placeholder="Optional"/></div><div class="profile-actions"><button type="submit" class="btn">Save changes</button></div></form>${owner()?`<section class="profile-chatgpt-integration" id="chatgptIntegration" aria-label="ChatGPT plan connection"><div class="profile-chatgpt-header"><span class="profile-chatgpt-mark">✦</span><div><strong>ChatGPT plan integration</strong><small id="chatgptConnectionStatus" role="status">Not connected · Awaiting OpenAI approval</small></div></div><p>Optional ChatGPT plan-powered product assistance, using your own authorization. The free camera scanner, OCR and public search stay available.</p><div class="profile-chatgpt-actions"><a class="btn outline small" href="https://openai.com/form/sign-in-with-chatgpt-interest/" target="_blank" rel="noopener noreferrer">Request OpenAI access</a><a class="profile-chatgpt-learn" href="https://developers.openai.com/siwc/website" target="_blank" rel="noopener noreferrer">Integration requirements</a></div><small>ChatGPT is not connected yet. No API key, password, or payment details are requested here.</small></section>`:''}<div class="profile-security"><div><strong>Account access</strong><span>Sign out on this device when you finish your shift.</span></div><button type="button" id="profileLogout" class="btn outline profile-logout-bottom">${uiIcon('logout')} Log out</button></div></section></div>`}
-function pageBody(){switch(state.page){case'gcash':return gcashPage(owner(),selectedWorkspace());case'discoveries':return discoveriesPage();case'admin':return adminDashboard();case'dashboard':return ownerDashboard();case'smart':return owner()?smartOperationsPage():lookupPage();case'products':return productsPage();case'catalog':return catalogPage();case'suppliers':return suppliersPage();case'receipts':return receiptsPage();case'pricing':return pricingPage();case'inventory':return inventoryPage();case'compare':return comparePage();case'sales':return salesPage();case'lookup':return lookupPage();case'checkout':return checkoutPage();case'transactions':return transactionsPage();case'team':return teamPage();case'profile':return profilePage();default:return owner()?selectedWorkspace()==='admin'?adminDashboard():ownerDashboard():lookupPage()}}
+function pageBody(){if(state.offline&&owner()&&['inventory','products','pricing','suppliers','compare'].includes(state.page))return offlineOwnerView();if(state.offline&&state.page==='receipts'&&owner())return offlineReceiptsPage();switch(state.page){case'gcash':return gcashPage(owner(),selectedWorkspace());case'discoveries':return discoveriesPage();case'admin':return adminDashboard();case'dashboard':return ownerDashboard();case'smart':return owner()?smartOperationsPage():lookupPage();case'products':return productsPage();case'catalog':return catalogPage();case'suppliers':return suppliersPage();case'receipts':return receiptsPage();case'pricing':return pricingPage();case'inventory':return inventoryPage();case'compare':return comparePage();case'sales':return salesPage();case'lookup':return lookupPage();case'checkout':return checkoutPage();case'transactions':return transactionsPage();case'team':return teamPage();case'profile':return profilePage();default:return owner()?selectedWorkspace()==='admin'?adminDashboard():ownerDashboard():lookupPage()}}
 
 
 function discoveryPhoto(p,size='review'){
@@ -2152,19 +2156,44 @@ function render(){
 }
 function form(f){return Object.fromEntries(new FormData(f).entries())}
 async function task(fn){if(state.busy)return;state.busy=true;try{await fn()}catch(e){warn(errorMsg(e))}finally{state.busy=false}}
+let receiptSyncBusy=false;
+function offlineOwnerView(){
+ const stamp=html(state.cacheAsOf?new Date(state.cacheAsOf).toLocaleString('en-PH'):'Unknown');
+ const rows=state.products.filter(p=>p.active!==false).map(p=>'<tr><td>'+html(p.name)+'</td><td>'+html(p.barcode||p.sku||'—')+'</td><td>'+peso(p.selling_price)+'</td><td>'+html(state.stock.some(x=>x.product_id===p.id)?stockOf(p.id):'—')+'</td><td>'+ (state.costs.some(x=>x.product_id===p.id)?peso(costOf(p.id)):'—')+'</td></tr>').join('');
+ if(state.page==='suppliers')return '<section class="panel"><h2>Saved suppliers</h2><p class="notice">Read-only · Last synced '+stamp+'</p>'+state.suppliers.map(x=>'<p>'+html(x.name)+'</p>').join('')+'</section>';
+ return '<section class="panel"><h2>Saved catalog & inventory</h2><p class="notice">Read-only · Last synced '+stamp+' · Quantities subtract locally queued cash sales. Other devices may have changed stock or prices.</p><div class="table-wrap"><table><thead><tr><th>Product</th><th>Barcode / SKU</th><th>Selling price</th><th>Estimated stock</th><th>Average cost</th></tr></thead><tbody>'+rows+'</tbody></table></div></section>';
+}
+function offlineReceiptsPage(){return '<section class="panel"><h2>Supplier receipt capture</h2><p class="notice">Save a draft and photo on this device for upload when online. Use a trusted device; browser storage may be cleared. No inventory changes until owner review and posting.</p><form id="addReceipt"><div class="formgrid"><div class="field"><label>Supplier</label><select name="supplier_id" required><option value="">Select supplier</option>'+options(state.suppliers)+'</select></div><div class="field"><label>Receipt date</label><input type="date" name="purchased_on" value="'+new Date().toLocaleDateString('en-CA')+'" required></div><div class="field"><label>Invoice no.</label><input name="invoice_no"></div><div class="field"><label>Receipt photo or PDF</label><input type="file" name="receipt" accept="image/*,.heic,.heif,.pdf,application/pdf"><button type="button" class="btn outline" id="supplierCamera">Take photo</button><input type="file" name="cameraReceipt" accept="image/*" capture="environment" hidden><small id="receiptFileNotice"></small></div></div><button class="btn" '+(state.suppliers.length?'':'disabled')+'>Save offline draft</button></form><div id="offlineReceiptQueue" aria-live="polite"></div></section>'}
+async function updateReceiptQueue(){
+ const host=$('#offlineReceiptQueue'),uid=state.user?.id;if(!host||!uid||!owner())return;
+ try{const rows=await readReceipts(uid);if(!host.isConnected||state.user?.id!==uid)return;host.innerHTML='<p><b>'+rows.length+' receipt(s) pending upload</b></p>'+rows.map(r=>'<p>'+html(r.values.invoice_no||'Receipt')+' · '+html(r.values.purchased_on)+' · Pending</p>').join('');}catch{host.textContent='Local storage unavailable. Keep original receipts.';}
+}
+async function syncQueuedReceipts(){
+ if(receiptSyncBusy||state.offline||!navigator.onLine||!owner()||!state.user?.id)return;
+ const uid=state.user.id;receiptSyncBusy=true;let done=0;
+ try{for(const row of await readReceipts(uid)){if(state.offline||!navigator.onLine||state.user?.id!==uid||!owner())break;
+  try{await uploadSupplierDraft(row.values,row.file,{id:row.id,file:row.file,path:null,ocr:''});await deleteReceipt(uid,row.id);done++}catch(error){console.warn('Pending supplier receipt retained',error?.message);break;}
+ }}catch(error){console.warn('Receipt queue unavailable',error?.message)}finally{receiptSyncBusy=false;}
+ if(done&&state.user?.id===uid){warn(done+' offline receipt(s) uploaded as drafts.',true);void load();}
+ void updateReceiptQueue();
+}
 const receiptAttempts=new WeakMap();
 async function createReceipt(el){
- if(state.offline||!navigator.onLine)throw Error('Offline. Keep the original receipt and upload it after reconnecting.');
  const values=form(el),file=el.elements.cameraReceipt.files[0]||el.elements.receipt.files[0];
+ if(state.offline||!navigator.onLine){if(!owner())throw Error('Owner access required.');if(file)checkReceiptSize(file);const id=await supplierDraftId(state.user.id,values,file);await queueReceipt(state.user.id,{id,values:{supplier_id:values.supplier_id,purchased_on:values.purchased_on,invoice_no:values.invoice_no||''},file:file||null});el.reset();warn('Receipt stored on this device. Pending upload and owner review.',true);void updateReceiptQueue();return;}
  let attempt=receiptAttempts.get(el);
  const id=file?await supplierDraftId(state.user.id,values,file):attempt&&!attempt.file?attempt.id:crypto.randomUUID();
  if(attempt?.id!==id){
   attempt={id,file,path:null,ocr:''};
   receiptAttempts.set(el,attempt);
  }
+ return uploadSupplierDraft(values,file,attempt);
+}
+async function uploadSupplierDraft(values,file,attempt){
+ const id=attempt.id;
  const prior=await db.from('purchases').select('id').eq('id',id).maybeSingle();
  if(prior.error)throw prior.error;
- if(prior.data){state.selectedPurchase=id;warn('This receipt already has a draft or posted record.',true);await load();return}
+ if(prior.data){state.selectedPurchase=id;warn('This receipt already has a draft or posted record.',true);if(!receiptSyncBusy)await load();return}
  if(file&&!attempt.uploaded){
   checkReceiptSize(file);
   let attachment=file,extension='pdf',canvas;
@@ -2194,7 +2223,7 @@ async function createReceipt(el){
  }
  const {data,error}=await db.from('purchases').insert({id:attempt.id,supplier_id:values.supplier_id,invoice_no:values.invoice_no.trim()||null,purchased_on:values.purchased_on,receipt_path:attempt.path,ocr_text:attempt.ocr,status:'draft',created_by:state.user.id}).select().single();
  if(error)throw error;
- state.selectedPurchase=data.id;warn('Receipt saved as draft. Verify each item before posting.',true);await load();
+ state.selectedPurchase=data.id;warn('Receipt saved as draft. Verify each item before posting.',true);if(!receiptSyncBusy)await load();
 }
 
 async function searchExternal(q=state.search,refresh=false){
@@ -2963,7 +2992,7 @@ $('#claimOwnerForm')?.addEventListener('submit',e=>{e.preventDefault();const x=f
  else {state.authTab='login';state.authMessage='Account created. Verify the email once, then sign in here with your password. Your Staff role is already assigned—no more codes or forms.';render();}
  })});
 
- $('#claimStaffForm')?.addEventListener('submit',e=>{e.preventDefault();const x=form(e.currentTarget);task(()=>claimStaff(state.user?.user_metadata?.full_name||state.user?.email?.split('@')[0]||'Staff member',x.invite_code))});document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>{if(state.offline&&!['lookup','catalog','profile','checkout'].includes(b.dataset.page))return warn('Offline access supports lookup and queued cash sales. Reconnect for other features.');state.page=b.dataset.page;state.search='';state.lookup=null;scanSavedMessage='';externalStatus='';state.externalLoading=false;state.externalError='';state.referenceIndex=null;state.staffEstimate=null;state.mobileNavOpen=false;state.newStaffCode=null;state.externalResults=[];state.externalQuery='';state.discoverySaveNotice='';onlineController?.abort();clearTimeout(onlineTimer);if(state.scanPreviewUrl){URL.revokeObjectURL(state.scanPreviewUrl);state.scanPreviewUrl=null;}state.scanPhotoFile=null;render();if(state.page==='catalog')schedulePublicSearch(state.staffCatalogSearch);if(['lookup','checkout','dashboard','discoveries'].includes(state.page))load()});
+ $('#claimStaffForm')?.addEventListener('submit',e=>{e.preventDefault();const x=form(e.currentTarget);task(()=>claimStaff(state.user?.user_metadata?.full_name||state.user?.email?.split('@')[0]||'Staff member',x.invite_code))});document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>{if(state.offline&&!allowedOfflinePage(b.dataset.page,owner()))return warn('This action requires a server connection. Offline lookup, cash sales and owner receipt drafts are available.');state.page=b.dataset.page;state.search='';state.lookup=null;scanSavedMessage='';externalStatus='';state.externalLoading=false;state.externalError='';state.referenceIndex=null;state.staffEstimate=null;state.mobileNavOpen=false;state.newStaffCode=null;state.externalResults=[];state.externalQuery='';state.discoverySaveNotice='';onlineController?.abort();clearTimeout(onlineTimer);if(state.scanPreviewUrl){URL.revokeObjectURL(state.scanPreviewUrl);state.scanPreviewUrl=null;}state.scanPhotoFile=null;render();if(state.page==='catalog')schedulePublicSearch(state.staffCatalogSearch);if(['lookup','checkout','dashboard','discoveries'].includes(state.page))load()});
 $('#openMobileMenu')?.addEventListener('click',()=>{state.mobileNavOpen=true;const side=$('#mainSidebar');side?.classList.add('is-open');$('#closeMenuScrim')?.classList.add('visible')});
  ['#closeMobileMenu','#closeMenuScrim'].forEach(id=>$(id)?.addEventListener('click',()=>{state.mobileNavOpen=false;$('#mainSidebar')?.classList.remove('is-open');$('#closeMenuScrim')?.classList.remove('visible')}));
  $('#toggleProduct')?.addEventListener('click',()=>{$('#productform').hidden=!$('#productform').hidden});
@@ -2982,6 +3011,7 @@ if(receiptForm){
   if(picker.files.length){(picker===camera?upload:camera).value='';$('#receiptFileNotice').textContent=picker.files[0].name}
  };
  receiptForm.onsubmit=event=>{event.preventDefault();task(()=>createReceipt(receiptForm))};
+ void updateReceiptQueue();
 }
  bindReceiptPackaging();
 $('#addPurchaseItem')?.addEventListener('submit',e=>{
@@ -3220,7 +3250,7 @@ document.addEventListener('error',event=>{
 if('serviceWorker' in navigator){
  let updatedController=false;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{
-  if(state.profile)precacheProductImages(state.products,state.productPhotos,db);
+  if(state.profile){precacheProductImages(state.products,state.productPhotos,db);void warmOfflineBarcodeReader();}
  });
  navigator.serviceWorker.addEventListener('controllerchange',()=>{
   if(updatedController)return;
@@ -3238,6 +3268,7 @@ window.addEventListener('offline',()=>{
  if(!state.profile)return;
  clearTimeout(onlineTimer);onlineController?.abort();
  const wasReceipt=['gcash','receipts'].includes(state.page);
+ if(state.page==='receipts'&&owner()){const el=$('#addReceipt');if(el&&el.elements.supplier_id.value&&el.elements.purchased_on.value){const values=form(el),file=el.elements.cameraReceipt.files[0]||el.elements.receipt.files[0];if(file||values.invoice_no)void (async()=>{try{if(file)checkReceiptSize(file);const uid=state.user.id,id=await supplierDraftId(uid,values,file);await queueReceipt(uid,{id,values:{supplier_id:values.supplier_id,purchased_on:values.purchased_on,invoice_no:values.invoice_no||''},file:file||null});void updateReceiptQueue();}catch{warn('Could not preserve interrupted receipt. Keep the original.');}})();}}
  if(state.page==='gcash'){
   discardInterruptedReceipt();
   const draft=captureUnverifiedDraft($('#gcVerify'));
@@ -3246,7 +3277,7 @@ window.addEventListener('offline',()=>{
    receiptExpiry=setTimeout(discardInterruptedReceipt,15*60*1000);
   }
  }
- state.offline=true;if(state.page!=='checkout')state.page='lookup';state.externalResults=[];state.externalLoading=false;state.externalError='';state.referenceIndex=null;
+ state.offline=true;if(!allowedOfflinePage(state.page,owner()))state.page='lookup';state.externalResults=[];state.externalLoading=false;state.externalError='';state.referenceIndex=null;
  scanSavedMessage='';render();
  if(wasReceipt)warn(interruptedReceipt?'Offline · Pending verification. Keep this tab open to resume the form after reconnecting.':'Offline. Keep the receipt and check history before retrying online.');
 });
@@ -3259,9 +3290,9 @@ window.addEventListener('online',()=>{
     state.page='gcash';render();restoreUnverifiedDraft($('#gcashModule'),draft);
    }
   }
-  observeCatalogPhotos();pumpCatalogCutouts();void syncOfflineSales();
+  observeCatalogPhotos();pumpCatalogCutouts();void syncOfflineSales();void syncQueuedReceipts();
  }).catch(()=>{});
- else if(state.profile)void syncOfflineSales();
+ else if(state.profile){void syncOfflineSales();void syncQueuedReceipts();}
 });
 if(!configured)render();else{
  // Do not flash Sign in before a returning user is restored.
