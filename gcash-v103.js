@@ -57,6 +57,26 @@ export function focusedGCashReferences(raw){
  }
  return [...found];
 }
+// Tight, overlapping single-line regions complement the wide document crops.
+export function precisionReferenceRegions(provider){
+ return provider==='gotyme'?[[.09,.85,.77,.90],[.10,.855,.74,.89],[.07,.77,.93,.85],[.07,.90,.93,.97]]:[[.22,.50,.55,.55],[.18,.49,.62,.56],[.12,.55,.76,.62],[.18,.60,.80,.67]];
+}
+// A provider hint is independently established by receipt OCR. Never change
+// any suffix digit. A confused prefix is only a candidate for human review,
+// supported by two labeled reads. Conflicting complete IDs remain unresolved.
+export function recoverGoTymeReference(raws,provider){
+ if(provider!=='gotyme')return '';
+ const counts=new Map(),exact=new Set();
+ for(const raw of raws){
+  const values=new Set();
+  for(const m of String(raw||'').matchAll(/\bref(?:erence)?\s*[.,]?\s*n[0o]\s*[.,:#-]*\s*([I1l|{]T[O0])(\d{15})(?![A-Z0-9])/gi)){
+   const code='ITO'+m[2];values.add(code);if(m[1].toUpperCase()==='ITO')exact.add(code);
+  }
+  for(const value of values)counts.set(value,(counts.get(value)||0)+1);
+ }
+ if(counts.size!==1)return '';
+ const [code,n]=[...counts][0];return exact.has(code)||n>=2?code:'';
+}
 export function referenceRecoveryRegions(photo,bounds){
  if(photo){const {left,right,top,bottom}=photo,W=right-left,H=bottom-top;
   return [[Math.max(0,left-W*.05),Math.max(0,top+H*.48),Math.min(1,right+W*.02),Math.min(1,bottom+H*.07)],[.16,.39,.84,.70],[.19,.51,.81,.76]];
@@ -214,7 +234,7 @@ export function bankReceiptFields(text,providerHint=''){
  const suffix=dest.match(/[•*xX]{3,}[ \t]*(\d{4})(?!\d)/)?.[1]||'';
  const name=bank==='landbank'?dest.split('\n').map(v=>v.trim()).find(v=>/^[\p{L} .'-]{2,80}$/u.test(v)&&!/\bgcash\b/i.test(v))||'':wallet?'GCash':'';
  const time=receiptTimestamp(t,{seconds:true});
- return {bank,ref:bank==='landbank'?insta:bankRef,backupRef:bank==='landbank'?backup:'',traceId,amount:amount&&Number(amount)>0&&Number(amount)<=1000000?amount:'',time,recipientName:name,recipientNumber:num?normalizeGCashNumber(num):suffix?'•••••••'+suffix:'',destinationWallet:wallet?(bank==='gotyme'&&/G[- ]?Xchange/i.test(dest)?'G-Xchange, Inc (GCash)':'GCash'):''};
+ return {bank,ref:bank==='landbank'?insta:/^ITO\d{15}$/.test(bankRef)?bankRef:'',backupRef:bank==='landbank'?backup:'',traceId,amount:amount&&Number(amount)>0&&Number(amount)<=1000000?amount:'',time,recipientName:name,recipientNumber:num?normalizeGCashNumber(num):suffix?'•••••••'+suffix:'',destinationWallet:wallet?(bank==='gotyme'&&/G[- ]?Xchange/i.test(dest)?'G-Xchange, Inc (GCash)':'GCash'):''};
 }
 
 export function receiptScanFields(text,dotGroups=[],providerHint=''){return bankReceiptFields(text,providerHint)||{...receiptFields(text),...receiptIdentity(text,dotGroups)}}
@@ -622,10 +642,11 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
    status('Reading receipt… You can enter the details manually.');
    images=await receiptCanvases(file);
    if(!current())return;
-   const readings=[];
+   const readings=[],rawReadings=[];let prefixReview=false;
    const collect=async(image,mode,keys)=>{
-    const raw=await reader.read(image,mode);
-    const found=receiptScanFields(raw,images.dots||[]);
+    const raw=await reader.read(image,mode);rawReadings.push(raw);
+    const hint=mergeReceiptReadings(readings,['bank']).bank;
+    const found=receiptScanFields(raw,images.dots||[],hint);
     readings.push(keys?{...(found.bank?{bank:found.bank}:{}),...Object.fromEntries(keys.map(key=>[key,found[key]]))}:found);
    };
    // Start with the original receipt, not a guessed crop. Use a second layout pass only when needed.
@@ -648,6 +669,19 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
     }
    }
    Object.assign(f,mergeReceiptReadings(readings,fields));
+   if(!f.ref&&f.bank!=='landbank'){
+    status('Checking fine reference text…');
+    const tightRefs=new Set();
+    for(const region of precisionReferenceRegions(f.bank)){
+     if(!current())return;const crop=images.focusReference(region);
+     try{const raw=await reader.read(crop,'6');rawReadings.push(raw);if(!f.bank)for(const ref of focusedGCashReferences(raw))tightRefs.add(ref);else{const parsed=receiptScanFields(raw,[],f.bank);if(parsed.ref)readings.push({bank:f.bank,ref:parsed.ref});}}catch{}finally{crop.width=crop.height=1;images.allocated.delete(crop)}
+     if(f.bank==='gotyme'&&recoverGoTymeReference(rawReadings,f.bank))break;
+     if(!f.bank&&tightRefs.size===1)break;
+    }
+    const merged=mergeReceiptReadings(readings,fields);Object.assign(f,merged);
+    if(!f.bank&&tightRefs.size===1){const ref=[...tightRefs][0];const prior=readings.map(x=>x.ref).filter(Boolean);if(prior.every(x=>x===ref||x.length<13&&ref.startsWith(x))){readings.push({ref});f.ref=ref;}}
+    if(f.bank==='gotyme'&&!f.ref){const candidate=recoverGoTymeReference(rawReadings,f.bank);if(candidate){readings.push({bank:f.bank,ref:candidate});f.ref=candidate;prefixReview=true;}}
+   }
    if(!f.ref||!f.amount||!f.time){
     status('Reading enlarged receipt details…');
     const candidates=new Set(readings.filter(x=>!x.bank).map(x=>x.ref).filter(Boolean));
@@ -657,7 +691,7 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
      try{
       for(const mode of ['6','11']){
        if(!current())return;
-       try{const raw=await reader.read(crop,mode);const hint=mergeReceiptReadings(readings,['bank']).bank;const parsed=receiptScanFields(raw,images.dots||[],hint);readings.push(parsed);
+       try{const raw=await reader.read(crop,mode);rawReadings.push(raw);const hint=mergeReceiptReadings(readings,['bank']).bank;const parsed=receiptScanFields(raw,images.dots||[],hint);readings.push(parsed);
         if(!parsed.bank)for(const ref of focusedGCashReferences(raw))candidates.add(ref);
         if(parsed.time)times.push(parsed.time);
        }catch{}
@@ -671,6 +705,7 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
     // numeric fragment for a bank-provider reference.
     if(!f.bank){if(f.ref)candidates.add(f.ref);f.ref=candidates.size===1?[...candidates][0]:'';}
    }
+   if(f.bank==='gotyme'){const candidate=recoverGoTymeReference(rawReadings,f.bank);if(candidate&&!f.ref){const exact=new Set(readings.filter(x=>x.bank==='gotyme').map(x=>x.ref).filter(Boolean));if(exact.size===0||exact.size===1&&exact.has(candidate)){f.ref=candidate;prefixReview=true;}}else if(candidate&&f.ref!==candidate){f.ref='';prefixReview=false;}}
    if(!mergeReceiptTimestamp(times)){
     // Sparse text and single-line OCR on the enlarged timestamp band; no guessed dates.
     if(images.timeStrip)for(const mode of ['11','7']){
@@ -691,7 +726,7 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
    // Keep optional details compact after scanning; staff can expand whenever needed.
    get('gcReceiptDetails').open=Boolean(f.bank);
    const missing=['ref','amount'].filter(k=>!verify.elements[k].value).map(k=>k==='ref'?'reference number':'amount');
-   status(missing.length?'Check '+missing.join(', ')+': automatic recognition could not confirm the value. Other recognized details are retained.':!verify.elements.time.value?'Reference and amount ready. Date/time unreadable or conflicting; check the receipt and enter it.':offline?'Reference, amount and date/time ready. Save an unverified draft.':'Reference, amount and date/time ready. Verify transaction.');
+   status(missing.length?'Check '+missing.join(', ')+': automatic recognition could not confirm the value. Other recognized details are retained.':prefixReview?'GoTyme reference suggested from repeated OCR. Compare the ITO prefix with the original before verification.':!verify.elements.time.value?'Reference and amount ready. Date/time unreadable or conflicting; check the receipt and enter it.':offline?'Reference, amount and date/time ready. Save an unverified draft.':'Reference, amount and date/time ready. Verify transaction.');
   }catch(error){if(current())status((error.message||'Unable to read image.')+' Retry the scan or enter the details manually.')}
   finally{watch.disconnect();reader.stop();if(images){images.raw.width=images.raw.height=1;for(const canvas of images.allocated)canvas.width=canvas.height=1}if(current()){activeReader=null;submit.disabled=Boolean(verify.dataset.busy);get('gcRetry').hidden=false}}
  }
