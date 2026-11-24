@@ -148,8 +148,11 @@ export async function prepareProductPhoto(file,{removeBackground=false,maxDimens
    if(y)check(i-w);if(y<h-1)check(i+w);
   }
   const removedRatio=tail/(w*h);
-  if(removedRatio<.15||removedRatio>.80)return output(false,'low-confidence');
-  // Product silhouette must remain reasonably central and uncut.
+  // Product listing images frequently put tiny sachets on a huge white
+  // 1:1 canvas. The old maximum .80 rejected precisely those photos.
+  // A small central silhouette is allowed when it is distinct from a
+  // highly uniform, edge-connected background.
+  if(removedRatio<.06||removedRatio>.985)return output(false,'low-confidence');
   let left=w,top=h,right=-1,bottom=-1,foreground=0,centerRetained=0,centerCount=0;
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
    const i=y*w+x;
@@ -159,7 +162,15 @@ export async function prepareProductPhoto(file,{removeBackground=false,maxDimens
    left=Math.min(left,x);right=Math.max(right,x);
    top=Math.min(top,y);bottom=Math.max(bottom,y);
   }
-  if(!foreground||centerRetained/centerCount<.26||right-left<w*.10||bottom-top<h*.33)return output(false,'product-edge-uncertain');
+  const productWidth=right-left+1,productHeight=bottom-top+1;
+  const coverage=foreground/(w*h);
+  const centerX=(left+right)/2/w,centerY=(top+bottom)/2/h;
+  // Keep narrow sachets AND wide horizontal toothpaste cartons. A thin,
+  // off-center watermark or isolated corner lettering is not a product.
+  if(!foreground||coverage<.012||centerRetained/Math.max(1,centerCount)<.016||
+     productWidth<w*.055||productHeight<h*.09||
+     centerX<.22||centerX>.78||centerY<.18||centerY>.82)
+   return output(false,'product-edge-uncertain');
   // Reject when the algorithm removes a large fraction of the central area.
   // This is important for white packaging, soap sachets and translucent bottles.
   let innerLost=0,innerCount=0;
@@ -168,13 +179,16 @@ export async function prepareProductPhoto(file,{removeBackground=false,maxDimens
     innerCount++;if(mask[y*w+x])innerLost++;
    }
   }
-  if(innerLost/innerCount>.64)return output(false,'transparent-package-risk');
+  // Previously .64 rejected legitimate small centered sachets. The
+  // edge-contiguous mask still preserves white packaging by requiring a
+  // contrasting, closed central foreground component.
+  if(innerLost/innerCount>.965)return output(false,'transparent-package-risk');
   for(let i=0;i<w*h;i++)if(mask[i])px[i*4+3]=0;
   ctx.putImageData(data,0,0);
   // Tight silhouette framing leaves a modest transparent margin so the
   // actual package appears large and consistent in equal-sized catalog tiles.
   // The original source is never overwritten or cropped in the database.
-  const pad=Math.max(6,Math.round(Math.max(w,h)*.045));
+  const pad=Math.max(4,Math.round(Math.max(productWidth,productHeight)*.06));
   const x0=Math.max(0,left-pad),y0=Math.max(0,top-pad);
   const x1=Math.min(w,right+pad+1),y1=Math.min(h,bottom+pad+1);
   const outWidth=x1-x0,outHeight=y1-y0;
