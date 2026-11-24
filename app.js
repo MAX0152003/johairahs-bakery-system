@@ -1325,29 +1325,13 @@ function displayReadyPublicReference(ref){
   (photo&&(barcode||brand||price))||
   (barcode&&(brand||price))||(brand&&price));
 }
-function productRetailLinks(query){
- const term=String(query||'').trim().slice(0,140);
- if(!term)return '';
- const encoded=encodeURIComponent(term);
- const sources=[
-  ['Google Shopping','https://www.google.com/search?tbm=shop&q='+encoded],
-  ['Shopee PH','https://shopee.ph/search?keyword='+encoded],
-  ['Lazada PH','https://www.lazada.com.ph/catalog/?q='+encoded],
-  ['Bing Shopping','https://www.bing.com/shop?q='+encoded]
- ];
- return '<div class="reference-shop-links">'+sources.map(([label,url])=>
-  '<a href="'+html(url)+'" target="_blank" rel="noopener noreferrer">'+html(label)+' ↗</a>'
- ).join('')+'</div>';
-}
 function productPriceTools(ref){
  const exactBarcode=validGtin(ref?.code)?String(ref.code):'';
- const productName=[ref?.brands,ref?.product_name,ref?.quantity].filter(Boolean).join(' ').slice(0,100);
  return `<details class="product-price-tools" data-price-tools>
   <summary>${uiIcon('compare')} Compare product prices</summary>
   ${exactBarcode?`<div class="price-observations" data-price-history data-barcode="${html(exactBarcode)}"><p>Open to check dated price records.</p></div>`:
    '<p class="price-tools-caption">Scan the product barcode to check recorded price history.</p>'}
-  ${productRetailLinks(productName)}
-  <p class="price-tools-caption">External shop searches open actual listings. Prices and variants must be checked on the seller site.</p>
+  <p class="price-tools-caption">Public retailer and price-history evidence is a reference only. Owner-approved prices remain independent.</p>
  </details>`;
 }
 async function hydratePriceTools(details){
@@ -1574,6 +1558,7 @@ async function auditStoredFactsPhotoQuality(){
 setInterval(()=>{if(document.visibilityState==='visible')void auditStoredFactsPhotoQuality()},47000);
 async function improveApprovedRetailPhoto(product,ref){
  if(!owner()||!db||state.offline||!navigator.onLine||!product||product.image_url_locked||state.productPhotos.some(x=>x.product_id===product.id))return false;
+ const uid=state.user?.id,epoch=authRefreshVersion;
  if(approvedProductForPublicReference(ref)?.id!==product.id&&
    !(['barcode','name_and_pack_size'].includes(ref?.match_basis)&&
     ref.image_source_url&&ref.image_url))return false;
@@ -1594,7 +1579,7 @@ async function improveApprovedRetailPhoto(product,ref){
     newPhoto.width*newPhoto.height<previous.width*previous.height*1.35 ||
     Math.max(newPhoto.width,newPhoto.height)<Math.max(previous.width,previous.height)*1.1)return false;
  }
- if(!owner()||state.offline||state.productPhotos.some(x=>x.product_id===product.id))return false;
+ if(!owner()||state.offline||uid!==state.user?.id||epoch!==authRefreshVersion||state.productPhotos.some(x=>x.product_id===product.id))return false;
  const latest=state.products.find(p=>p.id===product.id);
  if(!latest||String(latest.image_url||'').trim()!==current)return false;
  const sourceUrl=safeReferenceUrl(ref.image_source_url||ref.source_url);
@@ -1603,7 +1588,7 @@ async function improveApprovedRetailPhoto(product,ref){
   const {data,error}=await db.rpc('set_verified_catalog_photo_v65',{
    p_product_id:product.id,p_new_url:proposed,p_source_url:sourceUrl,p_expected_url:current
   });
-  if(error||!data?.updated)return false;
+  if(error||!data?.updated||uid!==state.user?.id||epoch!==authRefreshVersion||state.offline)return false;
   const saved={id:product.id,image_url:data.image_url,image_source_url:data.image_source_url};
   state.products=state.products.map(p=>p.id===product.id?{...p,...saved}:p);
   if(state.lookup?.id===product.id)state.lookup={...state.lookup,...saved};
@@ -1674,6 +1659,7 @@ async function linkApprovedBarcode(product,barcode){
  const needsLink=!validGtin(product.barcode);
  const needsPhoto=!product.image_url||untrustworthyCatalogPhoto(product.image_url);
  if(!needsLink&&!needsPhoto)return false;
+ const uid=state.user?.id,epoch=authRefreshVersion;
  const key=product.id+':'+barcode,now=Date.now();
  if(now-(barcodeLinkAttempts.get(key)||0)<8*60*1000)return false;
  barcodeLinkAttempts.set(key,now);
@@ -1683,7 +1669,7 @@ async function linkApprovedBarcode(product,barcode){
   const {data,error}=await db.functions.invoke('catalog-reference-link',{
    body:{product_id:product.id,barcode}
   });
-  if(error||!data?.updated||!data.product)return false;
+  if(error||!data?.updated||!data.product||uid!==state.user?.id||epoch!==authRefreshVersion||state.offline)return false;
   const current=state.products.find(p=>p.id===product.id);
   if(!current)return false;
   const updated={...current,...data.product,name:current.name,
@@ -2520,7 +2506,7 @@ function lookupCode(code){
  const product=matches.length===1?matches[0]:null;
  state.lookup=product;
  if(product){
-  if(validGtin(state.search))void linkApprovedBarcode(product,state.search);
+  if(validGtin(state.search)){const code=state.search,uid=state.user?.id;void linkApprovedBarcode(product,code).then(linked=>{if(!linked&&state.user?.id===uid)void enrichApprovedProduct(product,code)});}
   else void enrichApprovedProduct(product);
   if(state.page==='checkout')return cartAdd(product.id);
  }

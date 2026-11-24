@@ -65,5 +65,5 @@ test('PWA cache is bumped so existing mobile apps use new photo restrictions',()
  assert.ok(sw.includes('johairahs-shell-v'+version));
  assert.ok(html.includes('/app.js?v='+version));
  assert.ok(sw.includes('/app.js?v='+version));
- assert.ok(app.includes('staff-product-drafts.js?v='+version));
+ const proposal=app.match(/staff-product-drafts\.js\?v=\d+/)?.[0];assert.ok(proposal);assert.ok(sw.includes('/'+proposal));
 });

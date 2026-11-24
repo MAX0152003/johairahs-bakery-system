@@ -19,7 +19,7 @@ test('Cigarettes are categorized without mistaking San Marino canned foods for t
  for(const label of ['Fort Menthol','Platinum Gold','Platinum Red','Cannon menthol','Modern','San Marino Original'])
   assert.equal(suggestCategory({name:label,pack_size:'20s'}).category,'Cigarettes & Tobacco',label);
  assert.notEqual(suggestCategory({name:'San Marino Corned Tuna',pack_size:'150g'}).category,'Cigarettes & Tobacco');
- assert.equal(suggestCategory({name:'Nestlé MILO Powder Sachet 24g',pack_size:'24g'}).category,'Chocolate & Malt Drinks');
+ assert.equal(suggestCategory({name:'Nestlé MILO Powder Sachet 24g',pack_size:'24g'}).category,'Malt & Breakfast Drinks');
 });
 
 test('Missing image recovery rejects a different barcode or package and provides Google verification instead of scraping',async()=>{
@@ -63,7 +63,7 @@ test('The obsolete Photo Library is removed and Smart Catalog reports unresolved
 
 test('Image-quality proxy rejects redirects and only allows trusted hosts; old sources are not auto-replaced without exact match',()=>{
  const proxy=source('api/image-proxy.js'),quality=source('product-photo-quality-v68.mjs'),app=source('app.js');
- assert.match(proxy,/redirect:'error'/);
+ assert.match(proxy,/redirect:'manual'/);assert.match(proxy,/if\(!trustedProductPhoto\(url\)\)throw Error\('Untrusted photo redirect'\)/);assert.match(proxy,/hop<3/);
  assert.match(proxy,/Access-Control-Allow-Origin/);
  assert.match(quality,/api\/image-proxy\?url=/);
  assert.match(app,/approvedProductForPublicReference\(ref\)/);

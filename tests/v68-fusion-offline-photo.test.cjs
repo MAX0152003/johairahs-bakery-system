@@ -46,7 +46,7 @@ test('Offline public searches preserve date/source and cap retained price data',
   const user='11111111-2222-3333-4444-555555555555';
   assert.equal(rememberPublicResults('Selecta Supreme Double Dutch 750ml',user,{
    products:[{code:valid,product_name:'Selecta Supreme Double Dutch Ice Cream',brands:'Selecta',
-   quantity:'750ml',source:'Iloilo Supermart',public_price:{price:180,currency:'PHP',kind:'retailer',retrieved_at:'2026-11-22T00:00:00Z'}}]}),true);
+   quantity:'750ml',source:'Iloilo Supermart',public_price:{price:180,currency:'PHP',kind:'retailer',source_url:'https://store.iloilosupermart.com/product/selecta-double-dutch/',retrieved_at:'2026-11-22T00:00:00Z'}}]}),true);
   const found=offlinePublicResults('Selecta Double Dutch',user);
   assert.equal(found.products.length,1);
   assert.equal(found.products[0].public_price.price,180);

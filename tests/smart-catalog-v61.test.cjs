@@ -6,7 +6,7 @@ const read=p=>fs.readFileSync(path.resolve(__dirname,'..',p),'utf8');
 test('Powdered juices, tea, water, energy and other categories classify separately',async()=>{
  const {CATEGORY_ORDER,categoryOf,groupCatalog}=await import('../catalog-tools.js');
  for(const category of ['Powdered Juice & Tea','Bottled Water','Energy & Sports Drinks',
-   'Chocolate & Malt Drinks','Biscuits & Cookies','Candies & Chocolates','Baby Care','Household Essentials']){
+   'Malt & Breakfast Drinks','Biscuits & Cookies','Candies & Chocolates','Baby Care','Household Essentials']){
   assert.ok(CATEGORY_ORDER.includes(category),'Missing '+category);
  }
  assert.equal(categoryOf({name:'Tang Orange Powder 25g'}),'Powdered Juice & Tea');
@@ -15,12 +15,12 @@ test('Powdered juices, tea, water, energy and other categories classify separate
  assert.equal(categoryOf({name:'Red Bull Energy 250ml'}),'Energy & Sports Drinks');
  assert.equal(categoryOf({name:'Pocari Sweat 500ml'}),'Energy & Sports Drinks');
  assert.equal(categoryOf({name:'Wilkins Drinking Water 500ml'}),'Bottled Water');
- assert.equal(categoryOf({name:'Milo Sachet 24g'}),'Chocolate & Malt Drinks');
+ assert.equal(categoryOf({name:'Milo Sachet 24g'}),'Malt & Breakfast Drinks');
  assert.equal(categoryOf({name:'SkyFlakes Crackers 25g'}),'Biscuits & Cookies');
  assert.equal(categoryOf({name:'Mentos Candy 20g'}),'Candies & Chocolates');
  assert.equal(categoryOf({name:'Huggies Baby Diapers 10pcs'}),'Baby Care');
  assert.equal(categoryOf({name:'Eveready Battery 2pcs'}),'Household Essentials');
- assert.equal(categoryOf({name:'Kopiko Coffee Candy 20g'}),'Snacks');
+ assert.equal(categoryOf({name:'Kopiko Coffee Candy 20g'}),'Candies & Chocolates');
  assert.equal(categoryOf({name:'Coca-Cola 330ml'}),'Drinks');
  assert.equal(categoryOf({name:'Tang Orange',category:'Drinks',category_manual:true}),'Drinks');
  const sorted=groupCatalog([
@@ -77,8 +77,8 @@ test('Automatic background catalog verification is bounded, rate-limited and non
  assert.match(app,/scheduleSmartCatalogAudit\(\)/);
  assert.match(app,/async function runSmartCatalogAudit\(\)/);
  assert.match(app,/needsCatalogAudit\(p\)/);
- assert.match(app,/candidates\.slice\(0,[345]\)/);
- assert.match(app,/2\*60\*60\*1000/);
+ assert.match(app,/candidates\.slice\(0,15\)/);
+ assert.match(app,/>=15\*60\*1000/);assert.match(app,/document.visibilityState!=='visible'/);assert.match(app,/setTimeout\(resolve,1300\)/);
  assert.match(app,/navigator\.connection\?\.saveData/);
  assert.match(app,/deferCatalogRender\(\)/);
  assert.match(app,/savedBarcodeScans\.clearApproved\(\)/);
@@ -97,7 +97,7 @@ test('Approved barcode scans resolve even when resubmitted after approval and ne
  assert.doesNotMatch(sql,/next_check_at=NULL/);
  assert.doesNotMatch(sql,/DELETE FROM public\.saved_barcode_scans/);
  const scans=read('saved-barcode-scans.js');
- assert.match(scans,/isApprovedBarcode\(barcode\)/);
+ assert.match(scans,/approvedKey\(barcode\)/);assert.match(scans,/const approvedKey=code=>isApprovedBarcode\(code\)\|\|resolvedKeys\.has/);
  assert.match(scans,/rows=rows\.filter\(row=>!approved\(row\)\)/);
 });
 test('Mobile keyboard focus no longer zooms, while user pinch-zoom stays accessible',()=>{

@@ -116,7 +116,7 @@ test('Offline cash checkout retries are idempotent, server-side authenticated, a
  assert.ok(app.includes('function syncOfflineSales('));
  assert.ok(app.includes('checkout_sale_v62'));
  assert.ok(app.includes("payment.method!=='cash'"));
- assert.ok(app.includes('prices.some('));
+ const current=read('supabase/v62d_checkout_lock_expected_owner_prices.sql');assert.match(current,/v_price IS DISTINCT FROM v_expected/);assert.match(app,/expected_price:job.prices.find/);
  assert.ok(app.includes('crypto.randomUUID()'));
  assert.ok(sql.includes('sales_client_request_id_v62_uq'));
  assert.ok(sql.includes('pg_advisory_xact_lock'));

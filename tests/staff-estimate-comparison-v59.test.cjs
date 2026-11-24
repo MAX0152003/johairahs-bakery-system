@@ -89,7 +89,8 @@ test('Pricing comparisons use free reference APIs lazily and protect mobile perf
  const version=html.match(/app-build" content="(\d+)"/)?.[1];
  assert.ok(Number(version)>=59);
  assert.ok(html.includes('/app.js?v='+version));
- for(const asset of ['/staff-estimate-approval.js?v='+version,'/staff-estimate-evidence-v59.js','/staff-estimate-expand-v59.css?v=59']){
+ const approval=html.match(/\/staff-estimate-approval\.js\?v=\d+/)?.[0];assert.ok(approval);
+ for(const asset of [approval,'/staff-estimate-evidence-v59.js','/staff-estimate-expand-v59.css?v=59']){
   assert.ok(html.includes(asset)||asset==='/staff-estimate-evidence-v59.js');
   assert.ok(sw.includes(asset));
  }

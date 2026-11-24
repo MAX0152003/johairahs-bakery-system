@@ -19,7 +19,7 @@ test('existing drinks, frozen, and grocery entries sort into the new categories'
   ];
   assert.equal(CATEGORY_ORDER[CATEGORY_ORDER.indexOf('Drinks') + 1], 'Coffee');
   assert.deepEqual(rows.map(categoryOf), [
-    'Coffee', 'Coffee', 'Drinks', 'Snacks', 'Snacks', 'Ice Cream', 'Ice Cream', 'Frozen Foods',
+    'Coffee', 'Coffee', 'Drinks', 'Candies & Chocolates', 'Snacks', 'Ice Cream', 'Ice Cream', 'Frozen Foods',
   ]);
   assert.equal(categoryOf({ ...rows[0], category_manual: true }), 'Drinks');
   assert.equal(groupCatalog(rows, 'NS-OLD', 'Coffee')[0].products[0], rows[0]);

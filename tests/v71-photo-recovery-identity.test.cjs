@@ -56,5 +56,5 @@ test('Smoking category and non-smoking San Marino canned products stay distinct'
  assert.equal(categoryOf({name:'San Marino Original',pack_size:'20s',category:'General'}),'Cigarettes & Tobacco');
  assert.equal(categoryOf({name:'Platinum Gold',pack_size:'20s',category:'General'}),'Cigarettes & Tobacco');
  assert.equal(categoryOf({name:'San Marino Corned Tuna',pack_size:'180g'}),'Canned Goods');
- assert.equal(categoryOf({name:'MILO Powder Sachet 24g'}),'Chocolate & Malt Drinks');
+ assert.equal(categoryOf({name:'MILO Powder Sachet 24g'}),'Malt & Breakfast Drinks');
 });

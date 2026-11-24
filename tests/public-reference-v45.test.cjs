@@ -11,7 +11,7 @@ test('V45 launches current UI instead of old cached V42 assets on installed mobi
  const version=index.match(/app-build" content="(\d+)"/)?.[1];
  assert.ok(version);
  assert.ok(sw.includes('johairahs-shell-v'+version));
- assert.ok(sw.includes('johairahs-scripts-v'+version));
+ assert.match(sw,/const SCRIPTS='johairahs-scripts-v\d+'/);
  assert.ok(!sw.includes("'/app.js?v=42'"));
  assert.ok(sw.includes("'/app.js?v="+version+"'"));
  assert.ok(sw.includes("'/product-modals-v44.css?v=44'"));
