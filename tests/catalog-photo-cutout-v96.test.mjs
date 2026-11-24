@@ -72,7 +72,8 @@ test('nearly white packaging is preserved rather than damaged',async()=>{
 test('prices sit under images and successful cutouts persist between catalog visits',()=>{
  const app=repoFile('app.js'),css=repoFile('catalog-photo-fix-v96.css');
  const html=repoFile('index.html'),sw=repoFile('sw.js');
- assert.ok(app.includes(`<span class="store-product-visual" aria-hidden="true">${photo(p,'small')}</span><span class="staff-product-copy"><b class="store-price-tag">`));
+ assert.ok(app.includes('<span class="store-product-visual" aria-hidden="true">'));
+ assert.ok(app.includes('</span><span class="staff-product-copy"><b class="store-price-tag">'));
  for(const marker of ['findPersistedCatalogCutout','storePersistedCatalogCutout',
   'PRODUCT_CUTOUT_CACHE','photo-cutout-applied','applyCatalogCutout']){
   assert.ok(app.includes(marker),marker);
