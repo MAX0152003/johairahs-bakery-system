@@ -62,5 +62,5 @@ test('Mobile and Windows PWA actually load auto-recovery with exact name, pack a
  assert.match(sw,/automatic-public-images\.js\?v=81/);
  assert.match(script,/johairahs-bakery-ai-preview\.onrender\.com/);
  assert.match(script,/cdn\.store-assets\.com/);
- assert.match(sw,/johairahs-shell-v81/);
+ const build=html.match(/app-build" content="(\d+)"/)?.[1];assert.ok(Number(build)>=81);assert.ok(sw.includes("johairahs-shell-v"+build));
 });

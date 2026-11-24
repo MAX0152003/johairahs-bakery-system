@@ -671,8 +671,11 @@ async function collectPublicProducts(q,req){
   const quality=p=>(publicImageUrl(p.image_url||p.image_front_small_url)?2:0)+
    (p.public_price?.currency==='PHP'&&Number(p.public_price.price)>0?2:0)+
    (p.country_ph?0.5:0);
-  return quality(b)-quality(a);
+  // Keep exact requested names ahead of merely related products.
+  const exact=p=>stripSize(p.product_name).toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim()===stripSize(lookup).toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim()?1:0;
+  return exact(b)-exact(a)||quality(b)-quality(a);
  });
+ for(const p of products)if(!p.public_price)p.public_price=null;
  const sources=[...new Set(products.flatMap(p=>[p.source,p.image_source,p.public_price?.source]).filter(Boolean))];
  const source_status=products.length?'ok':limited?'rate_limited':checked?'no_match':'source_unavailable';
  const evidence_status=products.length?(products.some(p=>p.image_url||p.image_front_small_url)?'products_with_photos':'products_without_photos'):'no_products_found';

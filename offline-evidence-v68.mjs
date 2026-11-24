@@ -9,11 +9,12 @@ const safeAccount=id=>/^[a-f0-9-]{16,40}$/i.test(String(id||''))?String(id):'';
 const key=id=>prefix+safeAccount(id);
 const safePrice=p=>{
  const amount=Number(p?.price);
- if(!Number.isFinite(amount)||amount<=0||amount>200000||p?.currency!=='PHP')return null;
- return {price:amount,currency:'PHP',kind:p.kind||'retailer',price_per:p.price_per||'UNIT',
+ if(!Number.isFinite(amount)||amount<=0||amount>200000||p?.currency!=='PHP'||!['retailer','observed','suggested','wholesale_case'].includes(p.kind)||(p.price_per&&p.price_per!=='UNIT'))return null;
+ try{const u=new URL(p.source_url);if(u.protocol!=='https:'||u.username||u.password||u.port)return null;}catch{return null;}
+ return {price:amount,currency:'PHP',kind:p.kind,price_per:p.price_per||'UNIT',
   source:String(p.source||'').slice(0,60),source_url:String(p.source_url||'').slice(0,700),
   case_price:Number(p.case_price)||undefined,case_quantity:Number(p.case_quantity)||undefined,
-  retrieved_at:p.retrieved_at||new Date().toISOString()};
+  date:p.date||'',retrieved_at:p.retrieved_at||''};
 };
 const publicRow=r=>({
  code:String(r.code||'').slice(0,20),product_name:String(r.product_name||'').slice(0,160),
@@ -24,7 +25,7 @@ const publicRow=r=>({
  image_source:String(r.image_source||'').slice(0,60),image_source_url:String(r.image_source_url||'').slice(0,700),
  public_price:safePrice(r.public_price),
  price_references:Array.isArray(r.price_references)?r.price_references.slice(0,6).map(safePrice).filter(Boolean):[],
- retrieved_at:r.retrieved_at||new Date().toISOString(),
+ retrieved_at:r.retrieved_at||'',
  photo_candidates:Array.isArray(r.photo_candidates)?r.photo_candidates.slice(0,4).map(p=>({
   image_url:String(p.image_url||'').slice(0,700),image_source:String(p.image_source||'').slice(0,60),
   image_source_url:String(p.image_source_url||'').slice(0,700)})):[]

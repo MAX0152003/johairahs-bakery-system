@@ -7,7 +7,7 @@ import {validGtin, barcodeEquivalent, canonicalPack, verifyCandidate, preparePro
 import {CATEGORY_ORDER,categoryOf,groupCatalog,suggestCategory,bestCatalogDisplay} from './catalog-tools.js?v=100';
 import {cropAvatar} from './avatar-crop.js';
 import {addReferenceEvidence, extractPack, fetchReferenceDetails, referencePrice, referencePriceDate, resolveImageLink, safeReferenceUrl, safeRetailProductImage, searchPublicProducts,cachedPublicResults} from './product-assist.js?v=89';
-import {precacheProductImages} from './offline-evidence-v68.mjs?v=128';
+import {precacheProductImages} from './offline-evidence-v68.mjs?v=134';
 import {queueReceipt,readReceipts,deleteReceipt,ownerSnapshot,offlineStock,allowedOfflinePage,markReceiptError} from './offline-store-v127.mjs?v=128';
 import {readinessCounts,catalogHealth,batchPlan,withAccountLock,keepPendingSales} from './operations-reliability-v128.mjs?v=131';
 import {resolveProductPhoto,locallySavedPhoto,googleImageVerificationUrl} from './product-photo-recovery-v70.mjs';
@@ -1945,14 +1945,9 @@ async function syncOfflineSales(){
   for(const job of jobs){
    if(state.user?.id!==uid||state.offline||!navigator.onLine)break;
    try{
-    const ids=job.items.map(x=>x.product_id);
-    const {data:catalog,error:readError}=await db.from('products')
-     .select('id,selling_price,active').in('id',ids);
-    if(readError)throw readError;
-    const lookup=new Map((catalog||[]).map(p=>[p.id,p]));
-    const changed=job.prices.some(old=>!lookup.get(old.id)?.active||
-     Number(lookup.get(old.id)?.selling_price)!==Number(old.price));
-    if(changed)throw Error('Owner price/product changed; review before retrying.');
+    // Server checks the request ID before checking live prices and stock.
+    // A lost response must be recoverable even if the product changed afterward.
+    if(state.user?.id!==uid||state.offline||!navigator.onLine)break;
     const {data,error}=await db.rpc('checkout_sale_v62',{
      p_items:job.items.map(item=>({
       ...item,expected_price:job.prices.find(p=>p.id===item.product_id)?.price
@@ -1967,7 +1962,7 @@ async function syncOfflineSales(){
   const remaining=keepPendingSales(offlineSales(),outcomes);saveOfflineSales(remaining);
   if(success){warn(success+' queued sale(s) synchronized and stock deducted',true);void load();}
   else if(remaining.length)warn('Queued sales need review. Check stock, prices, or connection.');
-  const info=$('.offline-sale-queue');if(info&&state.page==='checkout'&&success&&!remaining.length)void load();
+  const info=$('.offline-sale-queue');if(info&&state.page==='checkout'&&!success)info.outerHTML=offlineSalesPanel();
  });}finally{offlineCheckoutBusy=false;}
 }
 function checkoutPage(){let total=state.cart.reduce((s,x)=>s+Number(productBy(x.id)?.selling_price||0)*x.qty,0);return `<div class="grid2"><section class="panel"><div class="sectiontop lookup-title"><h2>Choose products</h2>${savedScansButton()}</div><p class="saved-scan-feedback" data-scan-feedback role="status" ${scanSavedMessage?'':'hidden'}>${html(scanSavedMessage)}</p><div class="field"><label for="scanInput">Barcode or product search</label><input id="scanInput" class="searchinput" value="${html(state.search)}" placeholder="Scan product or type name..."/></div><div class="actions"><button class="btn outline" id="cameraScan">Scan barcode</button></div><div class="divider"></div><div id="lookupMatches">${searchProducts().map(p=>`<div class="cartline"><div><b>${html(p.name)}</b><br><span class="muted">${html(p.sku)}</span></div><div class="actions"><b>${peso(p.selling_price)}</b><button class="btn light small" data-addcart="${p.id}">+ Add</button></div></div>`).join('')||empty('No products','Create or search products first.')}</div></section><section class="panel"><div class="sectiontop"><h2>Current cart</h2><span class="tag">${state.cart.reduce((s,x)=>s+x.qty,0)} pcs</span></div>${state.cart.map(x=>{let p=productBy(x.id);return p?`<div class="cartline"><div><b>${html(p.name)}</b><br><span class="muted">${peso(p.selling_price)} each</span></div><div class="qtyrow"><button data-cartminus="${x.id}">−</button><b>${x.qty}</b><button data-cartplus="${x.id}">+</button></div></div>`:''}).join('')||empty('Cart is empty','Add products to start a checkout.')}<div class="total"><span>Total</span><span>${peso(total)}</span></div><form id="checkoutForm"><div class="field"><label>Payment method</label><select name="method" id="paymentMethod"><option value="cash">Cash</option><option value="gcash">GCash — manually confirmed</option></select></div><div class="field"><label>Cash received (₱)</label><input type="number" step="0.01" min="0" name="received" value="${total.toFixed(2)}" required/></div><button class="btn" style="width:100%" ${state.cart.length?'':'disabled'}>✓ Complete sale & deduct stock</button></form><p class="hints" style="margin-top:12px">Online sales are atomic. Offline cash sales require confirmed payment and idempotent server validation.</p>${offlineSalesPanel()}</section></div>`}
@@ -2393,12 +2388,13 @@ async function enrichApprovedProduct(product,barcodeHint=''){
  if(validGtin(product.barcode)&&(product.aliases||[]).some(alias=>
   String(alias||'').length>String(product.name||'').length+8))return false;
  const hint=validGtin(barcodeHint)?String(barcodeHint):'';
+ const uid=state.user?.id,epoch=authRefreshVersion;
  const key=product.id+':'+hint,now=Date.now();
  if(now-(catalogEnrichmentAttempts.get(key)||0)<6*60*1000)return false;
  catalogEnrichmentAttempts.set(key,now);
  try{
   const {data,error}=await db.functions.invoke('catalog-enrich',{body:{product_id:product.id,barcode_hint:hint}});
-  if(error||!data?.updated||!data.product)return false;
+  if(error||!data?.updated||!data.product||uid!==state.user?.id||epoch!==authRefreshVersion||state.offline)return false;
   const latest=state.products.find(p=>p.id===product.id);
   if(!latest||latest.active===false)return false;
   // Only server-verified metadata is accepted. The Owner price stays unchanged.
@@ -2476,7 +2472,7 @@ async function runSmartCatalogAudit(){
  let improved=0,photoImproved=0,checked=0;
  try{
   for(const p of picked){
-   if(!state.profile||state.offline||!navigator.onLine)break;
+   if(!state.profile||state.user?.id!==userId||state.offline||!navigator.onLine)break;
    if(document.visibilityState!=='visible'||document.querySelector('.modalcover,dialog[open]'))break;
    catalogAuditCooldown.set(p.id,Date.now());stored[p.id]=Date.now();
    try{localStorage.setItem(storageKey,JSON.stringify(stored));}catch{}
