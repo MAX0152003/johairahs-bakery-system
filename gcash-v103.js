@@ -39,13 +39,52 @@ export function receiptFields(text){
 // The mobile number and masked name are receipt-side metadata, not proof of payment.
 
 // Repair only the masked-name OCR pattern, not ordinary lowercase letters in names.
-export function cleanMaskedRecipient(value){
+
+export function cleanMaskedRecipient(value,dotGroups=[]){
  const name=String(value||'').trim().replace(/[●∙·]/g,'•');
- // GCash's mask dots can be read as lowercase e/o/c in an otherwise uppercase masked name.
- // Require an internal run of at least two identical mask-like glyphs between capitals.
- const masked=/[A-Z](?:e{2,}|o{2,}|c{2,})[A-Z]/.test(name)&&!/[a-df-np-z]/.test(name.replace(/[ec o]/g,''));
- if(!masked)return name;
- return name.replace(/(?<=[A-Z])(?:e{2,}|o{2,}|c{2,})(?=[A-Z])/g,m=>'•'.repeat(m.length)).replace(/(?<=[A-Z])[eoc](?=\s|$)/g,'•');
+ if((!/[A-Z][eoc•]{2,}[A-Z]/.test(name)&&!name.includes('•'))||/[a-z]/.test(name.replace(/[eoc]/g,'')))return name;
+ const pattern=/(?<=[A-Z])[eoc•]+(?=[A-Z]|\s|$)/g,groups=[...name.matchAll(pattern)];
+ if(dotGroups.length===groups.length&&dotGroups.every(n=>Number.isInteger(n)&&n>=1&&n<=12)){
+  let i=0;return name.replace(pattern,()=> '•'.repeat(dotGroups[i++]));
+ }
+ // If OCR splits a dot into mixed letters, do not invent the hidden length.
+ return name.replace(pattern,m=>/^•+$/.test(m)?m:/^(.)\1*$/.test(m)?'•'.repeat(m.length):'…');
+}
+export function gcashCardBounds(pixels,w,h){
+ const at=(x,y)=>{const i=(y*w+x)*4;return [pixels[i],pixels[i+1],pixels[i+2]]};
+ const blue=a=>a[2]>130&&a[2]>a[0]+55&&a[2]>a[1]+30;
+ const light=a=>Math.min(...a)>185&&Math.max(...a)-Math.min(...a)<65;
+ const rows=[];
+ for(let y=0;y<h;y++)if(blue(at(Math.floor(w*.02),y))&&blue(at(Math.floor(w*.97),y))&&[.09,.16,.84,.91].every(x=>light(at(Math.floor(w*x),y))))rows.push(y);
+ if(rows.length<h*.3)return null;
+ const top=rows[0]/h,bottom=(rows[rows.length-1]+1)/h;
+ return bottom-top<.38?null:{top,bottom,left:.045,right:.955};
+}
+// Count filled circular blue glyphs between the visible uppercase name letters.
+export function receiptDotGroups(pixels,w,h){
+ if(w<20||h<10||w*h>350000)return [];
+ const n=w*h,seen=new Uint8Array(n),q=new Int32Array(n),components=[];
+ const ink=i=>{const k=i*4;return pixels[k+3]>128&&pixels[k]<135&&pixels[k+1]<150&&pixels[k+2]>pixels[k]+25};
+ for(let i=0;i<n;i++){
+  if(seen[i]||!ink(i))continue;
+  let head=0,tail=1,l=w,r=0,t=h,b=0;q[0]=i;seen[i]=1;
+  while(head<tail){const p=q[head++],x=p%w,y=Math.floor(p/w);l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y);
+   for(const next of [x?p-1:-1,x<w-1?p+1:-1,y?p-w:-1,y<h-1?p+w:-1])if(next>=0&&!seen[next]&&ink(next)){seen[next]=1;q[tail++]=next}}
+  const ww=r-l+1,hh=b-t+1;if(tail>=8&&l>0&&r<w-1&&t>0&&b<h-1)components.push({l,r,t,b,w:ww,h:hh,area:tail});
+ }
+ const tall=components.filter(c=>c.h>=h*.19&&c.h<=h*.85&&c.w>=c.h*.25&&c.w<=c.h*1.5),groups=[];
+ for(const a of tall){
+  const letters=tall.filter(c=>Math.abs(c.b-a.b)<=a.h*.20&&c.h>=a.h*.72&&c.h<=a.h*1.30);
+  if(letters.length<3)continue;
+  const scale=letters.map(c=>c.h).sort((a,b)=>a-b)[Math.floor(letters.length/2)];
+  const lo=Math.min(...letters.map(c=>c.l)),hi=Math.max(...letters.map(c=>c.r));
+  const dots=components.filter(c=>c.l>lo&&c.r<hi&&c.h>=scale*.28&&c.h<=scale*.62&&c.w/c.h>=.75&&c.w/c.h<=1.25&&c.area/(c.w*c.h)>=.64&&c.t>=a.b-scale*.80&&c.b<=a.b-scale*.04&&c.b>=a.b-scale*.45).sort((a,b)=>a.l-b.l);
+  if(!dots.length)continue;
+  const counts=[];let prev;
+  for(const dot of dots){if(!prev||dot.l-prev.r>scale*.52)counts.push(1);else counts[counts.length-1]++;prev=dot;}
+  groups.push({counts,score:letters.length*10+dots.length});
+ }
+ groups.sort((a,b)=>b.score-a.score);return groups[0]?.counts||[];
 }
 export function normalizeGCashNumber(value){
  const raw=String(value||'').trim();if(!/^\+?[\d \t()-]+$/.test(raw))return '';
@@ -56,7 +95,7 @@ export function receivingComparison(receipt,configured,label=''){
  return !actual||!expected?'unknown':actual===expected?'match':'mismatch';
 }
 
-export function receiptIdentity(text){
+export function receiptIdentity(text,dotGroups=[]){
  const lines=String(text||'').normalize('NFKC').replace(/\r/g,'').split('\n').map(l=>l.trim()).filter(Boolean);
  const phones=new Map();
  for(let i=0;i<lines.length;i++){
@@ -69,9 +108,9 @@ export function receiptIdentity(text){
  const [number,i]=[...phones][0];
  const near=lines.slice(Math.max(0,i-2),i).reverse();
  const name=near.map(s=>s.replace(/^(?:recipient(?: name)?|sent to|to|name)\s*:\s*/i,'')).find(s=>s.length>=3&&s.length<=80&&/^[\p{L}\p{M}\s.'’•●*·-]+$/u.test(s)&&/\p{L}/u.test(s)&&!/\b(gcash|amount|reference|payment|transaction|successful|receipt|send money|sent via|success)\b/i.test(s))||'';
- return {recipientName:cleanMaskedRecipient(name),recipientNumber:number};
+ return {recipientName:cleanMaskedRecipient(name,dotGroups),recipientNumber:number};
 }
-export function receiptScanFields(text){return {...receiptFields(text),...receiptIdentity(text)}}
+export function receiptScanFields(text,dotGroups=[]){return {...receiptFields(text),...receiptIdentity(text,dotGroups)}}
 
 export function fixedFeeCents(cents){return cents<=0?0:cents<=50000?1500:Math.ceil(cents/100000)*2000}
 const manilaTime=value=>{if(!/^\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d)?$/.test(value))throw Error('Enter the transaction date and time in Philippine time');return new Date(value+'+08:00').toISOString()};
@@ -186,9 +225,17 @@ export function mountGCash({db,isOwner,userId,workspace='admin'}){
   const blue=(x,y)=>{const i=(y*60+x)*4;return pixels[i+2]>130&&pixels[i+2]>pixels[i]+55&&pixels[i+2]>pixels[i+1]+30};
   let edge=0;for(let y=5;y<90;y+=5)if(blue(1,y)&&blue(58,y))edge++;
   let white=0;for(let y=12;y<47;y+=5){const i=(y*60+30)*4;if(Math.min(pixels[i],pixels[i+1],pixels[i+2])>195)white++}
-  const layout=h>w*1.3&&edge>=10&&white>=4;
-  const canvasFor=(region,boost=true)=>{const [l,t,r,b]=region,x=Math.floor(w*l),y=Math.floor(h*t),cw=Math.max(1,Math.ceil(w*r)-x),ch=Math.max(1,Math.ceil(h*b)-y);const scale=Math.min(2.5,2200/Math.max(cw,ch));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(cw*scale));canvas.height=Math.max(1,Math.round(ch*scale));const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bmp,x,y,cw,ch,0,0,canvas.width,canvas.height);if(boost){const d=ctx.getImageData(0,0,canvas.width,canvas.height);for(let i=0;i<d.data.length;i+=4){const v=.299*d.data[i]+.587*d.data[i+1]+.114*d.data[i+2];const c=Math.max(0,Math.min(255,(v-128)*1.4+128));d.data[i]=d.data[i+1]=d.data[i+2]=c}ctx.putImageData(d,0,0)}return canvas};
-  try{return layout?{first:canvasFor([.07,.09,.93,.50]),fallback:canvasFor([.04,.045,.95,.71]),refStrip:canvasFor([.07,.41,.57,.51]),timeStrip:canvasFor([.53,.41,.94,.51]),header:canvasFor([.19,.08,.81,.24])}:{first:file,fallback:canvasFor([0,0,1,1])}}finally{bmp.close?.()}
+  const bounds=gcashCardBounds(pixels,60,100);const layout=h>w*1.1&&Boolean(bounds);
+  const canvasFor=(region,boost=true)=>{const [l,t,r,b]=region,x=Math.floor(w*l),y=Math.floor(h*t),cw=Math.max(1,Math.ceil(w*r)-x),ch=Math.max(1,Math.ceil(h*b)-y);const scale=Math.min(2.5,(boost?2200:800)/Math.max(cw,ch));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(cw*scale));canvas.height=Math.max(1,Math.round(ch*scale));const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bmp,x,y,cw,ch,0,0,canvas.width,canvas.height);if(boost){const d=ctx.getImageData(0,0,canvas.width,canvas.height);for(let i=0;i<d.data.length;i+=4){const v=.299*d.data[i]+.587*d.data[i+1]+.114*d.data[i+2];const c=Math.max(0,Math.min(255,(v-128)*1.4+128));d.data[i]=d.data[i+1]=d.data[i+2]=c}ctx.putImageData(d,0,0)}return canvas};
+  try{
+   if(!layout)return {first:file,fallback:canvasFor([0,0,1,1]),dots:[]};
+   const {top,bottom,left,right}=bounds,H=bottom-top;
+   const region=(l,t,r,b)=>[l,Math.max(0,top+H*t),r,Math.min(1,top+H*b)];
+   const nameCanvas=canvasFor(region(.19,.045,.81,.155),false);
+   const d=nameCanvas.getContext('2d',{willReadFrequently:true}).getImageData(0,0,nameCanvas.width,nameCanvas.height);
+   const dots=receiptDotGroups(d.data,nameCanvas.width,nameCanvas.height);
+   return {first:canvasFor(region(left,.035,right,.70)),fallback:canvasFor(region(left,0,right,.83)),refStrip:canvasFor(region(.055,.51,.60,.72)),timeStrip:canvasFor(region(.48,.51,.95,.72)),header:canvasFor(region(.15,.035,.85,.24)),dots};
+  }finally{bmp.close?.()}
  }
  for(const id of ['gcCamera','gcUpload'])get(id).onchange=async e=>{
   const file=e.target.files?.[0];if(!file)return;
@@ -204,16 +251,16 @@ export function mountGCash({db,isOwner,userId,workspace='admin'}){
    let images;try{images=await receiptCanvases(file)}catch{images={first:file,fallback:null}}
    await worker.setParameters({tessedit_pageseg_mode:'6'});
    const first=await worker.recognize(images.first);if(!current())return;
-   let f=receiptScanFields(first.data.text);
+   let f=receiptScanFields(first.data.text,images.dots||[]);
    if(fields.some(k=>!f[k])&&images.fallback){
-    try{await worker.setParameters({tessedit_pageseg_mode:'11'});const second=await worker.recognize(images.fallback);const extra=receiptScanFields(second.data.text);for(const k of fields){if(f[k]&&extra[k]&&f[k]!==extra[k]){if(k==='ref'||k==='amount'||k==='time')f[k]='';}else if(!f[k]&&extra[k])f[k]=extra[k]}}catch{}
+    try{await worker.setParameters({tessedit_pageseg_mode:'11'});const second=await worker.recognize(images.fallback);const extra=receiptScanFields(second.data.text,images.dots||[]);for(const k of fields){if(f[k]&&extra[k]&&f[k]!==extra[k]){if(k==='ref'||k==='amount'||k==='time')f[k]='';}else if(!f[k]&&extra[k])f[k]=extra[k]}}catch{}
    }
    if(!current())return;
    // Retry the narrow receipt regions independently to avoid column-order OCR errors.
    if(images.refStrip&&(!f.ref||!f.time||!f.recipientName||!f.recipientNumber)){
     for(const [region,keys,psm] of [[images.refStrip,['ref'],6],[images.timeStrip,['time'],6],[images.header,['recipientName','recipientNumber'],6]]){
      if(!keys.some(k=>!f[k]))continue;
-     try{await worker.setParameters({tessedit_pageseg_mode:String(psm)});const extra=receiptScanFields((await worker.recognize(region)).data.text);for(const k of keys){if(!f[k]&&extra[k])f[k]=extra[k]}}catch{}
+     try{await worker.setParameters({tessedit_pageseg_mode:String(psm)});const extra=receiptScanFields((await worker.recognize(region)).data.text,images.dots||[]);for(const k of keys){if(!f[k]&&extra[k])f[k]=extra[k]}}catch{}
      if(!current())return;
     }
    }
