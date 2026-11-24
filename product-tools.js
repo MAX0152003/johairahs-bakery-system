@@ -192,7 +192,10 @@ export async function prepareProductPhoto(file,{removeBackground=false,maxDimens
   const x0=Math.max(0,left-pad),y0=Math.max(0,top-pad);
   const x1=Math.min(w,right+pad+1),y1=Math.min(h,bottom+pad+1);
   const outWidth=x1-x0,outHeight=y1-y0;
-  if(outWidth<90||outHeight<90)return output(true,'uniform-edge-background');
+  // Tiny 8g sachets can be far narrower than 90 source pixels.
+  // Returning the original canvas here restored the exact white square
+  // the customer reported. An edge-confirmed 12px foreground is valid.
+  if(outWidth<12||outHeight<12)return output(false,'foreground-too-small');
   const trimmed=document.createElement('canvas');
   trimmed.width=outWidth;trimmed.height=outHeight;
   const stage=trimmed.getContext('2d');
