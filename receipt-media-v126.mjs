@@ -1,0 +1,141 @@
+const inputLimit = 24 * 1024 * 1024;
+
+export function checkReceiptSize(file) {
+  if (!file?.size) throw Error('This file is empty. Choose the original receipt again.');
+  if (file.size > inputLimit) throw Error('Choose a receipt under 24 MB, or use a screenshot.');
+}
+
+export async function supplierDraftId(user, values, file) {
+  if (!file) return crypto.randomUUID();
+  checkReceiptSize(file);
+  const digest = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
+  const key = JSON.stringify([user, values.supplier_id, values.purchased_on, values.invoice_no.trim().toLowerCase(), Array.from(new Uint8Array(digest))]);
+  const bytes = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(key)));
+  bytes[6] = (bytes[6] & 15) | 128;
+  bytes[8] = (bytes[8] & 63) | 128;
+  const hex = Array.from(bytes.slice(0,16), byte => byte.toString(16).padStart(2, '0')).join('');
+  return [hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join('-');
+}
+
+export async function receiptImage(file) {
+  checkReceiptSize(file);
+  if (file.type === 'image/svg+xml' || !/^(?:image\/(?:jpeg|jpg|pjpeg|png|webp|avif|heic|heif|bmp|x-ms-bmp)|application\/octet-stream|)$/i.test(file.type))
+    throw Error('Choose a JPEG, PNG or WebP image, or take a screenshot of the receipt.');
+  const bytes = new Uint8Array(await file.slice(0, 16).arrayBuffer());
+  const header = String.fromCharCode(...bytes);
+  if (!(bytes[0] === 255 && bytes[1] === 216 || header.startsWith('\x89PNG') ||
+        header.startsWith('RIFF') && header.slice(8,12) === 'WEBP' ||
+        header.slice(4,8) === 'ftyp' || header.startsWith('BM')))
+    throw Error('Unrecognized receipt image. Export a JPEG or PNG, or use a screenshot.');
+  let picture;
+  try {
+    picture = await createImageBitmap(file, {imageOrientation: 'from-image'});
+  } catch {
+    const url = URL.createObjectURL(file);
+    try {
+      picture = new Image();
+      picture.src = url;
+      await picture.decode();
+    } catch {
+      throw Error('This browser cannot read the picture. For HEIC or damaged files, export a JPEG or take a screenshot.');
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+  try {
+    const scale = Math.min(1, 3000 / Math.max(picture.width, picture.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(picture.width * scale));
+    canvas.height = Math.max(1, Math.round(picture.height * scale));
+    const context = canvas.getContext('2d');
+    context.fillStyle = '#fff';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(picture, 0, 0, canvas.width, canvas.height);
+    return canvas;
+  } finally {
+    picture.close?.();
+  }
+}
+
+export function receiptReader() {
+  let worker, stopped = false, rejectStopped;
+  const interrupted = new Promise((resolve, reject) => { rejectStopped = reject; });
+  interrupted.catch(() => {});
+  function stop() {
+    stopped = true;
+    rejectStopped(Error('Receipt reading stopped. Retry or enter the details manually.'));
+    if (worker) { void worker.terminate().catch(() => {}); worker = null; }
+  }
+  async function read(image, mode = '6') {
+    if (stopped) throw Error('Receipt reader stopped. Choose the receipt again.');
+    const timer = setTimeout(stop, 45000);
+    try {
+      return await Promise.race([interrupted, (async () => {
+        if (!worker) {
+          const {default: engine} = await import('https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.esm.min.js');
+          if (stopped) throw Error('Receipt reading stopped.');
+          const created = await engine.createWorker('eng', 1, {errorHandler: stop});
+          if (stopped) { await created.terminate(); throw Error('Receipt reading stopped.'); }
+          worker = created;
+        }
+        await worker.setParameters({tessedit_pageseg_mode: String(mode)});
+        return (await worker.recognize(image)).data.text;
+      })()]);
+    } finally { clearTimeout(timer); }
+  }
+  return {read, stop};
+}
+
+export async function captureReceipt(root, upload, onCapture, status) {
+  const dialog = document.createElement('dialog');
+  dialog.className = 'gc-result-dialog';
+  dialog.setAttribute('aria-label', 'Scan receipt');
+  dialog.innerHTML = '<video autoplay playsinline muted aria-label="Receipt camera preview" style="width:100%;max-height:60vh;object-fit:contain"></video><p role="status">Allow camera access and position the full receipt in view.</p><div class="gc-actions"><button type="button" class="btn" data-capture disabled>Take photo</button><button type="button" class="btn outline" data-upload>Choose image</button><button type="button" class="btn outline" data-close>Cancel</button></div>';
+  root.append(dialog);
+  const video = dialog.querySelector('video');
+  const shutter = dialog.querySelector('[data-capture]');
+  let stream, closed = false;
+  const observer = new MutationObserver(() => { if (!root.isConnected) close(); });
+  function close() {
+    closed = true;
+    observer.disconnect();
+    window.removeEventListener('pagehide', close);
+    stream?.getTracks().forEach(track => track.stop());
+    video.srcObject = null;
+    dialog.remove();
+  }
+  observer.observe(document.body, {subtree:true, childList:true});
+  window.addEventListener('pagehide', close);
+  dialog.addEventListener('cancel', close);
+  dialog.querySelector('[data-close]').onclick = close;
+  dialog.querySelector('[data-upload]').onclick = () => { close(); upload.click(); };
+  shutter.onclick = async () => {
+    shutter.disabled = true;
+    try {
+      const canvas = document.createElement('canvas');
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      canvas.getContext('2d').drawImage(video, 0, 0);
+      const photo = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.95));
+      if (!photo) throw Error();
+      if (closed) return;
+      close();
+      onCapture(photo);
+    } catch {
+      if (!closed) { shutter.disabled = false; status('Capture failed. Take another photo or choose an image.'); }
+    }
+  };
+  dialog.showModal();
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({audio:false, video:{facingMode:{ideal:'environment'}, width:{ideal:1920}, height:{ideal:1440}}});
+    if (closed || !root.isConnected) { close(); return; }
+    video.srcObject = stream;
+    await video.play();
+    shutter.disabled = !video.videoWidth;
+  } catch {
+    if (closed) return;
+    stream?.getTracks().forEach(track => track.stop());
+    video.hidden = true;
+    dialog.querySelector('p').textContent = 'Camera unavailable. Allow camera access in your browser, or choose an existing receipt image.';
+  }
+}

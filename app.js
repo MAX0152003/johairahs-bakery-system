@@ -1,6 +1,7 @@
 import {gcashOverviewMarkup,mountGCashOverview} from './gcash-overview-v106.mjs?v=122';
 import {workspaceFor,pagesFor,homeFor,operationCounts} from './workspace-v104.mjs?v=105';
-import {gcashPage,mountGCash} from './gcash-v103.js?v=125';
+import {gcashPage,mountGCash,captureUnverifiedDraft,restoreUnverifiedDraft} from './gcash-v103.js?v=126';
+import {checkReceiptSize,receiptImage,receiptReader,supplierDraftId} from './receipt-media-v126.mjs';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.90.1';
 import {validGtin, barcodeEquivalent, canonicalPack, verifyCandidate, prepareProductPhoto, prepareOnlineCatalogPhoto, catalogRepairProfile} from './product-tools.js?v=102';
 import {CATEGORY_ORDER,categoryOf,groupCatalog,suggestCategory,bestCatalogDisplay} from './catalog-tools.js?v=100';
@@ -968,7 +969,7 @@ function bindSmartOperations(){
  bindSmartExpiry();
  bindPhotoCorrectionHistory();
 }
-function receiptsPage(){let selected=state.purchases.find(x=>x.id===state.selectedPurchase)||state.purchases.find(x=>x.status==='draft');if(selected)state.selectedPurchase=selected.id;let items=selected?state.purchaseItems.filter(x=>x.purchase_id===selected.id):[];return `<div class="grid2"><section class="panel"><div class="sectiontop"><h2>Supplier receipts</h2><span class="tag">${state.purchases.length} receipts</span></div><div class="notice">OCR-assisted extraction is optional and must be reviewed. Enter the <b>verified sellable-piece count</b>, not just the case quantity. Only posting a receipt updates inventory.</div><form id="addReceipt"><div class="formgrid"><div class="field"><label>Supplier</label><select name="supplier_id" required><option value="">Select supplier</option>${options(state.suppliers)}</select></div><div class="field"><label>Receipt date</label><input type="date" name="purchased_on" value="${new Date().toLocaleDateString('en-CA')}" required/></div><div class="field"><label>Receipt / Invoice no.</label><input name="invoice_no" placeholder="Optional but recommended"/></div><div class="field"><label>Photo or PDF (optional)</label><input type="file" name="receipt" accept="image/png,image/jpeg,image/webp,application/pdf"/></div></div><button class="btn" ${state.suppliers.length?'':'disabled'}>Save draft receipt</button></form>${state.suppliers.length?'':'<p class="muted">Create a supplier first.</p>'}<div class="divider"></div><h3 style="margin-bottom:10px">Recent receipts</h3>${state.purchases.map(p=>`<div class="cartline"><div><b>${html(state.suppliers.find(s=>s.id===p.supplier_id)?.name||'Supplier')}</b><br><span class="muted">${fmtDate(p.purchased_on)} · ${html(p.invoice_no||'No invoice')} · ${peso(p.total_cost)}</span></div><div class="actions"><span class="tag ${p.status==='posted'?'ok':'warn'}">${p.status}</span><button class="btn outline small" data-purchase="${p.id}">View</button></div></div>`).join('')||empty('No receipts yet','Create a draft to get started.')}</section><section class="panel"><div class="sectiontop"><h2>Receipt review</h2>${selected?`<span class="tag ${selected.status==='posted'?'ok':'warn'}">${html(selected.status)}</span>`:''}</div>${selected?`<p class="muted">${html(state.suppliers.find(s=>s.id===selected.supplier_id)?.name||'')} · ${fmtDate(selected.purchased_on)}</p>${selected.receipt_path?`<button class="btn outline small" style="margin-top:12px" data-openreceipt="${selected.id}">View uploaded receipt</button>`:''}<div class="divider"></div>${selected.ocr_text?`<details><summary class="link">View OCR text (verify carefully)</summary><pre style="white-space:pre-wrap;overflow:auto;max-height:240px;font-size:12px">${html(selected.ocr_text)}</pre></details><div class="divider"></div>`:''}${selected.ocr_text&&selected.status==='draft'?receiptOcrSuggestions(selected):''}${selected.status==='draft'?`<form id="addPurchaseItem"><div class="field"><label>Matched product</label><select required name="product_id"><option value="">Choose product</option>${options(state.products.filter(p=>p.active!==false))}</select></div><div class="formgrid"><div class="field"><label>Verified sellable units</label><input type="number" min="1" step="1" name="quantity" required placeholder="e.g. 80"/></div><div class="field"><label>Total line cost (₱)</label><input type="number" min="0" step="0.01" name="line_cost" required placeholder="1015.00"/></div></div>${packagingWorksheet()}<button class="btn light">+ Add reviewed item</button></form>`:''}<div class="divider"></div><h3>Receipt items</h3>${items.map(x=>`<div class="cartline"><div><b>${html(productBy(x.product_id)?.name||x.description)}</b><br><span class="muted">${x.quantity} sellable units · ${peso(Number(x.line_cost)/x.quantity)}/unit${receiptPackagingDetails(x)}</span></div><div><b>${peso(x.line_cost)}</b>${selected.status==='draft'?`<br><button class="btn outline small" data-deleteitem="${x.id}">Remove</button>`:''}</div></div>`).join('')||empty('No receipt items','Add products with verified quantities.')}<div class="total"><span>Total:</span><span>${peso(items.reduce((s,x)=>s+Number(x.line_cost),0))}</span></div>${selected.status==='draft'?`<button class="btn" id="postPurchase" ${items.length?'':'disabled'}>✓ Approve & add stock</button>`:''}`:empty('Choose a receipt','Upload or create a draft on the left.')}</section></div>`}
+function receiptsPage(){let selected=state.purchases.find(x=>x.id===state.selectedPurchase)||state.purchases.find(x=>x.status==='draft');if(selected)state.selectedPurchase=selected.id;let items=selected?state.purchaseItems.filter(x=>x.purchase_id===selected.id):[];return `<div class="grid2"><section class="panel"><div class="sectiontop"><h2>Supplier receipts</h2><span class="tag">${state.purchases.length} receipts</span></div><div class="notice">OCR-assisted extraction is optional and must be reviewed. Enter the <b>verified sellable-piece count</b>, not just the case quantity. Only posting a receipt updates inventory.</div><form id="addReceipt"><div class="formgrid"><div class="field"><label>Supplier</label><select name="supplier_id" required><option value="">Select supplier</option>${options(state.suppliers)}</select></div><div class="field"><label>Receipt date</label><input type="date" name="purchased_on" value="${new Date().toLocaleDateString('en-CA')}" required/></div><div class="field"><label>Receipt / Invoice no.</label><input name="invoice_no" placeholder="Optional but recommended"/></div><div class="field"><label>Photo or PDF (optional)</label><input type="file" name="receipt" accept="image/*,.heic,.heif,.pdf,application/pdf"/><button type="button" class="btn outline" id="supplierCamera">Take photo</button><input type="file" name="cameraReceipt" accept="image/*" capture="environment" hidden/><small id="receiptFileNotice" role="status"></small></div></div><button class="btn" ${state.suppliers.length?'':'disabled'}>Save draft receipt</button></form>${state.suppliers.length?'':'<p class="muted">Create a supplier first.</p>'}<div class="divider"></div><h3 style="margin-bottom:10px">Recent receipts</h3>${state.purchases.map(p=>`<div class="cartline"><div><b>${html(state.suppliers.find(s=>s.id===p.supplier_id)?.name||'Supplier')}</b><br><span class="muted">${fmtDate(p.purchased_on)} · ${html(p.invoice_no||'No invoice')} · ${peso(p.total_cost)}</span></div><div class="actions"><span class="tag ${p.status==='posted'?'ok':'warn'}">${p.status}</span><button class="btn outline small" data-purchase="${p.id}">View</button></div></div>`).join('')||empty('No receipts yet','Create a draft to get started.')}</section><section class="panel"><div class="sectiontop"><h2>Receipt review</h2>${selected?`<span class="tag ${selected.status==='posted'?'ok':'warn'}">${html(selected.status)}</span>`:''}</div>${selected?`<p class="muted">${html(state.suppliers.find(s=>s.id===selected.supplier_id)?.name||'')} · ${fmtDate(selected.purchased_on)}</p>${selected.receipt_path?`<button class="btn outline small" style="margin-top:12px" data-openreceipt="${selected.id}">View uploaded receipt</button>`:''}<div class="divider"></div>${selected.ocr_text?`<details><summary class="link">View OCR text (verify carefully)</summary><pre style="white-space:pre-wrap;overflow:auto;max-height:240px;font-size:12px">${html(selected.ocr_text)}</pre></details><div class="divider"></div>`:''}${selected.ocr_text&&selected.status==='draft'?receiptOcrSuggestions(selected):''}${selected.status==='draft'?`<form id="addPurchaseItem"><div class="field"><label>Matched product</label><select required name="product_id"><option value="">Choose product</option>${options(state.products.filter(p=>p.active!==false))}</select></div><div class="formgrid"><div class="field"><label>Verified sellable units</label><input type="number" min="1" step="1" name="quantity" required placeholder="e.g. 80"/></div><div class="field"><label>Total line cost (₱)</label><input type="number" min="0" step="0.01" name="line_cost" required placeholder="1015.00"/></div></div>${packagingWorksheet()}<button class="btn light">+ Add reviewed item</button></form>`:''}<div class="divider"></div><h3>Receipt items</h3>${items.map(x=>`<div class="cartline"><div><b>${html(productBy(x.product_id)?.name||x.description)}</b><br><span class="muted">${x.quantity} sellable units · ${peso(Number(x.line_cost)/x.quantity)}/unit${receiptPackagingDetails(x)}</span></div><div><b>${peso(x.line_cost)}</b>${selected.status==='draft'?`<br><button class="btn outline small" data-deleteitem="${x.id}">Remove</button>`:''}</div></div>`).join('')||empty('No receipt items','Add products with verified quantities.')}<div class="total"><span>Total:</span><span>${peso(items.reduce((s,x)=>s+Number(x.line_cost),0))}</span></div>${selected.status==='draft'?`<button class="btn" id="postPurchase" ${items.length?'':'disabled'}>✓ Approve & add stock</button>`:''}`:empty('Choose a receipt','Upload or create a draft on the left.')}</section></div>`}
 function comparePage(){let map={};state.purchaseItems.forEach(i=>{let p=state.purchases.find(x=>x.id===i.purchase_id);if(!p||p.status!=='posted')return;let key=i.product_id;map[key]??=[];map[key].push({supplier:state.suppliers.find(s=>s.id===p.supplier_id)?.name||'Unknown',date:p.purchased_on,price:Number(i.line_cost)/i.quantity,qty:i.quantity})});let groups=Object.entries(map).map(([id,items])=>({product:productBy(id),items:items.sort((a,b)=>String(b.date).localeCompare(String(a.date)))})).filter(x=>x.product);return `<div class="notice">Based on your <b>recorded purchase history</b>, not live quotations. Costs are normalized per sellable unit; check product variants before comparing suppliers.</div><section class="panel"><div class="sectiontop"><h2>Supplier cost comparisons</h2><span class="tag">${groups.length} tracked products</span></div>${groups.map(({product,items})=>{let best=[...items].sort((a,b)=>a.price-b.price)[0],current=items[0],prev=items[1],change=prev&&prev.price?((current.price-prev.price)/prev.price*100):null;return `<div class="subtle" style="margin-bottom:12px"><div class="sectiontop"><div><b>${html(product.name)}</b><div class="muted">Last recorded: ${fmtDate(current.date)}</div></div><div class="right"><b>${peso(current.price)}/piece</b><div class="muted">Latest purchase</div></div></div><div class="sectiontop"><span class="muted">Lowest recorded: <b>${html(best.supplier)}</b> (${peso(best.price)}/piece)</span><span class="tag ${change!==null&&change>0?'warn':'ok'}">${change===null?'First purchase':(change>0?'+':'')+change.toFixed(1)+'%'}</span></div></div>`}).join('')||empty('No supplier history','Post at least one receipt to begin tracking purchase costs.')}</section>`}
 function salesPage(){const f=financials();return `<div class="cards"><div class="card kpi"><span>Net revenue</span><strong>${peso(f.revenue)}</strong></div><div class="card kpi"><span>Gross profit</span><strong class="green">${peso(f.gross)}</strong></div><div class="card kpi"><span>Completed transactions</span><strong>${state.sales.length}</strong></div><div class="card kpi"><span>Gross margin</span><strong>${f.revenue?(f.gross/f.revenue*100).toFixed(1)+'%':'—'}</strong></div></div><section class="panel"><div class="sectiontop"><h2>Sales ledger</h2><span class="tag">Actual recorded transactions</span></div>${salesTable(state.sales)}</section>`}
 function salesTable(list){return list.length?`<div class="sales-grid">${list.map(s=>{
@@ -2151,8 +2152,50 @@ function render(){
 }
 function form(f){return Object.fromEntries(new FormData(f).entries())}
 async function task(fn){if(state.busy)return;state.busy=true;try{await fn()}catch(e){warn(errorMsg(e))}finally{state.busy=false}}
-async function createReceipt(el){const f=form(el);let path=null,ocr='';let file=el.querySelector('input[type=file]').files[0];if(file){if(file.size>10485760)throw Error('Receipt file must be under 10 MB');const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,'_');path=`${state.user.id}/${Date.now()}-${safe}`;let uploaded=await db.storage.from('supplier-receipts').upload(path,file,{upsert:false});if(uploaded.error)throw uploaded.error;if(file.type.startsWith('image/')){try{warn('Running OCR on image...');const {createWorker}=await import('https://esm.sh/tesseract.js@6.0.1');const worker=await createWorker('eng');const result=await worker.recognize(file);ocr=result.data.text;await worker.terminate()}catch(e){warn('Image saved, but OCR could not complete. Enter items manually.')}}}
-const {data,error}=await db.from('purchases').insert({supplier_id:f.supplier_id,invoice_no:f.invoice_no.trim()||null,purchased_on:f.purchased_on,receipt_path:path,ocr_text:ocr,status:'draft',created_by:state.user.id}).select().single();if(error)throw error;state.selectedPurchase=data.id;warn('Receipt saved as draft. Verify each item before posting.',true);await load()}
+const receiptAttempts=new WeakMap();
+async function createReceipt(el){
+ if(state.offline||!navigator.onLine)throw Error('Offline. Keep the original receipt and upload it after reconnecting.');
+ const values=form(el),file=el.elements.cameraReceipt.files[0]||el.elements.receipt.files[0];
+ let attempt=receiptAttempts.get(el);
+ const id=file?await supplierDraftId(state.user.id,values,file):attempt&&!attempt.file?attempt.id:crypto.randomUUID();
+ if(attempt?.id!==id){
+  attempt={id,file,path:null,ocr:''};
+  receiptAttempts.set(el,attempt);
+ }
+ const prior=await db.from('purchases').select('id').eq('id',id).maybeSingle();
+ if(prior.error)throw prior.error;
+ if(prior.data){state.selectedPurchase=id;warn('This receipt already has a draft or posted record.',true);await load();return}
+ if(file&&!attempt.uploaded){
+  checkReceiptSize(file);
+  let attachment=file,extension='pdf',canvas;
+  if(String.fromCharCode(...new Uint8Array(await file.slice(0,5).arrayBuffer()))==='%PDF-'){
+   if(file.size>10485760)throw Error('Choose a PDF under 10 MB.');
+   attachment=file.slice(0,file.size,'application/pdf');
+  }else{
+   canvas=await receiptImage(file);
+   const originalTypes={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'};
+   if(file.size<=10485760&&originalTypes[file.type])extension=originalTypes[file.type];
+   else{
+    extension='jpg';
+    attachment=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.88));
+    if(!attachment||attachment.size>10485760)throw Error('Use a smaller image or a screenshot.');
+   }
+  }
+  attempt.path=state.user.id+'/'+attempt.id+'.'+extension;
+  const uploaded=await db.storage.from('supplier-receipts').upload(attempt.path,attachment,{upsert:false});
+  if(uploaded.error&&!['409','Duplicate','ResourceAlreadyExists'].includes(String(uploaded.error.statusCode||uploaded.error.error)))throw uploaded.error;
+  attempt.uploaded=true;
+  if(canvas){
+   const reader=receiptReader();
+   try{warn('Reading receipt…');attempt.ocr=await reader.read(canvas);if(!attempt.ocr.trim())attempt.ocr=await reader.read(canvas,'11')}
+   catch{warn('Image uploaded. Enter unreadable items manually.')}
+   finally{reader.stop();canvas.width=canvas.height=1}
+  }
+ }
+ const {data,error}=await db.from('purchases').insert({id:attempt.id,supplier_id:values.supplier_id,invoice_no:values.invoice_no.trim()||null,purchased_on:values.purchased_on,receipt_path:attempt.path,ocr_text:attempt.ocr,status:'draft',created_by:state.user.id}).select().single();
+ if(error)throw error;
+ state.selectedPurchase=data.id;warn('Receipt saved as draft. Verify each item before posting.',true);await load();
+}
 
 async function searchExternal(q=state.search,refresh=false){
  q=String(q||'').trim().slice(0,90);
@@ -2931,7 +2974,15 @@ $('#openMobileMenu')?.addEventListener('click',()=>{state.mobileNavOpen=true;con
 bindAutomaticCategory($('#addProduct'));bindBrandAutocomplete($('#addProduct'));
 $('#addProduct')?.addEventListener('submit',e=>{e.preventDefault();let f=form(e.currentTarget);task(async()=>{let {error}=await db.from('products').insert({name:f.name.trim(),sku:f.sku.trim(),barcode:f.barcode.trim()||null,brand:f.brand.trim()||null,...productCategoryFields(f),unit:f.unit,pack_size:f.pack_size.trim()||null,description:f.description.trim()||null,selling_price:Number(f.price),aliases:f.aliases.split(',').map(s=>s.trim()).filter(Boolean),image_url:f.image_url.trim()||null});if(error)throw error;warn('Product added',true);await load()})});
 $('#addSupplier')?.addEventListener('submit',e=>{e.preventDefault();let f=form(e.currentTarget);task(async()=>{let{error}=await db.from('suppliers').insert({name:f.name.trim(),phone:f.phone.trim()||null,notes:f.notes.trim()||null});if(error)throw error;warn('Supplier added',true);await load()})});
-$('#addReceipt')?.addEventListener('submit',e=>{e.preventDefault();const f=e.currentTarget;task(()=>createReceipt(f))});
+const receiptForm=$('#addReceipt');
+if(receiptForm){
+ const upload=receiptForm.elements.receipt,camera=receiptForm.elements.cameraReceipt;
+ $('#supplierCamera').onclick=()=>camera.click();
+ for(const picker of [upload,camera])picker.onchange=()=>{
+  if(picker.files.length){(picker===camera?upload:camera).value='';$('#receiptFileNotice').textContent=picker.files[0].name}
+ };
+ receiptForm.onsubmit=event=>{event.preventDefault();task(()=>createReceipt(receiptForm))};
+}
  bindReceiptPackaging();
 $('#addPurchaseItem')?.addEventListener('submit',e=>{
   e.preventDefault();const el=e.currentTarget,f=form(el);
@@ -3175,23 +3226,41 @@ if('serviceWorker' in navigator){
   if(updatedController)return;
   updatedController=true;
   // Avoid interrupting a form submission, active scanner or open popup.
-  if(document.visibilityState==='visible'&&!document.querySelector('dialog[open],.modalcover')){
+  if(document.visibilityState==='visible'&&!state.busy&&!document.querySelector('form,dialog[open],.modalcover')){
    window.location.reload();
   }
  });
- navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'})
-  .then(registration=>registration.update().catch(()=>{}))
-  .catch(()=>{});
 }
+let interruptedReceipt=null,receiptExpiry;
+function discardInterruptedReceipt(){interruptedReceipt=null;clearTimeout(receiptExpiry)}
+window.addEventListener('pagehide',discardInterruptedReceipt);
 window.addEventListener('offline',()=>{
  if(!state.profile)return;
  clearTimeout(onlineTimer);onlineController?.abort();
+ const wasReceipt=['gcash','receipts'].includes(state.page);
+ if(state.page==='gcash'){
+  discardInterruptedReceipt();
+  const draft=captureUnverifiedDraft($('#gcVerify'));
+  if(draft){
+   interruptedReceipt={user:state.user.id,draft};
+   receiptExpiry=setTimeout(discardInterruptedReceipt,15*60*1000);
+  }
+ }
  state.offline=true;if(state.page!=='checkout')state.page='lookup';state.externalResults=[];state.externalLoading=false;state.externalError='';state.referenceIndex=null;
  scanSavedMessage='';render();
+ if(wasReceipt)warn(interruptedReceipt?'Offline · Pending verification. Keep this tab open to resume the form after reconnecting.':'Offline. Keep the receipt and check history before retrying online.');
 });
 window.addEventListener('online',()=>{
  cutoutRetryAt.clear();cutoutRetryCount.clear();observeCatalogPhotos();pumpCatalogCutouts();
- if(state.profile&&state.offline)refreshAuth().then(()=>{observeCatalogPhotos();pumpCatalogCutouts();void syncOfflineSales()}).catch(()=>{});
+ if(state.profile&&state.offline)refreshAuth().then(()=>{
+  if(!state.offline&&interruptedReceipt){
+   const {user,draft}=interruptedReceipt;discardInterruptedReceipt();
+   if(state.profile&&state.user?.id===user&&state.page==='lookup'){
+    state.page='gcash';render();restoreUnverifiedDraft($('#gcashModule'),draft);
+   }
+  }
+  observeCatalogPhotos();pumpCatalogCutouts();void syncOfflineSales();
+ }).catch(()=>{});
  else if(state.profile)void syncOfflineSales();
 });
 if(!configured)render();else{
@@ -3211,6 +3280,7 @@ if(!configured)render();else{
  })();
  db.auth.onAuthStateChange((event)=>{
   if(event!=='SIGNED_OUT')return;
+  discardInterruptedReceipt();
   onlineController?.abort();clearTimeout(onlineTimer);clearScanPhoto();
   state.user=null;state.profile=null;state.search='';state.lookup=null;state.cart=[];state.externalResults=[];state.externalQuery='';
   scanSavedMessage='';externalStatus='';render();

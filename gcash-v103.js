@@ -1,3 +1,4 @@
+import {captureReceipt, receiptImage, receiptReader} from './receipt-media-v126.mjs';
 
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const peso=c=>'₱'+(Number(c)/100).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -194,6 +195,37 @@ export function bankReceiptFields(text){
 
 export function receiptScanFields(text,dotGroups=[]){return bankReceiptFields(text)||{...receiptFields(text),...receiptIdentity(text,dotGroups)}}
 
+export function mergeReceiptReadings(readings,fields){
+ const result={};
+ for(const field of fields){
+  const values=new Set(readings.map(reading=>reading[field]).filter(Boolean));
+  if(field==='bank'&&values.size>1)throw Error('Receipt providers disagree. Check the original.');
+  result[field]=values.size===1?[...values][0]:'';
+ }
+ return result;
+}
+
+export function captureUnverifiedDraft(form){
+ if(!form||form.closest('[data-gc-panel]')?.hidden)return null;
+ const values=Object.fromEntries(new FormData(form));
+ if(!values.ref&&!values.amount)return null;
+ return {values,timeRequired:form.elements.time.required};
+}
+
+export function restoreUnverifiedDraft(root,draft){
+ const form=root?.querySelector('#gcVerify');
+ if(!form)return;
+ root.querySelector('[data-gc-tab="verify"]')?.click();
+ for(const [name,value] of Object.entries(draft.values)){
+  const field=form.elements.namedItem(name);
+  if(field?.type==='checkbox')field.checked=value==='on';
+  else if(field)field.value=value;
+ }
+ form.elements.time.required=draft.timeRequired;
+ root.querySelector('#gcReceiptDetails').open=Boolean(draft.values.bank);
+ root.querySelector('#gcNotice').textContent='Connection restored. Review the pending receipt and select Verify transaction.';
+}
+
 export function fixedFeeCents(cents){return cents<=0?0:cents<=50000?1500:Math.ceil(cents/100000)*2000}
 const manilaTime=value=>{if(!/^\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d)?$/.test(value))throw Error('Enter the transaction date and time in Philippine time');return new Date(value+'+08:00').toISOString()};
 const money=value=>{if(!/^\d+(?:\.\d{1,2})?$/.test(String(value)))throw Error('Enter an exact amount');const [a,b='']=String(value).split('.');return Number(a)*100+Number(b.padEnd(2,'0'))};
@@ -325,7 +357,8 @@ export function parseIncomingHistory(text){
   if(!incoming||outgoing){result.skipped++;continue;}
   const refs=[...new Set([...chunk.matchAll(/\b(?:ref(?:erence)?\.?\s*(?:no\.?|number|#)?|transaction\s*(?:reference(?:\s+number)?|id))[\s:#.-]*([A-Z0-9]{8,40})(?![A-Z0-9])/gi)].map(m=>historyRef(m[1])).filter(Boolean))];
   const f=receiptFields(chunk);
-  const ref=f.ref&&/^\d+$/.test(f.ref)?f.ref:refs.length===1?refs[0]:'';
+  const candidates=new Set([f.ref,...refs].filter(Boolean));
+  const ref=candidates.size===1?[...candidates][0]:'';
   add(ref,historyAmount(f.amount),historyTime(f.time));
  }
  return result;
@@ -340,7 +373,7 @@ export function reconcileHistoryRows(rows){
 }
 async function historyFileText(file,readImage){
  const name=file.name.toLowerCase();
- if(file.type.startsWith('image/')||/\.(png|jpe?g|webp|heic|heif|bmp)$/i.test(name))return [await readImage(file)];
+ if(file.type.startsWith('image/')||/\.(png|jpe?g|webp|heic|heif|bmp|avif)$/i.test(name))return [await readImage(await receiptImage(file))];
  if(/\.(csv|txt)$/.test(name)||['text/csv','text/plain'].includes(file.type))return [await file.text()];
  if(name.endsWith('.pdf')||file.type==='application/pdf'){
   // PDF.js runs in the browser. Document bytes stay on the device.
@@ -354,7 +387,7 @@ async function historyFileText(file,readImage){
     const page=await pdf.getPage(i),tc=await page.getTextContent();
     let text='',lastY=null;
     for(const item of tc.items){if(typeof item.str!=='string')continue;const y=item.transform?.[5];if(lastY!==null&&Math.abs(y-lastY)>4)text+='\n';text+=item.str+(item.hasEOL?'\n':' ');lastY=y;}
-    if(text.trim().length<40){const view=page.getViewport({scale:1.5}),canvas=document.createElement('canvas');canvas.width=Math.ceil(view.width);canvas.height=Math.ceil(view.height);await page.render({canvasContext:canvas.getContext('2d'),viewport:view}).promise;text=await readImage(canvas);canvas.width=canvas.height=1;}
+    if(text.trim().length<40){const unit=page.getViewport({scale:1}),view=page.getViewport({scale:Math.min(1.5,2600/Math.max(unit.width,unit.height))}),canvas=document.createElement('canvas');canvas.width=Math.ceil(view.width);canvas.height=Math.ceil(view.height);await page.render({canvasContext:canvas.getContext('2d'),viewport:view}).promise;text=await readImage(canvas);canvas.width=canvas.height=1;}
     pages.push(text);page.cleanup();
    }
    return pages;
@@ -363,7 +396,7 @@ async function historyFileText(file,readImage){
  throw Error('Unsupported file. Use CSV, TXT, PDF or a picture.');
 }
 function mountHistoryImporter({root,get,rpc,refresh}){
- let draft=[],busyImport=false;
+ let draft=[],busyImport=false,importMode=null;
  const notice=msg=>{if(root.isConnected)get('gcImportNotice').textContent=msg;};
  const render=()=>{
   if(!root.isConnected)return;
@@ -371,12 +404,14 @@ function mountHistoryImporter({root,get,rpc,refresh}){
   el.innerHTML=draft.length?'<div class="gc-import-review"><h3>Review extracted incoming payments</h3><p class="muted">Select only records you recognize from your own GCash history.</p>'+draft.map((r,i)=>'<label class="gc-import-row"><input type="checkbox" data-import-index="'+i+'" '+(r.selected?'checked':'')+' '+(r.done?'disabled':'')+'><span><b>'+esc(r.ref)+'</b><small>'+esc(dateLabel(manilaTime(r.time)))+'</small>'+(r.message?'<small>'+esc(r.message)+'</small>':'')+'</span><strong>'+peso(money(r.amount))+'</strong></label>').join('')+'<label class="gc-check"><input type="checkbox" id="gcImportTest"> Test records only</label><label class="gc-check"><input type="checkbox" id="gcImportConfirm"> I verified that selected records are incoming payments in my own GCash history (or are test records).</label><button type="button" class="btn" id="gcImportSave" disabled>Save selected transactions</button></div>':'';
   if(!draft.length)return;
   const save=get('gcImportSave'),confirmBox=get('gcImportConfirm');
+  if(importMode!==null){get('gcImportTest').checked=importMode;get('gcImportTest').disabled=true;}
   const update=()=>{save.disabled=busyImport||!confirmBox.checked||!draft.some(r=>r.selected&&!r.done)};
   el.querySelectorAll('[data-import-index]').forEach(b=>b.onchange=()=>{draft[+b.dataset.importIndex].selected=b.checked;update()});
   confirmBox.onchange=update;
   save.onclick=async()=>{
    if(busyImport||!confirmBox.checked)return;
    const test=get('gcImportTest').checked;
+   importMode=test;
    busyImport=true;update();el.querySelectorAll('input').forEach(b=>b.disabled=true);
    let saved=0,failed=0;
    try{
@@ -394,10 +429,13 @@ function mountHistoryImporter({root,get,rpc,refresh}){
   const files=[...event.target.files||[]];event.target.value='';
   if(!files.length||busyImport)return;
   if(files.length>10||files.some(f=>f.size>15*1024*1024)){notice('Choose up to 10 files, each under 15 MB.');return;}
-  busyImport=true;draft=[];render();let worker=null,all=[],skipped=0,incomplete=0,errors=[];
-  const readImage=async img=>{
-   if(!worker){const {createWorker}=await import('https://esm.sh/tesseract.js@6.0.1');worker=await createWorker('eng');await worker.setParameters({tessedit_pageseg_mode:'6'});}
-   return (await worker.recognize(img)).data.text;
+  busyImport=true;draft=[];importMode=null;render();let all=[],skipped=0,incomplete=0,errors=[];
+  const readImage=async image=>{
+   const reader=receiptReader();
+   try{
+    const first=await reader.read(image);
+    return first.trim()?first:await reader.read(image,'11');
+   }finally{reader.stop()}
   };
   try{
    for(let i=0;i<files.length;i++){
@@ -409,13 +447,13 @@ function mountHistoryImporter({root,get,rpc,refresh}){
    const r=reconcileHistoryRows(all);if(r.rows.length>100){notice('More than 100 transactions detected. Split the history into smaller files.');return;}
    draft=r.rows.map(x=>({...x,selected:true,done:false}));
    notice(draft.length+' incoming records ready for review · '+skipped+' non-incoming or unknown · '+incomplete+' incomplete · '+r.conflicts.length+' conflicting references excluded.'+(errors.length?' '+errors.join(' | '):'')+(!draft.length?' Upload history containing reference, exact amount and date/time.':''));
-  }finally{if(worker)try{await worker.terminate()}catch{}busyImport=false;render();}
+  }finally{busyImport=false;render();}
  }
  get('gcHistoryFiles').onchange=upload;get('gcHistoryPhotos').onchange=upload;
 }
 
 export function gcashPage(isOwner,workspace='admin'){
- return '<section class="panel gcash-panel" id="gcashModule"><div class="gc-head"><h2>GCash Validator</h2><span class="tag">Pilot · no live payouts</span></div><p class="gc-pilot-note">Test mode · Live cash release disabled.</p><div id="gcReceivingAccount" class="gc-receiving-account">Loading receiving account…</div>'+ (isOwner?'<div class="gc-tabs" role="group" aria-label="GCash sections"><button type="button" class="gc-tab" data-gc-tab="verify">Verify</button><button type="button" class="gc-tab" data-gc-tab="status">Status</button><button type="button" class="gc-tab" data-gc-tab="history">History</button><button type="button" class="gc-tab" data-gc-tab="settings">Settings</button></div>':'')+'<div id="gcNotice" role="status" aria-live="polite"></div><div data-gc-panel="verify"><div class="gc-actions"><label class="btn outline">Scan receipt<input type="file" id="gcCamera" accept="image/*" capture="environment" hidden></label><label class="btn outline">Upload receipt<input type="file" id="gcUpload" accept="image/*" hidden></label></div><form id="gcVerify">'+input('ref','Reference number','maxlength="40" autocapitalize="characters" autocomplete="off"')+input('amount','Amount (₱)','type="number" min="0.01" step="0.01"')+input('time','Receipt date & time (Philippine time)','type="datetime-local" step="1"',false)+'<details class="gc-receipt-extra" id="gcReceiptDetails"><summary>Receipt details · bank verification</summary>'+input('recipientName','Recipient name on receipt (supporting)','maxlength="100" autocomplete="off"',false)+input('recipientNumber','GCash number / masked destination','type="tel" inputmode="tel" maxlength="20" autocomplete="off"',false)+'<label class="gc-field">Receipt provider<select name="bank"><option value="">GCash / manual</option><option value="landbank">LandBank InstaPay</option><option value="gotyme">GoTyme InstaPay</option></select></label>'+input('backupRef','Sending bank reference (optional)','maxlength="40"',false)+input('traceId','Trace ID (optional)','maxlength="12"',false)+input('destinationWallet','Destination wallet / provider (required for bank receipts)','maxlength="40"',false)+'<small class="muted">GCash: name and number are supporting information only; date/time checked if available. LandBank: InstaPay reference, amount, date/time, GCash wallet and full destination number. GoTyme: reference, amount, date/time, GCash provider and matching last four digits. Bank names, backup references and trace IDs are supporting details only.</small></details><p class="muted gc-required-hint">Reference and exact transferred amount come first. For bank receipts, also complete the transaction date/time and destination details.</p>'+'<label class="gc-check"><input type="checkbox" name="test"> Test transaction only</label><button class="btn">Verify transaction</button></form><div id="gcResult" role="status" aria-live="polite"></div><dialog id="gcResultDialog" class="gc-result-dialog" aria-labelledby="gcResultTitle"><div id="gcDialogContent"></div></dialog></div>'+
+ return '<section class="panel gcash-panel" id="gcashModule"><div class="gc-head"><h2>GCash Validator</h2><span class="tag">Pilot · no live payouts</span></div><p class="gc-pilot-note">Test mode · Live cash release disabled.</p><div id="gcReceivingAccount" class="gc-receiving-account">Loading receiving account…</div>'+ (isOwner?'<div class="gc-tabs" role="group" aria-label="GCash sections"><button type="button" class="gc-tab" data-gc-tab="verify">Verify</button><button type="button" class="gc-tab" data-gc-tab="status">Status</button><button type="button" class="gc-tab" data-gc-tab="history">History</button><button type="button" class="gc-tab" data-gc-tab="settings">Settings</button></div>':'')+'<div id="gcNotice" role="status" aria-live="polite"></div><div data-gc-panel="verify"><div class="gc-actions"><button type="button" class="btn outline" data-pick="gcCamera">Scan receipt</button><input type="file" id="gcCamera" accept="image/*" capture="environment" hidden><button type="button" class="btn outline" data-pick="gcUpload">Upload receipt</button><input type="file" id="gcUpload" accept="image/*,.heic,.heif,.avif" hidden><button type="button" class="btn outline" id="gcRetry" hidden>Retry scan</button></div><form id="gcVerify">'+input('ref','Reference number','maxlength="40" autocapitalize="characters" autocomplete="off"')+input('amount','Amount (₱)','type="number" min="0.01" step="0.01"')+input('time','Receipt date & time (Philippine time)','type="datetime-local" step="1"',false)+'<details class="gc-receipt-extra" id="gcReceiptDetails"><summary>Receipt details · bank verification</summary>'+input('recipientName','Recipient name on receipt (supporting)','maxlength="100" autocomplete="off"',false)+input('recipientNumber','GCash number / masked destination','type="tel" inputmode="tel" maxlength="20" autocomplete="off"',false)+'<label class="gc-field">Receipt provider<select name="bank"><option value="">GCash / manual</option><option value="landbank">LandBank InstaPay</option><option value="gotyme">GoTyme InstaPay</option></select></label>'+input('backupRef','Sending bank reference (optional)','maxlength="40"',false)+input('traceId','Trace ID (optional)','maxlength="12"',false)+input('destinationWallet','Destination wallet / provider (required for bank receipts)','maxlength="40"',false)+'<small class="muted">GCash: name and number are supporting information only; date/time checked if available. LandBank: InstaPay reference, amount, date/time, GCash wallet and full destination number. GoTyme: reference, amount, date/time, GCash provider and matching last four digits. Bank names, backup references and trace IDs are supporting details only.</small></details><p class="muted gc-required-hint">Reference and exact transferred amount come first. For bank receipts, also complete the transaction date/time and destination details.</p>'+'<label class="gc-check"><input type="checkbox" name="test"> Test transaction only</label><button class="btn">Verify transaction</button></form><div id="gcResult" role="status" aria-live="polite"></div><dialog id="gcResultDialog" class="gc-result-dialog" aria-labelledby="gcResultTitle"><div id="gcDialogContent"></div></dialog></div>'+
  (isOwner?'<div data-gc-panel="status" hidden><div class="gc-toolbar"><h3>Transaction status</h3><button type="button" class="btn outline small" id="gcRefresh">Refresh</button></div><label class="gc-check"><input type="checkbox" id="gcTestFilter"> Show test transactions</label><div id="gcSummary"></div><div id="gcIncoming"></div><div id="gcReports"></div>'+historyImportMarkup()+'</div><div data-gc-panel="history" hidden><div class="gc-toolbar"><h3>Transaction history</h3><button type="button" class="btn outline small" id="gcExport">Export local archive</button></div><p class="muted">Recent server records and completed claims saved on this device.</p><div class="gc-history-controls"><input id="gcSearchHistory" aria-label="Search transaction reference" placeholder="Search reference" autocapitalize="characters"><select id="gcHistoryFilter" aria-label="Filter transaction status"><option value="all">All statuses</option><option value="pending">Pending</option><option value="unclaimed">Unclaimed</option><option value="reserved">Processing</option><option value="claimed">Claimed</option></select><label class="gc-check"><input type="checkbox" id="gcHistoryTest"> Test only</label></div><div id="gcHistory"></div></div><div data-gc-panel="settings" hidden><details class="gc-owner" open><summary>Automatic service fees</summary><div class="gc-fee-schedule"><b>Fixed service fee</b><div><span>₱500 and below</span><strong>₱15</strong></div><div><span>₱500.01–₱1,000</span><strong>₱20</strong></div><div><span>₱1,000.01–₱2,000</span><strong>₱40</strong></div><div><span>₱2,000.01–₱3,000</span><strong>₱60</strong></div><small>Above ₱500, ₱20 per started ₱1,000. Calculated on the server.</small></div></details><details class="gc-owner"><summary>Automatic GCash import</summary><p>Existing connection keys are preserved. Key generation and rotation are not available here to protect your automations. SMS and notification imports remain pending until you verify the actual payment. Never send your MPIN or OTP.</p><p><a href="/gcash-setup.html" target="_blank" rel="noopener">Integration setup guide</a></p></details></div>':'')+'</section>';
 }
 export function mountGCash({db,isOwner,userId,workspace='admin'}){
@@ -474,29 +512,30 @@ export function mountGCash({db,isOwner,userId,workspace='admin'}){
   if(!dialog.open)dialog.showModal();
  }
 
- let verifySequence=0;
+ let verifySequence=0,scanSequence=0,activeReader=null,lastFile=null,receivingAccount=null;
  const verify=get('gcVerify');
- verify.addEventListener('input',()=>{verifySequence++;get('gcResult').replaceChildren();closeResult()});
- verify.onsubmit=e=>{e.preventDefault();busy(verify,async()=>{
+ verify.addEventListener('input',()=>{
+  verifySequence++;get('gcResult').replaceChildren();closeResult();
+  if(activeReader){scanSequence++;activeReader.stop();activeReader=null;verify.querySelector('button').disabled=false;status('Review your entries before verification.')}
+ });
+ verify.onsubmit=e=>{e.preventDefault();if(activeReader)return;busy(verify,async()=>{
   const seq=++verifySequence,f=formData(verify),p=params(f);
   const contact={p_contact_name:cleanMaskedRecipient(f.recipientName||''),p_contact_number:(f.recipientNumber||'').trim(),p_bank:f.bank||'',p_backup_ref:(f.backupRef||'').trim().toUpperCase(),p_trace_id:(f.traceId||'').trim(),p_wallet:(f.destinationWallet||'').trim()};
   const result=await rpc('gcash_verify_bank_receipt',{...p,...contact});
-  if(!root.isConnected||seq!==verifySequence)return;
+  if(!root.isConnected||!navigator.onLine||seq!==verifySequence)return;
   show(result,p,contact);
  })};
 
 
- let scanSequence=0;let receivingAccount=null;
-
+ root.querySelectorAll('[data-pick]').forEach(button=>button.onclick=()=>{
+  if(button.dataset.pick==='gcCamera'&&navigator.mediaDevices?.getUserMedia&&matchMedia('(pointer: fine)').matches){
+   void captureReceipt(root,get('gcUpload'),scan,status);
+  }else get(button.dataset.pick).click();
+ });
  // Recognize the blue GCash confirmation layout and ignore its footer and blank space.
  async function receiptCanvases(file){
-  let bmp;try{bmp=await createImageBitmap(file)}catch{
-   const url=URL.createObjectURL(file);try{bmp=await new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=url});}finally{URL.revokeObjectURL(url)}
-  }
+  const bmp=await receiptImage(file);
   const w=bmp.width,h=bmp.height,probe=document.createElement('canvas');probe.width=60;probe.height=100;const pc=probe.getContext('2d',{willReadFrequently:true});pc.drawImage(bmp,0,0,60,100);const pixels=pc.getImageData(0,0,60,100).data;
-  const blue=(x,y)=>{const i=(y*60+x)*4;return pixels[i+2]>130&&pixels[i+2]>pixels[i]+55&&pixels[i+2]>pixels[i+1]+30};
-  let edge=0;for(let y=5;y<90;y+=5)if(blue(1,y)&&blue(58,y))edge++;
-  let white=0;for(let y=12;y<47;y+=5){const i=(y*60+30)*4;if(Math.min(pixels[i],pixels[i+1],pixels[i+2])>195)white++}
   const bounds=gcashCardBounds(pixels,60,100);const layout=h>w*1.1&&Boolean(bounds);
   let photo=null;if(!layout){const p=document.createElement('canvas');p.width=120;p.height=200;const ctx=p.getContext('2d',{willReadFrequently:true});ctx.drawImage(bmp,0,0,120,200);photo=photographedReceiptBounds(ctx.getImageData(0,0,120,200).data,120,200)}
   const canvasFor=(region,boost=true)=>{const [l,t,r,b]=region,x=Math.floor(w*l),y=Math.floor(h*t),cw=Math.max(1,Math.ceil(w*r)-x),ch=Math.max(1,Math.ceil(h*b)-y);const scale=Math.min(2.5,(boost?2200:800)/Math.max(cw,ch));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(cw*scale));canvas.height=Math.max(1,Math.round(ch*scale));const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bmp,x,y,cw,ch,0,0,canvas.width,canvas.height);if(boost){const d=ctx.getImageData(0,0,canvas.width,canvas.height);for(let i=0;i<d.data.length;i+=4){const v=.299*d.data[i]+.587*d.data[i+1]+.114*d.data[i+2];const c=Math.max(0,Math.min(255,(v-128)*1.4+128));d.data[i]=d.data[i+1]=d.data[i+2]=c}ctx.putImageData(d,0,0)}return canvas};
@@ -508,51 +547,63 @@ export function mountGCash({db,isOwner,userId,workspace='admin'}){
     const d=nameCanvas.getContext('2d',{willReadFrequently:true}).getImageData(0,0,nameCanvas.width,nameCanvas.height);
     return {first:canvasFor(region(-.03,-.03,1.03,1.06)),fallback:canvasFor([0,0,1,1]),refStrip:canvasFor(region(0,.72,.65,1.05)),timeStrip:canvasFor(region(-.02,.57,1.04,1.10)),header:canvasFor(region(.12,.08,.88,.44)),dots:receiptDotGroups(d.data,nameCanvas.width,nameCanvas.height)};
    }
-   if(!layout)return {first:canvasFor([0,0,1,1]),fallback:canvasFor([0,0,1,1]),timeStrip:canvasFor([.02,.28,.98,.98]),dots:[]};
+   if(!layout){const full=canvasFor([0,0,1,1]);return {first:full,fallback:full,timeStrip:canvasFor([.02,.28,.98,.98]),dots:[]}}
    const {top,bottom,left,right}=bounds,H=bottom-top;
    const region=(l,t,r,b)=>[l,Math.max(0,top+H*t),r,Math.min(1,top+H*b)];
    const nameCanvas=canvasFor(region(.19,.045,.81,.155),false);
    const d=nameCanvas.getContext('2d',{willReadFrequently:true}).getImageData(0,0,nameCanvas.width,nameCanvas.height);
    const dots=receiptDotGroups(d.data,nameCanvas.width,nameCanvas.height);
    return {first:canvasFor(region(left,.025,right,.87)),fallback:canvasFor(region(left,0,right,1)),refStrip:canvasFor(region(.055,.51,.60,.72)),timeStrip:canvasFor(region(.05,.43,.96,.89)),header:canvasFor(region(.15,.035,.85,.24)),dots};
-  }finally{bmp.close?.()}
+  }finally{bmp.width=bmp.height=1}
  }
- for(const id of ['gcCamera','gcUpload'])get(id).onchange=async e=>{
-  const file=e.target.files?.[0];if(!file)return;
+ for(const id of ['gcCamera','gcUpload'])get(id).onchange=event=>{
+  const file=event.target.files?.[0];event.target.value='';
+  if(file)void scan(file);
+ };
+ get('gcRetry').onclick=()=>{if(lastFile)void scan(lastFile)};
+ async function scan(file){
+  activeReader?.stop();
+  lastFile=file;
+  get('gcRetry').hidden=true;
   const seq=++scanSequence,current=()=>root.isConnected&&seq===scanSequence;verifySequence++;
   const fields=['ref','amount','time','recipientName','recipientNumber','bank','backupRef','traceId','destinationWallet'],submit=verify.querySelector('button');
   for(const key of fields){verify.elements[key].value='';verify.elements[key].removeAttribute('data-ocr-filled')}
+  verify.elements.time.required=false;
   get('gcResult').replaceChildren();closeResult();get('gcReceiptDetails').open=false;
-  if(file.size>10000000){status('Use an image under 10 MB');e.target.value='';submit.disabled=false;return;}
-  let worker;submit.disabled=true;
+  const reader=receiptReader();activeReader=reader;submit.disabled=true;
   try{
-   status('Reading GCash or bank transfer receipt…');
-   const {createWorker}=await import('https://esm.sh/tesseract.js@6.0.1');worker=await createWorker('eng');
-   let images;try{images=await receiptCanvases(file)}catch{images={first:file,fallback:null}}
-   await worker.setParameters({tessedit_pageseg_mode:'6'});
-   const first=await worker.recognize(images.first);if(!current())return;
-   let f=receiptScanFields(first.data.text,images.dots||[]);const times=[f.time];
-   if(['ref','amount','time','recipientName','recipientNumber'].some(k=>!f[k])&&images.fallback){
-    try{await worker.setParameters({tessedit_pageseg_mode:'11'});const second=await worker.recognize(images.fallback);const extra=receiptScanFields(second.data.text,images.dots||[]);times.push(extra.time);if(extra.bank&&!f.bank)f=extra;else for(const k of fields){if(f[k]&&extra[k]&&f[k]!==extra[k]){if(k==='ref'||k==='amount'||k==='time')f[k]='';}else if(!f[k]&&extra[k])f[k]=extra[k]}}catch{}
-   }
+   status('Reading receipt… You can enter the details manually.');
+   const images=await receiptCanvases(file);
    if(!current())return;
-   // Retry the narrow receipt regions independently to avoid column-order OCR errors.
-   if((images.refStrip||images.timeStrip)&&(!f.ref||!f.time||!f.recipientName||!f.recipientNumber)){
-    for(const [region,keys,psm] of [[images.refStrip,['ref'],6],[images.timeStrip,['time'],6],[images.header,['recipientName','recipientNumber'],6]]){
-     if(!region||!keys.some(k=>!f[k]))continue;
-     try{await worker.setParameters({tessedit_pageseg_mode:String(psm)});const raw=(await worker.recognize(region)).data.text;const extra=receiptScanFields(raw,images.dots||[]);if(keys.includes('time'))times.push(receiptTimestamp(raw,{seconds:Boolean(f.bank)}));for(const k of keys){if(!f[k]&&extra[k])f[k]=extra[k]}}catch{}
+   const readings=[];
+   const collect=async(image,mode,keys)=>{
+    const raw=await reader.read(image,mode);
+    const found=receiptScanFields(raw,images.dots||[]);
+    readings.push(keys?Object.fromEntries(keys.map(key=>[key,found[key]])):found);
+   };
+   try{await collect(images.first,'6')}catch(error){if(!current())throw error}
+   if(!current())return;
+   await collect(images.fallback,'11').catch(error=>{if(!readings.length)throw error});
+   if(!current())return;
+   const f=mergeReceiptReadings(readings,fields),times=readings.map(reading=>reading.time);
+   for(const [region,keys] of [[images.refStrip,['ref']],[images.header,['recipientName','recipientNumber']]]){
+    if(region&&keys.some(key=>!f[key])){
+     await collect(region,'6',keys).catch(()=>{});
      if(!current())return;
     }
    }
+   Object.assign(f,mergeReceiptReadings(readings,fields));
    if(!mergeReceiptTimestamp(times)){
     // Sparse text and single-line OCR on the enlarged timestamp band; no guessed dates.
     if(images.timeStrip)for(const mode of ['11','7']){
      if(!current())return;
-     try{await worker.setParameters({tessedit_pageseg_mode:mode});const raw=(await worker.recognize(images.timeStrip)).data.text;times.push(receiptTimestamp(raw,{seconds:Boolean(f.bank)}));}catch{}
+     try{const raw=await reader.read(images.timeStrip,mode);times.push(receiptTimestamp(raw,{seconds:Boolean(f.bank)}));}catch{}
      if(mergeReceiptTimestamp(times))break;
     }
    }
+   if(!current())return;
    f.time=mergeReceiptTimestamp(times);
+   verify.elements.time.required=!f.time&&times.filter(Boolean).length>1;
    if(!f.bank&&f.recipientName&&f.recipientNumber){
     const corrected=normalizeRegisteredMask(f.recipientName,f.recipientNumber,receivingAccount);
     if(corrected!==f.recipientName)f.recipientName=corrected;
@@ -560,12 +611,12 @@ export function mountGCash({db,isOwner,userId,workspace='admin'}){
    for(const k of fields){const el=verify.elements[k];if(f[k]&&!el.value){el.value=f[k];if(el.value)el.dataset.ocrFilled='1'}}
    
    // Keep optional details compact after scanning; staff can expand whenever needed.
-   get('gcReceiptDetails').open=false;
+   get('gcReceiptDetails').open=Boolean(f.bank);
    const missing=['ref','amount'].filter(k=>!verify.elements[k].value).map(k=>k==='ref'?'reference number':'amount');
    status(missing.length?'Enter unreadable required fields: '+missing.join(', ')+'.':!verify.elements.time.value?'Reference and amount ready. Date/time unreadable or conflicting; check the receipt and enter it.':'Reference, amount and date/time ready. Verify transaction.');
-  }catch{if(current())status('OCR unavailable or image unreadable. Enter reference and amount manually.')}
-  finally{if(worker)try{await worker.terminate()}catch{}if(current())submit.disabled=false;e.target.value=''}
- };
+  }catch(error){if(current())status((error.message||'Unable to read image.')+' Retry the scan or enter the details manually.')}
+  finally{reader.stop();if(current()){activeReader=null;submit.disabled=Boolean(verify.dataset.busy);get('gcRetry').hidden=false}}
+ }
 
  function renderStatus(){
   if(!root.isConnected||!isOwner)return;
