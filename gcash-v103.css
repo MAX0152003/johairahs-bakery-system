@@ -6,3 +6,5 @@
 .gc-fee-schedule{border:1px solid #e5dbce;border-radius:12px;padding:12px;display:grid;gap:8px}.gc-fee-schedule>div{display:flex;justify-content:space-between;gap:12px}.gc-fee-schedule small{color:#756757;font-size:12px}.gcash-panel input[data-ocr-filled="1"]{border-color:#709a7b!important}
 
 .gc-receipt-extra{border:1px solid #e5dbce;border-radius:12px;padding:10px 12px}.gc-receipt-extra summary{cursor:pointer;font-weight:650;min-height:30px}.gc-receipt-extra .gc-field{margin-top:10px}.gc-required-hint,.gc-time-warning{font-size:12px}.gc-time-warning{color:#885320}
+
+.gc-receiving-account{padding:10px 12px;background:#f2ede4;border-radius:10px;font-size:13px;overflow-wrap:anywhere;color:#49392c}
