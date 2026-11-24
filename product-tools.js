@@ -218,14 +218,46 @@ export function isolateCatalogPixels(input,w,h){
  const spread=i=>Math.max(pixels[i*4],pixels[i*4+1],pixels[i*4+2])-minAt(i);
  if(edge.filter(i=>pixels[i*4+3]<24).length/edge.length<.15){
   const pale=edge.filter(i=>minAt(i)>=208&&spread(i)<=28);
-  if(pale.length/edge.length<.50)return {ok:false,reason:'complex-background'};
-  const values=pale.map(minAt).sort((a,b)=>a-b),floor=Math.max(195,values[Math.floor(values.length*.25)]-22);
+  let matches;
+  if(pale.length/edge.length>=.50){
+   const values=pale.map(minAt).sort((a,b)=>a-b),floor=Math.max(195,values[Math.floor(values.length*.25)]-22);
+   matches=i=>minAt(i)>=floor&&spread(i)<=32;
+  }else{
+   const bins=new Map();
+   for(const i of edge){const k=i*4;if(pixels[k+3]<24)continue;
+    const key=[pixels[k]>>4,pixels[k+1]>>4,pixels[k+2]>>4].join(',');
+    const bin=bins.get(key)||[0,0,0,0];bin[0]++;for(let c=0;c<3;c++)bin[c+1]+=pixels[k+c];bins.set(key,bin);
+   }
+   const best=[...bins.values()].sort((a,b)=>b[0]-a[0])[0];
+   if(!best)return {ok:false,reason:'complex-background'};
+   const color=best.slice(1).map(v=>v/best[0]);
+   const close=(i,t)=>{const k=i*4;return Math.hypot(pixels[k]-color[0],pixels[k+1]-color[1],pixels[k+2]-color[2])<=t};
+   if(edge.filter(i=>close(i,40)).length/edge.length<.65)return {ok:false,reason:'complex-background'};
+   matches=i=>close(i,42);
+  }
+  // Detect the first narrow, continuous border on each side. Stop at
+  // the first gap so a separate advertisement cannot be mistaken for it.
+  const line=(vertical,far)=>{
+   const cross=vertical?w:h,along=vertical?h:w,limit=Math.max(1,Math.floor(cross*.07));
+   let last=-1,first=-1;
+   for(let d=0;d<limit;d++){
+    const at=far?cross-1-d:d;let hits=0;
+    for(let k=0;k<along;k++){const i=vertical?k*w+at:at*w+k;if(pixels[i*4+3]>=24&&!matches(i))hits++}
+    if(hits/along>.76){if(first<0)first=d;last=d}
+    else if(first>=0)break;
+   }
+   return first>=0&&last-first+1<=Math.max(3,cross*.025)?last+1:0;
+  };
+  const frame=[line(true,false),line(true,true),line(false,false),line(false,true)];
   const visited=new Uint8Array(n),queue=new Int32Array(n);let head=0,tail=0;
   const visit=i=>{
-   if(visited[i])return;
-   if(pixels[i*4+3]>=24&&(minAt(i)<floor||spread(i)>32))return;
+   if(visited[i]||(pixels[i*4+3]>=24&&!matches(i)))return;
    visited[i]=1;queue[tail++]=i;
   };
+  if(frame.every(Boolean)){
+   const [l,r,t,b]=frame;
+   for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(x<l||x>=w-r||y<t||y>=h-b)pixels[(y*w+x)*4+3]=0;
+  }
   for(const i of edge)visit(i);
   while(head<tail){
    const i=queue[head++],x=i%w,y=(i/w)|0;
@@ -235,20 +267,47 @@ export function isolateCatalogPixels(input,w,h){
   if(tail/n<.045||tail/n>.988)return {ok:false,reason:'uncertain-background'};
   for(let i=0;i<n;i++)if(visited[i])pixels[i*4+3]=0;
  }
- let left=w,top=h,right=-1,bottom=-1,solid=0,central=0;
- for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-  const i=(y*w+x)*4;if(pixels[i+3]<32)continue;
-  solid++;if(x>w*.15&&x<w*.85&&y>h*.15&&y<h*.85)central++;
+ // Rank connected silhouettes, excluding detached badges and thin frames.
+ const labels=new Int32Array(n),queue=new Int32Array(n),parts=[];
+ for(let start=0;start<n;start++){
+  if(labels[start]||pixels[start*4+3]<32)continue;
+  const id=parts.length+1;let head=0,tail=0,l=w,t=h,r=-1,b=-1,central=0;
+  const visit=i=>{if(!labels[i]&&pixels[i*4+3]>=32){labels[i]=id;queue[tail++]=i}};
+  visit(start);
+  while(head<tail){
+   const i=queue[head++],x=i%w,y=(i/w)|0;
+   l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y);
+   if(x>w*.12&&x<w*.88&&y>h*.12&&y<h*.88)central++;
+   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if((dx||dy)&&x+dx>=0&&x+dx<w&&y+dy>=0&&y+dy<h)visit(i+dy*w+dx);
+  }
+  const pw=r-l+1,ph=b-t+1,fill=tail/(pw*ph);
+  const frame=(pw>w*.70&&ph>h*.70&&fill<.15);
+  const strip=(pw>ph*9&&ph<h*.12)||(ph>pw*9&&pw<w*.12);
+  const score=frame||strip?0:tail*(.5+.5*central/tail)*Math.min(1,fill/.32);
+  parts.push({id,l,t,r,b,pw,ph,area:tail,central,score});
+ }
+ const ranked=parts.filter(p=>p.score>0).sort((a,b)=>b.score-a.score),main=ranked[0];
+ if(!main||main.area<Math.max(50,n*.009)||main.pw<8||main.ph<8||main.central/main.area<.20)return {ok:false,reason:'uncertain-product'};
+ const keep=new Set([main.id]);
+ for(const p of ranked.slice(1)){
+  if(p.area<Math.max(32,main.area*.045))continue;
+  const overlapX=Math.max(0,Math.min(p.r,main.r)-Math.max(p.l,main.l)+1);
+  const gapY=Math.max(0,p.t-main.b-1,main.t-p.b-1);
+  if(p.b<main.t&&overlapX>=Math.min(p.pw,main.pw)*.75&&p.pw<=main.pw*1.12&&gapY<=Math.max(3,main.ph*.055)&&p.area<main.area*.40){keep.add(p.id);continue}
+  if(p.score>main.score*.70)return {ok:false,reason:'multiple-products'};
+ }
+ let left=w,top=h,right=-1,bottom=-1;
+ for(let i=0;i<n;i++){
+  if(!keep.has(labels[i])){pixels[i*4+3]=0;continue}
+  const x=i%w,y=(i/w)|0;
   left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);
  }
  const pw=right-left+1,ph=bottom-top+1;
- if(solid<Math.max(50,n*.009)||pw<8||ph<8||central/solid<.20)return {ok:false,reason:'uncertain-product'};
+ if(pw>=w*.98&&ph>=h*.98&&main.area/n>.90)return {ok:false,reason:'opaque-card'};
  const pad=Math.max(2,Math.round(Math.max(pw,ph)*.025)),x=Math.max(0,left-pad),y=Math.max(0,top-pad);
  const width=Math.min(w,right+pad+1)-x,height=Math.min(h,bottom+pad+1)-y;
  const out=new Uint8ClampedArray(width*height*4);
- for(let row=0;row<height;row++){
-  const off=((y+row)*w+x)*4;out.set(pixels.subarray(off,off+width*4),row*width*4);
- }
+ for(let row=0;row<height;row++){const off=((y+row)*w+x)*4;out.set(pixels.subarray(off,off+width*4),row*width*4)}
  return {ok:true,pixels:out,width,height,reason:'transparent-trimmed'};
 }
 export async function prepareOnlineCatalogPhoto(blob){

@@ -95,7 +95,7 @@ module.exports=async(req,res)=>{
  try{const raw=String(req.query?.url||'');if(raw.length>2048)throw Error('too long');url=new URL(raw);if(!trustedProductPhoto(url))throw Error('untrusted')}catch{return reply(400,'Untrusted image address')}
  const wantsCutout=String(req.query?.cutout||'')==='1';
  if(wantsCutout&&!sharp)return reply(503,'Browser photo processing available');
- const key=(wantsCutout?'cutout-v97:':'original:')+url.href,existing=cache.get(key);
+ const key=(wantsCutout?'cutout-v98:':'original:')+url.href,existing=cache.get(key);
  if(existing&&existing.expires>Date.now())return send(res,existing);
  try{
   const rawKey='original:'+url.href;
