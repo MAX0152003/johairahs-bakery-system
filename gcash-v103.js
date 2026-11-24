@@ -201,7 +201,7 @@ export function gcashCounts(rows,test=false){
  for(const r of selected){totals[gcashStatus(r)]++;if(r.verified)totals.received+=Number(r.amount_cents)||0;if(r.verified&&r.claim_state==='claimed')totals.fees+=Number(r.fee_cents)||0}
  return totals;
 }
-export function gcashStatusTiles(n){return [['Total Received Money',peso(n.received),'total'],['Verified Received',n.verified_count,'count'],['Claimed Fees',peso(n.fees),'money'],['Unclaimed',n.unclaimed,'count'],['Claimed',n.claimed,'count']];}
+export function gcashStatusTiles(n){return [['Total Received Money',peso(n.received),'total'],['Total Claimed Money',n.claimed_money==null?'—':peso(n.claimed_money),'money'],['Claimed Fees',peso(n.fees),'money'],['Unclaimed',n.unclaimed,'count'],['Claimed',n.claimed,'count']];}
 export function gcashCycleLabel(n){const d=v=>new Date(v).toLocaleDateString('en-PH',{timeZone:'Asia/Manila',month:'short',day:'numeric',year:'numeric'});return d(n.cycle_start)+' – '+d(new Date(Date.parse(n.cycle_end)-1))+' · Resets '+d(n.cycle_end)+' at 12:00 AM (PH time)';}
 const statusLabels={pending:'Pending confirmation',unclaimed:'Verified · Unclaimed',reserved:'Claim in progress',claimed:'Claimed'};
 const dateLabel=value=>value?new Date(value).toLocaleString('en-PH',{timeZone:'Asia/Manila',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'Date not confirmed';
