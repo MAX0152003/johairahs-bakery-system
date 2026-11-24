@@ -25,3 +25,14 @@
 
 /* V118: date/time is a primary visible field, including iOS native inputs. */
 #gcVerify>.gc-field:has(input[name="time"]){min-width:0;max-width:100%;margin:0}#gcVerify input[name="time"]{color:#30261e;background:#fff;display:block;min-height:46px;width:100%;max-width:100%;min-width:0;box-sizing:border-box;border-radius:10px;border:1px solid #d8cbbd;-webkit-appearance:none;appearance:none;font-size:16px}#gcVerify input[name="time"]::-webkit-date-and-time-value{text-align:left;margin:0;min-width:0;color:#30261e}
+
+/* V119: strong status colors, visible diagnostics and compact mobile dialog. */
+.gc-result-dialog[data-tone=green]{--gc-status:#17643d;--gc-tint:#e4f4e9;--gc-border:#b0d6bd}
+.gc-result-dialog[data-tone=yellow]{--gc-status:#805900;--gc-tint:#fff1be;--gc-border:#e7c45c}
+.gc-result-dialog[data-tone=red]{--gc-status:#ad302c;--gc-tint:#fce6e4;--gc-border:#e9b3af}
+.gc-result-dialog[data-tone] .gc-popup-icon{background:var(--gc-tint);color:var(--gc-status);border:2px solid var(--gc-border);font-size:42px;line-height:1}
+.gc-result-dialog[data-tone] h2,.gc-result-dialog[data-tone] .gc-popup-amount{color:var(--gc-status)}
+.gc-popup-amount-label{font-size:12px;color:#736457;margin-top:14px}
+.gc-popup-amount-label+.gc-popup-amount{margin-top:3px}
+.gc-popup-reasons{background:var(--gc-tint);border:1px solid var(--gc-border);border-radius:12px;color:var(--gc-status);padding:12px;margin:14px 0;text-align:left;overflow-wrap:anywhere}
+.gc-popup-reasons h3{font-size:14px;margin:0 0 7px}.gc-popup-reasons ul{padding-left:19px;margin:0;display:grid;gap:6px;font-size:13px;line-height:1.45}
