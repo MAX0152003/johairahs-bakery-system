@@ -9,8 +9,9 @@ test('v95 layout removes image boards and keeps uniform image dimensions',()=>{
  const html=load('index.html');
  const sw=load('sw.js');
  assert.ok(html.includes('/catalog-showcase-v95.css?v=95'));
- assert.ok(html.includes('/app.js?v=95'));
- assert.ok(sw.includes('johairahs-shell-v95'));
+ assert.ok(html.includes('/catalog-photo-fix-v96.css?v=96'));
+ assert.ok(html.includes('/app.js?v=96'));
+ assert.ok(sw.includes('johairahs-shell-v96'));
  assert.ok(sw.includes('/catalog-showcase-v95.css?v=95'));
  assert.equal((css.match(/\{/g)||[]).length,(css.match(/\}/g)||[]).length);
  for(const fragment of [
