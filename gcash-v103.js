@@ -8,6 +8,43 @@ function dateParts(y,m,d){
  y=+y;m=+m;d=+d;if(y<2000||y>2099||m<1||m>12||d<1||d>31)return '';
  const x=new Date(Date.UTC(y,m-1,d));return x.getUTCFullYear()===y&&x.getUTCMonth()===m-1&&x.getUTCDate()===d?y+'-'+pad(m)+'-'+pad(d):'';
 }
+
+// A timestamp must come from the receipt, not the camera clock or today's date.
+export function receiptTimestamp(text,{seconds=false}={}){
+ const s=String(text||'').normalize('NFKC').replace(/\r/g,'').replace(/[–—]/g,'-').replace(/[●∙·•|]/g,' ').replace(/\b([AP])\s*[.\s]*M\.?\b/gi,'$1M');
+ const month='(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)';
+ const dp='(?:'+month+'\\.?\\s*\\d{1,2}\\s*,?\\s*20\\d{2}|\\d{1,2}\\s*'+month+'\\.?\\s*,?\\s*20\\d{2}|20\\d{2}\\s*[-/]\\s*\\d{1,2}\\s*[-/]\\s*\\d{1,2}|\\d{1,2}\\s*[-/]\\s*\\d{1,2}\\s*[-/]\\s*20\\d{2})';
+ const tp='(\\d{1,2})\\s*[:：]\\s*([0-5]\\d)(?:\\s*[:：]\\s*([0-5]\\d))?\\s*(AM|PM)?';
+ const bridge='[\\s,;:.\\-]*?(?:(?:at|time|transaction time|date and time|date/time)\\b[\\s:,.\\-]*)?';
+ const parseDate=x=>{
+  let m=x.match(/^([a-z]+)\.?\s*(\d{1,2})\s*,?\s*(20\d{2})$/i);if(m)return dateParts(m[3],months.indexOf(m[1].toLowerCase().slice(0,3))+1,m[2]);
+  m=x.match(/^(\d{1,2})\s*([a-z]+)\.?\s*,?\s*(20\d{2})$/i);if(m)return dateParts(m[3],months.indexOf(m[2].toLowerCase().slice(0,3))+1,m[1]);
+  x=x.replace(/\s/g,'');m=x.match(/^(20\d{2})[-/](\d{1,2})[-/](\d{1,2})$/);if(m)return dateParts(m[1],m[2],m[3]);
+  m=x.match(/^(\d{1,2})[-/](\d{1,2})[-/](20\d{2})$/);if(m){const a=+m[1],b=+m[2];if(a>12)return dateParts(m[3],b,a);if(b>12||a===b)return dateParts(m[3],a,b);}
+  return '';
+ };
+ const found=[];
+ const add=(d,h,m,sec,ap,index)=>{
+  const date=parseDate(d);h=+h;if(!date||h>23||ap&&(h<1||h>12))return;
+  if(ap)h=h%12+(/^p/i.test(ap)?12:0);
+  const near=s.slice(Math.max(0,index-55),index);
+  const score=/(?:transaction\s+date(?:\s*(?:and|&|\/)\s*time)?|date\s*(?:and|&|\/)\s*time|date)\s*[:.]?\s*$/i.test(near)?2:1;
+  found.push({value:date+'T'+pad(h)+':'+m+(seconds&&sec?':'+sec:''),score});
+ };
+ for(const m of s.matchAll(new RegExp('(?<![A-Za-z0-9])('+dp+')'+bridge+tp+'(?![\\d:])','gi')))add(m[1],m[2],m[3],m[4],m[5],m.index);
+ // Reversed ordering is allowed only when explicitly labeled, avoiding phone status-bar clocks.
+ for(const m of s.matchAll(new RegExp('(?:transaction\\s+time|time)\\s*[:.]?\\s*'+tp+'[\\s,;.-]*(?:transaction\\s+date|date)\\s*[:.]?\\s*('+dp+')','gi')))add(m[5],m[1],m[2],m[3],m[4],m.index);
+ if(!found.length)return '';
+ const best=Math.max(...found.map(x=>x.score)),values=[...new Set(found.filter(x=>x.score===best).map(x=>x.value))];
+ return values.length===1?values[0]:'';
+}
+export function mergeReceiptTimestamp(values){
+ const valid=[...new Set(values.filter(v=>/^\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d)?$/.test(v||'')))];
+ if(!valid.length||new Set(valid.map(v=>v.slice(0,16))).size!==1)return '';
+ const detailed=valid.filter(v=>v.length===19);
+ return detailed.length>1?'':detailed[0]||valid[0];
+}
+
 export function receiptFields(text){
  const s=String(text||'').normalize('NFKC').replace(/\r/g,'').replace(/[–—]/g,'-').replace(/\bRef\s*\.?\s*N[0o]\.?/gi,'Ref No.');
  const refs=new Set();
@@ -18,22 +55,7 @@ export function receiptFields(text){
  for(const m of s.matchAll(/(?:^|\n)[ \t]*(?:amount(?: sent| received| transferred)?|you (?:have )?(?:received|sent)|cash in amount)[ \t:]*\n?[ \t]*(?:PHP[ \t]*|₱[ \t]*|P[ \t]*)?([0-9][0-9,]*(?:\.[0-9]{1,2})?)(?![\d.,])/gi)){const v=amountOf(m[1]);if(v)amounts.add(v)}
  if(!amounts.size)for(const m of s.matchAll(/(?:^|\n)[ \t]*total amount(?: sent| received)?[ \t:]*\n?[ \t]*(?:PHP[ \t]*|₱[ \t]*|P[ \t]*)?([0-9][0-9,]*(?:\.[0-9]{1,2})?)(?![\d.,])/gi)){const v=amountOf(m[1]);if(v)amounts.add(v)}
  if(!amounts.size)for(const m of s.matchAll(/(?:^|\n)[ \t]*(?:PHP|₱|P)[ \t]*([0-9][0-9,]*(?:\.[0-9]{1,2})?)(?![\d.,])[ \t]*(?=\n|$)/gi)){const v=amountOf(m[1]);if(v)amounts.add(v)}
- const candidates=new Set();
- const month=/(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)/.source;
- const datePattern='(?:'+month+'\\.?\\s+\\d{1,2},?\\s+20\\d{2}|\\d{1,2}\\s+'+month+'\\.?,?\\s+20\\d{2}|20\\d{2}[-/]\\d{1,2}[-/]\\d{1,2}|\\d{1,2}[-/]\\d{1,2}[-/]20\\d{2})';
- const timePattern=/(\d{1,2}):(\d{2})(?::(\d{2}))?[ \t]*(a\.?[ \t]*m\.?|p\.?[ \t]*m\.?)?/.source;
- const parseDate=x=>{
-  let m=x.match(/^([a-z]+)\.?\s+(\d{1,2}),?\s+(20\d{2})$/i);if(m)return dateParts(m[3],months.indexOf(m[1].toLowerCase().slice(0,3))+1,m[2]);
-  m=x.match(/^(\d{1,2})\s+([a-z]+)\.?,?\s+(20\d{2})$/i);if(m)return dateParts(m[3],months.indexOf(m[2].toLowerCase().slice(0,3))+1,m[1]);
-  m=x.match(/^(20\d{2})[-/](\d{1,2})[-/](\d{1,2})$/);if(m)return dateParts(m[1],m[2],m[3]);
-  m=x.match(/^(\d{1,2})[-/](\d{1,2})[-/](20\d{2})$/);if(m){const a=+m[1],b=+m[2];if(a>12)return dateParts(m[3],b,a);if(b>12||a===b)return dateParts(m[3],a,b);}
-  return '';
- };
- const parseTime=(h,m,sec,ap)=>{h=+h;m=+m;if(m>59||+sec>59)return '';if(ap){if(h<1||h>12)return '';h=h%12+(/^p/i.test(ap)?12:0)}else if(h>23)return '';return pad(h)+':'+pad(m)};
- for(const match of s.matchAll(new RegExp('\\b('+datePattern+')[ \\t,·|]*(?:\\n[ \\t]*)?(?:at[ \\t]+|Time[ :]+|T)?'+timePattern,'gi'))){
-  const d=parseDate(match[1]),t=parseTime(match[2],match[3],match[4],match[5]);if(d&&t)candidates.add(d+'T'+t);
- }
- return {ref:refs.size===1?[...refs][0]:'',amount:amounts.size===1?[...amounts][0]:'',time:candidates.size===1?[...candidates][0]:''};
+ return {ref:refs.size===1?[...refs][0]:'',amount:amounts.size===1?[...amounts][0]:'',time:receiptTimestamp(s)};
 }
 
 // The mobile number and masked name are receipt-side metadata, not proof of payment.
@@ -166,10 +188,8 @@ export function bankReceiptFields(text){
  const num=dest.match(/(?:\+?63[ \t-]*9|09)(?:[ \t-]*\d){9}(?!\d)/)?.[0]||'';
  const suffix=dest.match(/[•*xX]{3,}[ \t]*(\d{4})(?!\d)/)?.[1]||'';
  const name=bank==='landbank'?dest.split('\n').map(v=>v.trim()).find(v=>/^[\p{L} .'-]{2,80}$/u.test(v)&&!/\bgcash\b/i.test(v))||'':wallet?'GCash':'';
- const time=receiptFields(t).time;
- // The displayed seconds are kept when available without changing the legacy GCash parser.
- const seconds=t.match(/\b\d{1,2}:\d{2}:(\d{2})[ \t]*(?:AM|PM)\b/i)?.[1];
- return {bank,ref:bank==='landbank'?insta:bankRef,backupRef:bank==='landbank'?backup:'',traceId,amount:amount&&Number(amount)>0&&Number(amount)<=1000000?amount:'',time:time&&seconds?time+':'+seconds:time,recipientName:name,recipientNumber:num?normalizeGCashNumber(num):suffix?'•••••••'+suffix:'',destinationWallet:wallet?(bank==='gotyme'&&/G[- ]?Xchange/i.test(dest)?'G-Xchange, Inc (GCash)':'GCash'):''};
+ const time=receiptTimestamp(t,{seconds:true});
+ return {bank,ref:bank==='landbank'?insta:bankRef,backupRef:bank==='landbank'?backup:'',traceId,amount:amount&&Number(amount)>0&&Number(amount)<=1000000?amount:'',time,recipientName:name,recipientNumber:num?normalizeGCashNumber(num):suffix?'•••••••'+suffix:'',destinationWallet:wallet?(bank==='gotyme'&&/G[- ]?Xchange/i.test(dest)?'G-Xchange, Inc (GCash)':'GCash'):''};
 }
 
 export function receiptScanFields(text,dotGroups=[]){return bankReceiptFields(text)||{...receiptFields(text),...receiptIdentity(text,dotGroups)}}
@@ -201,7 +221,7 @@ export function gcashCounts(rows,test=false){
  for(const r of selected){totals[gcashStatus(r)]++;if(r.verified)totals.received+=Number(r.amount_cents)||0;if(r.verified&&r.claim_state==='claimed')totals.fees+=Number(r.fee_cents)||0}
  return totals;
 }
-export function gcashStatusTiles(n){return [['Total Received Money',peso(n.received),'total'],['Total Claimed Money',n.claimed_money==null?'—':peso(n.claimed_money),'money'],['Claimed Fees',peso(n.fees),'money'],['Unclaimed',n.unclaimed,'count'],['Claimed',n.claimed,'count']];}
+export function gcashStatusTiles(n){return [['Total Received Money',peso(n.received),'money'],['Total Unclaimed Money',n.unclaimed_amount==null?'—':peso(n.unclaimed_amount),'money'],['Total Claimed Money',n.claimed_money==null?'—':peso(n.claimed_money),'money'],['Claimed Fees',peso(n.fees),'money'],['Unclaimed',n.unclaimed,'count'],['Claimed',n.claimed,'count']];}
 export function gcashCycleLabel(n){const d=v=>new Date(v).toLocaleDateString('en-PH',{timeZone:'Asia/Manila',month:'short',day:'numeric',year:'numeric'});return d(n.cycle_start)+' – '+d(new Date(Date.parse(n.cycle_end)-1))+' · Resets '+d(n.cycle_end)+' at 12:00 AM (PH time)';}
 const statusLabels={pending:'Pending confirmation',unclaimed:'Verified · Unclaimed',reserved:'Claim in progress',claimed:'Claimed'};
 const dateLabel=value=>value?new Date(value).toLocaleString('en-PH',{timeZone:'Asia/Manila',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'Date not confirmed';
@@ -486,15 +506,15 @@ export function mountGCash({db,isOwner,userId,workspace='admin'}){
     const region=(l,t,r,b)=>[Math.max(0,left+W*l),Math.max(0,top+H*t),Math.min(1,left+W*r),Math.min(1,top+H*b)];
     const nameCanvas=canvasFor(region(.22,.08,.80,.29),false);
     const d=nameCanvas.getContext('2d',{willReadFrequently:true}).getImageData(0,0,nameCanvas.width,nameCanvas.height);
-    return {first:canvasFor(region(-.03,-.03,1.03,1.06)),fallback:canvasFor([0,0,1,1]),refStrip:canvasFor(region(0,.72,.65,1.05)),timeStrip:canvasFor(region(.46,.72,1.04,1.05)),header:canvasFor(region(.12,.08,.88,.44)),dots:receiptDotGroups(d.data,nameCanvas.width,nameCanvas.height)};
+    return {first:canvasFor(region(-.03,-.03,1.03,1.06)),fallback:canvasFor([0,0,1,1]),refStrip:canvasFor(region(0,.72,.65,1.05)),timeStrip:canvasFor(region(-.02,.57,1.04,1.10)),header:canvasFor(region(.12,.08,.88,.44)),dots:receiptDotGroups(d.data,nameCanvas.width,nameCanvas.height)};
    }
-   if(!layout)return {first:canvasFor([0,0,1,1]),fallback:canvasFor([.12,.12,.85,.92]),dots:[]};
+   if(!layout)return {first:canvasFor([0,0,1,1]),fallback:canvasFor([0,0,1,1]),timeStrip:canvasFor([.02,.28,.98,.98]),dots:[]};
    const {top,bottom,left,right}=bounds,H=bottom-top;
    const region=(l,t,r,b)=>[l,Math.max(0,top+H*t),r,Math.min(1,top+H*b)];
    const nameCanvas=canvasFor(region(.19,.045,.81,.155),false);
    const d=nameCanvas.getContext('2d',{willReadFrequently:true}).getImageData(0,0,nameCanvas.width,nameCanvas.height);
    const dots=receiptDotGroups(d.data,nameCanvas.width,nameCanvas.height);
-   return {first:canvasFor(region(left,.035,right,.70)),fallback:canvasFor(region(left,0,right,.83)),refStrip:canvasFor(region(.055,.51,.60,.72)),timeStrip:canvasFor(region(.48,.51,.95,.72)),header:canvasFor(region(.15,.035,.85,.24)),dots};
+   return {first:canvasFor(region(left,.025,right,.87)),fallback:canvasFor(region(left,0,right,1)),refStrip:canvasFor(region(.055,.51,.60,.72)),timeStrip:canvasFor(region(.05,.43,.96,.89)),header:canvasFor(region(.15,.035,.85,.24)),dots};
   }finally{bmp.close?.()}
  }
  for(const id of ['gcCamera','gcUpload'])get(id).onchange=async e=>{
@@ -511,19 +531,28 @@ export function mountGCash({db,isOwner,userId,workspace='admin'}){
    let images;try{images=await receiptCanvases(file)}catch{images={first:file,fallback:null}}
    await worker.setParameters({tessedit_pageseg_mode:'6'});
    const first=await worker.recognize(images.first);if(!current())return;
-   let f=receiptScanFields(first.data.text,images.dots||[]);
+   let f=receiptScanFields(first.data.text,images.dots||[]);const times=[f.time];
    if(['ref','amount','time','recipientName','recipientNumber'].some(k=>!f[k])&&images.fallback){
-    try{await worker.setParameters({tessedit_pageseg_mode:'11'});const second=await worker.recognize(images.fallback);const extra=receiptScanFields(second.data.text,images.dots||[]);if(extra.bank&&!f.bank)f=extra;else for(const k of fields){if(f[k]&&extra[k]&&f[k]!==extra[k]){if(k==='ref'||k==='amount'||k==='time')f[k]='';}else if(!f[k]&&extra[k])f[k]=extra[k]}}catch{}
+    try{await worker.setParameters({tessedit_pageseg_mode:'11'});const second=await worker.recognize(images.fallback);const extra=receiptScanFields(second.data.text,images.dots||[]);times.push(extra.time);if(extra.bank&&!f.bank)f=extra;else for(const k of fields){if(f[k]&&extra[k]&&f[k]!==extra[k]){if(k==='ref'||k==='amount'||k==='time')f[k]='';}else if(!f[k]&&extra[k])f[k]=extra[k]}}catch{}
    }
    if(!current())return;
    // Retry the narrow receipt regions independently to avoid column-order OCR errors.
-   if(images.refStrip&&(!f.ref||!f.time||!f.recipientName||!f.recipientNumber)){
+   if((images.refStrip||images.timeStrip)&&(!f.ref||!f.time||!f.recipientName||!f.recipientNumber)){
     for(const [region,keys,psm] of [[images.refStrip,['ref'],6],[images.timeStrip,['time'],6],[images.header,['recipientName','recipientNumber'],6]]){
-     if(!keys.some(k=>!f[k]))continue;
-     try{await worker.setParameters({tessedit_pageseg_mode:String(psm)});const extra=receiptScanFields((await worker.recognize(region)).data.text,images.dots||[]);for(const k of keys){if(!f[k]&&extra[k])f[k]=extra[k]}}catch{}
+     if(!region||!keys.some(k=>!f[k]))continue;
+     try{await worker.setParameters({tessedit_pageseg_mode:String(psm)});const raw=(await worker.recognize(region)).data.text;const extra=receiptScanFields(raw,images.dots||[]);if(keys.includes('time'))times.push(receiptTimestamp(raw,{seconds:Boolean(f.bank)}));for(const k of keys){if(!f[k]&&extra[k])f[k]=extra[k]}}catch{}
      if(!current())return;
     }
    }
+   if(!mergeReceiptTimestamp(times)){
+    // Sparse text and single-line OCR on the enlarged timestamp band; no guessed dates.
+    if(images.timeStrip)for(const mode of ['11','7']){
+     if(!current())return;
+     try{await worker.setParameters({tessedit_pageseg_mode:mode});const raw=(await worker.recognize(images.timeStrip)).data.text;times.push(receiptTimestamp(raw,{seconds:Boolean(f.bank)}));}catch{}
+     if(mergeReceiptTimestamp(times))break;
+    }
+   }
+   f.time=mergeReceiptTimestamp(times);
    if(!f.bank&&f.recipientName&&f.recipientNumber){
     const corrected=normalizeRegisteredMask(f.recipientName,f.recipientNumber,receivingAccount);
     if(corrected!==f.recipientName)f.recipientName=corrected;
@@ -533,7 +562,7 @@ export function mountGCash({db,isOwner,userId,workspace='admin'}){
    // Keep optional details compact after scanning; staff can expand whenever needed.
    get('gcReceiptDetails').open=false;
    const missing=['ref','amount'].filter(k=>!verify.elements[k].value).map(k=>k==='ref'?'reference number':'amount');
-   status(missing.length?'Enter unreadable required fields: '+missing.join(', ')+'.':!verify.elements.time.value?'Reference and amount ready. Receipt date/time unreadable; enter if available.':'Reference, amount and date/time ready. Verify transaction.');
+   status(missing.length?'Enter unreadable required fields: '+missing.join(', ')+'.':!verify.elements.time.value?'Reference and amount ready. Date/time unreadable or conflicting; check the receipt and enter it.':'Reference, amount and date/time ready. Verify transaction.');
   }catch{if(current())status('OCR unavailable or image unreadable. Enter reference and amount manually.')}
   finally{if(worker)try{await worker.terminate()}catch{}if(current())submit.disabled=false;e.target.value=''}
  };

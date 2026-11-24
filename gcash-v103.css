@@ -50,3 +50,6 @@
 
 /* V122 five-day summary */
 .gc-status-metrics .gc-metric[data-kind="total"]{grid-column:1/-1}.gc-status-metrics .gc-metric[data-kind="total"] strong{font-size:clamp(24px,5vw,34px);color:#276547}.gc-cycle-label{margin:8px 0;font-size:12px}.gc-cycle-carry{font-size:12px;line-height:1.45;border-top:1px solid #e8ded2;padding-top:8px;color:#79552c;overflow-wrap:anywhere}
+
+/* V124: all six GCash metrics align in three two-column rows. */
+.gc-status-metrics .gc-metric[data-kind=money] strong{font-size:clamp(16px,3.8vw,23px)}
