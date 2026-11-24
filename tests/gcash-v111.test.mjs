@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {gcashPage,fixedFeeCents} from '../gcash-v103.js';
+test('result dialog and automatic fees, no account editing fields',()=>{assert.ok(gcashPage(false).includes('gcResultDialog'));assert.ok(gcashPage(true).includes('Automatic service fees'));assert.ok(!gcashPage(true).includes('id="gcSettings"'));assert.ok(!gcashPage(false).includes('gcReports'));assert.equal(fixedFeeCents(300000),6000);});
