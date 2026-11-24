@@ -110,7 +110,31 @@ export function receiptIdentity(text,dotGroups=[]){
  const name=near.map(s=>s.replace(/^(?:recipient(?: name)?|sent to|to|name)\s*:\s*/i,'')).find(s=>s.length>=3&&s.length<=80&&/^[\p{L}\p{M}\s.'’•●*·-]+$/u.test(s)&&/\p{L}/u.test(s)&&!/\b(gcash|amount|reference|payment|transaction|successful|receipt|send money|sent via|success)\b/i.test(s))||'';
  return {recipientName:cleanMaskedRecipient(name,dotGroups),recipientNumber:number};
 }
-export function receiptScanFields(text,dotGroups=[]){return {...receiptFields(text),...receiptIdentity(text,dotGroups)}}
+
+export function bankReceiptFields(text){
+ const t=String(text||'').normalize('NFKC').replace(/\r/g,'').replace(/[●∙·]/g,'•').replace(/\bRef\s*\.?\s*N[0o]\.?/gi,'Ref No.');
+ const bank=/\bMBAGG[A-Z0-9]+|\bLand\s*Bank\b/i.test(t)?'landbank':/\bGo\s*Tyme\b|\bITO[0-9]{8,}/i.test(t)?'gotyme':'';
+ if(!bank)return null;
+ const one=(re,normalize=x=>x.trim())=>{const values=[...new Set([...t.matchAll(re)].map(m=>normalize(m[1])).filter(Boolean))];return values.length===1?values[0]:''};
+ const refPattern=/^[A-Z0-9]{8,40}$/;
+ const norm=x=>{const v=x.replace(/[ \t-]/g,'').toUpperCase();return refPattern.test(v)&&/\d/.test(v)?v:''};
+ const insta=one(/\bInsta\s*Pay[ \t]*\n?[ \t]*Ref(?:erence)?[ .]*(?:No\.?|Number)?[\s:#]*([0-9]{8,24})(?![0-9])/gi,norm);
+ const backup=one(/\bTransaction[ \t]+Reference[ \t]+(?:Number|No\.?)[\s:#]*([A-Z0-9]{8,40})(?![A-Z0-9])/gi,norm);
+ const bankRef=one(/(?:^|\n)[ \t]*Ref(?:erence)?[ .]*(?:No\.?|Number)?[\s:#]*([A-Z0-9]{8,40})(?![A-Z0-9])/gi,norm);
+ const traceId=one(/\bTrace[ \t]+ID[\s:#]*([0-9]{4,12})(?![0-9])/gi);
+ const amount=one(/(?:^|\n)[ \t]*Amount[ \t:]*\n?[ \t]*(?:PHP|₱|P)?[ \t]*([0-9][0-9,]*\.[0-9]{2})(?![0-9.])/gi,x=>Number(x.replace(/,/g,'')).toFixed(2))||one(/(?:^|\n)[ \t]*Transferred[ \t:]*\n?[ \t]*(?:PHP|₱|P)[ \t]*([0-9][0-9,]*\.[0-9]{2})(?![0-9.])/gi,x=>Number(x.replace(/,/g,'')).toFixed(2));
+ const dest=bank==='landbank'?t.match(/\bDestination\s+Account\b([\s\S]{0,220}?)(?=\bAmount\b|\bTransfer Channel\b|$)/i)?.[1]||'':t.match(/(?:^|\n)[ \t]*To\b([\s\S]{0,220}?)(?=\n[ \t]*From\b|\n[ \t]*Amount\b|$)/i)?.[1]||'';
+ const wallet=/\b(?:G\s*Cash|G[- ]?Xchange)\b/i.test(dest);
+ const num=dest.match(/(?:\+?63[ \t-]*9|09)(?:[ \t-]*\d){9}(?!\d)/)?.[0]||'';
+ const suffix=dest.match(/[•*xX]{3,}[ \t]*(\d{4})(?!\d)/)?.[1]||'';
+ const name=bank==='landbank'?dest.split('\n').map(v=>v.trim()).find(v=>/^[\p{L} .'-]{2,80}$/u.test(v)&&!/\bgcash\b/i.test(v))||'':wallet?'GCash':'';
+ const time=receiptFields(t).time;
+ // The displayed seconds are kept when available without changing the legacy GCash parser.
+ const seconds=t.match(/\b\d{1,2}:\d{2}:(\d{2})[ \t]*(?:AM|PM)\b/i)?.[1];
+ return {bank,ref:bank==='landbank'?insta:bankRef,backupRef:bank==='landbank'?backup:'',traceId,amount:amount&&Number(amount)>0&&Number(amount)<=1000000?amount:'',time:time&&seconds?time+':'+seconds:time,recipientName:name,recipientNumber:num?normalizeGCashNumber(num):suffix?'•••••••'+suffix:'',destinationWallet:wallet?'GCash':''};
+}
+
+export function receiptScanFields(text,dotGroups=[]){return bankReceiptFields(text)||{...receiptFields(text),...receiptIdentity(text,dotGroups)}}
 
 export function fixedFeeCents(cents){return cents<=0?0:cents<=50000?1500:Math.ceil(cents/100000)*2000}
 const manilaTime=value=>{if(!/^\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d)?$/.test(value))throw Error('Enter the transaction date and time in Philippine time');return new Date(value+'+08:00').toISOString()};
@@ -122,7 +146,7 @@ function openArchive(id){
 async function archiveRows(id,rows){
  if(!rows.length)return [];
  const db=await openArchive(id);
- try{await new Promise((resolve,reject)=>{const tx=db.transaction('claims','readwrite'),store=tx.objectStore('claims');for(const row of rows)store.put({key:id+':'+row.id,owner:id,reference:row.reference,amount_cents:row.amount_cents,fee_cents:row.fee_cents,claim_at:row.claim_at,occurred_at:row.occurred_at,is_test:row.is_test,receipt_contact_name:row.receipt_contact_name||'',receipt_contact_number:row.receipt_contact_number||''});tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error)});return rows.map(r=>r.id)}finally{db.close()}
+ try{await new Promise((resolve,reject)=>{const tx=db.transaction('claims','readwrite'),store=tx.objectStore('claims');for(const row of rows)store.put({key:id+':'+row.id,owner:id,reference:row.reference,amount_cents:row.amount_cents,fee_cents:row.fee_cents,claim_at:row.claim_at,occurred_at:row.occurred_at,is_test:row.is_test,receipt_contact_name:row.receipt_contact_name||'',receipt_contact_number:row.receipt_contact_number||'',receipt_bank:row.receipt_bank||'',receipt_backup_ref:row.receipt_backup_ref||'',receipt_trace_id:row.receipt_trace_id||'',receipt_destination:row.receipt_destination||''});tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error)});return rows.map(r=>r.id)}finally{db.close()}
 }
 async function exportArchive(id){
  const db=await openArchive(id);try{const rows=await new Promise((resolve,reject)=>{const r=db.transaction('claims').objectStore('claims').getAll();r.onsuccess=()=>resolve(r.result.filter(x=>x.owner===id).map(({key,owner,...row})=>row));r.onerror=()=>reject(r.error)});const url=URL.createObjectURL(new Blob([JSON.stringify(rows,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='gcash-claim-archive.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}finally{db.close()}
@@ -146,8 +170,8 @@ async function readLocalArchive(id){
 }
 
 export function gcashPage(isOwner,workspace='admin'){
- return '<section class="panel gcash-panel" id="gcashModule"><div class="gc-head"><h2>GCash Validator</h2><span class="tag">Pilot · no live payouts</span></div><p class="gc-pilot-note">Test mode · Live cash release disabled.</p><div id="gcReceivingAccount" class="gc-receiving-account">Loading receiving account…</div>'+ (isOwner?'<div class="gc-tabs" role="group" aria-label="GCash sections"><button type="button" class="gc-tab" data-gc-tab="verify">Verify</button><button type="button" class="gc-tab" data-gc-tab="status">Status</button><button type="button" class="gc-tab" data-gc-tab="history">History</button><button type="button" class="gc-tab" data-gc-tab="settings">Settings</button></div>':'')+'<div id="gcNotice" role="status" aria-live="polite"></div><div data-gc-panel="verify"><div class="gc-actions"><label class="btn outline">Scan receipt<input type="file" id="gcCamera" accept="image/*" capture="environment" hidden></label><label class="btn outline">Upload receipt<input type="file" id="gcUpload" accept="image/*" hidden></label></div><form id="gcVerify">'+input('ref','Reference number','inputmode="numeric" maxlength="40" pattern="(?:[0-9]| |&#45;){8,40}"')+input('amount','Amount (₱)','type="number" min="0.01" step="0.01"')+'<details class="gc-receipt-extra" id="gcReceiptDetails"><summary>Receipt details (optional)</summary>'+input('recipientName','Recipient name on receipt','maxlength="100" autocomplete="off"',false)+input('recipientNumber','Recipient GCash number on receipt','type="tel" inputmode="tel" maxlength="20" autocomplete="off"',false)+input('time','Receipt date & time (Philippine time)','type="datetime-local"',false)+'<small class="muted">If supplied, recipient details must match the registered GCash account. Leave blank if unavailable.</small></details><p class="muted gc-required-hint">Reference and amount required. Receipt date, time and recipient checked when supplied.</p>'+'<label class="gc-check"><input type="checkbox" name="test"> Test transaction only</label><button class="btn">Verify transaction</button></form><div id="gcResult" role="status" aria-live="polite"></div><dialog id="gcResultDialog" class="gc-result-dialog" aria-labelledby="gcResultTitle"><div id="gcDialogContent"></div></dialog></div>'+
- (isOwner?'<div data-gc-panel="status" hidden><div class="gc-toolbar"><h3>Transaction status</h3><button type="button" class="btn outline small" id="gcRefresh">Refresh</button></div><label class="gc-check"><input type="checkbox" id="gcTestFilter"> Show test transactions</label><div id="gcSummary"></div><div id="gcIncoming"></div><div id="gcReports"></div><details class="gc-owner" id="gcRecordPanel"><summary>Confirm or import incoming payment</summary><p>Confirm only money actually received in your GCash transaction history.</p><form id="gcRecord">'+input('ref','Reference number','inputmode="numeric" pattern="[0-9]{8,24}"')+input('amount','Received amount (₱)','type="number" min="0.01" step="0.01"')+input('time','Actual transaction date & time','type="datetime-local"')+'<label class="gc-field">Masked sender (optional)<input name="sender" maxlength="100"></label><label class="gc-field">Source<select name="source"><option value="owner">GCash app history</option><option value="history">Official statement</option><option value="test">Test only</option></select></label><label class="gc-check"><input type="checkbox" required> I checked the incoming transaction or am creating a test record.</label><button class="btn">Save confirmed record</button></form></details></div><div data-gc-panel="history" hidden><div class="gc-toolbar"><h3>Transaction history</h3><button type="button" class="btn outline small" id="gcExport">Export local archive</button></div><p class="muted">Recent server records and completed claims saved on this device.</p><div class="gc-history-controls"><input id="gcSearchHistory" aria-label="Search transaction reference" placeholder="Search reference" inputmode="numeric"><select id="gcHistoryFilter" aria-label="Filter transaction status"><option value="all">All statuses</option><option value="pending">Pending</option><option value="unclaimed">Unclaimed</option><option value="reserved">Processing</option><option value="claimed">Claimed</option></select><label class="gc-check"><input type="checkbox" id="gcHistoryTest"> Test only</label></div><div id="gcHistory"></div></div><div data-gc-panel="settings" hidden><details class="gc-owner" open><summary>Automatic service fees</summary><div class="gc-fee-schedule"><b>Fixed service fee</b><div><span>₱500 and below</span><strong>₱15</strong></div><div><span>₱500.01–₱1,000</span><strong>₱20</strong></div><div><span>₱1,000.01–₱2,000</span><strong>₱40</strong></div><div><span>₱2,000.01–₱3,000</span><strong>₱60</strong></div><small>Above ₱500, ₱20 per started ₱1,000. Calculated on the server.</small></div></details><details class="gc-owner"><summary>Owner · automatic import setup</summary><p>Generate a write-only key for iPhone Shortcuts and Gmail. Rotating it disconnects previous automations. Never send your MPIN or OTP. Imports remain pending until you verify the actual payment.</p><button type="button" class="btn outline" id="gcKey">Generate / rotate import key</button><div id="gcKeyResult"></div><p><a href="/gcash-setup.html" target="_blank" rel="noopener">Integration setup guide</a></p></details></div>':'')+'</section>';
+ return '<section class="panel gcash-panel" id="gcashModule"><div class="gc-head"><h2>GCash Validator</h2><span class="tag">Pilot · no live payouts</span></div><p class="gc-pilot-note">Test mode · Live cash release disabled.</p><div id="gcReceivingAccount" class="gc-receiving-account">Loading receiving account…</div>'+ (isOwner?'<div class="gc-tabs" role="group" aria-label="GCash sections"><button type="button" class="gc-tab" data-gc-tab="verify">Verify</button><button type="button" class="gc-tab" data-gc-tab="status">Status</button><button type="button" class="gc-tab" data-gc-tab="history">History</button><button type="button" class="gc-tab" data-gc-tab="settings">Settings</button></div>':'')+'<div id="gcNotice" role="status" aria-live="polite"></div><div data-gc-panel="verify"><div class="gc-actions"><label class="btn outline">Scan receipt<input type="file" id="gcCamera" accept="image/*" capture="environment" hidden></label><label class="btn outline">Upload receipt<input type="file" id="gcUpload" accept="image/*" hidden></label></div><form id="gcVerify">'+input('ref','Reference number','maxlength="40" autocapitalize="characters" autocomplete="off"')+input('amount','Amount (₱)','type="number" min="0.01" step="0.01"')+'<details class="gc-receipt-extra" id="gcReceiptDetails"><summary>Receipt details (optional)</summary>'+input('recipientName','Recipient name on receipt','maxlength="100" autocomplete="off"',false)+input('recipientNumber','Recipient GCash number on receipt','type="tel" inputmode="tel" maxlength="20" autocomplete="off"',false)+input('time','Receipt date & time (Philippine time)','type="datetime-local" step="1"',false)+'<label class="gc-field">Receipt provider<select name="bank"><option value="">GCash / manual</option><option value="landbank">LandBank InstaPay</option><option value="gotyme">GoTyme InstaPay</option></select></label>'+input('backupRef','Sending bank reference (optional)','maxlength="40"',false)+input('traceId','Trace ID (optional)','maxlength="12"',false)+input('destinationWallet','Destination wallet (optional)','maxlength="40"',false)+'<small class="muted">If supplied, recipient details must match the registered GCash account. Leave blank if unavailable.</small></details><p class="muted gc-required-hint">Reference and amount required. Receipt date, time and recipient checked when supplied.</p>'+'<label class="gc-check"><input type="checkbox" name="test"> Test transaction only</label><button class="btn">Verify transaction</button></form><div id="gcResult" role="status" aria-live="polite"></div><dialog id="gcResultDialog" class="gc-result-dialog" aria-labelledby="gcResultTitle"><div id="gcDialogContent"></div></dialog></div>'+
+ (isOwner?'<div data-gc-panel="status" hidden><div class="gc-toolbar"><h3>Transaction status</h3><button type="button" class="btn outline small" id="gcRefresh">Refresh</button></div><label class="gc-check"><input type="checkbox" id="gcTestFilter"> Show test transactions</label><div id="gcSummary"></div><div id="gcIncoming"></div><div id="gcReports"></div><details class="gc-owner" id="gcRecordPanel"><summary>Confirm or import incoming payment</summary><p>Use the reference from actual incoming GCash history. Add a bank reference as an alternate only after independently confirming it belongs to that same payment.</p><form id="gcRecord">'+input('ref','Reference number','maxlength="40" autocapitalize="characters" autocomplete="off"')+input('alias','Verified alternate bank reference (optional)','maxlength="40" autocomplete="off"',false)+input('amount','Received amount (₱)','type="number" min="0.01" step="0.01"')+input('time','Actual transaction date & time','type="datetime-local"')+'<label class="gc-field">Masked sender (optional)<input name="sender" maxlength="100"></label><label class="gc-field">Source<select name="source"><option value="owner">GCash app history</option><option value="history">Official statement</option><option value="test">Test only</option></select></label><label class="gc-check"><input type="checkbox" required> I checked the incoming transaction or am creating a test record.</label><button class="btn">Save confirmed record</button></form></details></div><div data-gc-panel="history" hidden><div class="gc-toolbar"><h3>Transaction history</h3><button type="button" class="btn outline small" id="gcExport">Export local archive</button></div><p class="muted">Recent server records and completed claims saved on this device.</p><div class="gc-history-controls"><input id="gcSearchHistory" aria-label="Search transaction reference" placeholder="Search reference" inputmode="numeric"><select id="gcHistoryFilter" aria-label="Filter transaction status"><option value="all">All statuses</option><option value="pending">Pending</option><option value="unclaimed">Unclaimed</option><option value="reserved">Processing</option><option value="claimed">Claimed</option></select><label class="gc-check"><input type="checkbox" id="gcHistoryTest"> Test only</label></div><div id="gcHistory"></div></div><div data-gc-panel="settings" hidden><details class="gc-owner" open><summary>Automatic service fees</summary><div class="gc-fee-schedule"><b>Fixed service fee</b><div><span>₱500 and below</span><strong>₱15</strong></div><div><span>₱500.01–₱1,000</span><strong>₱20</strong></div><div><span>₱1,000.01–₱2,000</span><strong>₱40</strong></div><div><span>₱2,000.01–₱3,000</span><strong>₱60</strong></div><small>Above ₱500, ₱20 per started ₱1,000. Calculated on the server.</small></div></details><details class="gc-owner"><summary>Owner · automatic import setup</summary><p>Generate a write-only key for iPhone Shortcuts and Gmail. Rotating it disconnects previous automations. Never send your MPIN or OTP. Imports remain pending until you verify the actual payment.</p><button type="button" class="btn outline" id="gcKey">Generate / rotate import key</button><div id="gcKeyResult"></div><p><a href="/gcash-setup.html" target="_blank" rel="noopener">Integration setup guide</a></p></details></div>':'')+'</section>';
 }
 export function mountGCash({db,isOwner,userId,workspace='admin'}){
  const root=document.querySelector('#gcashModule');if(!root||!db)return;
@@ -160,7 +184,7 @@ export function mountGCash({db,isOwner,userId,workspace='admin'}){
  const rpc=async(name,args)=>{if(!navigator.onLine)throw Error('Reconnect for verification. Cash release is blocked.');const {data,error}=await db.rpc(name,args);if(error)throw Error(error.message);return data};
  const busy=async(el,fn)=>{if(el.dataset.busy)return;el.dataset.busy='1';const buttons=[...el.querySelectorAll('button')];if(el.tagName==='BUTTON')buttons.push(el);buttons.forEach(b=>b.disabled=true);try{await fn()}catch(e){status(e.message||'Unable to complete request')}finally{delete el.dataset.busy;buttons.forEach(b=>b.disabled=false)}};
  const formData=f=>Object.fromEntries(new FormData(f));
- const params=f=>({p_ref:f.ref.trim().replace(/[\s-]/g,''),p_amount:money(f.amount),p_time:f.time?manilaTime(f.time):null,p_test:f.test==='on'});
+ const params=f=>({p_ref:f.ref.trim().replace(/[\s-]/g,'').toUpperCase(),p_amount:money(f.amount),p_time:f.time?manilaTime(f.time):null,p_test:f.test==='on'});
 
  const dialog=get('gcResultDialog'),content=get('gcDialogContent');
  let popupBusy=false;
@@ -168,7 +192,7 @@ export function mountGCash({db,isOwner,userId,workspace='admin'}){
  function closeResult(){if(!popupBusy&&dialog.open)dialog.close()}
  function resultError(message){const el=get('gcPopupError');if(el)el.textContent=message}
  function popupAction(fn){return async()=>{if(popupBusy)return;popupBusy=true;const buttons=[...content.querySelectorAll('button')];buttons.forEach(x=>x.disabled=true);try{await fn()}catch(e){resultError(e.message||'Unable to complete action. Try again.')}finally{popupBusy=false;buttons.forEach(x=>x.disabled=false)}}}
- function show(result,p,contact={p_contact_name:'',p_contact_number:''}){
+ function show(result,p,contact={p_contact_name:'',p_contact_number:'',p_bank:'',p_backup_ref:'',p_trace_id:'',p_wallet:''}){
   const labels={unclaimed:'Valid transaction',claimed:'Already claimed',reserved:'Claim in progress',pending:'Payment not confirmed',suspicious:'Details do not match'};
   const notes={unclaimed:'Confirmed incoming payment',claimed:'Do not release cash again.',reserved:'Another claim may be in progress.',pending:'No confirmed incoming payment found yet.',suspicious:'Review the payment and receipt details.'};
   const state=result.status,known=state==='unclaimed'&&result.amount_cents!=null,hasAmounts=result.amount_cents!=null;
@@ -179,7 +203,7 @@ export function mountGCash({db,isOwner,userId,workspace='admin'}){
    (result.occurred_at?'<p class="gc-popup-note">'+esc(dateLabel(result.occurred_at))+'</p>':'')+
    (result.receipt_recipient_mismatch?'<p class="gc-recipient-warning">Receipt recipient does not match the registered GCash account. Check the name and number.</p>':'')+
    (result.receipt_recipient_unreadable?'<p class="gc-recipient-warning">Recipient details are unclear. Review the original receipt and correct the fields.</p>':'')+
-   (result.receipt_recipient_match?'<p class="gc-popup-note">Registered receiving account matched.</p>':'')+
+   (result.receipt_recipient_partial?'<p class="gc-popup-note">Masked destination ending matched. Incoming payment confirmation is still required.</p>':result.receipt_recipient_match?'<p class="gc-popup-note">Registered receiving account matched.</p>':'')+
    (result.receipt_time_mismatch?'<p class="gc-time-warning">Receipt date or time differs from confirmed payment. Check the receipt and verify again.</p>':'')+
    '<p class="gc-popup-mode">'+(result.test?'TEST ONLY · No cash release':'Live cash release disabled')+'</p>'+
    '<div id="gcPopupError" role="alert"></div><div class="gc-popup-actions">'+(known?'<button type="button" class="btn gc-claim-button" id="gcMarkClaimed" '+(canClaim?'':'disabled')+'>Mark as Claimed'+(result.test?' · Test':'')+'</button>':'')+
@@ -190,7 +214,7 @@ export function mountGCash({db,isOwner,userId,workspace='admin'}){
   if(mark&&canClaim)mark.onclick=popupAction(async()=>{
    if(!confirm('Mark this TEST transaction as claimed? Do not release real cash.'))return;
    const {p_test,...args}=p;
-   await rpc('gcash_mark_receipt_test_claimed',{...args,...contact});
+   await rpc('gcash_mark_bank_test_claimed',{...args,...contact});
    show({...result,status:'claimed',claim_allowed:false},p,contact);
    if(isOwner)refresh().catch(()=>{});
   });
@@ -211,9 +235,10 @@ export function mountGCash({db,isOwner,userId,workspace='admin'}){
  verify.addEventListener('input',()=>{verifySequence++;get('gcResult').replaceChildren();closeResult()});
  verify.onsubmit=e=>{e.preventDefault();busy(verify,async()=>{
   const seq=++verifySequence,f=formData(verify),p=params(f);
-  const result=await rpc('gcash_verify_receipt',{...p,p_contact_name:cleanMaskedRecipient(f.recipientName||''),p_contact_number:(f.recipientNumber||'').trim()});
+  const contact={p_contact_name:cleanMaskedRecipient(f.recipientName||''),p_contact_number:(f.recipientNumber||'').trim(),p_bank:f.bank||'',p_backup_ref:(f.backupRef||'').trim().toUpperCase(),p_trace_id:(f.traceId||'').trim(),p_wallet:(f.destinationWallet||'').trim()};
+  const result=await rpc('gcash_verify_bank_receipt',{...p,...contact});
   if(!root.isConnected||seq!==verifySequence)return;
-  show(result,p,{p_contact_name:cleanMaskedRecipient(f.recipientName||''),p_contact_number:(f.recipientNumber||'').trim()});
+  show(result,p,contact);
  })};
 
 
@@ -231,7 +256,7 @@ export function mountGCash({db,isOwner,userId,workspace='admin'}){
   const bounds=gcashCardBounds(pixels,60,100);const layout=h>w*1.1&&Boolean(bounds);
   const canvasFor=(region,boost=true)=>{const [l,t,r,b]=region,x=Math.floor(w*l),y=Math.floor(h*t),cw=Math.max(1,Math.ceil(w*r)-x),ch=Math.max(1,Math.ceil(h*b)-y);const scale=Math.min(2.5,(boost?2200:800)/Math.max(cw,ch));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(cw*scale));canvas.height=Math.max(1,Math.round(ch*scale));const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bmp,x,y,cw,ch,0,0,canvas.width,canvas.height);if(boost){const d=ctx.getImageData(0,0,canvas.width,canvas.height);for(let i=0;i<d.data.length;i+=4){const v=.299*d.data[i]+.587*d.data[i+1]+.114*d.data[i+2];const c=Math.max(0,Math.min(255,(v-128)*1.4+128));d.data[i]=d.data[i+1]=d.data[i+2]=c}ctx.putImageData(d,0,0)}return canvas};
   try{
-   if(!layout)return {first:file,fallback:canvasFor([0,0,1,1]),dots:[]};
+   if(!layout)return {first:canvasFor([0,0,1,1]),fallback:canvasFor([.12,.12,.85,.92]),dots:[]};
    const {top,bottom,left,right}=bounds,H=bottom-top;
    const region=(l,t,r,b)=>[l,Math.max(0,top+H*t),r,Math.min(1,top+H*b)];
    const nameCanvas=canvasFor(region(.19,.045,.81,.155),false);
@@ -243,20 +268,20 @@ export function mountGCash({db,isOwner,userId,workspace='admin'}){
  for(const id of ['gcCamera','gcUpload'])get(id).onchange=async e=>{
   const file=e.target.files?.[0];if(!file)return;
   const seq=++scanSequence,current=()=>root.isConnected&&seq===scanSequence;verifySequence++;
-  const fields=['ref','amount','time','recipientName','recipientNumber'],submit=verify.querySelector('button');
+  const fields=['ref','amount','time','recipientName','recipientNumber','bank','backupRef','traceId','destinationWallet'],submit=verify.querySelector('button');
   for(const key of fields){verify.elements[key].value='';verify.elements[key].removeAttribute('data-ocr-filled')}
   get('gcResult').replaceChildren();closeResult();get('gcReceiptDetails').open=false;
   if(file.size>10000000){status('Use an image under 10 MB');e.target.value='';submit.disabled=false;return;}
   let worker;submit.disabled=true;
   try{
-   status('Reading GCash receipt…');
+   status('Reading GCash or bank transfer receipt…');
    const {createWorker}=await import('https://esm.sh/tesseract.js@6.0.1');worker=await createWorker('eng');
    let images;try{images=await receiptCanvases(file)}catch{images={first:file,fallback:null}}
    await worker.setParameters({tessedit_pageseg_mode:'6'});
    const first=await worker.recognize(images.first);if(!current())return;
    let f=receiptScanFields(first.data.text,images.dots||[]);
-   if(fields.some(k=>!f[k])&&images.fallback){
-    try{await worker.setParameters({tessedit_pageseg_mode:'11'});const second=await worker.recognize(images.fallback);const extra=receiptScanFields(second.data.text,images.dots||[]);for(const k of fields){if(f[k]&&extra[k]&&f[k]!==extra[k]){if(k==='ref'||k==='amount'||k==='time')f[k]='';}else if(!f[k]&&extra[k])f[k]=extra[k]}}catch{}
+   if(['ref','amount','time','recipientName','recipientNumber'].some(k=>!f[k])&&images.fallback){
+    try{await worker.setParameters({tessedit_pageseg_mode:'11'});const second=await worker.recognize(images.fallback);const extra=receiptScanFields(second.data.text,images.dots||[]);if(extra.bank&&!f.bank)f=extra;else for(const k of fields){if(f[k]&&extra[k]&&f[k]!==extra[k]){if(k==='ref'||k==='amount'||k==='time')f[k]='';}else if(!f[k]&&extra[k])f[k]=extra[k]}}catch{}
    }
    if(!current())return;
    // Retry the narrow receipt regions independently to avoid column-order OCR errors.
@@ -293,12 +318,12 @@ export function mountGCash({db,isOwner,userId,workspace='admin'}){
  function renderHistory(){
   if(!root.isConnected||!isOwner)return;
   const test=get('gcHistoryTest').checked,filter=get('gcHistoryFilter').value,term=get('gcSearchHistory').value.trim();
-  const seen=new Set(rows.map(r=>r.id)),history=[...rows,...localRows.filter(r=>!seen.has(r.key.slice(userId.length+1))).map(r=>({...r,verified:true,claim_state:'claimed',local:true}))].filter(r=>Boolean(r.is_test)===test&&(filter==='all'||gcashStatus(r)===filter)&&(!term||String(r.reference).includes(term))).sort((a,b)=>Date.parse(b.occurred_at||b.claim_at||b.created_at||0)-Date.parse(a.occurred_at||a.claim_at||a.created_at||0));
-  get('gcHistory').innerHTML=history.length?history.map(r=>'<article class="gc-history-row"><div><b>'+esc(r.reference)+'</b><small>'+esc(dateLabel(r.occurred_at||r.claim_at))+' · '+esc(r.local?'Local archive':r.source||'Incoming')+'</small>'+((r.receipt_contact_name||r.receipt_contact_number)?'<small>Receipt contact (unverified): '+esc([r.receipt_contact_name,r.receipt_contact_number].filter(Boolean).join(' · '))+'</small>':'')+'<span class="gc-state" data-state="'+esc(gcashStatus(r))+'">'+esc(statusLabels[gcashStatus(r)])+'</span></div><strong>'+peso(r.amount_cents)+'</strong></article>').join(''):'<p class="muted">No matching transactions.</p>';
+  const seen=new Set(rows.map(r=>r.id)),history=[...rows,...localRows.filter(r=>!seen.has(r.key.slice(userId.length+1))).map(r=>({...r,verified:true,claim_state:'claimed',local:true}))].filter(r=>Boolean(r.is_test)===test&&(filter==='all'||gcashStatus(r)===filter)&&(!term||[r.reference,r.receipt_backup_ref,r.receipt_trace_id].some(v=>String(v||'').toUpperCase().includes(term.toUpperCase())))).sort((a,b)=>Date.parse(b.occurred_at||b.claim_at||b.created_at||0)-Date.parse(a.occurred_at||a.claim_at||a.created_at||0));
+  get('gcHistory').innerHTML=history.length?history.map(r=>'<article class="gc-history-row"><div><b>'+esc(r.reference)+'</b><small>'+esc(dateLabel(r.occurred_at||r.claim_at))+' · '+esc(r.local?'Local archive':r.source||'Incoming')+'</small>'+((r.receipt_contact_name||r.receipt_contact_number)?'<small>Receipt contact (unverified): '+esc([r.receipt_contact_name,r.receipt_contact_number].filter(Boolean).join(' · '))+'</small>':'')+(r.receipt_bank?'<small>'+esc(r.receipt_bank)+' · '+esc([r.receipt_backup_ref&&'Bank ref '+r.receipt_backup_ref,r.receipt_trace_id&&'Trace '+r.receipt_trace_id,r.receipt_destination].filter(Boolean).join(' · '))+'</small>':'')+'<span class="gc-state" data-state="'+esc(gcashStatus(r))+'">'+esc(statusLabels[gcashStatus(r)])+'</span></div><strong>'+peso(r.amount_cents)+'</strong></article>').join(''):'<p class="muted">No matching transactions.</p>';
  }
  async function refresh(){
   if(!isOwner||!root.isConnected||!navigator.onLine)return;
-  const {data,error}=await db.from('gcash_transactions').select('id,reference,amount_cents,occurred_at,sender_label,receipt_contact_name,receipt_contact_number,source,is_test,verified,claim_state,claim_at,fee_cents,archive_at,created_at').order('created_at',{ascending:false}).limit(500);
+  const {data,error}=await db.from('gcash_transactions').select('id,reference,amount_cents,occurred_at,sender_label,receipt_contact_name,receipt_contact_number,receipt_bank,receipt_backup_ref,receipt_trace_id,receipt_destination,source,is_test,verified,claim_state,claim_at,fee_cents,archive_at,created_at').order('created_at',{ascending:false}).limit(500);
   if(error)throw Error(error.message);if(!root.isConnected)return;
   rows=data||[];renderStatus();renderHistory();
   const flagged=await db.from('gcash_fraud_reports').select('id,reference,amount_cents,is_test,reason,reported_at,reviewed_at').is('reviewed_at',null).order('reported_at',{ascending:false}).limit(500);
@@ -318,7 +343,7 @@ export function mountGCash({db,isOwner,userId,workspace='admin'}){
  }
  loadReceivingAccount().catch(()=>{});
  if(isOwner){
- const record=get('gcRecord');record.onsubmit=e=>{e.preventDefault();busy(record,async()=>{const f=formData(record);await rpc('gcash_owner_record',{p_ref:f.ref.trim(),p_amount:money(f.amount),p_time:manilaTime(f.time),p_sender:f.sender,p_source:f.source,p_test:f.source==='test'});record.reset();status('Incoming record saved');await refresh()})};
+ const record=get('gcRecord');record.onsubmit=e=>{e.preventDefault();busy(record,async()=>{const f=formData(record);await rpc('gcash_owner_record_bank',{p_ref:f.ref.trim().replace(/[\s-]/g,'').toUpperCase(),p_alias:(f.alias||'').trim().replace(/[\s-]/g,'').toUpperCase(),p_amount:money(f.amount),p_time:manilaTime(f.time),p_sender:f.sender,p_source:f.source,p_test:f.source==='test'});record.reset();status('Incoming record saved');await refresh()})};
 
  get('gcRefresh').onclick=()=>busy(get('gcRefresh'),refresh);
  get('gcTestFilter').onchange=renderStatus;get('gcHistoryTest').onchange=renderHistory;get('gcHistoryFilter').onchange=renderHistory;get('gcSearchHistory').oninput=renderHistory;
