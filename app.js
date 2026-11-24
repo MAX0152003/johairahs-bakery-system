@@ -1,5 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.90.1';
-import {validGtin, barcodeEquivalent, canonicalPack, verifyCandidate, prepareProductPhoto, prepareOnlineCatalogPhoto} from './product-tools.js?v=98';
+import {validGtin, barcodeEquivalent, canonicalPack, verifyCandidate, prepareProductPhoto, prepareOnlineCatalogPhoto, catalogRepairProfile} from './product-tools.js?v=101';
 import {CATEGORY_ORDER,categoryOf,groupCatalog,suggestCategory,bestCatalogDisplay} from './catalog-tools.js?v=100';
 import {cropAvatar} from './avatar-crop.js';
 import {addReferenceEvidence, extractPack, fetchReferenceDetails, referencePrice, referencePriceDate, resolveImageLink, safeReferenceUrl, safeRetailProductImage, searchPublicProducts,cachedPublicResults} from './product-assist.js?v=89';
@@ -121,6 +121,7 @@ function applyCatalogCutout(url,visual){
   if(!el.dataset.cutoutSource)el.dataset.cutoutSource=url;
   if(el.src!==visual)el.src=visual;
   el.classList.add('photo-cutout-applied');
+  el.classList.toggle('photo-targeted-repair',Boolean(catalogRepairProfile(url)));
  });
 }
 function pumpCatalogCutouts(){
@@ -1015,7 +1016,7 @@ function photo(p,size='medium'){
  const url=confirmed?db.storage.from('catalog-product-photos').getPublicUrl(confirmed.storage_path).data.publicUrl:
    (displayCatalogPhotoUrl(p?.image_url)||locallySavedPhoto(p)?.image_url||'');
  const visual=state.cutoutCache.get(url)||url;
- return /^https:\/\/[^\s]+$/i.test(url)?`<img class="item-photo ${size}${visual!==url?' photo-cutout-applied':''}" data-cutout-source="${html(url)}" data-catalog-photo="1" data-product-name="${html(p.name)}" data-product-brand="${html(p.brand||'')}" data-product-pack="${html(p.pack_size||'')}" data-product-barcode="${html(p.barcode||'')}" src="${html(visual)}" alt="${html(p.name)} product" loading="lazy" referrerpolicy="no-referrer"/>`:`<span class="item-photo ${size} photo-empty" data-catalog-photo="1" data-product-name="${html(p.name)}" data-product-brand="${html(p.brand||'')}" data-product-pack="${html(p.pack_size||'')}" data-product-barcode="${html(p.barcode||'')}" aria-label="Approved product photo unavailable">${uiIcon('products')}</span>`;
+ return /^https:\/\/[^\s]+$/i.test(url)?`<img class="item-photo ${size}${visual!==url?' photo-cutout-applied'+(catalogRepairProfile(url)?' photo-targeted-repair':''):''}" data-cutout-source="${html(url)}" data-catalog-photo="1" data-product-name="${html(p.name)}" data-product-brand="${html(p.brand||'')}" data-product-pack="${html(p.pack_size||'')}" data-product-barcode="${html(p.barcode||'')}" src="${html(visual)}" alt="${html(p.name)} product" loading="lazy" referrerpolicy="no-referrer"/>`:`<span class="item-photo ${size} photo-empty" data-catalog-photo="1" data-product-name="${html(p.name)}" data-product-brand="${html(p.brand||'')}" data-product-pack="${html(p.pack_size||'')}" data-product-barcode="${html(p.barcode||'')}" aria-label="Approved product photo unavailable">${uiIcon('products')}</span>`;
 }
 function photoGallery(product){
  const photos=state.productPhotos.filter(x=>x.product_id===product.id).sort((a,b)=>Number(b.is_primary)-Number(a.is_primary));
@@ -1045,7 +1046,7 @@ function priceFreshnessTag(ref){const f=priceFreshness(ref);return `<span class=
 const PRODUCT_CUTOUT_CACHE='johairahs-verified-product-cutouts-v98';
 function productCutoutCacheKey(url){
  // Synthetic same-origin key: never fetched by the service worker or backend.
- return new Request(location.origin+'/__verified_product_cutout_v98__/'+encodeURIComponent(url));
+ return new Request(location.origin+(catalogRepairProfile(url)?'/__targeted_product_cutout_v101__/':'/__verified_product_cutout_v98__/')+encodeURIComponent(url));
 }
 async function findPersistedCatalogCutout(url){
  if(!('caches' in window))return '';
@@ -1105,10 +1106,10 @@ async function tryRemoteProductCutout(ref,panel){
     const blob=await response.blob();return blob.size&&blob.size<=3_800_000?blob:null;
    }catch{return null}finally{clearTimeout(timer)}
   };
-  let result=proxy?await load(proxyUrl+'&cutout=1&v=98',true):null;
+  let result=proxy?await load(proxyUrl+'&cutout=1&v='+(catalogRepairProfile(url)?'101':'98'),true):null;
   if(!result){
    const original=await load(proxy?proxyUrl:url)||(proxy?await load(url):null);
-   if(original)result=await prepareOnlineCatalogPhoto(original);
+   if(original)result=await prepareOnlineCatalogPhoto(original,catalogRepairProfile(url));
   }
   if(result&&result.type==='image/png'){
    const object=URL.createObjectURL(result);show(object);

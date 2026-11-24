@@ -156,3 +156,6 @@
 .catalog-owner-page .owner-product-photo{
  isolation:auto!important;
 }
+
+/* Exact-source repairs may contain pale packaging pixels. No white-matte shadow. */
+:is(.staff-catalog-page,.catalog-owner-page) :is(.store-product-visual,.owner-product-photo) img.item-photo.photo-cutout-applied.photo-targeted-repair{mix-blend-mode:multiply!important;filter:none!important}

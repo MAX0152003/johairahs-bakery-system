@@ -310,7 +310,188 @@ export function isolateCatalogPixels(input,w,h){
  for(let row=0;row<height;row++){const off=((y+row)*w+x)*4;out.set(pixels.subarray(off,off+width*4),row*width*4)}
  return {ok:true,pixels:out,width,height,reason:'transparent-trimmed'};
 }
-export async function prepareOnlineCatalogPhoto(blob){
+function preservePaleCatalogPixels(input,w,h){
+ if(!Number.isInteger(w)||!Number.isInteger(h)||w<12||h<12||w*h>1500000||input.length!==w*h*4)return {ok:false};
+ const pixels=new Uint8ClampedArray(input),n=w*h,edge=[];
+ const original=new Uint8ClampedArray(input);
+ const opaqueSource=(()=>{let count=0;for(let i=3;i<original.length;i+=4)if(original[i]<24)count++;return count/n<.01})();
+ for(let x=0;x<w;x++){edge.push(x);edge.push((h-1)*w+x)}
+ for(let y=1;y<h-1;y++){edge.push(y*w);edge.push(y*w+w-1)}
+ const minAt=i=>Math.min(pixels[i*4],pixels[i*4+1],pixels[i*4+2]);
+ const spread=i=>Math.max(pixels[i*4],pixels[i*4+1],pixels[i*4+2])-minAt(i);
+ if(edge.filter(i=>pixels[i*4+3]<24).length/edge.length<.15){
+  const pale=edge.filter(i=>minAt(i)>=208&&spread(i)<=28);
+  let matches;
+  if(pale.length/edge.length>=.50){
+   const values=pale.map(minAt).sort((a,b)=>a-b),floor=Math.max(230,Math.min(248,values[Math.floor(values.length*.50)]-9));
+   // Pale bottle plastic and printed white labels are not background.
+   matches=i=>minAt(i)>=floor&&spread(i)<=18;
+  }else{
+   const bins=new Map();
+   for(const i of edge){const k=i*4;if(pixels[k+3]<24)continue;
+    const key=[pixels[k]>>4,pixels[k+1]>>4,pixels[k+2]>>4].join(',');
+    const bin=bins.get(key)||[0,0,0,0];bin[0]++;for(let c=0;c<3;c++)bin[c+1]+=pixels[k+c];bins.set(key,bin);
+   }
+   const best=[...bins.values()].sort((a,b)=>b[0]-a[0])[0];
+   if(!best)return {ok:false,reason:'complex-background'};
+   const color=best.slice(1).map(v=>v/best[0]);
+   const close=(i,t)=>{const k=i*4;return Math.hypot(pixels[k]-color[0],pixels[k+1]-color[1],pixels[k+2]-color[2])<=t};
+   if(edge.filter(i=>close(i,40)).length/edge.length<.65)return {ok:false,reason:'complex-background'};
+   matches=i=>close(i,42);
+  }
+  // Detect the first narrow, continuous border on each side. Stop at
+  // the first gap so a separate advertisement cannot be mistaken for it.
+  const line=(vertical,far)=>{
+   const cross=vertical?w:h,along=vertical?h:w,limit=Math.max(1,Math.floor(cross*.07));
+   let last=-1,first=-1;
+   for(let d=0;d<limit;d++){
+    const at=far?cross-1-d:d;let hits=0;
+    for(let k=0;k<along;k++){const i=vertical?k*w+at:at*w+k;if(pixels[i*4+3]>=24&&!matches(i))hits++}
+    if(hits/along>.76){if(first<0)first=d;last=d}
+    else if(first>=0)break;
+   }
+   return first>=0&&last-first+1<=Math.max(3,cross*.025)?last+1:0;
+  };
+  const frame=[line(true,false),line(true,true),line(false,false),line(false,true)];
+  const visited=new Uint8Array(n),queue=new Int32Array(n);let head=0,tail=0;
+  const visit=i=>{
+   if(visited[i]||(pixels[i*4+3]>=24&&!matches(i)))return;
+   visited[i]=1;queue[tail++]=i;
+  };
+  if(frame.every(Boolean)){
+   const [l,r,t,b]=frame;
+   for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(x<l||x>=w-r||y<t||y>=h-b)pixels[(y*w+x)*4+3]=0;
+  }
+  for(const i of edge)visit(i);
+  while(head<tail){
+   const i=queue[head++],x=i%w,y=(i/w)|0;
+   if(x>0)visit(i-1);if(x<w-1)visit(i+1);
+   if(y>0)visit(i-w);if(y<h-1)visit(i+w);
+  }
+  if(tail/n<.045||tail/n>.988)return {ok:false,reason:'uncertain-background'};
+  for(let i=0;i<n;i++)if(visited[i])pixels[i*4+3]=0;
+ }
+ // Rank connected silhouettes, excluding detached badges and thin frames.
+ const labels=new Int32Array(n),queue=new Int32Array(n),parts=[];
+ for(let start=0;start<n;start++){
+  if(labels[start]||pixels[start*4+3]<32)continue;
+  const id=parts.length+1;let head=0,tail=0,l=w,t=h,r=-1,b=-1,central=0;
+  const visit=i=>{if(!labels[i]&&pixels[i*4+3]>=32){labels[i]=id;queue[tail++]=i}};
+  visit(start);
+  while(head<tail){
+   const i=queue[head++],x=i%w,y=(i/w)|0;
+   l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y);
+   if(x>w*.12&&x<w*.88&&y>h*.12&&y<h*.88)central++;
+   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if((dx||dy)&&x+dx>=0&&x+dx<w&&y+dy>=0&&y+dy<h)visit(i+dy*w+dx);
+  }
+  const pw=r-l+1,ph=b-t+1,fill=tail/(pw*ph);
+  const frame=(pw>w*.70&&ph>h*.70&&fill<.15);
+  const strip=(pw>ph*9&&ph<h*.12)||(ph>pw*9&&pw<w*.12)||((l<w*.08||r>w*.92)&&pw<w*.035&&ph>h*.25)||((t<h*.08||b>h*.92)&&ph<h*.035&&pw>w*.25);
+  const score=frame||strip?0:tail*(.5+.5*central/tail)*Math.min(1,fill/.32);
+  parts.push({id,l,t,r,b,pw,ph,area:tail,central,score});
+ }
+ const ranked=parts.filter(p=>p.score>0).sort((a,b)=>b.score-a.score),main=ranked[0];
+ if(!main||main.area<Math.max(50,n*.009)||main.pw<8||main.ph<8||main.central/main.area<.20)return {ok:false,reason:'uncertain-product'};
+ const keep=new Set([main.id]);
+ for(const p of ranked.slice(1)){
+  if(p.area<Math.max(32,main.area*.045))continue;
+  const overlapX=Math.max(0,Math.min(p.r,main.r)-Math.max(p.l,main.l)+1);
+  const gapY=Math.max(0,p.t-main.b-1,main.t-p.b-1);
+  // Preserve aligned portions separated by pale printed bands, not side badges.
+  if((p.b<main.t||p.t>main.b)&&overlapX>=Math.min(p.pw,main.pw)*.80&&p.pw<=main.pw*1.12&&gapY<=Math.max(3,Math.min(h*.09,main.ph*.25))&&(p.pw/p.ph<5||p.b<main.t)&&p.area<main.area*.85){keep.add(p.id);continue}
+  if(p.score>main.score*.70)return {ok:false,reason:'multiple-products'};
+ }
+ let left=w,top=h,right=-1,bottom=-1;
+ const rowL=new Int32Array(h).fill(w),rowR=new Int32Array(h).fill(-1),colT=new Int32Array(w).fill(h),colB=new Int32Array(w).fill(-1);
+ for(let i=0;i<n;i++){
+  if(!keep.has(labels[i])){pixels[i*4+3]=0;continue}
+  const x=i%w,y=(i/w)|0;
+  rowL[y]=Math.min(rowL[y],x);rowR[y]=Math.max(rowR[y],x);
+  colT[x]=Math.min(colT[x],y);colB[x]=Math.max(colB[x],y);
+  left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);
+ }
+ const pw=right-left+1,ph=bottom-top+1;
+ if(opaqueSource){
+  // Restore the original pixels between observed product edges.
+  // Preserve pale text, lids, white labels and transparent bottle highlights.
+  // Never synthesize colors or fill the transparent pixels of an alpha original.
+  for(let y=top;y<=bottom;y++)for(let x=left;x<=right;x++){
+   if((x>=rowL[y]&&x<=rowR[y])||(y>=colT[x]&&y<=colB[x])){
+    const i=(y*w+x)*4;pixels[i+3]=original[i+3];
+   }
+  }
+  let missing=0;
+  for(let y=top;y<=bottom;y++){let present=false;for(let x=left;x<=right;x++)if(pixels[(y*w+x)*4+3]>=24){present=true;break}if(!present)missing++}
+  if(missing>Math.max(3,ph*.06))return {ok:false,reason:'fragmented-package'};
+ }
+ if(pw>=w*.98&&ph>=h*.98&&main.area/n>.90)return {ok:false,reason:'opaque-card'};
+ const pad=Math.max(2,Math.round(Math.max(pw,ph)*.025)),x=Math.max(0,left-pad),y=Math.max(0,top-pad);
+ const width=Math.min(w,right+pad+1)-x,height=Math.min(h,bottom+pad+1)-y;
+ const out=new Uint8ClampedArray(width*height*4);
+ for(let row=0;row<height;row++){const off=((y+row)*w+x)*4;out.set(pixels.subarray(off,off+width*4),row*width*4)}
+ return {ok:true,pixels:out,width,height,reason:'transparent-trimmed'};
+}
+
+
+// V101: source-scoped repairs. Do not change V98 for any unrelated photo.
+// These keys are source identifiers, not product-name guesses.
+const repairSources=new Map([
+ ['ANd9GcQTc62JE09OEl8XY1wQPza1VUEtc-AOSh2nuyemY4YTUQ','honey'],
+ ['ANd9GcSjfrUq7SzjjtCfHVtEIUWxR_jfAKpbZccbwkKw8I9nSg','framed-pack'],
+ ['ANd9GcS7Lot5D46CMkvRFkBZXjrKOARtGvuaVmHlTbwOKNBMuA','perla'],
+ ['ANd9GcSe995lKeN_pZu9UVRuVJGp8v2Ljj4AuZsvkhj0aJ97oA','water']
+]);
+export function catalogRepairProfile(value){
+ try{
+  const u=new URL(value);
+  if(u.protocol!=='https:'||u.username||u.password||u.port)return '';
+  if(u.hostname==='encrypted-tbn0.gstatic.com'&&u.pathname==='/images')return repairSources.get((u.searchParams.get('q')||'').replace(/^tbn:/,''))||'';
+  if(u.hostname==='cdn.store-assets.com'){
+   if(u.pathname==='/s/377840/i/17237340.jpeg')return 'water';
+   if(u.pathname==='/s/377840/i/15924798.jpeg')return 'green-tub';
+  }
+ }catch{}
+ return '';
+}
+function cropCatalogRegion(input,w,h,region){
+ const [l,t,r,b]=region,x=Math.max(0,Math.floor(l*w)),y=Math.max(0,Math.floor(t*h));
+ const width=Math.min(w,Math.ceil(r*w))-x,height=Math.min(h,Math.ceil(b*h))-y;
+ if(width<12||height<12)return null;
+ const pixels=new Uint8ClampedArray(width*height*4);
+ for(let row=0;row<height;row++){const start=((y+row)*w+x)*4;pixels.set(input.subarray(start,start+width*4),row*width*4)}
+ return {pixels,width,height};
+}
+export function repairCatalogPixels(input,w,h,profile=''){
+ if(!profile)return isolateCatalogPixels(input,w,h);
+ if(!Number.isInteger(w)||!Number.isInteger(h)||w<12||h<12||w*h>1500000||input.length!==w*h*4)return {ok:false,reason:'invalid-source'};
+ if(profile==='water')return preservePaleCatalogPixels(input,w,h);
+ // The marked retailer posters have their actual pack centered in the
+ // lower middle of the display; remove the separate header/footer/side
+ // branding from these exact sources only. Keep original package pixels.
+ let region=profile==='honey'?[.22,.22,.78,.93]:profile==='perla'?[.23,.23,.77,.90]:profile==='framed-pack'?[.14,.10,.97,.90]:null;
+ if(profile==='green-tub'){
+  // Find the colored container rather than its gray cast shadow.
+  const xs=new Uint32Array(w),ys=new Uint32Array(h);let count=0;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+   const i=(y*w+x)*4,r=input[i],g=input[i+1],b=input[i+2];
+   if(input[i+3]>=32&&g>85&&g>r+20&&g>b+15){xs[x]++;ys[y]++;count++}
+  }
+  const span=(hist,n)=>{let lo=0,hi=n-1,limit=Math.max(2,count*.008),sum=0;while(lo<hi&&sum+hist[lo]<limit)sum+=hist[lo++];sum=0;while(hi>lo&&sum+hist[hi]<limit)sum+=hist[hi--];return [lo,hi]};
+  if(count>w*h*.025){
+   const [l,r]=span(xs,w),[t,b]=span(ys,h);
+   if(r-l>w*.18&&b-t>h*.12)region=[Math.max(0,(l-w*.045)/w),Math.max(0,(t-h*.04)/h),Math.min(1,(r+w*.045+1)/w),Math.min(1,(b+h*.055+1)/h)];
+  }
+ }
+ if(!region)return isolateCatalogPixels(input,w,h);
+ const crop=cropCatalogRegion(input,w,h,region);if(!crop)return {ok:false,reason:'invalid-crop'};
+ const result=(profile==='perla'||profile==='framed-pack'?preservePaleCatalogPixels:isolateCatalogPixels)(crop.pixels,crop.width,crop.height);
+ if(result.ok)return result;
+ // A tightly cropped opaque pack is safe to show without a rectangular
+ // shadow, but never pretend it is a verified alpha cutout.
+ return {ok:false,reason:'targeted-cutout-uncertain'};
+}
+
+export async function prepareOnlineCatalogPhoto(blob,profile=''){
  let bitmap,objectUrl;
  try{
   if(typeof createImageBitmap==='function')try{bitmap=await createImageBitmap(blob)}catch{}
@@ -324,7 +505,7 @@ export async function prepareOnlineCatalogPhoto(blob){
   const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
   const ctx=canvas.getContext('2d',{willReadFrequently:true});if(!ctx)return null;
   ctx.drawImage(bitmap,0,0,w,h);
-  const result=isolateCatalogPixels(ctx.getImageData(0,0,w,h).data,w,h);
+  const result=repairCatalogPixels(ctx.getImageData(0,0,w,h).data,w,h,profile);
   if(!result.ok)return null;
   canvas.width=result.width;canvas.height=result.height;
   canvas.getContext('2d').putImageData(new ImageData(result.pixels,result.width,result.height),0,0);

@@ -63,14 +63,14 @@ async function fetchProductImage(initial){
  }
  throw Error('Too many redirects');
 }
-async function cutoutProductImage(bytes){
+async function cutoutProductImage(bytes,profile=''){
  if(!sharp)return null;
  if(processing>=3)throw Error('Photo queue busy');
  processing++;
  try{
-  const {isolateCatalogPixels}=await import('../product-tools.js');
+  const {repairCatalogPixels}=await import('../product-tools.js');
   const {data,info}=await sharp(bytes,{limitInputPixels:20000000,failOn:'error'}).rotate().resize({width:720,height:720,fit:'inside',withoutEnlargement:true}).ensureAlpha().raw().toBuffer({resolveWithObject:true});
-  const result=isolateCatalogPixels(data,info.width,info.height);
+  const result=repairCatalogPixels(data,info.width,info.height,profile);
   if(!result.ok)return null;
   const png=await sharp(Buffer.from(result.pixels),{raw:{width:result.width,height:result.height,channels:4}}).png({compressionLevel:8}).toBuffer();
   return {bytes:png,type:'image/png',cutout:true};
@@ -95,7 +95,9 @@ module.exports=async(req,res)=>{
  try{const raw=String(req.query?.url||'');if(raw.length>2048)throw Error('too long');url=new URL(raw);if(!trustedProductPhoto(url))throw Error('untrusted')}catch{return reply(400,'Untrusted image address')}
  const wantsCutout=String(req.query?.cutout||'')==='1';
  if(wantsCutout&&!sharp)return reply(503,'Browser photo processing available');
- const key=(wantsCutout?'cutout-v98:':'original:')+url.href,existing=cache.get(key);
+ const {catalogRepairProfile}=await import('../product-tools.js');
+ const profile=catalogRepairProfile(url.href);
+ const key=(wantsCutout?(profile?'cutout-v101:':'cutout-v98:'):'original:')+url.href,existing=cache.get(key);
  if(existing&&existing.expires>Date.now())return send(res,existing);
  try{
   const rawKey='original:'+url.href;
@@ -106,7 +108,7 @@ module.exports=async(req,res)=>{
    cache.set(rawKey,original);
   }
   if(!wantsCutout)return send(res,original);
-  const result=await cutoutProductImage(original.bytes);
+  const result=await cutoutProductImage(original.bytes,profile);
   if(!result)return reply(422,'Background cannot be separated reliably');
   result.expires=Date.now()+86400000;
   if(cache.size>=24)cache.delete(cache.keys().next().value);
