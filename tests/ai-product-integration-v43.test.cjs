@@ -27,7 +27,7 @@ test('Never auto-fill product price, image or barcode from ambiguous name alone'
  assert.match(s,/extractPack\(product\)/);
  assert.match(s,/confidence==='unknown'/);
  assert.match(s,/return \{pack_size:pack\?'':parsedPack/);
- assert.match(s,/\['observed','suggested','retailer'\]/);
+ assert.match(s,/\['observed','suggested','retailer','wholesale_case'\]/);
 });
 test('Internet photo matches require correct exact barcode or exact name + package size',()=>{
  assert.equal(matches.matchIdentity(

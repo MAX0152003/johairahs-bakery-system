@@ -149,6 +149,7 @@ export function referencePrice(ref) {
  if(!['observed','suggested','retailer','wholesale_case'].includes(price?.kind)||price.currency!=='PHP'||
   !safeReferenceUrl(price.source_url)||!Number.isFinite(amount)||amount<=0||amount>200000||
   (price.price_per&&price.price_per!=='UNIT'))return null;
+ if(price.kind==='wholesale_case'){const count=Number(price.case_quantity),total=Number(price.case_price);if(!Number.isSafeInteger(count)||count<2||!Number.isFinite(total)||total<=0||Math.abs(amount-Math.round(total/count*100)/100)>.011)return null;}
  return price;
 }
 

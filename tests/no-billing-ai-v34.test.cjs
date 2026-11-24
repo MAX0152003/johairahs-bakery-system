@@ -36,7 +36,7 @@ test('OpenAI and Gemini vision requests never run regardless of keys',async()=>{
  }
 });
 test('public reference search cannot enable paid providers',()=>{
- assert.match(source('api/public-search.js'),/if\(!FREE_AI_ONLY && process\.env\.ENABLE_PAID_SEARCH/);
+ assert.match(source('api/public-search.js'),/if\(!FREE_AI_ONLY\s*&&\s*process\.env\.ENABLE_PAID_SEARCH/);
 });
 test('browser uses local scan and does not load Gemini edge AI helper',()=>{
  const html=source('index.html');

@@ -21,8 +21,8 @@ test('pack matching keeps different sizes, barcodes, variants and multipacks sep
 });
 
 test('photos are accepted from product image hosts and paths',()=>{
- assert.equal(publicImageUrl(image),''); // Community photos are metadata-only.
- assert.equal(publicImageUrl('https://images.openproductsfacts.org/images/products/12/front.jpg'),'');
+ assert.equal(publicImageUrl(image),image); // Public reference only; approved catalog remains separately gated.
+ assert.equal(publicImageUrl('https://images.openproductsfacts.org/images/products/12/front.jpg'),'https://images.openproductsfacts.org/images/products/12/front.jpg');assert.equal(publicImageUrl('https://images.openproductsfacts.org/private/front.jpg'),'');
  assert.equal(publicImageUrl('https://store.iloilosupermart.com/wp-content/uploads/photo.jpg'),'https://store.iloilosupermart.com/wp-content/uploads/photo.jpg');
  assert.equal(publicImageUrl('https://static.wixstatic.com/media/photo.jpg'),'https://static.wixstatic.com/media/photo.jpg');
  assert.equal(publicImageUrl('https://ddmmw-assets.s3.ap-southeast-1.amazonaws.com/products/20/photo.png'),'https://ddmmw-assets.s3.ap-southeast-1.amazonaws.com/products/20/photo.png');
@@ -57,14 +57,14 @@ test('reference recovery joins a real exact-code image and independently observe
  const response=await new Promise(resolve=>handler({method:'GET',query:{name:sample.product_name,pack:sample.quantity,barcode:sample.code}},{
   setHeader(){},end(body){resolve(JSON.parse(body));}
  }));
- assert.equal(response.image_url,null); // No retailer photo was verified.
- assert.equal(response.match_confidence,'none');
+ assert.equal(response.image_url,image); // Exact GTIN public reference, not an approved catalog photo.
+ assert.equal(response.match_confidence,'barcode');
  assert.equal(response.public_price.price,22.5);
  assert.equal(response.public_price.match_basis,'barcode');
  assert.equal(response.public_price.source,'Open Prices');
 });
 
-test('Same verified product retains only retailer images and drops community images',()=>{
+test('Same verified product prefers retailer image and retains community fallback',()=>{
  const retail='https://store.iloilosupermart.com/wp-content/uploads/product.jpg';
  const a={...sample,source:'Open Food Facts',image_url:image,image_front_small_url:image};
  const b={...sample,source:'Iloilo Supermart',image_url:retail,image_source:'Iloilo Supermart',
@@ -72,7 +72,7 @@ test('Same verified product retains only retailer images and drops community ima
  const rows=search.merge([a,b],'Coca Cola Classic 290 ml');
  assert.equal(rows.length,1);
  assert.equal(rows[0].image_url,retail);
- assert.deepEqual(rows[0].photo_candidates.map(x=>x.image_url),[retail]);
+ assert.deepEqual(new Set(rows[0].photo_candidates.map(x=>x.image_url)),new Set([retail,image]));
 });
 
 test('proposal assistant leaves ambiguous variants for selection and fills only sourced estimates',async()=>{

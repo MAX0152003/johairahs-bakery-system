@@ -44,7 +44,7 @@ test('No invented matches and no paid search are enabled',()=>{
  assert.equal(item.sameBarcode('012345678905','9999999999999'),false);
  assert.equal(item.score('Sprite Lemon Lime 330 ml','Sprite Lemon Lime 330 ml')>0,true);
  assert.equal(item.score('Sprite Lemon Lime 500 ml','Sprite Lemon Lime 330 ml'),0);
- assert.match(api,/if\(!FREE_AI_ONLY && process\.env\.ENABLE_PAID_SEARCH/);
+ assert.match(api,/if\(!FREE_AI_ONLY\s*&&\s*process\.env\.ENABLE_PAID_SEARCH/);
  assert.ok(!api.includes("const DATE_PINOY = '2026-01-31'"));
 });
 
@@ -59,7 +59,7 @@ test('V41 restores old live product list with safe idle delay',()=>{
  assert.ok(app.includes('schedulePublicSearch(q,true)'));
  assert.ok(app.includes('public-reference-visual'));
  assert.ok(app.includes('reference-row-copy'));
- assert.ok(app.includes('public-source-label'));
+ assert.ok(app.includes('Source &amp; confidence'));assert.match(app,/sourceLink\(ref.product_source_url\|\|ref.source_url/);
  assert.ok(!app.includes('public-source-confidence'));
  assert.ok(!app.includes('wider web links below'));
 });

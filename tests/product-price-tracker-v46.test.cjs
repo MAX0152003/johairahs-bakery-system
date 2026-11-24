@@ -64,8 +64,8 @@ test('product results use four official databases and never trust web snippets a
  assert.ok(api.includes('keywordSearchTimes.length>=60'));
  assert.ok(api.includes('slice(0,36)'));
  assert.ok(helpers.includes("price.currency!=='PHP'"));
- assert.ok(helpers.includes("['observed','suggested','retailer']"));
- assert.ok(api.includes("if(!FREE_AI_ONLY && process.env.ENABLE_PAID_SEARCH"));
+ assert.ok(helpers.includes("['observed','suggested','retailer','wholesale_case']"));
+ assert.match(api,/if\(!FREE_AI_ONLY\s*&&\s*process\.env\.ENABLE_PAID_SEARCH/);
 });
 test('retail website links are product-only, history stays collapsed and triggered on user action',()=>{
  const app=read('app.js'),index=read('index.html'),css=read('product-search-v46.css');

@@ -2,11 +2,11 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
 const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
-test('Server image evidence excludes Open Facts but preserves verified product metadata',()=>{
+test('Public search permits community reference images while catalog enrichment retains separate gates',()=>{
  const core=require('../lib/public-product-match.js');
  const facts='https://images.openfoodfacts.org/images/products/12345.jpg';
  const retailer='https://store.iloilosupermart.com/wp-content/uploads/2026/zonrox.webp';
- assert.equal(core.publicImageUrl(facts),'');
+ assert.equal(core.publicImageUrl(facts),facts);assert.equal(core.publicImageUrl('https://images.openfoodfacts.org/private/123.jpg'),'');
  assert.equal(core.publicImageUrl(retailer),retailer);
  const publicSearch=read('api/public-search.js');
  assert.ok(publicSearch.includes("image_url:''"));
@@ -42,9 +42,9 @@ test('Buyer and supplier details remain unchanged by retailer photo improvements
  assert.match(app,/displayCatalogPhotoUrl\(product\.image_url\)/);
  assert.match(app,/improveApprovedRetailPhoto/);
 });
-test('Owner-uploaded and manually supplied photos are not hidden; legacy Open Facts photos are',()=>{
+test('Owner-uploaded and existing photos remain visible while the catalog flags legacy sources for improvement',()=>{
  const app=read('app.js'),approval=read('staff-estimate-approval.js');
- assert.match(app,/approvedFactsImage\(value,state\.user\?\.id\)/);
+ assert.match(app,/const displayCatalogPhotoUrl = value => safeReferenceUrl\(value\)/);assert.match(app,/const photoNeedsRetailer = product => !product\?\.image_url \|\| deprecatedFactsPhoto\(product.image_url\)/);
  assert.match(app,/resolveImageLink\(imageUrl\)/);
  assert.match(app,/function discoveryPhoto[\s\S]*displayCatalogPhotoUrl/);
  assert.match(approval,/trustedStaffPhoto/);

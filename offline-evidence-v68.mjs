@@ -10,6 +10,7 @@ const key=id=>prefix+safeAccount(id);
 const safePrice=p=>{
  const amount=Number(p?.price);
  if(!Number.isFinite(amount)||amount<=0||amount>200000||p?.currency!=='PHP'||!['retailer','observed','suggested','wholesale_case'].includes(p.kind)||(p.price_per&&p.price_per!=='UNIT'))return null;
+ if(p.kind==='wholesale_case'){const count=Number(p.case_quantity),total=Number(p.case_price);if(!Number.isSafeInteger(count)||count<2||!Number.isFinite(total)||total<=0||Math.abs(amount-Math.round(total/count*100)/100)>.011)return null;}
  try{const u=new URL(p.source_url);if(u.protocol!=='https:'||u.username||u.password||u.port)return null;}catch{return null;}
  return {price:amount,currency:'PHP',kind:p.kind,price_per:p.price_per||'UNIT',
   source:String(p.source||'').slice(0,60),source_url:String(p.source_url||'').slice(0,700),
