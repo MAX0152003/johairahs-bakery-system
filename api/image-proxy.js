@@ -31,32 +31,88 @@ function trustedProductPhoto(url){
  if(h==='cdn.buldak.com')return p.startsWith('/images/');
  return false;
 }
-const MAX=2_800_000;
+const MAX=3_800_000;
+const TYPES=new Set(['image/jpeg','image/png','image/webp','image/avif']);
+let sharp;
+try{sharp=require('sharp');sharp.cache(false);sharp.concurrency(1)}catch{}
+let processing=0;
+async function fetchProductImage(initial){
+ let url=initial;
+ const signal=AbortSignal.timeout(7500);
+ for(let hop=0;hop<3;hop++){
+  const response=await fetch(url.href,{redirect:'manual',signal,headers:{Accept:'image/png,image/jpeg,image/webp,image/avif','User-Agent':'JohairahsBakery/1.1 product-thumbnail'}});
+  if([301,302,303,307,308].includes(response.status)){
+   const location=response.headers.get('location');await response.body?.cancel();
+   if(!location)throw Error('Missing photo redirect');
+   url=new URL(location,url);
+   if(!trustedProductPhoto(url))throw Error('Untrusted photo redirect');
+   continue;
+  }
+  const type=(response.headers.get('content-type')||'').split(';')[0].trim().toLowerCase();
+  if(!response.ok||!TYPES.has(type)||Number(response.headers.get('content-length')||0)>MAX){await response.body?.cancel();throw Error('Photo unavailable')}
+  if(!response.body)throw Error('Empty image');
+  const reader=response.body.getReader(),parts=[];let size=0;
+  try{
+   while(true){const {done,value}=await reader.read();if(done)break;
+    size+=value.byteLength;if(size>MAX){await reader.cancel();throw Error('Photo too large')}
+    parts.push(Buffer.from(value));
+   }
+  }finally{reader.releaseLock()}
+  if(!size)throw Error('Empty photo');
+  return {bytes:Buffer.concat(parts,size),type};
+ }
+ throw Error('Too many redirects');
+}
+async function cutoutProductImage(bytes){
+ if(!sharp)return null;
+ if(processing>=3)throw Error('Photo queue busy');
+ processing++;
+ try{
+  const {isolateCatalogPixels}=await import('../product-tools.js');
+  const {data,info}=await sharp(bytes,{limitInputPixels:20000000,failOn:'error'}).rotate().resize({width:720,height:720,fit:'inside',withoutEnlargement:true}).ensureAlpha().raw().toBuffer({resolveWithObject:true});
+  const result=isolateCatalogPixels(data,info.width,info.height);
+  if(!result.ok)return null;
+  const png=await sharp(Buffer.from(result.pixels),{raw:{width:result.width,height:result.height,channels:4}}).png({compressionLevel:8}).toBuffer();
+  return {bytes:png,type:'image/png',cutout:true};
+ }finally{processing--}
+}
+function send(res,entry){
+ res.statusCode=200;res.setHeader('Content-Type',entry.type);res.setHeader('Cache-Control',entry.cutout?'public, max-age=86400':'public, max-age=300');
+ res.setHeader('X-Content-Type-Options','nosniff');
+ if(entry.cutout)res.setHeader('X-Product-Cutout','transparent');
+ return res.end(entry.bytes);
+}
 module.exports=async(req,res)=>{
- // Exact-host, bounded image bytes only: allowing cross-origin Canvas checks
- // is safe here and lets the PWA score already-saved Open Facts photos.
  res.setHeader('Access-Control-Allow-Origin','*');
  res.setHeader('Access-Control-Allow-Methods','GET, OPTIONS');
  res.setHeader('Access-Control-Allow-Headers','Accept');
+ res.setHeader('Access-Control-Expose-Headers','X-Product-Cutout');
  res.setHeader('Cross-Origin-Resource-Policy','cross-origin');
- const reply=(status,message)=>{res.statusCode=status;res.setHeader('Content-Type','application/json');res.end(JSON.stringify({error:message}))};
+ const reply=(status,message)=>{res.statusCode=status;res.setHeader('Content-Type','application/json');res.setHeader('Cache-Control','no-store');res.end(JSON.stringify({error:message}))};
  if(req.method==='OPTIONS'){res.statusCode=204;return res.end()}
  if(req.method!=='GET')return reply(405,'Only GET allowed');
  let url;
- try{url=new URL(String(req.query?.url||''));if(!trustedProductPhoto(url))throw Error('untrusted')}catch{return reply(400,'Untrusted image address')}
- const key=url.href,existing=cache.get(key);
- if(existing&&existing.expires>Date.now()){res.statusCode=200;res.setHeader('Content-Type',existing.type);res.setHeader('Cache-Control','public, max-age=300');res.setHeader('X-Content-Type-Options','nosniff');return res.end(existing.bytes)}
+ try{const raw=String(req.query?.url||'');if(raw.length>2048)throw Error('too long');url=new URL(raw);if(!trustedProductPhoto(url))throw Error('untrusted')}catch{return reply(400,'Untrusted image address')}
+ const wantsCutout=String(req.query?.cutout||'')==='1';
+ if(wantsCutout&&!sharp)return reply(503,'Browser photo processing available');
+ const key=(wantsCutout?'cutout-v97:':'original:')+url.href,existing=cache.get(key);
+ if(existing&&existing.expires>Date.now())return send(res,existing);
  try{
-  const response=await fetch(url.href,{redirect:'error',signal:AbortSignal.timeout(6500),headers:{Accept:'image/avif,image/webp,image/png,image/jpeg,image/*;q=0.8','User-Agent':'JohairahsBakery/1.0 product-thumbnail'}});
-  const type=(response.headers.get('content-type')||'').split(';')[0].trim().toLowerCase();
-  const length=Number(response.headers.get('content-length')||0);
-  if(!response.ok||!['image/jpeg','image/png','image/webp'].includes(type)||length>MAX)return reply(415,'Image cannot be processed safely');
-  const bytes=Buffer.from(await response.arrayBuffer());
-  if(bytes.length===0||bytes.length>MAX)return reply(413,'Image too large');
-  if(cache.size>=45)cache.delete(cache.keys().next().value);
-  cache.set(key,{bytes,type,expires:Date.now()+300000});
-  res.statusCode=200;res.setHeader('Content-Type',type);res.setHeader('Cache-Control','public, max-age=300');res.setHeader('X-Content-Type-Options','nosniff');return res.end(bytes);
- }catch{return reply(502,'Image source unavailable')}
+  const rawKey='original:'+url.href;
+  let original=cache.get(rawKey);
+  if(!original||original.expires<Date.now()){
+   original=await fetchProductImage(url);original.expires=Date.now()+300000;
+   if(cache.size>=24)cache.delete(cache.keys().next().value);
+   cache.set(rawKey,original);
+  }
+  if(!wantsCutout)return send(res,original);
+  const result=await cutoutProductImage(original.bytes);
+  if(!result)return reply(422,'Background cannot be separated reliably');
+  result.expires=Date.now()+86400000;
+  if(cache.size>=24)cache.delete(cache.keys().next().value);
+  cache.set(key,result);
+  return send(res,result);
+ }catch{return reply(502,'Image source or processor temporarily unavailable')}
 };
-
 module.exports.trustedProductPhoto=trustedProductPhoto;
+module.exports.cutoutProductImage=cutoutProductImage;

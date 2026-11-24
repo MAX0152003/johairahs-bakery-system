@@ -10,6 +10,8 @@ on:
       - 'catalog-photo-fix-v96.css'
       - 'product-tools.js'
       - 'api/image-proxy.js'
+      - 'package.json'
+      - 'tests/catalog-cutout-v97.test.mjs'
       - 'index.html'
       - 'sw.js'
       - 'tests/catalog-v94.test.mjs'
@@ -25,6 +27,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
+      - name: Install pinned image decoder
+        run: npm install --no-audit --no-fund
       - name: Validate app, catalog rules and image processing syntax
         run: |
           node --check app.js
@@ -33,4 +37,4 @@ jobs:
           node --check api/image-proxy.js
           node --check sw.js
       - name: Test category classifications, compact layout and safe image hosts
-        run: node --test tests/catalog-v94.test.mjs tests/product-showcase-v95.test.mjs tests/catalog-photo-cutout-v96.test.mjs
+        run: node --test tests/catalog-v94.test.mjs tests/product-showcase-v95.test.mjs tests/catalog-photo-cutout-v96.test.mjs tests/catalog-cutout-v97.test.mjs

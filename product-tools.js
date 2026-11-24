@@ -207,3 +207,68 @@ export async function prepareProductPhoto(file,{removeBackground=false,maxDimens
   return {blob,transparent:true,width:outWidth,height:outHeight,reason:'verified-background-removed-and-trimmed'};
  }finally{source.close?.()}
 }
+
+// Browser and server share the same alpha-producing pixel processor.
+export function isolateCatalogPixels(input,w,h){
+ if(!Number.isInteger(w)||!Number.isInteger(h)||w<12||h<12||w*h>1500000||input.length!==w*h*4)return {ok:false};
+ const pixels=new Uint8ClampedArray(input),n=w*h,edge=[];
+ for(let x=0;x<w;x++){edge.push(x);edge.push((h-1)*w+x)}
+ for(let y=1;y<h-1;y++){edge.push(y*w);edge.push(y*w+w-1)}
+ const minAt=i=>Math.min(pixels[i*4],pixels[i*4+1],pixels[i*4+2]);
+ const spread=i=>Math.max(pixels[i*4],pixels[i*4+1],pixels[i*4+2])-minAt(i);
+ if(edge.filter(i=>pixels[i*4+3]<24).length/edge.length<.15){
+  const pale=edge.filter(i=>minAt(i)>=208&&spread(i)<=28);
+  if(pale.length/edge.length<.50)return {ok:false,reason:'complex-background'};
+  const values=pale.map(minAt).sort((a,b)=>a-b),floor=Math.max(195,values[Math.floor(values.length*.25)]-22);
+  const visited=new Uint8Array(n),queue=new Int32Array(n);let head=0,tail=0;
+  const visit=i=>{
+   if(visited[i])return;
+   if(pixels[i*4+3]>=24&&(minAt(i)<floor||spread(i)>32))return;
+   visited[i]=1;queue[tail++]=i;
+  };
+  for(const i of edge)visit(i);
+  while(head<tail){
+   const i=queue[head++],x=i%w,y=(i/w)|0;
+   if(x>0)visit(i-1);if(x<w-1)visit(i+1);
+   if(y>0)visit(i-w);if(y<h-1)visit(i+w);
+  }
+  if(tail/n<.045||tail/n>.988)return {ok:false,reason:'uncertain-background'};
+  for(let i=0;i<n;i++)if(visited[i])pixels[i*4+3]=0;
+ }
+ let left=w,top=h,right=-1,bottom=-1,solid=0,central=0;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const i=(y*w+x)*4;if(pixels[i+3]<32)continue;
+  solid++;if(x>w*.15&&x<w*.85&&y>h*.15&&y<h*.85)central++;
+  left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);
+ }
+ const pw=right-left+1,ph=bottom-top+1;
+ if(solid<Math.max(50,n*.009)||pw<8||ph<8||central/solid<.20)return {ok:false,reason:'uncertain-product'};
+ const pad=Math.max(2,Math.round(Math.max(pw,ph)*.025)),x=Math.max(0,left-pad),y=Math.max(0,top-pad);
+ const width=Math.min(w,right+pad+1)-x,height=Math.min(h,bottom+pad+1)-y;
+ const out=new Uint8ClampedArray(width*height*4);
+ for(let row=0;row<height;row++){
+  const off=((y+row)*w+x)*4;out.set(pixels.subarray(off,off+width*4),row*width*4);
+ }
+ return {ok:true,pixels:out,width,height,reason:'transparent-trimmed'};
+}
+export async function prepareOnlineCatalogPhoto(blob){
+ let bitmap,objectUrl;
+ try{
+  if(typeof createImageBitmap==='function')try{bitmap=await createImageBitmap(blob)}catch{}
+  if(!bitmap){
+   objectUrl=URL.createObjectURL(blob);
+   bitmap=await new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=reject;image.src=objectUrl});
+  }
+  const iw=bitmap.width||bitmap.naturalWidth,ih=bitmap.height||bitmap.naturalHeight;
+  if(!iw||!ih||iw*ih>20000000)return null;
+  const scale=Math.min(1,720/Math.max(iw,ih)),w=Math.max(1,Math.round(iw*scale)),h=Math.max(1,Math.round(ih*scale));
+  const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+  const ctx=canvas.getContext('2d',{willReadFrequently:true});if(!ctx)return null;
+  ctx.drawImage(bitmap,0,0,w,h);
+  const result=isolateCatalogPixels(ctx.getImageData(0,0,w,h).data,w,h);
+  if(!result.ok)return null;
+  canvas.width=result.width;canvas.height=result.height;
+  canvas.getContext('2d').putImageData(new ImageData(result.pixels,result.width,result.height),0,0);
+  return await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+ }finally{bitmap?.close?.();if(objectUrl)URL.revokeObjectURL(objectUrl)}
+}

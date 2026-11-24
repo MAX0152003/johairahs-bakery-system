@@ -1,5 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.90.1';
-import {validGtin, barcodeEquivalent, canonicalPack, verifyCandidate, prepareProductPhoto} from './product-tools.js';
+import {validGtin, barcodeEquivalent, canonicalPack, verifyCandidate, prepareProductPhoto, prepareOnlineCatalogPhoto} from './product-tools.js?v=97';
 import {CATEGORY_ORDER,categoryOf,groupCatalog,suggestCategory,bestCatalogDisplay} from './catalog-tools.js';
 import {cropAvatar} from './avatar-crop.js';
 import {addReferenceEvidence, extractPack, fetchReferenceDetails, referencePrice, referencePriceDate, resolveImageLink, safeReferenceUrl, safeRetailProductImage, searchPublicProducts,cachedPublicResults} from './product-assist.js?v=89';
@@ -124,8 +124,8 @@ function applyCatalogCutout(url,visual){
  });
 }
 function pumpCatalogCutouts(){
- if(state.offline||document.visibilityState==='hidden')return;
- while(catalogCutoutRunning<2&&catalogCutoutJobs.length){
+ if(document.visibilityState==='hidden')return;
+ while(catalogCutoutRunning<3&&catalogCutoutJobs.length){
   const url=catalogCutoutJobs.shift();
   catalogCutoutRunning++;
   void tryRemoteProductCutout({image_url:url})
@@ -137,9 +137,10 @@ function pumpCatalogCutouts(){
 }
 function queueCatalogCutout(url){
  if(!/^https:\/\/[^\s]+$/i.test(url))return;
- if(state.cutoutCache.has(url)){
+ if(state.cutoutCache.get(url)){
   applyCatalogCutout(url,state.cutoutCache.get(url));return;
  }
+ if((cutoutRetryAt.get(url)||0)>Date.now())return;
  if(catalogQueuedUrls.has(url))return;
  if(catalogCutoutJobs.length>=50)return;
  catalogQueuedUrls.add(url);catalogCutoutJobs.push(url);pumpCatalogCutouts();
@@ -156,13 +157,26 @@ function observeCatalogPhotos(){
  catalogObserver?.disconnect();
  const photos=document.querySelectorAll('.staff-product-tile img.item-photo,.owner-product-tile img.item-photo');
  for(const img of photos){
-  const url=img.dataset.cutoutSource||img.getAttribute('src')||'';
-  if(state.cutoutCache.has(url)){applyCatalogCutout(url,state.cutoutCache.get(url));continue}
+  const current=img.getAttribute('src')||'';
+  // The photo recovery script can replace a missing or unavailable source.
+  // A changed HTTPS source must be processed too, not hidden by an old cache key.
+  if(/^https:\/\//i.test(current)&&current!==img.dataset.cutoutSource){
+   img.dataset.cutoutSource=current;img.classList.remove('photo-cutout-applied');
+  }
+  const url=img.dataset.cutoutSource||current;
+  if(state.cutoutCache.get(url)){applyCatalogCutout(url,state.cutoutCache.get(url));continue}
   if(catalogObserver)catalogObserver.observe(img);
   else if(img.getBoundingClientRect().top<innerHeight+240)queueCatalogCutout(url);
  }
 }
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pumpCatalogCutouts()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){observeCatalogPhotos();pumpCatalogCutouts()}});
+let recoveredPhotoTimer;
+if(typeof MutationObserver!=='undefined')new MutationObserver(changes=>{
+ if(!changes.some(m=>m.type==='attributes'&&m.target.matches?.('.staff-product-tile img.item-photo,.owner-product-tile img.item-photo')||
+  m.type==='childList'&&[...m.addedNodes].some(n=>n.nodeType===1&&(n.matches?.('img.item-photo')||n.querySelector?.('.staff-product-tile img.item-photo,.owner-product-tile img.item-photo')))))return;
+ clearTimeout(recoveredPhotoTimer);recoveredPhotoTimer=setTimeout(observeCatalogPhotos,150);
+}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['src']});
+
 let onlineTimer=null,onlineController=null,aiVisionModel=null;
 const avatarUrl=(p=state.profile)=>p?.avatar_path?db.storage.from('profile-photos').getPublicUrl(p.avatar_path).data.publicUrl:null;
 const avatarMarkup=(p=state.profile)=>avatarUrl(p)?`<img src="${html(avatarUrl(p))}" alt="Profile photo" loading="lazy"/>`:html((p?.full_name||'J').trim().slice(0,1).toUpperCase());
@@ -1000,7 +1014,8 @@ function photo(p,size='medium'){
  // is empty, unpresentable or blocked; a user-uploaded photo still wins.
  const url=confirmed?db.storage.from('catalog-product-photos').getPublicUrl(confirmed.storage_path).data.publicUrl:
    (displayCatalogPhotoUrl(p?.image_url)||locallySavedPhoto(p)?.image_url||'');
- return /^https:\/\/[^\s]+$/i.test(url)?`<img class="item-photo ${size}" data-catalog-photo="1" data-product-name="${html(p.name)}" data-product-brand="${html(p.brand||'')}" data-product-pack="${html(p.pack_size||'')}" data-product-barcode="${html(p.barcode||'')}" src="${html(url)}" alt="${html(p.name)} product" loading="lazy" referrerpolicy="no-referrer"/>`:`<span class="item-photo ${size} photo-empty" data-catalog-photo="1" data-product-name="${html(p.name)}" data-product-brand="${html(p.brand||'')}" data-product-pack="${html(p.pack_size||'')}" data-product-barcode="${html(p.barcode||'')}" aria-label="Approved product photo unavailable">${uiIcon('products')}</span>`;
+ const visual=state.cutoutCache.get(url)||url;
+ return /^https:\/\/[^\s]+$/i.test(url)?`<img class="item-photo ${size}${visual!==url?' photo-cutout-applied':''}" data-cutout-source="${html(url)}" data-catalog-photo="1" data-product-name="${html(p.name)}" data-product-brand="${html(p.brand||'')}" data-product-pack="${html(p.pack_size||'')}" data-product-barcode="${html(p.barcode||'')}" src="${html(visual)}" alt="${html(p.name)} product" loading="lazy" referrerpolicy="no-referrer"/>`:`<span class="item-photo ${size} photo-empty" data-catalog-photo="1" data-product-name="${html(p.name)}" data-product-brand="${html(p.brand||'')}" data-product-pack="${html(p.pack_size||'')}" data-product-barcode="${html(p.barcode||'')}" aria-label="Approved product photo unavailable">${uiIcon('products')}</span>`;
 }
 function photoGallery(product){
  const photos=state.productPhotos.filter(x=>x.product_id===product.id).sort((a,b)=>Number(b.is_primary)-Number(a.is_primary));
@@ -1027,10 +1042,10 @@ function priceFreshness(ref){
  return {name:'Outdated · '+age+' days old',kind:'stale'};
 }
 function priceFreshnessTag(ref){const f=priceFreshness(ref);return `<span class="price-freshness ${f.kind}">${html(f.name)}</span>`;}
-const PRODUCT_CUTOUT_CACHE='johairahs-verified-product-cutouts-v96';
+const PRODUCT_CUTOUT_CACHE='johairahs-verified-product-cutouts-v97';
 function productCutoutCacheKey(url){
  // Synthetic same-origin key: never fetched by the service worker or backend.
- return new Request(location.origin+'/__verified_product_cutout_v96__/'+encodeURIComponent(url));
+ return new Request(location.origin+'/__verified_product_cutout_v97__/'+encodeURIComponent(url));
 }
 async function findPersistedCatalogCutout(url){
  if(!('caches' in window))return '';
@@ -1049,12 +1064,12 @@ async function storePersistedCatalogCutout(url,blob){
   const storage=await caches.open(PRODUCT_CUTOUT_CACHE);
   const keys=await storage.keys();
   // Bounded persistent gallery cache; never stores private product details.
-  if(keys.length>=90)await storage.delete(keys[0]);
+  if(keys.length>=180)await storage.delete(keys[0]);
   await storage.put(productCutoutCacheKey(url),
    new Response(blob,{headers:{'Content-Type':'image/png','Cache-Control':'public, max-age=2592000'}}));
  }catch{ /* Private browsing/storage pressure must not interrupt the gallery. */ }
 }
-const cutoutPending=new Set();
+const cutoutPending=new Set(),cutoutRetryAt=new Map(),cutoutRetryCount=new Map();
 const cutoutProxyHosts=new Set([
  'encrypted-tbn0.gstatic.com','down-ph.img.susercontent.com','down-vn.img.susercontent.com','images.openfoodfacts.org',
  'images.openproductsfacts.org','images.openbeautyfacts.org','images.openpetfoodfacts.org',
@@ -1064,55 +1079,47 @@ const cutoutProxyHosts=new Set([
  'www.rosepharmacy.com','images.freshop.ncrcloud.com','aice.co.id','cdn.buldak.com'
 ]);
 async function tryRemoteProductCutout(ref,panel){
- if(!ref||state.offline)return;
+ if(!ref)return;
  const url=String(ref.image_url||ref.image_front_small_url||'');
  if(!/^https:\/\/[^\s]+$/i.test(url)||cutoutPending.has(url))return;
  const detail=panel?.querySelector('.product-display-stage img');
- if(state.cutoutCache.has(url)){
-  const found=state.cutoutCache.get(url);
-  applyCatalogCutout(url,found);
-  if(detail&&found)detail.src=found;
-  return;
- }
+ const show=visual=>{if(!visual)return;state.cutoutCache.set(url,visual);applyCatalogCutout(url,visual);if(detail)detail.src=visual;};
+ if(state.cutoutCache.get(url)){show(state.cutoutCache.get(url));return}
+ if((cutoutRetryAt.get(url)||0)>Date.now())return;
  cutoutPending.add(url);
  try{
-  const previouslyPrepared=await findPersistedCatalogCutout(url);
-  if(previouslyPrepared){
-   state.cutoutCache.set(url,previouslyPrepared);
-   applyCatalogCutout(url,previouslyPrepared);
-   if(detail)detail.src=previouslyPrepared;
-   return;
-  }
+  const saved=await findPersistedCatalogCutout(url);
+  if(saved){show(saved);return}
+  if(state.offline||!navigator.onLine)return;
   const source=new URL(url);
-  if(source.username||source.password||source.port)throw Error('Untrusted photo URL');
-  // Only public image hosts get proxied. Never proxy uploaded private files.
+  if(source.username||source.password||source.port)throw Error('Untrusted photo');
   const proxy=cutoutProxyHosts.has(source.hostname);
-  const candidate=proxy?'/api/image-proxy?url='+encodeURIComponent(url):url;
-  const response=await fetch(candidate,{
-   mode:'cors',credentials:'omit',referrerPolicy:'no-referrer',
-   signal:AbortSignal.timeout(7800)
-  });
-  const type=(response.headers.get('content-type')||'').split(';')[0].trim().toLowerCase();
-  if(!response.ok||!['image/jpeg','image/png','image/webp'].includes(type)||
-   Number(response.headers.get('content-length')||0)>2_800_000)throw Error('Photo not processable');
-  const blob=await response.blob();
-  if(!blob.size||blob.size>2_800_000)throw Error('Photo not processable');
-  const file=new File([blob],'catalog-product.'+(type==='image/png'?'png':type==='image/webp'?'webp':'jpg'),{type});
-  const result=await prepareProductPhoto(file,{removeBackground:true,maxDimension:680});
-  if(result.transparent){
-   const object=URL.createObjectURL(result.blob);
-   state.cutoutCache.set(url,object);
-   applyCatalogCutout(url,object);
-   if(detail)detail.src=object;
-   void storePersistedCatalogCutout(url,result.blob);
-  }else if(result.reason==='already-transparent'){
-   state.cutoutCache.set(url,url);
-   applyCatalogCutout(url,url);
-  }else state.cutoutCache.set(url,'');
+  const proxyUrl='/api/image-proxy?url='+encodeURIComponent(url);
+  const load=async(candidate,serverCutout=false)=>{
+   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),serverCutout?10000:9500);
+   try{
+    const response=await fetch(candidate,{mode:'cors',credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal});
+    const type=(response.headers.get('content-type')||'').split(';')[0].trim().toLowerCase();
+    if(!response.ok||!['image/jpeg','image/png','image/webp','image/avif'].includes(type)||Number(response.headers.get('content-length')||0)>3_800_000)return null;
+    if(serverCutout&&(type!=='image/png'||response.headers.get('X-Product-Cutout')!=='transparent'))return null;
+    const blob=await response.blob();return blob.size&&blob.size<=3_800_000?blob:null;
+   }catch{return null}finally{clearTimeout(timer)}
+  };
+  let result=proxy?await load(proxyUrl+'&cutout=1',true):null;
+  if(!result){
+   const original=await load(proxy?proxyUrl:url)||(proxy?await load(url):null);
+   if(original)result=await prepareOnlineCatalogPhoto(original);
+  }
+  if(result&&result.type==='image/png'){
+   const object=URL.createObjectURL(result);show(object);
+   cutoutRetryAt.delete(url);cutoutRetryCount.delete(url);void storePersistedCatalogCutout(url,result);
+  }else throw Error('Cutout not yet available');
  }catch{
-  // Leave the real original image visible if the source disallows safe processing
-  // or if the background is too complex to remove without harming the package.
-  state.cutoutCache.set(url,'');
+  const count=(cutoutRetryCount.get(url)||0)+1,delay=count<=2?12000:180000;
+  cutoutRetryCount.set(url,count);cutoutRetryAt.set(url,Date.now()+delay);
+  if(count<=2)setTimeout(()=>{
+   if(navigator.onLine&&document.visibilityState==='visible'&&Array.from(document.querySelectorAll('.staff-product-tile img.item-photo,.owner-product-tile img.item-photo')).some(el=>(el.dataset.cutoutSource||el.getAttribute('src'))===url))queueCatalogCutout(url);
+  },delay+100);
  }finally{cutoutPending.delete(url)}
 }
 function displayReferencePhoto(product){
@@ -3144,7 +3151,8 @@ window.addEventListener('offline',()=>{
  scanSavedMessage='';render();
 });
 window.addEventListener('online',()=>{
- if(state.profile&&state.offline)refreshAuth().then(()=>void syncOfflineSales()).catch(()=>{});
+ cutoutRetryAt.clear();cutoutRetryCount.clear();observeCatalogPhotos();pumpCatalogCutouts();
+ if(state.profile&&state.offline)refreshAuth().then(()=>{observeCatalogPhotos();pumpCatalogCutouts();void syncOfflineSales()}).catch(()=>{});
  else if(state.profile)void syncOfflineSales();
 });
 if(!configured)render();else{

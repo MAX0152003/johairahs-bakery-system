@@ -21,7 +21,7 @@ http.createServer(async(req,res)=>{
    res.setHeader('X-Content-Type-Options','nosniff');
    if(req.method==='OPTIONS'){res.statusCode=204;return res.end();}
   }
-  if(url.pathname==='/api/image-proxy'){req.query={url:url.searchParams.get('url')||''};return await imageProxy(req,res)}
+  if(url.pathname==='/api/image-proxy'){req.query={url:url.searchParams.get('url')||'',cutout:url.searchParams.get('cutout')||''};return await imageProxy(req,res)}
   if(url.pathname==='/api/source-health')return await sourceHealth(req,res);
   if(url.pathname==='/api/price-trends'){req.query={barcode:url.searchParams.get('barcode')||''};return await priceTrends(req,res)}
   if(url.pathname==='/api/chatgpt-readiness')return await chatgptReadiness(req,res);
