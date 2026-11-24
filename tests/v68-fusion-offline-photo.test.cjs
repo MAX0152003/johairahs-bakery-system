@@ -67,7 +67,7 @@ test('White-background photo selector preserves original if CORS or matching is 
 });
 test('Offline catalog login boot does not show login until local session checked',()=>{
  const app=read('app.js'),sw=read('sw.js');
- assert.match(app,/if\(session\?\.user\)fromCache=restoreOfflineCache\(session\)/);
+ assert.match(app,/if\(session\?\.user\)fromCache=await restoreOfflineCache\(session\)/);
  assert.match(app,/if\(fromCache\)render\(\)/);
  assert.match(app,/precacheProductImages/);
  assert.match(sw,/JHB_CACHE_CATALOG_IMAGES_V68/);

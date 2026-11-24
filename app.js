@@ -8,6 +8,7 @@ import {CATEGORY_ORDER,categoryOf,groupCatalog,suggestCategory,bestCatalogDispla
 import {cropAvatar} from './avatar-crop.js';
 import {addReferenceEvidence, extractPack, fetchReferenceDetails, referencePrice, referencePriceDate, resolveImageLink, safeReferenceUrl, safeRetailProductImage, searchPublicProducts,cachedPublicResults} from './product-assist.js?v=89';
 import {precacheProductImages} from './offline-evidence-v68.mjs?v=134';
+import {saveCatalogSnapshot,readCatalogSnapshot,removeCatalogSnapshot,chooseCatalogSnapshot,prepareLocalEngines} from './offline-catalog-v134.mjs';
 import {queueReceipt,readReceipts,deleteReceipt,ownerSnapshot,offlineStock,allowedOfflinePage,markReceiptError} from './offline-store-v127.mjs?v=128';
 import {readinessCounts,catalogHealth,batchPlan,withAccountLock,keepPendingSales} from './operations-reliability-v128.mjs?v=131';
 import {resolveProductPhoto,locallySavedPhoto,googleImageVerificationUrl} from './product-photo-recovery-v70.mjs';
@@ -78,18 +79,22 @@ function persistApprovedCache(){
   products:state.products.filter(p=>p.active!==false).map(p=>({id:p.id,name:p.name,sku:p.sku,barcode:p.barcode,brand:p.brand,aliases:p.aliases||[],pack_size:p.pack_size,unit:p.unit,category:p.category,category_manual:p.category_manual,merged_skus:p.merged_skus,image_url:p.image_url,image_source_url:p.image_source_url,description:p.description,selling_price:p.selling_price,active:p.active})),
   productPhotos:state.productPhotos.map(p=>({id:p.id,product_id:p.product_id,storage_path:p.storage_path,angle:p.angle,is_primary:p.is_primary})),
   brandReferences:state.brandReferences,ownerData:owner()?ownerSnapshot(state):null};
-  localStorage.setItem(cacheKey(state.user.id),JSON.stringify(record));state.cacheAsOf=record.savedAt;
+  // The localStorage copy is only a compatibility fallback. IndexedDB is durable across larger catalogs.
+  const uid=state.user.id;try{localStorage.setItem(cacheKey(uid),JSON.stringify(record))}catch{}
+  void saveCatalogSnapshot(record).catch(()=>{});state.cacheAsOf=record.savedAt;
   precacheProductImages(state.products,state.productPhotos,db);}catch{}
 }
 let authRefreshVersion=0;
 function clearAccountRecords(){for(const k of ['products','productPhotos','brandReferences','suppliers','stock','costs','packagingRules','purchases','purchaseItems','sales','saleItems','saleCosts','priceHistory','team','staffInvites','refunds','refundItems','discoveries','discoverySources','discoveryMatches','staffEstimateRecords'])state[k]=[];state.cart=[];state.lookup=null;state.search='';state.externalResults=[];state.externalQuery='';state.offlineReport=null;state.selectedPurchase=null;state.refundCodeConfigured=false;state.reviewLastRead='2000-01-01T00:00:00Z';state.cacheAsOf=null;}
-function restoreOfflineCache(session){
+async function clearCatalogSnapshot(uid){if(!uid)return;try{localStorage.removeItem(cacheKey(uid))}catch{}await removeCatalogSnapshot(uid).catch(()=>{});}
+async function restoreOfflineCache(session,epoch=authRefreshVersion){
  if(!session?.user?.id)return false;
  const sessionActive=Boolean(session.access_token&&session.expires_at&&session.expires_at*1000>Date.now());
  if(!sessionActive&&navigator.onLine)return false;
- try{const c=JSON.parse(localStorage.getItem(cacheKey(session.user.id))||'null');
-  if(!c||c.userId!==session.user.id||!c.profile?.active||!Array.isArray(c.products)||
-   !c.savedAt||Date.now()-Date.parse(c.savedAt)>14*86400000)return false;
+ try{const uid=session.user.id;let fallback=null;try{fallback=JSON.parse(localStorage.getItem(cacheKey(uid))||'null')}catch{}
+  const durable=await readCatalogSnapshot(uid).catch(()=>null);
+  if(epoch!==authRefreshVersion)return false;
+  const c=chooseCatalogSnapshot(uid,[durable,fallback]);if(!c)return false;
   if(state.user?.id!==session.user.id||state.profile?.role!==c.profile.role)clearAccountRecords();
   state.user=session.user;state.profile=c.profile;state.products=c.products;restoreWorkspace();
   state.brandReferences=Array.isArray(c.brandReferences)?c.brandReferences:[];
@@ -283,7 +288,7 @@ async function load(){if(!state.profile)return;if(state.offline){render();return
  if(state.lookup)state.lookup=state.products.find(p=>p.id===state.lookup.id&&p.active!==false)||null;
  state.cart=state.cart.filter(line=>state.products.some(p=>p.id===line.id&&p.active!==false));
  render();scheduleSmartCatalogAudit();void auditStoredFactsPhotoQuality();
- if(navigator.onLine&&!navigator.connection?.saveData)setTimeout(()=>void warmOfflineBarcodeReader(),4500);
+ if(navigator.onLine&&!navigator.connection?.saveData)scheduleOfflinePreparation();
  if(owner())void syncQueuedReceipts();
  if(offlineSales().length)void syncOfflineSales();
  void syncOfflineEstimates();
@@ -370,11 +375,11 @@ async function refreshAuth(){
   if(user){const {data,error}=await db.from('profiles').select('*').eq('user_id',user.id).maybeSingle();if(error)throw error;profile=data?.active?data:null;}
   if(attempt!==authRefreshVersion)return;
   const changed=previousUser!==user?.id||wasProfile?.role!==profile?.role;
-  if(changed||!profile){clearAccountRecords();if(user?.id&&(!profile||wasProfile?.role&&wasProfile.role!==profile.role))try{localStorage.removeItem(cacheKey(user.id))}catch{}}
+  if(changed||!profile){clearAccountRecords();if(user?.id&&(!profile||wasProfile?.role&&wasProfile.role!==profile.role))await clearCatalogSnapshot(user.id);if(attempt!==authRefreshVersion)return;}
   state.user=user;state.profile=profile;state.offline=false;
   if(profile){if(!wasProfile||changed){restoreWorkspace();state.page=homeFor(profile.role,state.workspace);}await load();}else render();
  }catch(e){if(attempt!==authRefreshVersion)return;if(navigator.onLine){warn('Unable to confirm sign-in. Checking the local lookup cache…');}
-  try{const {data:{session}}=await db.auth.getSession();if(attempt!==authRefreshVersion)return;if(restoreOfflineCache(session))render();else{clearAccountRecords();state.offline=false;state.profile=null;render();}}catch{if(attempt===authRefreshVersion){clearAccountRecords();state.offline=false;state.profile=null;render();}}
+  try{const {data:{session}}=await db.auth.getSession();if(attempt!==authRefreshVersion)return;if(await restoreOfflineCache(session,attempt))render();else if(attempt===authRefreshVersion){clearAccountRecords();state.offline=false;state.profile=null;render();}}catch{if(attempt===authRefreshVersion){clearAccountRecords();state.offline=false;state.profile=null;render();}}
  }
 }
 
@@ -2165,7 +2170,9 @@ function form(f){return Object.fromEntries(new FormData(f).entries())}
 async function task(fn){if(state.busy)return;state.busy=true;try{await fn()}catch(e){warn(errorMsg(e))}finally{state.busy=false}}
 let receiptSyncBusy=false;
 function offlineReadinessMarkup(){return state.profile?'<details class="panel" id="offlineReadiness" style="padding:10px 14px;margin-bottom:12px"><summary style="cursor:pointer;font-weight:600">'+(state.offline?'Offline mode':'Offline readiness')+' · <span id="offlineReadySummary">Checking local records</span></summary><div id="offlineReadyDetails" aria-live="polite"></div><button type="button" class="btn outline small" id="prepareOffline" '+(state.offline?'disabled':'')+'>Prepare offline resources</button></details>':''}
-let refreshOfflineReadiness=async()=>{};
+let refreshOfflineReadiness=async()=>{},offlinePrepareTimer=null,offlineEngineState={barcode:false,ocr:false};
+function scheduleOfflinePreparation(){if(offlinePrepareTimer||state.offline||!navigator.onLine||navigator.connection?.saveData||!navigator.serviceWorker?.controller)return;offlinePrepareTimer=setTimeout(async()=>{offlinePrepareTimer=null;if(state.offline||!state.profile||!navigator.onLine||state.busy||document.visibilityState!=='visible'||document.querySelector('dialog[open],.modalcover'))return;await runOfflinePreparation(false)},6000);}
+async function runOfflinePreparation(manual){if(state.offline||!navigator.onLine)return;const uid=state.user?.id;precacheProductImages(state.products,state.productPhotos,db);offlineEngineState=await prepareLocalEngines(warmOfflineBarcodeReader,warmReceiptReader,{manual});if(uid===state.user?.id){if(manual)warn((offlineEngineState.barcode?'Barcode reader checked. ':'Barcode reader not ready. ')+(offlineEngineState.ocr?'Receipt recognition checked. ':'Receipt OCR not ready. ')+'Offline operation still depends on retained browser resources.',offlineEngineState.barcode&&offlineEngineState.ocr);void refreshOfflineReadiness()}}
 async function syncOfflineEstimates(){if(!state.profile||state.offline||!navigator.onLine)return;const uid=state.user?.id;if(!uid)return;try{const posted=await syncEstimateDrafts(db,uid,()=>state.user?.id===uid&&Boolean(state.profile)&&!state.offline&&navigator.onLine);if(posted&&state.user?.id===uid)warn(posted+' saved estimate(s) sent for Owner approval.',true);}catch(e){console.warn('Pending estimates retained',e?.message)}finally{void refreshOfflineReadiness()}}
 function bindOfflineReadiness(){
  const host=$('#offlineReadiness');if(!host)return;const uid=state.user?.id;
@@ -2176,16 +2183,16 @@ function bindOfflineReadiness(){
    const urls=products.map(p=>p.image_url).filter(x=>typeof x==='string'&&x.startsWith('https://'));
    const cache=await caches.open('johairahs-product-images-v81');
    const saved=new Set((await cache.keys()).map(r=>r.url));
-   const count=readinessCounts(products,saved),health=catalogHealth(products);
+   const count=readinessCounts(products,saved),health=catalogHealth(products);const durable=await readCatalogSnapshot(uid).catch(()=>null);
    const drafts=owner()?await readReceipts(uid):[];const estimates=await listEstimateDrafts(uid);const counts=owner()?await listStockCounts(uid):[];
    const storage=await navigator.storage?.persisted?.().catch(()=>false);
    if(!host.isConnected||uid!==state.user?.id)return;
    $('#offlineReadySummary').textContent=count.products+' products · '+(offlineSales().length+drafts.length+estimates.length+counts.length)+' pending';
-   $('#offlineReadyDetails').innerHTML='<p class="muted">Catalog: '+count.products+' · Approved prices: '+count.prices+' · Verified barcodes: '+count.barcodes+' · Cached image responses: '+count.images+'/'+count.products+' · Pending cash sales: '+offlineSales().length+' · Pending supplier drafts: '+drafts.length+' · Pending estimates: '+estimates.length+' · Pending stock counts: '+counts.length+'</p>'+(owner()?'<p class="muted">Catalog audit: '+health.missingPhoto+' missing image URL · '+health.missingBrand+' missing brand · '+health.missingPack+' missing size · '+health.missingBarcode+' missing/invalid barcode · '+health.duplicateGroups+' repeated GTIN group(s). Review before merging.</p>':'')+'<p class="muted">Browser storage: '+(storage?'persistent granted':'may be cleared')+' · Photos and prices may be incomplete or outdated. Live GCash verification requires internet.</p>';
+   $('#offlineReadyDetails').innerHTML='<p class="muted">Catalog: '+count.products+' · Approved prices: '+count.prices+' · Verified barcodes: '+count.barcodes+' · Cached image responses: '+count.images+'/'+count.products+' · Pending cash sales: '+offlineSales().length+' · Pending supplier drafts: '+drafts.length+' · Pending estimates: '+estimates.length+' · Pending stock counts: '+counts.length+'</p><p class="muted">Persistent catalog: '+(durable?'saved':'not confirmed')+' · Barcode engine: '+(offlineEngineState.barcode?'checked this session':'not checked')+' · Receipt OCR: '+(offlineEngineState.ocr?'checked this session':'not checked')+'</p>'+(owner()?'<p class="muted">Catalog audit: '+health.missingPhoto+' missing image URL · '+health.missingBrand+' missing brand · '+health.missingPack+' missing size · '+health.missingBarcode+' missing/invalid barcode · '+health.duplicateGroups+' repeated GTIN group(s). Review before merging.</p>':'')+'<p class="muted">Browser storage: '+(storage?'persistent granted':'may be cleared')+' · Photos and prices may be incomplete or outdated. Live GCash verification requires internet.</p>';
   }catch{if(host.isConnected)$('#offlineReadySummary').textContent='Local storage unavailable';}
  };
  refreshOfflineReadiness=update;void update();host.addEventListener('toggle',()=>{if(host.open)void update()});
- $('#prepareOffline')?.addEventListener('click',async e=>{const button=e.currentTarget;button.disabled=true;try{precacheProductImages(state.products,state.productPhotos,db);const decoder=await warmOfflineBarcodeReader();const ocr=await warmReceiptReader();warn((decoder?'Barcode engine loaded. ':'Barcode download failed. ')+(ocr?'Receipt recognition initialized. ':'Receipt model could not initialize. ')+'Photos download in the background while this page is open.',decoder&&ocr);await update();}finally{if(button.isConnected)button.disabled=state.offline}});
+ $('#prepareOffline')?.addEventListener('click',async e=>{const button=e.currentTarget;button.disabled=true;try{await runOfflinePreparation(true);await update();}finally{if(button.isConnected)button.disabled=state.offline}});
 }
 function offlineReportPage(){
  const r=state.offlineReport;const jobs=offlineSales();const pending=jobs.reduce((sum,j)=>sum+Number(j.amount||0),0);
@@ -3016,7 +3023,7 @@ function bindStaffCatalogMore(){
  };
 }
 
-function bind(){document.querySelectorAll('#logout,.logoutbtn,#profileLogout').forEach(logout=>logout.onclick=async()=>{const userId=state.user?.id;if(offlineCheckoutBusy||receiptSyncBusy||stockCountSyncBusy)return warn('Synchronization in progress. Try signing out afterward.');if(userId){try{if(offlineSales().length||(await listEstimateDrafts(userId)).length||(owner()&&((await readReceipts(userId)).length||(await listStockCounts(userId)).length))){if(!confirm('Unsynchronized records are still on this device. They will not be erased. Sign in with the same account online to resume. Sign out?'))return;}}catch{if(!confirm('Local queue could not be checked. Sign out anyway?'))return;}}authRefreshVersion++;await db.auth.signOut();clearAccountRecords();if(userId)try{localStorage.removeItem(cacheKey(userId))}catch{}state.user=null;state.profile=null;state.cart=[];state.offline=false;render()});$('#loginform')?.addEventListener('submit',e=>{e.preventDefault();task(async()=>{let x=form(e.currentTarget);let{error}=await db.auth.signInWithPassword({email:x.email,password:x.password});if(error)throw error;await refreshAuth()})});
+function bind(){document.querySelectorAll('#logout,.logoutbtn,#profileLogout').forEach(logout=>logout.onclick=async()=>{const userId=state.user?.id;if(offlineCheckoutBusy||receiptSyncBusy||stockCountSyncBusy)return warn('Synchronization in progress. Try signing out afterward.');if(userId){try{if(offlineSales().length||(await listEstimateDrafts(userId)).length||(owner()&&((await readReceipts(userId)).length||(await listStockCounts(userId)).length))){if(!confirm('Unsynchronized records are still on this device. They will not be erased. Sign in with the same account online to resume. Sign out?'))return;}}catch{if(!confirm('Local queue could not be checked. Sign out anyway?'))return;}}authRefreshVersion++;await db.auth.signOut();clearAccountRecords();if(userId)await clearCatalogSnapshot(userId);state.user=null;state.profile=null;state.cart=[];state.offline=false;render()});$('#loginform')?.addEventListener('submit',e=>{e.preventDefault();task(async()=>{let x=form(e.currentTarget);let{error}=await db.auth.signInWithPassword({email:x.email,password:x.password});if(error)throw error;await refreshAuth()})});
 document.querySelectorAll('[data-authtab]').forEach(b=>b.onclick=()=>{state.authTab=b.dataset.authtab;state.authMessage='';render()});
  document.querySelectorAll('[data-activate]').forEach(b=>b.onclick=()=>{state.activateType=b.dataset.activate;render()});
 
@@ -3300,7 +3307,7 @@ document.addEventListener('error',event=>{
 if('serviceWorker' in navigator){
  let updatedController=false;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{
-  if(state.profile){precacheProductImages(state.products,state.productPhotos,db);void warmOfflineBarcodeReader();}
+  if(state.profile){precacheProductImages(state.products,state.productPhotos,db);scheduleOfflinePreparation();}
  });
  navigator.serviceWorker.addEventListener('controllerchange',()=>{
   if(updatedController)return;
@@ -3349,7 +3356,7 @@ if(!configured)render();else{
  void (async()=>{
   let session=null,fromCache=false;
   try{const auth=await db.auth.getSession();session=auth?.data?.session||null;
-   if(session?.user)fromCache=restoreOfflineCache(session);
+   if(session?.user)fromCache=await restoreOfflineCache(session);
   }catch{}
   if(fromCache)render();
   else if(session?.user){
@@ -3361,7 +3368,7 @@ if(!configured)render();else{
  })();
  db.auth.onAuthStateChange((event)=>{
   if(event!=='SIGNED_OUT')return;
-  authRefreshVersion++;clearAccountRecords();state.offline=false;
+  const previous=state.user?.id;authRefreshVersion++;clearAccountRecords();state.offline=false;void clearCatalogSnapshot(previous);
   discardInterruptedReceipt();
   onlineController?.abort();clearTimeout(onlineTimer);clearScanPhoto();
   state.user=null;state.profile=null;state.search='';state.lookup=null;state.cart=[];state.externalResults=[];state.externalQuery='';state.offlineReport=null;for(const k of ['products','productPhotos','brandReferences','suppliers','stock','costs','packagingRules','purchases','purchaseItems','sales','saleItems','saleCosts','priceHistory','team','staffInvites','refunds','refundItems','discoveries','discoverySources','discoveryMatches','staffEstimateRecords'])state[k]=[];
