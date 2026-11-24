@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {receiptScanFields,gcashPage} from '../gcash-v103.js';
+test('GCash two-column receipt with synthetic reference and phone',()=>assert.deepEqual(receiptScanFields("A• JO•••N U.\n+63 900 000 0001\nSent via GCash\nAmount 280.00\nTotal Amount Sent P280.00\nRef No. 0000000000123 Nov 19, 2026 6:07 PM"),{"ref":"0000000000123","amount":"280.00","time":"2026-11-19T18:07","recipientName":"A• JO•••N U.","recipientNumber":"09000000001"}));
+test('reference and amount only',()=>assert.deepEqual(receiptScanFields('Ref No. 0000000000123\nAmount 280.00'),{ref:'0000000000123',amount:'280.00',time:'',recipientName:'',recipientNumber:''}));
+test('date and identity optional for staff',()=>{const s=gcashPage(false);assert.ok(s.includes('name="time" type="datetime-local">'));assert.ok(s.includes('name="recipientName"'));assert.ok(s.includes('name="recipientNumber"'));});
