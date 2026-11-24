@@ -81,11 +81,12 @@ export function receiptReader() {
   }
   async function read(image, mode = '6') {
     if (stopped) throw Error('Receipt reader stopped. Choose the receipt again.');
-    const timer = setTimeout(stop, 45000);
+    const timer = setTimeout(stop, worker ? 45000 : 90000);
     try {
       return await Promise.race([interrupted, (async () => {
         if (!worker) {
-          const {default: engine} = await import('https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.esm.min.js');
+          const mod = await import('https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.esm.min.js').catch(()=>import('https://esm.sh/tesseract.js@6.0.1'));
+          const engine=mod.default?.createWorker?mod.default:mod;
           if (stopped) throw Error('Receipt reading stopped.');
           const created = await engine.createWorker('eng', 1, {errorHandler: stop,workerPath:'https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/worker.min.js',corePath:'https://cdn.jsdelivr.net/npm/tesseract.js-core@6.0.0',langPath:'https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng@1.0.0/4.0.0_best_int'});
           if (stopped) { await created.terminate(); throw Error('Receipt reading stopped.'); }

@@ -1,7 +1,7 @@
 import {gcashOverviewMarkup,mountGCashOverview} from './gcash-overview-v106.mjs?v=122';
 import {workspaceFor,pagesFor,homeFor,operationCounts} from './workspace-v104.mjs?v=105';
-import {gcashPage,mountGCash,captureUnverifiedDraft,restoreUnverifiedDraft} from './gcash-v103.js?v=134';
-import {checkReceiptSize,receiptImage,receiptReader,supplierDraftId,enhancedReceiptText,warmReceiptReader} from './receipt-media-v126.mjs?v=129';
+import {gcashPage,mountGCash,captureUnverifiedDraft,restoreUnverifiedDraft} from './gcash-v103.js?v=135';
+import {checkReceiptSize,receiptImage,receiptReader,supplierDraftId,enhancedReceiptText,warmReceiptReader} from './receipt-media-v126.mjs?v=135';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.90.1';
 import {validGtin, barcodeEquivalent, canonicalPack, verifyCandidate, prepareProductPhoto, prepareOnlineCatalogPhoto, catalogRepairProfile} from './product-tools.js?v=102';
 import {CATEGORY_ORDER,categoryOf,groupCatalog,suggestCategory,bestCatalogDisplay} from './catalog-tools.js?v=100';
@@ -148,10 +148,11 @@ let fallbackQuery='';
 let scanSavedMessage='';
 let externalStatus='';
 const catalogCutoutJobs=[],catalogQueuedUrls=new Set();
+const cutoutSelector='.staff-product-tile img.item-photo,.owner-product-tile img.item-photo,.product-detail-dialog .product-display-stage img[data-cutout-source]';
 let catalogCutoutRunning=0;
 function applyCatalogCutout(url,visual){
  if(!visual)return;
- document.querySelectorAll('.staff-product-tile img.item-photo,.owner-product-tile img.item-photo').forEach(el=>{
+ document.querySelectorAll(cutoutSelector).forEach(el=>{
   if((el.dataset.cutoutSource||el.getAttribute('src'))!==url)return;
   if(!el.dataset.cutoutSource)el.dataset.cutoutSource=url;
   if(el.src!==visual)el.src=visual;
@@ -1095,7 +1096,8 @@ function approvalPhotoStage(product){
  const pics=photoGallery(product),chosen=selectedApprovedPhoto(product);
  const reference=displayReferencePhoto(product);
  if(!chosen.url&&reference)return `<div class="product-display-stage reference-stage">${publicPhoto(reference,'hero')}</div><span class="owner-photo-label">Public photo · ${html(reference.image_source||reference.source)}</span>`;
- const stage=/^https:\/\/[^\s]+$/i.test(chosen.url)?`<img class="item-photo hero studio-cutout" src="${html(chosen.url)}" alt="${html(product.name)} · ${html(chosen.angle)} view" loading="eager" referrerpolicy="no-referrer"/>`:photo(product,'hero');
+ const visual=state.cutoutCache.get(chosen.url)||chosen.url;
+ const stage=/^https:\/\/[^\s]+$/i.test(chosen.url)?`<img class="item-photo hero studio-cutout${visual!==chosen.url?' photo-cutout-applied'+(catalogRepairProfile(chosen.url)?' photo-targeted-repair':''):''}" data-cutout-source="${html(chosen.url)}" src="${html(visual)}" alt="${html(product.name)} · ${html(chosen.angle)} view" loading="eager" referrerpolicy="no-referrer"/>`:photo(product,'hero');
  return `<div class="product-display-stage studio-stage">${stage}</div>${pics.length>1?`<div class="product-angles" aria-label="Product photo views">${pics.map(x=>`<button type="button" class="photo-angle ${chosen.id===x.id?'active':''}" data-productphoto="${x.id}" title="${html(x.angle)} view" aria-label="Show ${html(x.angle)} view"><img src="${html(x.url)}" loading="lazy" alt=""/><span>${html(x.angle)}</span></button>`).join('')}</div>`:''}`;
 }
 function priceFreshness(ref){
@@ -1149,7 +1151,7 @@ async function tryRemoteProductCutout(ref,panel){
  const url=String(ref.image_url||ref.image_front_small_url||'');
  if(!/^https:\/\/[^\s]+$/i.test(url)||cutoutPending.has(url))return;
  const detail=panel?.querySelector('.product-display-stage img');
- const show=visual=>{if(!visual)return;state.cutoutCache.set(url,visual);applyCatalogCutout(url,visual);if(detail)detail.src=visual;};
+ const show=visual=>{if(!visual)return;state.cutoutCache.set(url,visual);applyCatalogCutout(url,visual);if(detail?.isConnected&&(detail.dataset.cutoutSource||detail.dataset.publicUrl||detail.getAttribute('src'))===url){detail.src=visual;detail.classList.add('photo-cutout-applied');detail.classList.toggle('photo-targeted-repair',Boolean(catalogRepairProfile(url)));}};
  if(state.cutoutCache.get(url)){show(state.cutoutCache.get(url));return}
  if((cutoutRetryAt.get(url)||0)>Date.now())return;
  cutoutPending.add(url);
@@ -1209,7 +1211,7 @@ function publicPhoto(p,size='thumb'){
  const photoInfo=' data-public-name="'+html(p?.product_name||'')+'" data-public-pack="'+
   html(p?.quantity||extractPack(p?.product_name)||'')+'" data-public-barcode="'+html(p?.code||'')+'"';
  return url&&!brokenReferencePhotos.has(url)
-  ?`<img class="public-photo ${size}" src="${html(visual)}" data-public-url="${html(url)}"${photoInfo} alt="${html(p.product_name||'Product')}" loading="${size==='hero'?'eager':'lazy'}" referrerpolicy="no-referrer"/>`
+  ?`<img class="public-photo ${size}${visual!==url?' photo-cutout-applied'+(catalogRepairProfile(url)?' photo-targeted-repair':''):''}" src="${html(visual)}" data-cutout-source="${html(url)}" data-public-url="${html(url)}"${photoInfo} alt="${html(p.product_name||'Product')}" loading="${size==='hero'?'eager':'lazy'}" referrerpolicy="no-referrer"/>`
   :`<span class="public-photo ${size} photo-empty"${photoInfo} aria-label="Photo unavailable">${uiIcon('products')}</span>`;
 }
 function publicPriceLabel(p){
@@ -1784,10 +1786,12 @@ function showPriceDialog(opener){
  // second uncontrolled cutout that could crop Sprite or transparent packaging.
  const ref=selectedPublic();
  if(ref){void hydrateReference(state.referenceIndex);void tryRemoteProductCutout(ref,panel);}
+ else prepareDetailCutout(panel);
 }
+function prepareDetailCutout(panel){const image=panel?.querySelector('.product-display-stage img[data-cutout-source]');const url=image?.dataset.cutoutSource;if(url)void tryRemoteProductCutout({image_url:url},panel);}
 function bindApprovedPhotoChoices(panel=$('#pricePanel')){
  panel?.querySelectorAll('[data-productphoto]').forEach(b=>b.onclick=()=>{
-  state.activeProductPhoto=b.dataset.productphoto;panel.innerHTML=priceDetailView();bindApprovedPhotoChoices(panel);
+  state.activeProductPhoto=b.dataset.productphoto;panel.innerHTML=priceDetailView();bindApprovedPhotoChoices(panel);prepareDetailCutout(panel);
   // The product studio observes the new photo and preserves the approved original.
  });
 }
@@ -1871,7 +1875,7 @@ async function hydrateReference(index,exclude=''){
   if(photoChanged&&card)card.querySelector('.public-reference-visual').innerHTML=publicPhoto(ref);
   if(priceChanged&&card)card.querySelector('.reference-row-price').innerHTML=publicReferencePrice(ref);
   document.querySelectorAll(`[data-public-detail="${index}"]`).forEach(panel=>{
-   if(photoChanged){const stage=panel.querySelector('[data-reference-image]');stage.innerHTML=publicPhoto(ref,'hero');stage.classList.replace('no-image','has-image');}
+   if(photoChanged){const stage=panel.querySelector('[data-reference-image]');stage.innerHTML=publicPhoto(ref,'hero');stage.classList.replace('no-image','has-image');prepareDetailCutout(panel);}
    if(priceChanged)panel.querySelector('[data-reference-price]').innerHTML=publicPriceDetail(ref);
    const details=panel.querySelector('[data-reference-evidence]');if(details)details.innerHTML=referenceEvidenceMarkup(ref);
   });
@@ -2171,8 +2175,8 @@ async function task(fn){if(state.busy)return;state.busy=true;try{await fn()}catc
 let receiptSyncBusy=false;
 function offlineReadinessMarkup(){return state.profile?'<details class="panel" id="offlineReadiness" style="padding:10px 14px;margin-bottom:12px"><summary style="cursor:pointer;font-weight:600">'+(state.offline?'Offline mode':'Offline readiness')+' · <span id="offlineReadySummary">Checking local records</span></summary><div id="offlineReadyDetails" aria-live="polite"></div><button type="button" class="btn outline small" id="prepareOffline" '+(state.offline?'disabled':'')+'>Prepare offline resources</button></details>':''}
 let refreshOfflineReadiness=async()=>{},offlinePrepareTimer=null,offlineEngineState={barcode:false,ocr:false};
-function scheduleOfflinePreparation(){if(offlinePrepareTimer||state.offline||!navigator.onLine||navigator.connection?.saveData||!navigator.serviceWorker?.controller)return;offlinePrepareTimer=setTimeout(async()=>{offlinePrepareTimer=null;if(state.offline||!state.profile||!navigator.onLine||state.busy||document.visibilityState!=='visible'||document.querySelector('dialog[open],.modalcover'))return;await runOfflinePreparation(false)},6000);}
-async function runOfflinePreparation(manual){if(state.offline||!navigator.onLine)return;const uid=state.user?.id;precacheProductImages(state.products,state.productPhotos,db);offlineEngineState=await prepareLocalEngines(warmOfflineBarcodeReader,warmReceiptReader,{manual});if(uid===state.user?.id){if(manual)warn((offlineEngineState.barcode?'Barcode reader checked. ':'Barcode reader not ready. ')+(offlineEngineState.ocr?'Receipt recognition checked. ':'Receipt OCR not ready. ')+'Offline operation still depends on retained browser resources.',offlineEngineState.barcode&&offlineEngineState.ocr);void refreshOfflineReadiness()}}
+function scheduleOfflinePreparation(){if(offlinePrepareTimer||state.offline||!navigator.onLine||navigator.connection?.saveData||!navigator.serviceWorker?.controller)return;offlinePrepareTimer=setTimeout(async()=>{offlinePrepareTimer=null;if(state.offline||!state.profile||!navigator.onLine||state.busy||state.page==='gcash'||document.visibilityState!=='visible'||document.querySelector('dialog[open],.modalcover'))return;await runOfflinePreparation(false)},6000);}
+async function runOfflinePreparation(manual){if(state.offline||!navigator.onLine)return;const uid=state.user?.id;precacheProductImages(state.products,state.productPhotos,db);offlineEngineState=manual?await prepareLocalEngines(warmOfflineBarcodeReader,warmReceiptReader,{manual:true}):{...offlineEngineState,barcode:await warmOfflineBarcodeReader()};if(uid===state.user?.id){if(manual)warn((offlineEngineState.barcode?'Barcode reader checked. ':'Barcode reader not ready. ')+(offlineEngineState.ocr?'Receipt recognition checked. ':'Receipt OCR not ready. ')+'Offline operation still depends on retained browser resources.',offlineEngineState.barcode&&offlineEngineState.ocr);void refreshOfflineReadiness()}}
 async function syncOfflineEstimates(){if(!state.profile||state.offline||!navigator.onLine)return;const uid=state.user?.id;if(!uid)return;try{const posted=await syncEstimateDrafts(db,uid,()=>state.user?.id===uid&&Boolean(state.profile)&&!state.offline&&navigator.onLine);if(posted&&state.user?.id===uid)warn(posted+' saved estimate(s) sent for Owner approval.',true);}catch(e){console.warn('Pending estimates retained',e?.message)}finally{void refreshOfflineReadiness()}}
 function bindOfflineReadiness(){
  const host=$('#offlineReadiness');if(!host)return;const uid=state.user?.id;

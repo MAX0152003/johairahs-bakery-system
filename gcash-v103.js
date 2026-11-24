@@ -1,4 +1,4 @@
-import {captureReceipt, receiptImage, receiptReader} from './receipt-media-v126.mjs?v=129';
+import {captureReceipt, receiptImage, receiptReader} from './receipt-media-v126.mjs?v=135';
 import {saveGCashDraft,listGCashDrafts,removeGCashDraft} from './offline-gcash-v134.mjs';
 
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -541,26 +541,26 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
  // Recognize the blue GCash confirmation layout and ignore its footer and blank space.
  async function receiptCanvases(file){
   const bmp=await receiptImage(file);
-  const w=bmp.width,h=bmp.height,probe=document.createElement('canvas');probe.width=60;probe.height=100;const pc=probe.getContext('2d',{willReadFrequently:true});pc.drawImage(bmp,0,0,60,100);const pixels=pc.getImageData(0,0,60,100).data;
+  const allocated=new Set();const w=bmp.width,h=bmp.height,probe=document.createElement('canvas');probe.width=60;probe.height=100;const pc=probe.getContext('2d',{willReadFrequently:true});pc.drawImage(bmp,0,0,60,100);const pixels=pc.getImageData(0,0,60,100).data;
   const bounds=gcashCardBounds(pixels,60,100);const layout=h>w*1.1&&Boolean(bounds);
   let photo=null;if(!layout){const p=document.createElement('canvas');p.width=120;p.height=200;const ctx=p.getContext('2d',{willReadFrequently:true});ctx.drawImage(bmp,0,0,120,200);photo=photographedReceiptBounds(ctx.getImageData(0,0,120,200).data,120,200)}
-  const canvasFor=(region,boost=true)=>{const [l,t,r,b]=region,x=Math.floor(w*l),y=Math.floor(h*t),cw=Math.max(1,Math.ceil(w*r)-x),ch=Math.max(1,Math.ceil(h*b)-y);const scale=Math.min(2.5,(boost?2200:800)/Math.max(cw,ch));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(cw*scale));canvas.height=Math.max(1,Math.round(ch*scale));const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bmp,x,y,cw,ch,0,0,canvas.width,canvas.height);if(boost){const d=ctx.getImageData(0,0,canvas.width,canvas.height);for(let i=0;i<d.data.length;i+=4){const v=.299*d.data[i]+.587*d.data[i+1]+.114*d.data[i+2];const c=Math.max(0,Math.min(255,(v-128)*1.4+128));d.data[i]=d.data[i+1]=d.data[i+2]=c}ctx.putImageData(d,0,0)}return canvas};
+  const canvasFor=(region,boost=true)=>{const [l,t,r,b]=region,x=Math.floor(w*l),y=Math.floor(h*t),cw=Math.max(1,Math.ceil(w*r)-x),ch=Math.max(1,Math.ceil(h*b)-y);const scale=Math.min(2.5,(boost?2800:1000)/Math.max(cw,ch));const canvas=document.createElement('canvas');allocated.add(canvas);canvas.width=Math.max(1,Math.round(cw*scale));canvas.height=Math.max(1,Math.round(ch*scale));const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bmp,x,y,cw,ch,0,0,canvas.width,canvas.height);if(boost){const d=ctx.getImageData(0,0,canvas.width,canvas.height);for(let i=0;i<d.data.length;i+=4){const v=.299*d.data[i]+.587*d.data[i+1]+.114*d.data[i+2];const c=Math.max(0,Math.min(255,(v-128)*1.4+128));d.data[i]=d.data[i+1]=d.data[i+2]=c}ctx.putImageData(d,0,0)}return canvas};
   try{
    if(!layout&&photo){
     const {left,right,top,bottom}=photo,H=bottom-top,W=right-left;
     const region=(l,t,r,b)=>[Math.max(0,left+W*l),Math.max(0,top+H*t),Math.min(1,left+W*r),Math.min(1,top+H*b)];
     const nameCanvas=canvasFor(region(.22,.08,.80,.29),false);
     const d=nameCanvas.getContext('2d',{willReadFrequently:true}).getImageData(0,0,nameCanvas.width,nameCanvas.height);
-    return {first:canvasFor(region(-.03,-.03,1.03,1.06)),fallback:canvasFor([0,0,1,1]),refStrip:canvasFor(region(0,.72,.65,1.05)),timeStrip:canvasFor(region(-.02,.57,1.04,1.10)),header:canvasFor(region(.12,.08,.88,.44)),dots:receiptDotGroups(d.data,nameCanvas.width,nameCanvas.height)};
+    return {allocated,raw:bmp,first:canvasFor(region(-.03,-.03,1.03,1.06)),fallback:canvasFor([0,0,1,1]),refStrip:canvasFor(region(0,.72,.65,1.05)),timeStrip:canvasFor(region(-.02,.57,1.04,1.10)),header:canvasFor(region(.12,.08,.88,.44)),dots:receiptDotGroups(d.data,nameCanvas.width,nameCanvas.height)};
    }
-   if(!layout){const full=canvasFor([0,0,1,1]);return {first:full,fallback:full,timeStrip:canvasFor([.02,.28,.98,.98]),dots:[]}}
+   if(!layout){const full=canvasFor([0,0,1,1]);return {allocated,raw:bmp,first:full,fallback:full,timeStrip:canvasFor([.02,.28,.98,.98]),dots:[]}}
    const {top,bottom,left,right}=bounds,H=bottom-top;
    const region=(l,t,r,b)=>[l,Math.max(0,top+H*t),r,Math.min(1,top+H*b)];
    const nameCanvas=canvasFor(region(.19,.045,.81,.155),false);
    const d=nameCanvas.getContext('2d',{willReadFrequently:true}).getImageData(0,0,nameCanvas.width,nameCanvas.height);
    const dots=receiptDotGroups(d.data,nameCanvas.width,nameCanvas.height);
-   return {first:canvasFor(region(left,.025,right,.87)),fallback:canvasFor(region(left,0,right,1)),refStrip:canvasFor(region(.055,.51,.60,.72)),timeStrip:canvasFor(region(.05,.43,.96,.89)),header:canvasFor(region(.15,.035,.85,.24)),dots};
-  }finally{bmp.width=bmp.height=1}
+   return {allocated,raw:bmp,first:canvasFor(region(left,.025,right,.87)),fallback:canvasFor(region(left,0,right,1)),refStrip:canvasFor(region(.055,.51,.60,.72)),timeStrip:canvasFor(region(.05,.43,.96,.89)),header:canvasFor(region(.15,.035,.85,.24)),dots};
+  }catch(e){bmp.width=bmp.height=1;for(const canvas of allocated)canvas.width=canvas.height=1;throw e}
  }
  for(const id of ['gcCamera','gcUpload'])get(id).onchange=event=>{
   const file=event.target.files?.[0];event.target.value='';
@@ -576,10 +576,10 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
   for(const key of fields){verify.elements[key].value='';verify.elements[key].removeAttribute('data-ocr-filled')}
   verify.elements.time.required=false;
   get('gcResult').replaceChildren();closeResult();get('gcReceiptDetails').open=false;
-  const reader=receiptReader();activeReader=reader;submit.disabled=true;
+  const reader=receiptReader();activeReader=reader;submit.disabled=true;let images;const watch=new MutationObserver(()=>{if(!root.isConnected){reader.stop();watch.disconnect()}});watch.observe(document.body,{childList:true,subtree:true});
   try{
    status('Reading receipt… You can enter the details manually.');
-   const images=await receiptCanvases(file);
+   images=await receiptCanvases(file);
    if(!current())return;
    const readings=[];
    const collect=async(image,mode,keys)=>{
@@ -587,9 +587,17 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
     const found=receiptScanFields(raw,images.dots||[]);
     readings.push(keys?Object.fromEntries(keys.map(key=>[key,found[key]])):found);
    };
-   try{await collect(images.first,'6')}catch(error){if(!current())throw error}
+   // Start with the original receipt, not a guessed crop. Use a second layout pass only when needed.
+   try{await collect(images.raw,'11')}catch(error){if(!current())throw error}
    if(!current())return;
-   await collect(images.fallback,'11').catch(error=>{if(!readings.length)throw error});
+   const initial=mergeReceiptReadings(readings,fields);
+   if(!initial.ref||!initial.amount||!initial.time||initial.bank&&(!initial.recipientNumber||!initial.destinationWallet)){
+    status('Checking receipt reference, amount and date…');
+    await collect(images.first,'6').catch(error=>{if(!readings.length)throw error});
+   }
+   if(!current())return;
+   const second=mergeReceiptReadings(readings,fields);
+   if(!second.ref||!second.amount)await collect(images.fallback,'11').catch(error=>{if(!readings.length)throw error});
    if(!current())return;
    const f=mergeReceiptReadings(readings,fields),times=readings.map(reading=>reading.time);
    for(const [region,keys] of [[images.refStrip,['ref']],[images.header,['recipientName','recipientNumber']]]){
@@ -621,7 +629,7 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
    const missing=['ref','amount'].filter(k=>!verify.elements[k].value).map(k=>k==='ref'?'reference number':'amount');
    status(missing.length?'Enter unreadable required fields: '+missing.join(', ')+'.':!verify.elements.time.value?'Reference and amount ready. Date/time unreadable or conflicting; check the receipt and enter it.':offline?'Reference, amount and date/time ready. Save an unverified draft.':'Reference, amount and date/time ready. Verify transaction.');
   }catch(error){if(current())status((error.message||'Unable to read image.')+' Retry the scan or enter the details manually.')}
-  finally{reader.stop();if(current()){activeReader=null;submit.disabled=Boolean(verify.dataset.busy);get('gcRetry').hidden=false}}
+  finally{watch.disconnect();reader.stop();if(images){images.raw.width=images.raw.height=1;for(const canvas of images.allocated)canvas.width=canvas.height=1}if(current()){activeReader=null;submit.disabled=Boolean(verify.dataset.busy);get('gcRetry').hidden=false}}
  }
 
  function renderStatus(){
