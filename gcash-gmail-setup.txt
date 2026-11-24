@@ -1,0 +1,14 @@
+// Set Script Properties JHB_KEY and JHB_APIKEY. Do not paste keys in shared code.
+function syncGCash() {
+ const props=PropertiesService.getScriptProperties(),key=props.getProperty('JHB_KEY'),api=props.getProperty('JHB_APIKEY');
+ if(!key||!api)throw Error('Set the two Script Properties first');
+ const threads=GmailApp.search('label:JHB-GCash-Incoming newer_than:7d',0,30);
+ for(const thread of threads)for(const msg of thread.getMessages()){
+  const marker='done_'+msg.getId();if(props.getProperty(marker))continue;
+  const body=msg.getPlainBody().slice(0,4000);
+  if(!/\b(you (have )?received|money received|received from)\b/i.test(body)||/\b(otp|mpin|verification code|you (have )?sent|you paid|pending|failed|reversed)\b/i.test(body))continue;
+  const res=UrlFetchApp.fetch('https://zeofwszebbvfiemrafjp.supabase.co/rest/v1/rpc/gcash_import_message',{method:'post',contentType:'application/json',headers:{apikey:api},payload:JSON.stringify({p_key:key,p_source:'email',p_message:body}),muteHttpExceptions:true});
+  if(res.getResponseCode()===200&&JSON.parse(res.getContentText()).accepted)props.setProperty(marker,String(Date.now()));
+ }
+ for(const [k,v] of Object.entries(props.getProperties()))if(k.startsWith('done_')&&Date.now()-Number(v)>8*86400000)props.deleteProperty(k);
+}

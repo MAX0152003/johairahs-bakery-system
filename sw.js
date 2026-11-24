@@ -1,4 +1,4 @@
-const CACHE='johairahs-shell-v102';
+const CACHE='johairahs-shell-v103';
 const PRODUCT_CUTOUTS='johairahs-verified-product-cutouts-v98';
 const SCRIPTS='johairahs-scripts-v81';
 const PRODUCT_PHOTOS='johairahs-product-images-v81';
@@ -21,7 +21,7 @@ async function imageCachePut(cache,req,response){
  if(!response || !(response.ok||response.type==='opaque'))return;
  try{
   const keys=await cache.keys();
-  if(keys.length>=140)await cache.delete(keys[0]);
+  if(keys.length>=600)await cache.delete(keys[0]);
   await cache.put(req,response.clone());
  }catch{ /* Storage pressure must not interrupt image loading. */ }
 }
@@ -42,7 +42,7 @@ async function cacheProductPhoto(url){
 }
 self.addEventListener('message',event=>{
  if(event.data?.type!=='JHB_CACHE_CATALOG_IMAGES_V68'||!Array.isArray(event.data.urls))return;
- const candidates=[...new Set(event.data.urls.filter(url=>typeof url==='string'))].slice(0,140);
+ const candidates=[...new Set(event.data.urls.filter(url=>typeof url==='string'))].slice(0,600);
  event.waitUntil((async()=>{
   for(let i=0;i<candidates.length;i+=3)
    await Promise.all(candidates.slice(i,i+3).map(url=>cacheProductPhoto(url)));
@@ -56,7 +56,7 @@ const STATIC=[
  '/ui-refinement-v26.css?v=26','/workflow-ui-v27.css?v=27','/public-proposal-v28.css?v=28','/ui-v30.css?v=30',
  '/catalog-uniform-v31.css?v=31','/ui-integration-v32.css?v=43','/catalog-photo-v33.css?v=33','/chatgpt-readiness-v35.css?v=35',
  '/catalog-full-image-v36.css?v=36','/catalog-image-v37.css?v=38','/config.js','/free-ai-mode.js?v=34',
- '/app.js?v=102','/product-assist.js?v=89','/automatic-search-quality.js?v=22','/automatic-public-images.js?v=81','/workflow-ui-v27.js?v=27',
+ '/gcash-v103.js','/gcash-v103.css','/gcash-setup.html','/offline-evidence-v68.mjs?v=103','/app.js?v=103','/product-assist.js?v=89','/automatic-search-quality.js?v=22','/automatic-public-images.js?v=81','/workflow-ui-v27.js?v=27',
  '/smart-search-v30.js?v=30','/catalog-photo-lightbox-v33.js?v=33','/chatgpt-readiness-v35.js?v=35',
  '/product-image-ai-v37.js?v=38','/icon-192.png','/icon-512.png','/product-tools.js','/product-tools.js?v=102','/product-photo-recovery-v70.mjs','/product-photo-quality-v68.mjs','/photo-recovery-v70.css?v=70',
  '/catalog-tools.js','/catalog-tools.js?v=100','/smart-operations-v62.mjs','/smart-packaging-v63.mjs','/catalog-smart-v61.mjs','/avatar-crop.js','/product-assist.js','/scan-assist.js','/brand-directory-v57.js',

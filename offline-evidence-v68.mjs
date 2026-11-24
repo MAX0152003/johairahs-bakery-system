@@ -73,11 +73,11 @@ export function rememberPublicResults(query,id,data){
 export function precacheProductImages(products=[],photos=[],db=null){
  if(typeof navigator==='undefined'||!navigator.serviceWorker?.controller||navigator.connection?.saveData)return;
  const urls=new Set();
- for(const p of products.slice(0,160)){
+ for(const p of products.filter(p=>p.active!==false&&!p.merged_into).slice(0,500)){
   if(typeof p.image_url==='string'&&p.image_url.startsWith('https://'))urls.add(p.image_url);
  }
- if(db)for(const item of photos.slice(0,100))if(item.storage_path)
+ if(db)for(const item of photos.slice(0,500))if(item.storage_path)
   try{urls.add(db.storage.from('catalog-product-photos').getPublicUrl(item.storage_path).data.publicUrl)}catch{}
  if(!urls.size)return;
- navigator.serviceWorker.controller.postMessage({type:'JHB_CACHE_CATALOG_IMAGES_V68',urls:[...urls].slice(0,180)});
+ navigator.serviceWorker.controller.postMessage({type:'JHB_CACHE_CATALOG_IMAGES_V68',urls:[...urls].slice(0,600)});
 }
