@@ -36,3 +36,11 @@
 .gc-popup-amount-label+.gc-popup-amount{margin-top:3px}
 .gc-popup-reasons{background:var(--gc-tint);border:1px solid var(--gc-border);border-radius:12px;color:var(--gc-status);padding:12px;margin:14px 0;text-align:left;overflow-wrap:anywhere}
 .gc-popup-reasons h3{font-size:14px;margin:0 0 7px}.gc-popup-reasons ul{padding-left:19px;margin:0;display:grid;gap:6px;font-size:13px;line-height:1.45}
+
+/* V120 transaction-history imports */
+.gc-import-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.gc-import-actions label{min-width:0;display:grid;place-items:center;text-align:center}
+#gcRecordPanel{margin-top:16px}#gcImportNotice:not(:empty){margin:12px 0;padding:10px;background:#f2ede4;border-radius:10px;overflow-wrap:anywhere;font-size:13px}
+.gc-import-review{display:grid;gap:10px;margin-top:12px}.gc-import-review h3{margin:0;font-size:16px}.gc-import-review p{margin:0}
+.gc-import-row{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:9px;align-items:center;border-bottom:1px solid #e8ded2;padding:10px 0;min-width:0;font-size:13px}.gc-import-row input{width:18px;height:18px;min-width:18px;margin:0}.gc-import-row span{min-width:0;overflow-wrap:anywhere}.gc-import-row small{display:block;color:#74695e;font-size:11px}.gc-import-row strong{color:#276547;font-variant-numeric:tabular-nums}
+.gc-import-review .gc-check{align-items:flex-start;font-size:13px}.gc-import-review .btn{width:100%}
