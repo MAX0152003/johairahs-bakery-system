@@ -53,7 +53,7 @@ test('compact product listings are wired with pagination, category filter and ph
  }
  assert.ok(index.includes('catalog-compact-v94.css?v=94'));
  assert.ok(index.includes('catalog-showcase-v95.css?v=95'));
- assert.ok(index.includes('app.js?v=102'));
+ const build=index.match(/app-build" content="(\d+)"/)?.[1];assert.ok(Number(build)>=102);assert.ok(index.includes('app.js?v='+build));
  assert.ok(css.includes('grid-template-columns:repeat(2,minmax(0,1fr))'));
  assert.ok(css.includes('overflow:visible!important'));
  assert.equal((css.match(/\{/g)||[]).length,(css.match(/\}/g)||[]).length);

@@ -79,10 +79,10 @@ test('prices sit under images and successful cutouts persist between catalog vis
   assert.ok(app.includes(marker),marker);
  }
  assert.ok(html.includes('/catalog-photo-fix-v96.css?v=101'));
- assert.ok(html.includes('src="/app.js?v=102"'));
- assert.ok(sw.includes('johairahs-shell-v102'));
+ const build=html.match(/app-build" content="(\d+)"/)?.[1];assert.ok(Number(build)>=102);assert.ok(html.includes('/app.js?v='+build));
+ assert.ok(sw.includes('johairahs-shell-v'+build));
  assert.ok(sw.includes('PRODUCT_CUTOUTS'));
- assert.ok(sw.includes("![CACHE,SCRIPTS,PRODUCT_PHOTOS,PRODUCT_CUTOUTS].includes(k)"));
+ assert.match(sw,/k.startsWith\('johairahs-shell-'\)&&k!==CACHE/);assert.match(sw,/const PRODUCT_CUTOUTS=/);
  assert.ok(css.includes('mix-blend-mode:multiply!important'));
  assert.ok(css.includes('filter:none!important'));
  assert.ok(css.includes('photo-cutout-applied'));
