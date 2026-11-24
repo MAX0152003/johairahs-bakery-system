@@ -9,7 +9,7 @@ test('catalog preserves meaningful categories and places malt and breakfast drin
  assert.ok(CATEGORY_ORDER.includes('Malt & Breakfast Drinks'));
  assert.equal(categoryOf(product('Nestlé MILO Powder Sachet 24g','', '24g')),'Malt & Breakfast Drinks');
  assert.equal(categoryOf(product('Energen Vanilla 40g','', '40g')),'Malt & Breakfast Drinks');
- assert.equal(categoryOf(product('Coffee Mate Creamer 5g','', '5g')),'Dairy & Chilled');
+ assert.equal(categoryOf(product('Coffee Mate Creamer 5g','', '5g')),'Milk & Creamers');
  assert.equal(categoryOf(product('Del Monte Pineapple Slices 227g','', '227g')),'Canned Goods');
  assert.equal(categoryOf(product('RAM Green Peas 225g','', '225g')),'Canned Goods');
  assert.equal(categoryOf(product('Star Margarine Sweet Blend 250g','', '250g')),'Dairy & Chilled');
@@ -53,8 +53,11 @@ test('compact product listings are wired with pagination, category filter and ph
  }
  assert.ok(index.includes('catalog-compact-v94.css?v=94'));
  assert.ok(index.includes('catalog-showcase-v95.css?v=95'));
- assert.ok(index.includes('app.js?v=97'));
+ assert.ok(index.includes('app.js?v=100'));
  assert.ok(css.includes('grid-template-columns:repeat(2,minmax(0,1fr))'));
  assert.ok(css.includes('overflow:visible!important'));
  assert.equal((css.match(/\{/g)||[]).length,(css.match(/\}/g)||[]).length);
 });
+
+const categoryRegressionsV100=[["Royal Cheesy Celebration","Pasta & Spaghetti"],["Royal Mismo","Drinks"],["Bear Brand Fortifird","Milk & Creamers"],["Coffee Mate Creamer 5g","Milk & Creamers"],["Nescafe Classic","Coffee"],["Milo powdered milk","Malt & Breakfast Drinks"],["Marty's Crackling Spicy Vinegar","Snacks"],["Mega Sardines in Tomato Sauce","Canned Goods"],["Young Master","Rice & Grains"],["Perla Bar White","Cleaning Supplies"],["Today's Mix Fruit 3kg","Canned Goods"],["Yakult","Dairy & Chilled"],["Vitamilk Double Choco Shake Soy Milk Drink","Drinks"],["Prawn Crackers","Snacks"],["Aice Vanilla Nut Chunky Cup","Ice Cream"],["San Marino Original","Cigarettes & Tobacco","20s"],["San Marino Corned Tuna","Canned Goods","150g"],["Silver Swan Sukang Puti","Condiments & Sauces"],["Doowee Donut","Bread & Bakery"],["Honey Graham","Biscuits & Cookies"],["Crispy Fry Breading Mix Garlic","Ingredients"]];
+for(const [name,expected,pack] of categoryRegressionsV100)test('v100 category: '+name,()=>assert.equal(categoryOf(product(name,'',pack||'')),expected));

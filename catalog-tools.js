@@ -1,7 +1,27 @@
 /** Catalog categories, local label matching, and public reference filtering. */
-export const CATEGORY_ORDER=['Drinks','Coffee','Powdered Juice & Tea','Energy & Sports Drinks','Bottled Water','Malt & Breakfast Drinks','Canned Goods','Noodles','Ingredients','Seasonings','Condiments & Sauces','Snacks','Biscuits & Cookies','Candies & Chocolates','Bread & Bakery','Dairy & Chilled','Ice Cream','Cigarettes & Tobacco','Frozen Foods','Rice & Grains','Eggs & Fresh','Meat & Seafood','Personal Care','Baby Care','Cleaning Supplies','Household Essentials','Other'];
+export const CATEGORY_ORDER=['Drinks','Coffee','Milk & Creamers','Powdered Juice & Tea','Energy & Sports Drinks','Bottled Water','Malt & Breakfast Drinks','Canned Goods','Noodles','Pasta & Spaghetti','Ingredients','Seasonings','Condiments & Sauces','Snacks','Biscuits & Cookies','Candies & Chocolates','Bread & Bakery','Dairy & Chilled','Ice Cream','Cigarettes & Tobacco','Frozen Foods','Rice & Grains','Eggs & Fresh','Meat & Seafood','Personal Care','Baby Care','Cleaning Supplies','Household Essentials','Other'];
 const legacyCategories={'Smoke':'Cigarettes & Tobacco','Cigarettes':'Cigarettes & Tobacco','Smoking':'Cigarettes & Tobacco','Frozen & Ice Cream':'Frozen Foods','Junk Food':'Snacks','Junkfoods':'Snacks','Powder Juices':'Powdered Juice & Tea','Powdered Juices':'Powdered Juice & Tea','Energy Drinks':'Energy & Sports Drinks','Bottled Drinks':'Drinks','Chocolate & Malt Drinks':'Malt & Breakfast Drinks','Breakfast Drinks':'Malt & Breakfast Drinks'};
 const rules=[
+ // Match distinctive product families before flavor words or shared brands.
+ ['Ice Cream', /\b(?:ice ?creams?|sorbetes|cornet{1,2}o|selecta|aice|apa mini cones|vanilla nut chunky cup|sundae)\b/],
+ ['Malt & Breakfast Drinks', /\b(?:milo|energen|ovaltine|swiss miss|choco malt)\b/],
+ ['Baby Care', /\b(?:cerelac|lampein|nestogen)\b/],
+ ['Snacks', /\b(?:prawn crackers|fishda|mang juan|martys?|marty s|pringles|pic a|chippy|piattos|nova cheddar|cheezy corn|mr chips|clover|snackers)\b/],
+ ['Candies & Chocolates', /\b(?:kopiko (?:coffee )?candy)\b/],
+ ['Milk & Creamers', /\b(?:bear brand|birch tree|coffee mate|cow bell condensarap|daisy condense|master chef condensada|condensada|condensarap|condensed milk|powdered milk|evaporated (?:full cream )?milk|evaporada|evaporated liquid creamer|liquid creamer|non dairy creamer|all purpose cream|dairy creamer)\b/],
+ ['Pasta & Spaghetti', /\b(?:royal (?:rich (?:and )?thick |cheesy celebration)|spaghetti|macaroni|pasta (?:noodles|pack))\b/],
+ ['Canned Goods', /\b(?:mega sardines|sardines?|tuna|corned beef|beef loaf|meat ?loaf|whole kernel corn|fruit cocktail|mixed fruits?|mix fruit|pineapple (?:slices|tidbits)|green peas)\b/],
+ ['Condiments & Sauces', /\b(?:chicken spread|soy sauce|fish sauce|patis|toyo|sukang puti|vinegar|oyster sauce|oysterrific|neneng durian|durian (?:jam|preserve[ds]?)|sweet chili sauce)\b/],
+ ['Dairy & Chilled', /\b(?:yakult|star margarine|margarine|yogurt|yoghurt)\b/],
+ ['Drinks', /\b(?:vitamilk|soy ?milk drink|juicy lemon|koolers)\b/],
+ ['Frozen Foods', /\b(?:squid balls?|fish balls?|kikiam|frozen dumplings?)\b/],
+ ['Cleaning Supplies', /\b(?:perla (?:bar|laundry)|laundry soap)\b/],
+ ['Personal Care', /\b(?:sisters? (?:napkin|panty liner)|sanitary napkins?|panty liners?)\b/],
+ ['Bread & Bakery', /\b(?:doowee donut|doughnuts?|donuts?|quake vanilla thrilla)\b/],
+ ['Biscuits & Cookies', /\b(?:honey graham|graham crackers?)\b/],
+ ['Ingredients', /\b(?:raisins?|raisind|calumet|crispy fry|breading mix|pancake(?: ?(?:and )?w(?:a)?ffle)? mix)\b/],
+ ['Rice & Grains', /\b(?:young master|molave youngs milling)\b/],
+ ['Coffee', /\b(?:san mig sugar free|san mig super coffee)\b/],
  ['Cigarettes & Tobacco',/\b(?:cigarettes?|tobacco|yosi|sigarilyo|smokes?)\b/],
  ['Condiments & Sauces',/\b(?:mayonnaise|mayo|sandwich spread|dressing|tomato sauce|ketchup|banana ketchup|hot sauce|pasta sauce|sweet chili sauce)\b/],
  ['Ice Cream', /\b(ice ?creams?|sorbetes|gelato|sorbet|popsicles?|ice pops?|cornet{1,2}o|selecta (?:birthday|3 ?in ?1)|aice (?:chocolate crispy|coffee crispy|orange|taro|watermelon|ice)|frozen desserts?)\b/],
