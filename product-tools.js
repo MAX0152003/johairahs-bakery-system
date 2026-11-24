@@ -436,6 +436,8 @@ function preservePaleCatalogPixels(input,w,h){
 // V101: source-scoped repairs. Do not change V98 for any unrelated photo.
 // These keys are source identifiers, not product-name guesses.
 const repairSources=new Map([
+ ['ANd9GcS6pdw7L6mXRXuzAQopLuVf2dWOB9zAat6XDVVONgeRvQ','milk-bundle'],
+ ['ANd9GcTvMBrKK6Gf6uCVeIO8IpMRbncGbCOug9_MWDztILSNmw','noodle-bundle'],
  ['ANd9GcQTc62JE09OEl8XY1wQPza1VUEtc-AOSh2nuyemY4YTUQ','honey'],
  ['ANd9GcSjfrUq7SzjjtCfHVtEIUWxR_jfAKpbZccbwkKw8I9nSg','framed-pack'],
  ['ANd9GcS7Lot5D46CMkvRFkBZXjrKOARtGvuaVmHlTbwOKNBMuA','perla'],
@@ -461,10 +463,50 @@ function cropCatalogRegion(input,w,h,region){
  for(let row=0;row<height;row++){const start=((y+row)*w+x)*4;pixels.set(input.subarray(start,start+width*4),row*width*4)}
  return {pixels,width,height};
 }
+
+// Exact bundle sources: discard straight promotional frames, retain all
+// closely grouped package components. Never replace a multipack with a single.
+function repairBundlePixels(input,w,h,profile){
+ const pixels=new Uint8ClampedArray(input),line=(vertical,at)=>{
+  const n=vertical?h:w;let dark=0;
+  for(let k=0;k<n;k++){
+   const i=(vertical?k*w+at:at*w+k)*4;
+   if(pixels[i+3]>64&&Math.max(pixels[i],pixels[i+1],pixels[i+2])<175&&Math.max(pixels[i],pixels[i+1],pixels[i+2])-Math.min(pixels[i],pixels[i+1],pixels[i+2])<35)dark++;
+  }return dark/n>.62;
+ };
+ // Only cut thin outer lines; product printing inside the frame is untouched.
+ let l=0,t=0,r=w,b=h;
+ if(profile==='milk-bundle'){
+  for(let x=0;x<Math.ceil(w*.10);x++)if(line(true,x))l=x+1;
+  for(let x=w-1;x>=Math.floor(w*.90);x--)if(line(true,x))r=x;
+  for(let y=0;y<Math.ceil(h*.10);y++)if(line(false,y))t=y+1;
+  for(let y=h-1;y>=Math.floor(h*.90);y--)if(line(false,y))b=y;
+ }
+ const crop=cropCatalogRegion(pixels,w,h,[l/w,t/h,r/w,b/h]);
+ if(!crop)return {ok:false,reason:'invalid-bundle'};
+ // A complete pale wrapper is more important than aggressive alpha removal.
+ const result=preservePaleCatalogPixels(crop.pixels,crop.width,crop.height);
+ if(result.ok)return result;
+ // For legitimate grouped items that the single-object classifier rejects,
+ // remove only edge-connected nearly white pixels, then tightly bound the
+ // combined foreground. No alpha removal inside enclosed packaging.
+ const {pixels:out,width:cw,height:ch}=crop,n=cw*ch;
+ const seen=new Uint8Array(n),queue=new Int32Array(n);let tail=0,head=0;
+ const visit=i=>{if(seen[i])return;const k=i*4,min=Math.min(out[k],out[k+1],out[k+2]),max=Math.max(out[k],out[k+1],out[k+2]);if(out[k+3]>=24&&(min<240||max-min>18))return;seen[i]=1;queue[tail++]=i;};
+ for(let x=0;x<cw;x++){visit(x);visit((ch-1)*cw+x)}for(let y=0;y<ch;y++){visit(y*cw);visit(y*cw+cw-1)}
+ while(head<tail){const i=queue[head++],x=i%cw,y=Math.floor(i/cw);out[i*4+3]=0;if(x)visit(i-1);if(x<cw-1)visit(i+1);if(y)visit(i-cw);if(y<ch-1)visit(i+cw);}
+ let left=cw,right=-1,top=ch,bottom=-1;for(let y=0;y<ch;y++)for(let x=0;x<cw;x++){const i=(y*cw+x)*4;if(out[i+3]<32)continue;left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);}
+ if(right-left<12||bottom-top<12||tail<n*.02)return {ok:false,reason:'uncertain-bundle'};
+ const pad=Math.max(2,Math.round(Math.max(right-left,bottom-top)*.025));
+ const final=cropCatalogRegion(out,cw,ch,[(left-pad)/cw,(top-pad)/ch,(right+pad+1)/cw,(bottom+pad+1)/ch]);
+ return final?{ok:true,...final,reason:'bundle-trimmed'}:{ok:false,reason:'uncertain-bundle'};
+}
+
 export function repairCatalogPixels(input,w,h,profile=''){
  if(!profile)return isolateCatalogPixels(input,w,h);
  if(!Number.isInteger(w)||!Number.isInteger(h)||w<12||h<12||w*h>1500000||input.length!==w*h*4)return {ok:false,reason:'invalid-source'};
  if(profile==='water')return preservePaleCatalogPixels(input,w,h);
+ if(profile==='milk-bundle'||profile==='noodle-bundle')return repairBundlePixels(input,w,h,profile);
  // The marked retailer posters have their actual pack centered in the
  // lower middle of the display; remove the separate header/footer/side
  // branding from these exact sources only. Keep original package pixels.

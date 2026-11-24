@@ -1,5 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.90.1';
-import {validGtin, barcodeEquivalent, canonicalPack, verifyCandidate, prepareProductPhoto, prepareOnlineCatalogPhoto, catalogRepairProfile} from './product-tools.js?v=101';
+import {validGtin, barcodeEquivalent, canonicalPack, verifyCandidate, prepareProductPhoto, prepareOnlineCatalogPhoto, catalogRepairProfile} from './product-tools.js?v=102';
 import {CATEGORY_ORDER,categoryOf,groupCatalog,suggestCategory,bestCatalogDisplay} from './catalog-tools.js?v=100';
 import {cropAvatar} from './avatar-crop.js';
 import {addReferenceEvidence, extractPack, fetchReferenceDetails, referencePrice, referencePriceDate, resolveImageLink, safeReferenceUrl, safeRetailProductImage, searchPublicProducts,cachedPublicResults} from './product-assist.js?v=89';
@@ -9,7 +9,7 @@ import {assessProductImage,photoQualityScore,approvedFactsImage,auditFactsImage,
 import {captureProductFrame, photoQuality, readBarcodeFromPhoto, readProductLabel, scanQualitySampler,warmOfflineBarcodeReader} from './scan-assist.js';
 import {openProductProposal} from './staff-product-drafts.js?v=81';
 import {postedUnitEvidence,receiptSuggestions,receiptArithmeticHints,costComparison} from './receipt-cost-assist.js?v=49';
-import {createSavedBarcodeScans, savedBarcodeKey} from './saved-barcode-scans.js';
+import {createSavedBarcodeScans, savedBarcodeKey} from './saved-barcode-scans.js?v=102';
 import {rankBrandDirectory} from './brand-directory-v57.js';
 import {inferredCatalogPatch,needsCatalogAudit} from './catalog-smart-v61.mjs';
 import {packagingMath,interpretReceiptLine,duplicateAudit,dailyDemand,storeInsights,parseCSV,previewBulkRows,printLabelHtml} from './smart-operations-v62.mjs';
@@ -33,7 +33,7 @@ const owner=()=>state.profile?.role==='owner';
 window.JohairahBrandDirectory=()=>state.brandReferences;
 const savedBarcodeScans=createSavedBarcodeScans({
  db, account:()=>state.profile?state.user:null,
- isApprovedBarcode:code=>state.products.some(p=>p.active!==false&&validGtin(p.barcode)&&barcodeEquivalent(p.barcode,code)),
+ isApprovedBarcode:code=>state.products.some(p=>p.active!==false&&!p.merged_into&&validGtin(p.barcode)&&barcodeEquivalent(p.barcode,code)),
  catalogProducts:()=>state.products,
  openProduct(id,opener){
   const product=productBy(id);
@@ -1046,7 +1046,7 @@ function priceFreshnessTag(ref){const f=priceFreshness(ref);return `<span class=
 const PRODUCT_CUTOUT_CACHE='johairahs-verified-product-cutouts-v98';
 function productCutoutCacheKey(url){
  // Synthetic same-origin key: never fetched by the service worker or backend.
- return new Request(location.origin+(catalogRepairProfile(url)?'/__targeted_product_cutout_v101__/':'/__verified_product_cutout_v98__/')+encodeURIComponent(url));
+ return new Request(location.origin+(['milk-bundle','noodle-bundle'].includes(catalogRepairProfile(url))?'/__targeted_product_cutout_v102__/':catalogRepairProfile(url)?'/__targeted_product_cutout_v101__/':'/__verified_product_cutout_v98__/')+encodeURIComponent(url));
 }
 async function findPersistedCatalogCutout(url){
  if(!('caches' in window))return '';
@@ -1106,7 +1106,7 @@ async function tryRemoteProductCutout(ref,panel){
     const blob=await response.blob();return blob.size&&blob.size<=3_800_000?blob:null;
    }catch{return null}finally{clearTimeout(timer)}
   };
-  let result=proxy?await load(proxyUrl+'&cutout=1&v='+(catalogRepairProfile(url)?'101':'98'),true):null;
+  let result=proxy?await load(proxyUrl+'&cutout=1&v='+(['milk-bundle','noodle-bundle'].includes(catalogRepairProfile(url))?'102':catalogRepairProfile(url)?'101':'98'),true):null;
   if(!result){
    const original=await load(proxy?proxyUrl:url)||(proxy?await load(url):null);
    if(original)result=await prepareOnlineCatalogPhoto(original,catalogRepairProfile(url));

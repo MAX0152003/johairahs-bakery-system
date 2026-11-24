@@ -1,6 +1,6 @@
 import {validGtin} from './product-tools.js';
 import {safeReferenceUrl} from './product-assist.js';
-import {approvedScanMatch} from './catalog-identity-v65.mjs';
+import {approvedScanMatch} from './catalog-identity-v65.mjs?v=102';
 import {resolveProductPhoto,locallySavedPhoto,googleImageVerificationUrl} from './product-photo-recovery-v70.mjs';
 import {factsImage,approvedFactsImage} from './product-photo-quality-v68.mjs';
 
@@ -100,6 +100,7 @@ export function createSavedBarcodeScans({db, account, openProduct, useReference,
       scheduledHydrationTimer=null;hydrateSavedImages()
      },3500);
   }
+  const resolvedKeys = new Set();
   const approved = row => row?.status==='catalog'||isApprovedBarcode(row?.barcode)||Boolean(approvedScanMatch(row,catalogProducts()));
   const prefix = id => 'jhb-saved-barcode:' + id + ':';
   const setAccount = () => {
@@ -107,6 +108,7 @@ export function createSavedBarcodeScans({db, account, openProduct, useReference,
     if (ownerId !== id) {
       ownerId = id;
       rows = [];
+      resolvedKeys.clear();
       lastRefresh = 0;
       loading = null;
       sync = null;
@@ -129,10 +131,13 @@ export function createSavedBarcodeScans({db, account, openProduct, useReference,
   }
 
   const approvedCatalogCandidate = candidate => Boolean(approvedScanMatch({barcode:candidate?.code,candidates:[candidate]},catalogProducts()));
+  const approvedKey=code=>isApprovedBarcode(code)||resolvedKeys.has(savedBarcodeKey(code));
+  function rememberResolved(data){for(const row of data||[])if(approved(row))resolvedKeys.add(row.barcode_key);}
   function clearApproved() {
     const id=setAccount();
     if(!id)return;
-    for(const [key,code] of localJobs(id))if(isApprovedBarcode(code)){
+    rememberResolved(rows);
+    for(const [key,code] of localJobs(id))if(approvedKey(code)){
       memory.delete(key);
       try{localStorage.removeItem(key)}catch{}
     }
@@ -140,7 +145,7 @@ export function createSavedBarcodeScans({db, account, openProduct, useReference,
     updateView();
   }
   function allRows() {
-    const local=localJobs(ownerId).filter(([,code])=>!isApprovedBarcode(code))
+    const local=localJobs(ownerId).filter(([,code])=>!approvedKey(code))
       .map(([,barcode])=>({barcode,barcode_key:savedBarcodeKey(barcode),status:'local'}));
     const visible=rows.filter(row=>!approved(row));
     const saved=new Set(visible.map(item=>item.barcode_key));
@@ -178,7 +183,16 @@ export function createSavedBarcodeScans({db, account, openProduct, useReference,
         const {data, error} = await db.from('saved_barcode_scans').select(fields).neq('status','catalog').order('updated_at', {ascending: false}).limit(60);
         if (setAccount() !== id) return;
         if (error) throw error;
+        rememberResolved(data);
         rows = (data ?? []).filter(row=>!approved(row));
+        // Local copies of previously resolved server scans must not reappear.
+        const localKeys=localJobs(id).map(([,code])=>savedBarcodeKey(code));
+        if(localKeys.length){
+          const settled=await db.from('saved_barcode_scans').select('barcode_key,barcode,status,product_id').in('barcode_key',[...new Set(localKeys)]).eq('status','catalog');
+          if(setAccount()!==id)return;
+          if(!settled.error)rememberResolved(settled.data);
+        }
+        clearApproved();
         issues = '';
       } catch {
         if (setAccount() === id) issues = 'Saved scans are temporarily unavailable. Try Refresh.';
@@ -204,7 +218,7 @@ export function createSavedBarcodeScans({db, account, openProduct, useReference,
         const next = localJobs(id).find(([key]) => !sent.has(key));
         if (!next) break;
         const [key, barcode] = next;
-        if(isApprovedBarcode(barcode)){
+        if(approvedKey(barcode)){
           sent.add(key);memory.delete(key);
           try{localStorage.removeItem(key)}catch{}
           continue;
@@ -218,6 +232,7 @@ export function createSavedBarcodeScans({db, account, openProduct, useReference,
             updateView();
             return;
           }
+          if(data.status==='catalog')resolvedKeys.add(data.barcode_key);
           sent.add(key);
           memory.delete(key);
           try { localStorage.removeItem(key); } catch { /* The server already has this scan. */ }
@@ -238,7 +253,7 @@ export function createSavedBarcodeScans({db, account, openProduct, useReference,
 
   function remember(barcode) {
     const id = setAccount(), code = savedBarcodeKey(barcode);
-    if (!id || !code || isApprovedBarcode(barcode)) return '';
+    if (!id || !code || approvedKey(barcode)) return '';
     const key = prefix(id) + code;
     barcode = String(barcode).trim();
     memory.set(key, barcode);

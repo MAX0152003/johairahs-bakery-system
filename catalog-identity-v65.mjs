@@ -6,7 +6,7 @@ import {validGtin,barcodeEquivalent,canonicalPack,stripProductPack} from './prod
 export const normalizedIdentity=value=>String(value??'').toLowerCase().normalize('NFKD')
  .replace(/[\u0300-\u036f]/g,'').replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 export const normalizedTitle=value=>normalizedIdentity(stripProductPack(value));
-export const packageIdentity=item=>canonicalPack(item?.pack_size||item?.quantity||item?.name||item?.product_name||'');
+export const packageIdentity=item=>[item?.pack_size,item?.quantity,item?.name,item?.product_name].map(canonicalPack).find(Boolean)||'';
 export const normalizedBrand=item=>normalizedIdentity(String(item?.brand||item?.brands||'').split(',')[0]);
 const active=product=>product&&product.active!==false&&!product.merged_into;
 export function approvedCatalogMatch(ref,catalog=[]){
@@ -46,6 +46,8 @@ export function approvedCatalogMatch(ref,catalog=[]){
  return choices.length===1?choices[0]:null;
 }
 export function approvedScanMatch(scan,catalog=[]){
+ const linked=scan?.product_id&&catalog.find(p=>active(p)&&p.id===scan.product_id);
+ if(linked)return linked;
  const known=approvedCatalogMatch({code:scan?.barcode},catalog);
  if(known)return known;
  const candidates=Array.isArray(scan?.candidates)?scan.candidates:[];
