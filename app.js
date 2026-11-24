@@ -1,7 +1,7 @@
 import {gcashOverviewMarkup,mountGCashOverview} from './gcash-overview-v106.mjs?v=122';
 import {workspaceFor,pagesFor,homeFor,operationCounts} from './workspace-v104.mjs?v=105';
 import {gcashPage,mountGCash,captureUnverifiedDraft,restoreUnverifiedDraft} from './gcash-v103.js?v=128';
-import {checkReceiptSize,receiptImage,receiptReader,supplierDraftId,enhancedReceiptText} from './receipt-media-v126.mjs?v=128';
+import {checkReceiptSize,receiptImage,receiptReader,supplierDraftId,enhancedReceiptText,warmReceiptReader} from './receipt-media-v126.mjs?v=129';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.90.1';
 import {validGtin, barcodeEquivalent, canonicalPack, verifyCandidate, prepareProductPhoto, prepareOnlineCatalogPhoto, catalogRepairProfile} from './product-tools.js?v=102';
 import {CATEGORY_ORDER,categoryOf,groupCatalog,suggestCategory,bestCatalogDisplay} from './catalog-tools.js?v=100';
@@ -13,7 +13,8 @@ import {readinessCounts,batchPlan,withAccountLock,keepPendingSales} from './oper
 import {resolveProductPhoto,locallySavedPhoto,googleImageVerificationUrl} from './product-photo-recovery-v70.mjs';
 import {assessProductImage,photoQualityScore,approvedFactsImage,auditFactsImage,factsImage} from './product-photo-quality-v68.mjs';
 import {captureProductFrame, photoQuality, readBarcodeFromPhoto, readProductLabel, scanQualitySampler,warmOfflineBarcodeReader} from './scan-assist.js';
-import {openProductProposal} from './staff-product-drafts.js?v=81';
+import {openProductProposal} from './staff-product-drafts.js?v=129';
+import {saveEstimateDraft,listEstimateDrafts,syncEstimateDrafts} from './offline-estimates-v129.mjs';
 import {postedUnitEvidence,receiptSuggestions,receiptArithmeticHints,costComparison} from './receipt-cost-assist.js?v=49';
 import {createSavedBarcodeScans, savedBarcodeKey} from './saved-barcode-scans.js?v=102';
 import {rankBrandDirectory} from './brand-directory-v57.js';
@@ -280,6 +281,7 @@ async function load(){if(!state.profile)return;if(state.offline){render();return
  if(navigator.onLine&&!navigator.connection?.saveData)setTimeout(()=>void warmOfflineBarcodeReader(),4500);
  if(owner())void syncQueuedReceipts();
  if(offlineSales().length)void syncOfflineSales();
+ void syncOfflineEstimates();
  }catch(e){warn('Could not load data: '+errorMsg(e));render()}}
 let catalogRefreshTimer,catalogRenderingTimer,estimateRefreshTimer,catalogLightInFlight;
 function catalogNeedsRerender(){
@@ -1726,7 +1728,7 @@ function lookupResults(){
  (publicCards?`<section class="lookup-result-group public-match-group"><div class="lookup-group-heading"><strong>${uiIcon('products')} Public product references</strong><span>${rows.filter(r=>!r.store).length} items · unverified</span></div><div class="public-reference-list">${publicCards}</div></section>`:'')+
  (brandReferenceMarkup(state.search))+
  (smartSummary?smartSummary:'')+(notice?`<p class="online-empty" role="status">${html(notice)}</p>${!state.offline&&state.externalError?'<button type="button" class="btn outline small" id="retryPublicSearch">Retry internet search</button>':''}`:'')+
- (currentQuery&&!state.offline&&!state.externalLoading&&!rows.length?manualEstimateButton():'');
+ (currentQuery&&!state.externalLoading&&!rows.length?manualEstimateButton():'');
 }
 function publicReferenceRow(product,index){
  // Keep the search list concise; details and photos stay inside the popup.
@@ -2123,8 +2125,7 @@ function teamPage(){const staff=state.team.filter(p=>p.role==='staff');const inv
 /* Public product references are proposals, never direct catalog changes. */
 function addProductEstimate(opener,seed,term=''){
  if(!state.user||!state.profile)return warn('Sign in to add an estimate.');
- if(state.offline)return warn('Reconnect to submit an estimate.');
- openProductProposal({db,user:state.user,catalog:state.products,notify:message=>warn(message,true),seed,term,opener});
+ openProductProposal({db,user:state.user,catalog:state.products,notify:message=>{warn(message,true);void refreshOfflineReadiness();},seed,term,opener,offline:()=>state.offline||!navigator.onLine,saveOffline:saveEstimateDraft});
 }
 document.addEventListener('click',event=>{
  const manual=event.target.closest('[data-manual-estimate]');
@@ -2170,6 +2171,8 @@ function form(f){return Object.fromEntries(new FormData(f).entries())}
 async function task(fn){if(state.busy)return;state.busy=true;try{await fn()}catch(e){warn(errorMsg(e))}finally{state.busy=false}}
 let receiptSyncBusy=false;
 function offlineReadinessMarkup(){return state.profile?'<details class="panel" id="offlineReadiness" style="padding:10px 14px;margin-bottom:12px"><summary style="cursor:pointer;font-weight:600">'+(state.offline?'Offline mode':'Offline readiness')+' · <span id="offlineReadySummary">Checking local records</span></summary><div id="offlineReadyDetails" aria-live="polite"></div><button type="button" class="btn outline small" id="prepareOffline" '+(state.offline?'disabled':'')+'>Prepare offline resources</button></details>':''}
+let refreshOfflineReadiness=async()=>{};
+async function syncOfflineEstimates(){if(!state.profile||state.offline||!navigator.onLine)return;const uid=state.user?.id;if(!uid)return;try{const posted=await syncEstimateDrafts(db,uid,()=>state.user?.id===uid&&Boolean(state.profile)&&!state.offline&&navigator.onLine);if(posted&&state.user?.id===uid)warn(posted+' saved estimate(s) sent for Owner approval.',true);}catch(e){console.warn('Pending estimates retained',e?.message)}finally{void refreshOfflineReadiness()}}
 function bindOfflineReadiness(){
  const host=$('#offlineReadiness');if(!host)return;const uid=state.user?.id;
  const update=async()=>{
@@ -2180,15 +2183,15 @@ function bindOfflineReadiness(){
    const cache=await caches.open('johairahs-product-images-v81');
    const saved=new Set((await cache.keys()).map(r=>r.url));
    const count=readinessCounts(products,saved);
-   const drafts=owner()?await readReceipts(uid):[];
+   const drafts=owner()?await readReceipts(uid):[];const estimates=await listEstimateDrafts(uid);
    const storage=await navigator.storage?.persisted?.().catch(()=>false);
    if(!host.isConnected||uid!==state.user?.id)return;
-   $('#offlineReadySummary').textContent=count.products+' products · '+(offlineSales().length+drafts.length)+' pending';
-   $('#offlineReadyDetails').innerHTML='<p class="muted">Catalog: '+count.products+' · Approved prices: '+count.prices+' · Verified barcodes: '+count.barcodes+' · Cached image responses: '+count.images+'/'+count.products+' · Pending cash sales: '+offlineSales().length+' · Pending supplier drafts: '+drafts.length+'</p><p class="muted">Browser storage: '+(storage?'persistent granted':'may be cleared')+' · Photos and prices may be incomplete or outdated. Live GCash verification requires internet.</p>';
+   $('#offlineReadySummary').textContent=count.products+' products · '+(offlineSales().length+drafts.length+estimates.length)+' pending';
+   $('#offlineReadyDetails').innerHTML='<p class="muted">Catalog: '+count.products+' · Approved prices: '+count.prices+' · Verified barcodes: '+count.barcodes+' · Cached image responses: '+count.images+'/'+count.products+' · Pending cash sales: '+offlineSales().length+' · Pending supplier drafts: '+drafts.length+' · Pending estimates: '+estimates.length+'</p><p class="muted">Browser storage: '+(storage?'persistent granted':'may be cleared')+' · Photos and prices may be incomplete or outdated. Live GCash verification requires internet.</p>';
   }catch{if(host.isConnected)$('#offlineReadySummary').textContent='Local storage unavailable';}
  };
- void update();host.addEventListener('toggle',()=>{if(host.open)void update()});
- $('#prepareOffline')?.addEventListener('click',async e=>{const button=e.currentTarget;button.disabled=true;try{precacheProductImages(state.products,state.productPhotos,db);const decoder=await warmOfflineBarcodeReader();warn(decoder?'Barcode engine loaded. Catalog photos are downloading; reopen this panel to check counts.':'Barcode engine could not load. Retry online.',decoder);await update();}finally{if(button.isConnected)button.disabled=state.offline}});
+ refreshOfflineReadiness=update;void update();host.addEventListener('toggle',()=>{if(host.open)void update()});
+ $('#prepareOffline')?.addEventListener('click',async e=>{const button=e.currentTarget;button.disabled=true;try{precacheProductImages(state.products,state.productPhotos,db);const decoder=await warmOfflineBarcodeReader();const ocr=await warmReceiptReader();warn((decoder?'Barcode engine loaded. ':'Barcode download failed. ')+(ocr?'Receipt recognition initialized. ':'Receipt model could not initialize. ')+'Photos download in the background while this page is open.',decoder&&ocr);await update();}finally{if(button.isConnected)button.disabled=state.offline}});
 }
 function offlineReportPage(){
  const r=state.offlineReport;const jobs=offlineSales();const pending=jobs.reduce((sum,j)=>sum+Number(j.amount||0),0);
@@ -3333,9 +3336,9 @@ window.addEventListener('online',()=>{
     state.page='gcash';render();restoreUnverifiedDraft($('#gcashModule'),draft);
    }
   }
-  observeCatalogPhotos();pumpCatalogCutouts();void syncOfflineSales();void syncQueuedReceipts();
+  observeCatalogPhotos();pumpCatalogCutouts();void syncOfflineSales();void syncQueuedReceipts();void syncOfflineEstimates();
  }).catch(()=>{});
- else if(state.profile){void syncOfflineSales();void syncQueuedReceipts();}
+ else if(state.profile){void syncOfflineSales();void syncQueuedReceipts();void syncOfflineEstimates();}
 });
 if(!configured)render();else{
  // Do not flash Sign in before a returning user is restored.

@@ -7,7 +7,7 @@ import {approvedCatalogMatch} from './catalog-identity-v65.mjs';
 const imageTypes=['image/jpeg','image/png','image/webp'];
 const peso=amount=>new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP'}).format(amount);
 
-export function openProductProposal({db,user,catalog,notify,seed,term,opener}) {
+export function openProductProposal({db,user,catalog,notify,seed,term,opener,offline=()=>!navigator.onLine,saveOffline}) {
  // The proposal may have been opened from a public-product detail dialog.
  // On successful submission, close BOTH screens so Staff can start the next task.
  const originatingDialog=opener?.closest('dialog');
@@ -360,9 +360,9 @@ export function openProductProposal({db,user,catalog,notify,seed,term,opener}) {
    status.textContent='Enter a product name and a valid peso estimate.';return;
   }
   if(barcode&&!validGtin(barcode)){status.textContent='Enter a valid EAN or UPC barcode or clear the barcode field.';return;}
-  submitting=true;stopLookup();submit.disabled=true;submit.textContent='Submitting…';
+  submitting=true;stopLookup();submit.disabled=true;submit.textContent=offline()?'Saving on device…':'Submitting…';
   try{
-   let uploadedUrl='';
+   let uploadedUrl='',localPhoto=null;
    if(file instanceof File&&file.size){
     if(!imageTypes.includes(file.type)||file.size>5*1024*1024)throw Error('Choose a JPG, PNG or WebP photo under 5 MB.');
     let prepared=file,ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[file.type],type=file.type;
@@ -370,11 +370,11 @@ export function openProductProposal({db,user,catalog,notify,seed,term,opener}) {
      const result=await prepareProductPhoto(file,{removeBackground:true,maxDimension:1200});
      if(result.transparent){prepared=result.blob;ext='png';type='image/png';}
     }catch{}
-    const path=user.id+'/'+crypto.randomUUID()+'.'+ext;
+    if(offline()){localPhoto={blob:prepared,ext,type};}else{const path=user.id+'/'+crypto.randomUUID()+'.'+ext;
     const bucket=db.storage.from('product-review-photos');
     const {error}=await bucket.upload(path,prepared,{upsert:false,contentType:type});
     if(error)throw error;
-    uploadedUrl=bucket.getPublicUrl(path).data.publicUrl;
+    uploadedUrl=bucket.getPublicUrl(path).data.publicUrl;}
    }
    const publicPhoto=photoPreview.hidden?'':safeReferenceUrl(matched?.image_url||matched?.image_front_small_url);
    const reference=referencePrice(matched);
@@ -383,13 +383,14 @@ export function openProductProposal({db,user,catalog,notify,seed,term,opener}) {
     pack_size:String(values.get('pack_size')||'').trim(),barcode,category:String(values.get('category')||'').trim()||'General',
     description:String(values.get('description')||'').trim(),image_url:uploadedUrl||safeRetailProductImage(publicPhoto),draft_photo_url:uploadedUrl,
     source_url:priceUrl||safeReferenceUrl(matched?.source_url),estimated_price:amount,status:'pending',submission_action:'explicit_staff_estimate'};
-   const {error}=await db.from('staff_price_estimates').insert(record);
-   if(error)throw error;
-   // A successful database insert is the only event that dismisses both dialogs.
+   const locallyQueued=offline();
+   if(locallyQueued){if(!saveOffline)throw Error('Local queue unavailable. Reconnect and retry.');await saveOffline(user.id,record,localPhoto);}
+   else{const {error}=await db.from('staff_price_estimates').insert(record);if(error)throw error;}
+   // A confirmed server insert or durable local queue write dismisses both dialogs.
    submitted=true;
    dialog.close();
    if(originatingDialog?.open)originatingDialog.close();
-   notify('Estimate sent for Owner approval. Ready for the next product.');
+   notify(locallyQueued?'Estimate saved on this device. It will be sent for Owner approval when connected.':'Estimate sent for Owner approval. Ready for the next product.');
    requestAnimationFrame(()=>{
     const next=document.querySelector('#scanInput, #staffCatalogSearch');
     if(next&&next.isConnected){next.focus({preventScroll:true});next.select?.();}

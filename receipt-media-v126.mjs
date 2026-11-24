@@ -69,6 +69,7 @@ export async function enhancedReceiptText(reader,canvas){
  }
  return best;
 }
+export async function warmReceiptReader(){const canvas=document.createElement('canvas');canvas.width=240;canvas.height=70;const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,240,70);ctx.fillStyle='black';ctx.font='24px sans-serif';ctx.fillText('Receipt 12.00',8,40);const reader=receiptReader();try{return /12/.test(await reader.read(canvas,'7'))}catch{return false}finally{reader.stop();canvas.width=canvas.height=1}}
 export function receiptReader() {
   let worker, stopped = false, rejectStopped;
   const interrupted = new Promise((resolve, reject) => { rejectStopped = reject; });
@@ -86,7 +87,7 @@ export function receiptReader() {
         if (!worker) {
           const {default: engine} = await import('https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.esm.min.js');
           if (stopped) throw Error('Receipt reading stopped.');
-          const created = await engine.createWorker('eng', 1, {errorHandler: stop});
+          const created = await engine.createWorker('eng', 1, {errorHandler: stop,workerPath:'https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/worker.min.js',corePath:'https://cdn.jsdelivr.net/npm/tesseract.js-core@6.0.0',langPath:'https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng@1.0.0/4.0.0_best_int'});
           if (stopped) { await created.terminate(); throw Error('Receipt reading stopped.'); }
           worker = created;
         }

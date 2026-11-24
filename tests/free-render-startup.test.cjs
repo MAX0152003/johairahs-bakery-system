@@ -41,7 +41,7 @@ function worker(){
 }
 test('repeat visit serves cached bakery HTML rather than Render wake page',async()=>{
  const w=worker(),cache=await w.caches.open(shellCache);
- const original='<!doctype html><meta name="app-build" content="${shellCache.split('-v').pop()}"><div id="app"></div>';
+ const original=`<!doctype html><meta name="app-build" content="${shellCache.split('-v').pop()}"><div id="app"></div>`;
  await cache.put('/index.html',new Response(original,{headers:{'Content-Type':'text/html'}}));
  w.setResponder(async()=>new Response('<title>Render Application Loading</title>',{
   headers:{'Content-Type':'text/html'}
@@ -54,7 +54,7 @@ test('repeat visit serves cached bakery HTML rather than Render wake page',async
 test('navigation refresh accepts only actual bakery HTML, not platform splash',async()=>{
  const w=worker(),cache=await w.caches.open(shellCache);
  await cache.put('/index.html',new Response('old app'));
- const current='<meta name="app-build" content="${shellCache.split('-v').pop()}"><div id="app"></div>';
+ const current=`<meta name="app-build" content="${shellCache.split('-v').pop()}"><div id="app"></div>`;
  w.setResponder(async()=>new Response(current,{headers:{'Content-Type':'text/html'}}));
  const event=w.emit({method:'GET',url:origin+'/index.html',mode:'navigate',destination:'document'});
  assert.equal(await (await event.promise).text(),'old app');
