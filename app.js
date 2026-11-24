@@ -9,7 +9,7 @@ import {cropAvatar} from './avatar-crop.js';
 import {addReferenceEvidence, extractPack, fetchReferenceDetails, referencePrice, referencePriceDate, resolveImageLink, safeReferenceUrl, safeRetailProductImage, searchPublicProducts,cachedPublicResults} from './product-assist.js?v=89';
 import {precacheProductImages} from './offline-evidence-v68.mjs?v=128';
 import {queueReceipt,readReceipts,deleteReceipt,ownerSnapshot,offlineStock,allowedOfflinePage,markReceiptError} from './offline-store-v127.mjs?v=128';
-import {readinessCounts,batchPlan,withAccountLock,keepPendingSales} from './operations-reliability-v128.mjs';
+import {readinessCounts,catalogHealth,batchPlan,withAccountLock,keepPendingSales} from './operations-reliability-v128.mjs?v=131';
 import {resolveProductPhoto,locallySavedPhoto,googleImageVerificationUrl} from './product-photo-recovery-v70.mjs';
 import {assessProductImage,photoQualityScore,approvedFactsImage,auditFactsImage,factsImage} from './product-photo-quality-v68.mjs';
 import {captureProductFrame, photoQuality, readBarcodeFromPhoto, readProductLabel, scanQualitySampler,warmOfflineBarcodeReader} from './scan-assist.js';
@@ -2184,12 +2184,12 @@ function bindOfflineReadiness(){
    const urls=products.map(p=>p.image_url).filter(x=>typeof x==='string'&&x.startsWith('https://'));
    const cache=await caches.open('johairahs-product-images-v81');
    const saved=new Set((await cache.keys()).map(r=>r.url));
-   const count=readinessCounts(products,saved);
+   const count=readinessCounts(products,saved),health=catalogHealth(products);
    const drafts=owner()?await readReceipts(uid):[];const estimates=await listEstimateDrafts(uid);const counts=owner()?await listStockCounts(uid):[];
    const storage=await navigator.storage?.persisted?.().catch(()=>false);
    if(!host.isConnected||uid!==state.user?.id)return;
    $('#offlineReadySummary').textContent=count.products+' products · '+(offlineSales().length+drafts.length+estimates.length+counts.length)+' pending';
-   $('#offlineReadyDetails').innerHTML='<p class="muted">Catalog: '+count.products+' · Approved prices: '+count.prices+' · Verified barcodes: '+count.barcodes+' · Cached image responses: '+count.images+'/'+count.products+' · Pending cash sales: '+offlineSales().length+' · Pending supplier drafts: '+drafts.length+' · Pending estimates: '+estimates.length+' · Pending stock counts: '+counts.length+'</p><p class="muted">Browser storage: '+(storage?'persistent granted':'may be cleared')+' · Photos and prices may be incomplete or outdated. Live GCash verification requires internet.</p>';
+   $('#offlineReadyDetails').innerHTML='<p class="muted">Catalog: '+count.products+' · Approved prices: '+count.prices+' · Verified barcodes: '+count.barcodes+' · Cached image responses: '+count.images+'/'+count.products+' · Pending cash sales: '+offlineSales().length+' · Pending supplier drafts: '+drafts.length+' · Pending estimates: '+estimates.length+' · Pending stock counts: '+counts.length+'</p>'+(owner()?'<p class="muted">Catalog audit: '+health.missingPhoto+' missing image URL · '+health.missingBrand+' missing brand · '+health.missingPack+' missing size · '+health.missingBarcode+' missing/invalid barcode · '+health.duplicateGroups+' repeated GTIN group(s). Review before merging.</p>':'')+'<p class="muted">Browser storage: '+(storage?'persistent granted':'may be cleared')+' · Photos and prices may be incomplete or outdated. Live GCash verification requires internet.</p>';
   }catch{if(host.isConnected)$('#offlineReadySummary').textContent='Local storage unavailable';}
  };
  refreshOfflineReadiness=update;void update();host.addEventListener('toggle',()=>{if(host.open)void update()});

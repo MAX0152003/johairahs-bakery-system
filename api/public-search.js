@@ -486,7 +486,7 @@ async function freeUpcitemdbFallback(q){
    score([item.brand,item.title].filter(Boolean).join(' '),term)>0);
   const mapped=items.slice(0,6).map(item=>{
    const title=clean(item.title||'',160),code=String(item.ean||item.upc||'');
-   const url=/^\\d{8,14}$/.test(code)?'https://www.upcitemdb.com/upc/'+code:'https://www.upcitemdb.com/';
+   const url=/^\d{8,14}$/.test(code)?'https://www.upcitemdb.com/upc/'+code:'https://www.upcitemdb.com/';
    return {code,product_name:title,brands:clean(item.brand||'',90),
     quantity:firstSize(title),description:clean(item.description||'',180),
     categories:clean(item.category||'',100),
@@ -653,12 +653,12 @@ async function collectPublicProducts(q,req){
   const catalogCodePrice=openPrice(product.code);
   const priceLoads=[catalogCodePrice];
   const prices=await Promise.all(priceLoads.map(load=>deadline(load,1200,null)));
-  const price=prices.filter(Boolean).sort((a,b)=>b.date.localeCompare(a.date))[0];
+  const price=prices.filter(Boolean).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')))[0];
   if(price)product.public_price={...price,match_basis:'barcode'};
  }));
  for(const p of products){
   if(p.public_price?.kind==='observed'&&!p.public_price.match_basis)p.public_price={...p.public_price,match_basis:'barcode'};
-  const exact=barcodeSearch&&sameBarcode(p.code,q);
+  const exact=codePattern.test(q)&&sameBarcode(p.code,q);
   const searchedPack=packKey(lookup),listedPack=packKey(productSize(p));
   const packMatches=Boolean(searchedPack&&searchedPack===listedPack);
   p.match_basis=exact?'exact_barcode':packMatches?'name_and_pack':'name_only';

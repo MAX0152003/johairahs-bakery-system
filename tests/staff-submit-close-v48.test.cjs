@@ -13,7 +13,8 @@ test('Only successful Staff submissions close both the form and its public refer
  const success=source.slice(done,failure);
  assert.match(success,/dialog\.close\(\)/);
  assert.match(success,/if\(originatingDialog\?\.open\)originatingDialog\.close\(\)/);
- assert.match(success,/notify\('Estimate sent for Owner approval/);
+ assert.match(source,/await saveOffline\(user.id,record,localPhoto\)/);
+ assert.match(success,/notify\(locallyQueued\?'Estimate saved on this device/);
  assert.match(success,/requestAnimationFrame\(/);
  assert.match(success,/next\.focus\(\{preventScroll:true\}\)/);
  const catchBlock=source.slice(failure,failure+175);
