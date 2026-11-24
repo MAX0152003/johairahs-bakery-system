@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {gcashPage,gcashCounts,gcashStatus} from '../gcash-v103.js';
+test('owner sees separate panels; staff sees verifier only',()=>{for(const tab of ['verify','status','history','settings'])assert.ok(gcashPage(true).includes('data-gc-panel="'+tab+'"'));assert.ok(!gcashPage(false).includes('gcHistory'));});
+test('test and live transactions are counted separately',()=>{const rows=[{verified:true,claim_state:'unclaimed',amount_cents:500,is_test:false},{verified:true,claim_state:'claimed',amount_cents:1000,fee_cents:100,is_test:true},{verified:false,claim_state:'unclaimed',amount_cents:999,is_test:false}];assert.deepEqual(gcashCounts(rows,false),{pending:1,unclaimed:1,reserved:0,claimed:0,received:500,fees:0});assert.equal(gcashCounts(rows,true).fees,100);assert.equal(gcashStatus(rows[2]),'pending');});

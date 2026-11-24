@@ -1,6 +1,6 @@
 // Workspace is a presentation preference, never an authorization role.
 export const ADMIN_PAGES=Object.freeze(['admin','smart','lookup','checkout','gcash','products','inventory','discoveries','receipts','suppliers','compare','team','profile']);
-export const OWNER_PAGES=Object.freeze(['dashboard','sales','pricing','gcash','team','profile','discoveries','inventory','compare','receipts']);
+export const OWNER_PAGES=Object.freeze(['dashboard','sales','pricing','gcash','profile']);
 export const STAFF_PAGES=Object.freeze(['lookup','catalog','checkout','gcash','transactions','profile']);
 export function workspaceFor(role,preference){return role==='owner'?(preference==='owner'?'owner':'admin'):'staff'}
 export function pagesFor(role,preference){const w=workspaceFor(role,preference);return w==='owner'?OWNER_PAGES:w==='admin'?ADMIN_PAGES:STAFF_PAGES}
