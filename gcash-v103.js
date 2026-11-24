@@ -201,6 +201,7 @@ export function gcashCounts(rows,test=false){
  for(const r of selected){totals[gcashStatus(r)]++;if(r.verified)totals.received+=Number(r.amount_cents)||0;if(r.verified&&r.claim_state==='claimed')totals.fees+=Number(r.fee_cents)||0}
  return totals;
 }
+export function gcashStatusTiles(n){return [['Verified Received',peso(n.received),'money'],['Claimed Fees',peso(n.fees),'money'],['Unclaimed',n.unclaimed,'count'],['Claimed',n.claimed,'count']];}
 const statusLabels={pending:'Pending confirmation',unclaimed:'Verified · Unclaimed',reserved:'Claim in progress',claimed:'Claimed'};
 const dateLabel=value=>value?new Date(value).toLocaleString('en-PH',{timeZone:'Asia/Manila',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'Date not confirmed';
 async function readLocalArchive(id){
@@ -539,8 +540,8 @@ export function mountGCash({db,isOwner,userId,workspace='admin'}){
  function renderStatus(){
   if(!root.isConnected||!isOwner)return;
   const test=get('gcTestFilter').checked,selected=rows.filter(r=>Boolean(r.is_test)===test),n=gcashCounts(rows,test);
-  const tiles=[['Pending',n.pending],['Unclaimed',n.unclaimed],['Processing',n.reserved],['Claimed',n.claimed]];
-  get('gcSummary').innerHTML='<div class="gc-metrics">'+tiles.map(([label,count])=>'<div class="gc-metric"><small>'+label+'</small><strong>'+count+'</strong></div>').join('')+'</div><div class="gc-totals"><span>Verified received <b>'+peso(n.received)+'</b></span><span>Claimed fees <b>'+peso(n.fees)+'</b></span></div><p class="muted">Recent records only · '+(test?'Test transactions':'Actual incoming payments')+'</p>';
+  const tiles=gcashStatusTiles(n);
+  get('gcSummary').innerHTML='<div class="gc-metrics gc-status-metrics">'+tiles.map(([label,value,kind])=>'<div class="gc-metric" data-kind="'+kind+'"><small>'+label+'</small><strong>'+value+'</strong></div>').join('')+'</div><p class="muted">Recent records only · '+(test?'Test transactions':'Actual incoming payments')+'</p>';
   const container=get('gcIncoming'),pending=selected.filter(r=>gcashStatus(r)==='pending'||gcashStatus(r)==='reserved');
   container.innerHTML='<h3>Needs attention</h3>'+(pending.length?pending.map(r=>'<div class="gc-row"><div><b>'+esc(r.reference)+'</b><small>'+esc(statusLabels[gcashStatus(r)])+' · '+esc(r.source)+'</small></div><strong>'+peso(r.amount_cents)+'</strong>'+(!r.verified?'<button class="btn light" data-confirm-ref="'+esc(r.reference)+'" data-confirm-amt="'+esc(r.amount_cents)+'">Upload history</button>':'')+'</div>').join(''):'<p class="muted">No pending confirmations or reserved claims.</p>');
   const reportContainer=get('gcReports'),openReports=reports.filter(r=>Boolean(r.is_test)===test&&!r.reviewed_at);
