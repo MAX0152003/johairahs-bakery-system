@@ -1,5 +1,5 @@
 const APP_BUILD='137';
-const CACHE='johairahs-shell-v137';
+const CACHE='johairahs-shell-v137-r2';
 const PRODUCT_CUTOUTS='johairahs-verified-product-cutouts-v98';
 const SCRIPTS='johairahs-scripts-v81';
 const PRODUCT_PHOTOS='johairahs-product-images-v81';

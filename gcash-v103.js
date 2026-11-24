@@ -196,9 +196,9 @@ export function receiptIdentity(text,dotGroups=[]){
  return {recipientName:cleanMaskedRecipient(name,dotGroups),recipientNumber:number};
 }
 
-export function bankReceiptFields(text){
+export function bankReceiptFields(text,providerHint=''){
  const t=String(text||'').normalize('NFKC').replace(/\r/g,'').replace(/[●∙·]/g,'•').replace(/\bRef\s*\.?\s*N[0o]\.?/gi,'Ref No.');
- const bank=/\bMBAGG[A-Z0-9]+|\bLand\s*Bank\b/i.test(t)?'landbank':/\bGo\s*Tyme\b|\bITO[0-9]{8,}/i.test(t)?'gotyme':'';
+ const bank=/\bMBAGG[A-Z0-9]+|\bLand\s*Bank\b/i.test(t)?'landbank':/\bGo\s*Tyme\b|\bITO[0-9]{8,}/i.test(t)?'gotyme':['landbank','gotyme'].includes(providerHint)?providerHint:'';
  if(!bank)return null;
  const one=(re,normalize=x=>x.trim())=>{const values=[...new Set([...t.matchAll(re)].map(m=>normalize(m[1])).filter(Boolean))];return values.length===1?values[0]:''};
  const refPattern=/^[A-Z0-9]{8,40}$/;
@@ -217,7 +217,7 @@ export function bankReceiptFields(text){
  return {bank,ref:bank==='landbank'?insta:bankRef,backupRef:bank==='landbank'?backup:'',traceId,amount:amount&&Number(amount)>0&&Number(amount)<=1000000?amount:'',time,recipientName:name,recipientNumber:num?normalizeGCashNumber(num):suffix?'•••••••'+suffix:'',destinationWallet:wallet?(bank==='gotyme'&&/G[- ]?Xchange/i.test(dest)?'G-Xchange, Inc (GCash)':'GCash'):''};
 }
 
-export function receiptScanFields(text,dotGroups=[]){return bankReceiptFields(text)||{...receiptFields(text),...receiptIdentity(text,dotGroups)}}
+export function receiptScanFields(text,dotGroups=[],providerHint=''){return bankReceiptFields(text,providerHint)||{...receiptFields(text),...receiptIdentity(text,dotGroups)}}
 
 export function mergeReceiptReadings(readings,fields){
  const result={};
@@ -655,9 +655,9 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
      if(!current())return;
      const crop=images.focusReference(region);
      try{
-      for(const mode of ['6','11','7']){
+      for(const mode of ['6','11']){
        if(!current())return;
-       try{const raw=await reader.read(crop,mode);const parsed=receiptScanFields(raw,images.dots||[]);readings.push(parsed);
+       try{const raw=await reader.read(crop,mode);const hint=mergeReceiptReadings(readings,['bank']).bank;const parsed=receiptScanFields(raw,images.dots||[],hint);readings.push(parsed);
         if(!parsed.bank)for(const ref of focusedGCashReferences(raw))candidates.add(ref);
         if(parsed.time)times.push(parsed.time);
        }catch{}
