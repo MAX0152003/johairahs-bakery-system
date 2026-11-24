@@ -213,7 +213,7 @@ export function captureUnverifiedDraft(form){
  return {values,timeRequired:form.elements.time.required};
 }
 
-export function restoreUnverifiedDraft(root,draft){
+export function restoreUnverifiedDraft(root,draft,offline=false){
  const form=root?.querySelector('#gcVerify');
  if(!form)return;
  root.querySelector('[data-gc-tab="verify"]')?.click();
@@ -224,7 +224,7 @@ export function restoreUnverifiedDraft(root,draft){
  }
  form.elements.time.required=draft.timeRequired;
  root.querySelector('#gcReceiptDetails').open=Boolean(draft.values.bank);
- root.querySelector('#gcNotice').textContent='Connection restored. Review the pending receipt and select Verify transaction.';
+ root.querySelector('#gcNotice').textContent=offline?'Offline. Save an unverified draft; no payment has been confirmed.':'Connection restored. Review the pending receipt and select Verify transaction.';
 }
 
 export function fixedFeeCents(cents){return cents<=0?0:cents<=50000?1500:Math.ceil(cents/100000)*2000}

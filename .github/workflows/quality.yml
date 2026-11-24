@@ -15,5 +15,10 @@ jobs:
         run: |
           for file in *.js; do node --input-type=module --check < "$file" || exit 1; done
           for file in api/*.js; do node --check "$file" || exit 1; done
-      - name: Run public API regression tests
-        run: node --test tests/*.test.cjs
+      - name: Install pinned image decoder
+        run: npm install --no-audit --no-fund
+      - name: Validate ES modules
+        run: |
+          for file in *.mjs; do node --check "$file" || exit 1; done
+      - name: Run full regression suite
+        run: node --test tests/*.test.cjs tests/*.test.mjs

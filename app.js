@@ -3338,10 +3338,11 @@ window.addEventListener('offline',()=>{
  }
  state.offline=true;if(!allowedOfflinePage(state.page,owner()))state.page='lookup';state.externalResults=[];state.externalLoading=false;state.externalError='';state.referenceIndex=null;
  scanSavedMessage='';render();
- if(state.page==='gcash'&&interruptedReceipt?.user===state.user.id)restoreUnverifiedDraft($('#gcashModule'),interruptedReceipt.draft);
- if(wasReceipt)warn(interruptedReceipt?'Offline · Review and save the unverified GCash draft locally. No payment confirmed.':'Offline. Keep the original receipt and check history before retrying online.');
+ if(state.page==='gcash'&&interruptedReceipt?.user===state.user.id){restoreUnverifiedDraft($('#gcashModule'),interruptedReceipt.draft,true);discardInterruptedReceipt();}
+ if(wasReceipt)warn(state.page==='gcash'?'Offline · Review and save unverified GCash drafts locally. No payment confirmed.':'Offline. Keep the original receipt and check history before retrying online.');
 });
 window.addEventListener('online',()=>{
+ if(state.offline&&state.page==='gcash'&&state.profile){discardInterruptedReceipt();const draft=captureUnverifiedDraft($('#gcVerify'));if(draft)interruptedReceipt={user:state.user.id,draft};}
  cutoutRetryAt.clear();cutoutRetryCount.clear();observeCatalogPhotos();pumpCatalogCutouts();
  if(state.profile&&state.offline)refreshAuth().then(()=>{
   if(!state.offline&&interruptedReceipt){
