@@ -58,6 +58,43 @@ export function focusedGCashReferences(raw){
  return [...found];
 }
 // Tight, overlapping single-line regions complement the wide document crops.
+// Field-specific recovery uses the detected card's dimensions. Fixed image bands
+// are only fallbacks for photos where the card boundary cannot be detected.
+export function expressFieldRegions(photo,field){
+ const relative=(l,t,r,b)=>{const W=photo.right-photo.left,H=photo.bottom-photo.top;return [Math.max(0,photo.left+W*l),Math.max(0,photo.top+H*t),Math.min(1,photo.left+W*r),Math.min(1,photo.top+H*b)]};
+ if(field==='ref'){
+  const fallback=[[.37,.64,.69,.672],[.20,.49,.76,.55],[.22,.55,.80,.61],[.22,.68,.82,.74]];
+  return photo?[relative(.15,.585,.79,.635),relative(.06,.70,.94,.79),relative(.05,.80,.95,.89),...fallback]:fallback;
+ }
+ const fallback=[[.30,.544,.77,.60],[.20,.43,.83,.49],[.15,.48,.87,.56]];
+ return photo?[relative(.01,.435,.98,.525),relative(.01,.28,.98,.37),relative(.01,.54,.98,.64),...fallback]:fallback;
+}
+export function focusedExpressAmounts(raw){
+ const s=String(raw||'').normalize('NFKC').replace(/\r/g,'');
+ const out=new Set();
+ // A label must be on this line or the immediately following line. Do not
+ // accept a bare number, balances, advertising prices, fees or bank totals.
+ for(const m of s.matchAll(/(?:^|\n)[ \t]*(?:total[ \t]+amount[ \t]+sent|amount(?:[ \t]+sent)?)[ \t:]*\n?[ \t]*(?:PHP|₱|P|\?)?[ \t]*([0-9][0-9,]*\.[0-9]{2})(?![\d.,])/gi)){
+  const amount=Number(m[1].replace(/,/g,''));if(Number.isFinite(amount)&&amount>0&&amount<=1000000)out.add(amount.toFixed(2));
+ }
+ return [...out];
+}
+export function reconcileFocusedReference(focused,earlier){
+ const exact=[...new Set(focused.filter(v=>/^\d{13}$/.test(v)))];
+ if(exact.length!==1)return '';
+ const value=exact[0];
+ // Incomplete OCR fragments may corroborate but never override a full
+ // reading. Keep any conflicting full or unrelated shorter value unresolved.
+ return earlier.filter(Boolean).every(v=>v===value||v.length<13&&(value.startsWith(v)||value.endsWith(v)))?value:'';
+}
+export function sharpenReceiptPixels(data,w,h){
+ const src=new Uint8ClampedArray(w*h),tmp=new Float32Array(w*h);
+ for(let i=0;i<src.length;i++)src[i]=data[i*4];
+ // Separable five-pixel blur for bounded-memory unsharp masking.
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){let n=0;for(let k=-2;k<=2;k++)n+=src[y*w+Math.max(0,Math.min(w-1,x+k))];tmp[y*w+x]=n/5}
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){let n=0;for(let k=-2;k<=2;k++)n+=tmp[Math.max(0,Math.min(h-1,y+k))*w+x];const p=y*w+x,v=src[p],d=v-n/5;const sharp=Math.abs(d)>1?Math.max(0,Math.min(255,Math.round(v+2.3*d))):v;data[p*4]=data[p*4+1]=data[p*4+2]=sharp}
+ return data;
+}
 export function precisionReferenceRegions(provider){
  return provider==='gotyme'?[[.09,.85,.77,.90],[.10,.855,.74,.89],[.07,.77,.93,.85],[.07,.90,.93,.97]]:[[.22,.50,.55,.55],[.18,.49,.62,.56],[.12,.55,.76,.62],[.18,.60,.80,.67]];
 }
@@ -131,7 +168,8 @@ export function normalizeRegisteredMask(name,number,account){
 export function photographedReceiptBounds(pixels,w,h){
  const rgb=(x,y)=>{const i=(y*w+x)*4;return [pixels[i],pixels[i+1],pixels[i+2]]};
  const blue=([r,g,b])=>b>85&&b>r+25&&b>g+20;
- const light=a=>Math.min(...a)>135&&Math.max(...a)-Math.min(...a)<52;
+ // Phone photographs may have a warm/pink tint. Require pale pixels inside the blue surround, not neutral white.
+ const light=a=>Math.min(...a)>110&&Math.max(...a)-Math.min(...a)<100;
  let best={length:0};
  for(let y=Math.floor(h*.07);y<Math.floor(h*.55);y++){
   let start=-1;
@@ -593,16 +631,16 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
   const allocated=new Set();const w=bmp.width,h=bmp.height,probe=document.createElement('canvas');probe.width=60;probe.height=100;const pc=probe.getContext('2d',{willReadFrequently:true});pc.drawImage(bmp,0,0,60,100);const pixels=pc.getImageData(0,0,60,100).data;
   const bounds=gcashCardBounds(pixels,60,100);const layout=h>w*1.1&&Boolean(bounds);
   let photo=null;if(!layout){const p=document.createElement('canvas');p.width=120;p.height=200;const ctx=p.getContext('2d',{willReadFrequently:true});ctx.drawImage(bmp,0,0,120,200);photo=photographedReceiptBounds(ctx.getImageData(0,0,120,200).data,120,200)}
-  const focusReference=region=>{
+  const focusReference=(region,sharp=false)=>{
    const [l,t,r,b]=region,x=Math.floor(w*l),y=Math.floor(h*t),cw=Math.max(1,Math.ceil(w*r)-x),ch=Math.max(1,Math.ceil(h*b)-y);
    const scale=Math.min(4,1800/cw,1000/ch),ww=Math.max(1,Math.round(cw*scale)),hh=Math.max(1,Math.round(ch*scale));
    const canvas=document.createElement('canvas');allocated.add(canvas);canvas.width=ww+24;canvas.height=hh+24;
-   const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bmp,x,y,cw,ch,12,12,ww,hh);
-   const d=ctx.getImageData(12,12,ww,hh),hist=new Uint32Array(256);
-   for(let i=0;i<d.data.length;i+=4){const v=Math.round(.299*d.data[i]+.587*d.data[i+1]+.114*d.data[i+2]);d.data[i]=d.data[i+1]=d.data[i+2]=v;hist[v]++}
-   let lo=0,hi=255,n=0;for(;lo<255;lo++){n+=hist[lo];if(n>=ww*hh*.02)break}n=0;for(;hi>0;hi--){n+=hist[hi];if(n>=ww*hh*.02)break}
+   const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.imageSmoothingQuality='high';ctx.drawImage(bmp,x,y,cw,ch,12,12,ww,hh);
+   const d=ctx.getImageData(12,12,ww,hh),hist=new Uint32Array(256),cutoff=sharp?.01:.02;
+   for(let i=0;i<d.data.length;i+=4){const v=sharp?d.data[i+1]:Math.round(.299*d.data[i]+.587*d.data[i+1]+.114*d.data[i+2]);d.data[i]=d.data[i+1]=d.data[i+2]=v;hist[v]++}
+   let lo=0,hi=255,n=0;for(;lo<255;lo++){n+=hist[lo];if(n>=ww*hh*cutoff)break}n=0;for(;hi>0;hi--){n+=hist[hi];if(n>=ww*hh*cutoff)break}
    if(hi-lo>=20)for(let i=0;i<d.data.length;i+=4){const v=Math.max(0,Math.min(255,Math.round((d.data[i]-lo)*255/(hi-lo))));d.data[i]=d.data[i+1]=d.data[i+2]=v}
-   ctx.putImageData(d,12,12);return canvas;
+   if(sharp)sharpenReceiptPixels(d.data,ww,hh);ctx.putImageData(d,12,12);return canvas;
   };
   const referenceRegions=referenceRecoveryRegions(photo,layout?bounds:null);
   const canvasFor=(region,boost=true)=>{const [l,t,r,b]=region,x=Math.floor(w*l),y=Math.floor(h*t),cw=Math.max(1,Math.ceil(w*r)-x),ch=Math.max(1,Math.ceil(h*b)-y);const scale=Math.min(2.5,(boost?2800:1000)/Math.max(cw,ch));const canvas=document.createElement('canvas');allocated.add(canvas);canvas.width=Math.max(1,Math.round(cw*scale));canvas.height=Math.max(1,Math.round(ch*scale));const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bmp,x,y,cw,ch,0,0,canvas.width,canvas.height);if(boost){const d=ctx.getImageData(0,0,canvas.width,canvas.height);for(let i=0;i<d.data.length;i+=4){const v=.299*d.data[i]+.587*d.data[i+1]+.114*d.data[i+2];const c=Math.max(0,Math.min(255,(v-128)*1.4+128));d.data[i]=d.data[i+1]=d.data[i+2]=c}ctx.putImageData(d,0,0)}return canvas};
@@ -612,15 +650,15 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
     const region=(l,t,r,b)=>[Math.max(0,left+W*l),Math.max(0,top+H*t),Math.min(1,left+W*r),Math.min(1,top+H*b)];
     const nameCanvas=canvasFor(region(.22,.08,.80,.29),false);
     const d=nameCanvas.getContext('2d',{willReadFrequently:true}).getImageData(0,0,nameCanvas.width,nameCanvas.height);
-    return {allocated,raw:bmp,focusReference,referenceRegions,first:canvasFor(region(-.03,-.03,1.03,1.06)),fallback:canvasFor([0,0,1,1]),refStrip:canvasFor(region(0,.72,.65,1.05)),timeStrip:canvasFor(region(-.02,.57,1.04,1.10)),header:canvasFor(region(.12,.08,.88,.44)),dots:receiptDotGroups(d.data,nameCanvas.width,nameCanvas.height)};
+    return {allocated,raw:bmp,focusReference,referenceRegions,photo,first:canvasFor(region(-.03,-.03,1.03,1.06)),fallback:canvasFor([0,0,1,1]),refStrip:canvasFor(region(0,.72,.65,1.05)),timeStrip:canvasFor(region(-.02,.57,1.04,1.10)),header:canvasFor(region(.12,.08,.88,.44)),dots:receiptDotGroups(d.data,nameCanvas.width,nameCanvas.height)};
    }
-   if(!layout){const full=canvasFor([0,0,1,1]);return {allocated,raw:bmp,focusReference,referenceRegions,first:full,fallback:full,timeStrip:canvasFor([.02,.28,.98,.98]),dots:[]}}
+   if(!layout){const full=canvasFor([0,0,1,1]);return {allocated,raw:bmp,focusReference,referenceRegions,photo,first:full,fallback:full,timeStrip:canvasFor([.02,.28,.98,.98]),dots:[]}}
    const {top,bottom,left,right}=bounds,H=bottom-top;
    const region=(l,t,r,b)=>[l,Math.max(0,top+H*t),r,Math.min(1,top+H*b)];
    const nameCanvas=canvasFor(region(.19,.045,.81,.155),false);
    const d=nameCanvas.getContext('2d',{willReadFrequently:true}).getImageData(0,0,nameCanvas.width,nameCanvas.height);
    const dots=receiptDotGroups(d.data,nameCanvas.width,nameCanvas.height);
-   return {allocated,raw:bmp,focusReference,referenceRegions,first:canvasFor(region(left,.025,right,.87)),fallback:canvasFor(region(left,0,right,1)),refStrip:canvasFor(region(.055,.51,.60,.72)),timeStrip:canvasFor(region(.05,.43,.96,.89)),header:canvasFor(region(.15,.035,.85,.24)),dots};
+   return {allocated,raw:bmp,focusReference,referenceRegions,photo,first:canvasFor(region(left,.025,right,.87)),fallback:canvasFor(region(left,0,right,1)),refStrip:canvasFor(region(.055,.51,.60,.72)),timeStrip:canvasFor(region(.05,.43,.96,.89)),header:canvasFor(region(.15,.035,.85,.24)),dots};
   }catch(e){bmp.width=bmp.height=1;for(const canvas of allocated)canvas.width=canvas.height=1;throw e}
  }
  for(const id of ['gcCamera','gcUpload'])get(id).onchange=event=>{
@@ -669,6 +707,28 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
     }
    }
    Object.assign(f,mergeReceiptReadings(readings,fields));
+   // For blurred Express Send photos, read the two required fields separately
+   // before the wider recovery passes. The targeted result is still unverified.
+   let focusedRef='',focusedAmount='';
+   if(!f.bank&&(!f.ref||!f.amount)){
+    status('Reading reference and transfer amount separately…');
+    for(const field of ['ref','amount']){
+     if(f[field])continue;
+     const candidates=new Set();
+     for(const region of expressFieldRegions(images.photo,field)){
+      if(!current())return;
+      const crop=images.focusReference(region,true);
+      try{const raw=await reader.read(crop,'7');rawReadings.push(raw);
+       for(const value of field==='ref'?focusedGCashReferences(raw):focusedExpressAmounts(raw))candidates.add(value);
+      }catch{}finally{crop.width=crop.height=1;images.allocated.delete(crop)}
+      if(candidates.size)break;
+     }
+     if(field==='ref')focusedRef=reconcileFocusedReference([...candidates],readings.filter(x=>!x.bank).map(x=>x.ref));
+     else{const values=new Set([...candidates,...readings.map(x=>x.amount).filter(Boolean)]);if(values.size===1&&candidates.size===1)focusedAmount=[...values][0];}
+     if(field==='ref'&&focusedRef)f.ref=focusedRef;
+     if(field==='amount'&&focusedAmount)f.amount=focusedAmount;
+    }
+   }
    if(!f.ref&&f.bank!=='landbank'){
     status('Checking fine reference text…');
     const tightRefs=new Set();
@@ -706,6 +766,10 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
     if(!f.bank){if(f.ref)candidates.add(f.ref);f.ref=candidates.size===1?[...candidates][0]:'';}
    }
    if(f.bank==='gotyme'){const candidate=recoverGoTymeReference(rawReadings,f.bank);if(candidate&&!f.ref){const exact=new Set(readings.filter(x=>x.bank==='gotyme').map(x=>x.ref).filter(Boolean));if(exact.size===0||exact.size===1&&exact.has(candidate)){f.ref=candidate;prefixReview=true;}}else if(candidate&&f.ref!==candidate){f.ref='';prefixReview=false;}}
+   // Wider passes can expose conflicts. Reconcile targeted readings again,
+   // so an incomplete reference does not erase a compatible full reading.
+   if(!f.bank&&focusedRef)f.ref=reconcileFocusedReference([focusedRef],readings.filter(x=>!x.bank).map(x=>x.ref));
+   if(!f.bank&&focusedAmount){const values=new Set([focusedAmount,...readings.map(x=>x.amount).filter(Boolean)]);f.amount=values.size===1?focusedAmount:'';}
    if(!mergeReceiptTimestamp(times)){
     // Sparse text and single-line OCR on the enlarged timestamp band; no guessed dates.
     if(images.timeStrip)for(const mode of ['11','7']){
