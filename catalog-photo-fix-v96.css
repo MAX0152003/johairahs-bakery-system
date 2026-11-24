@@ -11,7 +11,7 @@
  box-shadow:none!important;
  padding:0!important;
  overflow:visible!important;
- isolation:isolate!important;
+ isolation:auto!important;
 }
 
 /* A raw image with an opaque white backdrop used to cast an enormous square
@@ -144,4 +144,15 @@
  .staff-catalog-page .staff-product-tile .store-product-visual img.item-photo{
   transition:none!important;
  }
+}
+
+/* The previous card and image stage used isolation:isolate, which prevented
+   multiply blending from using the actual white catalog page backdrop.
+   Remove the isolated stacking contexts so opaque white thumbnail pixels
+   no longer appear as a separate square. */
+.staff-catalog-page .staff-product-grid .staff-product-tile,
+.staff-catalog-page .staff-product-tile .store-product-visual,
+.catalog-owner-page .owner-product-tile,
+.catalog-owner-page .owner-product-photo{
+ isolation:auto!important;
 }
