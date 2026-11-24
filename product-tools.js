@@ -212,6 +212,8 @@ export async function prepareProductPhoto(file,{removeBackground=false,maxDimens
 export function isolateCatalogPixels(input,w,h){
  if(!Number.isInteger(w)||!Number.isInteger(h)||w<12||h<12||w*h>1500000||input.length!==w*h*4)return {ok:false};
  const pixels=new Uint8ClampedArray(input),n=w*h,edge=[];
+ const original=new Uint8ClampedArray(input);
+ const opaqueSource=(()=>{let count=0;for(let i=3;i<original.length;i+=4)if(original[i]<24)count++;return count/n<.01})();
  for(let x=0;x<w;x++){edge.push(x);edge.push((h-1)*w+x)}
  for(let y=1;y<h-1;y++){edge.push(y*w);edge.push(y*w+w-1)}
  const minAt=i=>Math.min(pixels[i*4],pixels[i*4+1],pixels[i*4+2]);
@@ -220,8 +222,9 @@ export function isolateCatalogPixels(input,w,h){
   const pale=edge.filter(i=>minAt(i)>=208&&spread(i)<=28);
   let matches;
   if(pale.length/edge.length>=.50){
-   const values=pale.map(minAt).sort((a,b)=>a-b),floor=Math.max(195,values[Math.floor(values.length*.25)]-22);
-   matches=i=>minAt(i)>=floor&&spread(i)<=32;
+   const values=pale.map(minAt).sort((a,b)=>a-b),floor=Math.max(230,Math.min(248,values[Math.floor(values.length*.50)]-9));
+   // Pale bottle plastic and printed white labels are not background.
+   matches=i=>minAt(i)>=floor&&spread(i)<=18;
   }else{
    const bins=new Map();
    for(const i of edge){const k=i*4;if(pixels[k+3]<24)continue;
@@ -282,7 +285,7 @@ export function isolateCatalogPixels(input,w,h){
   }
   const pw=r-l+1,ph=b-t+1,fill=tail/(pw*ph);
   const frame=(pw>w*.70&&ph>h*.70&&fill<.15);
-  const strip=(pw>ph*9&&ph<h*.12)||(ph>pw*9&&pw<w*.12);
+  const strip=(pw>ph*9&&ph<h*.12)||(ph>pw*9&&pw<w*.12)||((l<w*.08||r>w*.92)&&pw<w*.035&&ph>h*.25)||((t<h*.08||b>h*.92)&&ph<h*.035&&pw>w*.25);
   const score=frame||strip?0:tail*(.5+.5*central/tail)*Math.min(1,fill/.32);
   parts.push({id,l,t,r,b,pw,ph,area:tail,central,score});
  }
@@ -293,16 +296,33 @@ export function isolateCatalogPixels(input,w,h){
   if(p.area<Math.max(32,main.area*.045))continue;
   const overlapX=Math.max(0,Math.min(p.r,main.r)-Math.max(p.l,main.l)+1);
   const gapY=Math.max(0,p.t-main.b-1,main.t-p.b-1);
-  if(p.b<main.t&&overlapX>=Math.min(p.pw,main.pw)*.75&&p.pw<=main.pw*1.12&&gapY<=Math.max(3,main.ph*.055)&&p.area<main.area*.40){keep.add(p.id);continue}
+  // Preserve aligned portions separated by pale printed bands, not side badges.
+  if((p.b<main.t||p.t>main.b)&&overlapX>=Math.min(p.pw,main.pw)*.80&&p.pw<=main.pw*1.12&&gapY<=Math.max(3,Math.min(h*.09,main.ph*.25))&&(p.pw/p.ph<5||p.b<main.t)&&p.area<main.area*.85){keep.add(p.id);continue}
   if(p.score>main.score*.70)return {ok:false,reason:'multiple-products'};
  }
  let left=w,top=h,right=-1,bottom=-1;
+ const rowL=new Int32Array(h).fill(w),rowR=new Int32Array(h).fill(-1),colT=new Int32Array(w).fill(h),colB=new Int32Array(w).fill(-1);
  for(let i=0;i<n;i++){
   if(!keep.has(labels[i])){pixels[i*4+3]=0;continue}
   const x=i%w,y=(i/w)|0;
+  rowL[y]=Math.min(rowL[y],x);rowR[y]=Math.max(rowR[y],x);
+  colT[x]=Math.min(colT[x],y);colB[x]=Math.max(colB[x],y);
   left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);
  }
  const pw=right-left+1,ph=bottom-top+1;
+ if(opaqueSource){
+  // Restore the original pixels between observed product edges.
+  // Preserve pale text, lids, white labels and transparent bottle highlights.
+  // Never synthesize colors or fill the transparent pixels of an alpha original.
+  for(let y=top;y<=bottom;y++)for(let x=left;x<=right;x++){
+   if((x>=rowL[y]&&x<=rowR[y])||(y>=colT[x]&&y<=colB[x])){
+    const i=(y*w+x)*4;pixels[i+3]=original[i+3];
+   }
+  }
+  let missing=0;
+  for(let y=top;y<=bottom;y++){let present=false;for(let x=left;x<=right;x++)if(pixels[(y*w+x)*4+3]>=24){present=true;break}if(!present)missing++}
+  if(missing>Math.max(3,ph*.06))return {ok:false,reason:'fragmented-package'};
+ }
  if(pw>=w*.98&&ph>=h*.98&&main.area/n>.90)return {ok:false,reason:'opaque-card'};
  const pad=Math.max(2,Math.round(Math.max(pw,ph)*.025)),x=Math.max(0,left-pad),y=Math.max(0,top-pad);
  const width=Math.min(w,right+pad+1)-x,height=Math.min(h,bottom+pad+1)-y;
