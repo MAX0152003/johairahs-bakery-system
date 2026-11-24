@@ -76,9 +76,10 @@ export async function readBarcodeFromPhoto(image) {
   const {BrowserMultiFormatReader}=await import(barcodeDecoderUrl);
   const reader=new BrowserMultiFormatReader();
   const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Photo barcode scan timed out')),5000);});
-  const result=await Promise.race([reader.decodeFromImageUrl(url),timeout]);
-  const code=String(result?.getText?.()||'').trim();
-  return validGtin(code)?code:'';
+  let code='';try{const result=await Promise.race([reader.decodeFromImageUrl(url),timeout]);code=String(result?.getText?.()||'').trim();}catch{}if(validGtin(code))return code;
+  clearTimeout(timer);
+  // Retry a rotated, contrast-enhanced copy without guessing a barcode.
+  let bmp;try{bmp=await createImageBitmap(image,{imageOrientation:'from-image'});const scale=Math.min(1,1600/Math.max(bmp.width,bmp.height));const w=Math.max(1,Math.round(bmp.width*scale)),h=Math.max(1,Math.round(bmp.height*scale));const canvas=document.createElement('canvas');canvas.width=h;canvas.height=w;const ctx=canvas.getContext('2d');ctx.translate(h,0);ctx.rotate(Math.PI/2);ctx.filter='grayscale(1) contrast(1.4)';ctx.drawImage(bmp,0,0,w,h);const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.92));canvas.width=canvas.height=1;if(!blob)return '';const alt=URL.createObjectURL(blob);try{const result=await Promise.race([reader.decodeFromImageUrl(alt),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Barcode retry timed out')),5000)})]);code=String(result?.getText?.()||'').trim();return validGtin(code)?code:''}finally{clearTimeout(timer);URL.revokeObjectURL(alt)}}catch{return ''}finally{bmp?.close();}
  }catch{return '';}finally{clearTimeout(timer);URL.revokeObjectURL(url);}
 }
 
