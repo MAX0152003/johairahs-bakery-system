@@ -1,6 +1,6 @@
-import {gcashOverviewMarkup,mountGCashOverview} from './gcash-overview-v106.mjs';
+import {gcashOverviewMarkup,mountGCashOverview} from './gcash-overview-v106.mjs?v=122';
 import {workspaceFor,pagesFor,homeFor,operationCounts} from './workspace-v104.mjs?v=105';
-import {gcashPage,mountGCash} from './gcash-v103.js?v=121';
+import {gcashPage,mountGCash} from './gcash-v103.js?v=122';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.90.1';
 import {validGtin, barcodeEquivalent, canonicalPack, verifyCandidate, prepareProductPhoto, prepareOnlineCatalogPhoto, catalogRepairProfile} from './product-tools.js?v=102';
 import {CATEGORY_ORDER,categoryOf,groupCatalog,suggestCategory,bestCatalogDisplay} from './catalog-tools.js?v=100';

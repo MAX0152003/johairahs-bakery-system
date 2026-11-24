@@ -201,7 +201,8 @@ export function gcashCounts(rows,test=false){
  for(const r of selected){totals[gcashStatus(r)]++;if(r.verified)totals.received+=Number(r.amount_cents)||0;if(r.verified&&r.claim_state==='claimed')totals.fees+=Number(r.fee_cents)||0}
  return totals;
 }
-export function gcashStatusTiles(n){return [['Verified Received',peso(n.received),'money'],['Claimed Fees',peso(n.fees),'money'],['Unclaimed',n.unclaimed,'count'],['Claimed',n.claimed,'count']];}
+export function gcashStatusTiles(n){return [['Total Received Money',peso(n.received),'total'],['Verified Received',n.verified_count,'count'],['Claimed Fees',peso(n.fees),'money'],['Unclaimed',n.unclaimed,'count'],['Claimed',n.claimed,'count']];}
+export function gcashCycleLabel(n){const d=v=>new Date(v).toLocaleDateString('en-PH',{timeZone:'Asia/Manila',month:'short',day:'numeric',year:'numeric'});return d(n.cycle_start)+' – '+d(new Date(Date.parse(n.cycle_end)-1))+' · Resets '+d(n.cycle_end)+' at 12:00 AM (PH time)';}
 const statusLabels={pending:'Pending confirmation',unclaimed:'Verified · Unclaimed',reserved:'Claim in progress',claimed:'Claimed'};
 const dateLabel=value=>value?new Date(value).toLocaleString('en-PH',{timeZone:'Asia/Manila',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'Date not confirmed';
 async function readLocalArchive(id){
@@ -401,7 +402,7 @@ export function mountGCash({db,isOwner,userId,workspace='admin'}){
  const root=document.querySelector('#gcashModule');if(!root||!db)return;
  const get=id=>root.querySelector('#'+id);
  const status=(msg)=>{if(root.isConnected)get('gcNotice').textContent=msg};
- let rows=[],localRows=[],reports=[],activeTab='verify';
+ let rows=[],localRows=[],reports=[],cycleSummary=null,cycleLoading=false,activeTab='verify';
  function activateTab(tab){if(!isOwner)return;activeTab=tab;root.querySelectorAll('[data-gc-tab]').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.gcTab===tab));});root.querySelectorAll('[data-gc-panel]').forEach(p=>p.hidden=p.dataset.gcPanel!==tab);get('gcNotice').textContent='';if(tab==='status'||tab==='history')refresh().catch(e=>status(e.message));}
  if(isOwner){root.querySelectorAll('[data-gc-tab]').forEach(b=>b.onclick=()=>activateTab(b.dataset.gcTab));}
 
@@ -539,9 +540,11 @@ export function mountGCash({db,isOwner,userId,workspace='admin'}){
 
  function renderStatus(){
   if(!root.isConnected||!isOwner)return;
-  const test=get('gcTestFilter').checked,selected=rows.filter(r=>Boolean(r.is_test)===test),n=gcashCounts(rows,test);
-  const tiles=gcashStatusTiles(n);
-  get('gcSummary').innerHTML='<div class="gc-metrics gc-status-metrics">'+tiles.map(([label,value,kind])=>'<div class="gc-metric" data-kind="'+kind+'"><small>'+label+'</small><strong>'+value+'</strong></div>').join('')+'</div><p class="muted">Recent records only · '+(test?'Test transactions':'Actual incoming payments')+'</p>';
+  const test=get('gcTestFilter').checked,selected=rows.filter(r=>Boolean(r.is_test)===test),n=cycleSummary?.[test?'test':'actual'];
+  const summary=get('gcSummary');
+  if(n){const tiles=gcashStatusTiles(n);
+   summary.innerHTML='<p class="muted gc-cycle-label">'+esc(gcashCycleLabel(n))+'</p><div class="gc-metrics gc-status-metrics">'+tiles.map(([label,value,kind])=>'<div class="gc-metric" data-kind="'+kind+'"><small>'+esc(label)+'</small><strong>'+esc(value)+'</strong></div>').join('')+'</div><p class="muted">'+(test?'Test transactions':'Actual incoming payments')+' · Five-day cycle</p>'+(Number(n.carried_count)>0?'<p class="gc-cycle-carry">Older unpaid / reserved claims: '+esc(n.carried_count)+' · '+peso(n.carried_amount)+'. These remain protected and payable only after verification.</p>':'');
+  }else summary.textContent=cycleLoading?'Loading five-day totals…':'Five-day totals unavailable. Refresh when online.';
   const container=get('gcIncoming'),pending=selected.filter(r=>gcashStatus(r)==='pending'||gcashStatus(r)==='reserved');
   container.innerHTML='<h3>Needs attention</h3>'+(pending.length?pending.map(r=>'<div class="gc-row"><div><b>'+esc(r.reference)+'</b><small>'+esc(statusLabels[gcashStatus(r)])+' · '+esc(r.source)+'</small></div><strong>'+peso(r.amount_cents)+'</strong>'+(!r.verified?'<button class="btn light" data-confirm-ref="'+esc(r.reference)+'" data-confirm-amt="'+esc(r.amount_cents)+'">Upload history</button>':'')+'</div>').join(''):'<p class="muted">No pending confirmations or reserved claims.</p>');
   const reportContainer=get('gcReports'),openReports=reports.filter(r=>Boolean(r.is_test)===test&&!r.reviewed_at);
@@ -556,8 +559,17 @@ export function mountGCash({db,isOwner,userId,workspace='admin'}){
   const seen=new Set(rows.map(r=>r.id)),history=[...rows,...localRows.filter(r=>!seen.has(r.key.slice(userId.length+1))).map(r=>({...r,verified:true,claim_state:'claimed',local:true}))].filter(r=>Boolean(r.is_test)===test&&(filter==='all'||gcashStatus(r)===filter)&&(!term||[r.reference,r.receipt_backup_ref,r.receipt_trace_id].some(v=>String(v||'').toUpperCase().includes(term.toUpperCase())))).sort((a,b)=>Date.parse(b.occurred_at||b.claim_at||b.created_at||0)-Date.parse(a.occurred_at||a.claim_at||a.created_at||0));
   get('gcHistory').innerHTML=history.length?history.map(r=>'<article class="gc-history-row"><div><b>'+esc(r.reference)+'</b><small>'+esc(dateLabel(r.occurred_at||r.claim_at))+' · '+esc(r.local?'Local archive':r.source||'Incoming')+'</small>'+((r.receipt_contact_name||r.receipt_contact_number)?'<small>Receipt contact (unverified): '+esc([r.receipt_contact_name,r.receipt_contact_number].filter(Boolean).join(' · '))+'</small>':'')+(r.receipt_bank?'<small>'+esc(r.receipt_bank)+' · '+esc([r.receipt_backup_ref&&'Bank ref '+r.receipt_backup_ref,r.receipt_trace_id&&'Trace '+r.receipt_trace_id,r.receipt_destination].filter(Boolean).join(' · '))+'</small>':'')+'<span class="gc-state" data-state="'+esc(gcashStatus(r))+'">'+esc(statusLabels[gcashStatus(r)])+'</span></div><strong>'+peso(r.amount_cents)+'</strong></article>').join(''):'<p class="muted">No matching transactions.</p>';
  }
+ async function refreshCycle(){
+  if(!isOwner||!root.isConnected||cycleLoading)return;
+  if(!navigator.onLine){cycleSummary=null;renderStatus();return;}
+  cycleLoading=true;
+  try{const data=await rpc('gcash_cycle_summary',{});if(root.isConnected){cycleSummary=data;renderStatus();}}
+  catch(e){if(root.isConnected){cycleSummary=null;renderStatus();status('Unable to load five-day totals. '+e.message);}}
+  finally{cycleLoading=false;}
+ }
  async function refresh(){
   if(!isOwner||!root.isConnected||!navigator.onLine)return;
+  await refreshCycle();
   const {data,error}=await db.from('gcash_transactions').select('id,reference,amount_cents,occurred_at,sender_label,receipt_contact_name,receipt_contact_number,receipt_bank,receipt_backup_ref,receipt_trace_id,receipt_destination,source,is_test,verified,claim_state,claim_at,fee_cents,archive_at,created_at').order('created_at',{ascending:false}).limit(500);
   if(error)throw Error(error.message);if(!root.isConnected)return;
   rows=data||[];renderStatus();renderHistory();
@@ -580,6 +592,8 @@ export function mountGCash({db,isOwner,userId,workspace='admin'}){
  loadReceivingAccount().catch(()=>{});
  if(isOwner){
  mountHistoryImporter({root,get,rpc,refresh});
+ const cycleTimer=setInterval(()=>{if(!root.isConnected){clearInterval(cycleTimer);return;}if(activeTab==='status'&&!document.hidden)void refreshCycle();},60000);
+
 
  get('gcRefresh').onclick=()=>busy(get('gcRefresh'),refresh);
  get('gcTestFilter').onchange=renderStatus;get('gcHistoryTest').onchange=renderHistory;get('gcHistoryFilter').onchange=renderHistory;get('gcSearchHistory').oninput=renderHistory;
