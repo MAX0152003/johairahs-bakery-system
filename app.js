@@ -1,14 +1,15 @@
 import {gcashOverviewMarkup,mountGCashOverview} from './gcash-overview-v106.mjs?v=122';
 import {workspaceFor,pagesFor,homeFor,operationCounts} from './workspace-v104.mjs?v=105';
-import {gcashPage,mountGCash,captureUnverifiedDraft,restoreUnverifiedDraft} from './gcash-v103.js?v=126';
-import {checkReceiptSize,receiptImage,receiptReader,supplierDraftId} from './receipt-media-v126.mjs';
+import {gcashPage,mountGCash,captureUnverifiedDraft,restoreUnverifiedDraft} from './gcash-v103.js?v=128';
+import {checkReceiptSize,receiptImage,receiptReader,supplierDraftId,enhancedReceiptText} from './receipt-media-v126.mjs?v=128';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.90.1';
 import {validGtin, barcodeEquivalent, canonicalPack, verifyCandidate, prepareProductPhoto, prepareOnlineCatalogPhoto, catalogRepairProfile} from './product-tools.js?v=102';
 import {CATEGORY_ORDER,categoryOf,groupCatalog,suggestCategory,bestCatalogDisplay} from './catalog-tools.js?v=100';
 import {cropAvatar} from './avatar-crop.js';
 import {addReferenceEvidence, extractPack, fetchReferenceDetails, referencePrice, referencePriceDate, resolveImageLink, safeReferenceUrl, safeRetailProductImage, searchPublicProducts,cachedPublicResults} from './product-assist.js?v=89';
-import {precacheProductImages} from './offline-evidence-v68.mjs?v=127';
-import {queueReceipt,readReceipts,deleteReceipt,ownerSnapshot,offlineStock,allowedOfflinePage} from './offline-store-v127.mjs';
+import {precacheProductImages} from './offline-evidence-v68.mjs?v=128';
+import {queueReceipt,readReceipts,deleteReceipt,ownerSnapshot,offlineStock,allowedOfflinePage,markReceiptError} from './offline-store-v127.mjs?v=128';
+import {readinessCounts,batchPlan,withAccountLock,keepPendingSales} from './operations-reliability-v128.mjs';
 import {resolveProductPhoto,locallySavedPhoto,googleImageVerificationUrl} from './product-photo-recovery-v70.mjs';
 import {assessProductImage,photoQualityScore,approvedFactsImage,auditFactsImage,factsImage} from './product-photo-quality-v68.mjs';
 import {captureProductFrame, photoQuality, readBarcodeFromPhoto, readProductLabel, scanQualitySampler,warmOfflineBarcodeReader} from './scan-assist.js';
@@ -89,6 +90,7 @@ function restoreOfflineCache(session){
   state.productPhotos=Array.isArray(c.productPhotos)?c.productPhotos:[];
   state.offline=true;state.cacheAsOf=c.savedAt;
   for(const key of ['suppliers','stock','costs','packagingRules'])state[key]=owner()&&Array.isArray(c.ownerData?.[key])?c.ownerData[key]:[];
+  state.offlineReport=owner()?c.ownerData?.report||null:null;
   state.page='lookup';state.search='';state.referenceIndex=null;state.lookup=null;
   queueMicrotask(()=>{precacheProductImages(state.products,state.productPhotos,db);void auditStoredFactsPhotoQuality()});return true;}catch{return false}
 }
@@ -277,6 +279,7 @@ async function load(){if(!state.profile)return;if(state.offline){render();return
  render();scheduleSmartCatalogAudit();void auditStoredFactsPhotoQuality();
  if(navigator.onLine&&!navigator.connection?.saveData)setTimeout(()=>void warmOfflineBarcodeReader(),4500);
  if(owner())void syncQueuedReceipts();
+ if(offlineSales().length)void syncOfflineSales();
  }catch(e){warn('Could not load data: '+errorMsg(e));render()}}
 let catalogRefreshTimer,catalogRenderingTimer,estimateRefreshTimer,catalogLightInFlight;
 function catalogNeedsRerender(){
@@ -412,7 +415,7 @@ function shell(body){
  const mobile=isOwner?(isAdmin?quick('admin','Admin')+quick('lookup','Lookup')+quick('products','Products')+quick('gcash','GCash')+more:quick('dashboard','Owner')+quick('sales','Sales')+quick('pricing','Prices')+quick('gcash','GCash')+more):
  `<button data-page="lookup" class="${state.page==='lookup'?'selected':''}"><span>${uiIcon('lookup')}</span>Lookup</button><button data-page="catalog" class="${state.page==='catalog'?'selected':''}"><span>${uiIcon('catalog')}</span>Catalog</button><button data-page="checkout" class="${state.page==='checkout'?'selected':''}"><span>${uiIcon('checkout')}</span>Cashier</button><button data-page="gcash" class="${state.page==='gcash'?'selected':''}"><span>${uiIcon('gcash')}</span>GCash</button><button data-page="profile" class="${state.page==='profile'?'selected':''}"><span>${uiIcon('profile')}</span>Profile</button>`;
  const desc={gcash:'Verify incoming transactions',smart:'Smart analyses and safe operational tools',catalog:'Browse all approved products',dashboard:'Your store at a glance',lookup:'Instant, Owner-approved selling prices',checkout:'Record purchases and payments',products:'Manage your product catalog',receipts:'Record and verify supplier purchases',pricing:'Review selling prices and margins',inventory:'Keep stock accurate',suppliers:'Your supplier directory',compare:'Compare historical item costs',sales:'Sales, costs, and gross profit',team:'Invite and manage Staff',transactions:'Your completed transactions',profile:'Update your photo, bio and personal details'};
- return `<div class="shell shell-v3"><aside class="sidebar ${state.mobileNavOpen?'is-open':''}" id="mainSidebar"><div class="brand"><span class="brand-icon">${uiIcon('bakery')}</span><div><b>Johairah's</b><small>BAKERY & MINI STORE</small></div><button type="button" class="close-sidebar" id="closeMobileMenu" aria-label="Close menu">✕</button></div>${isOwner?`<div class="workspace-sidebar-switch">${workspaceSwitch()}</div>`:''}<nav class="nav" aria-label="Main navigation">${items}</nav><div class="sidefoot"><button type="button" data-page="profile" class="user-avatar account-avatar" aria-label="My profile">${avatarMarkup()}</button><div><b>${html(state.profile?.full_name||state.user?.email)}</b><span>${isOwner?(isAdmin?'Admin workspace':'Store Owner'):'Staff member'}</span></div><button type="button" class="logoutbtn" title="Sign out" aria-label="Sign out">${uiIcon('logout')}</button></div></aside><button class="sidebar-scrim ${state.mobileNavOpen?'visible':''}" id="closeMenuScrim" aria-label="Close menu"></button><main class="content"><header class="topbar"><div class="top-title"><span class="eyebrow">${isOwner?(isAdmin?'ADMIN WORKSPACE':'OWNER WORKSPACE'):'STAFF WORKSPACE'} / ${html(title[state.page]||'HOME').toUpperCase()}</span><h1>${html(title[state.page]||'Johairah\'s')}</h1></div><div class="top-actions">${isOwner?workspaceSwitch():''}${state.offline?'<span class="role-pill offline-pill">Offline • local records</span>':`<span class="role-pill">${isOwner?(isAdmin?'Admin':'Owner'):'Staff'}</span>`}<button type="button" data-page="profile" class="top-profile" title="Edit profile" aria-label="Open profile"><span class="top-profile-frame">${avatarMarkup()}</span></button></div></header>${body}<footer class="app-footer">Johairah's Bakery & Mini Store · All prices in Philippine pesos · ${state.offline?'Offline • cash sales and receipt drafts queue for sync':'Live inventory and sales require internet'}</footer></main><nav class="bottom-nav" aria-label="Quick navigation">${mobile}</nav></div><div id="toast" role="status" aria-live="polite"></div>`;
+ return `<div class="shell shell-v3"><aside class="sidebar ${state.mobileNavOpen?'is-open':''}" id="mainSidebar"><div class="brand"><span class="brand-icon">${uiIcon('bakery')}</span><div><b>Johairah's</b><small>BAKERY & MINI STORE</small></div><button type="button" class="close-sidebar" id="closeMobileMenu" aria-label="Close menu">✕</button></div>${isOwner?`<div class="workspace-sidebar-switch">${workspaceSwitch()}</div>`:''}<nav class="nav" aria-label="Main navigation">${items}</nav><div class="sidefoot"><button type="button" data-page="profile" class="user-avatar account-avatar" aria-label="My profile">${avatarMarkup()}</button><div><b>${html(state.profile?.full_name||state.user?.email)}</b><span>${isOwner?(isAdmin?'Admin workspace':'Store Owner'):'Staff member'}</span></div><button type="button" class="logoutbtn" title="Sign out" aria-label="Sign out">${uiIcon('logout')}</button></div></aside><button class="sidebar-scrim ${state.mobileNavOpen?'visible':''}" id="closeMenuScrim" aria-label="Close menu"></button><main class="content"><header class="topbar"><div class="top-title"><span class="eyebrow">${isOwner?(isAdmin?'ADMIN WORKSPACE':'OWNER WORKSPACE'):'STAFF WORKSPACE'} / ${html(title[state.page]||'HOME').toUpperCase()}</span><h1>${html(title[state.page]||'Johairah\'s')}</h1></div><div class="top-actions">${isOwner?workspaceSwitch():''}${state.offline?'<span class="role-pill offline-pill">Offline • local records</span>':`<span class="role-pill">${isOwner?(isAdmin?'Admin':'Owner'):'Staff'}</span>`}<button type="button" data-page="profile" class="top-profile" title="Edit profile" aria-label="Open profile"><span class="top-profile-frame">${avatarMarkup()}</span></button></div></header>${offlineReadinessMarkup()}${body}<footer class="app-footer">Johairah's Bakery & Mini Store · All prices in Philippine pesos · ${state.offline?'Offline • cash sales and receipt drafts queue for sync':'Live inventory and sales require internet'}</footer></main><nav class="bottom-nav" aria-label="Quick navigation">${mobile}</nav></div><div id="toast" role="status" aria-live="polite"></div>`;
 }
 const empty=(heading,subtitle)=>`<div class="empty"><b>${html(heading)}</b>${html(subtitle)}</div>`;
 function productBy(id){return state.products.find(p=>p.id===id)}
@@ -760,6 +763,7 @@ function smartOperationsPage(){
  <div><span>Possible duplicates</span><b>${duplicates.length}</b></div></div>
  <div class="smart-filter-bar" role="group" aria-label="Filter smart operations"><button type="button" data-smart-filter="all" aria-pressed="true">All</button><button type="button" data-smart-filter="catalog" aria-pressed="false">Catalog</button><button type="button" data-smart-filter="inventory" aria-pressed="false">Inventory</button><button type="button" data-smart-filter="pricing" aria-pressed="false">Pricing</button><button type="button" data-smart-filter="insights" aria-pressed="false">Insights</button><button type="button" data-smart-filter="tools" aria-pressed="false">Tools</button></div>
  <div class="smart-grid">
+ ${bakeryPlannerMarkup()}
  <section class="panel" data-smart-category="catalog"><div class="sectiontop"><h3>Duplicate audit</h3><span class="tag">${duplicates.length}</span></div>
  ${duplicates.length?`<div class="smart-rows">${duplicates.slice(0,20).map(({a,b,priceConflict,needReview,reason})=>
  `<div class="smart-row"><div><strong>${html(a.name)}</strong><small>${html(a.name)} / ${html(b.name)} · ${html(reason)} · ${html(a.sku)} / ${html(b.sku)}</small></div><div class="smart-actions"><button class="btn outline small" data-smart-edit="${html(a.id)}">Inspect</button><button class="btn outline small" data-smart-edit="${html(b.id)}">Other record</button>${!needReview?`<button class="btn light small" data-merge-exact="${html(a.id)}" data-merge-from="${html(b.id)}">Merge exact</button>`:''}</div></div>`).join('')}</div>`:
@@ -972,7 +976,7 @@ function bindSmartOperations(){
  bindSmartExpiry();
  bindPhotoCorrectionHistory();
 }
-function receiptsPage(){let selected=state.purchases.find(x=>x.id===state.selectedPurchase)||state.purchases.find(x=>x.status==='draft');if(selected)state.selectedPurchase=selected.id;let items=selected?state.purchaseItems.filter(x=>x.purchase_id===selected.id):[];return `<div class="grid2"><section class="panel"><div class="sectiontop"><h2>Supplier receipts</h2><span class="tag">${state.purchases.length} receipts</span></div><div class="notice">OCR-assisted extraction is optional and must be reviewed. Enter the <b>verified sellable-piece count</b>, not just the case quantity. Only posting a receipt updates inventory.</div><form id="addReceipt"><div class="formgrid"><div class="field"><label>Supplier</label><select name="supplier_id" required><option value="">Select supplier</option>${options(state.suppliers)}</select></div><div class="field"><label>Receipt date</label><input type="date" name="purchased_on" value="${new Date().toLocaleDateString('en-CA')}" required/></div><div class="field"><label>Receipt / Invoice no.</label><input name="invoice_no" placeholder="Optional but recommended"/></div><div class="field"><label>Photo or PDF (optional)</label><input type="file" name="receipt" accept="image/*,.heic,.heif,.pdf,application/pdf"/><button type="button" class="btn outline" id="supplierCamera">Take photo</button><input type="file" name="cameraReceipt" accept="image/*" capture="environment" hidden/><small id="receiptFileNotice" role="status"></small></div></div><button class="btn" ${state.suppliers.length?'':'disabled'}>Save draft receipt</button></form>${state.suppliers.length?'':'<p class="muted">Create a supplier first.</p>'}<div class="divider"></div><h3 style="margin-bottom:10px">Recent receipts</h3>${state.purchases.map(p=>`<div class="cartline"><div><b>${html(state.suppliers.find(s=>s.id===p.supplier_id)?.name||'Supplier')}</b><br><span class="muted">${fmtDate(p.purchased_on)} · ${html(p.invoice_no||'No invoice')} · ${peso(p.total_cost)}</span></div><div class="actions"><span class="tag ${p.status==='posted'?'ok':'warn'}">${p.status}</span><button class="btn outline small" data-purchase="${p.id}">View</button></div></div>`).join('')||empty('No receipts yet','Create a draft to get started.')}</section><section class="panel"><div class="sectiontop"><h2>Receipt review</h2>${selected?`<span class="tag ${selected.status==='posted'?'ok':'warn'}">${html(selected.status)}</span>`:''}</div>${selected?`<p class="muted">${html(state.suppliers.find(s=>s.id===selected.supplier_id)?.name||'')} · ${fmtDate(selected.purchased_on)}</p>${selected.receipt_path?`<button class="btn outline small" style="margin-top:12px" data-openreceipt="${selected.id}">View uploaded receipt</button>`:''}<div class="divider"></div>${selected.ocr_text?`<details><summary class="link">View OCR text (verify carefully)</summary><pre style="white-space:pre-wrap;overflow:auto;max-height:240px;font-size:12px">${html(selected.ocr_text)}</pre></details><div class="divider"></div>`:''}${selected.ocr_text&&selected.status==='draft'?receiptOcrSuggestions(selected):''}${selected.status==='draft'?`<form id="addPurchaseItem"><div class="field"><label>Matched product</label><select required name="product_id"><option value="">Choose product</option>${options(state.products.filter(p=>p.active!==false))}</select></div><div class="formgrid"><div class="field"><label>Verified sellable units</label><input type="number" min="1" step="1" name="quantity" required placeholder="e.g. 80"/></div><div class="field"><label>Total line cost (₱)</label><input type="number" min="0" step="0.01" name="line_cost" required placeholder="1015.00"/></div></div>${packagingWorksheet()}<button class="btn light">+ Add reviewed item</button></form>`:''}<div class="divider"></div><h3>Receipt items</h3>${items.map(x=>`<div class="cartline"><div><b>${html(productBy(x.product_id)?.name||x.description)}</b><br><span class="muted">${x.quantity} sellable units · ${peso(Number(x.line_cost)/x.quantity)}/unit${receiptPackagingDetails(x)}</span></div><div><b>${peso(x.line_cost)}</b>${selected.status==='draft'?`<br><button class="btn outline small" data-deleteitem="${x.id}">Remove</button>`:''}</div></div>`).join('')||empty('No receipt items','Add products with verified quantities.')}<div class="total"><span>Total:</span><span>${peso(items.reduce((s,x)=>s+Number(x.line_cost),0))}</span></div>${selected.status==='draft'?`<button class="btn" id="postPurchase" ${items.length?'':'disabled'}>✓ Approve & add stock</button>`:''}`:empty('Choose a receipt','Upload or create a draft on the left.')}</section></div>`}
+function receiptsPage(){let selected=state.purchases.find(x=>x.id===state.selectedPurchase)||state.purchases.find(x=>x.status==='draft');if(selected)state.selectedPurchase=selected.id;let items=selected?state.purchaseItems.filter(x=>x.purchase_id===selected.id):[];return `<div class="grid2"><section class="panel"><div class="sectiontop"><h2>Supplier receipts</h2><span class="tag">${state.purchases.length} receipts</span></div><div class="notice">OCR-assisted extraction is optional and must be reviewed. Enter the <b>verified sellable-piece count</b>, not just the case quantity. Only posting a receipt updates inventory.</div><form id="addReceipt"><div class="formgrid"><div class="field"><label>Supplier</label><select name="supplier_id" required><option value="">Select supplier</option>${options(state.suppliers)}</select></div><div class="field"><label>Receipt date</label><input type="date" name="purchased_on" value="${new Date().toLocaleDateString('en-CA')}" required/></div><div class="field"><label>Receipt / Invoice no.</label><input name="invoice_no" placeholder="Optional but recommended"/></div><div class="field"><label>Photo or PDF (optional)</label><input type="file" name="receipt" accept="image/*,.heic,.heif,.pdf,application/pdf"/><button type="button" class="btn outline" id="supplierCamera">Take photo</button><input type="file" name="cameraReceipt" accept="image/*" capture="environment" hidden/><small id="receiptFileNotice" role="status"></small></div></div><button class="btn" ${state.suppliers.length?'':'disabled'}>Save draft receipt</button></form><div id="offlineReceiptQueue" aria-live="polite"></div>${state.suppliers.length?'':'<p class="muted">Create a supplier first.</p>'}<div class="divider"></div><h3 style="margin-bottom:10px">Recent receipts</h3>${state.purchases.map(p=>`<div class="cartline"><div><b>${html(state.suppliers.find(s=>s.id===p.supplier_id)?.name||'Supplier')}</b><br><span class="muted">${fmtDate(p.purchased_on)} · ${html(p.invoice_no||'No invoice')} · ${peso(p.total_cost)}</span></div><div class="actions"><span class="tag ${p.status==='posted'?'ok':'warn'}">${p.status}</span><button class="btn outline small" data-purchase="${p.id}">View</button></div></div>`).join('')||empty('No receipts yet','Create a draft to get started.')}</section><section class="panel"><div class="sectiontop"><h2>Receipt review</h2>${selected?`<span class="tag ${selected.status==='posted'?'ok':'warn'}">${html(selected.status)}</span>`:''}</div>${selected?`<p class="muted">${html(state.suppliers.find(s=>s.id===selected.supplier_id)?.name||'')} · ${fmtDate(selected.purchased_on)}</p>${selected.receipt_path?`<button class="btn outline small" style="margin-top:12px" data-openreceipt="${selected.id}">View uploaded receipt</button>`:''}<div class="divider"></div>${selected.ocr_text?`<details><summary class="link">View OCR text (verify carefully)</summary><pre style="white-space:pre-wrap;overflow:auto;max-height:240px;font-size:12px">${html(selected.ocr_text)}</pre></details><div class="divider"></div>`:''}${selected.ocr_text&&selected.status==='draft'?receiptOcrSuggestions(selected):''}${selected.status==='draft'?`<form id="addPurchaseItem"><div class="field"><label>Matched product</label><select required name="product_id"><option value="">Choose product</option>${options(state.products.filter(p=>p.active!==false))}</select></div><div class="formgrid"><div class="field"><label>Verified sellable units</label><input type="number" min="1" step="1" name="quantity" required placeholder="e.g. 80"/></div><div class="field"><label>Total line cost (₱)</label><input type="number" min="0" step="0.01" name="line_cost" required placeholder="1015.00"/></div></div>${packagingWorksheet()}<button class="btn light">+ Add reviewed item</button></form>`:''}<div class="divider"></div><h3>Receipt items</h3>${items.map(x=>`<div class="cartline"><div><b>${html(productBy(x.product_id)?.name||x.description)}</b><br><span class="muted">${x.quantity} sellable units · ${peso(Number(x.line_cost)/x.quantity)}/unit${receiptPackagingDetails(x)}</span></div><div><b>${peso(x.line_cost)}</b>${selected.status==='draft'?`<br><button class="btn outline small" data-deleteitem="${x.id}">Remove</button>`:''}</div></div>`).join('')||empty('No receipt items','Add products with verified quantities.')}<div class="total"><span>Total:</span><span>${peso(items.reduce((s,x)=>s+Number(x.line_cost),0))}</span></div>${selected.status==='draft'?`<button class="btn" id="postPurchase" ${items.length?'':'disabled'}>✓ Approve & add stock</button>`:''}`:empty('Choose a receipt','Upload or create a draft on the left.')}</section></div>`}
 function comparePage(){let map={};state.purchaseItems.forEach(i=>{let p=state.purchases.find(x=>x.id===i.purchase_id);if(!p||p.status!=='posted')return;let key=i.product_id;map[key]??=[];map[key].push({supplier:state.suppliers.find(s=>s.id===p.supplier_id)?.name||'Unknown',date:p.purchased_on,price:Number(i.line_cost)/i.quantity,qty:i.quantity})});let groups=Object.entries(map).map(([id,items])=>({product:productBy(id),items:items.sort((a,b)=>String(b.date).localeCompare(String(a.date)))})).filter(x=>x.product);return `<div class="notice">Based on your <b>recorded purchase history</b>, not live quotations. Costs are normalized per sellable unit; check product variants before comparing suppliers.</div><section class="panel"><div class="sectiontop"><h2>Supplier cost comparisons</h2><span class="tag">${groups.length} tracked products</span></div>${groups.map(({product,items})=>{let best=[...items].sort((a,b)=>a.price-b.price)[0],current=items[0],prev=items[1],change=prev&&prev.price?((current.price-prev.price)/prev.price*100):null;return `<div class="subtle" style="margin-bottom:12px"><div class="sectiontop"><div><b>${html(product.name)}</b><div class="muted">Last recorded: ${fmtDate(current.date)}</div></div><div class="right"><b>${peso(current.price)}/piece</b><div class="muted">Latest purchase</div></div></div><div class="sectiontop"><span class="muted">Lowest recorded: <b>${html(best.supplier)}</b> (${peso(best.price)}/piece)</span><span class="tag ${change!==null&&change>0?'warn':'ok'}">${change===null?'First purchase':(change>0?'+':'')+change.toFixed(1)+'%'}</span></div></div>`}).join('')||empty('No supplier history','Post at least one receipt to begin tracking purchase costs.')}</section>`}
 function salesPage(){const f=financials();return `<div class="cards"><div class="card kpi"><span>Net revenue</span><strong>${peso(f.revenue)}</strong></div><div class="card kpi"><span>Gross profit</span><strong class="green">${peso(f.gross)}</strong></div><div class="card kpi"><span>Completed transactions</span><strong>${state.sales.length}</strong></div><div class="card kpi"><span>Gross margin</span><strong>${f.revenue?(f.gross/f.revenue*100).toFixed(1)+'%':'—'}</strong></div></div><section class="panel"><div class="sectiontop"><h2>Sales ledger</h2><span class="tag">Actual recorded transactions</span></div>${salesTable(state.sales)}</section>`}
 function salesTable(list){return list.length?`<div class="sales-grid">${list.map(s=>{
@@ -1895,13 +1899,18 @@ function offlineSalesPanel(){
   '>Sync safely</button><button type="button" class="btn outline small" id="discardQueuedSales">Discard queued sale</button></div></div>':
   (state.offline?'<div class="offline-sale-queue"><strong>Offline cashier</strong><small>Cash sales can be queued after payment. Cached owner stock reflects pending sales; server stock updates on reconnect.</small></div>':'');
 }
-function queueCashSale(payment){
+async function queueCashSale(payment){
+ const uid=state.user?.id;if(!uid)throw Error('Sign in first.');return withAccountLock('sales:'+uid,()=>queueCashSaleLocked(payment,uid));
+}
+function queueCashSaleLocked(payment,uid){
+ if(state.user?.id!==uid)throw Error('Account changed.');
  if(!state.user?.id||!state.profile||!state.cart.length)throw Error('Sign in and add products first.');
  if(payment.method!=='cash')throw Error('Offline GCash cannot be verified. Use confirmed cash only.');
  const items=state.cart.map(x=>({product_id:x.id,quantity:x.qty,expected_price:Number(productBy(x.id)?.selling_price)}));
  const amount=state.cart.reduce((n,x)=>n+Number(productBy(x.id)?.selling_price||0)*x.qty,0);
  const received=Number(payment.received);
  if(!Number.isFinite(received)||received<amount)throw Error('Cash received is below the cached selling total.');
+ if(items.some(x=>!Number.isSafeInteger(x.quantity)||x.quantity<1||!Number.isFinite(x.expected_price)||x.expected_price<=0))throw Error('Every product needs a valid approved price and quantity.');
  const jobs=offlineSales();if(jobs.length>=200)throw Error('Maximum 200 queued sales. Reconnect before making more.');
  if(owner()&&state.stock.length&&items.some(item=>item.quantity>stockOf(item.product_id)))throw Error('Insufficient last-synced stock after queued sales. Check physical stock before continuing.');
  if(!confirm('Customer already paid '+peso(received)+' cash?\n\nQueue this sale offline for later stock validation. Do not queue until payment is confirmed.'))return false;
@@ -1914,10 +1923,12 @@ function queueCashSale(payment){
 }
 async function syncOfflineSales(){
  if(offlineCheckoutBusy||!state.user||state.offline||!navigator.onLine||!offlineSales().length)return;
- offlineCheckoutBusy=true;let success=0;
- try{
-  const jobs=offlineSales(),remaining=[];
+ const uid=state.user.id;offlineCheckoutBusy=true;
+ try{await withAccountLock('sales:'+uid,async()=>{
+  if(state.user?.id!==uid||state.offline||!navigator.onLine)return;
+  let success=0;const jobs=offlineSales(),outcomes=new Map();
   for(const job of jobs){
+   if(state.user?.id!==uid||state.offline||!navigator.onLine)break;
    try{
     const ids=job.items.map(x=>x.product_id);
     const {data:catalog,error:readError}=await db.from('products')
@@ -1934,18 +1945,19 @@ async function syncOfflineSales(){
     });
     if(error)throw error;
     if(!data?.sale_id)throw Error('Could not confirm sale creation');
-    success++;
-   }catch(error){remaining.push({...job,error:String(error.message||error).slice(0,130)})}
+    success++;outcomes.set(job.id,{posted:true});
+   }catch(error){outcomes.set(job.id,{error:String(error.message||error).slice(0,130)})}
   }
-  saveOfflineSales(remaining);
+  if(state.user?.id!==uid)return;
+  const remaining=keepPendingSales(offlineSales(),outcomes);saveOfflineSales(remaining);
   if(success){warn(success+' queued sale(s) synchronized and stock deducted',true);void load();}
   else if(remaining.length)warn('Queued sales need review. Check stock, prices, or connection.');
-  const info=$('.offline-sale-queue');if(info&&state.page==='checkout')info.outerHTML=offlineSalesPanel();
- }finally{offlineCheckoutBusy=false;}
+  const info=$('.offline-sale-queue');if(info&&state.page==='checkout'&&success&&!remaining.length)void load();
+ });}finally{offlineCheckoutBusy=false;}
 }
 function checkoutPage(){let total=state.cart.reduce((s,x)=>s+Number(productBy(x.id)?.selling_price||0)*x.qty,0);return `<div class="grid2"><section class="panel"><div class="sectiontop lookup-title"><h2>Choose products</h2>${savedScansButton()}</div><p class="saved-scan-feedback" data-scan-feedback role="status" ${scanSavedMessage?'':'hidden'}>${html(scanSavedMessage)}</p><div class="field"><label for="scanInput">Barcode or product search</label><input id="scanInput" class="searchinput" value="${html(state.search)}" placeholder="Scan product or type name..."/></div><div class="actions"><button class="btn outline" id="cameraScan">Scan barcode</button></div><div class="divider"></div><div id="lookupMatches">${searchProducts().map(p=>`<div class="cartline"><div><b>${html(p.name)}</b><br><span class="muted">${html(p.sku)}</span></div><div class="actions"><b>${peso(p.selling_price)}</b><button class="btn light small" data-addcart="${p.id}">+ Add</button></div></div>`).join('')||empty('No products','Create or search products first.')}</div></section><section class="panel"><div class="sectiontop"><h2>Current cart</h2><span class="tag">${state.cart.reduce((s,x)=>s+x.qty,0)} pcs</span></div>${state.cart.map(x=>{let p=productBy(x.id);return p?`<div class="cartline"><div><b>${html(p.name)}</b><br><span class="muted">${peso(p.selling_price)} each</span></div><div class="qtyrow"><button data-cartminus="${x.id}">−</button><b>${x.qty}</b><button data-cartplus="${x.id}">+</button></div></div>`:''}).join('')||empty('Cart is empty','Add products to start a checkout.')}<div class="total"><span>Total</span><span>${peso(total)}</span></div><form id="checkoutForm"><div class="field"><label>Payment method</label><select name="method" id="paymentMethod"><option value="cash">Cash</option><option value="gcash">GCash — manually confirmed</option></select></div><div class="field"><label>Cash received (₱)</label><input type="number" step="0.01" min="0" name="received" value="${total.toFixed(2)}" required/></div><button class="btn" style="width:100%" ${state.cart.length?'':'disabled'}>✓ Complete sale & deduct stock</button></form><p class="hints" style="margin-top:12px">Online sales are atomic. Offline cash sales require confirmed payment and idempotent server validation.</p>${offlineSalesPanel()}</section></div>`}
 function profilePage(){return `<div class="profile-layout profile-v5"><section class="panel profile-main"><div class="profile-hero"><div class="profile-avatar">${avatarMarkup()}</div><div><strong>${html(state.profile.full_name)}</strong><small>${html(state.user?.email||'')}</small><span class="tag">${owner()?'Owner':'Staff'}</span></div><label class="btn light small profile-photo-btn">Change photo<input id="avatarUpload" type="file" accept="image/jpeg,image/png,image/webp" hidden/></label></div><form id="updateProfileForm" class="profile-form"><div class="field"><label>Display name</label><input name="full_name" required minlength="2" maxlength="80" autocomplete="name" value="${html(state.profile.full_name||'')}"/></div><div class="field"><label>Bio</label><textarea name="bio" maxlength="280" rows="3" placeholder="About me">${html(state.profile.bio||'')}</textarea></div><div class="field"><label>Contact number</label><input type="tel" name="phone" maxlength="30" autocomplete="tel" value="${html(state.profile.phone||'')}" placeholder="Optional"/></div><div class="profile-actions"><button type="submit" class="btn">Save changes</button></div></form>${owner()?`<section class="profile-chatgpt-integration" id="chatgptIntegration" aria-label="ChatGPT plan connection"><div class="profile-chatgpt-header"><span class="profile-chatgpt-mark">✦</span><div><strong>ChatGPT plan integration</strong><small id="chatgptConnectionStatus" role="status">Not connected · Awaiting OpenAI approval</small></div></div><p>Optional ChatGPT plan-powered product assistance, using your own authorization. The free camera scanner, OCR and public search stay available.</p><div class="profile-chatgpt-actions"><a class="btn outline small" href="https://openai.com/form/sign-in-with-chatgpt-interest/" target="_blank" rel="noopener noreferrer">Request OpenAI access</a><a class="profile-chatgpt-learn" href="https://developers.openai.com/siwc/website" target="_blank" rel="noopener noreferrer">Integration requirements</a></div><small>ChatGPT is not connected yet. No API key, password, or payment details are requested here.</small></section>`:''}<div class="profile-security"><div><strong>Account access</strong><span>Sign out on this device when you finish your shift.</span></div><button type="button" id="profileLogout" class="btn outline profile-logout-bottom">${uiIcon('logout')} Log out</button></div></section></div>`}
-function pageBody(){if(state.offline&&owner()&&['inventory','products','pricing','suppliers','compare'].includes(state.page))return offlineOwnerView();if(state.offline&&state.page==='receipts'&&owner())return offlineReceiptsPage();switch(state.page){case'gcash':return gcashPage(owner(),selectedWorkspace());case'discoveries':return discoveriesPage();case'admin':return adminDashboard();case'dashboard':return ownerDashboard();case'smart':return owner()?smartOperationsPage():lookupPage();case'products':return productsPage();case'catalog':return catalogPage();case'suppliers':return suppliersPage();case'receipts':return receiptsPage();case'pricing':return pricingPage();case'inventory':return inventoryPage();case'compare':return comparePage();case'sales':return salesPage();case'lookup':return lookupPage();case'checkout':return checkoutPage();case'transactions':return transactionsPage();case'team':return teamPage();case'profile':return profilePage();default:return owner()?selectedWorkspace()==='admin'?adminDashboard():ownerDashboard():lookupPage()}}
+function pageBody(){if(state.offline&&owner()&&state.page==='sales')return offlineReportPage();if(state.offline&&owner()&&state.page==='smart')return '<section class="panel"><h2>Offline bakery tools</h2><p class="notice">Calculations only. No stock movement or financial posting.</p>'+bakeryPlannerMarkup()+'</section>';if(state.offline&&owner()&&['inventory','products','pricing','suppliers','compare'].includes(state.page))return offlineOwnerView();if(state.offline&&state.page==='receipts'&&owner())return offlineReceiptsPage();switch(state.page){case'gcash':return gcashPage(owner(),selectedWorkspace());case'discoveries':return discoveriesPage();case'admin':return adminDashboard();case'dashboard':return ownerDashboard();case'smart':return owner()?smartOperationsPage():lookupPage();case'products':return productsPage();case'catalog':return catalogPage();case'suppliers':return suppliersPage();case'receipts':return receiptsPage();case'pricing':return pricingPage();case'inventory':return inventoryPage();case'compare':return comparePage();case'sales':return salesPage();case'lookup':return lookupPage();case'checkout':return checkoutPage();case'transactions':return transactionsPage();case'team':return teamPage();case'profile':return profilePage();default:return owner()?selectedWorkspace()==='admin'?adminDashboard():ownerDashboard():lookupPage()}}
 
 
 function discoveryPhoto(p,size='review'){
@@ -2145,7 +2157,7 @@ function render(){
  const newNav=$('#mainSidebar .nav'),newSidebar=$('#mainSidebar');
  if(newNav)newNav.scrollTop=lastNavScrollTop;
  if(newSidebar)newSidebar.scrollTop=lastSidebarScrollTop;
- bind();document.querySelectorAll('[data-workspace-switch]').forEach(b=>b.onclick=switchWorkspace);if(owner()&&state.page==='dashboard'&&selectedWorkspace()==='owner'){const uid=state.user?.id;void mountGCashOverview(db,()=>owner()&&state.user?.id===uid&&state.page==='dashboard'&&selectedWorkspace()==='owner'&&!state.offline);}observeCatalogPhotos();savedBarcodeScans.mount();if(state.page==='gcash'&&state.profile)mountGCash({db,isOwner:owner(),userId:state.user.id,workspace:selectedWorkspace()});
+ bind();bindOfflineReadiness();bindBakeryPlanner();document.querySelectorAll('[data-workspace-switch]').forEach(b=>b.onclick=switchWorkspace);if(owner()&&state.page==='dashboard'&&selectedWorkspace()==='owner'){const uid=state.user?.id;void mountGCashOverview(db,()=>owner()&&state.user?.id===uid&&state.page==='dashboard'&&selectedWorkspace()==='owner'&&!state.offline);}observeCatalogPhotos();savedBarcodeScans.mount();if(state.page==='gcash'&&state.profile)mountGCash({db,isOwner:owner(),userId:state.user.id,workspace:selectedWorkspace()});
  if(state.profile&&!$('#editExistingProduct')){
   const newY=samePage?oldY:0;
   requestAnimationFrame(()=>{if(!$('#editExistingProduct'))
@@ -2157,6 +2169,33 @@ function render(){
 function form(f){return Object.fromEntries(new FormData(f).entries())}
 async function task(fn){if(state.busy)return;state.busy=true;try{await fn()}catch(e){warn(errorMsg(e))}finally{state.busy=false}}
 let receiptSyncBusy=false;
+function offlineReadinessMarkup(){return state.profile?'<details class="panel" id="offlineReadiness" style="padding:10px 14px;margin-bottom:12px"><summary style="cursor:pointer;font-weight:600">'+(state.offline?'Offline mode':'Offline readiness')+' · <span id="offlineReadySummary">Checking local records</span></summary><div id="offlineReadyDetails" aria-live="polite"></div><button type="button" class="btn outline small" id="prepareOffline" '+(state.offline?'disabled':'')+'>Prepare offline resources</button></details>':''}
+function bindOfflineReadiness(){
+ const host=$('#offlineReadiness');if(!host)return;const uid=state.user?.id;
+ const update=async()=>{
+  if(!host.isConnected||uid!==state.user?.id)return;
+  try{
+   const products=state.products.filter(p=>p.active!==false&&!p.merged_into);
+   const urls=products.map(p=>p.image_url).filter(x=>typeof x==='string'&&x.startsWith('https://'));
+   const cache=await caches.open('johairahs-product-images-v81');
+   const saved=new Set((await cache.keys()).map(r=>r.url));
+   const count=readinessCounts(products,saved);
+   const drafts=owner()?await readReceipts(uid):[];
+   const storage=await navigator.storage?.persisted?.().catch(()=>false);
+   if(!host.isConnected||uid!==state.user?.id)return;
+   $('#offlineReadySummary').textContent=count.products+' products · '+(offlineSales().length+drafts.length)+' pending';
+   $('#offlineReadyDetails').innerHTML='<p class="muted">Catalog: '+count.products+' · Approved prices: '+count.prices+' · Verified barcodes: '+count.barcodes+' · Cached image responses: '+count.images+'/'+count.products+' · Pending cash sales: '+offlineSales().length+' · Pending supplier drafts: '+drafts.length+'</p><p class="muted">Browser storage: '+(storage?'persistent granted':'may be cleared')+' · Photos and prices may be incomplete or outdated. Live GCash verification requires internet.</p>';
+  }catch{if(host.isConnected)$('#offlineReadySummary').textContent='Local storage unavailable';}
+ };
+ void update();host.addEventListener('toggle',()=>{if(host.open)void update()});
+ $('#prepareOffline')?.addEventListener('click',async e=>{const button=e.currentTarget;button.disabled=true;try{precacheProductImages(state.products,state.productPhotos,db);const decoder=await warmOfflineBarcodeReader();warn(decoder?'Barcode engine loaded. Catalog photos are downloading; reopen this panel to check counts.':'Barcode engine could not load. Retry online.',decoder);await update();}finally{if(button.isConnected)button.disabled=state.offline}});
+}
+function offlineReportPage(){
+ const r=state.offlineReport;const jobs=offlineSales();const pending=jobs.reduce((sum,j)=>sum+Number(j.amount||0),0);
+ return '<section class="panel"><h2>Last synchronized sales summary</h2><p class="notice">Read-only cached totals. Pending cash sales are shown separately, not counted as posted revenue or profit.</p>'+(r?'<p>Posted transactions: '+html(r.transactions)+'</p><p>Net revenue: '+peso(r.revenue)+'</p><p>Gross profit: '+peso(r.gross)+'</p>':'<p>Reconnect to download the sales summary.</p>')+'<p>Pending cash sales: '+jobs.length+' · '+peso(pending)+'</p></section>';
+}
+function bakeryPlannerMarkup(){return '<section class="panel" data-smart-category="tools"><div class="sectiontop"><h3>Bakery batch costing</h3><span class="tag">Planning only</span></div><p class="smart-note">Enter all ingredient, labor, energy and packaging costs. No actual inventory is changed.</p><form id="bakeryPlanner" class="formgrid"><label>Ingredient cost (₱)<input name="ingredients" type="number" min="0" step=".01" required></label><label>Other batch cost (₱)<input name="other" type="number" min="0" step=".01" value="0" required></label><label>Sellable pieces<input name="pieces" type="number" min="1" step="1" required></label><label>Expected waste pieces<input name="waste" type="number" min="0" step="1" value="0" required></label><label>Selling price / piece (₱)<input name="price" type="number" min="0" step=".01" required></label><button type="submit" class="btn small">Calculate batch</button></form><div id="bakeryPlanResult" aria-live="polite"></div></section>'}
+function bindBakeryPlanner(){const formEl=$('#bakeryPlanner');if(!formEl||!owner())return;formEl.onsubmit=e=>{e.preventDefault();try{const p=batchPlan(form(formEl));$('#bakeryPlanResult').innerHTML='<p>Expected sold: '+p.sold+' pieces · Cost per expected sale: '+peso(p.unitCost)+' · Revenue: '+peso(p.revenue)+' · Estimated profit: '+peso(p.profit)+'</p>';}catch(err){$('#bakeryPlanResult').textContent=err.message;}}}
 function offlineOwnerView(){
  const stamp=html(state.cacheAsOf?new Date(state.cacheAsOf).toLocaleString('en-PH'):'Unknown');
  const rows=state.products.filter(p=>p.active!==false).map(p=>'<tr><td>'+html(p.name)+'</td><td>'+html(p.barcode||p.sku||'—')+'</td><td>'+peso(p.selling_price)+'</td><td>'+html(state.stock.some(x=>x.product_id===p.id)?stockOf(p.id):'—')+'</td><td>'+ (state.costs.some(x=>x.product_id===p.id)?peso(costOf(p.id)):'—')+'</td></tr>').join('');
@@ -2166,14 +2205,14 @@ function offlineOwnerView(){
 function offlineReceiptsPage(){return '<section class="panel"><h2>Supplier receipt capture</h2><p class="notice">Save a draft and photo on this device for upload when online. Use a trusted device; browser storage may be cleared. No inventory changes until owner review and posting.</p><form id="addReceipt"><div class="formgrid"><div class="field"><label>Supplier</label><select name="supplier_id" required><option value="">Select supplier</option>'+options(state.suppliers)+'</select></div><div class="field"><label>Receipt date</label><input type="date" name="purchased_on" value="'+new Date().toLocaleDateString('en-CA')+'" required></div><div class="field"><label>Invoice no.</label><input name="invoice_no"></div><div class="field"><label>Receipt photo or PDF</label><input type="file" name="receipt" accept="image/*,.heic,.heif,.pdf,application/pdf"><button type="button" class="btn outline" id="supplierCamera">Take photo</button><input type="file" name="cameraReceipt" accept="image/*" capture="environment" hidden><small id="receiptFileNotice"></small></div></div><button class="btn" '+(state.suppliers.length?'':'disabled')+'>Save offline draft</button></form><div id="offlineReceiptQueue" aria-live="polite"></div></section>'}
 async function updateReceiptQueue(){
  const host=$('#offlineReceiptQueue'),uid=state.user?.id;if(!host||!uid||!owner())return;
- try{const rows=await readReceipts(uid);if(!host.isConnected||state.user?.id!==uid)return;host.innerHTML='<p><b>'+rows.length+' receipt(s) pending upload</b></p>'+rows.map(r=>'<p>'+html(r.values.invoice_no||'Receipt')+' · '+html(r.values.purchased_on)+' · Pending</p>').join('');}catch{host.textContent='Local storage unavailable. Keep original receipts.';}
+ try{const rows=await readReceipts(uid);if(!host.isConnected||state.user?.id!==uid)return;host.innerHTML='<p><b>'+rows.length+' receipt(s) pending upload</b></p>'+rows.map(r=>'<p>'+html(r.values.invoice_no||'Receipt')+' · '+html(r.values.purchased_on)+' · '+html(r.error?'Needs review: '+r.error:'Pending')+'</p>').join('')+(rows.length&&!state.offline?'<button type="button" class="btn outline small" id="retryReceiptQueue">Retry pending uploads</button>':'');host.querySelector('#retryReceiptQueue')?.addEventListener('click',()=>void syncQueuedReceipts());}catch{host.textContent='Local storage unavailable. Keep original receipts.';}
 }
 async function syncQueuedReceipts(){
  if(receiptSyncBusy||state.offline||!navigator.onLine||!owner()||!state.user?.id)return;
  const uid=state.user.id;receiptSyncBusy=true;let done=0;
- try{for(const row of await readReceipts(uid)){if(state.offline||!navigator.onLine||state.user?.id!==uid||!owner())break;
-  try{await uploadSupplierDraft(row.values,row.file,{id:row.id,file:row.file,path:null,ocr:''});await deleteReceipt(uid,row.id);done++}catch(error){console.warn('Pending supplier receipt retained',error?.message);break;}
- }}catch(error){console.warn('Receipt queue unavailable',error?.message)}finally{receiptSyncBusy=false;}
+ try{await withAccountLock('receipts:'+uid,async()=>{for(const row of await readReceipts(uid)){if(state.offline||!navigator.onLine||state.user?.id!==uid||!owner())break;
+  try{await uploadSupplierDraft(row.values,row.file,{id:row.id,file:row.file,path:null,ocr:'',user:uid});await deleteReceipt(uid,row.id);done++}catch(error){await markReceiptError(uid,row.id,String(error?.message||error).slice(0,150));if(!navigator.onLine||state.user?.id!==uid)break;}
+ }});}catch(error){console.warn('Receipt queue unavailable',error?.message)}finally{receiptSyncBusy=false;}
  if(done&&state.user?.id===uid){warn(done+' offline receipt(s) uploaded as drafts.',true);void load();}
  void updateReceiptQueue();
 }
@@ -2184,13 +2223,14 @@ async function createReceipt(el){
  let attempt=receiptAttempts.get(el);
  const id=file?await supplierDraftId(state.user.id,values,file):attempt&&!attempt.file?attempt.id:crypto.randomUUID();
  if(attempt?.id!==id){
-  attempt={id,file,path:null,ocr:''};
+  attempt={id,file,path:null,ocr:'',user:state.user.id};
   receiptAttempts.set(el,attempt);
  }
  return uploadSupplierDraft(values,file,attempt);
 }
 async function uploadSupplierDraft(values,file,attempt){
- const id=attempt.id;
+ const id=attempt.id,uid=attempt.user||state.user?.id;
+ const ensureAccount=()=>{if(!uid||state.user?.id!==uid||!owner()||state.offline||!navigator.onLine)throw Error('Reconnect with the same owner account to resume.');};ensureAccount();
  const prior=await db.from('purchases').select('id').eq('id',id).maybeSingle();
  if(prior.error)throw prior.error;
  if(prior.data){state.selectedPurchase=id;warn('This receipt already has a draft or posted record.',true);if(!receiptSyncBusy)await load();return}
@@ -2210,18 +2250,18 @@ async function uploadSupplierDraft(values,file,attempt){
     if(!attachment||attachment.size>10485760)throw Error('Use a smaller image or a screenshot.');
    }
   }
-  attempt.path=state.user.id+'/'+attempt.id+'.'+extension;
+  ensureAccount();attempt.path=uid+'/'+attempt.id+'.'+extension;
   const uploaded=await db.storage.from('supplier-receipts').upload(attempt.path,attachment,{upsert:false});
   if(uploaded.error&&!['409','Duplicate','ResourceAlreadyExists'].includes(String(uploaded.error.statusCode||uploaded.error.error)))throw uploaded.error;
   attempt.uploaded=true;
   if(canvas){
    const reader=receiptReader();
-   try{warn('Reading receipt…');attempt.ocr=await reader.read(canvas);if(!attempt.ocr.trim())attempt.ocr=await reader.read(canvas,'11')}
+   try{warn('Reading receipt…');attempt.ocr=await enhancedReceiptText(reader,canvas)}
    catch{warn('Image uploaded. Enter unreadable items manually.')}
    finally{reader.stop();canvas.width=canvas.height=1}
   }
  }
- const {data,error}=await db.from('purchases').insert({id:attempt.id,supplier_id:values.supplier_id,invoice_no:values.invoice_no.trim()||null,purchased_on:values.purchased_on,receipt_path:attempt.path,ocr_text:attempt.ocr,status:'draft',created_by:state.user.id}).select().single();
+ ensureAccount();const {data,error}=await db.from('purchases').insert({id:attempt.id,supplier_id:values.supplier_id,invoice_no:values.invoice_no.trim()||null,purchased_on:values.purchased_on,receipt_path:attempt.path,ocr_text:attempt.ocr,status:'draft',created_by:uid}).select().single();
  if(error)throw error;
  state.selectedPurchase=data.id;warn('Receipt saved as draft. Verify each item before posting.',true);if(!receiptSyncBusy)await load();
 }
@@ -2969,7 +3009,7 @@ function bindStaffCatalogMore(){
  };
 }
 
-function bind(){document.querySelectorAll('#logout,.logoutbtn,#profileLogout').forEach(logout=>logout.onclick=async()=>{const userId=state.user?.id;await db.auth.signOut();if(userId)try{localStorage.removeItem(cacheKey(userId))}catch{}state.user=null;state.profile=null;state.cart=[];state.offline=false;render()});$('#loginform')?.addEventListener('submit',e=>{e.preventDefault();task(async()=>{let x=form(e.currentTarget);let{error}=await db.auth.signInWithPassword({email:x.email,password:x.password});if(error)throw error;await refreshAuth()})});
+function bind(){document.querySelectorAll('#logout,.logoutbtn,#profileLogout').forEach(logout=>logout.onclick=async()=>{const userId=state.user?.id;if(offlineCheckoutBusy||receiptSyncBusy)return warn('Synchronization in progress. Try signing out afterward.');if(userId){try{if(offlineSales().length||(owner()&&(await readReceipts(userId)).length)){if(!confirm('Unsynchronized records are still on this device. They will not be erased. Sign in with the same account online to resume. Sign out?'))return;}}catch{if(!confirm('Local queue could not be checked. Sign out anyway?'))return;}}await db.auth.signOut();if(userId)try{localStorage.removeItem(cacheKey(userId))}catch{}state.user=null;state.profile=null;state.cart=[];state.offline=false;render()});$('#loginform')?.addEventListener('submit',e=>{e.preventDefault();task(async()=>{let x=form(e.currentTarget);let{error}=await db.auth.signInWithPassword({email:x.email,password:x.password});if(error)throw error;await refreshAuth()})});
 document.querySelectorAll('[data-authtab]').forEach(b=>b.onclick=()=>{state.authTab=b.dataset.authtab;state.authMessage='';render()});
  document.querySelectorAll('[data-activate]').forEach(b=>b.onclick=()=>{state.activateType=b.dataset.activate;render()});
 
@@ -3166,7 +3206,7 @@ bindEstimateForm();bindDiscoveryActions();
 $('#checkoutForm')?.addEventListener('submit',e=>{
  e.preventDefault();const f=form(e.currentTarget);
  if(!state.cart.length)return;
- if(state.offline||!navigator.onLine){try{queueCashSale(f)}catch(err){warn(errorMsg(err))}return;}
+ if(state.offline||!navigator.onLine){void task(()=>queueCashSale(f));return;}
  task(async()=>{
   const items=state.cart.map(x=>({product_id:x.id,quantity:x.qty,expected_price:Number(productBy(x.id)?.selling_price)}));
   const signature=JSON.stringify({items,method:f.method,received:f.received});
@@ -3185,9 +3225,12 @@ $('#checkoutForm')?.addEventListener('submit',e=>{
 });
  $('#syncQueuedSales')?.addEventListener('click',()=>void syncOfflineSales());
  $('#discardQueuedSales')?.addEventListener('click',()=>{
+  const uid=state.user?.id;if(!uid||offlineCheckoutBusy)return;
+  void withAccountLock('sales:'+uid,()=>{if(state.user?.id!==uid)return;
   const jobs=offlineSales();
   if(!jobs.length||!confirm('Discard the oldest queued offline sale? This does not refund the customer. Confirm it was not paid or has already been handled.'))return;
   jobs.shift();saveOfflineSales(jobs);render();
+  }).catch(e=>warn(errorMsg(e)));
  });}
 function bindEstimateForm(panel=$('#pricePanel')){const f=panel?.querySelector('#estimateReference');if(!f)return;f.onsubmit=e=>{e.preventDefault();const amount=Number(form(e.currentTarget).amount);if(!Number.isFinite(amount)||amount<=0||amount>200000)return warn('Enter an estimated peso amount.');state.staffEstimate=Math.round(amount*100)/100;panel.innerHTML=priceDetailView();bindEstimateForm(panel);bindPriceTools(panel);warn('Staff estimate set for reference only',true);};}
 function bindDelegatedLookup(){document.querySelectorAll('[data-lookup]').forEach(b=>b.onclick=()=>{const product=productBy(b.dataset.lookup);void enrichApprovedProduct(product);state.lookup=product;state.activeProductPhoto=null;state.referenceIndex=null;state.staffEstimate=null;showPriceDialog(b)});document.querySelectorAll('[data-addcart]').forEach(b=>b.onclick=()=>cartAdd(b.dataset.addcart));document.querySelectorAll('[data-cartminus]').forEach(b=>b.onclick=()=>{let x=state.cart.find(i=>i.id===b.dataset.cartminus);if(x){x.qty--;if(!x.qty)state.cart=state.cart.filter(i=>i!==x);render()}});document.querySelectorAll('[data-cartplus]').forEach(b=>b.onclick=()=>{let x=state.cart.find(i=>i.id===b.dataset.cartplus);if(x&&x.qty<9999){x.qty++;render()}})}
@@ -3268,7 +3311,7 @@ window.addEventListener('offline',()=>{
  if(!state.profile)return;
  clearTimeout(onlineTimer);onlineController?.abort();
  const wasReceipt=['gcash','receipts'].includes(state.page);
- if(state.page==='receipts'&&owner()){const el=$('#addReceipt');if(el&&el.elements.supplier_id.value&&el.elements.purchased_on.value){const values=form(el),file=el.elements.cameraReceipt.files[0]||el.elements.receipt.files[0];if(file||values.invoice_no)void (async()=>{try{if(file)checkReceiptSize(file);const uid=state.user.id,id=await supplierDraftId(uid,values,file);await queueReceipt(uid,{id,values:{supplier_id:values.supplier_id,purchased_on:values.purchased_on,invoice_no:values.invoice_no||''},file:file||null});void updateReceiptQueue();}catch{warn('Could not preserve interrupted receipt. Keep the original.');}})();}}
+ if(state.page==='receipts'&&owner()&&!state.busy){const el=$('#addReceipt');if(el&&el.elements.supplier_id.value&&el.elements.purchased_on.value){const values=form(el),file=el.elements.cameraReceipt.files[0]||el.elements.receipt.files[0];if(file||values.invoice_no)void (async()=>{try{if(file)checkReceiptSize(file);const uid=state.user.id,id=await supplierDraftId(uid,values,file);await queueReceipt(uid,{id,values:{supplier_id:values.supplier_id,purchased_on:values.purchased_on,invoice_no:values.invoice_no||''},file:file||null});void updateReceiptQueue();}catch{warn('Could not preserve interrupted receipt. Keep the original.');}})();}}
  if(state.page==='gcash'){
   discardInterruptedReceipt();
   const draft=captureUnverifiedDraft($('#gcVerify'));
@@ -3313,7 +3356,7 @@ if(!configured)render();else{
   if(event!=='SIGNED_OUT')return;
   discardInterruptedReceipt();
   onlineController?.abort();clearTimeout(onlineTimer);clearScanPhoto();
-  state.user=null;state.profile=null;state.search='';state.lookup=null;state.cart=[];state.externalResults=[];state.externalQuery='';
+  state.user=null;state.profile=null;state.search='';state.lookup=null;state.cart=[];state.externalResults=[];state.externalQuery='';state.offlineReport=null;for(const k of ['products','productPhotos','brandReferences','suppliers','stock','costs','packagingRules','purchases','purchaseItems','sales','saleItems','saleCosts','priceHistory','team','staffInvites','refunds','refundItems','discoveries','discoverySources','discoveryMatches','staffEstimateRecords'])state[k]=[];
   scanSavedMessage='';externalStatus='';render();
  });
  db.channel('approved-product-prices').on('postgres_changes',{event:'*',schema:'public',table:'products'},payload=>{

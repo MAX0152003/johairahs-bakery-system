@@ -1,4 +1,4 @@
-import {captureReceipt, receiptImage, receiptReader} from './receipt-media-v126.mjs';
+import {captureReceipt, receiptImage, receiptReader} from './receipt-media-v126.mjs?v=128';
 
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const peso=c=>'₱'+(Number(c)/100).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});

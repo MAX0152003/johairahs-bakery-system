@@ -1,3 +1,4 @@
+import {receiptTextScore} from './operations-reliability-v128.mjs';
 const inputLimit = 24 * 1024 * 1024;
 
 export function checkReceiptSize(file) {
@@ -57,6 +58,17 @@ export async function receiptImage(file) {
   }
 }
 
+export async function enhancedReceiptText(reader,canvas){
+ let best='';
+ const tryRead=async(img,mode)=>{try{const raw=await reader.read(img,mode);if(receiptTextScore(raw)>receiptTextScore(best))best=raw;}catch{}};
+ await tryRead(canvas,'6');
+ if(receiptTextScore(best)<35){
+  const copy=document.createElement('canvas');copy.width=canvas.width;copy.height=canvas.height;
+  const ctx=copy.getContext('2d');ctx.filter='grayscale(1) contrast(1.5)';ctx.drawImage(canvas,0,0);
+  try{await tryRead(copy,'11')}finally{copy.width=copy.height=1}
+ }
+ return best;
+}
 export function receiptReader() {
   let worker, stopped = false, rejectStopped;
   const interrupted = new Promise((resolve, reject) => { rejectStopped = reject; });

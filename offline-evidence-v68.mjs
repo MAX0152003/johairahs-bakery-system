@@ -75,7 +75,7 @@ export function precacheProductImages(products=[],photos=[],db=null){
  void navigator.storage?.persist?.().catch(()=>false);
  const urls=new Set();
  for(const p of products.filter(p=>p.active!==false&&!p.merged_into).slice(0,500)){
-  for(const url of [p.image_url,p.image_source_url])if(typeof url==='string'&&url.startsWith('https://'))urls.add(url);
+  const url=p.image_url;if(typeof url==='string'&&url.startsWith('https://'))urls.add(url);
  }
  if(db)for(const item of photos.slice(0,500))if(item.storage_path)
   try{urls.add(db.storage.from('catalog-product-photos').getPublicUrl(item.storage_path).data.publicUrl)}catch{}
