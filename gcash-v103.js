@@ -413,7 +413,7 @@ export function gcashPopupPresentation(result){
 
 // History imports are from the OWNER's own receiving-account history, never a customer's sent receipt.
 export function historyImportMarkup(){
- return '<details class="gc-owner" id="gcRecordPanel"><summary>Upload transaction history</summary><p class="muted">Upload your receiving GCash account history. Incoming transactions only.</p><div class="gc-actions gc-import-actions"><label class="btn outline">Upload file<input type="file" id="gcHistoryFiles" accept=".csv,.txt,.pdf,text/csv,text/plain,application/pdf" multiple hidden></label><label class="btn outline">Upload picture<input type="file" id="gcHistoryPhotos" accept="image/*" multiple hidden></label></div><small class="muted">CSV, TXT, PDF or photos · Up to 10 files, 15 MB each. · Importer V146</small><div id="gcImportNotice" role="status" aria-live="polite"></div><div id="gcImportPreview"></div></details>';
+ return '<details class="gc-owner" id="gcRecordPanel"><summary>Upload transaction history</summary><p class="muted">Upload your receiving GCash account history. Incoming transactions only.</p><div class="gc-actions gc-import-actions"><label class="btn outline">Upload file<input type="file" id="gcHistoryFiles" accept=".csv,.txt,.pdf,text/csv,text/plain,application/pdf" multiple hidden></label><label class="btn outline">Upload picture<input type="file" id="gcHistoryPhotos" accept="image/*" multiple hidden></label></div><small class="muted">CSV, TXT, PDF or photos · Up to 10 files, 15 MB each. · Importer V148</small><div id="gcImportNotice" role="status" aria-live="polite"></div><div id="gcImportPreview"></div></details>';
 }
 function historyDelimited(text,sep){
  const rows=[];let row=[],cell='',quote=false;
@@ -483,6 +483,7 @@ export function parseGCashPdfPage(items,width,previous=null){
  return result;
 }
 export function parseIncomingHistory(text){
+ const statement=parseGCashStatement([],String(text||''));if(statement)return statement;
  const t=String(text||'').replace(/^\uFEFF/,'').replace(/\r\n/g,'\n').trim();
  if(!t)return {rows:[],skipped:0,incomplete:0};
  const result={rows:[],skipped:0,incomplete:0};
@@ -569,6 +570,49 @@ export function parseGCashStatement(pages,alternateText=null){
  if(!dates.length||balance!==ending||credit!==totalCredit||debit!==totalDebit||opening+credit-debit!==ending)return failure('printed totals do not match all transaction rows');
  return {rows,skipped,incomplete:0};
 }
+export function alignedStatementText(pages){
+ const output=[];let layout=null,recognized=false;
+ for(const items of pages){
+  const glyphs=items.filter(i=>typeof i.str==='string'&&i.str.trim()&&Number.isFinite(i.transform?.[4])&&Number.isFinite(i.transform?.[5])).map(i=>({s:i.str.normalize('NFKC').trim(),x:i.transform[4],y:i.transform[5],w:Number(i.width)||0,h:Math.abs(i.height||i.transform[3]||6)})).sort((a,b)=>b.y-a.y||a.x-b.x);
+  const lines=[];
+  for(const g of glyphs){let line=lines.findLast(r=>Math.abs(r.y-g.y)<=Math.min(2.5,Math.max(.8,g.h*.32)));if(!line){line={y:g.y,items:[]};lines.push(line);}line.items.push(g);}
+  const join=arr=>{let text='',right=null;for(const g of [...arr].sort((a,b)=>a.x-b.x)){if(right!==null&&g.x-right>Math.max(.65,g.h*.12))text+=' ';text+=g.s;right=g.x+g.w;}return text.trim();};
+  for(const line of lines){
+   const t=line.items.sort((a,b)=>a.x-b.x).map(g=>g.s).join(' ');
+   const normalized=t.replace(/\s/g,'').toLowerCase();
+   if(/dateandtime.*description.*reference.*debit.*credit.*balance/.test(normalized)){
+    const key=g=>g.s.toLowerCase().replace(/[^a-z]/g,'');
+    const find=k=>line.items.find(g=>key(g)===k),d=find('debit'),c=find('credit'),b=find('balance'),r=line.items.find(g=>/^reference(?:no|number)?$/.test(key(g))),desc=find('description'),date=find('dateandtime');
+    if(r&&d&&c&&b&&desc&&date&&date.x<desc.x&&desc.x<r.x&&r.x<d.x&&d.x<c.x&&c.x<b.x){
+     const center=g=>g.x+g.w/2;
+     layout={dateEnd:center(date)+(desc.x-date.x)*.32,refMin:r.x-(d.x-r.x)*.30,refEnd:(center(r)+center(d))/2,debitEnd:(center(d)+center(c))/2,creditEnd:(center(c)+center(b))/2};
+     recognized=true;output.push('Date and Time Description Reference No. Debit Credit Balance');
+    }
+    continue;
+   }
+   if(!layout)continue;
+   const center=g=>g.x+g.w/2;
+   const cell=(lo,hi)=>join(line.items.filter(g=>center(g)>=lo&&center(g)<hi));
+   const left=cell(-Infinity,layout.refMin);
+   const label=left.replace(/[^a-z]/gi,'').toLowerCase();
+   const ref=cell(layout.refMin,layout.refEnd).replace(/\s/g,'');
+   const debit=cell(layout.refEnd,layout.debitEnd).replace(/\s/g,'');
+   const credit=cell(layout.debitEnd,layout.creditEnd).replace(/\s/g,'');
+   const balance=cell(layout.creditEnd,Infinity).replace(/\s/g,'');
+   const money=s=>/^\d[\d,]*\.\d{2}$/.test(s);
+   if(label==='startingbalance'&&money(balance)){output.push('STARTING BALANCE '+balance);continue;}
+   if(label==='endingbalance'&&money(balance)){output.push('ENDING BALANCE '+balance);continue;}
+   if(label==='totaldebit'&&money(debit)){output.push('Total Debit '+debit);continue;}
+   if(label==='totalcredit'&&money(credit)){output.push('Total Credit '+credit);continue;}
+   const date=cell(-Infinity,layout.dateEnd).replace(/\s*([:-])\s*/g,'$1').match(/^(20\d\d-\d\d-\d\d)\s*(\d{1,2}:\d\d)\s*(AM|PM)$/i);
+   if(!date)continue;
+   const stamp=date.slice(1).join(' ');
+   const a=money(debit)&&!credit?debit:money(credit)&&!debit?credit:'INVALID';
+   output.push(stamp+' '+(/^\d{13}$/.test(ref)?ref:'INVALID')+' '+a+' '+(money(balance)?balance:'INVALID'));
+  }
+ }
+ return recognized?output.join('\n'):null;
+}
 export function statementTextVariants(pages){
  const ordered=pages.map(items=>items.map(i=>typeof i.str==='string'?i.str:'').join(' ')).join('\n');
  const reconstructed=pages.map(items=>{
@@ -607,9 +651,12 @@ async function historyFileText(file,readImage){
     if(text.trim().length<40){const unit=page.getViewport({scale:1}),view=page.getViewport({scale:Math.min(1.5,2600/Math.max(unit.width,unit.height))}),canvas=document.createElement('canvas');canvas.width=Math.ceil(view.width);canvas.height=Math.ceil(view.height);await page.render({canvasContext:canvas.getContext('2d'),viewport:view}).promise;text=await readImage(canvas);canvas.width=canvas.height=1;}
     pages.push(text);page.cleanup();
    }
-   const variants=[parseGCashStatement(geometry),...statementTextVariants(geometry).map(t=>parseGCashStatement([],t)),parseGCashStatement([],pages.join('\n'))];
-   const good=variants.find(r=>r&&!r.warning);
-   if(good)return [good];
+   const aligned=alignedStatementText(geometry);
+   const variants=[aligned?parseGCashStatement([],aligned):null,parseGCashStatement(geometry),...statementTextVariants(geometry).map(t=>parseGCashStatement([],t)),parseGCashStatement([],pages.join('\n'))];
+   const successful=variants.filter(r=>r&&!r.warning);
+   const fingerprint=r=>JSON.stringify(r.rows.map(x=>[x.ref,x.amount,x.time]).sort((a,b)=>a[0].localeCompare(b[0])));
+   if(new Set(successful.map(fingerprint)).size>1)return [{rows:[],skipped:0,incomplete:1,warning:'Statement extraction methods disagree. No transactions made available for saving.'}];
+   if(successful.length)return [successful[0]];
    // OCR fallback for PDFs whose embedded text is incomplete or reordered. Keep the
    // file on-device, and never permit an unreconciled statement to become claimable.
    const likelyStatement=variants.some(Boolean)||/gcash|transaction.?history|statement/i.test(name)||geometry.flat().some(i=>/balance|credit|debit/i.test(i.str||''));
@@ -694,13 +741,13 @@ function mountHistoryImporter({root,get,rpc,refresh,status}){
   try{
    for(let i=0;i<files.length;i++){
     if(!root.isConnected)break;
-    notice('V146 · Analyzing '+(i+1)+' of '+files.length+'…');
+    notice('V148 · Analyzing '+(i+1)+' of '+files.length+'…');
     try{for(const t of await historyFileText(files[i],readImage)){const r=typeof t==='string'?parseIncomingHistory(t):t;all.push(...r.rows);skipped+=r.skipped;incomplete+=r.incomplete;if(r.warning)errors.push(r.warning);}}
     catch(e){errors.push(files[i].name+': '+String(e.message||'Unable to read').slice(0,130));}
    }
    const r=reconcileHistoryRows(all);if(r.rows.length>100){notice('More than 100 transactions detected. Split the history into smaller files.');return;}
    draft=r.rows.map(x=>({...x,selected:false,done:false}));
-   notice('V146 · '+draft.length+' incoming records ready for review · '+peso(draft.reduce((n,r)=>n+money(r.amount),0))+' total credit · '+skipped+' non-incoming or unknown · '+incomplete+' incomplete · '+r.conflicts.length+' conflicting references excluded.'+(errors.length?' '+errors.join(' | '):'')+(!draft.length?' Upload history containing reference, exact amount and date/time.':''));
+   notice('V148 · '+draft.length+' incoming records ready for review · '+peso(draft.reduce((n,r)=>n+money(r.amount),0))+' total credit · '+skipped+' non-incoming or unknown · '+incomplete+' incomplete · '+r.conflicts.length+' conflicting references excluded.'+(errors.length?' '+errors.join(' | '):'')+(!draft.length?' Upload history containing reference, exact amount and date/time.':''));
   }finally{busyImport=false;lockFiles(false);render();}
  }
  get('gcHistoryFiles').onchange=upload;get('gcHistoryPhotos').onchange=upload;
