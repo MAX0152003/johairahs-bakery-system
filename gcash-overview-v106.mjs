@@ -15,7 +15,7 @@ export function gcashOverviewTotals(rows){
 }
 const fmt=c=>'₱'+(c/100).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
 export function gcashOverviewMarkup(){
- return '<section class="panel owner-gcash-overview" id="ownerGCashOverview"><div class="sectiontop"><h2>GCash overview</h2><button class="btn outline small" type="button" id="gcOverviewRefresh">Refresh</button></div><div class="gc-overview-grid"><div class="gc-overview-kpi"><span>Total received</span><strong data-gc-total="received">—</strong><small>Verified incoming payments</small></div><div class="gc-overview-kpi"><span>Total unreceived</span><strong data-gc-total="unreceived">—</strong><small>Pending confirmation</small></div><div class="gc-overview-kpi"><span>Total fees</span><strong data-gc-total="fees">—</strong><small>Completed claims only</small></div></div><p class="gc-overview-unclaimed">Verified, awaiting cash claim this cycle: <b data-gc-total="unclaimed">—</b></p><p class="gc-overview-unclaimed" id="gcOverviewCarry" hidden></p><small class="muted" id="gcOverviewStatus" role="status" aria-live="polite">Five-day cycle · actual incoming payments.</small></section>';
+ return '<section class="panel owner-gcash-overview" id="ownerGCashOverview"><div class="sectiontop"><h2>GCash overview</h2><button class="btn outline small" type="button" id="gcOverviewRefresh">Refresh</button></div><div class="gc-overview-grid"><div class="gc-overview-kpi"><span>Received this cycle</span><strong data-gc-total="received">—</strong><small>Verified incoming payments</small></div><div class="gc-overview-kpi"><span>Total unreceived</span><strong data-gc-total="unreceived">—</strong><small>Pending confirmation</small></div><div class="gc-overview-kpi"><span>Total fees</span><strong data-gc-total="fees">—</strong><small>Completed claims only</small></div></div><p class="gc-overview-unclaimed">Verified, awaiting cash claim across all cycles: <b data-gc-total="unclaimed">—</b></p><p class="gc-overview-unclaimed" id="gcOverviewCarry" hidden></p><small class="muted" id="gcOverviewStatus" role="status" aria-live="polite">Five-day cycle · actual incoming payments.</small></section>';
 }
 export async function mountGCashOverview(db,canRead){
  const root=document.querySelector('#ownerGCashOverview');if(!root||!db||!canRead())return;
@@ -28,7 +28,7 @@ export async function mountGCashOverview(db,canRead){
    const {data,error}=await db.rpc('gcash_cycle_summary',{});if(error)throw error;
    const n=data?.actual;if(!n)throw Error('Missing totals');
    if(!root.isConnected||!canRead())return;
-   const totals={received:n.received,unreceived:n.unreceived,fees:n.fees,unclaimed:n.unclaimed_amount};
+   const totals={received:n.received,unreceived:n.unreceived,fees:n.fees,unclaimed:Number(n.unclaimed_amount)+Number(n.carried_amount||0)};
    for(const [key,value] of Object.entries(totals))root.querySelector('[data-gc-total="'+key+'"]').textContent=fmt(Number(value));
    const d=v=>new Date(v).toLocaleDateString('en-PH',{timeZone:'Asia/Manila',month:'short',day:'numeric',year:'numeric'});
    status.textContent=d(n.cycle_start)+' – '+d(new Date(Date.parse(n.cycle_end)-1))+' · Resets '+d(n.cycle_end)+' at 12:00 AM (PH time)';

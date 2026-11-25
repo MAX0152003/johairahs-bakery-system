@@ -53,3 +53,6 @@
 
 /* V124: all six GCash metrics align in three two-column rows. */
 .gc-status-metrics .gc-metric[data-kind=money] strong{font-size:clamp(16px,3.8vw,23px)}
+
+/* V146 compact history review and verified payment status */
+.gc-import-scroll,.gc-outstanding-list{max-height:min(34vh,280px);overflow:auto;overscroll-behavior:contain;padding-right:4px;min-width:0;scrollbar-width:thin}.gc-import-footer{display:grid;gap:8px;padding-top:8px;border-top:1px solid #e5dbce}.gc-import-footer #gcSelectedSummary{font-size:13px;font-weight:700;color:#276547}.gc-import-footer .btn{min-height:44px}.gc-outstanding-head{margin-top:18px}.gc-outstanding-head span{font-size:12px}.gc-outstanding-list .gc-row{padding:8px 0}.gc-import-review .gc-import-row{padding:8px 0}.gc-import-review .gc-import-footer .gc-check{line-height:1.4}

@@ -341,7 +341,7 @@ export function gcashCounts(rows,test=false){
  for(const r of selected){totals[gcashStatus(r)]++;if(r.verified)totals.received+=Number(r.amount_cents)||0;if(r.verified&&r.claim_state==='claimed')totals.fees+=Number(r.fee_cents)||0}
  return totals;
 }
-export function gcashStatusTiles(n){return [['Total Received Money',peso(n.received),'money'],['Total Unclaimed Money',n.unclaimed_amount==null?'—':peso(n.unclaimed_amount),'money'],['Total Claimed Money',n.claimed_money==null?'—':peso(n.claimed_money),'money'],['Claimed Fees',peso(n.fees),'money'],['Unclaimed',n.unclaimed,'count'],['Claimed',n.claimed,'count']];}
+export function gcashStatusTiles(n){return [['Received · this cycle',peso(n.received),'money'],['Total Unclaimed Money · all cycles',n.unclaimed_amount==null?'—':peso(Number(n.unclaimed_amount)+Number(n.carried_amount||0)),'money'],['Total Claimed Money',n.claimed_money==null?'—':peso(n.claimed_money),'money'],['Claimed Fees',peso(n.fees),'money'],['Unclaimed · this cycle',n.unclaimed,'count'],['Claimed',n.claimed,'count']];}
 export function gcashCycleLabel(n){const d=v=>new Date(v).toLocaleDateString('en-PH',{timeZone:'Asia/Manila',month:'short',day:'numeric',year:'numeric'});return d(n.cycle_start)+' – '+d(new Date(Date.parse(n.cycle_end)-1))+' · Resets '+d(n.cycle_end)+' at 12:00 AM (PH time)';}
 const statusLabels={pending:'Pending confirmation',unclaimed:'Verified · Unclaimed',reserved:'Claim in progress',claimed:'Claimed'};
 const dateLabel=value=>value?new Date(value).toLocaleString('en-PH',{timeZone:'Asia/Manila',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'Date not confirmed';
@@ -382,7 +382,7 @@ export function gcashPopupPresentation(result){
 
 // History imports are from the OWNER's own receiving-account history, never a customer's sent receipt.
 export function historyImportMarkup(){
- return '<details class="gc-owner" id="gcRecordPanel" open><summary>Upload transaction history</summary><p class="muted">Upload your receiving GCash account history. Incoming transactions only.</p><div class="gc-actions gc-import-actions"><label class="btn outline">Upload file<input type="file" id="gcHistoryFiles" accept=".csv,.txt,.pdf,text/csv,text/plain,application/pdf" multiple hidden></label><label class="btn outline">Upload picture<input type="file" id="gcHistoryPhotos" accept="image/*" multiple hidden></label></div><small class="muted">CSV, TXT, PDF or photos · Up to 10 files, 15 MB each. · Importer V145</small><div id="gcImportNotice" role="status" aria-live="polite"></div><div id="gcImportPreview"></div></details>';
+ return '<details class="gc-owner" id="gcRecordPanel"><summary>Upload transaction history</summary><p class="muted">Upload your receiving GCash account history. Incoming transactions only.</p><div class="gc-actions gc-import-actions"><label class="btn outline">Upload file<input type="file" id="gcHistoryFiles" accept=".csv,.txt,.pdf,text/csv,text/plain,application/pdf" multiple hidden></label><label class="btn outline">Upload picture<input type="file" id="gcHistoryPhotos" accept="image/*" multiple hidden></label></div><small class="muted">CSV, TXT, PDF or photos · Up to 10 files, 15 MB each. · Importer V146</small><div id="gcImportNotice" role="status" aria-live="polite"></div><div id="gcImportPreview"></div></details>';
 }
 function historyDelimited(text,sep){
  const rows=[];let row=[],cell='',quote=false;
@@ -600,41 +600,59 @@ async function historyFileText(file,readImage){
  }
  throw Error('Unsupported file. Use CSV, TXT, PDF or a picture.');
 }
-function mountHistoryImporter({root,get,rpc,refresh}){
+function mountHistoryImporter({root,get,rpc,refresh,status}){
  let draft=[],busyImport=false;
+ const panel=get('gcRecordPanel');
+ const fileInputs=[get('gcHistoryFiles'),get('gcHistoryPhotos')];
+ const lockFiles=v=>fileInputs.forEach(el=>el.disabled=v);
  const notice=msg=>{if(root.isConnected)get('gcImportNotice').textContent=msg;};
  const render=()=>{
   if(!root.isConnected)return;
   const el=get('gcImportPreview');
-  el.innerHTML=draft.length?'<div class="gc-import-review"><h3>Review extracted incoming payments</h3><p class="muted">Select only incoming payments that belong to this service and have not already been paid out. Historical payments are not automatically selected; saving them makes them available for cash claims.</p>'+draft.map((r,i)=>'<label class="gc-import-row"><input type="checkbox" data-import-index="'+i+'" '+(r.selected?'checked':'')+' '+(r.done?'disabled':'')+'><span><b>'+esc(r.ref)+'</b><small>'+esc(dateLabel(manilaTime(r.time)))+'</small>'+(r.message?'<small>'+esc(r.message)+'</small>':'')+'</span><strong>'+peso(money(r.amount))+'</strong></label>').join('')+'<label class="gc-check"><input type="checkbox" id="gcImportConfirm"> I verified that selected payments are incoming, belong to this service, and have not already been paid out.</label><button type="button" class="btn" id="gcImportSave" disabled>Save selected transactions</button></div>':'';
+  el.innerHTML=draft.length?'<div class="gc-import-review"><h3>Review extracted incoming payments</h3><p class="muted">Select only incoming payments that belong to this service and have not already been paid out. Historical payments are not automatically selected; saving them makes them available for cash claims.</p><div class="gc-import-scroll">'+draft.map((r,i)=>'<label class="gc-import-row"><input type="checkbox" data-import-index="'+i+'" '+(r.selected?'checked':'')+' '+(r.done?'disabled':'')+'><span><b>'+esc(r.ref)+'</b><small>'+esc(dateLabel(manilaTime(r.time)))+'</small>'+(r.message?'<small>'+esc(r.message)+'</small>':'')+'</span><strong>'+peso(money(r.amount))+'</strong></label>').join('')+'</div><div class="gc-import-footer"><p id="gcSelectedSummary" aria-live="polite"></p><label class="gc-check"><input type="checkbox" id="gcImportConfirm"> I verified that selected payments are incoming, belong to this service, and have not already been paid out.</label><button type="button" class="btn" id="gcImportSave" disabled>Save selected transactions</button><button type="button" class="btn outline small" id="gcCancelImport">Cancel review</button></div></div>':'';
   if(!draft.length)return;
   const save=get('gcImportSave'),confirmBox=get('gcImportConfirm');
 
-  const update=()=>{save.disabled=busyImport||!confirmBox.checked||!draft.some(r=>r.selected&&!r.done)};
+  const update=()=>{const selected=draft.filter(r=>r.selected&&!r.done);save.disabled=busyImport||!confirmBox.checked||!selected.length;get('gcSelectedSummary').textContent=selected.length+' selected · '+peso(selected.reduce((n,r)=>n+money(r.amount),0));};
+  get('gcCancelImport').onclick=()=>{if(busyImport)return;if(draft.some(r=>r.selected)&&!confirm('Discard this unsaved selection?'))return;draft=[];render();notice('');panel.open=false;};
+  update();
   el.querySelectorAll('[data-import-index]').forEach(b=>b.onchange=()=>{draft[+b.dataset.importIndex].selected=b.checked;update()});
   confirmBox.onchange=update;
   save.onclick=async()=>{
    if(busyImport||!confirmBox.checked)return;
 
 
-   busyImport=true;update();el.querySelectorAll('input').forEach(b=>b.disabled=true);
-   let saved=0,failed=0;
+   busyImport=true;lockFiles(true);update();el.querySelectorAll('input,button').forEach(b=>b.disabled=true);
+   const selected=draft.filter(r=>r.selected&&!r.done);
+   const failures=[];let saved=0,total=0;
    try{
-    for(const r of draft.filter(r=>r.selected&&!r.done)){
+    for(const r of selected){
      if(!root.isConnected)break;
+     notice('Saving '+(saved+failures.length+1)+' of '+selected.length+' selected payments…');
      try{
       await rpc('gcash_owner_record_bank',{p_ref:r.ref,p_alias:'',p_amount:money(r.amount),p_time:manilaTime(r.time),p_sender:r.sender,p_source:'history',p_test:false});
-      r.done=true;r.selected=false;r.message='Saved or already present';saved++;
-     }catch(e){r.message=String(e.message||'Unable to save').slice(0,180);failed++;}
+      saved++;total+=money(r.amount);
+     }catch(e){failures.push({...r,selected:true,message:String(e.message||'Unable to save').slice(0,180)});}
     }
-   }finally{busyImport=false;render();notice(saved+' saved or already present · '+failed+' not saved. Review any conflicts.');if(root.isConnected)refresh().catch(e=>notice(e.message));}
+   }finally{
+    busyImport=false;lockFiles(false);
+    if(root.isConnected){
+     draft=failures;render();
+     if(!failures.length){notice('');panel.open=false;}
+     const message=saved+' saved or already recorded · '+peso(total)+(failures.length?' · '+failures.length+' require attention. Only failed records remain in review.':' · Review closed.');
+     if(failures.length)notice(message);
+     try{await refresh();status(message);}
+     catch(e){status(message+' Status refresh failed. Tap Refresh; do not re-save successful payments.');}
+     if(saved&&!failures.length&&root.isConnected)get('gcSummary').scrollIntoView({block:'nearest',behavior:'smooth'});
+    }
+   }
   };
  };
  async function upload(event){
   const files=[...event.target.files||[]];event.target.value='';
   if(!files.length||busyImport)return;
   if(files.length>10||files.some(f=>f.size>15*1024*1024)){notice('Choose up to 10 files, each under 15 MB.');return;}
-  busyImport=true;draft=[];render();let all=[],skipped=0,incomplete=0,errors=[];
+  busyImport=true;lockFiles(true);draft=[];render();let all=[],skipped=0,incomplete=0,errors=[];
   const readImage=async image=>{
    const reader=receiptReader();
    try{
@@ -645,14 +663,14 @@ function mountHistoryImporter({root,get,rpc,refresh}){
   try{
    for(let i=0;i<files.length;i++){
     if(!root.isConnected)break;
-    notice('V145 · Analyzing '+(i+1)+' of '+files.length+'…');
+    notice('V146 · Analyzing '+(i+1)+' of '+files.length+'…');
     try{for(const t of await historyFileText(files[i],readImage)){const r=typeof t==='string'?parseIncomingHistory(t):t;all.push(...r.rows);skipped+=r.skipped;incomplete+=r.incomplete;if(r.warning)errors.push(r.warning);}}
     catch(e){errors.push(files[i].name+': '+String(e.message||'Unable to read').slice(0,130));}
    }
    const r=reconcileHistoryRows(all);if(r.rows.length>100){notice('More than 100 transactions detected. Split the history into smaller files.');return;}
    draft=r.rows.map(x=>({...x,selected:false,done:false}));
-   notice('V145 · '+draft.length+' incoming records ready for review · '+peso(draft.reduce((n,r)=>n+money(r.amount),0))+' total credit · '+skipped+' non-incoming or unknown · '+incomplete+' incomplete · '+r.conflicts.length+' conflicting references excluded.'+(errors.length?' '+errors.join(' | '):'')+(!draft.length?' Upload history containing reference, exact amount and date/time.':''));
-  }finally{busyImport=false;render();}
+   notice('V146 · '+draft.length+' incoming records ready for review · '+peso(draft.reduce((n,r)=>n+money(r.amount),0))+' total credit · '+skipped+' non-incoming or unknown · '+incomplete+' incomplete · '+r.conflicts.length+' conflicting references excluded.'+(errors.length?' '+errors.join(' | '):'')+(!draft.length?' Upload history containing reference, exact amount and date/time.':''));
+  }finally{busyImport=false;lockFiles(false);render();}
  }
  get('gcHistoryFiles').onchange=upload;get('gcHistoryPhotos').onchange=upload;
 }
@@ -921,8 +939,8 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
   if(n){const tiles=gcashStatusTiles(n);
    summary.innerHTML='<p class="muted gc-cycle-label">'+esc(gcashCycleLabel(n))+'</p><div class="gc-metrics gc-status-metrics">'+tiles.map(([label,value,kind])=>'<div class="gc-metric" data-kind="'+kind+'"><small>'+esc(label)+'</small><strong>'+esc(value)+'</strong></div>').join('')+'</div><p class="muted">'+'Actual incoming payments'+' · Five-day cycle</p>'+(Number(n.carried_count)>0?'<p class="gc-cycle-carry">Older unpaid / reserved claims: '+esc(n.carried_count)+' · '+peso(n.carried_amount)+'. These remain protected and payable only after verification.</p>':'');
   }else summary.textContent=cycleLoading?'Loading five-day totals…':'Five-day totals unavailable. Refresh when online.';
-  const container=get('gcIncoming'),pending=selected.filter(r=>gcashStatus(r)==='pending'||gcashStatus(r)==='reserved');
-  container.innerHTML='<h3>Needs attention</h3>'+(pending.length?pending.map(r=>'<div class="gc-row"><div><b>'+esc(r.reference)+'</b><small>'+esc(statusLabels[gcashStatus(r)])+' · '+esc(r.source)+'</small></div><strong>'+peso(r.amount_cents)+'</strong>'+(!r.verified?'<button class="btn light" data-confirm-ref="'+esc(r.reference)+'" data-confirm-amt="'+esc(r.amount_cents)+'">Upload history</button>':'')+'</div>').join(''):'<p class="muted">No pending confirmations or reserved claims.</p>');
+  const container=get('gcIncoming'),pending=selected.filter(r=>gcashStatus(r)==='pending'||gcashStatus(r)==='reserved'),unclaimed=selected.filter(r=>gcashStatus(r)==='unclaimed');
+  container.innerHTML='<h3>Needs attention</h3>'+(pending.length?pending.map(r=>'<div class="gc-row"><div><b>'+esc(r.reference)+'</b><small>'+esc(statusLabels[gcashStatus(r)])+' · '+esc(r.source)+'</small></div><strong>'+peso(r.amount_cents)+'</strong>'+(!r.verified?'<button class="btn light" data-confirm-ref="'+esc(r.reference)+'" data-confirm-amt="'+esc(r.amount_cents)+'">Upload history</button>':'')+'</div>').join(''):'<p class="muted">No pending confirmations or reserved claims.</p>')+'<div class="gc-toolbar gc-outstanding-head"><h3>Verified · awaiting claim</h3><span class="muted">'+unclaimed.length+' recent records</span></div>'+(unclaimed.length?'<div class="gc-outstanding-list">'+unclaimed.map(r=>'<div class="gc-row"><div><b>'+esc(r.reference)+'</b><small>'+esc(dateLabel(r.occurred_at))+' · '+(n&&Date.parse(r.occurred_at)<Date.parse(n.cycle_start)?'Previous cycle':'Current cycle')+'</small></div><strong>'+peso(r.amount_cents)+'</strong></div>').join('')+'</div>':'<p class="muted">No verified unclaimed payments in the recent records.</p>');
   const reportContainer=get('gcReports'),openReports=reports.filter(r=>Boolean(r.is_test)===test&&!r.reviewed_at);
   const reasons={recipient_mismatch:'Recipient mismatch',amount_mismatch:'Amount mismatch',not_confirmed:'Payment not confirmed',other:'Staff reported concern'};
   reportContainer.innerHTML='<h3>Suspected fraud · '+openReports.length+'</h3>'+(openReports.length?openReports.map(r=>'<div class="gc-row"><div><b>'+esc(r.reference)+'</b><small>'+esc(reasons[r.reason]||'Review')+' · '+esc(dateLabel(r.reported_at))+'</small></div><strong>'+peso(r.amount_cents)+'</strong><button type="button" class="btn light" data-review-report="'+esc(r.id)+'">Mark reviewed</button></div>').join(''):'<p class="muted">No unresolved reports.</p>');
@@ -944,11 +962,11 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
   finally{cycleLoading=false;}
  }
  async function refresh(){
-  if(!isOwner||!root.isConnected||!navigator.onLine)return;
-  await refreshCycle();
+  if(!isOwner||!root.isConnected)return;
+  if(!navigator.onLine)throw Error('Reconnect to refresh saved transactions.');
   const {data,error}=await db.from('gcash_transactions').select('id,reference,amount_cents,occurred_at,sender_label,receipt_contact_name,receipt_contact_number,receipt_bank,receipt_backup_ref,receipt_trace_id,receipt_destination,source,is_test,verified,claim_state,claim_at,fee_cents,archive_at,created_at').eq('is_test',false).order('created_at',{ascending:false}).limit(500);
   if(error)throw Error(error.message);if(!root.isConnected)return;
-  rows=data||[];renderStatus();renderHistory();
+  rows=data||[];renderStatus();renderHistory();await refreshCycle();
   const flagged=await db.from('gcash_fraud_reports').select('id,reference,amount_cents,is_test,reason,reported_at,reviewed_at').eq('is_test',false).is('reviewed_at',null).order('reported_at',{ascending:false}).limit(500);
   if(!root.isConnected)return;if(!flagged.error){reports=flagged.data||[];renderStatus()}else get('gcReports').textContent='Unable to load suspected fraud reports.';
   const archived=await archiveRows(userId,rows.filter(r=>r.claim_state==='claimed'&&!r.archive_at)).catch(()=>[]);
@@ -979,7 +997,7 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
   get('gcReconnect').onclick=()=>busy(get('gcReconnect'),async()=>{if(!confirm('Replace the integration key? Every existing iPhone and Gmail automation must be updated. No payment records will change.'))return;try{const key=await rpc('gcash_rotate_import_key',{});if(!root.isConnected||activeTab!=='settings')return;get('gcGeneratedKey').value=key;get('gcNewKey').hidden=false;feedback('Replacement key created. Update your automations before receiving messages.');await loadConnection();}catch(e){feedback(e.message);}});
   get('gcCopyKey').onclick=async()=>{try{await navigator.clipboard.writeText(get('gcGeneratedKey').value);feedback('Key copied. Keep it private.');}catch{get('gcGeneratedKey').select();feedback('Select and copy the key manually.');}};
   get('gcHideKey').onclick=clearConnectionKey;
- mountHistoryImporter({root,get,rpc,refresh});
+ mountHistoryImporter({root,get,rpc,refresh,status});
  const cycleTimer=setInterval(()=>{if(!root.isConnected){clearInterval(cycleTimer);return;}if(activeTab==='status'&&!document.hidden)void refreshCycle();},60000);
 
 
