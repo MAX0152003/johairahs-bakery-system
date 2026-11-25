@@ -409,6 +409,48 @@ function historyTime(v){
 const historyIncoming=v=>/^(?:received(?: money| transfer| payment)?|receive money|money received|incoming(?: payment| transfer)?|credit(?:ed)?|cash[ -]?in|transfer in|receive|in|cr|bank transfer received|instapay received)$/i.test(String(v||'').trim());
 const historyOutgoing=v=>/\b(?:sent|send|outgoing|debit|cash[ -]?out|withdraw(?:al)?|paid|payment to|transfer out|purchase|refund sent|fee|failed|reversed|cancelled|canceled|pending|processing|unsuccessful|declined)\b/i.test(String(v||''));
 const historyComplete=v=>!String(v||'').trim()||/^(?:success(?:ful)?|completed|posted|received|credited|processed|settled)$/i.test(String(v||'').trim());
+export function parseGCashPdfPage(items,width,previous=null){
+ const result={rows:[],skipped:0,incomplete:0,layout:null,recognized:false,creditTotal:null};
+ const usable=(items||[]).filter(i=>typeof i.str==='string'&&i.str.trim()&&Array.isArray(i.transform)&&Number.isFinite(i.transform[4])&&Number.isFinite(i.transform[5])).map(i=>({s:i.str.trim(),x:i.transform[4],y:i.transform[5],w:Math.max(0,Number(i.width)||0),h:Math.max(1,Number(i.height)||Math.abs(i.transform[3])||6)})).sort((a,b)=>b.y-a.y||a.x-b.x);
+ const lines=[];
+ for(const i of usable){
+  const tolerance=Math.min(3,Math.max(1.3,i.h*.45));
+  let row=lines.findLast(r=>Math.abs(r.y-i.y)<=tolerance);
+  if(!row){row={y:i.y,items:[]};lines.push(row);}row.items.push(i);
+ }
+ for(const row of lines)row.items.sort((a,b)=>a.x-b.x);
+ const key=s=>s.toLowerCase().replace(/[^a-z]/g,'');
+ const center=i=>(i.x+i.w/2)/width;
+ const header=lines.find(r=>{const t=r.items.map(i=>i.s).join(' ');return /date\s+and\s+time/i.test(t)&&/reference\s+no/i.test(t)&&/\bdebit\b/i.test(t)&&/\bcredit\b/i.test(t)&&/\bbalance\b/i.test(t)});
+ let layout=previous;
+ if(header){
+  result.recognized=true;
+  const get=k=>header.items.find(i=>key(i.s)===k);
+  const ref=header.items.find(i=>/^reference(?:no)?$/i.test(key(i.s))),d=get('debit'),c=get('credit'),b=get('balance');
+  if(ref&&d&&c&&b){const R=center(ref),D=center(d),C=center(c),B=center(b);if(R<D&&D<C&&C<B&&C-D>.025&&B-C>.025)layout={refDebit:(R+D)/2,debitCredit:(D+C)/2,creditBalance:(C+B)/2,referenceMin:R-.09};else layout=null;}
+  else layout=null;
+ }
+ if(!layout)return result;
+ result.layout=layout;result.recognized=true;
+ const amount=s=>{const v=s.replace(/,/g,'').trim();if(!/^\d{1,9}\.\d{2}$/.test(v))return null;const cents=Math.round(Number(v)*100);return Number.isSafeInteger(cents)&&cents>=0?cents:null;};
+ const zone=i=>{const x=center(i);return x>=layout.creditBalance?'balance':x>=layout.debitCredit?'credit':x>=layout.refDebit?'debit':x>=layout.referenceMin?'ref':'description'};
+ for(const row of lines){
+  const text=row.items.map(i=>i.s).join(' ');
+  if(/\btotal\s+credit\b/i.test(text)){const v=row.items.filter(i=>zone(i)==='credit').map(i=>amount(i.s)).filter(v=>v!==null);if(v.length===1)result.creditTotal=v[0];continue;}
+  const date=text.match(/^(\d{4})-(\d{2})-(\d{2})\s+(\d{1,2}):([0-5]\d)\s*(AM|PM)\b/i);
+  if(!date)continue;
+  const [,yr,mo,dy,hh,mm,ap]=date;const y=+yr,m=+mo,d=+dy,h=+hh;const dt=new Date(Date.UTC(y,m-1,d));
+  if(y<2000||y>2099||h<1||h>12||dt.getUTCFullYear()!==y||dt.getUTCMonth()!==m-1||dt.getUTCDate()!==d){result.incomplete++;continue;}
+  const ref=row.items.filter(i=>zone(i)==='ref').map(i=>i.s.replace(/\s/g,'')).filter(v=>/^\d{13}$/.test(v));
+  const col=k=>row.items.filter(i=>zone(i)===k).map(i=>amount(i.s)).filter(v=>v!==null);
+  const debit=col('debit'),credit=col('credit'),balance=col('balance');
+  if(debit.length===1&&debit[0]>0&&(!credit.length||credit.length===1&&credit[0]===0)){result.skipped++;continue;}
+  if(ref.length!==1||credit.length!==1||credit[0]<=0||credit[0]>100000000||balance.length!==1||debit.length>1||debit.some(v=>v!==0)){result.incomplete++;continue;}
+  const time=yr+'-'+mo+'-'+dy+'T'+String(h%12+(ap.toUpperCase()==='PM'?12:0)).padStart(2,'0')+':'+mm;
+  result.rows.push({ref:ref[0],amount:(credit[0]/100).toFixed(2),time,sender:'',statement:true});
+ }
+ return result;
+}
 export function parseIncomingHistory(text){
  const t=String(text||'').replace(/^\uFEFF/,'').replace(/\r\n/g,'\n').trim();
  if(!t)return {rows:[],skipped:0,incomplete:0};
@@ -470,14 +512,17 @@ async function historyFileText(file,readImage){
   const pdf=await pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false}).promise;
   try{
    if(pdf.numPages>12)throw Error('PDF exceeds 12 pages; split it into smaller files.');
-   const pages=[];
+   const pages=[];let layout=null,recognized=false,statementTotal=null,statementSum=0;
    for(let i=1;i<=pdf.numPages;i++){
     const page=await pdf.getPage(i),tc=await page.getTextContent();
+    const statement=parseGCashPdfPage(tc.items,page.getViewport({scale:1}).width,layout);
+    if(statement.recognized){recognized=true;layout=statement.layout||layout;statementSum+=statement.rows.reduce((n,r)=>n+money(r.amount),0);if(statement.creditTotal!==null)statementTotal=statement.creditTotal;pages.push(statement);page.cleanup();continue;}
     let text='',lastY=null;
     for(const item of tc.items){if(typeof item.str!=='string')continue;const y=item.transform?.[5];if(lastY!==null&&Math.abs(y-lastY)>4)text+='\n';text+=item.str+(item.hasEOL?'\n':' ');lastY=y;}
     if(text.trim().length<40){const unit=page.getViewport({scale:1}),view=page.getViewport({scale:Math.min(1.5,2600/Math.max(unit.width,unit.height))}),canvas=document.createElement('canvas');canvas.width=Math.ceil(view.width);canvas.height=Math.ceil(view.height);await page.render({canvasContext:canvas.getContext('2d'),viewport:view}).promise;text=await readImage(canvas);canvas.width=canvas.height=1;}
     pages.push(text);page.cleanup();
    }
+   if(recognized&&statementTotal!==null&&statementTotal!==statementSum)pages.push({rows:[],skipped:0,incomplete:0,warning:'Statement credit total differs from extracted rows. Review the original PDF before saving.'});
    return pages;
   }finally{await pdf.destroy()}
  }
@@ -489,7 +534,7 @@ function mountHistoryImporter({root,get,rpc,refresh}){
  const render=()=>{
   if(!root.isConnected)return;
   const el=get('gcImportPreview');
-  el.innerHTML=draft.length?'<div class="gc-import-review"><h3>Review extracted incoming payments</h3><p class="muted">Select only records you recognize from your own GCash history.</p>'+draft.map((r,i)=>'<label class="gc-import-row"><input type="checkbox" data-import-index="'+i+'" '+(r.selected?'checked':'')+' '+(r.done?'disabled':'')+'><span><b>'+esc(r.ref)+'</b><small>'+esc(dateLabel(manilaTime(r.time)))+'</small>'+(r.message?'<small>'+esc(r.message)+'</small>':'')+'</span><strong>'+peso(money(r.amount))+'</strong></label>').join('')+'<label class="gc-check"><input type="checkbox" id="gcImportConfirm"> I verified that selected records are incoming payments in my own GCash history.</label><button type="button" class="btn" id="gcImportSave" disabled>Save selected transactions</button></div>':'';
+  el.innerHTML=draft.length?'<div class="gc-import-review"><h3>Review extracted incoming payments</h3><p class="muted">Select only incoming payments that belong to this service and have not already been paid out. Historical payments are not automatically selected; saving them makes them available for cash claims.</p>'+draft.map((r,i)=>'<label class="gc-import-row"><input type="checkbox" data-import-index="'+i+'" '+(r.selected?'checked':'')+' '+(r.done?'disabled':'')+'><span><b>'+esc(r.ref)+'</b><small>'+esc(dateLabel(manilaTime(r.time)))+'</small>'+(r.message?'<small>'+esc(r.message)+'</small>':'')+'</span><strong>'+peso(money(r.amount))+'</strong></label>').join('')+'<label class="gc-check"><input type="checkbox" id="gcImportConfirm"> I verified that selected payments are incoming, belong to this service, and have not already been paid out.</label><button type="button" class="btn" id="gcImportSave" disabled>Save selected transactions</button></div>':'';
   if(!draft.length)return;
   const save=get('gcImportSave'),confirmBox=get('gcImportConfirm');
 
@@ -529,12 +574,12 @@ function mountHistoryImporter({root,get,rpc,refresh}){
    for(let i=0;i<files.length;i++){
     if(!root.isConnected)break;
     notice('Analyzing '+(i+1)+' of '+files.length+'…');
-    try{for(const t of await historyFileText(files[i],readImage)){const r=parseIncomingHistory(t);all.push(...r.rows);skipped+=r.skipped;incomplete+=r.incomplete;}}
+    try{for(const t of await historyFileText(files[i],readImage)){const r=typeof t==='string'?parseIncomingHistory(t):t;all.push(...r.rows);skipped+=r.skipped;incomplete+=r.incomplete;if(r.warning)errors.push(r.warning);}}
     catch(e){errors.push(files[i].name+': '+String(e.message||'Unable to read').slice(0,130));}
    }
    const r=reconcileHistoryRows(all);if(r.rows.length>100){notice('More than 100 transactions detected. Split the history into smaller files.');return;}
-   draft=r.rows.map(x=>({...x,selected:true,done:false}));
-   notice(draft.length+' incoming records ready for review · '+skipped+' non-incoming or unknown · '+incomplete+' incomplete · '+r.conflicts.length+' conflicting references excluded.'+(errors.length?' '+errors.join(' | '):'')+(!draft.length?' Upload history containing reference, exact amount and date/time.':''));
+   draft=r.rows.map(x=>({...x,selected:!x.statement,done:false}));
+   notice(draft.length+' incoming records ready for review · '+peso(draft.reduce((n,r)=>n+money(r.amount),0))+' total credit · '+skipped+' non-incoming or unknown · '+incomplete+' incomplete · '+r.conflicts.length+' conflicting references excluded.'+(errors.length?' '+errors.join(' | '):'')+(!draft.length?' Upload history containing reference, exact amount and date/time.':''));
   }finally{busyImport=false;render();}
  }
  get('gcHistoryFiles').onchange=upload;get('gcHistoryPhotos').onchange=upload;

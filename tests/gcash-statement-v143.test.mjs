@@ -1,0 +1,7 @@
+import assert from 'node:assert/strict';
+import {parseGCashPdfPage} from '../gcash-v103.js';
+const it=(str,x,y,width=20,height=6)=>({str,transform:[6,0,0,6,x,y],width,height});
+const header=[{"str":"Date and Time","transform":[6,0,0,6,58,720],"width":38,"height":6},{"str":"Description","transform":[6,0,0,6,219,720],"width":30,"height":6},{"str":"Reference No.","transform":[6,0,0,6,349,720],"width":36,"height":6},{"str":"Debit","transform":[6,0,0,6,435,720],"width":14,"height":6},{"str":"Credit","transform":[6,0,0,6,484,720],"width":17,"height":6},{"str":"Balance","transform":[6,0,0,6,532,720],"width":20,"height":6}];
+const row=(ref,y,credit,debit,time="2026-11-18 02:10 AM")=>[it(time,58,y,54),it("Transfer from sender to recipient",134,y,112),it(ref,337,y,39),...(credit?[it(credit,480,y,20)]:[]),...(debit?[it(debit,429,y,20)]:[]),it("9999.00",528,y,24)];
+const p1=parseGCashPdfPage([...header,...row('0000000000001',700,'251.00',null),...row('0000000000002',689,null,'31.00'),...row('0000000000003',678,'3000.00',null,'2026-11-18 12:36 PM')],612);
+assert.equal(p1.rows.length,2);assert.equal(p1.skipped,1);assert.equal(p1.rows[0].ref,'0000000000001');assert.equal(p1.rows[1].time,'2026-11-18T12:36');const p2=parseGCashPdfPage([...row('0000000000004',700,'100.00',null,'2026-11-23 12:32 AM'),it('Total Credit',134,680,29),it('3351.00',480,680,20)],612,p1.layout);assert.equal(p2.rows[0].time,'2026-11-23T00:32');assert.equal(p2.creditTotal,335100);
