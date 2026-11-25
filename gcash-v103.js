@@ -63,10 +63,10 @@ export function focusedGCashReferences(raw){
 export function expressFieldRegions(photo,field){
  const relative=(l,t,r,b)=>{const W=photo.right-photo.left,H=photo.bottom-photo.top;return [Math.max(0,photo.left+W*l),Math.max(0,photo.top+H*t),Math.min(1,photo.left+W*r),Math.min(1,photo.top+H*b)]};
  if(field==='ref'){
-  const fallback=[[.37,.64,.69,.672],[.20,.49,.76,.55],[.22,.55,.80,.61],[.22,.68,.82,.74]];
+  const fallback=[[.13,.63,.86,.72],[.13,.60,.90,.76],[.37,.64,.69,.672],[.20,.49,.76,.55],[.22,.55,.80,.61],[.22,.68,.82,.74]];
   return photo?[relative(.15,.585,.79,.635),relative(.06,.70,.94,.79),relative(.05,.80,.95,.89),...fallback]:fallback;
  }
- const fallback=[[.30,.544,.77,.60],[.20,.43,.83,.49],[.15,.48,.87,.56]];
+ const fallback=[[.13,.47,.90,.56],[.15,.45,.91,.59],[.30,.544,.77,.60],[.20,.43,.83,.49],[.15,.48,.87,.56]];
  return photo?[relative(.01,.435,.98,.525),relative(.01,.28,.98,.37),relative(.01,.54,.98,.64),...fallback]:fallback;
 }
 export function focusedExpressAmounts(raw){
@@ -74,7 +74,7 @@ export function focusedExpressAmounts(raw){
  const out=new Set();
  // A label must be on this line or the immediately following line. Do not
  // accept a bare number, balances, advertising prices, fees or bank totals.
- for(const m of s.matchAll(/(?:^|\n)[ \t]*(?:total[ \t]+amount[ \t]+sent|amount(?:[ \t]+sent)?)[ \t:]*\n?[ \t]*(?:PHP|₱|P|\?)?[ \t]*([0-9][0-9,]*\.[0-9]{2})(?![\d.,])/gi)){
+ for(const m of s.matchAll(/(?:^|\n)[ \t]*(?:total[ \t]+amount[ \t]+sent|amount(?:[ \t]+sent)?)[ \t:]*\n?[ \t]*(?:PHP|₱|P|\?)?[ \t]*\+?[ \t]*([0-9][0-9,]*\.[0-9]{2})(?![\d.,])/gi)){
   const amount=Number(m[1].replace(/,/g,''));if(Number.isFinite(amount)&&amount>0&&amount<=1000000)out.add(amount.toFixed(2));
  }
  return [...out];
@@ -130,9 +130,9 @@ export function receiptFields(text){
   const value=m[1].replace(/\D/g,'');if(/^\d{8,24}$/.test(value))refs.add(value);
  }
  const amounts=new Set(),amountOf=x=>{const a=x.replace(/,/g,'');return /^\d{1,7}(?:\.\d{1,2})?$/.test(a)&&Number(a)>0&&Number(a)<=1000000?Number(a).toFixed(2):''};
- for(const m of s.matchAll(/(?:^|\n)[ \t]*(?:amount(?: sent| received| transferred)?|you (?:have )?(?:received|sent)|cash in amount)[ \t:]*\n?[ \t]*(?:PHP[ \t]*|₱[ \t]*|P[ \t]*)?([0-9][0-9,]*(?:\.[0-9]{1,2})?)(?![\d.,])/gi)){const v=amountOf(m[1]);if(v)amounts.add(v)}
+ for(const m of s.matchAll(/(?:^|\n)[ \t]*(?:amount(?: sent| received| transferred)?|you (?:have )?(?:received|sent)|cash in amount)[ \t:]*\n?[ \t]*(?:PHP[ \t]*|₱[ \t]*|P[ \t]*)?\+?[ \t]*([0-9][0-9,]*(?:\.[0-9]{1,2})?)(?![\d.,])/gi)){const v=amountOf(m[1]);if(v)amounts.add(v)}
  for(const m of s.matchAll(/\byou\s+(?:have\s+)?(?:sent|received)\s+(?:PHP|₱)\s*([0-9][0-9,]*\.[0-9]{2})(?![\d.,])/gi)){const v=amountOf(m[1]);if(v)amounts.add(v)}
- if(!amounts.size)for(const m of s.matchAll(/(?:^|\n)[ \t]*total amount(?: sent| received)?[ \t:]*\n?[ \t]*(?:PHP[ \t]*|₱[ \t]*|P[ \t]*)?([0-9][0-9,]*(?:\.[0-9]{1,2})?)(?![\d.,])/gi)){const v=amountOf(m[1]);if(v)amounts.add(v)}
+ if(!amounts.size)for(const m of s.matchAll(/(?:^|\n)[ \t]*total amount(?: sent| received)?[ \t:]*\n?[ \t]*(?:PHP[ \t]*|₱[ \t]*|P[ \t]*)?\+?[ \t]*([0-9][0-9,]*(?:\.[0-9]{1,2})?)(?![\d.,])/gi)){const v=amountOf(m[1]);if(v)amounts.add(v)}
  if(!amounts.size)for(const m of s.matchAll(/(?:^|\n)[ \t]*(?:PHP|₱|P)[ \t]*([0-9][0-9,]*(?:\.[0-9]{1,2})?)(?![\d.,])[ \t]*(?=\n|$)/gi)){const v=amountOf(m[1]);if(v)amounts.add(v)}
  return {ref:refs.size===1?[...refs][0]:'',amount:amounts.size===1?[...amounts][0]:'',time:receiptTimestamp(s)};
 }
@@ -275,7 +275,38 @@ export function bankReceiptFields(text,providerHint=''){
  return {bank,ref:bank==='landbank'?insta:/^ITO\d{15}$/.test(bankRef)?bankRef:'',backupRef:bank==='landbank'?backup:'',traceId,amount:amount&&Number(amount)>0&&Number(amount)<=1000000?amount:'',time,recipientName:name,recipientNumber:num?normalizeGCashNumber(num):suffix?'•••••••'+suffix:'',destinationWallet:wallet?(bank==='gotyme'&&/G[- ]?Xchange/i.test(dest)?'G-Xchange, Inc (GCash)':'GCash'):''};
 }
 
-export function receiptScanFields(text,dotGroups=[],providerHint=''){return bankReceiptFields(text,providerHint)||{...receiptFields(text),...receiptIdentity(text,dotGroups)}}
+export function gcashTransactionDetails(text){
+ const s=String(text||'').normalize('NFKC').replace(/\r/g,'').replace(/[–—]/g,'-');
+ if(!/\btransaction\s+details\b/i.test(s))return null;
+ const pair=[...s.matchAll(/\btransfer\s+from\s+(09\d{9})\s+to\s+(09\d{9})(?!\d)/gi)];
+ const dests=[...new Set(pair.map(m=>m[2]))];
+ const refs=new Set();
+ for(const m of s.matchAll(/\bref(?:erence)?\s*(?:number|no\.?|#)\s*[:.#-]*\s*((?:\d[ \t-]*){12}\d)(?![ \t-]*\d)/gi))refs.add(m[1].replace(/\D/g,''));
+ // This specific transaction-details screen contains a single 13-digit reference.
+ // Sparse OCR can omit its light-gray label; require the full title, two transfer
+ // account numbers, a signed amount, and a date/time label before accepting an
+ // isolated candidate. Never synthesize digits or select between conflicting IDs.
+ const amounts=new Set();
+ for(const m of s.matchAll(/(?:^|\n)[ \t]*amount[ \t:]*\n?[ \t]*(?:PHP|₱|P)?[ \t]*\+[ \t]*([0-9][0-9,]*\.\d{2})(?![\d.,])/gi)){
+  const v=Number(m[1].replace(/,/g,''));if(v>0&&v<=1000000)amounts.add(v.toFixed(2));
+ }
+ const signed=amounts.size===1?[...amounts][0]:'';
+ const debit=/(?:^|\n)[ \t]*amount[ \t:]*\n?[ \t]*(?:PHP|₱|P)?[ \t]*-[ \t]*\d/i.test(s);
+ if(dests.length===1&&signed&&!debit&&/\bdate\s*(?:&|and|\/)\s*time\b/i.test(s)){
+  for(const line of s.split('\n')){
+   const m=line.match(/^[ \t]*((?:\d[ \t-]*){12}\d)[ \t]*(?:\([0Oo]\)|[©®])?[ \t]*$/);
+   if(m)refs.add(m[1].replace(/\D/g,''));
+  }
+ }
+ return {ref:refs.size===1?[...refs][0]:'',amount:debit?'':signed,recipientName:'',recipientNumber:dests.length===1?dests[0]:'',direction:debit?'outgoing':signed?'incoming':'unknown'};
+}
+export function receiptScanFields(text,dotGroups=[],providerHint=''){
+ const bank=bankReceiptFields(text,providerHint);if(bank)return bank;
+ const ordinary={...receiptFields(text),...receiptIdentity(text,dotGroups)},details=gcashTransactionDetails(text);
+ if(!details)return ordinary;
+ const ref=details.ref&&ordinary.ref&&details.ref!==ordinary.ref?'':details.ref||ordinary.ref;
+ return {...ordinary,ref,amount:details.direction==='outgoing'?'':details.amount||ordinary.amount,recipientName:'',recipientNumber:details.recipientNumber||ordinary.recipientNumber,transactionDetails:true,direction:details.direction};
+}
 
 export function mergeReceiptReadings(readings,fields){
  const result={};
@@ -828,6 +859,13 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
    try{await collect(images.raw,'11')}catch(error){if(!current())throw error}
    if(!current())return;
    const initial=mergeReceiptReadings(readings,fields);
+   const detailLayout=rawReadings.some(t=>/\btransaction\s+details\b/i.test(t));
+   if(detailLayout&&(!initial.ref||!initial.amount||!initial.time)){
+    for(const [region,keys] of [[[.10,.45,.93,.74],['ref','amount','time']],[[.10,.63,.93,.74],['ref']],[[.10,.46,.93,.56],['amount']]]){
+     if(!current())return;const crop=images.focusReference(region,true);
+     try{await collect(crop,'6',keys);}catch{}finally{crop.width=crop.height=1;images.allocated.delete(crop);}
+    }
+   }
    if(!initial.ref||!initial.amount||!initial.time||initial.bank&&(!initial.recipientNumber||!initial.destinationWallet)){
     status('Checking receipt reference, amount and date…');
     await collect(images.first,'6').catch(error=>{if(!readings.length)throw error});
@@ -916,6 +954,7 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
     }
    }
    if(!current())return;
+   if(detailLayout&&rawReadings.some(t=>gcashTransactionDetails(t)?.direction==='outgoing')){f.amount='';}
    f.time=mergeReceiptTimestamp(times);
    verify.elements.time.required=!f.time&&times.filter(Boolean).length>1;
    if(!f.bank&&f.recipientName&&f.recipientNumber){
