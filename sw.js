@@ -1,5 +1,5 @@
-const APP_BUILD='144';
-const CACHE='johairahs-shell-v144';
+const APP_BUILD='145';
+const CACHE='johairahs-shell-v145';
 const PRODUCT_CUTOUTS='johairahs-verified-product-cutouts-v98';
 const SCRIPTS='johairahs-scripts-v81';
 const PRODUCT_PHOTOS='johairahs-product-images-v81';
@@ -57,7 +57,7 @@ const STATIC=[
  '/ui-refinement-v26.css?v=26','/workflow-ui-v27.css?v=27','/public-proposal-v28.css?v=28','/ui-v30.css?v=30',
  '/catalog-uniform-v31.css?v=31','/ui-integration-v32.css?v=43','/catalog-photo-v33.css?v=33','/chatgpt-readiness-v35.css?v=35',
  '/catalog-full-image-v36.css?v=36','/catalog-image-v37.css?v=38','/config.js','/free-ai-mode.js?v=34',
- '/workspace-v104.mjs?v=105','/workspace-v104.css?v=106','/gcash-overview-v106.mjs?v=140','/gcash-v103.js?v=144','/offline-gcash-v134.mjs','/gcash-v103.css?v=124','/gcash-setup.html','/offline-evidence-v68.mjs?v=134','/offline-catalog-v134.mjs','/app.js?v=144','/product-assist.js?v=89','/automatic-search-quality.js?v=22','/automatic-public-images.js?v=81','/workflow-ui-v27.js?v=27',
+ '/workspace-v104.mjs?v=105','/workspace-v104.css?v=106','/gcash-overview-v106.mjs?v=140','/gcash-v103.js?v=145','/offline-gcash-v134.mjs','/gcash-v103.css?v=124','/gcash-setup.html','/offline-evidence-v68.mjs?v=134','/offline-catalog-v134.mjs','/app.js?v=145','/product-assist.js?v=89','/automatic-search-quality.js?v=22','/automatic-public-images.js?v=81','/workflow-ui-v27.js?v=27',
  '/smart-search-v30.js?v=30','/catalog-photo-lightbox-v33.js?v=33','/chatgpt-readiness-v35.js?v=35',
  '/product-image-ai-v37.js?v=38','/icon-192.png','/icon-512.png','/product-tools.js','/product-tools.js?v=102','/product-photo-recovery-v70.mjs','/product-photo-quality-v68.mjs','/photo-recovery-v70.css?v=70',
  '/catalog-tools.js','/catalog-tools.js?v=100','/smart-operations-v62.mjs','/smart-packaging-v63.mjs','/catalog-smart-v61.mjs','/avatar-crop.js','/product-assist.js','/scan-assist.js','/brand-directory-v57.js',
@@ -92,12 +92,13 @@ self.addEventListener('fetch',event=>{
      return response;
     }catch{return null;}
    };
-   if(saved){
-    event.waitUntil(revalidate());
-    return saved;
-   }
+   // Prefer the current application online, but retain offline startup.
    const live=await revalidate();
-   return live||new Response('The application is temporarily unavailable. Reconnect and reload.',{
+   if(live?.ok&&/text\/html/i.test(live.headers.get('content-type')||'')){
+    const content=await live.clone().text();
+    if(content.includes('name="app-build"')&&content.includes('id="app"'))return live;
+   }
+   return saved||live||new Response('The application is temporarily unavailable. Reconnect and reload.',{
     status:503,headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'}
    });
   })());return;

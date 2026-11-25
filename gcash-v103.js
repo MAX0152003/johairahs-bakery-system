@@ -382,7 +382,7 @@ export function gcashPopupPresentation(result){
 
 // History imports are from the OWNER's own receiving-account history, never a customer's sent receipt.
 export function historyImportMarkup(){
- return '<details class="gc-owner" id="gcRecordPanel" open><summary>Upload transaction history</summary><p class="muted">Upload your receiving GCash account history. Incoming transactions only.</p><div class="gc-actions gc-import-actions"><label class="btn outline">Upload file<input type="file" id="gcHistoryFiles" accept=".csv,.txt,.pdf,text/csv,text/plain,application/pdf" multiple hidden></label><label class="btn outline">Upload picture<input type="file" id="gcHistoryPhotos" accept="image/*" multiple hidden></label></div><small class="muted">CSV, TXT, PDF or photos · Up to 10 files, 15 MB each.</small><div id="gcImportNotice" role="status" aria-live="polite"></div><div id="gcImportPreview"></div></details>';
+ return '<details class="gc-owner" id="gcRecordPanel" open><summary>Upload transaction history</summary><p class="muted">Upload your receiving GCash account history. Incoming transactions only.</p><div class="gc-actions gc-import-actions"><label class="btn outline">Upload file<input type="file" id="gcHistoryFiles" accept=".csv,.txt,.pdf,text/csv,text/plain,application/pdf" multiple hidden></label><label class="btn outline">Upload picture<input type="file" id="gcHistoryPhotos" accept="image/*" multiple hidden></label></div><small class="muted">CSV, TXT, PDF or photos · Up to 10 files, 15 MB each. · Importer V145</small><div id="gcImportNotice" role="status" aria-live="polite"></div><div id="gcImportPreview"></div></details>';
 }
 function historyDelimited(text,sep){
  const rows=[];let row=[],cell='',quote=false;
@@ -501,7 +501,7 @@ export function reconcileHistoryRows(rows){
  }
  return {rows:[...byRef.values()],conflicts:[...conflicts],duplicates:Math.max(0,rows.length-byRef.size-conflicts.size)};
 }
-export function parseGCashStatement(pages){
+export function parseGCashStatement(pages,alternateText=null){
  const lines=pages.flatMap(items=>{
   const groups=[];
   for(const i of items.filter(i=>typeof i.str==='string'&&i.str.trim()&&Number.isFinite(i.transform?.[4])&&Number.isFinite(i.transform?.[5])).sort((a,b)=>b.transform[5]-a.transform[5]||a.transform[4]-b.transform[4])){
@@ -509,8 +509,12 @@ export function parseGCashStatement(pages){
   }
   return groups.map(g=>g.items.sort((a,b)=>a.transform[4]-b.transform[4]).map(i=>i.str.trim()).join(' '));
  });
- const text=lines.join('\n').replace(/\u00a0/g,' ').replace(/\s+/g,' ').trim();
- const recognized=/GCash\s+Transaction\s+History/i.test(text)||(/Date\s+and\s+Time/i.test(text)&&/Reference\s*No\.?/i.test(text)&&/Debit\s+Credit\s+Balance/i.test(text));
+ const text=(alternateText??lines.join('\n')).normalize('NFKC').replace(/[\u200B-\u200D\uFEFF]/g,'').replace(/[\u2010-\u2015\u2212]/g,'-').replace(/\s+/g,' ').trim()
+  .replace(/S\s*T\s*A\s*R\s*T\s*I\s*N\s*G\s+B\s*A\s*L\s*A\s*N\s*C\s*E/gi,'STARTING BALANCE')
+  .replace(/E\s*N\s*D\s*I\s*N\s*G\s+B\s*A\s*L\s*A\s*N\s*C\s*E/gi,'ENDING BALANCE')
+  .replace(/T\s*O\s*T\s*A\s*L\s+D\s*E\s*B\s*I\s*T/gi,'Total Debit')
+  .replace(/T\s*O\s*T\s*A\s*L\s+C\s*R\s*E\s*D\s*I\s*T/gi,'Total Credit');
+ const recognized=/GCash\s+Transaction\s+History/i.test(text)||(/Date\s+and\s+Time/i.test(text)&&/Reference\s*No\.?/i.test(text)&&/Debit\s+Credit\s+Balance/i.test(text))||(/STARTING\s+BALANCE/i.test(text)&&/ENDING\s+BALANCE/i.test(text)&&/Total\s+Debit/i.test(text)&&/Total\s+Credit/i.test(text));
  if(!recognized)return null;
  const failure=reason=>({rows:[],skipped:0,incomplete:1,warning:'GCash statement recognized, but reconciliation failed: '+reason+'. No records were made available for saving.'});
  const value='([0-9][0-9,]*\\.\\d{2})';const cents=s=>Math.round(Number(s.replace(/,/g,''))*100);
@@ -534,11 +538,29 @@ export function parseGCashStatement(pages){
  if(!dates.length||balance!==ending||credit!==totalCredit||debit!==totalDebit||opening+credit-debit!==ending)return failure('printed totals do not match all transaction rows');
  return {rows,skipped,incomplete:0};
 }
+export function statementTextVariants(pages){
+ const ordered=pages.map(items=>items.map(i=>typeof i.str==='string'?i.str:'').join(' ')).join('\n');
+ const reconstructed=pages.map(items=>{
+  const rows=[];
+  for(const i of items.filter(i=>typeof i.str==='string'&&i.str.trim()&&Number.isFinite(i.transform?.[4])&&Number.isFinite(i.transform?.[5])).sort((a,b)=>b.transform[5]-a.transform[5]||a.transform[4]-b.transform[4])){
+   const y=i.transform[5];let r=rows.findLast(r=>Math.abs(r.y-y)<=Math.min(4,Math.max(1.8,Math.abs(i.height||i.transform[3]||6)*.45)));
+   if(!r){r={y,items:[]};rows.push(r);}r.items.push(i);
+  }
+  return rows.map(r=>{let out='',end=null;for(const i of r.items.sort((a,b)=>a.transform[4]-b.transform[4])){
+   const x=i.transform[4],gap=end===null?0:x-end,threshold=Math.max(.8,Math.abs(i.height||i.transform[3]||6)*.14);
+   if(end!==null&&gap>threshold&&!/\s$/.test(out)&&!/^\s/.test(i.str))out+=' ';
+   out+=i.str;end=x+(Number(i.width)||0);
+  }return out;}).join('\n');
+ }).join('\n');
+ return [reconstructed,ordered];
+}
 async function historyFileText(file,readImage){
  const name=file.name.toLowerCase();
- if(file.type.startsWith('image/')||/\.(png|jpe?g|webp|heic|heif|bmp|avif)$/i.test(name))return [await readImage(await receiptImage(file))];
- if(/\.(csv|txt)$/.test(name)||['text/csv','text/plain'].includes(file.type))return [await file.text()];
- if(name.endsWith('.pdf')||file.type==='application/pdf'){
+ const signature=new TextDecoder().decode(await file.slice(0,8).arrayBuffer());
+ const isPdf=signature.startsWith('%PDF-')||name.endsWith('.pdf')||file.type==='application/pdf';
+ if(!isPdf&&(file.type.startsWith('image/')||/\.(png|jpe?g|webp|heic|heif|bmp|avif)$/i.test(name)))return [await readImage(await receiptImage(file))];
+ if(!isPdf&&(/\.(csv|txt)$/.test(name)||['text/csv','text/plain'].includes(file.type)))return [await file.text()];
+ if(isPdf){
   // PDF.js runs in the browser. Document bytes stay on the device.
   const pdfjs=await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.mjs');
   pdfjs.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.mjs';
@@ -554,9 +576,26 @@ async function historyFileText(file,readImage){
     if(text.trim().length<40){const unit=page.getViewport({scale:1}),view=page.getViewport({scale:Math.min(1.5,2600/Math.max(unit.width,unit.height))}),canvas=document.createElement('canvas');canvas.width=Math.ceil(view.width);canvas.height=Math.ceil(view.height);await page.render({canvasContext:canvas.getContext('2d'),viewport:view}).promise;text=await readImage(canvas);canvas.width=canvas.height=1;}
     pages.push(text);page.cleanup();
    }
-   const statement=parseGCashStatement(geometry);
-   if(statement)return [statement];
-   return pages;
+   const variants=[parseGCashStatement(geometry),...statementTextVariants(geometry).map(t=>parseGCashStatement([],t)),parseGCashStatement([],pages.join('\n'))];
+   const good=variants.find(r=>r&&!r.warning);
+   if(good)return [good];
+   // OCR fallback for PDFs whose embedded text is incomplete or reordered. Keep the
+   // file on-device, and never permit an unreconciled statement to become claimable.
+   const likelyStatement=variants.some(Boolean)||/gcash|transaction.?history|statement/i.test(name)||geometry.flat().some(i=>/balance|credit|debit/i.test(i.str||''));
+   if(likelyStatement||variants.every(v=>!v)){
+    const ocrPages=[];
+    for(let i=1;i<=pdf.numPages;i++){
+     const page=await pdf.getPage(i),unit=page.getViewport({scale:1}),view=page.getViewport({scale:Math.min(2.7,2600/Math.max(unit.width,unit.height))}),canvas=document.createElement('canvas');
+     canvas.width=Math.ceil(view.width);canvas.height=Math.ceil(view.height);
+     try{await page.render({canvasContext:canvas.getContext('2d'),viewport:view}).promise;ocrPages.push(await readImage(canvas));}finally{canvas.width=canvas.height=1;page.cleanup();}
+    }
+    const ocr=parseGCashStatement([],ocrPages.join('\n'));
+    if(ocr&&!ocr.warning)return [ocr];
+    if(likelyStatement||ocr)return [variants.find(r=>r?.warning)||ocr||{rows:[],skipped:0,incomplete:1,warning:'Statement columns could not be reconciled. Use the CSV export or official history text instead.'}];
+   }
+   const fallback=pages.map(t=>parseIncomingHistory(t));
+   if(fallback.some(r=>r.rows.length))return fallback;
+   return [{rows:[],skipped:0,incomplete:1,warning:'PDF read, but no verified table or incoming payment could be reconstructed. Use CSV or a clearer statement.'}];
   }finally{await pdf.destroy()}
  }
  throw Error('Unsupported file. Use CSV, TXT, PDF or a picture.');
@@ -606,13 +645,13 @@ function mountHistoryImporter({root,get,rpc,refresh}){
   try{
    for(let i=0;i<files.length;i++){
     if(!root.isConnected)break;
-    notice('Analyzing '+(i+1)+' of '+files.length+'…');
+    notice('V145 · Analyzing '+(i+1)+' of '+files.length+'…');
     try{for(const t of await historyFileText(files[i],readImage)){const r=typeof t==='string'?parseIncomingHistory(t):t;all.push(...r.rows);skipped+=r.skipped;incomplete+=r.incomplete;if(r.warning)errors.push(r.warning);}}
     catch(e){errors.push(files[i].name+': '+String(e.message||'Unable to read').slice(0,130));}
    }
    const r=reconcileHistoryRows(all);if(r.rows.length>100){notice('More than 100 transactions detected. Split the history into smaller files.');return;}
-   draft=r.rows.map(x=>({...x,selected:!x.statement,done:false}));
-   notice(draft.length+' incoming records ready for review · '+peso(draft.reduce((n,r)=>n+money(r.amount),0))+' total credit · '+skipped+' non-incoming or unknown · '+incomplete+' incomplete · '+r.conflicts.length+' conflicting references excluded.'+(errors.length?' '+errors.join(' | '):'')+(!draft.length?' Upload history containing reference, exact amount and date/time.':''));
+   draft=r.rows.map(x=>({...x,selected:false,done:false}));
+   notice('V145 · '+draft.length+' incoming records ready for review · '+peso(draft.reduce((n,r)=>n+money(r.amount),0))+' total credit · '+skipped+' non-incoming or unknown · '+incomplete+' incomplete · '+r.conflicts.length+' conflicting references excluded.'+(errors.length?' '+errors.join(' | '):'')+(!draft.length?' Upload history containing reference, exact amount and date/time.':''));
   }finally{busyImport=false;render();}
  }
  get('gcHistoryFiles').onchange=upload;get('gcHistoryPhotos').onchange=upload;
