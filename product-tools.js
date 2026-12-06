@@ -1,4 +1,5 @@
 import {cleanRetailerLayout,neutralStudioGradient} from './catalog-artwork-v172.mjs';
+import {safeMarginCrop} from './catalog-zoom-v173.mjs';
 import {inspectCutout} from './cutout-integrity-v170.mjs';
 /** Shared product validation, matching, and on-device photo preparation. No AI service or secret key needed. */
 export const digitsOnly=value=>/^\d+$/.test(String(value||'').trim());
@@ -557,6 +558,10 @@ export function checkedCatalogPixels(input,w,h,profile=''){
  }
  return check;
 }
+export function catalogDisplayPixels(input,w,h,profile=''){
+ const result=checkedCatalogPixels(input,w,h,profile);
+ return result.ok?result:(profile?result:safeMarginCrop(input,w,h)||result);
+}
 export async function prepareOnlineCatalogPhoto(blob,profile=''){
  let bitmap,objectUrl;
  try{
@@ -571,7 +576,7 @@ export async function prepareOnlineCatalogPhoto(blob,profile=''){
   const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
   const ctx=canvas.getContext('2d',{willReadFrequently:true});if(!ctx)return null;
   ctx.drawImage(bitmap,0,0,w,h);
-  const result=checkedCatalogPixels(ctx.getImageData(0,0,w,h).data,w,h,profile);
+  const result=catalogDisplayPixels(ctx.getImageData(0,0,w,h).data,w,h,profile);
   if(!result.ok)return null;
   canvas.width=result.width;canvas.height=result.height;
   canvas.getContext('2d').putImageData(new ImageData(result.pixels,result.width,result.height),0,0);

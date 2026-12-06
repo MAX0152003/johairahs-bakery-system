@@ -68,18 +68,18 @@ async function cutoutProductImage(bytes,profile=''){
  if(processing>=3)throw Error('Photo queue busy');
  processing++;
  try{
-  const {checkedCatalogPixels}=await import('../product-tools.js');
+  const {catalogDisplayPixels}=await import('../product-tools.js');
   const {data,info}=await sharp(bytes,{limitInputPixels:20000000,failOn:'error'}).rotate().resize({width:720,height:720,fit:'inside',withoutEnlargement:true}).ensureAlpha().raw().toBuffer({resolveWithObject:true});
-  const result=checkedCatalogPixels(data,info.width,info.height,profile);
+  const result=catalogDisplayPixels(data,info.width,info.height,profile);
   if(!result.ok)return null;
   const png=await sharp(Buffer.from(result.pixels),{raw:{width:result.width,height:result.height,channels:4}}).png({compressionLevel:8}).toBuffer();
-  return {bytes:png,type:'image/png',cutout:true};
+  return {bytes:png,type:'image/png',cutout:true,cropOnly:!!result.cropOnly};
  }finally{processing--}
 }
 function send(res,entry){
  res.statusCode=200;res.setHeader('Content-Type',entry.type);res.setHeader('Cache-Control',entry.cutout?'public, max-age=86400':'public, max-age=300');
  res.setHeader('X-Content-Type-Options','nosniff');
- if(entry.cutout)res.setHeader('X-Product-Cutout','transparent');
+ if(entry.cutout)res.setHeader('X-Product-Cutout',entry.cropOnly?'normalized':'transparent');
  return res.end(entry.bytes);
 }
 module.exports=async(req,res)=>{
@@ -99,7 +99,7 @@ module.exports=async(req,res)=>{
  const profile=catalogRepairProfile(url.href);
  const {requiresOriginalPhoto}=await import('../cutout-integrity-v170.mjs');
  if(wantsCutout&&requiresOriginalPhoto(url.href))return reply(422,'Original photo protected');
- const key=(wantsCutout?'cutout-integrity-v172:':'original:')+url.href,existing=cache.get(key);
+ const key=(wantsCutout?'cutout-integrity-v173:':'original:')+url.href,existing=cache.get(key);
  if(existing&&existing.expires>Date.now())return send(res,existing);
  try{
   const rawKey='original:'+url.href;

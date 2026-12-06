@@ -1,0 +1,6 @@
+/* V173: consistent display footprint. Real product bounds are normalized before display. */
+.catalog-owner-page .owner-product-grid .owner-product-tile .owner-product-photo{padding:2px!important}
+.catalog-owner-page .owner-product-grid .owner-product-tile .owner-product-photo img.item-photo{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;object-position:center!important}
+.staff-catalog-page .staff-product-grid .staff-product-tile .store-product-visual{padding:2px!important}
+:is(.catalog-owner-page,.staff-catalog-page,.product-detail-dialog) img.photo-crop-only{filter:none!important;mix-blend-mode:multiply!important}
+:is(.catalog-owner-page,.staff-catalog-page) [data-catalog-photo].photo-empty{font-size:10px!important;line-height:1.3!important;text-align:center!important;color:#887c6d!important;overflow-wrap:anywhere;display:grid!important;place-items:center!important}
