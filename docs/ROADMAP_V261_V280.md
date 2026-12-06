@@ -2,3 +2,6 @@
 
 ## V261–V265
 Shared warm neutral/green tokens, compact controls, safe-area shell, concise header/footer, and dialog/form geometry. Existing navigation roles and business rules retained.
+
+## V266–V270
+Compact admin KPIs and links, selectable owner catalog list/grid, swipeable category filters, simplified lookup/scanner labels, responsive detail sheets and product editor. Existing image sources and price/merge controls preserved.
