@@ -1,0 +1,12 @@
+/* Phase 2: compact responsive controls; preserve photo cutout and catalog rail rules. */
+:root{--jhb-focus:#2b7450;--jhb-control:44px;--jhb-space:10px}
+.shell .content{min-width:0;max-width:100%}.shell .panel,.shell .grid2>*{min-width:0}
+.shell .btn:focus-visible,.shell .nav-link:focus-visible,.shell .quick-nav-item:focus-visible,.shell .catalog-show-all:focus-visible,.receipt-editor-v185 button:focus-visible{outline:2px solid var(--jhb-focus);outline-offset:3px}
+.jhb-scan-switch{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.jhb-scan-switch .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:var(--jhb-control);white-space:normal;line-height:1.2}
+.jhb-scan-switch .jhb-icon{width:18px;height:18px;flex:none}
+.checkout-v245 .qtyrow{gap:8px;flex:none}.checkout-v245 .qtyrow button{min-width:44px;min-height:44px;border-radius:12px}.checkout-balance{display:block;margin:10px 0;color:#286345;font-weight:650;font-variant-numeric:tabular-nums}
+.checkout-v245 .cartline{gap:10px;min-width:0}.checkout-v245 .cartline>div:first-child{min-width:0;overflow-wrap:anywhere}
+.catalog-rail-heading h3{min-width:0;overflow-wrap:anywhere}.catalog-show-all{min-height:44px}
+.receipt-editor-v185 [data-compare][aria-pressed=true]{background:#493425;color:#fff}
+@media(max-width:600px){.jhb-scan-switch{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,100px),1fr))}.jhb-scan-switch .btn{font-size:12px;padding:8px 5px}.checkout-v245 .qtyrow{gap:5px}.checkout-v245 .qtyrow button{min-width:42px}.shell .ops-kpi{min-width:0}.shell .ops-link small{line-height:1.3}}
+@media(prefers-reduced-motion:reduce){.jhb-scan-switch button,.checkout-v245 button{transition:none!important;scroll-behavior:auto!important}}
