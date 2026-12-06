@@ -7,3 +7,6 @@ Compact shared controls/focus styles, scanner mode shortcuts to isolated existin
 
 ## V246–250
 Supplier receipt image adjustment uses separate OCR image, preserving original attachment; duplicate invoice warnings before draft and posting, not an atomic cross-device constraint. Purchase budget from latest posted unit costs, 7-day expiry urgency, synced bakery waste rate and estimated contribution. Existing verified packaging and forecasts retained. Multi-page PDF OCR and customer preorders not implemented; no speculative posting or ingredient deduction.
+
+## V251–255
+Offline snapshot structural validation (duplicate IDs, missing name/invalid price), preserve prior owner data on partial sync, proactively warm images only if enough browser space, manual persistent-storage request, async image decoding. GCash UI guard requires online exact integer amount from server and explicit manual receiving-account confirmation when not verified; authoritative RPC unchanged. Owner-initiated AES-GCM encrypted catalog export with PBKDF2 passphrase, local integrity verification; no full database restore or unattended backup. No private data exported beyond selected catalog fields.
