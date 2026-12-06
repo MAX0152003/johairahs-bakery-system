@@ -1,5 +1,7 @@
 // Local computer vision; original photos and approved catalog records are never altered.
 import {analyzePhotoBounds} from './photo-analyzer-v196.mjs';
+import {revisedPhotoUrl} from './catalog-photo-revision-v177.mjs?v=19502';
+import {requiresOriginalPhoto} from './cutout-integrity-v170.mjs';
 export const SMARTCROP_URL='https://esm.sh/smartcrop@2.0.5?bundle';
 export const BARCODE_WASM_URL='https://cdn.jsdelivr.net/npm/zxing-wasm@3.1.8/dist/reader/zxing_reader.wasm';
 let smartcropPromise;
@@ -66,21 +68,25 @@ export function clearPhotoFingerprints(){remembered.clear()}
 export async function findCachedPhotoMatches(file,products,current=()=>true){
  if(typeof caches==='undefined'||!current())return [];
  const target=await fingerprint(file);if(!target)return [];
- const cache=await caches.open('johairahs-product-images-v81').catch(()=>null);if(!cache)return [];
+ const cache=await caches.open('johairahs-product-images-v81').catch(()=>null),cutouts=await caches.open('johairahs-verified-product-cutouts-v181').catch(()=>null);if(!cache&&!cutouts)return [];
  const hits=[],deadline=Date.now()+2200;
  for(const p of products.slice(0,250)){
   if(!current()||Date.now()>deadline)break;
   if(!p?.id||p.active===false||p.merged_into||!/^https:\/\//i.test(p.image_url||''))continue;
-  const key=p.image_url;let value=remembered.get(key);
-  if(!value){const response=await cache.match(key,{ignoreVary:true}).catch(()=>null);if(!response?.ok||response.type==='opaque')continue;const blob=await response.blob().catch(()=>null);value=await fingerprint(blob);if(value){if(remembered.size>=300)remembered.delete(remembered.keys().next().value);remembered.set(key,value);}}
+  const key=revisedPhotoUrl(p.image_url,p);let value=remembered.get(key);
+  if(!value){let response=null;
+   if(cutouts&&!requiresOriginalPhoto(p.image_url))response=await cutouts.match(location.origin+'/__integrity_product_cutout_v196__/'+encodeURIComponent(key)).catch(()=>null);
+   // A locked image's stale original cannot stand in for its current revision.
+   if(!response?.ok&&!p.image_url_locked&&cache)response=await cache.match(p.image_url,{ignoreVary:true}).catch(()=>null);
+   if(!response?.ok||response.type==='opaque')continue;const blob=await response.blob().catch(()=>null);value=await fingerprint(blob);if(value){if(remembered.size>=300)remembered.delete(remembered.keys().next().value);remembered.set(key,value);}}
   const score=fingerprintSimilarity(target,value);if(score>=.86)hits.push({id:String(p.id),score});
  }
  return hits.sort((a,b)=>b.score-a.score).slice(0,5);
 }
-export async function wasmBarcodePhoto(file){
+export async function wasmBarcodePhoto(file,{timeoutMs=6500}={}){
  if(!file?.type?.startsWith('image/')||file.size>12000000||typeof Worker==='undefined'||navigator.connection?.saveData)return '';
  return new Promise(resolve=>{
   let worker,timer,done=false;const finish=value=>{if(done)return;done=true;clearTimeout(timer);worker?.terminate();resolve(value||'')};
-  try{worker=new Worker('/barcode-worker-v210.mjs',{type:'module'});worker.onmessage=e=>finish(e.data?.code);worker.onerror=()=>finish('');timer=setTimeout(()=>finish(''),6500);worker.postMessage(file);}catch{finish('')}
+  try{worker=new Worker('/barcode-worker-v210.mjs',{type:'module'});worker.onmessage=e=>finish(e.data?.code);worker.onerror=()=>finish('');timer=setTimeout(()=>finish(''),Math.max(1000,Math.min(30000,Number(timeoutMs)||6500)));worker.postMessage(file);}catch{finish('')}
  });
 }

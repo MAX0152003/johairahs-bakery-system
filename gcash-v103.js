@@ -1,9 +1,9 @@
-import {automaticReceiptOCR} from './advanced-ai-ui-v205.mjs?v=210';
+import {automaticReceiptOCR} from './advanced-ai-ui-v205.mjs?v=211';
 import {editReceipt} from './receipt-editor-v185.mjs?v=195';
 import {saveReceiptSnapshot,readReceiptSnapshot} from './offline-resilience-v184.mjs';
 import {uiIcon} from './ui-icons-v182.mjs';
 import {receiptVisualSignature} from './business-intelligence-v168.mjs';
-import {captureReceipt, receiptImage, receiptReader} from './receipt-media-v126.mjs?v=210';
+import {captureReceipt, receiptImage, receiptReader} from './receipt-media-v126.mjs?v=211';
 import {saveGCashDraft,listGCashDrafts,removeGCashDraft,minimalGCashDraft} from './offline-gcash-v134.mjs';
 
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

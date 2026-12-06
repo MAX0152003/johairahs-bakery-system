@@ -69,7 +69,7 @@ export async function enhancedReceiptText(reader,canvas){
  }
  if(receiptTextScore(best)<35){
   try{const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
-   const {automaticReceiptOCR}=await import('./advanced-ai-ui-v205.mjs?v=210');
+   const {automaticReceiptOCR}=await import('./advanced-ai-ui-v205.mjs?v=211');
    const raw=await automaticReceiptOCR(blob);if(receiptTextScore(raw)>receiptTextScore(best))best=raw;
   }catch{}
  }
