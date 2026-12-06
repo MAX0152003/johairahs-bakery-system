@@ -37,3 +37,25 @@ export function receiptQuality(p,w,h){
  return {brightness,contrast,detail,hint:brightness<65?'Dark image — improve lighting.':contrast<18?'Low contrast — use the clarity filter or retake.':detail<3?'Limited visible detail — check that small text is sharp.':'Check that the full reference, amount and date are visible.'};
 }
 export function enhanceReceiptPixels(p){const out=new Uint8ClampedArray(p);for(let i=0;i<out.length;i+=4){const v=.299*p[i]+.587*p[i+1]+.114*p[i+2],q=clamp((v-128)*1.25+138,0,255);out[i]=out[i+1]=out[i+2]=q;}return out;}
+
+// Suggest only high-contrast light document boundaries against a dark surround.
+// No automatic crop is applied and no text contents are interpreted.
+export function suggestDocumentCorners(p,w,h){
+ if(w<30||h<30||p.length!==w*h*4||w*h>1000000)return null;
+ const light=i=>p[i*4]*.299+p[i*4+1]*.587+p[i*4+2]*.114;
+ const border=[];for(let x=0;x<w;x++)border.push(light(x),light((h-1)*w+x));for(let y=1;y<h-1;y++)border.push(light(y*w),light(y*w+w-1));
+ border.sort((a,b)=>a-b);if(border[Math.floor(border.length*.85)]>145)return null;
+ const threshold=Math.max(165,border[Math.floor(border.length/2)]+55);
+ const seen=new Uint8Array(w*h),queue=new Int32Array(w*h);let largest=null;
+ for(let i=0;i<w*h;i++){
+  if(seen[i]||light(i)<threshold)continue;let start=0,end=1;queue[0]=i;seen[i]=1;let extremes=[null,null,null,null],scores=[Infinity,-Infinity,-Infinity,Infinity];
+  while(start<end){const v=queue[start++],x=v%w,y=Math.floor(v/w),q={x:x/(w-1),y:y/(h-1)},s=[q.x+q.y,q.x-q.y,q.x+q.y,q.x-q.y];
+   for(let k=0;k<4;k++)if((k===0||k===3)?s[k]<scores[k]:s[k]>scores[k]){scores[k]=s[k];extremes[k]=q;}
+   for(const n of [x>0?v-1:-1,x<w-1?v+1:-1,y>0?v-w:-1,y<h-1?v+w:-1])if(n>=0&&!seen[n]&&light(n)>=threshold){seen[n]=1;queue[end++]=n;}
+  }
+  if(!largest||end>largest.count)largest={count:end,points:extremes};
+ }
+ if(!largest||largest.count<w*h*.18||largest.count>w*h*.91||!validCorners(largest.points))return null;
+ if(largest.points.some(q=>q.x<.005||q.y<.005||q.x>.995||q.y>.995))return null;
+ return largest.points;
+}

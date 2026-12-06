@@ -1783,7 +1783,7 @@ function lookupResults(){
  const inferred=state.externalQuery===state.search.trim()?state.externalResults.map(approvedProductForPublicReference).filter(Boolean):[];
  const approvedProducts=[...new Map([...searchProducts(),...inferred].filter(Boolean).map(p=>[p.id,p])).values()];
  const similar=approvedProducts.length?[]:similarProducts(state.search,state.products);
- const suggestions=similar.length?'<div class="jhb-similar"><small>Similar product names — select to check the exact size and variant.</small><div>'+similar.map(p=>'<button type="button" class="btn outline small" data-grocery-search="'+html(p.name+' '+(p.pack_size||''))+'">'+html(p.name+' '+(p.pack_size||''))+'</button>').join('')+'</div></div>':'';
+ const suggestions=similar.length?'<div class="jhb-similar"><small>Similar product names — select to check the exact size and variant.</small><div>'+similar.map(p=>'<button type="button" class="btn outline small" data-similar-product="'+html(p.id)+'">'+html(p.name+' '+(p.pack_size||''))+'</button>').join('')+'</div></div>':'';
  const rows=approvedProducts.map(p=>({score:scoreProduct(p,state.search),store:true,html:resultCards([p])}));
  if(state.externalQuery===state.search.trim()){
   state.externalResults.forEach((p,i)=>{
@@ -2265,12 +2265,12 @@ function bindOfflineReadiness(){
    const urls=products.map(p=>p.image_url).filter(x=>typeof x==='string'&&x.startsWith('https://'));
    const cache=await caches.open('johairahs-product-images-v81');
    const saved=new Set((await cache.keys()).map(r=>r.url));
-   const cutout=await caches.open('johairahs-verified-product-cutouts-v181');const processed=[];for(const req of await cutout.keys()){try{const value=decodeURIComponent(new URL(req.url).pathname.split('/').pop());if(value.startsWith('https://'))processed.push(value.split('#')[0]);}catch{}}const audit=cacheAudit(products,{originals:[...saved],processed,backupUrl:ownerPhotoBackupUrl});const count=readinessCounts(products,saved),health=catalogHealth(products);const durable=await readCatalogSnapshot(uid).catch(()=>null);
+   const cutout=await caches.open('johairahs-verified-product-cutouts-v181');const processed=[];for(const req of await cutout.keys()){try{const value=decodeURIComponent(new URL(req.url).pathname.split('/').pop());if(value.startsWith('https://'))processed.push(value);}catch{}}const audit=cacheAudit(products,{originals:[...saved],processed,backupUrl:ownerPhotoBackupUrl,revisionUrl:p=>revisedPhotoUrl(p.image_url,p)});const count=readinessCounts(products,saved),health=catalogHealth(products);const durable=await readCatalogSnapshot(uid).catch(()=>null);
    const drafts=owner()?await readReceipts(uid):[];const estimates=await listEstimateDrafts(uid);const counts=owner()?await listStockCounts(uid):[];
    const storage=await navigator.storage?.persisted?.().catch(()=>false);const quota=await navigator.storage?.estimate?.().catch(()=>null);
    if(!host.isConnected||uid!==state.user?.id)return;
    const gcashDrafts=await listGCashDrafts(uid).catch(()=>[]);if(!host.isConnected||uid!==state.user?.id)return;const pending=offlineSales().length+drafts.length+estimates.length+counts.length+gcashDrafts.length;
-   setVisibility(pending,audit.missing>0||audit.unknown>0);
+   setVisibility(pending);
    $('#offlineReadySummary').textContent=audit.cached+'/'+audit.total+' image responses · '+pending+' pending';
    $('#offlineReadyDetails').innerHTML='<div class="jhb-health-grid"><div><b>'+audit.cached+'/'+audit.total+'</b><small>Cached image responses</small></div><div><b>'+audit.missing+'</b><small>No image URL</small></div><div><b>'+audit.backed+'</b><small>Stored owner copies</small></div></div><p class="muted">Catalog: '+count.products+' · Approved prices: '+count.prices+' · Verified barcodes: '+count.barcodes+' · Cached image responses: '+count.images+'/'+count.products+' · Pending cash sales: '+offlineSales().length+' · Pending supplier drafts: '+drafts.length+' · GCash drafts: '+gcashDrafts.length+' · Pending estimates: '+estimates.length+' · Pending stock counts: '+counts.length+'</p><p class="muted">Persistent catalog: '+(durable?'saved':'not confirmed')+' · Barcode engine: '+(offlineEngineState.barcode?'checked this session':'not checked')+' · Receipt OCR: '+(offlineEngineState.ocr?'checked this session':'not checked')+'</p>'+(owner()?'<p class="muted">Catalog audit: '+health.missingPhoto+' missing image URL · '+health.missingBrand+' missing brand · '+health.missingPack+' missing size · '+health.missingBarcode+' missing/invalid barcode · '+health.duplicateGroups+' repeated GTIN group(s). Review before merging.</p>':'')+'<p class="muted">Browser storage: '+(storage?'persistent granted':'may be cleared')+' · '+(quota?.quota?Math.round((quota.usage||0)/quota.quota*100)+'% of browser quota used':'storage quota unknown')+' · Photos and prices may be incomplete or outdated. Live GCash verification requires internet.</p>';
   }catch{if(host.isConnected){setVisibility(0,true);$('#offlineReadySummary').textContent='Local storage unavailable';}}
@@ -3289,6 +3289,7 @@ $('#cameraScan')?.addEventListener('click',scanCamera);
 
  
  document.querySelectorAll('[data-aisearch]').forEach(b=>b.onclick=()=>{state.search=b.dataset.aisearch;state.lookup=null;render();schedulePublicSearch(state.search,true)});
+ document.querySelectorAll('[data-similar-product]').forEach(button=>button.onclick=()=>{const p=productBy(button.dataset.similarProduct);if(!p||p.active===false)return;state.search=p.barcode||p.name;state.lookup=null;state.referenceIndex=null;state.staffEstimate=null;render();schedulePublicSearch(state.search,true)});
  document.querySelectorAll('[data-grocery-search]').forEach(button=>button.onclick=()=>{
  state.search=button.dataset.grocerySearch;
  state.lookup=null;state.referenceIndex=null;state.staffEstimate=null;

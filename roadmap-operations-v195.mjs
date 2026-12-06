@@ -10,10 +10,10 @@ export function similarProducts(query,products,limit=5){
  changed=words.filter(w=>!tokens.includes(w)).length;result.push({p,score:changed});}
  return result.sort((a,b)=>a.score-b.score||String(a.p.name).localeCompare(String(b.p.name))).slice(0,limit).map(r=>r.p);
 }
-export function cacheAudit(products,{originals=[],processed=[],backupUrl=()=>''}={}){
+export function cacheAudit(products,{originals=[],processed=[],backupUrl=()=>'',revisionUrl=p=>p.image_url}={}){
  const raw=new Set(originals),cut=new Set(processed),rows=activeProducts(products);
  const strip=u=>String(u||'').split('#')[0];
- let cached=0,missing=0,backed=0,unknown=0;for(const p of rows){const source=strip(p.image_url),backup=strip(backupUrl(p));if(backup)backed++;if(!source&&!backup){missing++;continue;}if(raw.has(source)||raw.has(backup)||cut.has(source)||cut.has(backup))cached++;else unknown++;}
+ let cached=0,missing=0,backed=0,unknown=0;for(const p of rows){const source=strip(p.image_url),backup=strip(backupUrl(p));if(backup)backed++;if(!source&&!backup){missing++;continue;}if((source&&raw.has(source))||(backup&&raw.has(backup))||cut.has(String(revisionUrl(p)||''))||(backup&&cut.has(backup)))cached++;else unknown++;}
  return {total:rows.length,cached,missing,backed,unknown};
 }
 export function catalogExport(products,stock,now=new Date()){
@@ -21,4 +21,4 @@ export function catalogExport(products,stock,now=new Date()){
  const ids=new Set(items.map(p=>p.id));return {format:'jhb-catalog-export-v1',exported_at:now.toISOString(),products:items,stock:(stock||[]).filter(s=>ids.has(String(s.product_id))).map(s=>({product_id:String(s.product_id),on_hand:Number(s.on_hand)||0}))};
 }
 export function validateCatalogExport(x){if(x?.format!=='jhb-catalog-export-v1'||!Array.isArray(x.products)||!Array.isArray(x.stock)||!Number.isFinite(Date.parse(x.exported_at)))return false;const ids=new Set();for(const p of x.products){if(!p.id||!p.name||ids.has(p.id)||p.selling_price!==null&&(!Number.isFinite(p.selling_price)||p.selling_price<0))return false;ids.add(p.id);}return x.stock.every(s=>ids.has(s.product_id)&&Number.isFinite(s.on_hand));}
-export function stockAttention(products,stock){const rows=activeProducts(products),map=new Map((stock||[]).map(s=>[s.product_id,Number(s.on_hand)]));return {out:rows.filter(p=>map.get(p.id)===0),low:rows.filter(p=>map.get(p.id)>0&&map.get(p.id)<5),untracked:rows.filter(p=>!map.has(p.id)||!Number.isFinite(map.get(p.id)))};}
+export function stockAttention(products,stock){const rows=activeProducts(products),map=new Map((stock||[]).filter(s=>s.on_hand!==null&&s.on_hand!==''&&Number.isFinite(Number(s.on_hand))).map(s=>[s.product_id,Number(s.on_hand)]));return {out:rows.filter(p=>map.get(p.id)===0),low:rows.filter(p=>map.get(p.id)>0&&map.get(p.id)<5),untracked:rows.filter(p=>!map.has(p.id)||!Number.isFinite(map.get(p.id)))};}

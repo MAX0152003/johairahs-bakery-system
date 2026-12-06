@@ -876,7 +876,8 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
   get('gcRetry').hidden=true;
   const seq=++scanSequence,current=()=>root.isConnected&&seq===scanSequence;verifySequence++;
   const fields=['ref','amount','time','recipientName','recipientNumber','bank','backupRef','traceId','destinationWallet'],submit=verify.querySelector('button');
-  for(const key of fields){verify.elements[key].value='';verify.elements[key].removeAttribute('data-ocr-filled')}
+  for(const k of ['ref','amount','time'])verify.elements[k].oninput=()=>verify.elements[k].removeAttribute('aria-invalid');
+  for(const key of fields){verify.elements[key].value='';verify.elements[key].removeAttribute('data-ocr-filled');verify.elements[key].removeAttribute('aria-invalid')}
   verify.elements.time.required=true;
   get('gcResult').replaceChildren();closeResult();get('gcReceiptDetails').open=false;
   const reader=receiptReader();activeReader=reader;submit.disabled=true;let images;const watch=new MutationObserver(()=>{if(!root.isConnected){reader.stop();watch.disconnect()}});watch.observe(document.body,{childList:true,subtree:true});
@@ -895,7 +896,7 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
    // Start with the user-confirmed image, never a guessed crop. Retain the original for missing fields and duplicate fingerprints.
    try{await collect(images.raw,'11')}catch(error){if(!current())throw error}
    if(!current())return;
-   if(original!==file){const editedReading=mergeReceiptReadings(readings,fields);{let rawOriginal;try{rawOriginal=await receiptImage(original);await collect(rawOriginal,'11');}catch{}finally{if(rawOriginal)rawOriginal.width=rawOriginal.height=1;}}}
+   if(original!==file){{let rawOriginal;try{rawOriginal=await receiptImage(original);await collect(rawOriginal,'11');}catch{}finally{if(rawOriginal)rawOriginal.width=rawOriginal.height=1;}}}
    if(!current())return;
    const initial=mergeReceiptReadings(readings,fields);
    const detailLayout=rawReadings.some(t=>/\btransaction\s+details\b/i.test(t));
@@ -1004,6 +1005,7 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
    
    // Keep optional details compact after scanning; staff can expand whenever needed.
    get('gcReceiptDetails').open=Boolean(f.bank);
+   for(const k of ['ref','amount','time']){const el=verify.elements[k];if(!el.value)el.setAttribute('aria-invalid','true');else el.removeAttribute('aria-invalid');}
    const missing=['ref','amount','time'].filter(k=>!verify.elements[k].value).map(k=>k==='ref'?'reference number':k==='time'?'receipt date/time':'amount');
    status(missing.length?'Check '+missing.join(', ')+': automatic recognition could not confirm the value. Other recognized details are retained.':prefixReview?'GoTyme reference suggested from repeated OCR. Compare the ITO prefix with the original before verification.':!verify.elements.time.value?'Reference and amount ready. Date/time unreadable or conflicting; check the receipt and enter it.':offline?'Reference, amount and date/time ready. Save an unverified draft.':'Receipt details ready. Checking duplicate claim…');
   }catch(error){if(current())status((error.message||'Unable to read image.')+' Retry the scan or enter the details manually.')}

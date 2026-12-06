@@ -17,3 +17,5 @@
 .jhb-export{flex-wrap:wrap;gap:12px}.jhb-export button{min-height:44px}
 @media(max-width:380px){.jhb-health-grid>div{padding:6px}.jhb-health-grid b{font-size:16px}.receipt-editor-v185{padding:10px}}
 @media(prefers-reduced-motion:reduce){.receipt-editor-v185 *{scroll-behavior:auto!important;transition:none!important}}
+
+.gcash-panel input[aria-invalid=true]{outline:2px solid #b84d38;outline-offset:1px}

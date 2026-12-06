@@ -22,3 +22,5 @@ jobs:
           for file in *.mjs; do node --check "$file" || exit 1; done
       - name: Run full regression suite
         run: node --test tests/*.test.cjs tests/*.test.mjs
+      - name: Browser smoke test (synthetic receipt, responsive widths)
+        run: node scripts/browser-smoke-v195.cjs
