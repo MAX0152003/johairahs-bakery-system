@@ -4,7 +4,9 @@ export function basePhotoUrl(value){return String(value||'').replace(/#jhb-photo
 export function photoRevision(value){return String(value||'').match(/#jhb-photo-rev=([a-z0-9]+)$/i)?.[1]||''}
 export function revisedPhotoUrl(url,product){
  const source=basePhotoUrl(url);
- if(!source||!product?.image_url_locked||!product.updated_at)return source;
+ if(!source||!product?.image_url_locked)return source;
+ const saved=String(product.photo_revision||'').replace(/-/g,'');
+ if(/^[a-f0-9]{32}$/i.test(saved))return source.split('#')[0]+'#jhb-photo-rev='+saved;
  const stamp=Date.parse(product.updated_at);if(!Number.isFinite(stamp))return source;
  return source.split('#')[0]+'#jhb-photo-rev='+stamp.toString(36);
 }
@@ -12,4 +14,13 @@ export function approvedPhotoChoice(product,uploaded='',recovered=''){
  const manual=String(product?.image_url||'');
  if(product?.image_url_locked&&manual)return manual;
  return uploaded||manual||recovered||'';
+}
+
+// The database stores the chosen external URL unchanged. Only a matching,
+// owner-locked immutable copy of that exact revision may be used.
+export function matchingPhotoBackupPath(product){
+ if(!product?.image_url_locked||!product.image_url||!product.photo_revision)return '';
+ const path=String(product.image_backup_path||''),parts=path.split('/');
+ if(parts.length!==3||!/^[a-f0-9-]{36}$/i.test(parts[0])||parts[1]!==String(product.id)||parts[2]!=='manual-'+product.photo_revision+'.png')return '';
+ return path;
 }

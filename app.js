@@ -6,12 +6,12 @@ import {workspaceFor,pagesFor,homeFor,operationCounts} from './workspace-v104.mj
 import {gcashPage,mountGCash,captureUnverifiedDraft,restoreUnverifiedDraft} from './gcash-v103.js?v=180';
 import {checkReceiptSize,receiptImage,receiptReader,supplierDraftId,enhancedReceiptText,warmReceiptReader} from './receipt-media-v126.mjs?v=135';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.90.1';
-import {basePhotoUrl,photoRevision,revisedPhotoUrl,approvedPhotoChoice} from './catalog-photo-revision-v177.mjs';
-import {validGtin, barcodeEquivalent, canonicalPack, verifyCandidate, prepareProductPhoto, prepareOnlineCatalogPhoto, catalogRepairProfile} from './product-tools.js?v=179';
+import {basePhotoUrl,photoRevision,revisedPhotoUrl,approvedPhotoChoice,matchingPhotoBackupPath} from './catalog-photo-revision-v177.mjs';
+import {validGtin, barcodeEquivalent, canonicalPack, verifyCandidate, prepareProductPhoto, prepareOnlineCatalogPhoto, catalogRepairProfile} from './product-tools.js?v=181';
 import {CATEGORY_ORDER,categoryOf,groupCatalog,suggestCategory,bestCatalogDisplay} from './catalog-tools.js?v=168';
 import {cropAvatar} from './avatar-crop.js';
 import {addReferenceEvidence, extractPack, fetchReferenceDetails, referencePrice, referencePriceDate, resolveImageLink, safeReferenceUrl, safeRetailProductImage, searchPublicProducts,cachedPublicResults} from './product-assist.js?v=89';
-import {precacheProductImages} from './offline-evidence-v68.mjs?v=169';
+import {precacheProductImages} from './offline-evidence-v68.mjs?v=181';
 import {saveCatalogSnapshot,readCatalogSnapshot,removeCatalogSnapshot,chooseCatalogSnapshot,prepareLocalEngines} from './offline-catalog-v134.mjs';
 import {queueReceipt,readReceipts,deleteReceipt,ownerSnapshot,offlineStock,allowedOfflinePage,markReceiptError,saveReceiptOcr} from './offline-store-v127.mjs?v=134';
 import {readinessCounts,catalogHealth,batchPlan,withAccountLock,keepPendingSales} from './operations-reliability-v128.mjs?v=131';
@@ -80,7 +80,7 @@ function persistApprovedCache(){
  if(!state.user?.id||!state.profile||state.offline)return;
  try{const record={savedAt:new Date().toISOString(),userId:state.user.id,
   profile:{user_id:state.user.id,full_name:state.profile.full_name,role:state.profile.role,active:true},
-  products:state.products.filter(p=>p.active!==false).map(p=>({id:p.id,name:p.name,sku:p.sku,barcode:p.barcode,brand:p.brand,aliases:p.aliases||[],pack_size:p.pack_size,unit:p.unit,category:p.category,category_manual:p.category_manual,merged_skus:p.merged_skus,image_url:p.image_url,image_source_url:p.image_source_url,image_url_locked:p.image_url_locked,updated_at:p.updated_at,description:p.description,selling_price:p.selling_price,active:p.active})),
+  products:state.products.filter(p=>p.active!==false).map(p=>({id:p.id,name:p.name,sku:p.sku,barcode:p.barcode,brand:p.brand,aliases:p.aliases||[],pack_size:p.pack_size,unit:p.unit,category:p.category,category_manual:p.category_manual,merged_skus:p.merged_skus,image_url:p.image_url,image_source_url:p.image_source_url,image_url_locked:p.image_url_locked,photo_revision:p.photo_revision,image_backup_path:p.image_backup_path,updated_at:p.updated_at,description:p.description,selling_price:p.selling_price,active:p.active})),
   productPhotos:state.productPhotos.map(p=>({id:p.id,product_id:p.product_id,storage_path:p.storage_path,angle:p.angle,is_primary:p.is_primary})),
   brandReferences:state.brandReferences,ownerData:owner()?ownerSnapshot(state):null};
   // The localStorage copy is only a compatibility fallback. IndexedDB is durable across larger catalogs.
@@ -202,7 +202,7 @@ function observeCatalogPhotos(){
   const current=img.getAttribute('src')||'';
   // The photo recovery script can replace a missing or unavailable source.
   // A changed HTTPS source must be processed too, not hidden by an old cache key.
-  if(/^https:\/\//i.test(current)&&current!==img.dataset.cutoutSource&&basePhotoUrl(img.dataset.cutoutSource)!==current){
+  if(/^https:\/\//i.test(current)&&current!==img.dataset.cutoutSource&&basePhotoUrl(img.dataset.cutoutSource)!==current&&img.dataset.photoBackup!==current){
    img.dataset.cutoutSource=current;img.classList.remove('photo-cutout-applied');
   }
   const url=img.dataset.cutoutSource||current;
@@ -1054,6 +1054,15 @@ const imageIssue=url=>catalogImageChecks.get(url)?.issue;
 const photoNeedsRetailer = product => !product?.image_url || deprecatedFactsPhoto(product.image_url)||
  untrustworthyCatalogPhoto(product.image_url)||['low-resolution','blank-image','busy-background','unavailable'].includes(imageIssue(product.image_url));
 const displayCatalogPhotoUrl = value => safeReferenceUrl(value); // Existing source-backed catalog photos remain visible while better images are verified.
+function ownerPhotoBackupUrl(p){
+ const path=matchingPhotoBackupPath(p);
+ if(!path||!db)return '';
+ try{return db.storage.from('catalog-product-photos').getPublicUrl(path).data.publicUrl||''}catch{return ''}
+}
+function backupForPhotoSource(url){
+ const p=state.products.find(item=>item.image_url_locked&&revisedPhotoUrl(item.image_url,item)===url);
+ return ownerPhotoBackupUrl(p);
+}
 function photo(p,size='medium'){
  const confirmed=state.productPhotos.filter(x=>x.product_id===p?.id).sort((a,b)=>Number(b.is_primary)-Number(a.is_primary)||Number(b.angle==='front')-Number(a.angle==='front'))[0];
  // Use an independently matched local fallback when the original catalog URL
@@ -1061,9 +1070,10 @@ function photo(p,size='medium'){
  const primary=displayCatalogPhotoUrl(p?.image_url),local=!p?.image_url_locked&&!primary?locallySavedPhoto(p)?.image_url||'':'';
  const uploaded=confirmed?db.storage.from('catalog-product-photos').getPublicUrl(confirmed.storage_path).data.publicUrl:'';
  const chosen=approvedPhotoChoice({...p,image_url:primary},uploaded,local);
- const url=revisedPhotoUrl(chosen,p);
- const visual=requiresOriginalPhoto(basePhotoUrl(url))?url:state.cutoutCache.get(url)||url;
- return /^https:\/\/[^\s]+$/i.test(url)?`<img class="item-photo ${size}${visual!==url?' photo-cutout-applied'+(catalogRepairProfile(url)?' photo-targeted-repair':''):''}" data-cutout-source="${html(url)}" data-catalog-photo="1" data-product-id="${html(p.id||'')}" data-photo-revision="${html(p.updated_at||'')}" data-photo-locked="${confirmed||p?.image_url_locked?'1':'0'}" data-product-name="${html(p.name)}" data-product-brand="${html(p.brand||'')}" data-product-pack="${html(p.pack_size||'')}" data-product-barcode="${html(p.barcode||'')}" src="${html(visual)}" alt="${html(p.name)} product" loading="lazy" referrerpolicy="no-referrer"/>`:`<span class="item-photo ${size} photo-empty" data-catalog-photo="1" data-product-id="${html(p.id||'')}" data-photo-revision="${html(p.updated_at||'')}" data-photo-locked="${confirmed||p?.image_url_locked?'1':'0'}" data-product-name="${html(p.name)}" data-product-brand="${html(p.brand||'')}" data-product-pack="${html(p.pack_size||'')}" data-product-barcode="${html(p.barcode||'')}" aria-label="Approved product photo unavailable">Photo unavailable</span>`;
+ const url=revisedPhotoUrl(chosen,p),backup=p.image_url_locked&&chosen===primary?ownerPhotoBackupUrl(p):'';
+ const original=backup||url;
+ const visual=requiresOriginalPhoto(basePhotoUrl(url))?original:state.cutoutCache.get(url)||original;
+ return /^https:\/\/[^\s]+$/i.test(url)?`<img class="item-photo ${size}${visual!==original?' photo-cutout-applied'+(catalogRepairProfile(url)?' photo-targeted-repair':''):''}" data-cutout-source="${html(url)}" data-photo-backup="${html(backup)}" data-catalog-photo="1" data-product-id="${html(p.id||'')}" data-photo-revision="${html(p.photo_revision||p.updated_at||'')}" data-photo-locked="${confirmed||p?.image_url_locked?'1':'0'}" data-product-name="${html(p.name)}" data-product-brand="${html(p.brand||'')}" data-product-pack="${html(p.pack_size||'')}" data-product-barcode="${html(p.barcode||'')}" src="${html(visual)}" alt="${html(p.name)} product" loading="lazy" referrerpolicy="no-referrer"/>`:`<span class="item-photo ${size} photo-empty" data-catalog-photo="1" data-product-id="${html(p.id||'')}" data-photo-revision="${html(p.photo_revision||p.updated_at||'')}" data-photo-locked="${confirmed||p?.image_url_locked?'1':'0'}" data-product-name="${html(p.name)}" data-product-brand="${html(p.brand||'')}" data-product-pack="${html(p.pack_size||'')}" data-product-barcode="${html(p.barcode||'')}" aria-label="Approved product photo unavailable">Photo unavailable</span>`;
 }
 function photoGallery(product){
  const photos=state.productPhotos.filter(x=>x.product_id===product.id).sort((a,b)=>Number(b.is_primary)-Number(a.is_primary));
@@ -1071,15 +1081,15 @@ function photoGallery(product){
 }
 function selectedApprovedPhoto(product){
  const photos=photoGallery(product);
- if(product.image_url_locked&&displayCatalogPhotoUrl(product.image_url)&&!photos.some(x=>x.id===state.activeProductPhoto))return {url:revisedPhotoUrl(displayCatalogPhotoUrl(product.image_url),product),angle:'front'};
+ if(product.image_url_locked&&displayCatalogPhotoUrl(product.image_url)&&!photos.some(x=>x.id===state.activeProductPhoto))return {url:revisedPhotoUrl(displayCatalogPhotoUrl(product.image_url),product),backup:ownerPhotoBackupUrl(product),angle:'front'};
  return photos.find(x=>x.id===state.activeProductPhoto)||photos.find(x=>x.primary)||photos.find(x=>x.angle==='front')||photos[0]||{url:displayCatalogPhotoUrl(product.image_url),angle:'front'};
 }
 function approvalPhotoStage(product){
  const pics=photoGallery(product),chosen=selectedApprovedPhoto(product);
  const reference=displayReferencePhoto(product);
  if(!chosen.url&&reference)return `<div class="product-display-stage reference-stage">${publicPhoto(reference,'hero')}</div><span class="owner-photo-label">Public photo · ${html(reference.image_source||reference.source)}</span>`;
- const visual=requiresOriginalPhoto(basePhotoUrl(chosen.url))?chosen.url:state.cutoutCache.get(chosen.url)||chosen.url;
- const stage=/^https:\/\/[^\s]+$/i.test(chosen.url)?`<img class="item-photo hero studio-cutout${visual!==chosen.url?' photo-cutout-applied'+(catalogRepairProfile(chosen.url)?' photo-targeted-repair':''):''}" data-cutout-source="${html(chosen.url)}" src="${html(visual)}" alt="${html(product.name)} · ${html(chosen.angle)} view" loading="eager" referrerpolicy="no-referrer"/>`:photo(product,'hero');
+ const original=chosen.backup||chosen.url,visual=requiresOriginalPhoto(basePhotoUrl(chosen.url))?original:state.cutoutCache.get(chosen.url)||original;
+ const stage=/^https:\/\/[^\s]+$/i.test(chosen.url)?`<img class="item-photo hero studio-cutout${visual!==original?' photo-cutout-applied'+(catalogRepairProfile(chosen.url)?' photo-targeted-repair':''):''}" data-cutout-source="${html(chosen.url)}" data-photo-backup="${html(chosen.backup||'')}" data-catalog-photo="1" data-product-id="${html(product.id)}" data-photo-revision="${html(product.photo_revision||product.updated_at||'')}" data-photo-locked="${product.image_url_locked||chosen.id?'1':'0'}" data-product-name="${html(product.name)}" data-product-brand="${html(product.brand||'')}" data-product-pack="${html(product.pack_size||'')}" data-product-barcode="${html(product.barcode||'')}" src="${html(visual)}" alt="${html(product.name)} · ${html(chosen.angle)} view" loading="eager" referrerpolicy="no-referrer"/>`:photo(product,'hero');
  return `<div class="product-display-stage studio-stage">${stage}</div>${pics.length>1?`<div class="product-angles" aria-label="Product photo views">${pics.map(x=>`<button type="button" class="photo-angle ${chosen.id===x.id?'active':''}" data-productphoto="${x.id}" title="${html(x.angle)} view" aria-label="Show ${html(x.angle)} view"><img src="${html(x.url)}" loading="lazy" alt=""/><span>${html(x.angle)}</span></button>`).join('')}</div>`:''}`;
 }
 function priceFreshness(ref){
@@ -1092,7 +1102,7 @@ function priceFreshness(ref){
  return {name:'Outdated · '+age+' days old',kind:'stale'};
 }
 function priceFreshnessTag(ref){const f=priceFreshness(ref);return `<span class="price-freshness ${f.kind}">${html(f.name)}</span>`;}
-const PRODUCT_CUTOUT_CACHE='johairahs-verified-product-cutouts-v179';
+const PRODUCT_CUTOUT_CACHE='johairahs-verified-product-cutouts-v181';
 async function invalidateOwnerPhoto(product,nextUrl){
  const old=basePhotoUrl(product?.image_url),next=basePhotoUrl(nextUrl),urls=[...new Set([old,next].filter(Boolean))];
  for(const url of urls){
@@ -1108,7 +1118,7 @@ async function invalidateOwnerPhoto(product,nextUrl){
 }
 function productCutoutCacheKey(url){
  // Synthetic same-origin key: never fetched by the service worker or backend.
- return new Request(location.origin+(['milk-bundle','noodle-bundle'].includes(catalogRepairProfile(url))?'/__integrity_product_cutout_v179__/':catalogRepairProfile(url)?'/__integrity_product_cutout_v179__/':'/__integrity_product_cutout_v179__/')+encodeURIComponent(url));
+ return new Request(location.origin+(['milk-bundle','noodle-bundle'].includes(catalogRepairProfile(url))?'/__integrity_product_cutout_v181__/':catalogRepairProfile(url)?'/__integrity_product_cutout_v181__/':'/__integrity_product_cutout_v181__/')+encodeURIComponent(url));
 }
 async function findPersistedCatalogCutout(url){
  if(!('caches' in window)||requiresOriginalPhoto(basePhotoUrl(url)))return '';
@@ -1141,6 +1151,55 @@ const cutoutProxyHosts=new Set([
  'ddmmw-assets.s3.ap-southeast-1.amazonaws.com',
  'www.rosepharmacy.com','images.freshop.ncrcloud.com','aice.co.id','cdn.buldak.com','primomart.ph','ever.ph','png.pngtree.com'
 ]);
+// Immutable owner picture copy. The URL entered by the owner is never
+// replaced by a recovered or AI-suggested image. Backup failures are explicit.
+async function saveOwnerPhotoBackup(product,url,revision){
+ if(!owner()||!db||!state.user?.id||state.offline||!navigator.onLine||!url||!revision)return '';
+ const uid=state.user.id,epoch=authRefreshVersion;
+ let parsed;try{parsed=new URL(url);if(parsed.protocol!=='https:'||parsed.username||parsed.password||parsed.port)return ''}catch{return ''}
+ const fresh=async(candidate)=>{
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8500);
+  try{const res=await fetch(candidate,{cache:'reload',mode:'cors',credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal});
+   const type=(res.headers.get('content-type')||'').split(';')[0].toLowerCase();
+   if(!res.ok||!['image/jpeg','image/png','image/webp'].includes(type)||Number(res.headers.get('content-length')||0)>3800000)return null;
+   const blob=await res.blob();return blob.size&&blob.size<=3800000?blob:null;
+  }catch{return null}finally{clearTimeout(timer)}
+ };
+ try{
+  const proxy=cutoutProxyHosts.has(parsed.hostname)?'/api/image-proxy?url='+encodeURIComponent(url)+'&rev='+revision.replace(/-/g,''):'';
+  const blob=(proxy?await fresh(proxy):null)||await fresh(url);
+  if(!blob||uid!==state.user?.id||epoch!==authRefreshVersion||!owner())return '';
+  const prepared=await prepareProductPhoto(blob,{removeBackground:false,maxDimension:960});
+  if(!prepared?.blob||prepared.blob.size>2000000||uid!==state.user?.id||epoch!==authRefreshVersion||!owner())return '';
+  const path=uid+'/'+product.id+'/manual-'+revision+'.png';
+  const {error}=await db.storage.from('catalog-product-photos').upload(path,prepared.blob,{contentType:'image/png',cacheControl:'31536000',upsert:false});
+  return error?'':path;
+ }catch{return ''}
+}
+async function removeOwnerPhotoBackup(path){
+ if(!path||!owner()||!state.user?.id||!String(path).startsWith(state.user.id+'/')||!/\/manual-[a-f0-9-]{36}\.png$/i.test(path))return;
+ try{await db.storage.from('catalog-product-photos').remove([path])}catch{}
+}
+let ownerPhotoBackupBusy=false;const ownerPhotoBackupRetry=new Map();
+async function warmOwnerPhotoBackup(){
+ if(ownerPhotoBackupBusy||!owner()||!state.profile||state.offline||!navigator.onLine||navigator.connection?.saveData||state.busy||document.visibilityState!=='visible'||state.page==='gcash'||document.querySelector('dialog[open],.modalcover'))return;
+ const p=state.products.find(x=>x.active!==false&&!x.merged_into&&x.image_url_locked&&x.image_url&&!matchingPhotoBackupPath(x)&&(ownerPhotoBackupRetry.get(x.id)||0)<=Date.now());
+ if(!p)return;ownerPhotoBackupBusy=true;ownerPhotoBackupRetry.set(p.id,Date.now()+15*60*1000);
+ const uid=state.user?.id,epoch=authRefreshVersion,revision=crypto.randomUUID();let path='';
+ try{
+  path=await saveOwnerPhotoBackup(p,p.image_url,revision);
+  if(!path)return;
+  if(uid!==state.user?.id||epoch!==authRefreshVersion||!owner()){return}
+  const latest=state.products.find(x=>x.id===p.id);
+  if(!latest||latest.image_url!==p.image_url||!latest.image_url_locked||latest.photo_revision!==p.photo_revision||matchingPhotoBackupPath(latest)){await removeOwnerPhotoBackup(path);return;}
+  let q=db.from('products').update({photo_revision:revision,image_backup_path:path}).eq('id',p.id).eq('image_url',p.image_url).eq('image_url_locked',true).is('image_backup_path',null);
+  q=p.photo_revision?q.eq('photo_revision',p.photo_revision):q.is('photo_revision',null);
+  const {data,error}=await q.select('id,photo_revision,image_backup_path,updated_at').maybeSingle();
+  if(error||!data){await removeOwnerPhotoBackup(path);return}
+  if(uid===state.user?.id&&epoch===authRefreshVersion){state.products=state.products.map(x=>x.id===p.id&&x.image_url===p.image_url?{...x,...data}:x);persistApprovedCache();deferCatalogRender();}
+ }catch{if(path&&uid===state.user?.id)await removeOwnerPhotoBackup(path)}finally{ownerPhotoBackupBusy=false}
+}
+setInterval(()=>{void warmOwnerPhotoBackup()},30000);
 async function tryRemoteProductCutout(ref,panel){
  if(!ref)return;
  const url=String(ref.image_url||ref.image_front_small_url||'');
@@ -1168,7 +1227,13 @@ async function tryRemoteProductCutout(ref,panel){
     const blob=await response.blob();return blob.size&&blob.size<=3_800_000?blob:null;
    }catch{return null}finally{clearTimeout(timer)}
   };
-  let result=proxy?await load(proxyUrl+'&cutout=1&v=179',true):null;
+  const backup=backupForPhotoSource(url);
+  let result=null;
+  if(backup){
+   const original=await load(backup);
+   if(original){result=await prepareOnlineCatalogPhoto(original,catalogRepairProfile(rawUrl));if(!result){cutoutRetryAt.set(url,Date.now()+15*60*1000);return;}}
+  }
+  if(!result&&proxy)result=await load(proxyUrl+'&cutout=1&v=181',true);
   if(!result){
    const original=await load(proxy?proxyUrl:rawUrl)||(proxy?await load(rawUrl):null);
    if(original){result=await prepareOnlineCatalogPhoto(original,catalogRepairProfile(rawUrl));if(!result){cutoutRetryAt.set(url,Date.now()+15*60*1000);return;}}
@@ -2415,7 +2480,7 @@ const catalogAuditCooldown=new Map();
 let mediaWarmTimer=null,mediaWarmBusy=false;const offlineCutoutMisses=new Set();
 function updateCatalogMediaSummary(){const summary=$('#catalogMediaSummary'),issues=$('#catalogMediaIssues');if(!summary||!issues)return;const rows=state.products.filter(p=>p.active!==false&&!p.merged_into),details=[];let checked=0;for(const p of rows){const url=selectedApprovedPhoto(p).url||locallySavedPhoto(p)?.image_url||'';const issue=url?imageIssue(url):'missing';if(issue)checked++;if(issue&&issue!=='ok')details.push({p,issue});}summary.textContent='Images · '+checked+'/'+rows.length+' checked · '+details.length+' need attention';issues.innerHTML=details.slice(0,60).map(({p,issue})=>'<div class="media-issue"><b>'+html(p.name)+'</b> · '+html(issue.replaceAll('-',' '))+(p.image_url_locked?' · Owner locked':'')+'</div>').join('')+(details.length>60?'<div>Additional issues: '+(details.length-60)+'</div>':'')||'<div>No issues found in checked images.</div>';}
 function scheduleCatalogMediaWarm(){if(mediaWarmTimer||mediaWarmBusy||!state.profile)return;mediaWarmTimer=setTimeout(()=>{mediaWarmTimer=null;void warmCatalogMedia()},1500);}
-async function warmCatalogMedia(){if(mediaWarmBusy||!state.profile||document.visibilityState!=='visible'||state.busy||state.page==='gcash'||document.querySelector('dialog[open],.modalcover'))return;mediaWarmBusy=true;const uid=state.user?.id,epoch=authRefreshVersion,active=()=>state.user?.id===uid&&authRefreshVersion===epoch&&state.profile&&document.visibilityState==='visible'&&!state.busy&&state.page!=='gcash'&&!document.querySelector('dialog[open],.modalcover');try{const sources=new Set();for(const p of state.products.filter(p=>p.active!==false&&!p.merged_into)){const url=selectedApprovedPhoto(p).url||locallySavedPhoto(p)?.image_url;if(url)sources.add(url);for(const angle of photoGallery(p))if(angle.url)sources.add(angle.url);if(p.image_url)sources.add(revisedPhotoUrl(p.image_url,p));}const online=!state.offline&&navigator.onLine&&!navigator.connection?.saveData;const urls=[...sources].filter(url=>/^https:\/\//i.test(url));const now=Date.now();const due=urls.filter(url=>{const r=catalogImageChecks.get(url);return !r||now-r.at>(r.issue==='unavailable'?2*60*1000:24*60*60*1000)});const uncached=urls.filter(url=>!requiresOriginalPhoto(basePhotoUrl(url))&&!state.cutoutCache.has(url)&&!cutoutPending.has(url)&&(online?(cutoutRetryAt.get(url)||0)<=now:!offlineCutoutMisses.has(url)));const jobs=[...new Set([...(online?due.slice(0,4):[]),...uncached,...(online?due:[])])].slice(0,12);for(let i=0;i<jobs.length&&active();i+=2){await Promise.all(jobs.slice(i,i+2).map(async url=>{if(!active())return;if(!state.cutoutCache.has(url)){if(online&&catalogCutoutRunning<3){catalogCutoutRunning++;try{await tryRemoteProductCutout({image_url:url})}finally{catalogCutoutRunning--;pumpCatalogCutouts()}}else if(!online){const saved=await findPersistedCatalogCutout(url);if(saved&&active()){state.cutoutCache.set(url,saved);applyCatalogCutout(url,saved)}else if(saved)URL.revokeObjectURL(saved);else offlineCutoutMisses.add(url);}}if(!online||!active()||!due.includes(url))return;const old=catalogImageChecks.get(url);const quality=await assessProductImage(url,{refresh:true}).catch(()=>null);if(!active())return;const issue=imageHealth(quality);catalogImageChecks.set(url,{issue,at:Date.now(),failures:issue==='unavailable'?(old?.failures||0)+1:0});if(issue==='unavailable'&&(old?.failures||0)>=1){try{const cache=await caches.open('johairahs-product-images-v81');await cache.delete(url,{ignoreVary:true});}catch{}}}));updateCatalogMediaSummary();}if(active()&&online&&owner())scheduleSmartCatalogAudit();}finally{mediaWarmBusy=false;}}
+async function warmCatalogMedia(){if(mediaWarmBusy||!state.profile||document.visibilityState!=='visible'||state.busy||state.page==='gcash'||document.querySelector('dialog[open],.modalcover'))return;mediaWarmBusy=true;const uid=state.user?.id,epoch=authRefreshVersion,active=()=>state.user?.id===uid&&authRefreshVersion===epoch&&state.profile&&document.visibilityState==='visible'&&!state.busy&&state.page!=='gcash'&&!document.querySelector('dialog[open],.modalcover');try{const sources=new Set();for(const p of state.products.filter(p=>p.active!==false&&!p.merged_into)){const url=selectedApprovedPhoto(p).url||locallySavedPhoto(p)?.image_url;if(url)sources.add(url);for(const angle of photoGallery(p))if(angle.url)sources.add(angle.url);if(p.image_url)sources.add(revisedPhotoUrl(p.image_url,p));}const online=!state.offline&&navigator.onLine&&!navigator.connection?.saveData;const urls=[...sources].filter(url=>/^https:\/\//i.test(url));const now=Date.now();const due=urls.filter(url=>{const r=catalogImageChecks.get(url);return !r||now-r.at>(r.issue==='unavailable'?2*60*1000:24*60*60*1000)});const uncached=urls.filter(url=>!requiresOriginalPhoto(basePhotoUrl(url))&&!state.cutoutCache.has(url)&&!cutoutPending.has(url)&&(online?(cutoutRetryAt.get(url)||0)<=now:!offlineCutoutMisses.has(url)));const jobs=[...new Set([...(online?due.slice(0,4):[]),...uncached,...(online?due:[])])].slice(0,12);for(let i=0;i<jobs.length&&active();i+=2){await Promise.all(jobs.slice(i,i+2).map(async url=>{if(!active())return;if(!state.cutoutCache.has(url)){if(online&&catalogCutoutRunning<3){catalogCutoutRunning++;try{await tryRemoteProductCutout({image_url:url})}finally{catalogCutoutRunning--;pumpCatalogCutouts()}}else if(!online){const saved=await findPersistedCatalogCutout(url);if(saved&&active()){state.cutoutCache.set(url,saved);applyCatalogCutout(url,saved)}else if(saved)URL.revokeObjectURL(saved);else offlineCutoutMisses.add(url);}}if(!online||!active()||!due.includes(url))return;const old=catalogImageChecks.get(url);const quality=await assessProductImage(backupForPhotoSource(url)||url,{refresh:true}).catch(()=>null);if(!active())return;const issue=imageHealth(quality);catalogImageChecks.set(url,{issue,at:Date.now(),failures:issue==='unavailable'?(old?.failures||0)+1:0});if(issue==='unavailable'&&(old?.failures||0)>=1){try{const cache=await caches.open('johairahs-product-images-v81');await cache.delete(url,{ignoreVary:true});}catch{}}}));updateCatalogMediaSummary();}if(active()&&online&&owner())scheduleSmartCatalogAudit();}finally{mediaWarmBusy=false;}}
 setInterval(()=>{if(state.profile)scheduleCatalogMediaWarm()},12000);
 function scheduleSmartCatalogAudit(){
  if(catalogAuditTimer||catalogAuditRunning||!state.profile||state.offline||!navigator.onLine)return;
@@ -2911,7 +2976,7 @@ function openEditProductDialog(p){
      photoPage=resolved.source_url||'';
     }
     status.textContent='Checking image display…';
-    let dims=await imageSize(actualImageUrl);
+    let dims=await imageSize(actualImageUrl);if(!dims){try{if(cutoutProxyHosts.has(new URL(actualImageUrl).hostname))dims=await imageSize('/api/image-proxy?url='+encodeURIComponent(actualImageUrl));}catch{}}
     if(!dims&&!isPage){
      resolved=await resolveImageLink(imageUrl);
      if(resolved?.image_url&&resolved.image_url!==actualImageUrl){
@@ -2924,6 +2989,10 @@ function openEditProductDialog(p){
      throw Error('This link could not be displayed as a product picture. Try an original product photo or its source retailer page.');
     }
    }
+   const photoChanged=photoEdited||actualImageUrl!==(p.image_url||'');
+   const revision=photoChanged&&actualImageUrl?crypto.randomUUID():null;
+   let backupPath='';
+   if(revision){status.textContent='Saving a durable copy of the selected photo…';backupPath=await saveOwnerPhotoBackup(p,actualImageUrl,revision);}
    const {data,error}=await db.from('products').update({
     name,sku,barcode:code||null,brand:String(values.brand||'').trim()||null,
     pack_size:String(values.pack_size||'').trim()||null,
@@ -2933,14 +3002,13 @@ function openEditProductDialog(p){
     description:String(values.description||'').trim()||null,
     image_url:actualImageUrl||null,
     image_url_locked:photoEdited||actualImageUrl!==(p.image_url||'')?Boolean(actualImageUrl):Boolean(p.image_url_locked),
-    ...(photoEdited||actualImageUrl!==(p.image_url||'')?{updated_at:new Date().toISOString()}:{}),
+    ...(photoChanged?{photo_revision:revision,image_backup_path:backupPath||null}:{}),
     ...(actualImageUrl!==(p.image_url||'')?{image_source_url:photoPage||null}:{}),
     selling_price:Math.round(price*100)/100
    }).eq('id',p.id).select('id').single();
-   if(error)throw error;
-   if(!data)throw Error('Product no longer exists');
-   if(photoEdited||actualImageUrl!==(p.image_url||''))await invalidateOwnerPhoto(p,actualImageUrl);
-   status.textContent='Saved';warn('Product details and price saved',true);
+   if(error||!data){if(backupPath)await removeOwnerPhotoBackup(backupPath);if(error)throw error;throw Error('Product no longer exists');}
+   if(photoChanged){await invalidateOwnerPhoto(p,actualImageUrl);if(p.image_backup_path&&p.image_backup_path!==backupPath)await removeOwnerPhotoBackup(p.image_backup_path);}
+   status.textContent='Saved';warn(photoChanged&&actualImageUrl&&!backupPath?'Product saved · external photo retained; permanent copy unavailable':photoChanged&&backupPath?'Product saved · photo permanently backed up':'Product details and price saved',true);
    close();await load();
   }).finally(()=>{if(submit.isConnected){submit.disabled=false;submit.textContent='Save product changes';}});
  };

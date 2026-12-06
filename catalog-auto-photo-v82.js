@@ -36,6 +36,7 @@
   if(!el.isConnected)return;clear(el);
   const source=el.dataset.cutoutSource||el.getAttribute('src')||'',url=source.replace(/#jhb-photo-rev=[a-z0-9]+$/i,''),rev=source.match(/#jhb-photo-rev=([a-z0-9]+)$/i)?.[1]||'',mode=el.dataset.photoAttempt||'original';
   if(!navigator.onLine){const span=placeholder(el);if(span)span.dataset.photoFailedUrl=url;return}
+  if(mode==='original'&&el.dataset.photoBackup&&el.getAttribute('src')===el.dataset.photoBackup&&valid(url)){void evict(el.dataset.photoBackup);install(el,source,'original',source);return}
   if((mode==='original'||mode==='recovered')&&valid(url)){
    void evict(url);
    if(canProxy(url)){install(el,'/api/image-proxy?url='+encodeURIComponent(url)+(rev?'&rev='+rev:''),mode==='recovered'?'recovered-proxy':'proxy',source);return}
@@ -52,7 +53,7 @@
  }
  async function recover(el){
   if(!el.isConnected)return;
-  if(el.dataset.photoLocked==='1'){const source=el.dataset.cutoutSource||'';if(navigator.onLine&&valid(source)){const k='locked|'+source;if((retryAfter.get(k)||0)<=Date.now()){retryAfter.set(k,Date.now()+120000);install(el,source,'original',source)}}return;}
+  if(el.dataset.photoLocked==='1'){const source=el.dataset.cutoutSource||'';if(navigator.onLine&&valid(source)){const k='locked|'+source;if((retryAfter.get(k)||0)<=Date.now()){retryAfter.set(k,Date.now()+120000);install(el,valid(el.dataset.photoBackup)?el.dataset.photoBackup:source,'original',source)}}return;}
   const info=evidence(el);if(info.name.length<4&&!/^\d{8,14}$/.test(info.barcode))return;
   if(info.barcode&&!/^\d{8,14}$/.test(info.barcode))info.barcode='';
   const cached=saved(info);if(cached&&cached!==el.dataset.photoFailedUrl){install(el,cached,'recovered',cached);return}

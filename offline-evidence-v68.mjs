@@ -79,6 +79,7 @@ export function precacheProductImages(products=[],photos=[],db=null){
  const urls=new Set();
  for(const p of products.filter(p=>p.active!==false&&!p.merged_into).slice(0,500)){
   const url=p.image_url;if(typeof url==='string'&&url.startsWith('https://'))urls.add(url);
+  if(db&&p.image_url_locked&&p.photo_revision&&p.image_backup_path===String(p.image_backup_path||'')&&p.image_backup_path.split('/')[1]===p.id&&p.image_backup_path.split('/')[2]==='manual-'+p.photo_revision+'.png')try{urls.add(db.storage.from('catalog-product-photos').getPublicUrl(p.image_backup_path).data.publicUrl)}catch{}
  }
  if(db)for(const item of photos.slice(0,500))if(item.storage_path)
   try{urls.add(db.storage.from('catalog-product-photos').getPublicUrl(item.storage_path).data.publicUrl)}catch{}
