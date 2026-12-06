@@ -99,7 +99,7 @@ module.exports=async(req,res)=>{
  const profile=catalogRepairProfile(url.href);
  const {requiresOriginalPhoto}=await import('../cutout-integrity-v170.mjs');
  if(wantsCutout&&requiresOriginalPhoto(url.href))return reply(422,'Original photo protected');
- const key=(wantsCutout?'cutout-integrity-v171:':'original:')+url.href,existing=cache.get(key);
+ const key=(wantsCutout?'cutout-integrity-v172:':'original:')+url.href,existing=cache.get(key);
  if(existing&&existing.expires>Date.now())return send(res,existing);
  try{
   const rawKey='original:'+url.href;

@@ -1,3 +1,4 @@
+import {cleanRetailerLayout,neutralStudioGradient} from './catalog-artwork-v172.mjs';
 import {inspectCutout} from './cutout-integrity-v170.mjs';
 /** Shared product validation, matching, and on-device photo preparation. No AI service or secret key needed. */
 export const digitsOnly=value=>/^\d+$/.test(String(value||'').trim());
@@ -535,11 +536,26 @@ export function repairCatalogPixels(input,w,h,profile=''){
 }
 
 export function checkedCatalogPixels(input,w,h,profile=''){
- const result=repairCatalogPixels(input,w,h,profile);
- // Exact historical poster/bundle repairs have explicit, source-specific crop regions.
- // They retain their existing behavior; general catalog photos use the new integrity gate.
- if(profile||!result.ok)return result;
- const check=inspectCutout(input,w,h,result);return check.ok?result:check;
+ if(profile)return repairCatalogPixels(input,w,h,profile);
+ // Existing remover retained. Pre-crop only detached, confidently separated artwork.
+ const layout=cleanRetailerLayout(input,w,h);
+ if(layout){
+  const r=repairCatalogPixels(layout.pixels,layout.width,layout.height);
+  if(r.ok&&inspectCutout(layout.pixels,layout.width,layout.height,r).ok)return {...r,x:r.x+layout.x,y:r.y+layout.y};
+ }
+ const result=repairCatalogPixels(input,w,h);
+ const check=result.ok?inspectCutout(input,w,h,result):result;
+ if(check.ok)return result;
+ const normalized=neutralStudioGradient(input,w,h);
+ if(normalized){
+  const r=repairCatalogPixels(normalized,w,h);
+  if(r.ok&&inspectCutout(normalized,w,h,r).ok){
+   // Restore original color for every retained pixel, including white packaging.
+   for(let yy=0;yy<r.height;yy++)for(let xx=0;xx<r.width;xx++){const k=(yy*r.width+xx)*4,j=((yy+r.y)*w+xx+r.x)*4;if(r.pixels[k+3])for(let c=0;c<3;c++)r.pixels[k+c]=input[j+c];}
+   return r;
+  }
+ }
+ return check;
 }
 export async function prepareOnlineCatalogPhoto(blob,profile=''){
  let bitmap,objectUrl;
