@@ -1,6 +1,6 @@
 import {cleanRetailerLayout,neutralStudioGradient} from './catalog-artwork-v172.mjs';
 import {reportedPhotoProfile,reportedPhotoCrop,zoomReportedPhoto} from './catalog-photo-v175.mjs';
-import {stripCatalogArtwork,gradientMarginCrop} from './catalog-artifacts-v177.mjs';
+import {stripCatalogArtwork,gradientMarginCrop,adaptiveStudioCrop} from './catalog-artifacts-v177.mjs';
 import {normalizeCatalogPhotoBounds,normalizeDisplayResult} from './catalog-normalize-v176.mjs';
 import {safeMarginCrop} from './catalog-zoom-v173.mjs';
 import {inspectCutout} from './cutout-integrity-v170.mjs';
@@ -577,7 +577,7 @@ export function catalogDisplayPixels(input,w,h,profile='',allowArtwork=true){
  const result=checkedCatalogPixels(input,w,h,profile);
  if(result.ok)return normalizeDisplayResult(result);
  // If separation is unsafe, crop only a uniform outer border, never change RGB/alpha.
- return gradientMarginCrop(input,w,h)||normalizeCatalogPhotoBounds(input,w,h)||safeMarginCrop(input,w,h)||result;
+ return adaptiveStudioCrop(input,w,h)||gradientMarginCrop(input,w,h)||normalizeCatalogPhotoBounds(input,w,h)||safeMarginCrop(input,w,h)||result;
 }
 export async function prepareOnlineCatalogPhoto(blob,profile=''){
  let bitmap,objectUrl;

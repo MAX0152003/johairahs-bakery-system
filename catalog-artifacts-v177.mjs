@@ -81,3 +81,51 @@ export function gradientMarginCrop(p,w,h){
  }
  return null;
 }
+
+// A neutral studio background may vary both across and down the frame.
+// Estimate row illumination from robust side medians. Use only strong,
+// contiguous foreground runs; preserve pale package pixels inside row spans.
+export function adaptiveStudioCrop(p,w,h){
+ if(w<40||h<40||w*h>1500000||p.length!==w*h*4)return null;
+ const band=Math.max(3,Math.floor(w*.045)),med=a=>{a.sort((x,y)=>x-y);return a[Math.floor(a.length/2)]};
+ const rows=[],edges=[];
+ for(let y=0;y<h;y++){
+  const a=[],b=[];let good=0;
+  for(let x=0;x<band;x++)for(const [xx,out] of [[x,a],[w-1-x,b]]){
+   const i=(y*w+xx)*4,min=Math.min(p[i],p[i+1],p[i+2]),max=Math.max(p[i],p[i+1],p[i+2]);
+   if(p[i+3]>=240&&min>=140&&max-min<=20){out.push((p[i]+p[i+1]+p[i+2])/3);good++;}
+  }
+  if(good<band*1.7||!a.length||!b.length)return null;
+  const left=med(a),right=med(b);
+  if(Math.abs(left-right)>38)return null;
+  if(y&&Math.max(Math.abs(left-rows[y-1][0]),Math.abs(right-rows[y-1][1]))>23)return null;
+  rows.push([left,right]);edges.push(left,right);
+ }
+ if(Math.max(...edges)-Math.min(...edges)<20)return null;
+ const dist=(x,y)=>{const i=(y*w+x)*4,bg=rows[y][0]+(rows[y][1]-rows[y][0])*x/(w-1);return Math.max(Math.abs(p[i]-bg),Math.abs(p[i+1]-bg),Math.abs(p[i+2]-bg));};
+ const strong=(x,y)=>{const i=(y*w+x)*4;return p[i+3]>=32&&(dist(x,y)>19||Math.max(p[i],p[i+1],p[i+2])-Math.min(p[i],p[i+1],p[i+2])>23)};
+ const spans=Array.from({length:h},()=>null);let l=w,r=0,t=h,b=0,total=0;
+ for(let y=0;y<h;y++){
+  let first=w,last=-1,start=-1;
+  for(let x=0;x<=w;x++){if(x<w&&strong(x,y)){if(start<0)start=x;}else if(start>=0){if(x-start>=2){first=Math.min(first,start);last=Math.max(last,x-1);total+=x-start;}start=-1;}}
+  if(last>=first&&last-first+1>=Math.max(3,w*.012)){spans[y]=[first,last+1];l=Math.min(l,first);r=Math.max(r,last+1);t=Math.min(t,y);b=Math.max(b,y+1);}
+ }
+ if(total<w*h*.012||r-l<12||b-t<h*.22||l<band||r>w-band||t<2||b>h-2)return null;
+ // A row model cannot distinguish white packaging from white background
+ // perfectly. Keep a safety margin and don't erase any high-contrast pixels.
+ const pad=Math.max(3,Math.ceil(Math.max(r-l,b-t)*.045)),x0=Math.max(0,l-pad),y0=Math.max(0,t-pad),x1=Math.min(w,r+pad),y1=Math.min(h,b+pad);
+ const out=slice(p,w,h,x0,y0,x1,y1);if(!out)return null;
+ let removed=0;
+ for(let yy=y0;yy<y1;yy++){
+  let left=w,right=0;for(let k=Math.max(t,yy-pad);k<Math.min(b,yy+pad+1);k++)if(spans[k]){left=Math.min(left,spans[k][0]);right=Math.max(right,spans[k][1]);}
+  for(let xx=x0;xx<x1;xx++){
+   // Protect the entire row envelope, plus a small rim. Matching backdrop
+   // outside it can be cleared without changing any package colors.
+   if(left<right&&xx>=left-2&&xx<right+2)continue;
+   if(dist(xx,yy)>19)continue;
+   const i=((yy-y0)*out.width+xx-x0)*4;if(out.pixels[i+3]){out.pixels[i+3]=0;removed++;}
+  }
+ }
+ if(removed<out.width*out.height*.015)return null;
+ out.cropOnly=false;out.reason='adaptive-neutral-studio';return out;
+}
