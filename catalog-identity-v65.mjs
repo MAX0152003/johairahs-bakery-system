@@ -3,6 +3,7 @@
  * cleanup needs exact product identity, brand compatibility and package size.
  */
 import {validGtin,barcodeEquivalent,canonicalPack,stripProductPack} from './product-tools.js';
+import {barcodePackConflict,knownPackBarcode} from './catalog-reconcile-v260.mjs';
 export const normalizedIdentity=value=>String(value??'').toLowerCase().normalize('NFKD')
  .replace(/[\u0300-\u036f]/g,'').replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 export const normalizedTitle=value=>normalizedIdentity(stripProductPack(value));
@@ -12,7 +13,8 @@ const active=product=>product&&product.active!==false&&!product.merged_into;
 export function approvedCatalogMatch(ref,catalog=[]){
  if(!ref||!Array.isArray(catalog))return null;
  const code=String(ref.barcode||ref.code||'').trim();
- const items=catalog.filter(active);
+ const items=catalog.filter(active).filter(p=>!barcodePackConflict(p));
+ if(knownPackBarcode(code)&&packageIdentity(ref)&&packageIdentity(ref)!==knownPackBarcode(code))return null;
  const psize=packageIdentity(ref);
  if(validGtin(code)){
   const exact=items.filter(p=>validGtin(p.barcode)&&barcodeEquivalent(code,p.barcode)&&
@@ -85,7 +87,7 @@ export function duplicateIdentity(a,b){
  if(codeMatch)return {confidence:'exact barcode',
   canMerge:Boolean(p1&&p2&&exactName&&relatedBrands)};
  if(!relatedBrands)return null;
- if(!p1||!p2){const sameImage=Boolean(a?.image_url&&a.image_url===b?.image_url),samePrice=Number(a?.selling_price)===Number(b?.selling_price);if(exactName&&b1&&b1===b2&&sameImage&&samePrice&&Boolean(p1)!==Boolean(p2)&&Boolean(c1)!==Boolean(c2))return {confidence:'complementary barcode and pack · same product',canMerge:false,automaticEligible:true};return null;}
+ if(!p1||!p2){const sameImage=Boolean(a?.image_url&&a.image_url===b?.image_url),samePrice=Number(a?.selling_price)===Number(b?.selling_price);if(exactName&&b1&&b1===b2&&samePrice){const conflict=barcodePackConflict(a)||barcodePackConflict(b)||Boolean(c1&&c2&&!codeMatch);return {confidence:conflict?'Barcode packaging conflict':'Same label · missing package evidence',canMerge:false,barcodeConflict:conflict,automaticEligible:!conflict&&sameImage&&Boolean(p1)!==Boolean(p2)&&Boolean(c1)!==Boolean(c2)};}return null;}
  if(exactName)return {confidence:bothCodes?'same label · different barcodes':'same label · same pack',
   canMerge:!bothCodes,barcodeConflict:bothCodes};
  const core1=coreTitle(a?.name,b1),core2=coreTitle(b?.name,b2);

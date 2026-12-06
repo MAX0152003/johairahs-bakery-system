@@ -365,6 +365,7 @@
    if(!confirm('Approve '+form.elements.namedItem('product_name').value.trim()+' at '+money(price)+'? Other matching estimates will close.'))return;
    busy=true;setBusy(true);status.textContent='Saving and approving…';
    try{
+    const {possibleExisting,barcodePackConflict}=await import('./catalog-reconcile-v260.mjs');const values=Object.fromEntries(new FormData(form));const draft={...values,name:values.product_name,unit:'piece',selling_price:price};if(barcodePackConflict(draft))throw Error('Verified multipack barcode. Review package count before approval.');const matches=possibleExisting(draft,catalog);if(matches.length&&!existingCatalogProduct(draft,catalog))throw Error('Similar approved product found. Review catalog identity and package size before creating a duplicate.');
     const approvedPrice=await persist();
     const {error}=await db.rpc('review_staff_estimate_group',{p_id:selected.id,p_price:approvedPrice});
     if(error)throw error;

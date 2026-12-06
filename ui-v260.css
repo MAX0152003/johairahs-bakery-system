@@ -20,3 +20,5 @@
 #bakeryPreorders .bakery-form-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));align-items:end}#bakeryPreorders .bakery-list>div{min-width:0;overflow-wrap:anywhere}#bakeryPreorders button,#liveAICheck button{min-height:44px}#bakeryPreorders input,#bakeryPreorders select{min-width:0;width:100%}#preorderStatus,#liveAICheckResult{overflow-wrap:anywhere;margin-block:8px}
 
 .jhb-device-check{flex-wrap:wrap;gap:10px}.jhb-device-check [data-device-results]{display:grid;gap:6px;width:100%}.jhb-device-check button{min-height:44px}.jhb-device-check .subtle{overflow-wrap:anywhere}
+
+.jhb-reconcile-list{display:grid;gap:8px;padding:8px 0}.jhb-reconcile-list .subtle{display:grid;gap:6px;overflow-wrap:anywhere}.jhb-reconcile-list .smart-actions{display:flex;flex-wrap:wrap;gap:6px}.jhb-reconcile-list button{min-height:44px}
