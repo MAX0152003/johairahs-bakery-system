@@ -1,3 +1,4 @@
+import {inspectCutout} from './cutout-integrity-v170.mjs';
 /** Shared product validation, matching, and on-device photo preparation. No AI service or secret key needed. */
 export const digitsOnly=value=>/^\d+$/.test(String(value||'').trim());
 export function validGtin(value){
@@ -308,7 +309,7 @@ export function isolateCatalogPixels(input,w,h){
  const width=Math.min(w,right+pad+1)-x,height=Math.min(h,bottom+pad+1)-y;
  const out=new Uint8ClampedArray(width*height*4);
  for(let row=0;row<height;row++){const off=((y+row)*w+x)*4;out.set(pixels.subarray(off,off+width*4),row*width*4)}
- return {ok:true,pixels:out,width,height,reason:'transparent-trimmed'};
+ return {ok:true,pixels:out,width,height,x,y,reason:'transparent-trimmed'};
 }
 function preservePaleCatalogPixels(input,w,h){
  if(!Number.isInteger(w)||!Number.isInteger(h)||w<12||h<12||w*h>1500000||input.length!==w*h*4)return {ok:false};
@@ -429,7 +430,7 @@ function preservePaleCatalogPixels(input,w,h){
  const width=Math.min(w,right+pad+1)-x,height=Math.min(h,bottom+pad+1)-y;
  const out=new Uint8ClampedArray(width*height*4);
  for(let row=0;row<height;row++){const off=((y+row)*w+x)*4;out.set(pixels.subarray(off,off+width*4),row*width*4)}
- return {ok:true,pixels:out,width,height,reason:'transparent-trimmed'};
+ return {ok:true,pixels:out,width,height,x,y,reason:'transparent-trimmed'};
 }
 
 
@@ -533,6 +534,13 @@ export function repairCatalogPixels(input,w,h,profile=''){
  return {ok:false,reason:'targeted-cutout-uncertain'};
 }
 
+export function checkedCatalogPixels(input,w,h,profile=''){
+ const result=repairCatalogPixels(input,w,h,profile);
+ // Exact historical poster/bundle repairs have explicit, source-specific crop regions.
+ // They retain their existing behavior; general catalog photos use the new integrity gate.
+ if(profile||!result.ok)return result;
+ const check=inspectCutout(input,w,h,result);return check.ok?result:check;
+}
 export async function prepareOnlineCatalogPhoto(blob,profile=''){
  let bitmap,objectUrl;
  try{
@@ -547,7 +555,7 @@ export async function prepareOnlineCatalogPhoto(blob,profile=''){
   const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
   const ctx=canvas.getContext('2d',{willReadFrequently:true});if(!ctx)return null;
   ctx.drawImage(bitmap,0,0,w,h);
-  const result=repairCatalogPixels(ctx.getImageData(0,0,w,h).data,w,h,profile);
+  const result=checkedCatalogPixels(ctx.getImageData(0,0,w,h).data,w,h,profile);
   if(!result.ok)return null;
   canvas.width=result.width;canvas.height=result.height;
   canvas.getContext('2d').putImageData(new ImageData(result.pixels,result.width,result.height),0,0);

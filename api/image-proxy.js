@@ -68,9 +68,9 @@ async function cutoutProductImage(bytes,profile=''){
  if(processing>=3)throw Error('Photo queue busy');
  processing++;
  try{
-  const {repairCatalogPixels}=await import('../product-tools.js');
+  const {checkedCatalogPixels}=await import('../product-tools.js');
   const {data,info}=await sharp(bytes,{limitInputPixels:20000000,failOn:'error'}).rotate().resize({width:720,height:720,fit:'inside',withoutEnlargement:true}).ensureAlpha().raw().toBuffer({resolveWithObject:true});
-  const result=repairCatalogPixels(data,info.width,info.height,profile);
+  const result=checkedCatalogPixels(data,info.width,info.height,profile);
   if(!result.ok)return null;
   const png=await sharp(Buffer.from(result.pixels),{raw:{width:result.width,height:result.height,channels:4}}).png({compressionLevel:8}).toBuffer();
   return {bytes:png,type:'image/png',cutout:true};
@@ -97,7 +97,9 @@ module.exports=async(req,res)=>{
  if(wantsCutout&&!sharp)return reply(503,'Browser photo processing available');
  const {catalogRepairProfile}=await import('../product-tools.js');
  const profile=catalogRepairProfile(url.href);
- const key=(wantsCutout?((profile==='milk-bundle'||profile==='noodle-bundle')?'cutout-v102:':profile?'cutout-v101:':'cutout-v98:'):'original:')+url.href,existing=cache.get(key);
+ const {requiresOriginalPhoto}=await import('../cutout-integrity-v170.mjs');
+ if(wantsCutout&&requiresOriginalPhoto(url.href))return reply(422,'Original photo protected');
+ const key=(wantsCutout?'cutout-integrity-v170:':'original:')+url.href,existing=cache.get(key);
  if(existing&&existing.expires>Date.now())return send(res,existing);
  try{
   const rawKey='original:'+url.href;

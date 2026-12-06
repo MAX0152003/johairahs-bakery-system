@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {inspectCutout,requiresOriginalPhoto} from '../cutout-integrity-v170.mjs';import {repairCatalogPixels,checkedCatalogPixels} from '../product-tools.js';
+function fixture(pale){const w=160,h=180,p=new Uint8ClampedArray(w*h*4).fill(255);for(let y=25;y<155;y++)for(let x=35;x<125;x++){const i=(y*w+x)*4;p.set(y<65&&pale?[244,244,244,255]:[15,155,185,255],i)}return {p,w,h};}
+test('pale top removed by legacy algorithm is rejected',()=>{const {p,w,h}=fixture(true),legacy=repairCatalogPixels(p,w,h);assert.ok(legacy.ok);assert.equal(inspectCutout(p,w,h,legacy).ok,false);assert.equal(checkedCatalogPixels(p,w,h).ok,false);});
+test('ordinary intact cutout remains usable',()=>{const {p,w,h}=fixture(false);assert.ok(checkedCatalogPixels(p,w,h).ok);});
+test('Coco Mama affected source keeps original',()=>{assert.ok(requiresOriginalPhoto('https://media.staluciagrocers.com/products/748485150079-Yu3KfwVxz15D2ikY3NHFhgqxbv1y3v.jpg'));assert.equal(requiresOriginalPhoto('https://media.staluciagrocers.com/products/other.jpg'),false);});
