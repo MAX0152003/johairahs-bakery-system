@@ -5,6 +5,7 @@ export function printedTotals(text){
  }return [...totals];
 }
 export function receiptReconciliation(text,items=[]){
+ if(/\[PDF incomplete:/i.test(String(text||'')))return {status:'unavailable',candidates:[]};
  const candidates=printedTotals(text),sum=items.reduce((n,r)=>{const v=Number(r.line_cost);return r.line_cost!==null&&r.line_cost!==undefined&&r.line_cost!==''&&Number.isFinite(v)&&v>=0&&Number.isSafeInteger(n+Math.round(v*100))?n+Math.round(v*100):NaN},0);
  if(candidates.length!==1||!items.length||!Number.isFinite(sum))return {status:candidates.length>1?'conflicting_totals':'unavailable',candidates};
  const total=candidates[0];return {status:Math.abs(sum-total)<=1?'matches':'difference',total,sum,difference:total-sum};

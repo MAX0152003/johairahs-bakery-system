@@ -65,27 +65,40 @@ async function fingerprint(blob){
   return imageFingerprint(ctx.getImageData(0,0,9,9).data,9,9);
  }catch{return null}finally{bitmap?.close();if(canvas)canvas.width=canvas.height=1;if(sample)sample.width=sample.height=1}
 }
-const remembered=new Map();
-export function clearPhotoFingerprints(){remembered.clear()}
-export async function findCachedPhotoMatches(file,products,current=()=>true,scope='',publish=null){
- if(typeof caches==='undefined'||!current())return [];
- const target=await fingerprint(file);if(!target)return [];
- const cache=await caches.open('johairahs-product-images-v81').catch(()=>null),cutouts=await caches.open('johairahs-verified-product-cutouts-v181').catch(()=>null);if(!cache&&!cutouts)return [];
- const hits=[],deadline=Date.now()+2200,memory=await readKnowledge(scope,'photo-dhash-v2'),shared=await readKnowledge(scope,'sharedVisual'),updates={},publishable=[];
- for(const p of products.slice(0,250)){
-  if(!current()||Date.now()>deadline)break;
-  if(!p?.id||p.active===false||p.merged_into||!/^https:\/\//i.test(p.image_url||''))continue;
-  const key=revisedPhotoUrl(p.image_url,p),recordKey=photoMemoryKey(p,key);let value=remembered.get(recordKey)||memory[recordKey]?.fingerprint||shared[recordKey]?.fingerprint;
-  if(value&&!validFingerprint(value))value=null;
-  if(!value){let response=null;
-   if(cutouts&&!requiresOriginalPhoto(p.image_url))response=await cutouts.match(location.origin+'/__integrity_product_cutout_v196__/'+encodeURIComponent(key)).catch(()=>null);
-   // A locked image's stale original cannot stand in for its current revision.
-   if(!response?.ok&&!p.image_url_locked&&cache)response=await cache.match(p.image_url,{ignoreVary:true}).catch(()=>null);
-   if(!response?.ok||response.type==='opaque')continue;const blob=await response.blob().catch(()=>null);value=await fingerprint(blob);if(value){if(remembered.size>=300)remembered.delete(remembered.keys().next().value);remembered.set(recordKey,value);updates[recordKey]={fingerprint:value};publishable.push({p,value});}}
-  const score=fingerprintSimilarity(target,value);if(score>=.86)hits.push({id:String(p.id),score});
+const remembered=new Map();let visualCursor=0,visualBusy=false,lastVisualWarm=0;
+export function clearPhotoFingerprints(){remembered.clear();visualCursor=0;lastVisualWarm=0}
+export function visualProducts(products){return (Array.isArray(products)?products:[]).filter(p=>p?.id&&p.active!==false&&!p.merged_into&&/^https:\/\//i.test(p.image_url||'')).slice(0,5000)}
+function visualKey(p){return photoMemoryKey(p,revisedPhotoUrl(p.image_url,p))}
+function knownFingerprint(p,memory,shared){const key=visualKey(p);for(const value of [remembered.get(key),memory[key]?.fingerprint,shared[key]?.fingerprint])if(validFingerprint(value))return value;return null}
+async function photoCaches(){if(typeof caches==='undefined')return {};const [cache,cutouts]=await Promise.all([caches.open('johairahs-product-images-v81').catch(()=>null),caches.open('johairahs-verified-product-cutouts-v181').catch(()=>null)]);return {cache,cutouts}}
+async function cachedFingerprint(p,{cache,cutouts}){
+ const key=revisedPhotoUrl(p.image_url,p);let response=null;
+ if(cutouts&&!requiresOriginalPhoto(p.image_url))response=await cutouts.match(location.origin+'/__integrity_product_cutout_v196__/'+encodeURIComponent(key)).catch(()=>null);
+ // Never substitute a stale original for an owner-locked revision.
+ if(!response?.ok&&!p.image_url_locked&&cache)response=await cache.match(p.image_url,{ignoreVary:true}).catch(()=>null);
+ if(!response?.ok||response.type==='opaque')return null;
+ return fingerprint(await response.blob().catch(()=>null))
+}
+function rememberVisual(p,value,updates){if(!validFingerprint(value))return;const key=visualKey(p);if(remembered.size>=1000)remembered.delete(remembered.keys().next().value);remembered.set(key,value);updates[key]={fingerprint:value}}
+export function rankKnownVisual(target,products,memory={},shared={}){if(!validFingerprint(target))return [];const hits=[];for(const p of visualProducts(products)){const value=knownFingerprint(p,memory,shared);if(!value)continue;const score=fingerprintSimilarity(target,value);if(score>=.86)hits.push({id:String(p.id),score});}return hits.sort((a,b)=>b.score-a.score).slice(0,5)}
+export async function warmVisualMemory(products,current=()=>true,scope='',publish=null){
+ if(visualBusy||!scope||!publish||!current()||Date.now()-lastVisualWarm<10000)return false;
+ visualBusy=true;lastVisualWarm=Date.now();try{const list=visualProducts(products);if(!list.length)return false;const [memory,shared,stores]=await Promise.all([readKnowledge(scope,'photo-dhash-v2'),readKnowledge(scope,'sharedVisual'),photoCaches()]);if(!current())return false;
+ const updates={},rows=[],deadline=Date.now()+1200;let checked=0;
+ while(current()&&checked<Math.min(24,list.length)&&rows.length<6&&Date.now()<deadline){
+  const p=list[visualCursor++%list.length];checked++;const key=visualKey(p);if(validFingerprint(shared[key]?.fingerprint))continue;let value=knownFingerprint(p,memory,shared);if(!value)value=await cachedFingerprint(p,stores);if(!current())return false;if(validFingerprint(value)){rememberVisual(p,value,updates);rows.push({p,value})}
  }
- if(current()){await mergeKnowledge(scope,'photo-dhash-v2',updates,300);if(publishable.length&&publish)void publish(publishable,current);}
- return current()?hits.sort((a,b)=>b.score-a.score).slice(0,5):[];
+ if(!current())return false;await mergeKnowledge(scope,'photo-dhash-v2',updates,2000);return rows.length?await publish(rows,current):false
+ }catch{return false}finally{visualBusy=false}
+}
+export async function findCachedPhotoMatches(file,products,current=()=>true,scope='',publish=null){
+ if(!current())return [];const target=await fingerprint(file);if(!target||!current())return [];
+ const [memory,shared,stores]=await Promise.all([readKnowledge(scope,'photo-dhash-v2'),readKnowledge(scope,'sharedVisual'),photoCaches()]);if(!current())return [];
+ // All indexed products are cheap to compare; only newly decoded images have a time limit.
+ const list=visualProducts(products),updates={},publishable=[],deadline=Date.now()+1800;
+ let examined=0;for(const p of list){if(!current()||Date.now()>deadline||examined>=24)break;if(knownFingerprint(p,memory,shared))continue;examined++;const value=await cachedFingerprint(p,stores);if(!current())return [];if(validFingerprint(value)){rememberVisual(p,value,updates);publishable.push({p,value})}}
+ if(!current())return [];await mergeKnowledge(scope,'photo-dhash-v2',updates,2000);if(publishable.length&&publish&&current())void publish(publishable,current);
+ return current()?rankKnownVisual(target,list,{...memory,...updates},shared):[]
 }
 export async function wasmBarcodePhoto(file,{timeoutMs=6500}={}){
  if(!file?.type?.startsWith('image/')||file.size>12000000||typeof Worker==='undefined'||navigator.connection?.saveData)return '';

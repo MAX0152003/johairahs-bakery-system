@@ -39,3 +39,5 @@ export function demandBacktest({sales=[],lines=[],refundItems=[],now=Date.now()}
  for(const m of series.values()){const values=train.map(d=>m.get(d)||0);if(values.filter(v=>v>0).length<3)continue;const predicted=values.reduce((a,b)=>a+b,0)/values.length;products++;for(const d of test){const real=m.get(d)||0;error+=Math.abs(real-predicted);actual+=real;n++}}
  return n?{status:'diagnostic',days:observed.length,products,mae:Math.round(error/n*100)/100,wape:actual>0?Math.round(error/actual*1000)/10:null}:{status:'insufficient',days:observed.length,products:0,mae:null,wape:null}
 }
+
+export function ingredientStockPlan(requirements=[],products=[]){const norm=v=>String(v||'').normalize('NFKC').trim().toLowerCase().replace(/\s+/g,' ');return requirements.map(r=>{const qty=Number(r.qty),unit=norm(r.unit),name=norm(r.name);const matches=products.filter(p=>name&&norm(p.name)===name&&unit&&norm(p.unit)===unit&&numeric(p.stock)&&Number(p.stock)>=0);if(matches.length!==1||!numeric(r.qty)||qty<=0)return {...r,available:null,shortage:null};const available=Number(matches[0].stock);return {...r,available,shortage:Math.round(Math.max(0,qty-available)*1000)/1000}})}
