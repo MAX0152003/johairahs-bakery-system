@@ -1,0 +1,14 @@
+import {validGtin,barcodeEquivalent,canonicalPack,stripProductPack} from './product-tools.js';
+const norm=v=>String(v||'').normalize('NFKD').toLowerCase().replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+const active=p=>p&&p.active!==false&&!p.merged_into;
+const name=p=>norm(stripProductPack(p?.name||p?.product_name));
+const brand=p=>norm(p?.brand||p?.brands);
+const code=p=>String(p?.barcode||p?.code||'').trim();
+export const knownPackBarcode=v=>barcodeEquivalent(v,'0054028367911')?'5x80ml':'';
+export const packOf=p=>canonicalPack(p?.pack_size||p?.quantity||p?.name||p?.product_name)||'';
+export function barcodePackConflict(p){const expected=knownPackBarcode(code(p));return Boolean(expected&&(packOf(p)!==expected||norm(p.unit)!=='pack'))}
+function comparable(a,b){if(!active(a)||!active(b)||!brand(a)||brand(a)!==brand(b))return false;const x=name(a),y=name(b);if(x.length<5||y.length<5)return false;if(x===y)return true;const clean=v=>v.split(' ').filter(w=>!['original','drink','probiotic','cultured','milk'].includes(w)).join(' ');return clean(x)===clean(y)&&clean(x).length>=5}
+export function assessPair(a,b){if(!comparable(a,b))return null;const ap=packOf(a),bp=packOf(b),ac=code(a),bc=code(b),sameCode=validGtin(ac)&&validGtin(bc)&&barcodeEquivalent(ac,bc);const conflict=barcodePackConflict(a)||barcodePackConflict(b)||Boolean(ap&&bp&&ap!==bp)||Boolean(ac&&bc&&!sameCode);if(conflict)return {status:'conflict',reason:'Barcode or selling-package conflict; verify the physical package',mergeable:false};const sameName=name(a)===name(b),priceOk=a.selling_price!=null&&b.selling_price!=null&&Number(a.selling_price)===Number(b.selling_price),unitOk=norm(a.unit)&&norm(a.unit)===norm(b.unit);const exactPack=Boolean(ap&&bp&&ap===bp);const mergeable=Boolean(sameName&&exactPack&&priceOk&&unitOk&&!(ac&&bc&&!sameCode));return {status:mergeable?'confirmed_candidate':'review',reason:mergeable?'Same label, size, selling unit and approved price':!ap||!bp?'Missing package evidence':!priceOk?'Different or unknown approved prices':!unitOk?'Selling unit needs review':'Similar label; verify variant',mergeable}}
+export function reconciliationPairs(products){const rows=products.filter(active),pairs=[];for(let i=0;i<rows.length;i++)for(let j=i+1;j<rows.length;j++){const result=assessPair(rows[i],rows[j]);if(result)pairs.push({a:rows[i],b:rows[j],...result});if(pairs.length>=100)return pairs}return pairs}
+export function possibleExisting(draft,catalog){return catalog.filter(active).map(p=>({p,result:assessPair({...draft,name:draft.name||draft.product_name,active:true},p)})).filter(x=>x.result&&x.result.status!=='conflict')}
+export function selectMergeOrder(a,b){if(code(a)&&!code(b))return [a,b];if(code(b)&&!code(a))return [b,a];return [a,b].sort((x,y)=>Number(Boolean(y.image_url_locked))-Number(Boolean(x.image_url_locked))||Number(Boolean(y.image_url))-Number(Boolean(x.image_url))||String(x.id).localeCompare(String(y.id)))}
