@@ -188,17 +188,17 @@ export function whiteSafeBackgroundMask(input,w,h){
  for(const i of edge)visit(i);
  while(head<tail){const i=queue[head++],x=i%w,y=(i/w)|0;if(x)visit(i-1);if(x<w-1)visit(i+1);if(y)visit(i-w);if(y<h-1)visit(i+w);}
  if(tail/n<.045||tail/n>.988)return {ok:false,reason:'uncertain-background'};
- return {ok:true,mask};
+ return {ok:true,mask,base,noise,diff,limit};
 }
 export function isolateCatalogPixels(input,w,h,{bundle=false}={}){
  if(!Number.isInteger(w)||!Number.isInteger(h)||w<12||h<12||w*h>1500000||input.length!==w*h*4)return {ok:false,reason:'invalid-source'};
  const n=w*h,pixels=new Uint8ClampedArray(input);let transparent=0,borderTransparent=0,edgeCount=0;
  for(let i=0;i<n;i++){const x=i%w,y=(i/w)|0,a=input[i*4+3];if(a<24)transparent++;if(x===0||x===w-1||y===0||y===h-1){edgeCount++;if(a<24)borderTransparent++;}}
- const hasAlpha=borderTransparent/edgeCount>=.15;
+ const hasAlpha=borderTransparent/edgeCount>=.15;let background=null;
  if(!hasAlpha){
   // A partially transparent source with opaque edges is ambiguous.
   if(transparent/n>.01)return {ok:false,reason:'mixed-alpha-background'};
-  const result=whiteSafeBackgroundMask(input,w,h);if(!result.ok)return result;
+  const result=whiteSafeBackgroundMask(input,w,h);if(!result.ok)return result;background=result;
   for(let i=0;i<n;i++)if(result.mask[i])pixels[i*4+3]=0;
  }
  const labels=new Int32Array(n),queue=new Int32Array(n),parts=[];
@@ -245,6 +245,23 @@ export function isolateCatalogPixels(input,w,h,{bundle=false}={}){
   rowL[y]=Math.min(rowL[y],x);rowR[y]=Math.max(rowR[y],x);colT[x]=Math.min(colT[x],y);colB[x]=Math.max(colB[x],y);
  }
  const pw=right-left+1,ph=bottom-top+1;
+ // A faint white wrapper can be near-identical to the studio backdrop.
+ // If substantial subtly contrasting pixels outside the selected silhouette
+ // were flood-filled, the visible logo may not be the entire package.
+ if(background&&Math.min(...background.base)>=208&&background.noise<=2){
+  const pad=Math.max(4,Math.round(Math.min(pw,ph)*.045)),reachX=Math.max(12,Math.round(pw*.8)),reachY=Math.max(12,Math.round(ph*.8));
+  let lost=0,rows=0;
+  for(let y=Math.max(0,top-reachY);y<=Math.min(h-1,bottom+reachY);y++){
+   let row=0;
+   for(let x=Math.max(0,left-reachX);x<=Math.min(w-1,right+reachX);x++){
+    if(x>=left-pad&&x<=right+pad&&y>=top-pad&&y<=bottom+pad)continue;
+    const i=y*w+x,d=background.diff[i];
+    if(background.mask[i]&&d>=2&&d<=background.limit){lost++;row++;}
+   }
+   if(row>=Math.max(3,pw*.06))rows++;
+  }
+  if(lost>Math.max(35,pw*ph*.10)&&rows>Math.max(3,ph*.08))return {ok:false,reason:'pale-package-uncertain'};
+ }
  if(pw>=w*.98&&ph>=h*.98&&main.area/n>.90)return {ok:false,reason:'opaque-card'};
  if(!hasAlpha){
   // A closed outline already blocks the flood; restore gaps between observed

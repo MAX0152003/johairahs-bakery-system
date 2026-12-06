@@ -1,6 +1,6 @@
-const APP_BUILD='151';
-const CACHE='johairahs-shell-v151';
-const PRODUCT_CUTOUTS='johairahs-verified-product-cutouts-v151';
+const APP_BUILD='152';
+const CACHE='johairahs-shell-v152';
+const PRODUCT_CUTOUTS='johairahs-verified-product-cutouts-v152';
 const SCRIPTS='johairahs-scripts-v81';
 const PRODUCT_PHOTOS='johairahs-product-images-v81';
 const imageOrigins=new Set([
@@ -57,9 +57,9 @@ const STATIC=[
  '/ui-refinement-v26.css?v=26','/workflow-ui-v27.css?v=27','/public-proposal-v28.css?v=28','/ui-v30.css?v=30',
  '/catalog-uniform-v31.css?v=31','/ui-integration-v32.css?v=43','/catalog-photo-v33.css?v=33','/chatgpt-readiness-v35.css?v=35',
  '/catalog-full-image-v36.css?v=36','/catalog-image-v37.css?v=38','/config.js','/free-ai-mode.js?v=34',
- '/workspace-v104.mjs?v=105','/workspace-v104.css?v=106','/gcash-overview-v106.mjs?v=150','/gcash-v103.js?v=150','/offline-gcash-v134.mjs','/gcash-v103.css?v=150','/gcash-setup.html','/offline-evidence-v68.mjs?v=134','/offline-catalog-v134.mjs','/app.js?v=151','/product-assist.js?v=89','/automatic-search-quality.js?v=22','/automatic-public-images.js?v=81','/workflow-ui-v27.js?v=27',
+ '/workspace-v104.mjs?v=105','/workspace-v104.css?v=106','/gcash-overview-v106.mjs?v=150','/gcash-v103.js?v=150','/offline-gcash-v134.mjs','/gcash-v103.css?v=150','/gcash-setup.html','/offline-evidence-v68.mjs?v=134','/offline-catalog-v134.mjs','/app.js?v=152','/product-assist.js?v=89','/automatic-search-quality.js?v=22','/automatic-public-images.js?v=81','/workflow-ui-v27.js?v=27',
  '/smart-search-v30.js?v=30','/catalog-photo-lightbox-v33.js?v=33','/chatgpt-readiness-v35.js?v=35',
- '/product-image-ai-v37.js?v=38','/icon-192.png','/icon-512.png','/product-tools.js','/product-tools.js?v=102','/product-tools.js?v=151','/product-photo-recovery-v70.mjs','/product-photo-quality-v68.mjs','/photo-recovery-v70.css?v=70',
+ '/product-image-ai-v37.js?v=38','/icon-192.png','/icon-512.png','/product-tools.js','/product-tools.js?v=102','/product-tools.js?v=152','/product-photo-recovery-v70.mjs','/product-photo-quality-v68.mjs','/photo-recovery-v70.css?v=70',
  '/catalog-tools.js','/catalog-tools.js?v=100','/smart-operations-v62.mjs','/smart-packaging-v63.mjs','/catalog-smart-v61.mjs','/avatar-crop.js','/product-assist.js','/scan-assist.js','/brand-directory-v57.js',
  '/saved-barcode-scans.js','/saved-barcode-scans.js?v=102','/saved-barcode-scans.css?v=55',
  '/staff-product-drafts.js?v=81','/staff-product-drafts.js?v=129','/offline-estimates-v129.mjs','/receipt-cost-assist.js?v=49', '/staff-estimate-approval.js?v=81','/staff-estimate-evidence-v59.js',
@@ -67,7 +67,7 @@ const STATIC=[
  '/offline-store-v127.mjs','/offline-store-v127.mjs?v=134','/receipt-media-v126.mjs','/receipt-media-v126.mjs?v=128','/receipt-media-v126.mjs?v=129','/receipt-media-v126.mjs?v=135','/catalog-repair-v135.css?v=151','/operations-reliability-v128.mjs','/operations-reliability-v128.mjs?v=131','/ui-operations-v131.css','/ui-bakery-v132.css','/bakery-journal-v132.mjs','/stock-reconciliation-v130.mjs','/receipt-boot-v126.js','/catalog-photo-standards-v83.css?v=83','/catalog-auto-photo-v82.js?v=82','/public-compact-v90.css?v=90','/catalog-compact-v94.css?v=94','/catalog-showcase-v95.css?v=95','/catalog-photo-fix-v96.css?v=101','/offline-evidence-v68.mjs','/product-image-white-v69.css?v=69'
 ];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(STATIC)).then(()=>self.skipWaiting())));
-self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('johairahs-shell-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>(k.startsWith('johairahs-shell-')&&k!==CACHE)||(k.startsWith('johairahs-verified-product-cutouts-')&&k!==PRODUCT_CUTOUTS)).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',event=>{
  const req=event.request,url=new URL(req.url);
  if(req.method!=='GET'||req.headers?.has('Authorization'))return;
