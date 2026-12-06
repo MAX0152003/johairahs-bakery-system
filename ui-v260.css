@@ -15,3 +15,6 @@
 @media(prefers-reduced-motion:reduce){.shell .category-chip,.shell .staff-product-tile,.shell .ops-link{scroll-behavior:auto!important;transition:none!important}}
 
 .jhb-scan-modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));align-items:stretch;gap:6px;margin:0 0 12px}.jhb-scan-modes .scan-mode-active{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px;border-radius:10px;background:#e9f2ea;color:#245b3b;font-weight:650;text-align:center}.jhb-scan-modes .scan-mode-active .jhb-icon{width:18px;height:18px;flex:none}.jhb-scan-modes .btn{min-height:44px;text-align:center}.jhb-scan-modes .btn:focus-visible{outline:2px solid var(--jhb-focus-ring);outline-offset:2px}
+
+/* Owner planning and live diagnostics align with existing compact control system. */
+#bakeryPreorders .bakery-form-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));align-items:end}#bakeryPreorders .bakery-list>div{min-width:0;overflow-wrap:anywhere}#bakeryPreorders button,#liveAICheck button{min-height:44px}#bakeryPreorders input,#bakeryPreorders select{min-width:0;width:100%}#preorderStatus,#liveAICheckResult{overflow-wrap:anywhere;margin-block:8px}
