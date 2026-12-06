@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        engine: [cv, text, vision, segment, ocr, crop, barcode, photoMatch]
+        engine: [cv, text, vision, segment, ocr, crop, barcode, photoMatch, resize]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

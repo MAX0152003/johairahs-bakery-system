@@ -1,17 +1,19 @@
 // Real DOM/browser smoke test; synthetic receipts only, no auth or live payments.
 const {createServer}=require('node:http'),{readFileSync,statSync}=require('node:fs'),{resolve,extname}=require('node:path'),{spawn}=require('node:child_process'),assert=require('node:assert/strict');
 const root=resolve(__dirname,'..'),mime={'.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.html':'text/html'};
-const engine=process.argv[2]||'cv';assert.ok(['cv','text','vision','segment','ocr','crop','barcode','photoMatch'].includes(engine));
+const engine=process.argv[2]||'cv';assert.ok(['cv','text','vision','segment','ocr','crop','barcode','photoMatch','resize'].includes(engine));
 const fixture=`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/advanced-ai-v205.css?v=205"><div id="host"></div><pre id="result">PENDING</pre><script type="module">
 import {runLocalModel} from '/advanced-ai-ui-v205.mjs?v=211';
 import {suggestContentCrop,validCrop,wasmBarcodePhoto,findCachedPhotoMatches} from '/photo-finder-v210.mjs';
+import {highQualityResize} from '/image-intelligence-v217.mjs';
 try{
  const engine=${JSON.stringify(engine)},c=document.createElement('canvas');c.width=520;c.height=400;const ctx=c.getContext('2d');
  ctx.fillStyle='#777';ctx.fillRect(0,0,c.width,c.height);
  ctx.fillStyle='#fff';ctx.fillRect(115,40,290,320);ctx.fillStyle='#193b25';ctx.font='bold 48px sans-serif';ctx.fillText('RICE',185,160);ctx.font='bold 32px sans-serif';ctx.fillText('500 G',200,225);
  const blob=await new Promise(ok=>c.toBlob(ok,'image/png')),file=new File([blob],'synthetic.png',{type:'image/png'}),candidates=[{id:'rice',label:'Rice · 500g'},{id:'soap',label:'Laundry soap · 100g'}];
  let out;
- if(engine==='crop'){const r=await suggestContentCrop(c,200,200);if(!validCrop(r,c.width,c.height)||Math.abs(r.width-r.height)>2)throw Error('Smartcrop did not return a valid square');}
+ if(engine==='resize'){const target=document.createElement('canvas');target.width=260;target.height=200;const used=await highQualityResize(c,target);if(!used)throw Error('Pica resize did not run');const pixel=target.getContext('2d').getImageData(130,130,1,1).data;if(pixel[3]!==255||c.width!==520)throw Error('Resize did not preserve source');}
+ else if(engine==='crop'){const r=await suggestContentCrop(c,200,200);if(!validCrop(r,c.width,c.height)||Math.abs(r.width-r.height)>2)throw Error('Smartcrop did not return a valid square');}
  else if(engine==='barcode'){
   const L=['0001101','0011001','0010011','0111101','0100011','0110001','0101111','0111011','0110111','0001011'],G=L.map(s=>[...s].reverse().map(x=>x==='0'?'1':'0').join('')),R=L.map(s=>[...s].map(x=>x==='0'?'1':'0').join('')),code='4006381333931',parity='LGLLGG';
   let bits='101';for(let i=1;i<7;i++)bits+=(parity[i-1]==='L'?L:G)[Number(code[i])];bits+='01010';for(let i=7;i<13;i++)bits+=R[Number(code[i])];bits+='101';

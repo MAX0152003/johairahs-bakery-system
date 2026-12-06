@@ -1,4 +1,3 @@
-import {highQualityResize} from './image-intelligence-v217.mjs';
 import {finishPhotoCrop,trimAlphaNoise} from './photo-analyzer-v196.mjs';
 import {cleanRetailerLayout,neutralStudioGradient} from './catalog-artwork-v172.mjs';
 import {reportedPhotoProfile,reportedPhotoCrop,zoomReportedPhoto} from './catalog-photo-v175.mjs';
@@ -598,7 +597,7 @@ export async function prepareOnlineCatalogPhoto(blob,profile=''){
   const scale=Math.min(1,720/Math.max(iw,ih)),w=Math.max(1,Math.round(iw*scale)),h=Math.max(1,Math.round(ih*scale));
   const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
   const ctx=canvas.getContext('2d',{willReadFrequently:true});if(!ctx)return null;
-  await highQualityResize(bitmap,canvas);
+  ctx.drawImage(bitmap,0,0,w,h);
   const result=catalogDisplayPixels(ctx.getImageData(0,0,w,h).data,w,h,profile);
   if(!result.ok)return null;
   canvas.width=result.width;canvas.height=result.height;

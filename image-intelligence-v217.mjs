@@ -30,3 +30,13 @@ export async function alternativeDocumentCorners(image){
  const data=c.getContext('2d').getImageData(0,0,c.width,c.height);c.width=c.height=1;
  return new Promise(resolve=>{let worker,timer,done=false;const finish=v=>{if(done)return;done=true;clearTimeout(timer);worker?.terminate();resolve(safeDetectedCorners(v))};try{worker=new Worker('/document-worker-v216.mjs',{type:'module'});worker.onmessage=e=>finish(e.data?.corners);worker.onerror=()=>finish(null);timer=setTimeout(()=>finish(null),8000);worker.postMessage(data,[data.data.buffer]);}catch{finish(null)}});
 }
+
+export async function prepareDisplayInput(blob){
+ if(typeof createImageBitmap!=='function'||!blob?.size||blob.size>8000000)return blob;
+ let bmp,c;
+ try{bmp=await createImageBitmap(blob);const w=bmp.width,h=bmp.height,k=Math.min(1,720/Math.max(w,h));if(k>.8||w*h>12000000)return blob;
+ c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));
+ if(!await highQualityResize(bmp,c))return blob;
+ return await new Promise(ok=>c.toBlob(ok,'image/png'))||blob;
+ }catch{return blob}finally{bmp?.close();if(c)c.width=c.height=1}
+}

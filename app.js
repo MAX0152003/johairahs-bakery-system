@@ -1,3 +1,6 @@
+import {prepareDisplayInput} from './image-intelligence-v217.mjs';
+import {allowSyncAttempt,recordSyncFailure,clearSyncRetry,clearSyncGuards} from './sync-guard-v220.mjs';
+import {localReasoningEnabled,setLocalReasoning,localReasoningCapable,localReasoningHint,stopLocalReasoning} from './local-reasoning-v221.mjs';
 import {receiptReconciliation} from './receipt-reconcile-v216.mjs';
 import {demandForecast,costAnomaly} from './business-forecast-v218.mjs';
 import {rememberOwnerCorrection} from './knowledge-memory-v215.mjs';
@@ -100,7 +103,7 @@ function persistApprovedCache({coreOnly=false}={}){
   precacheProductImages(state.products,state.productPhotos,db);scheduleCatalogMediaWarm();}catch{}
 }
 let authRefreshVersion=0;
-function clearAccountRecords(){clearAIWork();freeCloudHints.clear();clearRailPositions();catalogImageChecks.clear();offlineCutoutMisses.clear();for(const visual of state.cutoutCache.values())if(String(visual).startsWith('blob:'))URL.revokeObjectURL(visual);state.cutoutCache.clear();for(const k of ['products','productPhotos','brandReferences','suppliers','stock','costs','packagingRules','purchases','purchaseItems','sales','saleItems','saleCosts','priceHistory','team','staffInvites','refunds','refundItems','discoveries','discoverySources','discoveryMatches','staffEstimateRecords'])state[k]=[];state.cart=[];state.lookup=null;state.search='';state.externalResults=[];state.externalQuery='';state.offlineReport=null;state.selectedPurchase=null;state.refundCodeConfigured=false;state.reviewLastRead='2000-01-01T00:00:00Z';state.cacheAsOf=null;}
+function clearAccountRecords(){stopLocalReasoning();clearSyncGuards();clearAIWork();freeCloudHints.clear();clearRailPositions();catalogImageChecks.clear();offlineCutoutMisses.clear();for(const visual of state.cutoutCache.values())if(String(visual).startsWith('blob:'))URL.revokeObjectURL(visual);state.cutoutCache.clear();for(const k of ['products','productPhotos','brandReferences','suppliers','stock','costs','packagingRules','purchases','purchaseItems','sales','saleItems','saleCosts','priceHistory','team','staffInvites','refunds','refundItems','discoveries','discoverySources','discoveryMatches','staffEstimateRecords'])state[k]=[];state.cart=[];state.lookup=null;state.search='';state.externalResults=[];state.externalQuery='';state.offlineReport=null;state.selectedPurchase=null;state.refundCodeConfigured=false;state.reviewLastRead='2000-01-01T00:00:00Z';state.cacheAsOf=null;}
 async function clearCatalogSnapshot(uid){if(!uid)return;clearReceiptSnapshot(uid);if(offlineAccount()===uid)forgetOfflineAccount();try{localStorage.removeItem(cacheKey(uid))}catch{}await removeCatalogSnapshot(uid).catch(()=>{});}
 async function restoreOfflineCache(session,epoch=authRefreshVersion){
  if(!session?.user?.id)return false;
@@ -485,7 +488,7 @@ function adminDashboard(){
  const n=operationCounts(state);
  const card=(key,label,value,detail)=>'<button type="button" class="card kpi ops-kpi" data-page="'+key+'"><span>'+label+'</span><strong>'+value+'</strong><small>'+detail+'</small></button>';
  const link=(key,label,detail)=>'<button class="ops-link" type="button" data-page="'+key+'"><span class="ops-icon">'+uiIcon(key)+'</span><span><b>'+label+'</b><small>'+detail+'</small></span><span class="ops-arrow">›</span></button>';
- return '<section class="panel workspace-intro"><div><span class="eyebrow">DAILY OPERATIONS</span><h2>Admin dashboard</h2><p class="muted">Manage your store without the financial overview.</p></div>'+workspaceSwitch()+'</section><div class="cards ops-cards">'+card('products','Active products',n.products,'Catalog management')+card('discoveries','Pending reviews',n.reviews,'Staff submissions')+card('receipts','Draft receipts',n.receipts,'Supplier purchases')+card('inventory','Low-stock items',n.low,'Recorded stock below 5')+'</div><div class="grid2"><section class="panel"><div class="sectiontop"><h2>Store operations</h2></div><div class="ops-links">'+link('products','Product catalog','Names, photos, categories and barcodes')+link('discoveries','Product review','Review estimates and exceptions')+link('lookup','Search & saved scans','Barcode lookup and saved references')+link('receipts','Supplier receipts','Scan and review purchases')+link('inventory','Inventory','Monitor stock levels')+'</div></section><section class="panel"><div class="sectiontop"><h2>Management</h2></div><div class="ops-links">'+link('gcash','GCash Validator','Incoming transaction checks')+link('checkout','Cashier','Store sales and checkout')+link('suppliers','Suppliers','Maintain supplier directory')+link('team','Team & access',n.staff+' active staff')+link('smart','Smart operations','Catalog and workflow automation')+'</div></section></div>'+aiHealthMarkup();
+ return '<section class="panel workspace-intro"><div><span class="eyebrow">DAILY OPERATIONS</span><h2>Admin dashboard</h2><p class="muted">Manage your store without the financial overview.</p></div>'+workspaceSwitch()+'</section><div class="cards ops-cards">'+card('products','Active products',n.products,'Catalog management')+card('discoveries','Pending reviews',n.reviews,'Staff submissions')+card('receipts','Draft receipts',n.receipts,'Supplier purchases')+card('inventory','Low-stock items',n.low,'Recorded stock below 5')+'</div><div class="grid2"><section class="panel"><div class="sectiontop"><h2>Store operations</h2></div><div class="ops-links">'+link('products','Product catalog','Names, photos, categories and barcodes')+link('discoveries','Product review','Review estimates and exceptions')+link('lookup','Search & saved scans','Barcode lookup and saved references')+link('receipts','Supplier receipts','Scan and review purchases')+link('inventory','Inventory','Monitor stock levels')+'</div></section><section class="panel"><div class="sectiontop"><h2>Management</h2></div><div class="ops-links">'+link('gcash','GCash Validator','Incoming transaction checks')+link('checkout','Cashier','Store sales and checkout')+link('suppliers','Suppliers','Maintain supplier directory')+link('team','Team & access',n.staff+' active staff')+link('smart','Smart operations','Catalog and workflow automation')+'</div></section></div>'+aiHealthMarkup()+'<section class="panel"><div class="sectiontop"><h2>Local AI reasoning</h2><span class="tag">Desktop pilot</span></div><label class="checkrow"><input id="localReasoningPreference" type="checkbox" '+(localReasoningEnabled()?'checked':'')+' '+(!localReasoningCapable()?'disabled':'')+'> Enable automatic local product-search reasoning on this device</label><small class="muted">'+(localReasoningCapable()?'Requires a large first model download and available GPU memory. No inference fees.':'Requires a supported desktop with WebGPU and at least 8 GB reported memory.')+'</small></section>';
 }
 function operationsAttention(){const n=stockAttention(state.products,state.stock);const top=[...n.out,...n.low].slice(0,5);return '<section class="panel jhb-attention"><div class="sectiontop"><h2>Stock attention</h2><button class="btn outline small" data-page="inventory">Inventory</button></div><div class="jhb-health-grid"><div><b>'+n.out.length+'</b><small>Out of stock</small></div><div><b>'+n.low.length+'</b><small>Low stock</small></div><div><b>'+n.untracked.length+'</b><small>Not recorded</small></div></div>'+top.map(p=>'<p>'+html(p.name)+' · '+html(stockOf(p.id))+' '+html(p.unit||'units')+'</p>').join('')+'</section>'}
 function ownerDashboard(){
@@ -1263,12 +1266,12 @@ async function tryRemoteProductCutout(ref,panel){
   let result=null;
   if(backup){
    const original=await load(backup);
-   if(original){result=await prepareOnlineCatalogPhoto(original,catalogRepairProfile(rawUrl));}
+   if(original){result=await prepareOnlineCatalogPhoto(await prepareDisplayInput(original),catalogRepairProfile(rawUrl));}
   }
   if(!result&&proxy)result=await load(proxyUrl+'&cutout=1&v=196',true);
   if(!result){
    const original=await load(proxy?proxyUrl:rawUrl)||(proxy?await load(rawUrl):null);
-   if(original){result=await prepareOnlineCatalogPhoto(original,catalogRepairProfile(rawUrl));
+   if(original){result=await prepareOnlineCatalogPhoto(await prepareDisplayInput(original),catalogRepairProfile(rawUrl));
     const locked=state.products.some(p=>p.image_url_locked&&p.image_url&&basePhotoUrl(p.image_url)===rawUrl);
     if(!result&&!locked&&state.user?.id===account&&authRefreshVersion===epoch&&state.page!=='gcash'&&document.visibilityState==='visible'){
      result=await automaticCatalogImage(original,url);
@@ -2032,13 +2035,14 @@ function queueCashSaleLocked(payment,uid){
  state.cart=[];render();warn('Cash sale queued. Inventory will update when synchronized.',true);
  return true;
 }
-async function syncOfflineSales(){
+async function syncOfflineSales(force=false){
  if(offlineCheckoutBusy||!state.user||state.offline||!navigator.onLine||!offlineSales().length)return;
  const uid=state.user.id;offlineCheckoutBusy=true;
  try{await withAccountLock('sales:'+uid,async()=>{
   if(state.user?.id!==uid||state.offline||!navigator.onLine)return;
   let success=0;const jobs=offlineSales(),outcomes=new Map();
   for(const job of jobs){
+   if(!allowSyncAttempt('sales:'+uid,job.id,force))continue;
    if(state.user?.id!==uid||state.offline||!navigator.onLine)break;
    try{
     // Server checks the request ID before checking live prices and stock.
@@ -2051,8 +2055,8 @@ async function syncOfflineSales(){
     });
     if(error)throw error;
     if(!data?.sale_id)throw Error('Could not confirm sale creation');
-    success++;outcomes.set(job.id,{posted:true});
-   }catch(error){outcomes.set(job.id,{error:String(error.message||error).slice(0,130)})}
+    success++;clearSyncRetry('sales:'+uid,job.id);outcomes.set(job.id,{posted:true});
+   }catch(error){recordSyncFailure('sales:'+uid,job.id,error);outcomes.set(job.id,{error:String(error.message||error).slice(0,130)})}
   }
   if(state.user?.id!==uid)return;
   const remaining=keepPendingSales(offlineSales(),outcomes);saveOfflineSales(remaining);
@@ -2327,13 +2331,14 @@ function offlineOwnerView(){
 function offlineReceiptsPage(){return '<section class="panel"><h2>Supplier receipt capture</h2><p class="notice">Save a draft and photo on this device for upload when online. Use a trusted device; browser storage may be cleared. No inventory changes until owner review and posting.</p><form id="addReceipt"><div class="formgrid"><div class="field"><label>Supplier</label><select name="supplier_id" required><option value="">Select supplier</option>'+options(state.suppliers)+'</select></div><div class="field"><label>Receipt date</label><input type="date" name="purchased_on" value="'+new Date().toLocaleDateString('en-CA')+'" required></div><div class="field"><label>Invoice no.</label><input name="invoice_no"></div><div class="field"><label>Receipt photo or PDF</label><input type="file" name="receipt" accept="image/*,.heic,.heif,.pdf,application/pdf"><button type="button" class="btn outline" id="supplierCamera">Take photo</button><input type="file" name="cameraReceipt" accept="image/*" capture="environment" hidden><small id="receiptFileNotice"></small></div></div><button class="btn" '+(state.suppliers.length?'':'disabled')+'>Save offline draft</button></form><div id="offlineReceiptQueue" aria-live="polite"></div></section>'}
 async function updateReceiptQueue(){
  const host=$('#offlineReceiptQueue'),uid=state.user?.id;if(!host||!uid||!owner())return;
- try{const rows=await readReceipts(uid);if(!host.isConnected||state.user?.id!==uid)return;host.innerHTML='<p><b>'+rows.length+' receipt(s) pending upload</b></p>'+rows.map(r=>'<p>'+html(r.values.invoice_no||'Receipt')+' · '+html(r.values.purchased_on)+' · '+html(r.error?'Needs review: '+r.error:'Pending')+(r.ocr?' · Text read locally':'')+'</p>').join('')+(rows.length&&!state.offline?'<button type="button" class="btn outline small" id="retryReceiptQueue">Retry pending uploads</button>':'');host.querySelector('#retryReceiptQueue')?.addEventListener('click',()=>void syncQueuedReceipts());}catch{host.textContent='Local storage unavailable. Keep original receipts.';}
+ try{const rows=await readReceipts(uid);if(!host.isConnected||state.user?.id!==uid)return;host.innerHTML='<p><b>'+rows.length+' receipt(s) pending upload</b></p>'+rows.map(r=>'<p>'+html(r.values.invoice_no||'Receipt')+' · '+html(r.values.purchased_on)+' · '+html(r.error?'Needs review: '+r.error:'Pending')+(r.ocr?' · Text read locally':'')+'</p>').join('')+(rows.length&&!state.offline?'<button type="button" class="btn outline small" id="retryReceiptQueue">Retry pending uploads</button>':'');host.querySelector('#retryReceiptQueue')?.addEventListener('click',()=>void syncQueuedReceipts(true));}catch{host.textContent='Local storage unavailable. Keep original receipts.';}
 }
-async function syncQueuedReceipts(){
+async function syncQueuedReceipts(force=false){
  if(receiptSyncBusy||state.offline||!navigator.onLine||!owner()||!state.user?.id)return;
  const uid=state.user.id;receiptSyncBusy=true;let done=0;
  try{await withAccountLock('receipts:'+uid,async()=>{for(const row of await readReceipts(uid)){if(state.offline||!navigator.onLine||state.user?.id!==uid||!owner())break;
-  try{await uploadSupplierDraft(row.values,row.file,{id:row.id,file:row.file,path:null,ocr:row.ocr||'',user:uid});await deleteReceipt(uid,row.id);done++}catch(error){await markReceiptError(uid,row.id,String(error?.message||error).slice(0,150));if(!navigator.onLine||state.user?.id!==uid)break;}
+  if(!allowSyncAttempt('receipts:'+uid,row.id,force))continue;
+  try{await uploadSupplierDraft(row.values,row.file,{id:row.id,file:row.file,path:null,ocr:row.ocr||'',user:uid});await deleteReceipt(uid,row.id);clearSyncRetry('receipts:'+uid,row.id);done++}catch(error){recordSyncFailure('receipts:'+uid,row.id,error);await markReceiptError(uid,row.id,String(error?.message||error).slice(0,150));if(!navigator.onLine||state.user?.id!==uid)break;}
  }});}catch(error){console.warn('Receipt queue unavailable',error?.message)}finally{receiptSyncBusy=false;}
  if(done&&state.user?.id===uid){warn(done+' offline receipt(s) uploaded as drafts.',true);void load();}
  void updateReceiptQueue();
@@ -2447,8 +2452,9 @@ async function freeCloudLookupHint(q,controller){
  try{
   const session=(await db.auth.getSession()).data.session;
   if(!session?.access_token||state.user?.id!==uid||authRefreshVersion!==epoch||controller.signal.aborted)return;
-  const response=await fetch('/api/free-product-ai',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify({query:q}),signal:controller.signal});
-  if(!response.ok)return;const data=await response.json(),alt=String(data.query||'');
+  let alt=await localReasoningHint(q,controller.signal);
+  if(controller.signal.aborted||state.user?.id!==uid||authRefreshVersion!==epoch)return;
+  if(!alt){const response=await fetch('/api/free-product-ai',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify({query:q}),signal:controller.signal});if(!response.ok)return;const data=await response.json();alt=String(data.query||'');}
   if(!alt||state.user?.id!==uid||authRefreshVersion!==epoch||controller.signal.aborted||state.page!=='lookup'||state.search.trim()!==q||!host.isConnected)return;
   const button=document.createElement('button');button.type='button';button.className='btn outline small';button.textContent='Try '+alt;
   button.onclick=()=>{if(state.user?.id!==uid||state.search.trim()!==q)return;state.search=alt;state.lookup=null;state.referenceIndex=null;state.staffEstimate=null;render();schedulePublicSearch(alt,true)};
@@ -3165,7 +3171,7 @@ function bindProductActions(){
 function bindStaffCatalogMore(){bindCatalogRails();}
 
 function automaticLookupAI(){const aiHost=$('#advancedProductAI');if(aiHost&&state.profile)mountAdvancedAI(aiHost,{scope:state.user?.id||'',products:state.products,query:state.search,getFile:()=>state.scanPreviewPending?null:state.scanPhotoFile,fallbackSearch:q=>smartSearch(q,bestCatalogDisplay(state.products),5).map((p,i)=>({id:p.id,score:1/(i+1)})),selectProduct:id=>{const p=productBy(id);if(!p||p.active===false||p.merged_into)return;state.search=p.barcode||p.name;state.lookup=null;state.referenceIndex=null;state.staffEstimate=null;render();schedulePublicSearch(state.search,true)}});}
-function bind(){automaticLookupAI();const exportButton=$('#exportCatalog');if(exportButton)exportButton.onclick=()=>{if(!owner())return;const record=catalogExport(state.products,state.stock);if(!validateCatalogExport(record)){warn('Catalog could not be validated for export.');return;}const url=URL.createObjectURL(new Blob([JSON.stringify(record,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='johairah-catalog-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};document.querySelectorAll('#logout,.logoutbtn,#profileLogout').forEach(logout=>logout.onclick=async()=>{const userId=state.user?.id;if(offlineCheckoutBusy||receiptSyncBusy||stockCountSyncBusy)return warn('Synchronization in progress. Try signing out afterward.');if(userId){try{if(offlineSales().length||(await listEstimateDrafts(userId)).length||(owner()&&((await readReceipts(userId)).length||(await listStockCounts(userId)).length))){if(!confirm('Unsynchronized records are still on this device. They will not be erased. Sign in with the same account online to resume. Sign out?'))return;}}catch{if(!confirm('Local queue could not be checked. Sign out anyway?'))return;}}authRefreshVersion++;forgetOfflineAccount();await db.auth.signOut({scope:'local'}).catch(()=>{});clearAccountRecords();if(userId)await clearCatalogSnapshot(userId);state.user=null;state.profile=null;state.cart=[];state.offline=false;render()});$('#loginform')?.addEventListener('submit',e=>{e.preventDefault();task(async()=>{let x=form(e.currentTarget);let{error}=await db.auth.signInWithPassword({email:x.email,password:x.password});if(error)throw error;await refreshAuth()})});
+function bind(){automaticLookupAI();const reasoning=$('#localReasoningPreference');if(reasoning&&owner())reasoning.onchange=()=>{if(reasoning.checked&&!confirm('Download and run a free local AI model on this computer when a product search fails? The first download may use hundreds of MB and storage.')){reasoning.checked=false;return;}setLocalReasoning(reasoning.checked);};const exportButton=$('#exportCatalog');if(exportButton)exportButton.onclick=()=>{if(!owner())return;const record=catalogExport(state.products,state.stock);if(!validateCatalogExport(record)){warn('Catalog could not be validated for export.');return;}const url=URL.createObjectURL(new Blob([JSON.stringify(record,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='johairah-catalog-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};document.querySelectorAll('#logout,.logoutbtn,#profileLogout').forEach(logout=>logout.onclick=async()=>{const userId=state.user?.id;if(offlineCheckoutBusy||receiptSyncBusy||stockCountSyncBusy)return warn('Synchronization in progress. Try signing out afterward.');if(userId){try{if(offlineSales().length||(await listEstimateDrafts(userId)).length||(owner()&&((await readReceipts(userId)).length||(await listStockCounts(userId)).length))){if(!confirm('Unsynchronized records are still on this device. They will not be erased. Sign in with the same account online to resume. Sign out?'))return;}}catch{if(!confirm('Local queue could not be checked. Sign out anyway?'))return;}}authRefreshVersion++;forgetOfflineAccount();await db.auth.signOut({scope:'local'}).catch(()=>{});clearAccountRecords();if(userId)await clearCatalogSnapshot(userId);state.user=null;state.profile=null;state.cart=[];state.offline=false;render()});$('#loginform')?.addEventListener('submit',e=>{e.preventDefault();task(async()=>{let x=form(e.currentTarget);let{error}=await db.auth.signInWithPassword({email:x.email,password:x.password});if(error)throw error;await refreshAuth()})});
 document.querySelectorAll('[data-authtab]').forEach(b=>b.onclick=()=>{state.authTab=b.dataset.authtab;state.authMessage='';render()});
  document.querySelectorAll('[data-activate]').forEach(b=>b.onclick=()=>{state.activateType=b.dataset.activate;render()});
 
@@ -3380,7 +3386,7 @@ $('#checkoutForm')?.addEventListener('submit',e=>{
   await load();
  });
 });
- $('#syncQueuedSales')?.addEventListener('click',()=>void syncOfflineSales());
+ $('#syncQueuedSales')?.addEventListener('click',()=>void syncOfflineSales(true));
  $('#discardQueuedSales')?.addEventListener('click',()=>{
   const uid=state.user?.id;if(!uid||offlineCheckoutBusy)return;
   void withAccountLock('sales:'+uid,()=>{if(state.user?.id!==uid)return;
