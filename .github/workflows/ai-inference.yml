@@ -1,0 +1,29 @@
+name: Optional AI model inference
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'advanced-ai-*.mjs'
+      - 'scripts/ai-inference-smoke.cjs'
+      - '.github/workflows/ai-inference.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inference:
+    name: Inference - ${{ matrix.engine }}
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [cv, text, vision, segment, ocr]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run actual browser model with synthetic image
+        run: node scripts/ai-inference-smoke.cjs ${{ matrix.engine }}
