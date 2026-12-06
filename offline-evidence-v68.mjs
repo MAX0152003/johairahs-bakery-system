@@ -84,6 +84,6 @@ export function precacheProductImages(products=[],photos=[],db=null){
  if(db)for(const item of photos.slice(0,500))if(item.storage_path)
   try{urls.add(db.storage.from('catalog-product-photos').getPublicUrl(item.storage_path).data.publicUrl)}catch{}
  if(!urls.size)return;
- const list=[...urls].slice(0,600),key=list.slice().sort().join('\n');if(key===lastWarmKey&&Date.now()-lastWarmAt<10*60*1000)return;lastWarmKey=key;lastWarmAt=Date.now();
+ const list=[...urls].slice(0,600),key=list.slice().sort().join('\n');if(key===lastWarmKey&&Date.now()-lastWarmAt<2*60*1000)return;lastWarmKey=key;lastWarmAt=Date.now();
  navigator.serviceWorker.controller.postMessage({type:'JHB_CACHE_CATALOG_IMAGES_V68',urls:list});
 }

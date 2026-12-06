@@ -1,0 +1,19 @@
+/* V192: compact, responsive, accessible refinements; existing image layout retained. */
+.receipt-editor-v185 .re-advanced{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:9px 0}
+.receipt-editor-v185 .re-advanced button{min-height:44px;border:1px solid #d9c9b8;background:white;color:#614832;border-radius:10px;padding:6px 9px;font-weight:600}
+.receipt-editor-v185 .re-advanced button[aria-pressed=true]{background:#493425;color:white}
+.receipt-editor-v185 .re-advanced label{display:flex;align-items:center;gap:6px;min-height:44px;font-size:13px}
+.receipt-editor-v185 .re-advanced input{width:20px;height:20px;accent-color:#705139}
+.receipt-editor-v185 .re-quality{color:#685744;font-size:12px;margin:5px 0}
+.receipt-editor-v185.re-zoomed canvas{max-height:65dvh}
+.receipt-editor-v185 .re-crop[hidden]{display:none!important}
+.jhb-health-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.jhb-health-grid>div{min-width:0;padding:9px;background:#f7f2eb;border-radius:9px;display:grid;gap:4px}
+.jhb-health-grid b{font-size:20px;line-height:1.2;color:#246448}
+.jhb-health-grid small{font-size:11px;overflow-wrap:anywhere}
+.jhb-attention p{margin:5px 0;font-size:13px}
+.jhb-similar{margin:12px 0;display:grid;gap:6px}.jhb-similar>div{display:flex;flex-wrap:wrap;gap:6px}
+.jhb-similar button{min-height:44px;white-space:normal;text-align:left}
+.jhb-export{flex-wrap:wrap;gap:12px}.jhb-export button{min-height:44px}
+@media(max-width:380px){.jhb-health-grid>div{padding:6px}.jhb-health-grid b{font-size:16px}.receipt-editor-v185{padding:10px}}
+@media(prefers-reduced-motion:reduce){.receipt-editor-v185 *{scroll-behavior:auto!important;transition:none!important}}

@@ -1,4 +1,4 @@
-import {editReceipt} from './receipt-editor-v185.mjs';
+import {editReceipt} from './receipt-editor-v185.mjs?v=195';
 import {saveReceiptSnapshot,readReceiptSnapshot} from './offline-resilience-v184.mjs';
 import {uiIcon} from './ui-icons-v182.mjs';
 import {receiptVisualSignature} from './business-intelligence-v168.mjs';
@@ -895,7 +895,7 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
    // Start with the user-confirmed image, never a guessed crop. Retain the original for missing fields and duplicate fingerprints.
    try{await collect(images.raw,'11')}catch(error){if(!current())throw error}
    if(!current())return;
-   if(original!==file){const editedReading=mergeReceiptReadings(readings,fields);if(!editedReading.ref||!editedReading.amount||!editedReading.time){let rawOriginal;try{rawOriginal=await receiptImage(original);await collect(rawOriginal,'11');}catch{}finally{if(rawOriginal)rawOriginal.width=rawOriginal.height=1;}}}
+   if(original!==file){const editedReading=mergeReceiptReadings(readings,fields);{let rawOriginal;try{rawOriginal=await receiptImage(original);await collect(rawOriginal,'11');}catch{}finally{if(rawOriginal)rawOriginal.width=rawOriginal.height=1;}}}
    if(!current())return;
    const initial=mergeReceiptReadings(readings,fields);
    const detailLayout=rawReadings.some(t=>/\btransaction\s+details\b/i.test(t));
