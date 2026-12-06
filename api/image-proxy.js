@@ -10,7 +10,7 @@ const allow=new Set([
  'cdn.store-assets.com','store.iloilosupermart.com','media.staluciagrocers.com',
  'ph-live-01.slatic.net','assets.unileversolutions.com','www.milo.com.ph',
  'ddmmw-assets.s3.ap-southeast-1.amazonaws.com',
- 'www.rosepharmacy.com','images.freshop.ncrcloud.com','aice.co.id','cdn.buldak.com'
+ 'www.rosepharmacy.com','images.freshop.ncrcloud.com','aice.co.id','cdn.buldak.com','primomart.ph'
 ]);
 function trustedProductPhoto(url){
  if(!url||url.protocol!=='https:'||!allow.has(url.hostname)||url.username||url.password||url.port)return false;
@@ -29,6 +29,7 @@ function trustedProductPhoto(url){
  if(h==='images.freshop.ncrcloud.com')return /^\/\d{12,}\//.test(p);
  if(h==='aice.co.id')return p.startsWith('/cfind/convert/');
  if(h==='cdn.buldak.com')return p.startsWith('/images/');
+ if(h==='primomart.ph')return /^\/cdn\/shop\/files\/\d{8,14}(?:_\d+x\d+)?\.(?:jpe?g|png|webp)$/i.test(p);
  return false;
 }
 const MAX=3_800_000;
@@ -99,7 +100,7 @@ module.exports=async(req,res)=>{
  const profile=catalogRepairProfile(url.href);
  const {requiresOriginalPhoto}=await import('../cutout-integrity-v170.mjs');
  if(wantsCutout&&requiresOriginalPhoto(url.href))return reply(422,'Original photo protected');
- const key=(wantsCutout?'cutout-integrity-v173:':'original:')+url.href,existing=cache.get(key);
+ const key=(wantsCutout?'cutout-integrity-v175:':'original:')+url.href,existing=cache.get(key);
  if(existing&&existing.expires>Date.now())return send(res,existing);
  try{
   const rawKey='original:'+url.href;

@@ -1,0 +1,13 @@
+/* V175: no rectangular image shadows, no fake square cards. */
+.catalog-owner-page .owner-product-grid .owner-product-tile .owner-product-photo img.item-photo,
+.staff-catalog-page .staff-product-grid .staff-product-tile .store-product-visual img.item-photo,
+.catalog-owner-page .owner-product-grid .owner-product-tile .owner-product-photo img.item-photo.photo-cutout-applied,
+.staff-catalog-page .staff-product-grid .staff-product-tile .store-product-visual img.item-photo.photo-cutout-applied,
+.product-detail-dialog .current-product .product-display-stage img:is(.item-photo,.public-photo){filter:none!important;box-shadow:none!important;border:none!important;background:transparent!important;mix-blend-mode:multiply!important}
+.catalog-owner-page .owner-product-grid .owner-product-tile .owner-product-photo,
+.staff-catalog-page .staff-product-grid .staff-product-tile .store-product-visual{box-shadow:none!important;background:transparent!important;border:0!important}
+@media(max-width:600px){
+ .catalog-owner-page .owner-product-grid[data-catalog-rail]:not(.catalog-rail-expanded){grid-auto-columns:100%!important;scroll-snap-type:x mandatory!important;scroll-padding-inline:2px!important;gap:10px!important}
+ .catalog-owner-page .owner-product-grid[data-catalog-rail]:not(.catalog-rail-expanded)>.owner-product-tile{scroll-snap-align:start!important;scroll-snap-stop:always}
+ .catalog-owner-page .owner-product-grid .owner-product-tile{grid-template-columns:minmax(112px,39%) minmax(0,1fr)!important}
+}

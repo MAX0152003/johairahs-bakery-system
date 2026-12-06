@@ -1,4 +1,5 @@
 import {cleanRetailerLayout,neutralStudioGradient} from './catalog-artwork-v172.mjs';
+import {reportedPhotoProfile,reportedPhotoCrop,zoomReportedPhoto} from './catalog-photo-v175.mjs';
 import {safeMarginCrop} from './catalog-zoom-v173.mjs';
 import {inspectCutout} from './cutout-integrity-v170.mjs';
 /** Shared product validation, matching, and on-device photo preparation. No AI service or secret key needed. */
@@ -447,6 +448,7 @@ const repairSources=new Map([
  ['ANd9GcSe995lKeN_pZu9UVRuVJGp8v2Ljj4AuZsvkhj0aJ97oA','water']
 ]);
 export function catalogRepairProfile(value){
+ const reported=reportedPhotoProfile(value);if(reported)return reported;
  try{
   const u=new URL(value);
   if(u.protocol!=='https:'||u.username||u.password||u.port)return '';
@@ -559,6 +561,12 @@ export function checkedCatalogPixels(input,w,h,profile=''){
  return check;
 }
 export function catalogDisplayPixels(input,w,h,profile=''){
+ if(['ginisa-poster','star-tub','rebisco-frame'].includes(profile)){
+  const region=reportedPhotoCrop(input,w,h,profile);
+  if(region){const zoom=zoomReportedPhoto(input,w,h,region);if(zoom)return zoom;}
+  // Changed source or uncertain separation: do not cut through the product.
+  return safeMarginCrop(input,w,h)||{ok:false,reason:'reported-source-uncertain'};
+ }
  const result=checkedCatalogPixels(input,w,h,profile);
  return result.ok?result:(profile?result:safeMarginCrop(input,w,h)||result);
 }

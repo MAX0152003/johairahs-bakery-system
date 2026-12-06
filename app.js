@@ -6,7 +6,7 @@ import {workspaceFor,pagesFor,homeFor,operationCounts} from './workspace-v104.mj
 import {gcashPage,mountGCash,captureUnverifiedDraft,restoreUnverifiedDraft} from './gcash-v103.js?v=168';
 import {checkReceiptSize,receiptImage,receiptReader,supplierDraftId,enhancedReceiptText,warmReceiptReader} from './receipt-media-v126.mjs?v=135';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.90.1';
-import {validGtin, barcodeEquivalent, canonicalPack, verifyCandidate, prepareProductPhoto, prepareOnlineCatalogPhoto, catalogRepairProfile} from './product-tools.js?v=174';
+import {validGtin, barcodeEquivalent, canonicalPack, verifyCandidate, prepareProductPhoto, prepareOnlineCatalogPhoto, catalogRepairProfile} from './product-tools.js?v=175';
 import {CATEGORY_ORDER,categoryOf,groupCatalog,suggestCategory,bestCatalogDisplay} from './catalog-tools.js?v=168';
 import {cropAvatar} from './avatar-crop.js';
 import {addReferenceEvidence, extractPack, fetchReferenceDetails, referencePrice, referencePriceDate, resolveImageLink, safeReferenceUrl, safeRetailProductImage, searchPublicProducts,cachedPublicResults} from './product-assist.js?v=89';
@@ -1061,7 +1061,7 @@ function photo(p,size='medium'){
  const url=confirmed?db.storage.from('catalog-product-photos').getPublicUrl(confirmed.storage_path).data.publicUrl:
    ((!p?.image_url_locked&&imageIssue(primary)==='unavailable'&&local!==primary&&local)||primary||(!p?.image_url_locked&&local)||'');
  const visual=requiresOriginalPhoto(url)?url:state.cutoutCache.get(url)||url;
- return /^https:\/\/[^\s]+$/i.test(url)?`<img class="item-photo ${size}${visual!==url?' photo-cutout-applied'+(catalogRepairProfile(url)?' photo-targeted-repair':''):''}" data-cutout-source="${html(url)}" data-catalog-photo="1" data-photo-locked="${confirmed||p?.image_url_locked?'1':'0'}" data-product-name="${html(p.name)}" data-product-brand="${html(p.brand||'')}" data-product-pack="${html(p.pack_size||'')}" data-product-barcode="${html(p.barcode||'')}" src="${html(visual)}" alt="${html(p.name)} product" loading="lazy" referrerpolicy="no-referrer"/>`:`<span class="item-photo ${size} photo-empty" data-catalog-photo="1" data-photo-locked="${confirmed||p?.image_url_locked?'1':'0'}" data-product-name="${html(p.name)}" data-product-brand="${html(p.brand||'')}" data-product-pack="${html(p.pack_size||'')}" data-product-barcode="${html(p.barcode||'')}" aria-label="Approved product photo unavailable">${uiIcon('products')}</span>`;
+ return /^https:\/\/[^\s]+$/i.test(url)?`<img class="item-photo ${size}${visual!==url?' photo-cutout-applied'+(catalogRepairProfile(url)?' photo-targeted-repair':''):''}" data-cutout-source="${html(url)}" data-catalog-photo="1" data-photo-locked="${confirmed||p?.image_url_locked?'1':'0'}" data-product-name="${html(p.name)}" data-product-brand="${html(p.brand||'')}" data-product-pack="${html(p.pack_size||'')}" data-product-barcode="${html(p.barcode||'')}" src="${html(visual)}" alt="${html(p.name)} product" loading="lazy" referrerpolicy="no-referrer"/>`:`<span class="item-photo ${size} photo-empty" data-catalog-photo="1" data-photo-locked="${confirmed||p?.image_url_locked?'1':'0'}" data-product-name="${html(p.name)}" data-product-brand="${html(p.brand||'')}" data-product-pack="${html(p.pack_size||'')}" data-product-barcode="${html(p.barcode||'')}" aria-label="Approved product photo unavailable">Photo unavailable</span>`;
 }
 function photoGallery(product){
  const photos=state.productPhotos.filter(x=>x.product_id===product.id).sort((a,b)=>Number(b.is_primary)-Number(a.is_primary));
@@ -1089,10 +1089,10 @@ function priceFreshness(ref){
  return {name:'Outdated · '+age+' days old',kind:'stale'};
 }
 function priceFreshnessTag(ref){const f=priceFreshness(ref);return `<span class="price-freshness ${f.kind}">${html(f.name)}</span>`;}
-const PRODUCT_CUTOUT_CACHE='johairahs-verified-product-cutouts-v173';
+const PRODUCT_CUTOUT_CACHE='johairahs-verified-product-cutouts-v175';
 function productCutoutCacheKey(url){
  // Synthetic same-origin key: never fetched by the service worker or backend.
- return new Request(location.origin+(['milk-bundle','noodle-bundle'].includes(catalogRepairProfile(url))?'/__integrity_product_cutout_v173__/':catalogRepairProfile(url)?'/__integrity_product_cutout_v173__/':'/__integrity_product_cutout_v173__/')+encodeURIComponent(url));
+ return new Request(location.origin+(['milk-bundle','noodle-bundle'].includes(catalogRepairProfile(url))?'/__integrity_product_cutout_v175__/':catalogRepairProfile(url)?'/__integrity_product_cutout_v175__/':'/__integrity_product_cutout_v175__/')+encodeURIComponent(url));
 }
 async function findPersistedCatalogCutout(url){
  if(!('caches' in window)||requiresOriginalPhoto(url))return '';
@@ -1123,7 +1123,7 @@ const cutoutProxyHosts=new Set([
  'cdn.store-assets.com','store.iloilosupermart.com','media.staluciagrocers.com',
  'ph-live-01.slatic.net','assets.unileversolutions.com','www.milo.com.ph',
  'ddmmw-assets.s3.ap-southeast-1.amazonaws.com',
- 'www.rosepharmacy.com','images.freshop.ncrcloud.com','aice.co.id','cdn.buldak.com'
+ 'www.rosepharmacy.com','images.freshop.ncrcloud.com','aice.co.id','cdn.buldak.com','primomart.ph'
 ]);
 async function tryRemoteProductCutout(ref,panel){
  if(!ref)return;
@@ -1152,7 +1152,7 @@ async function tryRemoteProductCutout(ref,panel){
     const blob=await response.blob();return blob.size&&blob.size<=3_800_000?blob:null;
    }catch{return null}finally{clearTimeout(timer)}
   };
-  let result=proxy?await load(proxyUrl+'&cutout=1&v=173',true):null;
+  let result=proxy?await load(proxyUrl+'&cutout=1&v=175',true):null;
   if(!result){
    const original=await load(proxy?proxyUrl:url)||(proxy?await load(url):null);
    if(original){result=await prepareOnlineCatalogPhoto(original,catalogRepairProfile(url));if(!result){cutoutRetryAt.set(url,Date.now()+24*60*60*1000);return;}}
