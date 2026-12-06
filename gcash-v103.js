@@ -1,10 +1,10 @@
 import {claimUiGuard} from './gcash-claim-guard-v254.mjs';
-import {automaticReceiptCanvas,boundedReceiptReader} from './receipt-fast-v282.mjs';
+import {prepareReceiptOCRCanvas,boundedReceiptReader} from './receipt-fast-v282.mjs';
 import {automaticReceiptOCR} from './advanced-ai-ui-v205.mjs?v=211';
 import {saveReceiptSnapshot,readReceiptSnapshot} from './offline-resilience-v184.mjs';
 import {uiIcon} from './ui-icons-v182.mjs';
 import {receiptVisualSignature} from './business-intelligence-v168.mjs';
-import {captureReceipt, receiptImage, receiptReader} from './receipt-media-v126.mjs?v=211';
+import {captureReceipt, receiptImage, receiptReader} from './receipt-media-v126.mjs?v=283';
 import {saveGCashDraft,listGCashDrafts,removeGCashDraft,minimalGCashDraft} from './offline-gcash-v134.mjs';
 
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -834,8 +834,8 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
  });
  // Recognize the blue GCash confirmation layout and ignore its footer and blank space.
  async function receiptCanvases(file){
-  const originalRaw=await receiptImage(file),bmp=originalRaw,adjusted=automaticReceiptCanvas(originalRaw);
-  const allocated=new Set();if(adjusted)allocated.add(adjusted);const w=bmp.width,h=bmp.height,probe=document.createElement('canvas');probe.width=60;probe.height=100;const pc=probe.getContext('2d',{willReadFrequently:true});pc.drawImage(bmp,0,0,60,100);const pixels=pc.getImageData(0,0,60,100).data;
+  const originalRaw=await receiptImage(file),bmp=originalRaw,prepared=prepareReceiptOCRCanvas(originalRaw),adjusted=prepared.canvas;
+  const allocated=new Set();if(adjusted!==originalRaw)allocated.add(adjusted);const w=bmp.width,h=bmp.height,probe=document.createElement('canvas');probe.width=60;probe.height=100;const pc=probe.getContext('2d',{willReadFrequently:true});pc.drawImage(bmp,0,0,60,100);const pixels=pc.getImageData(0,0,60,100).data;
   const bounds=gcashCardBounds(pixels,60,100);const layout=h>w*1.1&&Boolean(bounds);
   let photo=null;if(!layout){const p=document.createElement('canvas');p.width=120;p.height=200;const ctx=p.getContext('2d',{willReadFrequently:true});ctx.drawImage(bmp,0,0,120,200);photo=photographedReceiptBounds(ctx.getImageData(0,0,120,200).data,120,200)}
   const focusReference=(region,sharp=false)=>{
@@ -850,6 +850,7 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
    if(sharp)sharpenReceiptPixels(d.data,ww,hh);ctx.putImageData(d,12,12);return canvas;
   };
   const referenceRegions=referenceRecoveryRegions(photo,layout?bounds:null);
+  const lazy=fn=>{let value;return ()=>value??(value=fn())};
   const canvasFor=(region,boost=true)=>{const [l,t,r,b]=region,x=Math.floor(w*l),y=Math.floor(h*t),cw=Math.max(1,Math.ceil(w*r)-x),ch=Math.max(1,Math.ceil(h*b)-y);const scale=Math.min(2.5,(boost?2800:1000)/Math.max(cw,ch));const canvas=document.createElement('canvas');allocated.add(canvas);canvas.width=Math.max(1,Math.round(cw*scale));canvas.height=Math.max(1,Math.round(ch*scale));const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bmp,x,y,cw,ch,0,0,canvas.width,canvas.height);if(boost){const d=ctx.getImageData(0,0,canvas.width,canvas.height);for(let i=0;i<d.data.length;i+=4){const v=.299*d.data[i]+.587*d.data[i+1]+.114*d.data[i+2];const c=Math.max(0,Math.min(255,(v-128)*1.4+128));d.data[i]=d.data[i+1]=d.data[i+2]=c}ctx.putImageData(d,0,0)}return canvas};
   try{
    if(!layout&&photo){
@@ -857,15 +858,15 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
     const region=(l,t,r,b)=>[Math.max(0,left+W*l),Math.max(0,top+H*t),Math.min(1,left+W*r),Math.min(1,top+H*b)];
     const nameCanvas=canvasFor(region(.22,.08,.80,.29),false);
     const d=nameCanvas.getContext('2d',{willReadFrequently:true}).getImageData(0,0,nameCanvas.width,nameCanvas.height);
-    return {allocated,originalRaw,adjusted,raw:bmp,focusReference,referenceRegions,photo,first:canvasFor(region(-.03,-.03,1.03,1.06)),fallback:canvasFor([0,0,1,1]),refStrip:canvasFor(region(0,.72,.65,1.05)),timeStrip:canvasFor(region(-.02,.57,1.04,1.10)),header:canvasFor(region(.12,.08,.88,.44)),dots:receiptDotGroups(d.data,nameCanvas.width,nameCanvas.height)};
+    return {allocated,originalRaw,adjusted,cropped:prepared.cropped,raw:bmp,focusReference,referenceRegions,photo,first:lazy(()=>canvasFor(region(-.03,-.03,1.03,1.06))),fallback:lazy(()=>canvasFor([0,0,1,1])),refStrip:lazy(()=>canvasFor(region(0,.72,.65,1.05))),timeStrip:lazy(()=>canvasFor(region(-.02,.57,1.04,1.10))),header:lazy(()=>canvasFor(region(.12,.08,.88,.44))),dots:receiptDotGroups(d.data,nameCanvas.width,nameCanvas.height)};
    }
-   if(!layout){const full=canvasFor([0,0,1,1]);return {allocated,originalRaw,adjusted,raw:bmp,focusReference,referenceRegions,photo,first:full,fallback:full,timeStrip:canvasFor([.02,.28,.98,.98]),dots:[]}}
+   if(!layout){const full=lazy(()=>canvasFor([0,0,1,1]));return {allocated,originalRaw,adjusted,cropped:prepared.cropped,raw:bmp,focusReference,referenceRegions,photo,first:full,fallback:full,timeStrip:lazy(()=>canvasFor([.02,.28,.98,.98])),dots:[]}}
    const {top,bottom,left,right}=bounds,H=bottom-top;
    const region=(l,t,r,b)=>[l,Math.max(0,top+H*t),r,Math.min(1,top+H*b)];
    const nameCanvas=canvasFor(region(.19,.045,.81,.155),false);
    const d=nameCanvas.getContext('2d',{willReadFrequently:true}).getImageData(0,0,nameCanvas.width,nameCanvas.height);
    const dots=receiptDotGroups(d.data,nameCanvas.width,nameCanvas.height);
-   return {allocated,originalRaw,adjusted,raw:bmp,focusReference,referenceRegions,photo,first:canvasFor(region(left,.025,right,.87)),fallback:canvasFor(region(left,0,right,1)),refStrip:canvasFor(region(.055,.51,.60,.72)),timeStrip:canvasFor(region(.05,.43,.96,.89)),header:canvasFor(region(.15,.035,.85,.24)),dots};
+   return {allocated,originalRaw,adjusted,cropped:prepared.cropped,raw:bmp,focusReference,referenceRegions,photo,first:lazy(()=>canvasFor(region(left,.025,right,.87))),fallback:lazy(()=>canvasFor(region(left,0,right,1))),refStrip:lazy(()=>canvasFor(region(.055,.51,.60,.72))),timeStrip:lazy(()=>canvasFor(region(.05,.43,.96,.89))),header:lazy(()=>canvasFor(region(.15,.035,.85,.24))),dots};
   }catch(e){originalRaw.width=originalRaw.height=1;bmp.width=bmp.height=1;for(const canvas of allocated)canvas.width=canvas.height=1;throw e}
  }
  for(const id of ['gcCamera','gcUpload'])get(id).onchange=event=>{
@@ -884,9 +885,9 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
   for(const key of fields){verify.elements[key].value='';verify.elements[key].removeAttribute('data-ocr-filled');verify.elements[key].removeAttribute('aria-invalid')}
   verify.elements.time.required=true;
   get('gcResult').replaceChildren();closeResult();get('gcReceiptDetails').open=false;
-  const reader=boundedReceiptReader(receiptReader(),{maxPasses:7,timeoutMs:26000});activeReader=reader;submit.disabled=true;let images;const watch=new MutationObserver(()=>{if(!root.isConnected){reader.stop();watch.disconnect()}});watch.observe(document.body,{childList:true,subtree:true});
+  const reader=boundedReceiptReader(receiptReader(),{maxPasses:5,timeoutMs:20000});activeReader=reader;submit.disabled=true;let images,originalChecked=false;const watch=new MutationObserver(()=>{if(!root.isConnected){reader.stop();watch.disconnect()}});watch.observe(document.body,{childList:true,subtree:true});
   try{
-   status('Reading receipt…');
+   status('Preparing receipt…');
    images=await receiptCanvases(file);
    if(!current())return;
    try{if(globalThis.crypto?.subtle&&original?.size<=24*1024*1024){const hash=await crypto.subtle.digest('SHA-256',await original.arrayBuffer());if(!current())return;const thumb=document.createElement('canvas');thumb.width=9;thumb.height=8;const ctx=thumb.getContext('2d',{willReadFrequently:true});let originalCanvas;try{originalCanvas=original===file?images.originalRaw:await receiptImage(original);ctx.drawImage(originalCanvas,0,0,9,8);}finally{if(originalCanvas&&originalCanvas!==images.originalRaw)originalCanvas.width=originalCanvas.height=1;}receiptFingerprint={p_image_hash:Array.from(new Uint8Array(hash),v=>v.toString(16).padStart(2,'0')).join(''),p_image_signature:receiptVisualSignature(ctx.getImageData(0,0,9,8).data)};thumb.width=thumb.height=1;}}catch{}
@@ -897,10 +898,11 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
     const found=receiptScanFields(raw,images.dots||[],hint);
     readings.push(keys?{...(found.bank?{bank:found.bank}:{}),...Object.fromEntries(keys.map(key=>[key,found[key]]))}:found);
    };
-   // Prepare automatic correction, but read the uncropped financial document first to preserve all metadata.
-   try{await collect(images.raw,'11')}catch(error){if(!current())throw error}
+   // Read the automatically straightened and zoomed image first. For cropped documents, reconcile with the uncropped original before automatic verification.
+   status('Reading receipt…');
+   try{await collect(images.adjusted,'11')}catch(error){if(!current())throw error}
    if(!current())return;
-   const first=mergeReceiptReadings(readings,fields);if(images.adjusted&&(!first.ref||!first.amount||!first.time)&&reader.canRead())try{await collect(images.adjusted,'11')}catch{}
+   const first=mergeReceiptReadings(readings,fields);originalChecked=!images.cropped;if(images.adjusted!==images.raw&&(images.cropped||!first.ref||!first.amount||!first.time)&&reader.canRead())try{await collect(images.raw,'11');originalChecked=true}catch{}
    if(!current())return;
    let initial=mergeReceiptReadings(readings,fields);
    if((!initial.ref||!initial.amount||!initial.time)&&reader.remaining()>2500&&reader.passes()<3){const raw=await automaticReceiptOCR(file,{timeoutMs:Math.min(3500,Math.floor(reader.remaining()/3))});if(!current())return;if(raw){rawReadings.push(raw);readings.push(receiptScanFields(raw,images.dots||[],initial.bank));initial=mergeReceiptReadings(readings,fields)}}
@@ -913,16 +915,16 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
    }
    if(reader.canRead()&&(!initial.ref||!initial.amount||!initial.time)){
     status('Checking receipt reference, amount and date…');
-    await collect(images.first,'6').catch(error=>{if(!readings.length)throw error});
+    await collect(images.first(),'6').catch(error=>{if(!readings.length)throw error});
    }
    if(!current())return;
    const second=mergeReceiptReadings(readings,fields);
-   if(reader.canRead()&&(!second.ref||!second.amount))await collect(images.fallback,'11').catch(error=>{if(!readings.length)throw error});
+   if(reader.canRead()&&(!second.ref||!second.amount))await collect(images.fallback(),'11').catch(error=>{if(!readings.length)throw error});
    if(!current())return;
    const f=mergeReceiptReadings(readings,fields),times=readings.map(reading=>reading.time);
    for(const [region,keys] of [[images.refStrip,['ref']],[images.header,['recipientName','recipientNumber']]]){
     if(reader.canRead()&&region&&keys.some(key=>['ref','amount','time'].includes(key)&&!f[key])){
-     await collect(region,'6',keys).catch(()=>{});
+     await collect(region(),'6',keys).catch(()=>{});
      if(!current())return;
     }
    }
@@ -994,7 +996,7 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
     // Sparse text and single-line OCR on the enlarged timestamp band; no guessed dates.
     if(images.timeStrip)for(const mode of ['11','7']){
      if(!current())return;
-     try{const raw=await reader.read(images.timeStrip,mode);times.push(receiptTimestamp(raw,{seconds:Boolean(f.bank)}));}catch{}
+     try{const raw=await reader.read(images.timeStrip(),mode);times.push(receiptTimestamp(raw,{seconds:Boolean(f.bank)}));}catch{}
      if(mergeReceiptTimestamp(times))break;
     }
    }
@@ -1014,7 +1016,7 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
    const missing=['ref','amount','time'].filter(k=>!verify.elements[k].value).map(k=>k==='ref'?'reference number':k==='time'?'receipt date/time':'amount');
    status(missing.length?'Check '+missing.join(', ')+': automatic recognition could not confirm the value. Other recognized details are retained.':prefixReview?'GoTyme reference suggested from repeated OCR. Compare the ITO prefix with the original before verification.':!verify.elements.time.value?'Reference and amount ready. Date/time unreadable or conflicting; check the receipt and enter it.':offline?'Reference, amount and date/time ready. Save an unverified draft.':'Receipt details ready. Checking duplicate claim…');
   }catch(error){if(current())status((error.message||'Unable to read image.')+' Retry the scan or enter the details manually.')}
-  finally{watch.disconnect();reader.stop();if(images){images.originalRaw.width=images.originalRaw.height=1;images.raw.width=images.raw.height=1;for(const canvas of images.allocated)canvas.width=canvas.height=1}if(current()){activeReader=null;submit.disabled=Boolean(verify.dataset.busy);get('gcRetry').hidden=false;if(verify.checkValidity()&&verify.elements.ref.value&&verify.elements.amount.value&&verify.elements.time.value)verify.requestSubmit();}}
+  finally{watch.disconnect();reader.stop();if(images){images.originalRaw.width=images.originalRaw.height=1;images.raw.width=images.raw.height=1;for(const canvas of images.allocated)canvas.width=canvas.height=1}if(current()){activeReader=null;submit.disabled=Boolean(verify.dataset.busy);get('gcRetry').hidden=false;if(originalChecked&&verify.checkValidity()&&verify.elements.ref.value&&verify.elements.amount.value&&verify.elements.time.value)verify.requestSubmit();else if(!originalChecked&&verify.checkValidity())status('Review the original receipt, then verify.');}}
  }
 
  function renderStatus(){
