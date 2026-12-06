@@ -1,5 +1,5 @@
-const APP_BUILD='196';
-const CACHE='johairahs-shell-v196';
+const APP_BUILD='197';
+const CACHE='johairahs-shell-v197';
 const PRODUCT_CUTOUTS='johairahs-verified-product-cutouts-v181';
 const SCRIPTS='johairahs-scripts-v81';
 const PRODUCT_PHOTOS='johairahs-product-images-v81';
@@ -61,6 +61,7 @@ self.addEventListener('message',event=>{
 });
 
 const STATIC=[
+ '/advanced-ai-core-v205.mjs','/advanced-ai-worker-v205.mjs','/advanced-ai-ui-v205.mjs','/advanced-ai-v205.css?v=197',
  '/receipt-editor-v185.mjs','/receipt-editor-v185.mjs?v=195','/receipt-intelligence-v186.mjs','/roadmap-operations-v195.mjs','/roadmap-ui-v195.css?v=195','/ui-receipt-editor-v185.css?v=185','/offline-resilience-v184.mjs','/ui-icons-v182.mjs','/ui-icons-v182.css?v=182','/ui-alignment-v183.css?v=183',
  '/','/index.html','/manifest.webmanifest','/icon.svg',
  '/apple-touch-icon.png','/style.css?v=17','/gemini-lookup.css?v=15','/ui-refinement-v18.css?v=18',
@@ -68,7 +69,7 @@ const STATIC=[
  '/ui-refinement-v26.css?v=26','/workflow-ui-v27.css?v=27','/public-proposal-v28.css?v=28','/ui-v30.css?v=30',
  '/catalog-uniform-v31.css?v=31','/ui-integration-v32.css?v=43','/catalog-photo-v33.css?v=33','/chatgpt-readiness-v35.css?v=35',
  '/catalog-full-image-v36.css?v=36','/catalog-image-v37.css?v=38','/config.js','/free-ai-mode.js?v=34',
- '/workspace-v104.mjs?v=105','/workspace-v104.css?v=106','/gcash-overview-v106.mjs?v=150','/gcash-v103.js?v=195','/offline-gcash-v134.mjs','/gcash-v103.css?v=180','/gcash-setup.html','/offline-evidence-v68.mjs?v=19502','/offline-catalog-v134.mjs','/app.js?v=195','/app.js?v=19502','/app.js?v=196','/product-assist.js?v=89','/automatic-search-quality.js?v=22','/automatic-public-images.js?v=81','/workflow-ui-v27.js?v=27',
+ '/workspace-v104.mjs?v=105','/workspace-v104.css?v=106','/gcash-overview-v106.mjs?v=150','/gcash-v103.js?v=195','/gcash-v103.js?v=197','/offline-gcash-v134.mjs','/gcash-v103.css?v=180','/gcash-setup.html','/offline-evidence-v68.mjs?v=19502','/offline-catalog-v134.mjs','/app.js?v=195','/app.js?v=19502','/app.js?v=196','/app.js?v=197','/product-assist.js?v=89','/automatic-search-quality.js?v=22','/automatic-public-images.js?v=81','/workflow-ui-v27.js?v=27',
  '/smart-search-v30.js?v=30','/catalog-photo-lightbox-v33.js?v=33','/chatgpt-readiness-v35.js?v=35',
  '/product-image-ai-v37.js?v=38','/icon-192.png','/icon-512.png','/product-tools.js','/product-tools.js?v=102','/product-tools.js?v=170','/product-tools.js?v=172','/product-tools.js?v=181','/product-tools.js?v=196','/photo-analyzer-v196.mjs','/product-photo-quality-v68.mjs?v=196','/ui-photo-v196.css?v=196','/catalog-artwork-v172.mjs','/catalog-zoom-v173.mjs','/catalog-zoom-v173.css?v=173','/catalog-photo-v175.mjs','/catalog-photo-v175.css?v=175','/catalog-normalize-v176.mjs','/catalog-artifacts-v177.mjs','/catalog-photo-revision-v177.mjs','/catalog-photo-revision-v177.mjs?v=19502','/catalog-normalize-v176.css?v=176','/product-photo-recovery-v70.mjs','/product-photo-quality-v68.mjs','/photo-recovery-v70.css?v=70',
  '/cutout-integrity-v170.mjs','/catalog-media-v169.mjs','/catalog-rails-v169.css?v=170','/business-intelligence-v168.mjs','/catalog-tools.js','/catalog-tools.js?v=168','/smart-operations-v62.mjs','/smart-packaging-v63.mjs','/catalog-smart-v61.mjs','/avatar-crop.js','/product-assist.js','/scan-assist.js','/brand-directory-v57.js',
@@ -147,7 +148,8 @@ self.addEventListener('fetch',event=>{
  }
  // Cache public ESM modules after the first online visit; no Auth, API, or account data is cached by the service worker.
  const publicOcrAsset=url.hostname==='cdn.jsdelivr.net'&&/^\/npm\/(?:tesseract\.js@6\.0\.1\/dist\/|tesseract\.js-core@6\.0\.0\/|@tesseract\.js-data\/eng@1\.0\.0\/)/.test(url.pathname);
- if((url.hostname==='esm.sh'&&(req.destination==='script'||req.destination==='worker'))||publicOcrAsset){
+ const publicAiRuntime=url.hostname==='cdn.jsdelivr.net'&&/^\/npm\/@huggingface\/transformers@3\.8\.1\/dist\/[a-zA-Z0-9_.-]+\.(?:js|mjs|wasm)$/.test(url.pathname);
+ if((url.hostname==='esm.sh'&&(req.destination==='script'||req.destination==='worker'))||publicOcrAsset||publicAiRuntime){
   event.respondWith(caches.open(SCRIPTS).then(async cache=>{
    const cached=await cache.match(req,{ignoreVary:true});
    if(cached)return cached;
