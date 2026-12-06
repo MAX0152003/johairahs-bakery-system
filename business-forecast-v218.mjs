@@ -27,3 +27,15 @@ export function bakeryProductionSuggestions(rows,now=Date.now()){
  const batchCount=Math.ceil(target/yieldQty);out.push({name:String(recipe.payload.name||'Recipe'),days:perDay.size,target,batchCount,ingredients:(recipe.payload.ingredients||[]).slice(0,8).filter(x=>numeric(x.qty)).map(x=>({name:String(x.name),unit:String(x.unit),qty:Math.round(Number(x.qty)*batchCount*1000)/1000}))});
  }return out.slice(0,5)
 }
+
+// Holdout diagnostic only: forecast preceding observed sales days, never use future data.
+// Missing calendar dates are excluded rather than asserted as zero demand.
+export function demandBacktest({sales=[],lines=[],refundItems=[],now=Date.now()}={}){
+ const today=localDay(now),dates=new Map();for(const s of sales){const t=Date.parse(s.created_at);if(Number.isFinite(t)&&t<now){const d=localDay(t);if(d>=today-45&&d<today)dates.set(s.id,d)}}
+ const observed=[...new Set(dates.values())].sort((a,b)=>a-b);if(observed.length<14)return {status:'insufficient',days:observed.length,products:0,mae:null,wape:null};
+ const refunded=new Map();for(const r of refundItems){const q=Number(r.quantity);if(r.sale_item_id&&Number.isFinite(q)&&q>0)refunded.set(r.sale_item_id,(refunded.get(r.sale_item_id)||0)+q)}
+ const series=new Map();for(const l of lines){const day=dates.get(l.sale_id),q=Number(l.quantity);if(day===undefined||!l.product_id||!Number.isFinite(q)||q<=0)continue;const m=series.get(l.product_id)||new Map();m.set(day,(m.get(day)||0)+Math.max(0,q-(refunded.get(l.id)||0)));series.set(l.product_id,m)}
+ const split=observed.length-7,train=observed.slice(0,split),test=observed.slice(split);let error=0,actual=0,n=0,products=0;
+ for(const m of series.values()){const values=train.map(d=>m.get(d)||0);if(values.filter(v=>v>0).length<3)continue;const predicted=values.reduce((a,b)=>a+b,0)/values.length;products++;for(const d of test){const real=m.get(d)||0;error+=Math.abs(real-predicted);actual+=real;n++}}
+ return n?{status:'diagnostic',days:observed.length,products,mae:Math.round(error/n*100)/100,wape:actual>0?Math.round(error/actual*1000)/10:null}:{status:'insufficient',days:observed.length,products:0,mae:null,wape:null}
+}

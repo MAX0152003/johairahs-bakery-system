@@ -1,21 +1,9 @@
 // Local-first public product assistance. No supplier receipt or GCash data.
-const cache=new Map(),pending=new Map();
+import {requestAI,clearAIClient} from './ai-client-v235.mjs';
 const label=v=>{const s=String(v||'').normalize('NFKC').trim().replace(/\s+/g,' ');return s.length>=3&&s.length<=80&&/[\p{L}]{2}/u.test(s)&&/^[\p{L}\p{N} .+&'’()×,\-_/]+$/u.test(s)&&!/\d{5,}|(?:\d[ .-]?){8,}|\b(?:gcash|receipt|transaction|reference|account|phone|password|address|email|customer|invoice)\b/i.test(s)?s:''};
 export const publicLabel=label;
-export function clearGeminiHybrid(){cache.clear();pending.clear()}
-export async function geminiTask(db,uid,task,current=()=>true){
- if(!uid||!current()||typeof navigator==='undefined'||!navigator.onLine||navigator.connection?.saveData)return null;
- const key=uid+':'+JSON.stringify(task.task==='photo'?{task:'photo',nonce:task.nonce}:task),payload={...task};delete payload.nonce;
- const hit=cache.get(key);if(task.task!=='health'&&hit&&Date.now()-hit.at<3600000)return hit.value;
- if(pending.has(key))return pending.get(key);
- const work=(async()=>{try{const session=(await db.auth.getSession()).data.session;if(!session?.access_token||session.user?.id!==uid||!current())return null;
-  const response=await fetch('/api/free-product-ai',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify(payload),signal:AbortSignal.timeout(13000)});
-  const data=await response.json();if(!current())return null;
-  if(task.task!=='health'&&data.status==='ok'){if(cache.size>=80)cache.delete(cache.keys().next().value);cache.set(key,{at:Date.now(),value:data});}
-  return data;
- }catch{return null}})();
- pending.set(key,work);try{return await work}finally{if(pending.get(key)===work)pending.delete(key)}
-}
+export const clearGeminiHybrid=clearAIClient;
+export const geminiTask=requestAI;
 export function photoCloudConsent(uid){
  const key='jhb-public-product-photo-consent-v223:'+uid;
  try{if(localStorage.getItem(key)==='yes')return true;if(localStorage.getItem(key)==='no')return false;}catch{}

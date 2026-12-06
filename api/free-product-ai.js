@@ -1,7 +1,8 @@
 'use strict';
 const {eligible,query,callProvider}=require('../lib/free-product-ai-v208.cjs');
 const {validateTask,callHybrid}=require('../lib/gemini-hybrid-v223.cjs');
-const cache=new Map(),pending=new Map(),limits=new Map(),globalCalls=[];
+const {createCoordinator}=require('../lib/ai-coordinator-v235.cjs');
+const coordinator=createCoordinator(),limits=new Map(),globalCalls=[];
 const send=(res,status,data)=>{res.statusCode=status;res.setHeader('Content-Type','application/json; charset=utf-8');res.setHeader('Cache-Control','no-store');res.end(JSON.stringify(data))};
 function budget(uid){
  const now=Date.now(),day=86400000;
@@ -23,34 +24,33 @@ async function member(req){
 }
 module.exports=async(req,res)=>{
  if(req.method!=='POST')return send(res,405,{error:'Method not allowed'});
- const providers=eligible();if(!providers.length)return send(res,200,{query:'',status:'free_provider_not_configured'});
+ const providers=eligible();
  let body=req.body;if(typeof body==='string')try{body=JSON.parse(body)}catch{return send(res,400,{error:'Invalid JSON'})}
+ if(body?.task==='status'&&Object.keys(body).length===1){const auth=await member(req);if(!auth||auth.role!=='owner')return send(res,403,{status:'owner_required'});return send(res,200,{status:'ok',result:{providers:coordinator.status(providers),metrics:coordinator.stats(),scope:'current server instance'}});}
+ if(!providers.length)return send(res,200,{query:'',status:'free_provider_not_configured'});
  if(body?.task){
   const task=validateTask(body);if(!task)return send(res,400,{status:'invalid_public_task'});
   const auth=await member(req);if(!auth)return send(res,401,{status:'membership_required'});
   if(['health','category','packaging'].includes(task.task)&&auth.role!=='owner')return send(res,403,{status:'owner_required'});
   if(!providers.includes('gemini'))return send(res,200,{status:'not_configured'});
-  const k='hybrid:'+JSON.stringify(task.task==='photo'?{task:'photo',image:require('node:crypto').createHash('sha256').update(task.image).digest('hex')}:task);
-  const prior=cache.get(k);if(prior&&Date.now()-prior.at<3600000&&task.task!=='health')return send(res,200,prior.value);
-  if(!budget(auth.id))return send(res,200,{status:'local_quota_exhausted'});
-  const value=await callHybrid(task);if(value.status==='ok'&&task.task!=='health'){if(cache.size>=100)cache.delete(cache.keys().next().value);cache.set(k,{at:Date.now(),value});}
+  const k='hybrid:'+auth.id+':'+JSON.stringify(task.task==='photo'?{task:'photo',image:require('node:crypto').createHash('sha256').update(task.image).digest('hex')}:task);
+  const value=await coordinator.run(k,async()=>{if(task.task!=='health'&&!coordinator.available('gemini'))return {status:'provider_cooldown'};if(!budget(auth.id))return {status:'local_quota_exhausted'};const result=await callHybrid(task);coordinator.record('gemini',result.status);return result;},{priority:task.task==='photo'||task.task==='health'?3:task.task==='rank'?2:1,cacheable:!['health','photo'].includes(task.task)});
   return send(res,200,value);
  }
  if(!body||Object.keys(body).some(k=>k!=='query')||!query(body.query))return send(res,400,{error:'Only a public product search phrase is supported'});
  const auth=await member(req);if(!auth)return send(res,401,{error:'Active store membership required'});const uid=auth.id;
- const q=query(body.query),key=q.toLowerCase(),hit=cache.get(key);
- if(hit&&Date.now()-hit.at<3600000)return send(res,200,hit.value);
- if(pending.has(key))return send(res,200,await pending.get(key));
- const job=(async()=>{
+ const q=query(body.query),key='query:'+uid+':'+q.toLowerCase();
+ const value=await coordinator.run(key,async()=>{
   const offset=[...q.toLowerCase()].reduce((n,c)=>(n*31+c.charCodeAt(0))>>>0,0)%providers.length;
-  const ordered=providers.slice(offset).concat(providers.slice(0,offset));
+  const ordered=providers.slice(offset).concat(providers.slice(0,offset)).filter(id=>coordinator.available(id));
   for(const provider of ordered.slice(0,2)){
    if(!budget(uid))break;
-   const result=await callProvider(provider,q);
+   let outcome='no_reliable_result';
+   const result=await callProvider(provider,q,process.env,async(url,opts)=>{try{const r=await fetch(url,opts);if(!r.ok)outcome=r.status===429?'quota_exhausted':[401,403].includes(r.status)?'credential_or_access_error':r.status===404?'model_unavailable':'provider_error';return r}catch(e){outcome='provider_unavailable';throw e}});
+   coordinator.record(provider,result?'suggestion':outcome);
    if(result)return {query:result,provider,status:'suggestion'};
   }
   return {query:'',status:'free_provider_unavailable'};
- })();
- pending.set(key,job);
- try{const value=await job;if(cache.size>=100)cache.delete(cache.keys().next().value);cache.set(key,{at:Date.now(),value});return send(res,200,value)}finally{pending.delete(key)}
+ },{priority:3});return send(res,200,value);
+
 };

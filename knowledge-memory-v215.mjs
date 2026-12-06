@@ -37,3 +37,5 @@ export function correctionMatches(query,products,rows){
  for(const r of Object.values(rows||{})){const p=ids.get(r.id);if(!p||r.old!==q||norm(p.name)!==r.updated||!validGtin(p.barcode)||!barcodeEquivalent(p.barcode,r.barcode)||canonicalPack(p.pack_size||p.name)!==r.pack||pack&&pack!==r.pack)continue;matches.push({id:r.id,score:1})}
  return matches.length===1?matches:[];
 }
+
+export async function replaceKnowledge(scope,kind,rows){if(!validScope(scope)||!rows||typeof rows!=='object')return false;try{return await tx(scope,kind,'readwrite',async(s,key)=>{await req(s.put({key,at:Date.now(),rows:Object.fromEntries(Object.entries(rows).slice(0,250))}));return true})||false}catch{return false}}
