@@ -42,6 +42,7 @@ export function packagingEvidence({product={},outerName='',rules=[],ocrText='',p
  const outer=canonical(outerName);
  const matching=rules.filter(x=>x.product_id===product.id&&
   canonical(x.outer_name)===outer&&!x.conflict);
+ if(matching.length>1||rules.some(x=>x.product_id===product.id&&canonical(x.outer_name)===outer&&x.conflict))return {perOuter:null,innerName:null,perInner:null,unitName:null,strength:'unknown',source:'Conflicting owner packaging records; review required'};
  if(matching.length===1){
   const r=matching[0];
   return {perOuter:Number(r.per_outer),innerName:r.inner_name,
@@ -53,6 +54,7 @@ export function packagingEvidence({product={},outerName='',rules=[],ocrText='',p
  const signatures=new Set(older.map(x=>[
   x.packaging_detail.perOuter,x.packaging_detail.innerName,
   x.packaging_detail.perInner,x.packaging_detail.unitName].join('|')));
+ if(signatures.size>1)return {perOuter:null,innerName:null,perInner:null,unitName:null,strength:'unknown',source:'Conflicting posted packaging records; review required'};
  if(signatures.size===1&&older.length){
   const r=older[0].packaging_detail;
   return {perOuter:Number(r.perOuter),innerName:r.innerName,
