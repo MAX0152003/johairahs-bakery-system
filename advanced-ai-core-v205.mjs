@@ -2,6 +2,7 @@
 export const ENGINES=Object.freeze({
  cv:{label:'OpenCV.js',purpose:'Image sharpness and foreground edges',heavy:false},
  segment:{label:'U²-Net-p',purpose:'Background-removal preview',heavy:false},
+ birefnet:{label:'BiRefNet',purpose:'High-detail local segmentation',heavy:true},
  ocr:{label:'PaddleOCR',purpose:'Read packaging or receipt text',heavy:false},
  vision:{label:'CLIP',purpose:'Rank catalog product descriptions against a photo',heavy:true},
  text:{label:'MiniLM',purpose:'Semantic product name suggestions',heavy:false}

@@ -1,5 +1,5 @@
 import {finishPhotoCrop} from './photo-analyzer-v196.mjs';
-import {rankEmbeddings,normalizeSuggestions,validateCutout,safeAutomaticMask} from './advanced-ai-core-v205.mjs?v=207';
+import {rankEmbeddings,normalizeSuggestions,validateCutout,safeAutomaticMask} from './advanced-ai-core-v205.mjs?v=208';
 const tfUrl='https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/transformers.min.js';
 const cvUrl='https://esm.sh/@techstark/opencv-js@4.10.0-release.1?bundle';
 const progress=p=>{if(p?.status==='progress'&&Number.isFinite(p.progress))self.postMessage({progress:Math.round(p.progress)});};
@@ -69,11 +69,31 @@ async function segment(file,useCache,automatic=false){
   const cropped=finishPhotoCrop({ok:true,pixels:data,width:im.w,height:im.h});im.canvas.width=cropped.width;im.canvas.height=cropped.height;im.canvas.getContext('2d').putImageData(new ImageData(cropped.pixels,cropped.width,cropped.height),0,0);return {blob:await im.canvas.convertToBlob({type:'image/png'})};
  }finally{await session.release()}
 }
+async function birefnet(tf,file,automatic){
+ const id='onnx-community/BiRefNet-ONNX',revision='534d3c82d3bb8b2f0867db6dfbc3a525b8e42f67';
+ let model,processor;
+ try{
+  model=await tf.AutoModel.from_pretrained(id,{...opts,revision});
+  processor=await tf.AutoProcessor.from_pretrained(id,{revision});
+  const im=await pixels(file,960),image=new tf.RawImage(im.data.data,im.w,im.h,4);
+  const {pixel_values}=await processor(image);
+  const {output_image}=await model({input_image:pixel_values});
+  if(!output_image)throw Error('Missing segmentation mask');
+  const mask=await tf.RawImage.fromTensor(output_image[0].sigmoid().mul(255).to('uint8')).resize(im.w,im.h);
+  if(mask.data.length!==im.w*im.h)throw Error('Unexpected segmentation mask');
+  const data=new Uint8ClampedArray(im.data.data);
+  for(let i=0;i<mask.data.length;i++)data[i*4+3]=Math.min(data[i*4+3],mask.data[i]);
+  if(!validateCutout(im.data.data,data)||automatic&&!safeAutomaticMask(im.data.data,data,im.w,im.h))throw Error('Unsafe mask. Keep original.');
+  const cropped=finishPhotoCrop({ok:true,pixels:data,width:im.w,height:im.h});
+  im.canvas.width=cropped.width;im.canvas.height=cropped.height;im.canvas.getContext('2d').putImageData(new ImageData(cropped.pixels,cropped.width,cropped.height),0,0);
+  return {blob:await im.canvas.convertToBlob({type:'image/png'})};
+ }finally{await model?.dispose?.();await processor?.dispose?.()}
+}
 self.onmessage=async({data})=>{
  try{let result;
   if(data.engine==='cv')result=await cvAnalysis(data.file);
   else if(data.engine==='segment')result=await segment(data.file,data.cache,data.automatic===true);
-  else{const tf=await transformers(data.cache);if(data.engine==='text')result=await semantic(tf,data.query,data.candidates);else if(data.engine==='vision')result=await visual(tf,data.file,data.candidates);else throw Error('Unknown model');}
+  else{const tf=await transformers(data.cache);if(data.engine==='text')result=await semantic(tf,data.query,data.candidates);else if(data.engine==='vision')result=await visual(tf,data.file,data.candidates);else if(data.engine==='birefnet')result=await birefnet(tf,data.file,data.automatic===true);else throw Error('Unknown model');}
   self.postMessage({result});
  }catch(e){self.postMessage({error:String(e?.message||e).slice(0,250)})}
 };

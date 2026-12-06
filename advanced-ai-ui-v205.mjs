@@ -1,4 +1,4 @@
-import {ENGINES,validImage,catalogCandidates,normalizeSuggestions,textQuery,canRunEngine} from './advanced-ai-core-v205.mjs?v=207';
+import {ENGINES,validImage,catalogCandidates,normalizeSuggestions,textQuery,canRunEngine} from './advanced-ai-core-v205.mjs?v=208';
 import {catalogDisplayPixels} from './product-tools.js?v=196';
 import {analyzePhotoBounds,photoPresentationIssue} from './photo-analyzer-v196.mjs';
 let active=null;
@@ -6,7 +6,7 @@ export function stopAdvancedAI(){active?.cancel?.()}
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e};
 const button=(text,handler)=>{const b=el('button',text,'btn outline small');b.type='button';b.onclick=handler;return b};
 function workerJob(payload,progress,signal){
- return new Promise((resolve,reject)=>{const w=new Worker('/advanced-ai-worker-v205.mjs?v=207',{type:'module'});let done=false;
+ return new Promise((resolve,reject)=>{const w=new Worker('/advanced-ai-worker-v205.mjs?v=208',{type:'module'});let done=false;
   const finish=(error,value)=>{if(done)return;done=true;clearTimeout(timer);signal.removeEventListener('abort',cancel);w.terminate();error?reject(error):resolve(value)};
   const cancel=()=>finish(Error('Analysis canceled'));const timer=setTimeout(()=>finish(Error('Model download or analysis timed out')),150000);
   signal.addEventListener('abort',cancel,{once:true});if(signal.aborted){cancel();return}
@@ -36,7 +36,7 @@ const attempted=new Map();
 function photoKey(file){if(!photoKeys.has(file))photoKeys.set(file,++photoSeq);return photoKeys.get(file)}
 function deviceAllows(engine){
  if(typeof navigator==='undefined'||navigator.connection?.saveData)return false;
- if(!navigator.onLine)return false; // Normal cached scanner/search remain usable offline.
+ if(!navigator.onLine){try{if(!['text','vision','segment','birefnet'].includes(engine)||localStorage.getItem('jhb-ai-ready-'+engine)!=='1')return false;}catch{return false;}}
  if(engine==='vision'&&((navigator.deviceMemory||0)<4||/iPhone|iPad|Android/i.test(navigator.userAgent||'')))return false;
  return true;
 }
@@ -59,7 +59,7 @@ function modelJob(key,payload){
  const controller=new AbortController();active={cancel:()=>controller.abort()};
  const timeout=setTimeout(()=>controller.abort(),payload.engine==='vision'?90000:60000);
  const run=workerJob({...payload,cache:true},()=>{},controller.signal)
- .then(result=>{countResult(payload.engine,true);return result})
+ .then(result=>{countResult(payload.engine,true);try{localStorage.setItem('jhb-ai-ready-'+payload.engine,'1')}catch{}return result})
  .catch(()=>{countResult(payload.engine,false);return null})
  .finally(()=>{clearTimeout(timeout);active=null;jobs.delete(key)});
  const saved=run.then(result=>{attempted.set(key,{at:Date.now(),result});while(attempted.size>24)attempted.delete(attempted.keys().next().value);return result});
@@ -113,5 +113,15 @@ export async function automaticCatalogImage(file,identity){
  const quality=await modelJob('cv|'+key,{engine:'cv',file,candidates:[]});
  if(!quality||!Number.isFinite(quality.variance)||!Number.isFinite(quality.edgeRatio))return null;
  const result=await modelJob('segment|'+key,{engine:'segment',file,candidates:[],automatic:true});
- return result?.blob||null;
+ if(result?.blob)return result.blob;
+ if((navigator.deviceMemory||0)<8||!navigator.onLine)return null;
+ try{const space=await navigator.storage?.estimate?.();if(!space||space.quota-space.usage<700000000)return null;}catch{return null;}
+ const advanced=await modelJob('birefnet|'+key,{engine:'birefnet',file,candidates:[],automatic:true});return advanced?.blob||null;
+}
+
+export function clearAIWork(){active?.cancel?.();attempted.clear();jobs.clear();}
+export function aiHealthMarkup(){
+ let stats={};try{stats=JSON.parse(localStorage.getItem('jhb-ai-health-v206')||'{}')||{}}catch{}
+ const labels={ocr:'PaddleOCR',cv:'OpenCV',segment:'U²-Net',birefnet:'BiRefNet',text:'MiniLM',vision:'CLIP'};
+ return '<section class="panel"><div class="sectiontop"><h2>AI engine health</h2><span class="tag">This device</span></div><div class="stack">'+Object.entries(labels).map(([k,label])=>{const x=stats[k]||{},ok=Math.max(0,Math.floor(Number(x.ok)||0)),failed=Math.max(0,Math.floor(Number(x.failed)||0));return '<div class="subtle"><b>'+label+'</b> · '+ok+' completed · '+failed+' fallback/errors'+(!ok&&!failed?' · Not used yet':'')+'</div>'}).join('')+'</div><small class="muted">Automatic local processing. Cloud suggestions require separately configured no-billing provider accounts.</small></section>';
 }

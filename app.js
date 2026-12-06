@@ -1,4 +1,4 @@
-import {mountAdvancedAI,automaticCatalogImage} from './advanced-ai-ui-v205.mjs?v=207';
+import {mountAdvancedAI,automaticCatalogImage,aiHealthMarkup,clearAIWork} from './advanced-ai-ui-v205.mjs?v=208';
 import {similarProducts,cacheAudit,catalogExport,validateCatalogExport,stockAttention} from './roadmap-operations-v195.mjs';
 import {rememberOfflineAccount,forgetOfflineAccount,offlineAccount,rememberOfflinePage,offlinePage,clearReceiptSnapshot,warmReceiptSnapshot} from './offline-resilience-v184.mjs';
 import {listGCashDrafts} from './offline-gcash-v134.mjs';
@@ -8,8 +8,8 @@ import {imageHealth,validCutoutBlob,railProducts,bindCatalogRails,clearRailPosit
 import {catalogSearchScore,stockInsights} from './business-intelligence-v168.mjs';
 import {gcashOverviewMarkup,mountGCashOverview} from './gcash-overview-v106.mjs?v=150';
 import {workspaceFor,pagesFor,homeFor,operationCounts} from './workspace-v104.mjs?v=105';
-import {gcashPage,mountGCash,captureUnverifiedDraft,restoreUnverifiedDraft} from './gcash-v103.js?v=207';
-import {checkReceiptSize,receiptImage,receiptReader,supplierDraftId,enhancedReceiptText,warmReceiptReader} from './receipt-media-v126.mjs?v=207';
+import {gcashPage,mountGCash,captureUnverifiedDraft,restoreUnverifiedDraft} from './gcash-v103.js?v=208';
+import {checkReceiptSize,receiptImage,receiptReader,supplierDraftId,enhancedReceiptText,warmReceiptReader} from './receipt-media-v126.mjs?v=208';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.90.1';
 import {basePhotoUrl,photoRevision,revisedPhotoUrl,approvedPhotoChoice,matchingPhotoBackupPath,matchingAutoPhotoBackupPath,matchingStoredPhotoPath} from './catalog-photo-revision-v177.mjs?v=19502';
 import {validGtin, barcodeEquivalent, canonicalPack, verifyCandidate, prepareProductPhoto, prepareOnlineCatalogPhoto, catalogRepairProfile} from './product-tools.js?v=196';
@@ -95,7 +95,7 @@ function persistApprovedCache({coreOnly=false}={}){
   precacheProductImages(state.products,state.productPhotos,db);scheduleCatalogMediaWarm();}catch{}
 }
 let authRefreshVersion=0;
-function clearAccountRecords(){clearRailPositions();catalogImageChecks.clear();offlineCutoutMisses.clear();for(const visual of state.cutoutCache.values())if(String(visual).startsWith('blob:'))URL.revokeObjectURL(visual);state.cutoutCache.clear();for(const k of ['products','productPhotos','brandReferences','suppliers','stock','costs','packagingRules','purchases','purchaseItems','sales','saleItems','saleCosts','priceHistory','team','staffInvites','refunds','refundItems','discoveries','discoverySources','discoveryMatches','staffEstimateRecords'])state[k]=[];state.cart=[];state.lookup=null;state.search='';state.externalResults=[];state.externalQuery='';state.offlineReport=null;state.selectedPurchase=null;state.refundCodeConfigured=false;state.reviewLastRead='2000-01-01T00:00:00Z';state.cacheAsOf=null;}
+function clearAccountRecords(){clearAIWork();clearRailPositions();catalogImageChecks.clear();offlineCutoutMisses.clear();for(const visual of state.cutoutCache.values())if(String(visual).startsWith('blob:'))URL.revokeObjectURL(visual);state.cutoutCache.clear();for(const k of ['products','productPhotos','brandReferences','suppliers','stock','costs','packagingRules','purchases','purchaseItems','sales','saleItems','saleCosts','priceHistory','team','staffInvites','refunds','refundItems','discoveries','discoverySources','discoveryMatches','staffEstimateRecords'])state[k]=[];state.cart=[];state.lookup=null;state.search='';state.externalResults=[];state.externalQuery='';state.offlineReport=null;state.selectedPurchase=null;state.refundCodeConfigured=false;state.reviewLastRead='2000-01-01T00:00:00Z';state.cacheAsOf=null;}
 async function clearCatalogSnapshot(uid){if(!uid)return;clearReceiptSnapshot(uid);if(offlineAccount()===uid)forgetOfflineAccount();try{localStorage.removeItem(cacheKey(uid))}catch{}await removeCatalogSnapshot(uid).catch(()=>{});}
 async function restoreOfflineCache(session,epoch=authRefreshVersion){
  if(!session?.user?.id)return false;
@@ -480,7 +480,7 @@ function adminDashboard(){
  const n=operationCounts(state);
  const card=(key,label,value,detail)=>'<button type="button" class="card kpi ops-kpi" data-page="'+key+'"><span>'+label+'</span><strong>'+value+'</strong><small>'+detail+'</small></button>';
  const link=(key,label,detail)=>'<button class="ops-link" type="button" data-page="'+key+'"><span class="ops-icon">'+uiIcon(key)+'</span><span><b>'+label+'</b><small>'+detail+'</small></span><span class="ops-arrow">›</span></button>';
- return '<section class="panel workspace-intro"><div><span class="eyebrow">DAILY OPERATIONS</span><h2>Admin dashboard</h2><p class="muted">Manage your store without the financial overview.</p></div>'+workspaceSwitch()+'</section><div class="cards ops-cards">'+card('products','Active products',n.products,'Catalog management')+card('discoveries','Pending reviews',n.reviews,'Staff submissions')+card('receipts','Draft receipts',n.receipts,'Supplier purchases')+card('inventory','Low-stock items',n.low,'Recorded stock below 5')+'</div><div class="grid2"><section class="panel"><div class="sectiontop"><h2>Store operations</h2></div><div class="ops-links">'+link('products','Product catalog','Names, photos, categories and barcodes')+link('discoveries','Product review','Review estimates and exceptions')+link('lookup','Search & saved scans','Barcode lookup and saved references')+link('receipts','Supplier receipts','Scan and review purchases')+link('inventory','Inventory','Monitor stock levels')+'</div></section><section class="panel"><div class="sectiontop"><h2>Management</h2></div><div class="ops-links">'+link('gcash','GCash Validator','Incoming transaction checks')+link('checkout','Cashier','Store sales and checkout')+link('suppliers','Suppliers','Maintain supplier directory')+link('team','Team & access',n.staff+' active staff')+link('smart','Smart operations','Catalog and workflow automation')+'</div></section></div>';
+ return '<section class="panel workspace-intro"><div><span class="eyebrow">DAILY OPERATIONS</span><h2>Admin dashboard</h2><p class="muted">Manage your store without the financial overview.</p></div>'+workspaceSwitch()+'</section><div class="cards ops-cards">'+card('products','Active products',n.products,'Catalog management')+card('discoveries','Pending reviews',n.reviews,'Staff submissions')+card('receipts','Draft receipts',n.receipts,'Supplier purchases')+card('inventory','Low-stock items',n.low,'Recorded stock below 5')+'</div><div class="grid2"><section class="panel"><div class="sectiontop"><h2>Store operations</h2></div><div class="ops-links">'+link('products','Product catalog','Names, photos, categories and barcodes')+link('discoveries','Product review','Review estimates and exceptions')+link('lookup','Search & saved scans','Barcode lookup and saved references')+link('receipts','Supplier receipts','Scan and review purchases')+link('inventory','Inventory','Monitor stock levels')+'</div></section><section class="panel"><div class="sectiontop"><h2>Management</h2></div><div class="ops-links">'+link('gcash','GCash Validator','Incoming transaction checks')+link('checkout','Cashier','Store sales and checkout')+link('suppliers','Suppliers','Maintain supplier directory')+link('team','Team & access',n.staff+' active staff')+link('smart','Smart operations','Catalog and workflow automation')+'</div></section></div>'+aiHealthMarkup();
 }
 function operationsAttention(){const n=stockAttention(state.products,state.stock);const top=[...n.out,...n.low].slice(0,5);return '<section class="panel jhb-attention"><div class="sectiontop"><h2>Stock attention</h2><button class="btn outline small" data-page="inventory">Inventory</button></div><div class="jhb-health-grid"><div><b>'+n.out.length+'</b><small>Out of stock</small></div><div><b>'+n.low.length+'</b><small>Low stock</small></div><div><b>'+n.untracked.length+'</b><small>Not recorded</small></div></div>'+top.map(p=>'<p>'+html(p.name)+' · '+html(stockOf(p.id))+' '+html(p.unit||'units')+'</p>').join('')+'</section>'}
 function ownerDashboard(){
@@ -2422,11 +2422,29 @@ async function searchExternal(q=state.search,refresh=false){
    // Searching or viewing a public reference is read-only. Only an explicit
    // Add estimate → Submit for Owner approval action saves Staff proposals.
    state.discoverySaveNotice='';
+   if(['no_match','no_match_or_unavailable'].includes(data.source_status)&&!state.externalResults.length&&!searchProducts().length&&state.page==='lookup'&&!state.scanPhotoFile&&!validGtin(q))void freeCloudLookupHint(q,controller);
    if(state.lookup){const detail=$('#pricePanel');if(detail)detail.innerHTML=priceDetailView();}
  }catch(e){if(!controller.signal.aborted&&state.externalQuery===q){
   state.externalError='Could not reach public product search. Try again or use your approved catalog.';
  }}
  finally{if(!controller.signal.aborted&&state.externalQuery===q){state.externalLoading=false;updateOnlinePanel();}}
+}
+const freeCloudHints=new Map();
+async function freeCloudLookupHint(q,controller){
+ const uid=state.user?.id,epoch=authRefreshVersion,host=$('#advancedProductAI');
+ if(!host||!uid||state.offline||!navigator.onLine||navigator.connection?.saveData||freeCloudHints.has(q))return;
+ if(freeCloudHints.size>=60)freeCloudHints.delete(freeCloudHints.keys().next().value);
+ freeCloudHints.set(q,Date.now());
+ try{
+  const session=(await db.auth.getSession()).data.session;
+  if(!session?.access_token||state.user?.id!==uid||authRefreshVersion!==epoch||controller.signal.aborted)return;
+  const response=await fetch('/api/free-product-ai',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify({query:q}),signal:controller.signal});
+  if(!response.ok)return;const data=await response.json(),alt=String(data.query||'');
+  if(!alt||state.user?.id!==uid||authRefreshVersion!==epoch||controller.signal.aborted||state.page!=='lookup'||state.search.trim()!==q||!host.isConnected)return;
+  const button=document.createElement('button');button.type='button';button.className='btn outline small';button.textContent='Try '+alt;
+  button.onclick=()=>{if(state.user?.id!==uid||state.search.trim()!==q)return;state.search=alt;state.lookup=null;state.referenceIndex=null;state.staffEstimate=null;render();schedulePublicSearch(alt,true)};
+  const section=document.createElement('div');section.className='ai-suggestions';section.append(button);host.after(section);
+ }catch{}
 }
 function updateOnlinePanel(){
  if(state.page==='catalog'){
