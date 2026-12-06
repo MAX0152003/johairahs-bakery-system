@@ -102,7 +102,7 @@ module.exports=async(req,res)=>{
  const profile=catalogRepairProfile(url.href);
  if(wantsCutout&&requiresOriginalPhoto(url.href))return reply(422,'Original photo protected');
  const rev=/^[a-z0-9]{1,40}$/i.test(String(req.query?.rev||''))?String(req.query.rev):'';
- const key=(wantsCutout?'cutout-integrity-v181:':'original:')+url.href+'|'+rev,existing=cache.get(key);
+ const key=(wantsCutout?'cutout-integrity-v196:':'original:')+url.href+'|'+rev,existing=cache.get(key);
  if(!inspect&&existing&&existing.expires>Date.now())return send(res,existing);
  try{
   const rawKey='original:'+url.href+'|'+rev;
