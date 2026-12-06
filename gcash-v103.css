@@ -61,3 +61,10 @@
 .gc-receipt-log{max-height:60dvh;overflow:auto;overscroll-behavior:contain}.gc-popup-breakdown b{text-align:right;overflow-wrap:anywhere}.gc-receipt-log .gc-history-row small{line-height:1.6}.gc-receipt-log .gc-history-row>div{flex:1}.gc-receipt-log .gc-history-row>strong{white-space:nowrap}
 
 #gcSecurityLog .gc-row{gap:8px;min-width:0}#gcSecurityLog .gc-row>div{min-width:0;overflow-wrap:anywhere}#gcSecurityLog .gc-row strong{white-space:nowrap}
+
+/* V180: compact icon-only receipt actions; retain 48px touch targets. */
+.gcash-panel .gc-receipt-actions{display:flex;align-items:center;justify-content:flex-start;gap:10px;flex-wrap:wrap;margin:12px 0}
+.gcash-panel .gc-receipt-actions .gc-receipt-icon{display:inline-grid;place-items:center;flex:0 0 48px;width:48px;height:48px;min-width:48px;min-height:48px;padding:0;box-sizing:border-box;border-radius:12px;color:#654b38;background:#fff}
+.gcash-panel .gc-receipt-icon svg{display:block;width:25px;height:25px;pointer-events:none}
+.gcash-panel .gc-receipt-icon:focus-visible{outline:2px solid #276547;outline-offset:3px}
+.gcash-panel .gc-receipt-actions #gcRetry{flex:0 1 auto}
