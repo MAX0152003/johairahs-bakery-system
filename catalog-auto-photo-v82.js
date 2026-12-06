@@ -35,7 +35,7 @@
  function fail(el){
   if(!el.isConnected)return;clear(el);
   const url=el.dataset.cutoutSource||el.getAttribute('src')||'',mode=el.dataset.photoAttempt||'original';
-  if(!navigator.onLine){placeholder(el);return}
+  if(!navigator.onLine){const span=placeholder(el);if(span)span.dataset.photoFailedUrl=url;return}
   if((mode==='original'||mode==='recovered')&&valid(url)){
    void evict(url);
    if(canProxy(url)){install(el,'/api/image-proxy?url='+encodeURIComponent(url),mode==='recovered'?'recovered-proxy':'proxy',url);return}
@@ -83,7 +83,7 @@
  document.addEventListener('load',e=>{if(e.target instanceof HTMLImageElement&&e.target.matches(selector)){const el=e.target;clear(el);if(['recovered','recovered-proxy'].includes(el.dataset.photoAttempt)&&el.naturalWidth>0&&el.dataset.photoLocked!=='1')remember(evidence(el),el.dataset.cutoutSource)}},true);
  document.addEventListener('error',e=>{const el=e.target;if(el instanceof HTMLImageElement&&el.matches(selector))fail(el)},true);
  let timer;new MutationObserver(()=>{clearTimeout(timer);timer=setTimeout(scan,200)}).observe(document.documentElement,{subtree:true,childList:true});
- window.addEventListener('online',()=>{retryAfter.clear();scan()});
+ window.addEventListener('online',()=>{retryAfter.clear();for(const el of document.querySelectorAll(selector+'.photo-empty'))delete el.dataset.photoFailedUrl;scan()});
  setInterval(()=>{if(document.visibilityState==='visible'&&navigator.onLine)scan()},30000);
  scan();
 })();
