@@ -44,3 +44,22 @@ export function canRunEngine(name,{memory,saveData=false,online=true,cache=false
  if(!online&&!cache)return 'Reconnect to prepare this model. Existing offline tools remain available.';
  return '';
 }
+
+// Automatic masks are intentionally stricter than preview masks. Never erase
+// a substantial central portion of the product or pixels unlike the border.
+// A rejected model result leaves the original and normal crop intact.
+export function safeAutomaticMask(original,output,w,h){
+ if(!Number.isInteger(w)||!Number.isInteger(h)||w<8||h<8||original.length!==w*h*4||!validateCutout(original,output))return false;
+ const corners=[[0,0],[w-1,0],[0,h-1],[w-1,h-1]].map(([x,y])=>Array.from(original.slice((y*w+x)*4,(y*w+x)*4+3)));
+ let visible=0,kept=0,center=0,lostCenter=0,lost=0,unlike=0;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const i=(y*w+x)*4;if(original[i+3]<128)continue;visible++;
+  const central=x>=w*.25&&x<w*.75&&y>=h*.25&&y<h*.75;
+  if(central)center++;
+  if(output[i+3]>=Math.max(128,original[i+3]-32)){kept++;continue;}
+  lost++;if(central)lostCenter++;
+  const distance=Math.min(...corners.map(c=>Math.max(Math.abs(c[0]-original[i]),Math.abs(c[1]-original[i+1]),Math.abs(c[2]-original[i+2]))));
+  if(distance>30)unlike++;
+ }
+ return visible>0&&center>0&&lost>0&&kept/visible>=.35&&lostCenter/center<=.005&&unlike/lost<=.005;
+}

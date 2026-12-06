@@ -1,5 +1,5 @@
 import {finishPhotoCrop} from './photo-analyzer-v196.mjs';
-import {rankEmbeddings,normalizeSuggestions,validateCutout} from './advanced-ai-core-v205.mjs?v=205';
+import {rankEmbeddings,normalizeSuggestions,validateCutout,safeAutomaticMask} from './advanced-ai-core-v205.mjs?v=207';
 const tfUrl='https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/transformers.min.js';
 const cvUrl='https://esm.sh/@techstark/opencv-js@4.10.0-release.1?bundle';
 const progress=p=>{if(p?.status==='progress'&&Number.isFinite(p.progress))self.postMessage({progress:Math.round(p.progress)});};
@@ -45,7 +45,7 @@ async function checkedWeights(useCache){
  if(storage)try{await storage.put(u2netUrl,new Response(bytes,{headers:{'Content-Type':'application/octet-stream'}}))}catch{}
  return bytes;
 }
-async function segment(file,useCache){
+async function segment(file,useCache,automatic=false){
  const ort=await import('https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort.min.mjs');
  ort.env.wasm.numThreads=1;ort.env.wasm.proxy=false;ort.env.wasm.wasmPaths='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/';
  const im=await pixels(file,960),c=new OffscreenCanvas(320,320),ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(im.canvas,0,0,320,320);
@@ -65,14 +65,14 @@ async function segment(file,useCache){
   ctx.putImageData(mask,0,0);
   const large=new OffscreenCanvas(im.w,im.h),lc=large.getContext('2d',{willReadFrequently:true});lc.drawImage(c,0,0,im.w,im.h);const alpha=lc.getImageData(0,0,im.w,im.h).data;
   const data=new Uint8ClampedArray(im.data.data);let removed=0;for(let i=0;i<data.length;i+=4){const old=data[i+3];data[i+3]=Math.min(old,alpha[i]);if(old>127&&data[i+3]<128)removed++;}
-  if(!removed||!validateCutout(im.data.data,data))throw Error('Unsafe or ineffective mask. Keep the original.');
+  if(!removed||!validateCutout(im.data.data,data)||automatic&&!safeAutomaticMask(im.data.data,data,im.w,im.h))throw Error('Unsafe or ineffective mask. Keep the original.');
   const cropped=finishPhotoCrop({ok:true,pixels:data,width:im.w,height:im.h});im.canvas.width=cropped.width;im.canvas.height=cropped.height;im.canvas.getContext('2d').putImageData(new ImageData(cropped.pixels,cropped.width,cropped.height),0,0);return {blob:await im.canvas.convertToBlob({type:'image/png'})};
  }finally{await session.release()}
 }
 self.onmessage=async({data})=>{
  try{let result;
   if(data.engine==='cv')result=await cvAnalysis(data.file);
-  else if(data.engine==='segment')result=await segment(data.file,data.cache);
+  else if(data.engine==='segment')result=await segment(data.file,data.cache,data.automatic===true);
   else{const tf=await transformers(data.cache);if(data.engine==='text')result=await semantic(tf,data.query,data.candidates);else if(data.engine==='vision')result=await visual(tf,data.file,data.candidates);else throw Error('Unknown model');}
   self.postMessage({result});
  }catch(e){self.postMessage({error:String(e?.message||e).slice(0,250)})}

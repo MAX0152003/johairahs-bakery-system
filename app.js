@@ -1,4 +1,4 @@
-import {mountAdvancedAI} from './advanced-ai-ui-v205.mjs?v=206';
+import {mountAdvancedAI,automaticCatalogImage} from './advanced-ai-ui-v205.mjs?v=207';
 import {similarProducts,cacheAudit,catalogExport,validateCatalogExport,stockAttention} from './roadmap-operations-v195.mjs';
 import {rememberOfflineAccount,forgetOfflineAccount,offlineAccount,rememberOfflinePage,offlinePage,clearReceiptSnapshot,warmReceiptSnapshot} from './offline-resilience-v184.mjs';
 import {listGCashDrafts} from './offline-gcash-v134.mjs';
@@ -8,8 +8,8 @@ import {imageHealth,validCutoutBlob,railProducts,bindCatalogRails,clearRailPosit
 import {catalogSearchScore,stockInsights} from './business-intelligence-v168.mjs';
 import {gcashOverviewMarkup,mountGCashOverview} from './gcash-overview-v106.mjs?v=150';
 import {workspaceFor,pagesFor,homeFor,operationCounts} from './workspace-v104.mjs?v=105';
-import {gcashPage,mountGCash,captureUnverifiedDraft,restoreUnverifiedDraft} from './gcash-v103.js?v=206';
-import {checkReceiptSize,receiptImage,receiptReader,supplierDraftId,enhancedReceiptText,warmReceiptReader} from './receipt-media-v126.mjs?v=206';
+import {gcashPage,mountGCash,captureUnverifiedDraft,restoreUnverifiedDraft} from './gcash-v103.js?v=207';
+import {checkReceiptSize,receiptImage,receiptReader,supplierDraftId,enhancedReceiptText,warmReceiptReader} from './receipt-media-v126.mjs?v=207';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.90.1';
 import {basePhotoUrl,photoRevision,revisedPhotoUrl,approvedPhotoChoice,matchingPhotoBackupPath,matchingAutoPhotoBackupPath,matchingStoredPhotoPath} from './catalog-photo-revision-v177.mjs?v=19502';
 import {validGtin, barcodeEquivalent, canonicalPack, verifyCandidate, prepareProductPhoto, prepareOnlineCatalogPhoto, catalogRepairProfile} from './product-tools.js?v=196';
@@ -1259,8 +1259,15 @@ async function tryRemoteProductCutout(ref,panel){
   if(!result&&proxy)result=await load(proxyUrl+'&cutout=1&v=196',true);
   if(!result){
    const original=await load(proxy?proxyUrl:rawUrl)||(proxy?await load(rawUrl):null);
-   if(original){result=await prepareOnlineCatalogPhoto(original,catalogRepairProfile(rawUrl));if(!result){cutoutRetryAt.set(url,Date.now()+15*60*1000);return;}}
+   if(original){result=await prepareOnlineCatalogPhoto(original,catalogRepairProfile(rawUrl));
+    const locked=state.products.some(p=>p.image_url_locked&&p.image_url&&basePhotoUrl(p.image_url)===rawUrl);
+    if(!result&&!locked&&state.user?.id===account&&authRefreshVersion===epoch&&state.page!=='gcash'&&document.visibilityState==='visible'){
+     result=await automaticCatalogImage(original,url);
+    }
+    if(!result){cutoutRetryAt.set(url,Date.now()+15*60*1000);return;}
+   }
   }
+  if(state.user?.id!==account||authRefreshVersion!==epoch)return;
   if(result&&await validCutoutBlob(result)){
    const object=URL.createObjectURL(result);show(object);
    cutoutRetryAt.delete(url);cutoutRetryCount.delete(url);void storePersistedCatalogCutout(url,result);

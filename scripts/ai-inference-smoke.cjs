@@ -3,26 +3,20 @@ const {createServer}=require('node:http'),{readFileSync,statSync}=require('node:
 const root=resolve(__dirname,'..'),mime={'.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.html':'text/html'};
 const engine=process.argv[2]||'cv';assert.ok(['cv','text','vision','segment','ocr'].includes(engine));
 const fixture=`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/advanced-ai-v205.css?v=205"><div id="host"></div><pre id="result">PENDING</pre><script type="module">
-import {mountAdvancedAI} from '/advanced-ai-ui-v205.mjs?v=205';
+import {runLocalModel} from '/advanced-ai-ui-v205.mjs?v=207';
 try{
- window.confirm=()=>true;
- const engine=${JSON.stringify(engine)},host=document.querySelector('#host');
- mountAdvancedAI(host,{products:[{id:'rice',name:'Rice',brand:'',pack_size:'500g'},{id:'soap',name:'Laundry soap',pack_size:'100g'}],query:'Rice 500g'});
- const panel=host.querySelector('details');panel.open=true;
- const select=panel.querySelector('select');select.value=engine;select.dispatchEvent(new Event('change'));
- const c=document.createElement('canvas');c.width=520;c.height=400;const ctx=c.getContext('2d');
+ const engine=${JSON.stringify(engine)},c=document.createElement('canvas');c.width=520;c.height=400;const ctx=c.getContext('2d');
  ctx.fillStyle='#777';ctx.fillRect(0,0,c.width,c.height);
  ctx.fillStyle='#fff';ctx.fillRect(115,40,290,320);ctx.fillStyle='#193b25';ctx.font='bold 48px sans-serif';ctx.fillText('RICE',185,160);ctx.font='bold 32px sans-serif';ctx.fillText('500 G',200,225);
- const blob=await new Promise(ok=>c.toBlob(ok,'image/png')),transfer=new DataTransfer();transfer.items.add(new File([blob],'synthetic.png',{type:'image/png'}));panel.querySelector('input[type=file]').files=transfer.files;
- panel.querySelector('.jhb-ai-actions button').click();
- let status='';for(let i=0;i<350;i++){status=panel.querySelector('.jhb-ai-status').textContent;if(status.includes(' completed.')||status.includes('unavailable')||status.includes('Canceled'))break;await new Promise(ok=>setTimeout(ok,500));}
- if(!status.includes(' completed.'))throw Error(status||'No completed inference result');
- const out=panel.querySelector('.jhb-ai-results');if(engine==='cv'&&!out.textContent.includes('Sharpness indicator:'))throw Error('No OpenCV result');
- if(engine==='text'&&!out.querySelector('button')?.textContent.startsWith('Rice'))throw Error('Semantic match did not rank rice first');
- if(engine==='vision'&&!out.querySelector('button'))throw Error('No CLIP candidates');
- if(engine==='ocr'&&!/RICE/i.test(out.textContent))throw Error('OCR did not recognize the synthetic label');
- if(engine==='segment'&&!out.querySelector('img'))throw Error('No segmentation preview');
- document.querySelector('#result').textContent='PASS '+engine+' '+status;
+ const blob=await new Promise(ok=>c.toBlob(ok,'image/png')),file=new File([blob],'synthetic.png',{type:'image/png'}),candidates=[{id:'rice',label:'Rice · 500g'},{id:'soap',label:'Laundry soap · 100g'}];
+ const out=await runLocalModel({engine,file,query:'Rice 500g',candidates,cache:true});
+ if(engine==='cv'&&!Number.isFinite(out.variance))throw Error('No OpenCV result');
+ if(engine==='text'&&out.suggestions?.[0]?.id!=='rice')throw Error('Semantic match did not rank rice first');
+ if(engine==='vision'&&!out.suggestions?.length)throw Error('No CLIP candidates');
+ if(engine==='ocr'&&!/RICE/i.test(out.text))throw Error('OCR did not recognize the synthetic label');
+ if(engine==='segment'&&!out.blob)throw Error('No segmentation result');
+ document.querySelector('#result').textContent='PASS '+engine;
+
 }catch(e){document.querySelector('#result').textContent='FAIL '+e.message}
 </script>`;
 const server=createServer((req,res)=>{try{const p=new URL(req.url,'http://localhost').pathname;if(p==='/__browser_smoke'){res.setHeader('Content-Type','text/html');return res.end(fixture);}const file=resolve(root,'.'+p);if(!file.startsWith(root+'/')||!statSync(file).isFile())throw Error('not found');res.setHeader('Content-Type',mime[extname(file)]||'application/octet-stream');res.end(readFileSync(file));}catch{res.statusCode=404;res.end('not found')}});

@@ -1,4 +1,4 @@
-import {ENGINES,validImage,catalogCandidates,normalizeSuggestions,textQuery,canRunEngine} from './advanced-ai-core-v205.mjs?v=205';
+import {ENGINES,validImage,catalogCandidates,normalizeSuggestions,textQuery,canRunEngine} from './advanced-ai-core-v205.mjs?v=207';
 import {catalogDisplayPixels} from './product-tools.js?v=196';
 import {analyzePhotoBounds,photoPresentationIssue} from './photo-analyzer-v196.mjs';
 let active=null;
@@ -6,7 +6,7 @@ export function stopAdvancedAI(){active?.cancel?.()}
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e};
 const button=(text,handler)=>{const b=el('button',text,'btn outline small');b.type='button';b.onclick=handler;return b};
 function workerJob(payload,progress,signal){
- return new Promise((resolve,reject)=>{const w=new Worker('/advanced-ai-worker-v205.mjs?v=205',{type:'module'});let done=false;
+ return new Promise((resolve,reject)=>{const w=new Worker('/advanced-ai-worker-v205.mjs?v=207',{type:'module'});let done=false;
   const finish=(error,value)=>{if(done)return;done=true;clearTimeout(timer);signal.removeEventListener('abort',cancel);w.terminate();error?reject(error):resolve(value)};
   const cancel=()=>finish(Error('Analysis canceled'));const timer=setTimeout(()=>finish(Error('Model download or analysis timed out')),150000);
   signal.addEventListener('abort',cancel,{once:true});if(signal.aborted){cancel();return}
@@ -46,6 +46,7 @@ function countResult(engine,success){
 }
 export async function automaticReceiptOCR(file){
  if(ocrBusy||!validImage(file)||!deviceAllows('ocr'))return '';
+ active?.cancel?.();
  ocrBusy=true;const controller=new AbortController();let timer;
  const work=paddle(file,controller.signal).then(x=>{countResult('ocr',true);return x.text||''}).catch(()=>{countResult('ocr',false);return ''}).finally(()=>{ocrBusy=false});
  try{return await Promise.race([work,new Promise(resolve=>{timer=setTimeout(()=>{controller.abort();resolve('')},20000)})]);}
@@ -56,7 +57,7 @@ function modelJob(key,payload){
  const previous=attempted.get(key);if(previous&&Date.now()-previous.at<300000)return Promise.resolve(previous.result);
  if(active||ocrBusy||!deviceAllows(payload.engine))return Promise.resolve(null);
  const controller=new AbortController();active={cancel:()=>controller.abort()};
- const timeout=setTimeout(()=>controller.abort(),payload.engine==='vision'?45000:30000);
+ const timeout=setTimeout(()=>controller.abort(),payload.engine==='vision'?90000:60000);
  const run=workerJob({...payload,cache:true},()=>{},controller.signal)
  .then(result=>{countResult(payload.engine,true);return result})
  .catch(()=>{countResult(payload.engine,false);return null})
@@ -92,7 +93,25 @@ export function mountAdvancedAI(host,{products=[],query='',selectProduct,receipt
   const key=engine+'|'+(q||photoKey(file))+'|'+signature;
   const out=await modelJob(key,{engine,file,query:q,candidates});
   if(!current()||!out?.suggestions)return;
-  const hits=normalizeSuggestions(out.suggestions,candidates).filter(x=>x.score>=(engine==='text'?.42:.08));
+  const hits=normalizeSuggestions(out.suggestions,candidates).filter(x=>x.score>=(engine==='text' ? .42 : .08));
   suggestions(host,hits,candidates,selectProduct);
  },700);
+}
+
+// Direct local inference entry point for regression fixtures and non-UI callers.
+export async function runLocalModel(payload,signal=new AbortController().signal){
+ if(!payload||!Object.hasOwn(ENGINES,payload.engine))throw Error('Unknown local engine');
+ if(payload.engine!=='text'&&!validImage(payload.file))throw Error('Invalid model image');
+ if(payload.engine==='ocr')return paddle(payload.file,signal);
+ return workerJob(payload,()=>{},signal);
+}
+// Additional image engines run only as a fallback on compatible devices.
+// The returned cutout is display-only, not an owner product-photo replacement.
+export async function automaticCatalogImage(file,identity){
+ if(!validImage(file)||!deviceAllows('cv')||!deviceAllows('segment')||(navigator.deviceMemory||0)<4||/iPhone|iPad|Android/i.test(navigator.userAgent||''))return null;
+ const key=String(identity||photoKey(file)).slice(0,1500);
+ const quality=await modelJob('cv|'+key,{engine:'cv',file,candidates:[]});
+ if(!quality||!Number.isFinite(quality.variance)||!Number.isFinite(quality.edgeRatio))return null;
+ const result=await modelJob('segment|'+key,{engine:'segment',file,candidates:[],automatic:true});
+ return result?.blob||null;
 }
