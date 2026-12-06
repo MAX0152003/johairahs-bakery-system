@@ -1,0 +1,43 @@
+/* V280.1: remove duplicate scanner navigation and consolidate typography.
+   Keep all existing navigation destinations, financial warnings and image handling. */
+:root{--jhb-text-body:14px;--jhb-text-label:13px;--jhb-text-meta:12px;--jhb-text-section:19px;--jhb-text-title:26px;--jhb-line:1.45}
+.jhb-ui{font-size:var(--jhb-text-body);line-height:var(--jhb-line);font-family:'DM Sans',Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+.jhb-ui .top-title h1{font-size:clamp(21px,2.2vw,var(--jhb-text-title))!important;line-height:1.2!important;letter-spacing:-.025em!important;font-weight:700}
+.jhb-ui .panel h2,.jhb-ui .sectiontop h2{font-size:var(--jhb-text-section)!important;line-height:1.3!important;letter-spacing:-.015em!important}
+.jhb-ui .panel h3,.jhb-ui .catalog-rail-heading h3{font-size:16px!important;line-height:1.35!important;letter-spacing:-.01em!important}
+.jhb-ui .panel h2 .muted,.jhb-ui .catalog-rail-heading h3 small{font-size:var(--jhb-text-meta)!important;font-weight:500;letter-spacing:0;white-space:normal}
+.jhb-ui .panel :is(.muted,.hints,.hintline,.section-subtitle,.smart-catalog-status,.catalog-media-status,.gc-required-hint,.gc-time-warning){font-size:var(--jhb-text-meta)!important;line-height:1.5!important;color:var(--muted)}
+.jhb-ui :is(.field label,.gc-field,.catalog-category-picker,.nav-label){font-size:var(--jhb-text-label)!important;line-height:1.4!important}
+.jhb-ui .panel :is(.btn,.category-chip,.grocery-search-chip,.jhb-layout-switch button){font-size:var(--jhb-text-label)!important;line-height:1.3!important;letter-spacing:0!important;font-weight:650}
+.jhb-ui .panel .btn{min-height:44px!important;padding-block:8px!important}
+.jhb-ui .panel :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){font-size:14px!important;line-height:1.4!important;letter-spacing:0!important}
+.jhb-ui .top-actions{min-width:0;gap:6px}.jhb-ui .top-actions .role-pill{font-size:11px!important;line-height:1.3;padding:5px 8px}
+.jhb-ui .panel{padding:clamp(12px,1.5vw,18px)}.jhb-ui .sectiontop{gap:8px;margin-bottom:10px}
+.jhb-ui .catalog-owner-page .owner-product-heading strong,.jhb-ui .staff-product-copy strong{font-size:15px!important;line-height:1.35!important;overflow-wrap:anywhere}
+.jhb-ui .catalog-owner-page .owner-product-price,.jhb-ui .staff-product-copy .store-price-tag{font-size:19px!important;line-height:1.2!important;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.jhb-ui .catalog-owner-page .owner-product-info small,.jhb-ui .staff-product-copy small{font-size:12px!important;line-height:1.4!important;overflow-wrap:anywhere}
+.jhb-ui .catalog-owner-page .owner-product-sku{font-size:11px!important;line-height:1.4!important;overflow-wrap:anywhere}
+.jhb-ui .catalog-owner-page .owner-product-actions .btn{font-size:12px!important;min-height:44px!important;gap:5px!important}
+.jhb-ui .catalog-owner-page .catalog-rail-heading{margin-bottom:4px}.jhb-ui .catalog-owner-page .catalog-show-all{font-size:12px!important}
+.jhb-ui .lookup-v6 .lookup-entry{margin-bottom:8px!important}.jhb-ui .lookup-v6 .lookup-title{margin-bottom:8px!important}.jhb-ui .lookup-v6 .lookup-controls>.btn{min-height:44px!important}
+.jhb-ui .gcash-panel .gc-head h2{font-size:var(--jhb-text-section)!important}.jhb-ui .gcash-panel .gc-tabs{margin:10px 0!important}.jhb-ui .gcash-panel .gc-receipt-actions{margin:10px 0 12px!important}.jhb-ui .gcash-panel .gc-tab>span{font-size:12px!important;white-space:normal!important}
+.jhb-ui .gcash-panel .gc-receipt-icon>span{font-size:14px!important}.jhb-ui .gcash-panel #gcVerify>.gc-field{gap:4px}.jhb-ui .gcash-panel #gcVerify>button{min-height:48px}
+.jhb-ui .app-footer{font-size:11px!important;line-height:1.4}.jhb-ui .bottom-nav .quick-nav-label{font-size:11px!important;line-height:1.3!important}
+#editExistingProduct .product-manager-head h2,.scan-cover .camera-modal h2,.gc-result-dialog h2{font-size:20px!important;line-height:1.3!important}
+#editExistingProduct .product-manager-section-heading h3{font-size:16px!important;line-height:1.35!important}
+#editExistingProduct .product-manager-form label,.scan-cover .camera-modal label,.gc-result-dialog .gc-popup-breakdown{font-size:13px!important;line-height:1.4!important}
+#editExistingProduct .product-manager-form :is(input,select,textarea),.scan-cover .camera-modal input:not([type=checkbox]){font-size:14px!important;line-height:1.4!important}
+#editExistingProduct .product-manager-scroll :is(.muted,.hints,small),.gc-result-dialog :is(.gc-popup-note,.gc-popup-ref,.gc-popup-mode){font-size:12px!important;line-height:1.5!important}
+.gc-result-dialog .gc-popup-amount{font-size:clamp(26px,7vw,36px)!important;line-height:1.2!important}
+@media(min-width:641px){.jhb-ui .content{padding-top:max(clamp(16px,2vw,26px),env(safe-area-inset-top));padding-right:max(clamp(14px,2.5vw,32px),env(safe-area-inset-right));padding-bottom:max(24px,env(safe-area-inset-bottom))}.jhb-ui #mainSidebar{padding-left:max(12px,env(safe-area-inset-left));padding-top:max(20px,env(safe-area-inset-top));padding-bottom:max(12px,env(safe-area-inset-bottom))}}
+@media(max-width:640px){:root{--jhb-text-title:23px;--jhb-text-section:18px}.jhb-ui .topbar{gap:6px;min-height:44px;margin-bottom:8px!important}.jhb-ui .top-title h1{font-size:22px!important}.jhb-ui .top-actions .role-pill{font-size:10px!important;padding:4px 6px}.jhb-ui .content{padding-top:calc(max(10px,env(safe-area-inset-top)) + 6px)!important}.jhb-ui .panel :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea),#editExistingProduct .product-manager-form :is(input,select,textarea),.scan-cover .camera-modal input:not([type=checkbox]){font-size:16px!important}.jhb-ui .panel .sectiontop h2{font-size:18px!important}.jhb-ui .catalog-owner-page .owner-product-actions .btn{padding-inline:8px!important}}
+/* Retain the explicitly selected large-text preference above standard sizing. */
+:root[data-jhb-text=large] .jhb-ui{--jhb-text-body:16px;--jhb-text-label:16px;--jhb-text-meta:15px;--jhb-text-section:22px;--jhb-text-title:29px}
+:root[data-jhb-text=large] .jhb-ui .top-title h1{font-size:25px!important}
+:root[data-jhb-text=large] .jhb-ui .panel :is(input:not([type=checkbox]):not([type=radio]),select,textarea){font-size:16px!important}
+:root[data-jhb-text=large] .jhb-ui .panel h2{font-size:22px!important}
+:root[data-jhb-text=large] .jhb-ui .catalog-owner-page .owner-product-heading strong,:root[data-jhb-text=large] .jhb-ui .staff-product-copy strong{font-size:17px!important}
+:root[data-jhb-text=large] .jhb-ui .catalog-owner-page .owner-product-info small,:root[data-jhb-text=large] .jhb-ui .staff-product-copy small{font-size:15px!important}
+:root[data-jhb-text=large] .jhb-ui .catalog-owner-page .owner-product-actions .btn{font-size:15px!important;white-space:normal!important}
+:root[data-jhb-text=large] #editExistingProduct .product-manager-form :is(label,input,select,textarea),:root[data-jhb-text=large] .gc-result-dialog .gc-popup-breakdown{font-size:16px!important}
+:root[data-jhb-text=large] .jhb-ui .bottom-nav .quick-nav-label{font-size:12px!important}

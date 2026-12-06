@@ -11,3 +11,6 @@ Aligned receipt upload/camera controls, concise OCR verification warnings, label
 
 ## V276–V280
 Compact offline readiness copy, stable photo placeholders, large-text device preference, focus styling, versioned service-worker assets and synthetic responsive browser checks. No physical-device or authenticated usability verification is claimed. Existing local image/cache pipelines and business APIs remain intact. The redesign is incremental, not a replacement of every legacy stylesheet.
+
+## V280.1 typography cleanup
+Removed repeated product/supplier/GCash scanner-mode navigation on online and offline screens; existing side/bottom navigation and capture actions remain. Standardized headings, labels, prices, metadata, dialog typography and large-text behavior; added targeted regression checks.
