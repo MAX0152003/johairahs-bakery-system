@@ -2,3 +2,14 @@
 .jhb-skip-v260{position:absolute;left:12px;top:12px;z-index:2000;padding:12px 16px;background:#fff;color:#35291f;border:2px solid #2b7450;border-radius:8px;transform:translateY(-200%)}.jhb-skip-v260:focus{transform:none}
 .jhb-priority-v260 .ops-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px}.jhb-priority-v260 .ops-link{min-width:0;text-align:left;min-height:48px}.jhb-priority-v260 .ops-link span{min-width:0;overflow-wrap:anywhere}
 .jhb-priority-v260 .ops-link:focus-visible{outline:2px solid #2b7450;outline-offset:3px}
+
+/* Completion patch: avoid forced horizontal overflow, maintain existing category rails and photo presentation. */
+:root{--jhb-target:44px;--jhb-focus-ring:#2b7450;--jhb-surface:#fff;--jhb-gap:clamp(8px,1.6vw,16px)}
+.shell .sectiontop,.shell .catalog-toolbar,.shell .product-catalog-top-actions,.shell .staff-catalog-controls{gap:var(--jhb-gap);flex-wrap:wrap;min-width:0}
+.shell .staff-catalog-controls>*{min-width:0;max-width:100%}.shell .staff-catalog-controls input{min-width:0;width:100%}
+.shell .category-chip,.shell .catalog-category-picker,.shell .catalog-show-all,.shell .jhb-scan-switch .btn{min-height:var(--jhb-target)}
+.shell .staff-product-tile:focus-visible,.shell .category-chip:focus-visible,.shell .catalog-category-picker:focus-visible,.shell input:focus-visible,.shell select:focus-visible{outline:2px solid var(--jhb-focus-ring);outline-offset:2px}
+.shell .staff-product-copy strong,.shell .staff-product-copy small{overflow-wrap:anywhere}.shell .staff-product-copy{min-width:0}
+@media(max-width:600px){.shell .staff-catalog-controls{display:flex;flex-wrap:wrap}.shell .staff-catalog-controls>*{flex:1 1 150px}.shell .sectiontop>div{min-width:0}.shell .catalog-owner-page .product-catalog-top-actions{justify-content:flex-start}.shell .checkout-v245 .qtyrow button{min-width:44px;min-height:44px}}
+@media(orientation:landscape) and (max-height:520px){.receipt-editor-v185{max-height:calc(100dvh - 16px);overflow-y:auto}.shell .jhb-scan-switch{margin-block:6px}}
+@media(prefers-reduced-motion:reduce){.shell .category-chip,.shell .staff-product-tile,.shell .ops-link{scroll-behavior:auto!important;transition:none!important}}

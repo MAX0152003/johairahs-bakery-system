@@ -1,9 +1,9 @@
 // Prioritized local-first AI transport; no private data or secrets persisted.
 export function createClientQueue({clock=Date.now,concurrency=1,maxQueue=8}={}){
  let active=0,generation=0;const queue=[],pending=new Map(),cache=new Map(),cooldowns=new Map();
- const metrics={sent:0,success:0,fallback:0,cached:0,stale:0};
+ const metrics={sent:0,success:0,fallback:0,cached:0,stale:0};const outcomes=new Map();
  function pump(){while(active<concurrency&&queue.length){const j=queue.shift();if(j.g!==generation||!j.current()){metrics.stale++;j.resolve(null);continue}active++;Promise.resolve().then(j.work).catch(()=>null).then(j.resolve).finally(()=>{active--;pump()})}}
- function clear(){generation++;for(const j of queue.splice(0))j.resolve(null);pending.clear();cache.clear();cooldowns.clear();for(const k of Object.keys(metrics))metrics[k]=0;}
+ function clear(){generation++;for(const j of queue.splice(0))j.resolve(null);pending.clear();cache.clear();cooldowns.clear();outcomes.clear();for(const k of Object.keys(metrics))metrics[k]=0;}
  async function run(key,work,{current=()=>true,priority=1,cacheable=true,group='gemini',probe=false}={}){
   if(!current())return null;const g=generation,hit=cache.get(key);
   if(cacheable&&hit&&hit.until>clock()){metrics.cached++;return hit.value}
@@ -13,18 +13,18 @@ export function createClientQueue({clock=Date.now,concurrency=1,maxQueue=8}={}){
   const job=new Promise(resolve=>{queue.push({g,current,priority,resolve,work:async()=>{metrics.sent++;return work()}});queue.sort((a,b)=>b.priority-a.priority)});
   pending.set(key,job);pump();
   try{const value=await job;if(g!==generation||!current())return null;
-   if(['ok','suggestion'].includes(value?.status)){metrics.success++;if(cacheable){if(cache.size>=80)cache.delete(cache.keys().next().value);cache.set(key,{value,until:clock()+3600000})}}
+   const status=String(value?.status||'unavailable');outcomes.set(group,{status,at:clock()});if(['ok','suggestion'].includes(value?.status)){cooldowns.delete(group);metrics.success++;if(cacheable){if(cache.size>=80)cache.delete(cache.keys().next().value);cache.set(key,{value,until:clock()+3600000})}}
    else{metrics.fallback++;if(['quota_exhausted','local_quota_exhausted','provider_cooldown','credential_or_access_error','model_unavailable','free_provider_not_configured','not_configured'].includes(value?.status))cooldowns.set(group,clock()+120000);}
    return value;
   }finally{if(pending.get(key)===job)pending.delete(key)}
  }
- return {run,clear,metrics:()=>({...metrics,active,queued:queue.length})}
+ return {run,clear,metrics:()=>({...metrics,active,queued:queue.length,outcomes:Object.fromEntries(outcomes),cooldowns:Object.fromEntries([...cooldowns].filter(([,until])=>until>clock()))})}
 }
 const queue=createClientQueue();
 export const clearAIClient=queue.clear,aiClientMetrics=queue.metrics;
 export async function requestAI(db,uid,payload,current=()=>true){
  if(!uid||!current()||typeof navigator==='undefined'||!navigator.onLine||navigator.connection?.saveData)return null;
- const task=payload.task||'query',group=task==='query'?'query':'gemini',probe=['health','status'].includes(task),cacheable=!['health','status','photo'].includes(task);
+ const task=payload.task||'query',group=task==='status'?'diagnostics':task==='query'?'query':'gemini',probe=['health','status'].includes(task),cacheable=!['health','status','photo'].includes(task);
  // No raw image in cache keys; each photo is deliberately distinct.
  const key=uid+':'+(task==='photo'?('photo:'+String(payload.nonce||crypto.randomUUID())):JSON.stringify(payload)),body={...payload};delete body.nonce;
  return queue.run(key,async()=>{try{const session=(await db.auth.getSession()).data.session;if(!session?.access_token||session.user?.id!==uid||!current())return null;

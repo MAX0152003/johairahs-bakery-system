@@ -6,8 +6,8 @@ const price=p=>p.selling_price!==null&&p.selling_price!==undefined&&p.selling_pr
 export function consistencyAudit(products=[],stock=[]){
  const rows=products.filter(active),groups=new Map(),issues=[];
  const add=(p,reason)=>issues.push({id:String(p.id),name:text(p.name)||'Unnamed product',reason});
- for(const p of rows){if(price(p)===null)add(p,'Invalid approved price');if(!text(p.name)||!text(p.sku))add(p,'Missing name or SKU');
- const code=text(p.barcode);if(validGtin(code)){const key=code.padStart(14,'0'),g=groups.get(key)||[];g.push(p);groups.set(key,g);}
+ for(const p of rows){if(price(p)===null)add(p,'Invalid approved price');if(!text(p.name)||!text(p.sku))add(p,'Missing name or SKU');if(!text(p.brand))add(p,'Missing brand');if(!text(p.category))add(p,'Missing category');if(!text(p.image_url))add(p,'Missing product image');
+ const code=text(p.barcode);if(code&&!validGtin(code))add(p,'Invalid barcode checksum');if(validGtin(code)){const key=code.padStart(14,'0'),g=groups.get(key)||[];g.push(p);groups.set(key,g);}
  const a=canonicalPack(p.pack_size||''),b=canonicalPack(p.name||'');if(a&&b&&a!==b)add(p,'Name and pack size disagree');}
  for(const g of groups.values())if(g.length>1){const conflict=new Set(g.map(price)).size>1||new Set(g.map(p=>canonicalPack(p.pack_size||p.name))).size>1;for(const p of g)add(p,conflict?'Shared GTIN with conflicting price or pack':'Repeated valid GTIN · review identity');}
  const byId=new Set(products.filter(p=>p&&p.id).map(p=>String(p.id))),stockIds=new Set(),stockIssues=[];
@@ -21,7 +21,7 @@ export function workflowPriorities({products=[],stock=[],purchases=[],staffEstim
  if(audit.affected||audit.stockIssues)out.push({page:'smart',title:'Review catalog consistency',detail:audit.affected+' affected products · '+audit.stockIssues+' stock warnings'});
  if(drafts)out.push({page:'receipts',title:'Review supplier receipts',detail:drafts+' drafts · verify before posting'});
  if(reviews)out.push({page:'discoveries',title:'Review staff estimates',detail:reviews+' awaiting owner decision'});
- if(low)out.push({page:'inventory',title:'Check stock',detail:low+' recorded balances below five'});
+ if(low)out.push({page:'inventory',title:'Check stock',detail:low+' recorded balances below five'});const missingImages=products.filter(p=>active(p)&&!text(p.image_url)).length;if(missingImages)out.push({page:'products',title:'Review product images',detail:missingImages+' products without a source image'});
  return out.length?out:[{page:'lookup',title:'Ready for lookup',detail:'No priority warnings in loaded records.'}];
 }
 // Simple correctness fixture metrics; no production accuracy claim.
