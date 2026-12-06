@@ -61,7 +61,7 @@ test('Only source-backed PHP amounts can autofill proposed prices and Owner must
 });
 test('Scan quality guide is active and gives readable camera and photo feedback',()=>{
  const s=read('app.js'),guide=read('scan-assist.js'),styles=read('ui-integration-v32.css');
- assert.match(s,/scan-guide-tips/);
+ assert.match(s,/scan-live-status/);assert.doesNotMatch(s,/class="scan-guide-tips"/);
  assert.match(s,/scanQualitySampler\(\)/);
  assert.match(s,/updateTip\(quality\.hint,quality\.condition\)/);
  assert.match(guide,/condition='glare'/);
