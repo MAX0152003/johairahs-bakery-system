@@ -8,7 +8,7 @@ const file=name=>fs.readFileSync(path.join(root,name),'utf8');
 test('the camera uses built-in recognition without an external Lens button',()=>{
  const source=file('app.js');
  assert.ok(source.includes("id=\"autoIdentifyLabel\""));
- assert.ok(source.includes('Scan Quality Guide'));
+ assert.ok(source.includes('id="scanQualityTip"'));assert.ok(!source.includes('Good light, no glare'));assert.ok(!source.includes('Full barcode or front label'));assert.ok(!source.includes('Hold still and focus'));
  assert.match(source,/captureProductFrame\(video\)[\s\S]*identifyVisualProduct\(photo\)/);
  assert.ok(!source.includes('href="https://lens.google.com/"'));
 });

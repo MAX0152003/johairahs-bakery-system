@@ -1,7 +1,6 @@
 import {consistencyAudit,workflowPriorities} from './workflow-intelligence-v260.mjs';
 import {openBackupDialog} from './catalog-backup-v255.mjs';
 import {duplicateInvoices,purchaseBudget,expirySummary} from './business-operations-v250.mjs';
-import {editReceipt} from './receipt-editor-v185.mjs?v=195';
 import {checkoutBalance,scannerOutcome} from './workspace-v245.mjs';
 import {syncVisualKnowledge,publishVisualKnowledge,clearVisualSync} from './shared-visual-v238.mjs';
 import {contextualQuery} from './recognition-v240.mjs';
@@ -2829,18 +2828,15 @@ function scanCamera(event){
  const opener=event?.currentTarget||document.activeElement;
  const lookupMode=state.page==='lookup';
  const modal=document.createElement('div');modal.className='modalcover scan-cover';modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-labelledby','scannerTitle');
- modal.innerHTML=`<div class="modal camera-modal"><div class="sectiontop"><h2 id="scannerTitle">Scan product</h2><button type="button" class="btn outline small" id="closeScan">Close</button></div>
-  <div class="camera-stage"><video autoplay muted playsinline aria-label="Live camera preview"></video><div class="scan-reticle" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
+ modal.innerHTML=`<div class="modal camera-modal"><div class="sectiontop"><h2 id="scannerTitle">Scan product</h2><button type="button" class="scan-icon-control" id="closeScan" aria-label="Close scanner">${uiIcon('close')}</button></div>
+  <div class="camera-stage"><video autoplay muted playsinline aria-label="Live camera preview"></video></div>
   <p class="camera-status" id="cameraStatus" role="status">Starting camera…</p>
-  <details class="scan-quality-guide" open><summary>${uiIcon('scan')} Scan Quality Guide</summary>
-  <p id="scanQualityTip" role="status" data-condition="checking">Checking light, focus and steadiness…</p>
-  <div class="scan-guide-tips" aria-label="Scan instructions"><span>${uiIcon('camera')} Good light, no glare</span><span>${uiIcon('barcode')} Full barcode or front label</span><span>${uiIcon('check')} Hold still and focus</span></div>
+  <div class="scan-live-status"><span id="scanQualityTip" role="status" data-condition="checking">Checking camera…</span></div><div class="scan-preference">
   ${lookupMode?`<label class="scan-auto-option"><input id="autoIdentifyLabel" type="checkbox" checked> Auto-read clear labels</label>`:''}
-  ${!lookupMode?`<label class="scan-auto-option"><input id="keepScanningProducts" type="checkbox" checked> Continuous scanning</label>`:''}</details>
-  <div class="layout-actions"><button type="button" class="btn" id="readLabelNow" disabled>${uiIcon('camera')} Identify photo</button>
-   <label class="btn outline scan-upload-button">Upload photo<input type="file" id="cameraImageInput" accept="image/jpeg,image/png,image/webp" aria-label="Upload product photo"></label>
-   <button type="button" class="btn light" id="switchCamera" disabled>Flip camera</button><button type="button" class="btn light" id="toggleTorch" hidden>Flashlight</button></div>
-  <form id="manualBarcodeForm" class="camera-manual-entry"><label for="manualBarcodeInput">Barcode or SKU</label><div class="camera-manual-row"><input id="manualBarcodeInput" type="text" inputmode="search" autocomplete="off" spellcheck="false" maxlength="48" placeholder="Barcode or SKU"><button type="submit" class="btn outline">Find item</button></div></form></div>`;
+  ${!lookupMode?`<label class="scan-auto-option"><input id="keepScanningProducts" type="checkbox" checked> Continuous scanning</label>`:''}</div>
+  <div class="layout-actions scan-controls-modern"><label class="scan-icon-control scan-upload-button" title="Upload photo">${uiIcon('image')}<span>Upload</span><input type="file" id="cameraImageInput" accept="image/jpeg,image/png,image/webp" aria-label="Upload product photo"></label><button type="button" class="btn scan-shutter" id="readLabelNow" disabled aria-label="Identify product photo">${uiIcon('camera')}<span>Identify</span></button>
+   <button type="button" class="scan-icon-control" id="switchCamera" disabled aria-label="Flip camera">${uiIcon('refresh')}<span>Flip</span></button><button type="button" class="scan-icon-control" id="toggleTorch" hidden aria-label="Flashlight">${uiIcon('smart')}<span>Flash</span></button></div>
+  <form id="manualBarcodeForm" class="camera-manual-entry"><label class="scan-manual-label" for="manualBarcodeInput">Manual lookup</label><div class="camera-manual-row"><input id="manualBarcodeInput" type="text" inputmode="search" autocomplete="off" spellcheck="false" maxlength="48" placeholder="Barcode or SKU"><button type="submit" class="btn outline">Find item</button></div></form></div>`;
  document.body.append(modal);state.scanning=true;
  const video=modal.querySelector('video'),status=modal.querySelector('#cameraStatus'),tip=modal.querySelector('#scanQualityTip');
  const captureButton=modal.querySelector('#readLabelNow'),flip=modal.querySelector('#switchCamera'),torch=modal.querySelector('#toggleTorch');
@@ -2871,7 +2867,7 @@ function scanCamera(event){
   const code=String(raw||'').trim();
   if(closed||!code||!validGtin(code)&&!known(code))return;
   const now=Date.now();reads=code===seen&&now-seenAt<2500?reads+1:1;seen=code;seenAt=now;
-  if(reads<2){updateTip('Barcode found. Hold still for confirmation.','ready');return;}
+  if(reads<2){updateTip('Confirming barcode…','ready');return;}
   try{navigator.vibrate?.(45);}catch{}
   const continuous=state.page==='checkout'&&modal.querySelector('#keepScanningProducts')?.checked;
   if(continuous){
@@ -2935,7 +2931,7 @@ function scanCamera(event){
    if(active()){stop();status.textContent='Camera unavailable. Upload a photo or enter the barcode.';}
    return;
   }
-  status.textContent='Center the barcode, or show the front label.';
+  status.textContent='Ready to scan';
   updateTip('Checking camera clarity…','checking');
   const sample=scanQualitySampler(),startedAt=Date.now();
   let readyFrames=0;
@@ -2945,7 +2941,7 @@ function scanCamera(event){
    if(!quality)return;
    readyFrames=quality.ready?readyFrames+1:0;
    updateTip(quality.hint,quality.condition);
-   if(lookupMode&&Date.now()-startedAt>=8500&&readyFrames>=2&&modal.querySelector('#autoIdentifyLabel')?.checked)void capture();
+   if(lookupMode&&Date.now()-startedAt>=4500&&readyFrames>=2&&modal.querySelector('#autoIdentifyLabel')?.checked)void capture();
   },900);
   try{
    if(typeof BarcodeDetector!=='undefined'){
@@ -3252,11 +3248,8 @@ const receiptForm=$('#addReceipt');
 if(receiptForm){
  const upload=receiptForm.elements.receipt,camera=receiptForm.elements.cameraReceipt;
  $('#supplierCamera').onclick=()=>{if(!navigator.mediaDevices?.getUserMedia||!matchMedia('(pointer: fine)').matches||typeof DataTransfer==='undefined')return camera.click();void captureReceipt(receiptForm,camera,photo=>{if(!receiptForm.isConnected)return;try{const dt=new DataTransfer();dt.items.add(new File([photo],'supplier-receipt.jpg',{type:'image/jpeg'}));camera.files=dt.files;camera.dispatchEvent(new Event('change'))}catch{warn('Use the photo upload instead.')}},warn);};
- const fileNotice=$('#receiptFileNotice'),adjust=document.createElement('button');adjust.type='button';adjust.className='btn outline small';adjust.textContent='Adjust receipt image';adjust.hidden=true;fileNotice.after(adjust);
- adjust.onclick=async()=>{const file=camera.files[0]||upload.files[0],uid=state.user?.id;if(!file||!receiptForm.isConnected)return;try{const edited=await editReceipt(receiptForm,file);if(edited&&receiptForm.isConnected&&state.user?.id===uid&&(camera.files[0]||upload.files[0])===file){supplierReceiptEdits.set(receiptForm,edited);fileNotice.textContent=file.name+(edited.file!==file?' · adjusted for OCR; original retained':' · original selected');}}catch(e){warn(errorMsg(e))}};
- for(const picker of [upload,camera])picker.onchange=()=>{
-  if(picker.files.length){(picker===camera?upload:camera).value='';supplierReceiptEdits.delete(receiptForm);fileNotice.textContent=picker.files[0].name;adjust.hidden=/\.pdf$/i.test(picker.files[0].name)||picker.files[0].type==='application/pdf';}
- };
+ const fileNotice=$('#receiptFileNotice');
+ for(const picker of [upload,camera])picker.onchange=()=>{if(picker.files.length){(picker===camera?upload:camera).value='';supplierReceiptEdits.delete(receiptForm);fileNotice.textContent=picker.files[0].name+' · auto-adjust when read';}};
  const inv=receiptForm.elements.namedItem('invoice_no'),supplier=receiptForm.elements.namedItem('supplier_id'),duplicateNote=document.createElement('small');duplicateNote.setAttribute('role','status');duplicateNote.className='smart-note';inv.after(duplicateNote);const checkInvoice=()=>{const matches=duplicateInvoices({supplier_id:supplier.value,invoice_no:inv.value},state.purchases);duplicateNote.textContent=matches.length?'Possible duplicate invoice · '+matches.length+' existing record(s)':''};inv.addEventListener('input',checkInvoice);supplier.addEventListener('change',checkInvoice);
  receiptForm.onsubmit=event=>{event.preventDefault();task(()=>createReceipt(receiptForm))};
  void updateReceiptQueue();
