@@ -56,3 +56,6 @@
 
 /* V146 compact history review and verified payment status */
 .gc-import-scroll,.gc-outstanding-list{max-height:min(34vh,280px);overflow:auto;overscroll-behavior:contain;padding-right:4px;min-width:0;scrollbar-width:thin}.gc-import-footer{display:grid;gap:8px;padding-top:8px;border-top:1px solid #e5dbce}.gc-import-footer #gcSelectedSummary{font-size:13px;font-weight:700;color:#276547}.gc-import-footer .btn{min-height:44px}.gc-outstanding-head{margin-top:18px}.gc-outstanding-head span{font-size:12px}.gc-outstanding-list .gc-row{padding:8px 0}.gc-import-review .gc-import-row{padding:8px 0}.gc-import-review .gc-import-footer .gc-check{line-height:1.4}
+
+/* V149 receipt log */
+.gc-receipt-log{max-height:60dvh;overflow:auto;overscroll-behavior:contain}.gc-popup-breakdown b{text-align:right;overflow-wrap:anywhere}.gc-receipt-log .gc-history-row small{line-height:1.6}.gc-receipt-log .gc-history-row>div{flex:1}.gc-receipt-log .gc-history-row>strong{white-space:nowrap}
