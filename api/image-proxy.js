@@ -97,13 +97,13 @@ module.exports=async(req,res)=>{
  if(req.method!=='GET')return reply(405,'Only GET allowed');
  let url;
  try{const raw=String(req.query?.url||'');if(raw.length>2048)throw Error('too long');url=new URL(raw);if(!trustedProductPhoto(url))throw Error('untrusted')}catch{return reply(400,'Untrusted image address')}
- const wantsCutout=String(req.query?.cutout||'')==='1';
+ const wantsCutout=String(req.query?.cutout||'')==='1',inspect=String(req.query?.inspect||'')==='1';
  if(wantsCutout&&!sharp)return reply(503,'Browser photo processing available');
  const profile=catalogRepairProfile(url.href);
  if(wantsCutout&&requiresOriginalPhoto(url.href))return reply(422,'Original photo protected');
  const rev=/^[a-z0-9]{1,20}$/i.test(String(req.query?.rev||''))?String(req.query.rev):'';
  const key=(wantsCutout?'cutout-integrity-v178:':'original:')+url.href+'|'+rev,existing=cache.get(key);
- if(existing&&existing.expires>Date.now())return send(res,existing);
+ if(!inspect&&existing&&existing.expires>Date.now())return send(res,existing);
  try{
   const rawKey='original:'+url.href+'|'+rev;
   let original=cache.get(rawKey);
@@ -111,6 +111,15 @@ module.exports=async(req,res)=>{
    original=await fetchProductImage(url);original.expires=Date.now()+300000;
    if(cache.size>=24)cache.delete(cache.keys().next().value);
    cache.set(rawKey,original);
+  }
+  if(inspect){
+   if(!sharp)return reply(503,'Image inspection unavailable');
+   const meta=await sharp(original.bytes,{limitInputPixels:20000000}).metadata();
+   const preview=await sharp(original.bytes,{limitInputPixels:20000000}).rotate().resize({width:320,height:320,fit:'inside',withoutEnlargement:true}).png().toBuffer();
+   const normalized=await cutoutProductImage(original.bytes,profile);
+   const after=normalized?await sharp(normalized.bytes).resize({width:320,height:320,fit:'inside',withoutEnlargement:true}).png().toBuffer():null;
+   res.statusCode=200;res.setHeader('Content-Type','application/json');res.setHeader('Cache-Control','no-store');
+   return res.end(JSON.stringify({width:meta.width,height:meta.height,profile,processed:!!normalized,sourcePreview:preview.toString('base64'),resultPreview:after?after.toString('base64'):null}));
   }
   if(!wantsCutout)return send(res,original);
   const result=await cutoutProductImage(original.bytes,profile);
