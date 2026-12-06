@@ -1,3 +1,5 @@
+import {duplicateInvoices,purchaseBudget,expirySummary} from './business-operations-v250.mjs';
+import {editReceipt} from './receipt-editor-v185.mjs?v=195';
 import {checkoutBalance,scannerOutcome} from './workspace-v245.mjs';
 import {syncVisualKnowledge,publishVisualKnowledge,clearVisualSync} from './shared-visual-v238.mjs';
 import {contextualQuery} from './recognition-v240.mjs';
@@ -798,7 +800,7 @@ function smartOperationsPage(){
  const knowledge=catalogKnowledgeAudit(state.products);const backtest=demandBacktest({sales:state.sales,lines:state.saleItems,refundItems:state.refundItems});
  const insights=storeInsights(state.products,state.sales,state.saleItems,state.stock,state.costs);
  const duplicates=duplicateAudit(state.products);
- const restock=demandForecast({products:state.products,stock:state.stock,sales:state.sales,lines:state.saleItems,refundItems:state.refundItems}).filter(x=>x.reorder>0).slice(0,15);
+ const restock=demandForecast({products:state.products,stock:state.stock,sales:state.sales,lines:state.saleItems,refundItems:state.refundItems}).filter(x=>x.reorder>0).slice(0,15);const budget=purchaseBudget(restock,p=>supplierUnitEvidence(p).latest?.unitCost);
  const alerts=state.products.filter(p=>p.active!==false).map(p=>{
   const e=postedUnitEvidence(p.id,state.purchases,state.purchaseItems,state.suppliers);
   if(e.count<2)return null;
@@ -830,8 +832,8 @@ function smartOperationsPage(){
  '<p class="smart-note">No reliable duplicates detected.</p>'}
  <small class="smart-note">Different barcodes, pack sizes and approved prices are not automatically merged. Review exact matches before merging.</small></section>
  <section class="panel" data-smart-category="inventory"><div class="sectiontop"><h3>Predictive restocking</h3><span class="tag">30-day history · 7-day lead</span></div>
- ${restock.length?`<div class="smart-rows">${restock.map(x=>
- row(x.product.name,`Stock ${x.available} · ${x.sold} net units · ${x.span} days · ${x.confidence} evidence`,'+'+x.reorder+' est.')).join('')}</div>`:
+ ${restock.length?`<div class="smart-rows">${budget.rows.map(x=>
+ row(x.product.name,`Stock ${x.available} · ${x.sold} net units · ${x.span} days · ${x.confidence} evidence`,'+'+x.reorder+' est.'+(x.budget===null?'':' · '+peso(x.budget))).join('')}</div><p class="smart-note">Estimated purchase budget: ${peso(budget.total)}${budget.missing?' · '+budget.missing+' items without verified receipt costs':''}</p>`:
  '<p class="smart-note">No supported reorder estimate yet. Check stock and record at least seven selling days.</p>'}
  <small class="smart-note">Forecast uses recorded net units and observed history, skips untracked stock and sparse records. Stockouts may suppress demand. No order is created.</small></section>
  <section class="panel" data-smart-category="pricing"><div class="sectiontop"><h3>Supplier price tracker</h3><button class="btn outline small" data-smart-go="compare">Full comparison</button></div>
@@ -883,22 +885,21 @@ function bindSmartExpiry(){
  const host=$('#smartExpiryResults'),form=$('#smartExpiryForm');
  if(!host||!form||!owner()||state.offline)return;
  const today=new Date(Date.now()+8*3600000).toISOString().slice(0,10);
- const thirty=new Date(Date.now()+30*86400000+8*3600000).toISOString().slice(0,10);
+ const thirty=new Date(Date.now()+30*86400000+8*3600000).toISOString().slice(0,10),seven=new Date(Date.now()+7*86400000+8*3600000).toISOString().slice(0,10);
  const refresh=async()=>{
   host.textContent='Checking expiry batches…';
   const {data,error}=await db.from('product_expiry_batches_v65')
    .select('id,product_id,batch_code,quantity,expiry_date').order('expiry_date',{ascending:true}).limit(80);
   if(!host.isConnected)return;
   if(error){host.textContent='Expiry records unavailable. Try again later.';return}
-  const rows=data||[],overdue=rows.filter(x=>x.expiry_date<today).length;
-  const due=rows.filter(x=>x.expiry_date>=today&&x.expiry_date<=thirty).length;
-  const count=$('#smartExpiryCount');if(count)count.textContent=overdue+' expired · '+due+' due soon';
+  const rows=data||[],summary=expirySummary(rows,today,seven,thirty);
+  const count=$('#smartExpiryCount');if(count)count.textContent=summary.expired+' expired · '+summary.urgent+' within 7 days · '+summary.soon+' within 30 days';
   host.innerHTML=rows.length?'<div class="smart-rows">'+rows.slice(0,18).map(x=>{
    const p=state.products.find(p=>p.id===x.product_id);
-   const status=x.expiry_date<today?'Expired':x.expiry_date<=thirty?'Due soon':'Tracked';
+   const status=x.expiry_date<today?'Expired':x.expiry_date<=seven?'Within 7 days':x.expiry_date<=thirty?'Due soon':'Tracked';
    return '<div class="smart-row"><div><strong>'+html(p?.name||'Archived product')+'</strong>'+
     '<small>'+html(x.batch_code||'Lot unspecified')+' · '+x.quantity+' units · '+html(x.expiry_date)+'</small></div>'+
-    '<b class="'+(status==='Expired'?'smart-expired':status==='Due soon'?'smart-warning':'smart-positive')+'">'+status+'</b></div>';
+    '<b class="'+(status==='Expired'?'smart-expired':['Due soon','Within 7 days'].includes(status)?'smart-warning':'smart-positive')+'">'+status+'</b></div>';
   }).join('')+'</div>':'<p class="smart-note">No dated product lots recorded yet.</p>';
  };
  form.addEventListener('submit',event=>{
@@ -2359,17 +2360,18 @@ async function syncQueuedReceipts(force=false){
  if(done&&state.user?.id===uid){warn(done+' offline receipt(s) uploaded as drafts.',true);void load();}
  void updateReceiptQueue();
 }
-const receiptAttempts=new WeakMap();
+const receiptAttempts=new WeakMap(),supplierReceiptEdits=new WeakMap();
 async function createReceipt(el){
- const values=form(el),file=el.elements.cameraReceipt.files[0]||el.elements.receipt.files[0];
- if(state.offline||!navigator.onLine){if(!owner())throw Error('Owner access required.');if(file)checkReceiptSize(file);const id=await supplierDraftId(state.user.id,values,file);await queueReceipt(state.user.id,{id,values:{supplier_id:values.supplier_id,purchased_on:values.purchased_on,invoice_no:values.invoice_no||''},file:file||null});el.reset();warn('Receipt stored on this device. Pending upload and owner review.',true);void updateReceiptQueue();if(file)void recognizeOfflineSupplierReceipt(state.user.id,id,file);return;}
+ const values=form(el),file=el.elements.cameraReceipt.files[0]||el.elements.receipt.files[0],edited=supplierReceiptEdits.get(el),ocrImage=edited?.original===file?edited.file:null;
+ const duplicates=duplicateInvoices(values,state.purchases);if(duplicates.length&&!confirm('A receipt with this supplier and invoice number already exists. Check it before creating another draft. Continue?'))return;
+ if(state.offline||!navigator.onLine){if(!owner())throw Error('Owner access required.');if(file)checkReceiptSize(file);const id=await supplierDraftId(state.user.id,values,file);await queueReceipt(state.user.id,{id,values:{supplier_id:values.supplier_id,purchased_on:values.purchased_on,invoice_no:values.invoice_no||''},file:file||null});el.reset();warn('Receipt stored on this device. Pending upload and owner review.',true);void updateReceiptQueue();if(file)void recognizeOfflineSupplierReceipt(state.user.id,id,ocrImage||file);supplierReceiptEdits.delete(el);return;}
  let attempt=receiptAttempts.get(el);
  const id=file?await supplierDraftId(state.user.id,values,file):attempt&&!attempt.file?attempt.id:crypto.randomUUID();
  if(attempt?.id!==id){
   attempt={id,file,path:null,ocr:'',user:state.user.id};
   receiptAttempts.set(el,attempt);
  }
- return uploadSupplierDraft(values,file,attempt);
+ attempt.ocrImage=ocrImage;return uploadSupplierDraft(values,file,attempt);
 }
 async function recognizeOfflineSupplierReceipt(uid,id,file){let canvas,reader;try{if(String.fromCharCode(...new Uint8Array(await file.slice(0,5).arrayBuffer()))==='%PDF-')return;canvas=await receiptImage(file);reader=receiptReader();const ocr=await enhancedReceiptText(reader,canvas);if(ocr.trim())await saveReceiptOcr(uid,id,ocr);if(state.user?.id===uid){void updateReceiptQueue();if(ocr.trim())warn('Receipt text read locally. Review the original before posting.',true)}}catch{/* The original attachment stays in the queue even if offline OCR is unavailable. */}finally{reader?.stop();if(canvas)canvas.width=canvas.height=1}}
 async function uploadSupplierDraft(values,file,attempt){
@@ -2400,10 +2402,10 @@ async function uploadSupplierDraft(values,file,attempt){
   attempt.uploaded=true;
   if(canvas&&attempt.ocr){canvas.width=canvas.height=1;}
   else if(canvas){
-   const reader=receiptReader();
-   try{warn('Reading receipt…');attempt.ocr=await enhancedReceiptText(reader,canvas)}
+   const reader=receiptReader();let adjusted=null;
+   try{warn('Reading receipt…');if(attempt.ocrImage&&attempt.ocrImage!==file){adjusted=await receiptImage(attempt.ocrImage);attempt.ocr=await enhancedReceiptText(reader,adjusted);}if(!attempt.ocr?.trim())attempt.ocr=await enhancedReceiptText(reader,canvas)}
    catch{warn('Image uploaded. Enter unreadable items manually.')}
-   finally{reader.stop();canvas.width=canvas.height=1}
+   finally{reader.stop();canvas.width=canvas.height=1;if(adjusted)adjusted.width=adjusted.height=1}
   }
  }
  ensureAccount();const {data,error}=await db.from('purchases').insert({id:attempt.id,supplier_id:values.supplier_id,invoice_no:values.invoice_no.trim()||null,purchased_on:values.purchased_on,receipt_path:attempt.path,ocr_text:attempt.ocr,status:'draft',created_by:uid}).select().single();
@@ -3234,9 +3236,12 @@ const receiptForm=$('#addReceipt');
 if(receiptForm){
  const upload=receiptForm.elements.receipt,camera=receiptForm.elements.cameraReceipt;
  $('#supplierCamera').onclick=()=>camera.click();
+ const fileNotice=$('#receiptFileNotice'),adjust=document.createElement('button');adjust.type='button';adjust.className='btn outline small';adjust.textContent='Adjust receipt image';adjust.hidden=true;fileNotice.after(adjust);
+ adjust.onclick=async()=>{const file=camera.files[0]||upload.files[0],uid=state.user?.id;if(!file||!receiptForm.isConnected)return;try{const edited=await editReceipt(receiptForm,file);if(edited&&receiptForm.isConnected&&state.user?.id===uid&&(camera.files[0]||upload.files[0])===file){supplierReceiptEdits.set(receiptForm,edited);fileNotice.textContent=file.name+(edited.file!==file?' · adjusted for OCR; original retained':' · original selected');}}catch(e){warn(errorMsg(e))}};
  for(const picker of [upload,camera])picker.onchange=()=>{
-  if(picker.files.length){(picker===camera?upload:camera).value='';$('#receiptFileNotice').textContent=picker.files[0].name}
+  if(picker.files.length){(picker===camera?upload:camera).value='';supplierReceiptEdits.delete(receiptForm);fileNotice.textContent=picker.files[0].name;adjust.hidden=/\.pdf$/i.test(picker.files[0].name)||picker.files[0].type==='application/pdf';}
  };
+ const inv=receiptForm.elements.namedItem('invoice_no'),supplier=receiptForm.elements.namedItem('supplier_id'),duplicateNote=document.createElement('small');duplicateNote.setAttribute('role','status');duplicateNote.className='smart-note';inv.after(duplicateNote);const checkInvoice=()=>{const matches=duplicateInvoices({supplier_id:supplier.value,invoice_no:inv.value},state.purchases);duplicateNote.textContent=matches.length?'Possible duplicate invoice · '+matches.length+' existing record(s)':''};inv.addEventListener('input',checkInvoice);supplier.addEventListener('change',checkInvoice);
  receiptForm.onsubmit=event=>{event.preventDefault();task(()=>createReceipt(receiptForm))};
  void updateReceiptQueue();
 }
@@ -3269,7 +3274,7 @@ $('#addPurchaseItem')?.addEventListener('submit',e=>{
    if(error)throw error;warn('Verified purchase item saved · stock unchanged until posting',true);await load();
   });
  });
-$('#postPurchase')?.addEventListener('click',()=>{if(!confirm('Confirm quantities and costs are correct? This permanently posts stock and purchase history.'))return;task(async()=>{let {error}=await db.rpc('post_purchase',{p_purchase_id:state.selectedPurchase});if(error)throw error;warn('Purchase posted and inventory increased',true);await load()})});
+$('#postPurchase')?.addEventListener('click',()=>{const selected=state.purchases.find(p=>p.id===state.selectedPurchase);if(!selected||selected.status!=='draft')return;const duplicates=duplicateInvoices(selected,state.purchases);if(duplicates.some(p=>p.status==='posted')&&!confirm('This invoice number already appears on a posted receipt. Posting again may double inventory. Confirm it is a separate purchase.'))return;if(!confirm('Confirm quantities and costs are correct? This permanently posts stock and purchase history.'))return;task(async()=>{let {error}=await db.rpc('post_purchase',{p_purchase_id:state.selectedPurchase});if(error)throw error;warn('Purchase posted and inventory increased',true);await load()})});
 document.querySelectorAll('[data-purchase]').forEach(b=>b.onclick=()=>{state.selectedPurchase=b.dataset.purchase;render()});
 document.querySelectorAll('[data-ocr-suggest]').forEach(button=>button.onclick=()=>{
  const current=state.purchases.find(x=>x.id===state.selectedPurchase);

@@ -4,3 +4,6 @@ V235 baseline CI verified including all 9 inference jobs. Live Gemini check requ
 
 ## V241–245
 Compact shared controls/focus styles, scanner mode shortcuts to isolated existing workflows, dashboard text reduction, catalog touch controls, truthful continuous scan outcome and checkout cash change, original receipt comparison in local editor. No wholesale replacement of catalog UI or camera implementation. Real-device usability remains unverified.
+
+## V246–250
+Supplier receipt image adjustment uses separate OCR image, preserving original attachment; duplicate invoice warnings before draft and posting, not an atomic cross-device constraint. Purchase budget from latest posted unit costs, 7-day expiry urgency, synced bakery waste rate and estimated contribution. Existing verified packaging and forecasts retained. Multi-page PDF OCR and customer preorders not implemented; no speculative posting or ingredient deduction.
