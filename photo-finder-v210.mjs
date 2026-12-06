@@ -1,0 +1,86 @@
+// Local computer vision; original photos and approved catalog records are never altered.
+import {analyzePhotoBounds} from './photo-analyzer-v196.mjs';
+export const SMARTCROP_URL='https://esm.sh/smartcrop@2.0.5?bundle';
+export const BARCODE_WASM_URL='https://cdn.jsdelivr.net/npm/zxing-wasm@3.1.8/dist/reader/zxing_reader.wasm';
+let smartcropPromise;
+function smartcrop(){if(!smartcropPromise)smartcropPromise=import(SMARTCROP_URL).then(m=>m.default||m).catch(()=>{smartcropPromise=null;return null});return smartcropPromise;}
+export function validCrop(c,w,h){
+ return Boolean(c&&[c.x,c.y,c.width,c.height,w,h].every(Number.isFinite)&&c.x>=0&&c.y>=0&&c.width>0&&c.height>0&&c.x+c.width<=w+.01&&c.y+c.height<=h+.01);
+}
+export async function suggestContentCrop(image,width,height){
+ const w=image.naturalWidth||image.width,h=image.naturalHeight||image.height;
+ if(!w||!h||w*h>25000000||typeof document==='undefined')return null;
+ const canvas=document.createElement('canvas'),scale=Math.min(1,640/Math.max(w,h));canvas.width=Math.max(1,Math.round(w*scale));canvas.height=Math.max(1,Math.round(h*scale));
+ try{
+  const ctx=canvas.getContext('2d');ctx.drawImage(image,0,0,canvas.width,canvas.height);
+  const engine=await smartcrop();if(!engine?.crop)return null;
+  const result=await engine.crop(canvas,{width,height,minScale:.75});
+  const c=result.topCrop;if(!validCrop(c,canvas.width,canvas.height))return null;
+  const sx=w/canvas.width,sy=h/canvas.height;
+  return {x:c.x*sx,y:c.y*sy,width:c.width*sx,height:c.height*sy};
+ }catch{return null}finally{canvas.width=canvas.height=1}
+}
+export async function croppedLabelPhoto(file){
+ if(!file?.type?.startsWith('image/')||file.size>12000000||typeof createImageBitmap!=='function')return null;
+ let bitmap,canvas;
+ try{bitmap=await createImageBitmap(file);const w=bitmap.width,h=bitmap.height;
+  if(w*h>25000000||Math.min(w,h)<80)return null;
+  const ratio=w/h,c=await suggestContentCrop(bitmap,ratio>1?640:480,ratio>1?480:640);
+  if(!validCrop(c,w,h)||c.width*c.height>w*h*.92)return null;
+  canvas=document.createElement('canvas');const k=Math.min(1,1500/Math.max(c.width,c.height));canvas.width=Math.max(1,Math.round(c.width*k));canvas.height=Math.max(1,Math.round(c.height*k));const ctx=canvas.getContext('2d');ctx.drawImage(bitmap,c.x,c.y,c.width,c.height,0,0,canvas.width,canvas.height);
+  return await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+ }catch{return null}finally{bitmap?.close();if(canvas)canvas.width=canvas.height=1}
+}
+// Two-direction difference hash + coarse RGB information. Similarity is advisory,
+// not a barcode, package-size or ownership match.
+export function imageFingerprint(p,w,h){
+ if(w!==9||h!==9||p.length!==324)return null;
+ const lum=[],rgb=[0,0,0];let n=0;
+ for(let i=0;i<p.length;i+=4){const a=p[i+3]/255,r=p[i]*a+255*(1-a),g=p[i+1]*a+255*(1-a),b=p[i+2]*a+255*(1-a);lum.push(r*.2126+g*.7152+b*.0722);rgb[0]+=r;rgb[1]+=g;rgb[2]+=b;n++;}
+ let hash='',vertical='';
+ for(let y=0;y<8;y++)for(let x=0;x<8;x++){const i=y*9+x;hash+=lum[i]>lum[i+1]?'1':'0';vertical+=lum[i]>lum[i+9]?'1':'0';}
+ const range=Math.max(...lum)-Math.min(...lum);if(range<20)return null;
+ return {hash:hash+vertical,rgb:rgb.map(x=>x/n)};
+}
+export function fingerprintSimilarity(a,b){
+ if(!a||!b||a.hash?.length!==128||b.hash?.length!==128||a.rgb?.length!==3||b.rgb?.length!==3)return 0;
+ let distance=0;for(let i=0;i<128;i++)if(a.hash[i]!==b.hash[i])distance++;
+ const color=a.rgb.reduce((n,x,i)=>n+Math.abs(x-b.rgb[i]),0)/765;
+ return Math.max(0,1-distance/128-.35*color);
+}
+async function fingerprint(blob){
+ let bitmap,canvas,sample;
+ try{
+  if(!blob?.size||blob.size>6000000||typeof createImageBitmap!=='function')return null;
+  bitmap=await createImageBitmap(blob);const scale=Math.min(1,480/Math.max(bitmap.width,bitmap.height)),w=Math.max(1,Math.round(bitmap.width*scale)),h=Math.max(1,Math.round(bitmap.height*scale));
+  canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;const c=canvas.getContext('2d',{willReadFrequently:true});c.drawImage(bitmap,0,0,w,h);
+  const bounds=analyzePhotoBounds(c.getImageData(0,0,w,h).data,w,h);
+  sample=document.createElement('canvas');sample.width=sample.height=9;const ctx=sample.getContext('2d',{willReadFrequently:true});ctx.fillStyle='#fff';ctx.fillRect(0,0,9,9);
+  const x=bounds?.l||0,y=bounds?.t||0,bw=bounds?.width||w,bh=bounds?.height||h;
+  ctx.drawImage(canvas,x,y,bw,bh,0,0,9,9);
+  return imageFingerprint(ctx.getImageData(0,0,9,9).data,9,9);
+ }catch{return null}finally{bitmap?.close();if(canvas)canvas.width=canvas.height=1;if(sample)sample.width=sample.height=1}
+}
+const remembered=new Map();
+export function clearPhotoFingerprints(){remembered.clear()}
+export async function findCachedPhotoMatches(file,products,current=()=>true){
+ if(typeof caches==='undefined'||!current())return [];
+ const target=await fingerprint(file);if(!target)return [];
+ const cache=await caches.open('johairahs-product-images-v81').catch(()=>null);if(!cache)return [];
+ const hits=[],deadline=Date.now()+2200;
+ for(const p of products.slice(0,250)){
+  if(!current()||Date.now()>deadline)break;
+  if(!p?.id||p.active===false||p.merged_into||!/^https:\/\//i.test(p.image_url||''))continue;
+  const key=p.image_url;let value=remembered.get(key);
+  if(!value){const response=await cache.match(key,{ignoreVary:true}).catch(()=>null);if(!response?.ok||response.type==='opaque')continue;const blob=await response.blob().catch(()=>null);value=await fingerprint(blob);if(value){if(remembered.size>=300)remembered.delete(remembered.keys().next().value);remembered.set(key,value);}}
+  const score=fingerprintSimilarity(target,value);if(score>=.86)hits.push({id:String(p.id),score});
+ }
+ return hits.sort((a,b)=>b.score-a.score).slice(0,5);
+}
+export async function wasmBarcodePhoto(file){
+ if(!file?.type?.startsWith('image/')||file.size>12000000||typeof Worker==='undefined'||navigator.connection?.saveData)return '';
+ return new Promise(resolve=>{
+  let worker,timer,done=false;const finish=value=>{if(done)return;done=true;clearTimeout(timer);worker?.terminate();resolve(value||'')};
+  try{worker=new Worker('/barcode-worker-v210.mjs',{type:'module'});worker.onmessage=e=>finish(e.data?.code);worker.onerror=()=>finish('');timer=setTimeout(()=>finish(''),6500);worker.postMessage(file);}catch{finish('')}
+ });
+}

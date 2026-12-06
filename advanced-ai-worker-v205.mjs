@@ -1,5 +1,5 @@
 import {finishPhotoCrop} from './photo-analyzer-v196.mjs';
-import {rankEmbeddings,normalizeSuggestions,validateCutout,safeAutomaticMask,rankMobileClasses} from './advanced-ai-core-v205.mjs?v=209';
+import {rankEmbeddings,normalizeSuggestions,validateCutout,safeAutomaticMask,rankMobileClasses} from './advanced-ai-core-v205.mjs?v=210';
 const tfUrl='https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/transformers.min.js';
 const cvUrl='https://esm.sh/@techstark/opencv-js@4.10.0-release.1?bundle';
 const progress=p=>{if(p?.status==='progress'&&Number.isFinite(p.progress))self.postMessage({progress:Math.round(p.progress)});};

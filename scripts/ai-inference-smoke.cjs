@@ -3,7 +3,7 @@ const {createServer}=require('node:http'),{readFileSync,statSync}=require('node:
 const root=resolve(__dirname,'..'),mime={'.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.html':'text/html'};
 const engine=process.argv[2]||'cv';assert.ok(['cv','text','vision','segment','ocr'].includes(engine));
 const fixture=`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/advanced-ai-v205.css?v=205"><div id="host"></div><pre id="result">PENDING</pre><script type="module">
-import {runLocalModel} from '/advanced-ai-ui-v205.mjs?v=209';
+import {runLocalModel} from '/advanced-ai-ui-v205.mjs?v=210';
 try{
  const engine=${JSON.stringify(engine)},c=document.createElement('canvas');c.width=520;c.height=400;const ctx=c.getContext('2d');
  ctx.fillStyle='#777';ctx.fillRect(0,0,c.width,c.height);

@@ -1,0 +1,7 @@
+# V210: free local imaging and product discovery
+- Smartcrop.js 2.0.5 (MIT): https://github.com/jwagner/smartcrop.js — content-aware initial avatar framing and a secondary product-label OCR crop. Not used to blindly cut catalog products or receipts.
+- ZXing-WASM 3.1.8 (MIT wrapper; ZXing-C++ Apache-2.0): https://github.com/Sec-ant/zxing-wasm — extra local EAN/UPC photo decoder after native/JS ZXing fails. The existing GTIN validation remains mandatory; multiple different values are not accepted.
+- Local two-direction perceptual fingerprints (independent implementation): compare readable cached approved product photos. Only suggest matches, no price/barcode/identity mutations. Similar visual variants still require review. Inspired by the common difference-hash technique; reference https://github.com/o-yol/TwinScan.
+- Receipt editor suggests edges automatically using the existing conservative local detector. User confirms or chooses original; original receipt remains available for verification.
+- Existing PaddleOCR, Tesseract, CLIP, MiniLM, MobileNet, OpenCV, U2-Net, BiRefNet, public references and lexical engines remain. Cloud adapters remain off until no-billing accounts are configured. No paid API calls or receipt image uploads to third-party inference services.
+- Additional runtime downloads require initial internet; cache may be cleared by browser. Photo comparison only covers readable cached originals (opaque cross-origin images are skipped). 

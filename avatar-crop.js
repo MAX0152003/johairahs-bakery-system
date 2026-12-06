@@ -1,3 +1,4 @@
+import {suggestContentCrop} from './photo-finder-v210.mjs';
 /** Accessible, local-only square avatar crop. No third-party uploads or image editors. */
 export async function cropAvatar(file){
  if(!file||!['image/jpeg','image/png','image/webp'].includes(file.type))throw Error('Choose a JPG, PNG, or WebP photo.');
@@ -19,8 +20,10 @@ export async function cropAvatar(file){
    ctx.clearRect(0,0,320,320);ctx.drawImage(image,(320-w)/2+dx,(320-h)/2+dy,w,h);
   }
   function finish(value,error){if(done)return;done=true;layer.remove();URL.revokeObjectURL(source);if(error)reject(error);else resolve(value)}
-  frame();slider.addEventListener('input',()=>{zoom=Number(slider.value);layer.querySelector('#avatarZoomValue').textContent=Math.round(zoom*100)+'%';frame()});
-  stage.addEventListener('pointerdown',event=>{active=event.pointerId;previousX=event.clientX;previousY=event.clientY;stage.setPointerCapture(event.pointerId)});
+  frame();let adjusted=false;
+  void suggestContentCrop(image,320,320).then(c=>{if(done||adjusted||!c)return;const maxZoom=Math.min(3,Math.max(1,320/(Math.max(c.width,c.height)*base)));zoom=maxZoom;dx=(image.naturalWidth/2-c.x-c.width/2)*base*zoom;dy=(image.naturalHeight/2-c.y-c.height/2)*base*zoom;slider.value=String(zoom);layer.querySelector('#avatarZoomValue').textContent=Math.round(zoom*100)+'%';frame();});
+  slider.addEventListener('input',()=>{adjusted=true;zoom=Number(slider.value);layer.querySelector('#avatarZoomValue').textContent=Math.round(zoom*100)+'%';frame()});
+  stage.addEventListener('pointerdown',event=>{adjusted=true;active=event.pointerId;previousX=event.clientX;previousY=event.clientY;stage.setPointerCapture(event.pointerId)});
   stage.addEventListener('pointermove',event=>{if(event.pointerId!==active)return;const scale=320/Math.max(1,stage.clientWidth);dx+=(event.clientX-previousX)*scale;dy+=(event.clientY-previousY)*scale;previousX=event.clientX;previousY=event.clientY;frame()});
   const end=event=>{if(event.pointerId===active)active=null};stage.addEventListener('pointerup',end);stage.addEventListener('pointercancel',end);
   layer.querySelectorAll('[data-closecrop]').forEach(btn=>btn.addEventListener('click',()=>finish(null)));

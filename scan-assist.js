@@ -1,5 +1,6 @@
 import {validGtin} from './product-tools.js';
 import {extractPack} from './product-assist.js';
+import {wasmBarcodePhoto} from './photo-finder-v210.mjs';
 
 const phoneAdvice = {
  dark: 'Add light or turn on the flashlight.',
@@ -52,7 +53,7 @@ export async function warmOfflineBarcodeReader(){
  if(!decoderWarmup)decoderWarmup=import(barcodeDecoderUrl).then(()=>true,()=>{decoderWarmup=null;return false;});
  return decoderWarmup;
 }
-export async function readBarcodeFromPhoto(image) {
+async function readNativeOrZXingPhoto(image) {
  if(!image?.type?.startsWith('image/'))return '';
  if(typeof BarcodeDetector!=='undefined'){
   let bitmap;
@@ -81,6 +82,11 @@ export async function readBarcodeFromPhoto(image) {
   // Retry a rotated, contrast-enhanced copy without guessing a barcode.
   let bmp;try{bmp=await createImageBitmap(image,{imageOrientation:'from-image'});const scale=Math.min(1,1600/Math.max(bmp.width,bmp.height));const w=Math.max(1,Math.round(bmp.width*scale)),h=Math.max(1,Math.round(bmp.height*scale));const canvas=document.createElement('canvas');canvas.width=h;canvas.height=w;const ctx=canvas.getContext('2d');ctx.translate(h,0);ctx.rotate(Math.PI/2);ctx.filter='grayscale(1) contrast(1.4)';ctx.drawImage(bmp,0,0,w,h);const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.92));canvas.width=canvas.height=1;if(!blob)return '';const alt=URL.createObjectURL(blob);try{const result=await Promise.race([reader.decodeFromImageUrl(alt),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Barcode retry timed out')),5000)})]);code=String(result?.getText?.()||'').trim();return validGtin(code)?code:''}finally{clearTimeout(timer);URL.revokeObjectURL(alt)}}catch{return ''}finally{bmp?.close();}
  }catch{return '';}finally{clearTimeout(timer);URL.revokeObjectURL(url);}
+}
+
+export async function readBarcodeFromPhoto(image){
+ const primary=await readNativeOrZXingPhoto(image);if(primary)return primary;
+ const code=await wasmBarcodePhoto(image);return validGtin(code)?code:'';
 }
 
 export function parseProductLabel(text,confidence=0) {
