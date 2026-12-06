@@ -1084,10 +1084,10 @@ function priceFreshness(ref){
  return {name:'Outdated · '+age+' days old',kind:'stale'};
 }
 function priceFreshnessTag(ref){const f=priceFreshness(ref);return `<span class="price-freshness ${f.kind}">${html(f.name)}</span>`;}
-const PRODUCT_CUTOUT_CACHE='johairahs-verified-product-cutouts-v170';
+const PRODUCT_CUTOUT_CACHE='johairahs-verified-product-cutouts-v171';
 function productCutoutCacheKey(url){
  // Synthetic same-origin key: never fetched by the service worker or backend.
- return new Request(location.origin+(['milk-bundle','noodle-bundle'].includes(catalogRepairProfile(url))?'/__integrity_product_cutout_v170__/':catalogRepairProfile(url)?'/__integrity_product_cutout_v170__/':'/__integrity_product_cutout_v170__/')+encodeURIComponent(url));
+ return new Request(location.origin+(['milk-bundle','noodle-bundle'].includes(catalogRepairProfile(url))?'/__integrity_product_cutout_v171__/':catalogRepairProfile(url)?'/__integrity_product_cutout_v171__/':'/__integrity_product_cutout_v171__/')+encodeURIComponent(url));
 }
 async function findPersistedCatalogCutout(url){
  if(!('caches' in window)||requiresOriginalPhoto(url))return '';
@@ -1147,7 +1147,7 @@ async function tryRemoteProductCutout(ref,panel){
     const blob=await response.blob();return blob.size&&blob.size<=3_800_000?blob:null;
    }catch{return null}finally{clearTimeout(timer)}
   };
-  let result=proxy?await load(proxyUrl+'&cutout=1&v=170',true):null;
+  let result=proxy?await load(proxyUrl+'&cutout=1&v=171',true):null;
   if(!result){
    const original=await load(proxy?proxyUrl:url)||(proxy?await load(url):null);
    if(original){result=await prepareOnlineCatalogPhoto(original,catalogRepairProfile(url));if(!result){cutoutRetryAt.set(url,Date.now()+24*60*60*1000);return;}}

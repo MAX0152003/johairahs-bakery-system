@@ -31,7 +31,13 @@ export function inspectCutout(input,w,h,result){
  for(let i=0;i<n;i++)if(alpha[i]){connected[i]=1;queue[tail++]=i;}
  const add=i=>{if(connected[i]||seen[i]||input[i*4+3]<32)return;connected[i]=1;queue[tail++]=i;};
  while(head<tail){const i=queue[head++],xx=i%w,yy=(i/w)|0;if(xx)add(i-1);if(xx<w-1)add(i+1);if(yy)add(i-w);if(yy<h-1)add(i+w);}
- let lost=0,paleLost=0;for(let i=0;i<n;i++)if(connected[i]&&!alpha[i]){lost++;if(Math.min(input[i*4],input[i*4+1],input[i*4+2])>=205)paleLost++;}
+ // Ignore narrow JPEG/AVIF ringing at the existing silhouette. The independent
+ // mask must show a substantial missing region beyond this small edge band.
+ const near=new Uint8Array(n);head=tail=0;
+ for(let i=0;i<n;i++)if(alpha[i]){near[i]=1;queue[tail++]=i;}
+ const radius=Math.max(4,Math.min(12,Math.ceil(Math.max(w,h)*.025)));
+ while(head<tail){const i=queue[head++],d=near[i],xx=i%w,yy=(i/w)|0;if(d>radius)continue;const push=j=>{if(!near[j]){near[j]=d+1;queue[tail++]=j;}};if(xx)push(i-1);if(xx<w-1)push(i+1);if(yy)push(i-w);if(yy<h-1)push(i+w);}
+ let lost=0,paleLost=0;for(let i=0;i<n;i++)if(connected[i]&&!near[i]){lost++;if(Math.min(input[i*4],input[i*4+1],input[i*4+2])>=205)paleLost++;}
  if(lost>Math.max(18,kept*.065)||paleLost>Math.max(12,kept*.035))return {ok:false,reason:'product-pixels-removed'};
  // A deep gap in a wide top edge can indicate a missing white label even
  // where its color is indistinguishable from the background. Flag only a
