@@ -1,0 +1,4 @@
+# V213–V215
+- Account-scoped IndexedDB image fingerprints and MiniLM embeddings persist for reuse; exact product ID, image revision and metadata signature invalidate old matches. Bounded 300 records and 90-day expiry; no receipt or payment data. Image index is perceptual, not a learned image-to-image CLIP embedding.
+- Public reference evidence includes HTTPS host counts, retrieval timestamps where supplied and advisory basis; never an owner-approval decision. Existing validated catalog enrichment and strict identity/size matching are retained.
+- Exact GTIN and unchanged package owner corrections are stored as local old-name suggestions after successful owner edits. Existing shared explicit aliases and server verified posted-receipt packaging memory stay authoritative. Device-local corrections are not synced or used to mutate records.

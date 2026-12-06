@@ -1,3 +1,4 @@
+import {readKnowledge,mergeKnowledge,vectorValid} from './knowledge-memory-v215.mjs';
 import {finishPhotoCrop} from './photo-analyzer-v196.mjs';
 import {rankEmbeddings,normalizeSuggestions,validateCutout,safeAutomaticMask,rankMobileClasses} from './advanced-ai-core-v205.mjs?v=211';
 const tfUrl='https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/transformers.min.js';
@@ -18,10 +19,13 @@ async function transformers(useCache){
  const tf=await import(tfUrl);tf.env.allowLocalModels=false;tf.env.useBrowserCache=!!useCache;tf.env.backends.onnx.wasm.numThreads=1;tf.env.backends.onnx.wasm.proxy=false;return tf;
 }
 const opts={device:'wasm',dtype:'q8',progress_callback:progress};
-async function semantic(tf,query,candidates){
+async function semantic(tf,query,candidates,scope){
  const pipe=await tf.pipeline('feature-extraction','Xenova/all-MiniLM-L6-v2',{...opts,revision:'751bff3'});
  try{const q=await pipe(query,{pooling:'mean',normalize:true}),dim=q.dims.at(-1),all=new Float32Array((candidates.length+1)*dim);all.set(q.data,0);
- for(let i=0;i<candidates.length;i+=12){const t=await pipe(candidates.slice(i,i+12).map(c=>c.label),{pooling:'mean',normalize:true});all.set(t.data,(i+1)*dim);self.postMessage({progress:Math.round(100*Math.min(candidates.length,i+12)/candidates.length)});}
+ const memory=await readKnowledge(scope,'minilm-751bff3-q8'),updates={},missing=[];
+ for(let i=0;i<candidates.length;i++){const c=candidates[i],key=JSON.stringify([c.id,c.label]);const v=memory[key]?.vector;if(vectorValid(v,dim))all.set(v,(i+1)*dim);else missing.push({i,key,label:c.label});}
+ for(let i=0;i<missing.length;i+=12){const group=missing.slice(i,i+12),t=await pipe(group.map(c=>c.label),{pooling:'mean',normalize:true});for(let j=0;j<group.length;j++){const c=group[j],vector=Array.from(t.data.subarray(j*dim,(j+1)*dim));all.set(vector,(c.i+1)*dim);updates[c.key]={vector};}self.postMessage({progress:Math.round(100*Math.min(missing.length,i+12)/missing.length)});}
+ await mergeKnowledge(scope,'minilm-751bff3-q8',updates,300);
  return {suggestions:rankEmbeddings(all,dim,candidates)};}finally{await pipe.dispose()}
 }
 async function visual(tf,file,candidates){
@@ -97,7 +101,7 @@ self.onmessage=async({data})=>{
  try{let result;
   if(data.engine==='cv')result=await cvAnalysis(data.file);
   else if(data.engine==='segment')result=await segment(data.file,data.cache,data.automatic===true);
-  else{const tf=await transformers(data.cache);if(data.engine==='text')result=await semantic(tf,data.query,data.candidates);else if(data.engine==='vision')result=await visual(tf,data.file,data.candidates);else if(data.engine==='mobilenet')result=await mobileNet(tf,data.file,data.candidates);else if(data.engine==='birefnet')result=await birefnet(tf,data.file,data.automatic===true);else throw Error('Unknown model');}
+  else{const tf=await transformers(data.cache);if(data.engine==='text')result=await semantic(tf,data.query,data.candidates,data.scope);else if(data.engine==='vision')result=await visual(tf,data.file,data.candidates);else if(data.engine==='mobilenet')result=await mobileNet(tf,data.file,data.candidates);else if(data.engine==='birefnet')result=await birefnet(tf,data.file,data.automatic===true);else throw Error('Unknown model');}
   self.postMessage({result});
  }catch(e){self.postMessage({error:String(e?.message||e).slice(0,250)})}
 };
