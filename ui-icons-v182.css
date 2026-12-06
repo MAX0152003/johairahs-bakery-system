@@ -1,7 +1,7 @@
 /* V182 · one line icon system, no external icon fonts or asset downloads. */
 .jhb-icon{display:inline-block;box-sizing:content-box;width:20px;height:20px;flex:0 0 auto;fill:none!important;stroke:currentColor!important;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle;pointer-events:none}
 .jhb-icon *{fill:none;stroke:inherit}
-.btn:has(>.jhb-icon),.gc-popup-close,.product-manager-close,.close-sidebar{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.btn:has(>.jhb-icon),.gc-popup-close,.product-manager-close{display:inline-flex;align-items:center;justify-content:center;gap:7px}
 .btn>.jhb-icon{width:18px;height:18px}
 button:has(>.jhb-icon):focus-visible,.quick-nav-item:focus-visible,.nav-link:focus-visible,.gc-tab:focus-visible{outline:2px solid #91663d;outline-offset:2px}
 #mainSidebar .nav-link{position:relative;gap:11px;min-height:46px}
@@ -50,3 +50,6 @@ button:has(>.jhb-icon):focus-visible,.quick-nav-item:focus-visible,.nav-link:foc
 @media(max-width:640px){#mainSidebar .nav-label{display:block}.bottom-nav{padding-inline:max(6px,env(safe-area-inset-left,0px)) max(6px,env(safe-area-inset-right,0px))}.catalog-owner-page #toggleProduct{width:44px!important;min-width:44px!important;padding:0!important}.catalog-owner-page #toggleProduct .action-label{display:none}.catalog-owner-page .owner-product-actions .btn{font-size:11px!important}.catalog-owner-page .owner-product-actions .product-manage-btn{padding:8px 9px!important}}
 @media(max-width:350px){.bottom-nav .quick-nav-label{font-size:10px!important}.bottom-nav .quick-nav-icon{width:39px}.catalog-owner-page .owner-product-actions{gap:5px!important}}
 @media(prefers-reduced-motion:reduce){.jhb-icon,.quick-nav-item{transition:none!important}}
+
+@media(min-width:641px){#mainSidebar:not(.is-open) .close-sidebar{display:none!important}}
+@media(max-width:640px){#mainSidebar .close-sidebar{display:inline-flex;align-items:center;justify-content:center;flex:none}}
