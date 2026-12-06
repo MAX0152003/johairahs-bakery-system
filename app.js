@@ -6,7 +6,7 @@ import {imageHealth,validCutoutBlob,railProducts,bindCatalogRails,clearRailPosit
 import {catalogSearchScore,stockInsights} from './business-intelligence-v168.mjs';
 import {gcashOverviewMarkup,mountGCashOverview} from './gcash-overview-v106.mjs?v=150';
 import {workspaceFor,pagesFor,homeFor,operationCounts} from './workspace-v104.mjs?v=105';
-import {gcashPage,mountGCash,captureUnverifiedDraft,restoreUnverifiedDraft} from './gcash-v103.js?v=184';
+import {gcashPage,mountGCash,captureUnverifiedDraft,restoreUnverifiedDraft} from './gcash-v103.js?v=185';
 import {checkReceiptSize,receiptImage,receiptReader,supplierDraftId,enhancedReceiptText,warmReceiptReader} from './receipt-media-v126.mjs?v=135';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.90.1';
 import {basePhotoUrl,photoRevision,revisedPhotoUrl,approvedPhotoChoice,matchingPhotoBackupPath} from './catalog-photo-revision-v177.mjs';
@@ -61,7 +61,7 @@ function switchWorkspace(){
 function workspaceSwitch(){
  if(!owner())return '';
  const target=selectedWorkspace()==='admin'?'Owner':'Admin';
- return '<button type="button" class="btn outline workspace-switch" data-workspace-switch '+''+'>'+uiIcon('switch')+'<span>Switch to '+target+'</span></button>';
+ return '<button type="button" class="btn outline workspace-switch" aria-label="Switch to '+target+'" title="Switch to '+target+'" data-workspace-switch '+''+'>'+uiIcon('switch')+'<span>Switch to '+target+'</span></button>';
 }
 window.JohairahBrandDirectory=()=>state.brandReferences;
 const savedBarcodeScans=createSavedBarcodeScans({

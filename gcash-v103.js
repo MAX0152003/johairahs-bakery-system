@@ -1,3 +1,4 @@
+import {editReceipt} from './receipt-editor-v185.mjs';
 import {saveReceiptSnapshot,readReceiptSnapshot} from './offline-resilience-v184.mjs';
 import {uiIcon} from './ui-icons-v182.mjs';
 import {receiptVisualSignature} from './business-intelligence-v168.mjs';
@@ -798,7 +799,7 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
   if(!dialog.open)dialog.showModal();
  }
 
- let verifySequence=0,scanSequence=0,activeReader=null,lastFile=null,receivingAccount=null,receiptFingerprint={p_image_hash:'',p_image_signature:''};
+ let verifySequence=0,scanSequence=0,activeReader=null,lastFile=null,lastOriginal=null,editorOpen=false,receivingAccount=null,receiptFingerprint={p_image_hash:'',p_image_signature:''};
  const verify=get('gcVerify');
  const pending=document.createElement('section');pending.className='gc-local-drafts';pending.innerHTML='<h3>Pending device drafts</h3><p class="muted">Only save on a trusted device. These are unverified receipt details, not received money. Recipient names, phone numbers and images are not stored.</p><div data-local-gcash-list aria-live="polite"></div>';verify.after(pending);
  const renderPending=async()=>{try{const drafts=(await listGCashDrafts(userId)).filter(r=>!r.test);if(!root.isConnected)return;const host=pending.querySelector('[data-local-gcash-list]');host.innerHTML=drafts.length?drafts.map(r=>'<div class="gc-row"><div><b>'+esc(r.ref)+'</b><small>'+esc(r.time||'No receipt time')+' · Pending verification'+'</small></div><strong>'+peso(r.amountCents)+'</strong><button type="button" class="btn outline small" data-resume-draft="'+esc(r.id)+'">Open</button><button type="button" class="btn outline small" data-remove-draft="'+esc(r.id)+'">Discard</button></div>').join(''):'<p class="muted">No unverified drafts saved.</p>';host.querySelectorAll('[data-resume-draft]').forEach(b=>b.onclick=()=>{const r=drafts.find(d=>d.id===b.dataset.resumeDraft);if(!r)return;verify.reset();receiptFingerprint={p_image_hash:'',p_image_signature:''};for(const [key,value] of Object.entries({ref:r.ref,amount:(r.amountCents/100).toFixed(2),time:r.time,bank:r.bank}))verify.elements[key].value=value||'';get('gcReceiptDetails').open=Boolean(r.bank);status(offline?'Draft opened. No payment verified.':'Review the original receipt and reenter any recipient details before verification.');});host.querySelectorAll('[data-remove-draft]').forEach(b=>b.onclick=async()=>{if(!confirm('Discard this local draft? No payment or server record will be changed.'))return;await removeGCashDraft(userId,b.dataset.removeDraft);void renderPending()});}catch{status('Device storage unavailable. Keep the original receipt.')}};
@@ -824,7 +825,7 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
 
  root.querySelectorAll('[data-pick]').forEach(button=>button.onclick=()=>{
   if(button.dataset.pick==='gcCamera'&&navigator.mediaDevices?.getUserMedia&&matchMedia('(pointer: fine)').matches){
-   void captureReceipt(root,get('gcUpload'),scan,status);
+   void captureReceipt(root,get('gcUpload'),chooseReceipt,status);
   }else get(button.dataset.pick).click();
  });
  // Recognize the blue GCash confirmation layout and ignore its footer and blank space.
@@ -865,12 +866,13 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
  }
  for(const id of ['gcCamera','gcUpload'])get(id).onchange=event=>{
   const file=event.target.files?.[0];event.target.value='';
-  if(file)void scan(file);
+  if(file)void chooseReceipt(file);
  };
- get('gcRetry').onclick=()=>{if(lastFile)void scan(lastFile)};
- async function scan(file){
+ get('gcRetry').onclick=()=>{if(lastOriginal||lastFile)void chooseReceipt(lastOriginal||lastFile)};
+ async function chooseReceipt(file){if(editorOpen||!root.isConnected)return;editorOpen=true;try{const edited=await editReceipt(root,file);if(edited&&root.isConnected)void scan(edited.file,edited.original);}catch(e){status(e.message||'Unable to open receipt editor.');}finally{editorOpen=false;}}
+ async function scan(file,original=file){
   activeReader?.stop();
-  lastFile=file;receiptFingerprint={p_image_hash:'',p_image_signature:''};
+  lastFile=file;lastOriginal=original;receiptFingerprint={p_image_hash:'',p_image_signature:''};
   get('gcRetry').hidden=true;
   const seq=++scanSequence,current=()=>root.isConnected&&seq===scanSequence;verifySequence++;
   const fields=['ref','amount','time','recipientName','recipientNumber','bank','backupRef','traceId','destinationWallet'],submit=verify.querySelector('button');
@@ -882,7 +884,7 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
    status('Reading receipt… You can enter the details manually.');
    images=await receiptCanvases(file);
    if(!current())return;
-   try{if(globalThis.crypto?.subtle&&file?.size<=15*1024*1024){const hash=await crypto.subtle.digest('SHA-256',await file.arrayBuffer());if(!current())return;const thumb=document.createElement('canvas');thumb.width=9;thumb.height=8;const ctx=thumb.getContext('2d',{willReadFrequently:true});ctx.drawImage(images.raw,0,0,9,8);receiptFingerprint={p_image_hash:Array.from(new Uint8Array(hash),v=>v.toString(16).padStart(2,'0')).join(''),p_image_signature:receiptVisualSignature(ctx.getImageData(0,0,9,8).data)};thumb.width=thumb.height=1;}}catch{}
+   try{if(globalThis.crypto?.subtle&&original?.size<=24*1024*1024){const hash=await crypto.subtle.digest('SHA-256',await original.arrayBuffer());if(!current())return;const thumb=document.createElement('canvas');thumb.width=9;thumb.height=8;const ctx=thumb.getContext('2d',{willReadFrequently:true});let originalCanvas;try{originalCanvas=original===file?images.raw:await receiptImage(original);ctx.drawImage(originalCanvas,0,0,9,8);}finally{if(originalCanvas&&originalCanvas!==images.raw)originalCanvas.width=originalCanvas.height=1;}receiptFingerprint={p_image_hash:Array.from(new Uint8Array(hash),v=>v.toString(16).padStart(2,'0')).join(''),p_image_signature:receiptVisualSignature(ctx.getImageData(0,0,9,8).data)};thumb.width=thumb.height=1;}}catch{}
    const readings=[],rawReadings=[];let prefixReview=false;
    const collect=async(image,mode,keys)=>{
     const raw=await reader.read(image,mode);rawReadings.push(raw);
@@ -890,8 +892,10 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
     const found=receiptScanFields(raw,images.dots||[],hint);
     readings.push(keys?{...(found.bank?{bank:found.bank}:{}),...Object.fromEntries(keys.map(key=>[key,found[key]]))}:found);
    };
-   // Start with the original receipt, not a guessed crop. Use a second layout pass only when needed.
+   // Start with the user-confirmed image, never a guessed crop. Retain the original for missing fields and duplicate fingerprints.
    try{await collect(images.raw,'11')}catch(error){if(!current())throw error}
+   if(!current())return;
+   if(original!==file){const editedReading=mergeReceiptReadings(readings,fields);if(!editedReading.ref||!editedReading.amount||!editedReading.time){let rawOriginal;try{rawOriginal=await receiptImage(original);await collect(rawOriginal,'11');}catch{}finally{if(rawOriginal)rawOriginal.width=rawOriginal.height=1;}}}
    if(!current())return;
    const initial=mergeReceiptReadings(readings,fields);
    const detailLayout=rawReadings.some(t=>/\btransaction\s+details\b/i.test(t));
