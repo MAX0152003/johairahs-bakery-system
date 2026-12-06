@@ -16,7 +16,7 @@ export async function readKnowledge(scope,kind){
 export async function mergeKnowledge(scope,kind,rows,limit=300){
  if(!validScope(scope)||!rows||!Object.keys(rows).length)return false;
  try{return await tx(scope,kind,'readwrite',async(s,key)=>{const prev=await req(s.get(key)),old=prev?.at>Date.now()-TTL?prev.rows:{};
- const merged=Object.fromEntries(Object.entries({...old,...rows}).filter(([k,v])=>k.length<=1600&&v&&typeof v==='object').slice(-Math.min(500,limit)));
+ const merged=Object.fromEntries(Object.entries({...old,...rows}).filter(([k,v])=>k.length<=1600&&v&&typeof v==='object').slice(-Math.min(kind==='photo-dhash-v2'?2000:500,limit)));
  await req(s.put({key,at:Date.now(),rows:merged}));return true})||false}catch{return false}
 }
 export function photoMemoryKey(product,revision){return JSON.stringify([String(product?.id||''),String(revision||''),String(product?.updated_at||''),String(product?.auto_image_backup_revision||'')]);}
@@ -38,4 +38,4 @@ export function correctionMatches(query,products,rows){
  return matches.length===1?matches:[];
 }
 
-export async function replaceKnowledge(scope,kind,rows){if(!validScope(scope)||!rows||typeof rows!=='object')return false;try{return await tx(scope,kind,'readwrite',async(s,key)=>{await req(s.put({key,at:Date.now(),rows:Object.fromEntries(Object.entries(rows).slice(0,250))}));return true})||false}catch{return false}}
+export async function replaceKnowledge(scope,kind,rows){if(!validScope(scope)||!rows||typeof rows!=='object')return false;try{return await tx(scope,kind,'readwrite',async(s,key)=>{await req(s.put({key,at:Date.now(),rows:Object.fromEntries(Object.entries(rows).slice(0,kind==='sharedVisual'?5000:250))}));return true})||false}catch{return false}}

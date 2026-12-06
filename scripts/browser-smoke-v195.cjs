@@ -6,7 +6,10 @@ import {editReceipt} from '/receipt-editor-v185.mjs?v=195';
 import {mountAdvancedAI} from '/advanced-ai-ui-v205.mjs?v=211';
 import {mergeKnowledge,readKnowledge} from '/knowledge-memory-v215.mjs';
 import {workflowPriorities} from '/workflow-intelligence-v260.mjs';
+import {readPdfReceipt} from '/supplier-pdf-v260.mjs';
+import {syntheticPdf} from '/tests/fixtures/synthetic-pdf.mjs';
 try{
+ const pdf=await readPdfReceipt(syntheticPdf(),{loadEngine:()=>import('/node_modules/pdfjs-dist/legacy/build/pdf.mjs'),workerSrc:'/node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs',timeoutMs:12000});if(pdf.status!=='complete'||pdf.pages!==2||!pdf.text.includes('Synthetic rice')||!pdf.text.includes('Invoice total 24.00'))throw Error('Local multipage PDF reading failed: '+pdf.status);
  const panel=document.createElement('section');panel.className='jhb-priority-v260';panel.innerHTML='<div class="ops-links"><button class="ops-link">Review supplier receipts</button><button class="ops-link">Review stock</button></div>';document.body.append(panel);if(panel.scrollWidth>innerWidth||panel.querySelector('button').getBoundingClientRect().height<44)throw Error('Workflow controls overflow or undersized');if(workflowPriorities({purchases:[{status:'draft'}]})[0].page!=='receipts')throw Error('Workflow priority incorrect');panel.remove();
  const scope='11111111-1111-4111-8111-111111111111',other='22222222-2222-4222-8222-222222222222';
  if(!await mergeKnowledge(scope,'smoke',{synthetic:{vector:[1,2]}}))throw Error('IndexedDB knowledge unavailable');
@@ -42,8 +45,8 @@ async function smoke(port){
   ws.addEventListener('message',e=>{const msg=JSON.parse(e.data);const p=pending.get(msg.id);if(p){pending.delete(msg.id);clearTimeout(p.timer);msg.error?p.fail(Error(msg.error.message)):p.ok(msg.result)}});
   const send=(method,params={})=>new Promise((ok,fail)=>{const id=++seq,timer=setTimeout(()=>{pending.delete(id);fail(Error('Browser command timed out: '+method))},15000);pending.set(id,{ok,fail,timer});ws.send(JSON.stringify({id,method,params}))});
   await send('Page.enable');
-  for(const width of [360,440,768,956,1280]){
-   await send('Emulation.setDeviceMetricsOverride',{width,height:800,deviceScaleFactor:1,mobile:false});
+  for(const [width,height,mobile] of [[360,800,true],[440,956,true],[768,1024,true],[956,440,true],[1280,800,false]]){
+   await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile});
    const url='http://127.0.0.1:'+port+'/__browser_smoke?width='+width;
    await send('Page.navigate',{url});
    const result=await waitFor(async()=>{const r=await send('Runtime.evaluate',{expression:"location.href==="+JSON.stringify(url)+"?document.querySelector('#result')?.textContent:null",returnByValue:true});const value=r.result?.value;return value&&value!=='PENDING'?value:null},25000);

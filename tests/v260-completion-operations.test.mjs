@@ -1,0 +1,16 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {visualProducts,rankKnownVisual} from '../photo-finder-v210.mjs';
+import {photoMemoryKey} from '../knowledge-memory-v215.mjs';
+import {revisedPhotoUrl} from '../catalog-photo-revision-v177.mjs';
+import {readPdfReceipt,pdfTextLines} from '../supplier-pdf-v260.mjs';
+import {syntheticPdf} from './fixtures/synthetic-pdf.mjs';
+import {receiptReconciliation} from '../receipt-reconcile-v216.mjs';
+import {scannerModes} from '../workspace-v245.mjs';
+import {catalogExport} from '../roadmap-operations-v195.mjs';
+import {catalogRecoveryDiff} from '../catalog-backup-v255.mjs';
+import {ingredientStockPlan} from '../business-forecast-v218.mjs';
+import {groupCatalog} from '../catalog-tools.js';
+test('shared visual index can match beyond the old 250-product cutoff',()=>{const products=Array.from({length:400},(_,i)=>({id:String(i),name:'Product '+i,image_url:'https://example.com/'+i+'.png',updated_at:'2026-12-07T00:00:00Z'}));const p=products[399],fingerprint={hash:'01'.repeat(64),rgb:[100,100,100]},key=photoMemoryKey(p,revisedPhotoUrl(p.image_url,p));assert.equal(visualProducts(products).length,400);assert.equal(rankKnownVisual(fingerprint,products,{}, {[key]:{fingerprint}})[0].id,'399')});
+test('PDF lines and incomplete document abstention',async()=>{const items=[{str:'Rice',transform:[1,0,0,1,0,10]},{str:'24.00',hasEOL:true,transform:[1,0,0,1,100,10]}];assert.equal(pdfTextLines(items),'Rice 24.00');const fakePage={getTextContent:async()=>({items:[{str:'Synthetic invoice total 24.00',hasEOL:true}]}),cleanup(){}};const engine={getDocument:()=>({promise:Promise.resolve({numPages:2,getPage:async i=>i===1?fakePage:{getTextContent:async()=>({items:[]}),cleanup(){}}}),destroy:async()=>{}})};const r=await readPdfReceipt(syntheticPdf(),{loadEngine:async()=>engine,timeoutMs:1000});assert.equal(r.status,'partial');assert.deepEqual(r.missing,[2]);assert.equal(receiptReconciliation(r.text,[{line_cost:24}]).status,'unavailable')});
+test('scanner navigation preserves role restrictions and catalog uses contextual fallback',()=>{assert.deepEqual(scannerModes(false,'gcash').map(x=>x.page),['lookup','gcash']);assert.equal(scannerModes(true,'receipts').filter(x=>x.active)[0].page,'receipts');const p={id:'a',name:'Sardines 155g',category:'Canned Goods',active:true};assert.equal(groupCatalog([p],'sardinas 155g')[0].products[0].id,'a')});
+test('catalog recovery comparison is read-only and ingredient planning refuses unit guesses',()=>{const a=catalogExport([{id:'a',name:'Rice',sku:'R',selling_price:10}], [{product_id:'a',on_hand:4}]),b=catalogExport([{id:'a',name:'Rice',sku:'R',selling_price:12}], [{product_id:'a',on_hand:2}]);assert.deepEqual(catalogRecoveryDiff(a,b),{matched:1,absent:0,changed:1,stockChanged:1,currentOnly:0});const r=[{name:'Flour',qty:3,unit:'kg'}];assert.equal(ingredientStockPlan(r,[{name:'Flour',unit:'pack',stock:4}])[0].available,null);assert.equal(ingredientStockPlan(r,[{name:'Flour',unit:'kg',stock:2}])[0].shortage,1)});
