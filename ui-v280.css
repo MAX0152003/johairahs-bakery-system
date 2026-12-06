@@ -1,0 +1,20 @@
+/* V261–265: shared design tokens, accessible compact controls and safe areas. */
+:root{--cream:#f7f4ee;--coffee:#38291f;--surface:#fff;--outline:#e6ded3;--muted:#74695e;--green:#226749;--jhb-radius:14px;--jhb-space:clamp(12px,1.65vw,20px);--jhb-control:44px;--jhb-nav-h:64px;--shadow:0 2px 10px #38291f08}
+body{background:var(--cream);color:#302a25}
+.jhb-ui .content{padding:clamp(16px,2.4vw,32px) clamp(14px,2.5vw,36px) 28px;min-width:0}
+.jhb-ui .topbar{position:relative!important;inset:auto!important;display:flex!important;align-items:center!important;justify-content:space-between;gap:10px;margin:0 0 16px!important;padding:0!important;background:transparent!important;backdrop-filter:none!important;min-height:48px}
+.jhb-ui .top-title{min-width:0;flex:1}.jhb-ui .top-title h1{font-size:clamp(22px,2.3vw,30px);line-height:1.16;margin:0!important;overflow-wrap:anywhere;letter-spacing:-.025em}
+.jhb-ui .top-actions{display:flex;flex-direction:row!important;align-items:center!important;gap:7px;flex:0 0 auto}
+.jhb-ui .top-profile,.jhb-ui .top-profile-frame{aspect-ratio:1;flex-shrink:0;border-radius:50%!important;overflow:hidden}
+.jhb-ui .panel,.jhb-ui .card{border-radius:var(--jhb-radius);padding:var(--jhb-space);box-shadow:var(--shadow);border-color:var(--outline)}
+.jhb-ui .sectiontop{margin-bottom:12px;gap:8px}.jhb-ui .sectiontop h2,.jhb-ui h3{letter-spacing:-.015em;line-height:1.25}.jhb-ui .sectiontop h2{font-size:clamp(17px,1.6vw,21px)}
+.jhb-ui .btn,.jhb-ui .field input,.jhb-ui .field select,.jhb-ui .searchinput{border-radius:10px;min-height:44px}.jhb-ui .btn{font-weight:650;box-shadow:none;transform:none!important}
+.jhb-ui .field{margin-bottom:10px}.jhb-ui .field label{font-size:13px;margin-bottom:5px}.jhb-ui .formgrid{gap:10px}.jhb-ui .muted,.jhb-ui .hints{color:var(--muted);line-height:1.45}
+.jhb-ui .nav-link{min-height:44px;border-radius:9px}.jhb-ui #mainSidebar .nav{scrollbar-width:none;scrollbar-gutter:auto}.jhb-ui #mainSidebar .nav::-webkit-scrollbar{display:none}
+.jhb-ui .app-footer{margin-top:18px;padding-top:10px;font-size:11px}.jhb-ui .jhb-icon{width:20px;height:20px}
+.modalcover{padding: max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+.modalcover .modal{max-height:calc(100dvh - 28px);border-radius:16px;min-width:0;overscroll-behavior:contain}
+dialog[open]{max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);overscroll-behavior:contain}
+@media(min-width:821px){.shell.jhb-ui{grid-template-columns:236px minmax(0,1fr)}}
+@media(max-width:640px){.jhb-ui .content{padding:calc(max(12px,env(safe-area-inset-top)) + 8px) max(12px,env(safe-area-inset-right)) calc(82px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))!important}.jhb-ui .topbar{min-height:48px;margin-bottom:10px!important}.jhb-ui .top-title h1{font-size:23px}.jhb-ui .top-actions .workspace-switch{display:none}.jhb-ui .bottom-nav{min-height:calc(var(--jhb-nav-h) + env(safe-area-inset-bottom));padding-bottom:max(6px,env(safe-area-inset-bottom));box-shadow:0 -2px 12px #38291f0a}.jhb-ui .bottom-nav .quick-nav-item{min-height:48px}.jhb-ui #mainSidebar.is-open{padding-top:max(16px,env(safe-area-inset-top));padding-bottom:max(14px,env(safe-area-inset-bottom))}.jhb-ui input:not([type=checkbox]):not([type=radio]),.jhb-ui select,.jhb-ui textarea,.modalcover input:not([type=checkbox]):not([type=radio]),.modalcover select,.modalcover textarea{font-size:16px!important}}
+@media(prefers-reduced-motion:reduce){.jhb-ui *, .modalcover *{scroll-behavior:auto!important;transition:none!important}}
