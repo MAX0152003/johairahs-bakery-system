@@ -1,3 +1,4 @@
+import {acquireCamera,releaseCamera} from './scanner-camera-v260.mjs';
 import {highQualityResize} from './image-intelligence-v217.mjs';
 import {receiptTextScore} from './operations-reliability-v128.mjs';
 const inputLimit = 24 * 1024 * 1024;
@@ -121,8 +122,7 @@ export async function captureReceipt(root, upload, onCapture, status) {
     closed = true;
     observer.disconnect();
     window.removeEventListener('pagehide', close);
-    stream?.getTracks().forEach(track => track.stop());
-    video.srcObject = null;
+    releaseCamera(stream,video);
     dialog.remove();
   }
   observer.observe(document.body, {subtree:true, childList:true});
@@ -148,14 +148,14 @@ export async function captureReceipt(root, upload, onCapture, status) {
   };
   dialog.showModal();
   try {
-    stream = await navigator.mediaDevices.getUserMedia({audio:false, video:{facingMode:{ideal:'environment'}, width:{ideal:1920}, height:{ideal:1440}}});
-    if (closed || !root.isConnected) { close(); return; }
+    stream = await acquireCamera({mode:'receipt',current:()=>!closed&&root.isConnected});
+    if (!stream || closed || !root.isConnected) { close(); return; }
     video.srcObject = stream;
     await video.play();
     shutter.disabled = !video.videoWidth;
   } catch {
     if (closed) return;
-    stream?.getTracks().forEach(track => track.stop());
+    releaseCamera(stream,video);
     video.hidden = true;
     dialog.querySelector('p').textContent = 'Camera unavailable. Allow camera access in your browser, or choose an existing receipt image.';
   }

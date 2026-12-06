@@ -1,0 +1,4 @@
+// Shared camera acquisition and release. Product barcode decoding and financial OCR stay isolated.
+export function cameraOptions({facing='environment',mode='product',saveData=false}={}){const receipt=mode==='receipt';return {audio:false,video:{facingMode:{ideal:facing==='user'?'user':'environment'},width:{ideal:saveData?960:receipt?1920:1280},height:{ideal:saveData?720:receipt?1440:720}}}}
+export function releaseCamera(stream,video){try{stream?.getTracks?.().forEach(t=>{try{t.stop()}catch{}})}finally{if(video)video.srcObject=null}}
+export async function acquireCamera({mode='product',facing='environment',current=()=>true,media=globalThis.navigator?.mediaDevices,saveData=globalThis.navigator?.connection?.saveData===true}={}){if(!current()||!media?.getUserMedia)throw Error('Camera unavailable');const stream=await media.getUserMedia(cameraOptions({facing,mode,saveData}));if(!current()){releaseCamera(stream);return null}return stream}
