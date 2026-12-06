@@ -97,7 +97,7 @@ module.exports=async(req,res)=>{
  if(wantsCutout&&!sharp)return reply(503,'Browser photo processing available');
  const {catalogRepairProfile}=await import('../product-tools.js');
  const profile=catalogRepairProfile(url.href);
- const key=(wantsCutout?'cutout-v152:':'original:')+url.href,existing=cache.get(key);
+ const key=(wantsCutout?((profile==='milk-bundle'||profile==='noodle-bundle')?'cutout-v102:':profile?'cutout-v101:':'cutout-v98:'):'original:')+url.href,existing=cache.get(key);
  if(existing&&existing.expires>Date.now())return send(res,existing);
  try{
   const rawKey='original:'+url.href;
