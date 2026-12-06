@@ -22,7 +22,8 @@ export function approvedCatalogMatch(ref,catalog=[]){
  }
  const name=normalizedTitle(ref.product_name||ref.name);
  const brand=normalizedBrand(ref);
- if(name.length<5||!psize)return null;
+ if(name.length<5)return null;
+ if(!psize){const exact=items.filter(p=>normalizedTitle(p.name)===name&&brand&&normalizedBrand(p)===brand&&(!code||!p.barcode||barcodeEquivalent(code,p.barcode)));return exact.length===1&&validGtin(code)&&barcodeEquivalent(code,exact[0].barcode)?exact[0]:null;}
  const choices=items.filter(p=>{
   const actualPack=packageIdentity(p);
   if(!actualPack||actualPack!==psize)return false;
@@ -83,7 +84,8 @@ export function duplicateIdentity(a,b){
    (n1.includes(b1)||n2.includes(b2)));
  if(codeMatch)return {confidence:'exact barcode',
   canMerge:Boolean(p1&&p2&&exactName&&relatedBrands)};
- if(!p1||!p2||!relatedBrands)return null;
+ if(!relatedBrands)return null;
+ if(!p1||!p2){const sameImage=Boolean(a?.image_url&&a.image_url===b?.image_url),samePrice=Number(a?.selling_price)===Number(b?.selling_price);if(exactName&&b1&&b1===b2&&sameImage&&samePrice&&Boolean(p1)!==Boolean(p2)&&Boolean(c1)!==Boolean(c2))return {confidence:'complementary barcode and pack · same product',canMerge:false,automaticEligible:true};return null;}
  if(exactName)return {confidence:bothCodes?'same label · different barcodes':'same label · same pack',
   canMerge:!bothCodes,barcodeConflict:bothCodes};
  const core1=coreTitle(a?.name,b1),core2=coreTitle(b?.name,b2);

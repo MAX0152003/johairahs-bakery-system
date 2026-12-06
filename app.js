@@ -1,6 +1,6 @@
-import {gcashOverviewMarkup,mountGCashOverview} from './gcash-overview-v106.mjs?v=146';
+import {gcashOverviewMarkup,mountGCashOverview} from './gcash-overview-v106.mjs?v=150';
 import {workspaceFor,pagesFor,homeFor,operationCounts} from './workspace-v104.mjs?v=105';
-import {gcashPage,mountGCash,captureUnverifiedDraft,restoreUnverifiedDraft} from './gcash-v103.js?v=149';
+import {gcashPage,mountGCash,captureUnverifiedDraft,restoreUnverifiedDraft} from './gcash-v103.js?v=150';
 import {checkReceiptSize,receiptImage,receiptReader,supplierDraftId,enhancedReceiptText,warmReceiptReader} from './receipt-media-v126.mjs?v=135';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.90.1';
 import {validGtin, barcodeEquivalent, canonicalPack, verifyCandidate, prepareProductPhoto, prepareOnlineCatalogPhoto, catalogRepairProfile} from './product-tools.js?v=102';
@@ -2446,6 +2446,7 @@ async function auditRetailPhotoForApprovedProduct(product){
 async function runSmartCatalogAudit(){
  if(catalogAuditRunning||!state.profile||state.offline||!navigator.onLine)return;
  catalogAuditRunning=true;
+ if(owner()){try{const {data,error}=await db.rpc('merge_catalog_complements_v150',{});if(!error&&Number(data?.merged)>0){const result=await db.from('products').select('*');if(!result.error&&Array.isArray(result.data)){state.products=result.data;persistApprovedCache();deferCatalogRender();}}}catch{}}
  const userId=state.user?.id||'team',storageKey='jhb-smart-catalog-audit-v70:'+userId;
  let stored={};
  try{stored=JSON.parse(localStorage.getItem(storageKey)||'{}')||{};}catch{}
@@ -2506,8 +2507,9 @@ async function runSmartCatalogAudit(){
 window.JohairahCatalogEnrichment={enrichApprovedProduct,runSmartCatalogAudit};
 setInterval(()=>{if(document.visibilityState==='visible'&&owner()&&!state.offline)scheduleSmartCatalogAudit()},60*1000);
 function exactStoreMatches(code){
- const query=code.toLowerCase();
- return state.products.filter(product=>product.active!==false&&
+ const query=String(code||'').trim().toLowerCase();
+ code=String(code||'').trim();
+ return state.products.filter(product=>product.active!==false&&!product.merged_into&&
   (barcodeEquivalent(product.barcode,code)||[product.sku,...(product.merged_skus||[])].some(sku=>String(sku||'').toLowerCase()===query)));
 }
 function lookupCode(code){
