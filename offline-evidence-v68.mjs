@@ -1,4 +1,4 @@
-import {matchingAutoPhotoBackupPath} from './catalog-photo-revision-v177.mjs';
+import {matchingAutoPhotoBackupPath} from './catalog-photo-revision-v177.mjs?v=19502';
 /* V68: read-only, per-account offline public references and product image warmup.
  * Never caches credentials, private receipts, customer details or auth tokens.
  * Store prices are dated references, never approved sale prices.
