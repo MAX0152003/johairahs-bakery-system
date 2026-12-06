@@ -30,7 +30,9 @@ module.exports=async(req,res)=>{
  if(hit&&Date.now()-hit.at<3600000)return send(res,200,hit.value);
  if(pending.has(key))return send(res,200,await pending.get(key));
  const job=(async()=>{
-  for(const provider of providers.slice(0,3)){
+  const offset=[...q.toLowerCase()].reduce((n,c)=>(n*31+c.charCodeAt(0))>>>0,0)%providers.length;
+  const ordered=providers.slice(offset).concat(providers.slice(0,offset));
+  for(const provider of ordered.slice(0,2)){
    if(!budget(uid))break;
    const result=await callProvider(provider,q);
    if(result)return {query:result,provider,status:'suggestion'};

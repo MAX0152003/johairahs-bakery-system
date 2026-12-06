@@ -1,4 +1,4 @@
-import {mountAdvancedAI,automaticCatalogImage,aiHealthMarkup,clearAIWork} from './advanced-ai-ui-v205.mjs?v=208';
+import {mountAdvancedAI,automaticCatalogImage,aiHealthMarkup,clearAIWork,automaticReceiptOCR} from './advanced-ai-ui-v205.mjs?v=209';
 import {similarProducts,cacheAudit,catalogExport,validateCatalogExport,stockAttention} from './roadmap-operations-v195.mjs';
 import {rememberOfflineAccount,forgetOfflineAccount,offlineAccount,rememberOfflinePage,offlinePage,clearReceiptSnapshot,warmReceiptSnapshot} from './offline-resilience-v184.mjs';
 import {listGCashDrafts} from './offline-gcash-v134.mjs';
@@ -8,8 +8,8 @@ import {imageHealth,validCutoutBlob,railProducts,bindCatalogRails,clearRailPosit
 import {catalogSearchScore,stockInsights} from './business-intelligence-v168.mjs';
 import {gcashOverviewMarkup,mountGCashOverview} from './gcash-overview-v106.mjs?v=150';
 import {workspaceFor,pagesFor,homeFor,operationCounts} from './workspace-v104.mjs?v=105';
-import {gcashPage,mountGCash,captureUnverifiedDraft,restoreUnverifiedDraft} from './gcash-v103.js?v=208';
-import {checkReceiptSize,receiptImage,receiptReader,supplierDraftId,enhancedReceiptText,warmReceiptReader} from './receipt-media-v126.mjs?v=208';
+import {gcashPage,mountGCash,captureUnverifiedDraft,restoreUnverifiedDraft} from './gcash-v103.js?v=209';
+import {checkReceiptSize,receiptImage,receiptReader,supplierDraftId,enhancedReceiptText,warmReceiptReader} from './receipt-media-v126.mjs?v=209';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.90.1';
 import {basePhotoUrl,photoRevision,revisedPhotoUrl,approvedPhotoChoice,matchingPhotoBackupPath,matchingAutoPhotoBackupPath,matchingStoredPhotoPath} from './catalog-photo-revision-v177.mjs?v=19502';
 import {validGtin, barcodeEquivalent, canonicalPack, verifyCandidate, prepareProductPhoto, prepareOnlineCatalogPhoto, catalogRepairProfile} from './product-tools.js?v=196';
@@ -22,7 +22,7 @@ import {queueReceipt,readReceipts,deleteReceipt,ownerSnapshot,offlineStock,allow
 import {readinessCounts,catalogHealth,batchPlan,withAccountLock,keepPendingSales} from './operations-reliability-v128.mjs?v=131';
 import {resolveProductPhoto,locallySavedPhoto,googleImageVerificationUrl} from './product-photo-recovery-v70.mjs';
 import {assessProductImage,photoQualityScore,approvedFactsImage,auditFactsImage,factsImage} from './product-photo-quality-v68.mjs?v=196';
-import {captureProductFrame, photoQuality, readBarcodeFromPhoto, readProductLabel, scanQualitySampler,warmOfflineBarcodeReader} from './scan-assist.js';
+import {captureProductFrame, photoQuality, readBarcodeFromPhoto, readProductLabel, parseProductLabel, scanQualitySampler,warmOfflineBarcodeReader} from './scan-assist.js';
 import {openProductProposal} from './staff-product-drafts.js?v=129';
 import {saveEstimateDraft,listEstimateDrafts,syncEstimateDrafts} from './offline-estimates-v129.mjs';
 import {saveStockCount,listStockCounts,removeStockCount,syncStockCounts} from './stock-reconciliation-v130.mjs';
@@ -95,7 +95,7 @@ function persistApprovedCache({coreOnly=false}={}){
   precacheProductImages(state.products,state.productPhotos,db);scheduleCatalogMediaWarm();}catch{}
 }
 let authRefreshVersion=0;
-function clearAccountRecords(){clearAIWork();clearRailPositions();catalogImageChecks.clear();offlineCutoutMisses.clear();for(const visual of state.cutoutCache.values())if(String(visual).startsWith('blob:'))URL.revokeObjectURL(visual);state.cutoutCache.clear();for(const k of ['products','productPhotos','brandReferences','suppliers','stock','costs','packagingRules','purchases','purchaseItems','sales','saleItems','saleCosts','priceHistory','team','staffInvites','refunds','refundItems','discoveries','discoverySources','discoveryMatches','staffEstimateRecords'])state[k]=[];state.cart=[];state.lookup=null;state.search='';state.externalResults=[];state.externalQuery='';state.offlineReport=null;state.selectedPurchase=null;state.refundCodeConfigured=false;state.reviewLastRead='2000-01-01T00:00:00Z';state.cacheAsOf=null;}
+function clearAccountRecords(){clearAIWork();freeCloudHints.clear();clearRailPositions();catalogImageChecks.clear();offlineCutoutMisses.clear();for(const visual of state.cutoutCache.values())if(String(visual).startsWith('blob:'))URL.revokeObjectURL(visual);state.cutoutCache.clear();for(const k of ['products','productPhotos','brandReferences','suppliers','stock','costs','packagingRules','purchases','purchaseItems','sales','saleItems','saleCosts','priceHistory','team','staffInvites','refunds','refundItems','discoveries','discoverySources','discoveryMatches','staffEstimateRecords'])state[k]=[];state.cart=[];state.lookup=null;state.search='';state.externalResults=[];state.externalQuery='';state.offlineReport=null;state.selectedPurchase=null;state.refundCodeConfigured=false;state.reviewLastRead='2000-01-01T00:00:00Z';state.cacheAsOf=null;}
 async function clearCatalogSnapshot(uid){if(!uid)return;clearReceiptSnapshot(uid);if(offlineAccount()===uid)forgetOfflineAccount();try{localStorage.removeItem(cacheKey(uid))}catch{}await removeCatalogSnapshot(uid).catch(()=>{});}
 async function restoreOfflineCache(session,epoch=authRefreshVersion){
  if(!session?.user?.id)return false;
@@ -2657,14 +2657,19 @@ async function recognizeLabel(image){
  const [reading,quality]=await Promise.allSettled([readProductLabel(image),photoQuality(image)]);
  if(state.scanPhotoFile!==image)return '';
  const hint=quality.status==='fulfilled'?quality.value:null;
- if(reading.status==='rejected'){
-  state.scanFeedback=hint&&!hint.ready?hint.hint:'Label reader unavailable. Type the product name or barcode.';
-  return '';
- }
- const label=reading.value;
- if(label.barcode)return label.barcode;
- state.ocrText=label.candidates.join(' · ');
- if(!label.name||label.confidence<50){
+ const label=reading.status==='fulfilled'?reading.value:null;
+ if(label?.barcode)return label.barcode;
+ state.ocrText=label?.candidates.join(' · ')||'';
+ if(!label?.name||label.confidence<50){
+  const raw=await automaticReceiptOCR(image);
+  if(state.scanPhotoFile!==image)return '';
+  if(raw){
+   const secondary=parseProductLabel(raw,0);
+   const candidates=[...new Set([secondary.name,...secondary.candidates].filter(Boolean))];
+   state.aiSuggestions=candidates.slice(0,3).map(name=>({label:[name,secondary.pack].filter(Boolean).join(' ').slice(0,90)}));
+   state.ocrText=secondary.candidates.join(' · ');
+   if(state.aiSuggestions.length){state.scanFeedback='Possible label matches found. Confirm the exact product.';return '';}
+  }
   state.scanFeedback=hint&&!hint.ready?hint.hint:'Label text was unclear. Retake the front label or type the name.';
   return '';
  }

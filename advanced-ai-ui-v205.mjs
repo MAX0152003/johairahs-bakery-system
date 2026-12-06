@@ -1,4 +1,5 @@
-import {ENGINES,validImage,catalogCandidates,normalizeSuggestions,textQuery,canRunEngine} from './advanced-ai-core-v205.mjs?v=208';
+import {ENGINES,validImage,catalogCandidates,normalizeSuggestions,textQuery,canRunEngine} from './advanced-ai-core-v205.mjs?v=209';
+import {lexicalSuggestions} from './lexical-ai-v209.mjs';
 import {catalogDisplayPixels} from './product-tools.js?v=196';
 import {analyzePhotoBounds,photoPresentationIssue} from './photo-analyzer-v196.mjs';
 let active=null;
@@ -6,7 +7,7 @@ export function stopAdvancedAI(){active?.cancel?.()}
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e};
 const button=(text,handler)=>{const b=el('button',text,'btn outline small');b.type='button';b.onclick=handler;return b};
 function workerJob(payload,progress,signal){
- return new Promise((resolve,reject)=>{const w=new Worker('/advanced-ai-worker-v205.mjs?v=208',{type:'module'});let done=false;
+ return new Promise((resolve,reject)=>{const w=new Worker('/advanced-ai-worker-v205.mjs?v=209',{type:'module'});let done=false;
   const finish=(error,value)=>{if(done)return;done=true;clearTimeout(timer);signal.removeEventListener('abort',cancel);w.terminate();error?reject(error):resolve(value)};
   const cancel=()=>finish(Error('Analysis canceled'));const timer=setTimeout(()=>finish(Error('Model download or analysis timed out')),150000);
   signal.addEventListener('abort',cancel,{once:true});if(signal.aborted){cancel();return}
@@ -36,7 +37,7 @@ const attempted=new Map();
 function photoKey(file){if(!photoKeys.has(file))photoKeys.set(file,++photoSeq);return photoKeys.get(file)}
 function deviceAllows(engine){
  if(typeof navigator==='undefined'||navigator.connection?.saveData)return false;
- if(!navigator.onLine){try{if(!['text','vision','segment','birefnet'].includes(engine)||localStorage.getItem('jhb-ai-ready-'+engine)!=='1')return false;}catch{return false;}}
+ if(!navigator.onLine){try{if(!['text','vision','segment','birefnet','mobilenet'].includes(engine)||localStorage.getItem('jhb-ai-ready-'+engine)!=='1')return false;}catch{return false;}}
  if(engine==='vision'&&((navigator.deviceMemory||0)<4||/iPhone|iPad|Android/i.test(navigator.userAgent||'')))return false;
  return true;
 }
@@ -87,11 +88,14 @@ export function mountAdvancedAI(host,{products=[],query='',selectProduct,receipt
   if(!current())return;
   // Exact/barcode and ordinary catalog matches stay first; semantic fallback is advisory.
   if(q&&fallbackSearch?.(q)?.length)return;
-  const engine=q?'text':validImage(file)?'vision':'';
+  if(q){const hits=await lexicalSuggestions(q,candidates).catch(()=>[]);if(!current())return;if(hits.length){countResult('lexical',true);suggestions(host,hits,candidates,selectProduct);return;}}
+  const engine=q?'text':validImage(file)?(deviceAllows('vision')?'vision':'mobilenet'):'';
   if(!engine||!deviceAllows(engine))return;
   const signature=candidates.map(c=>c.id+':'+c.label).join('|');
   const key=engine+'|'+(q||photoKey(file))+'|'+signature;
-  const out=await modelJob(key,{engine,file,query:q,candidates});
+  let out=await modelJob(key,{engine,file,query:q,candidates});
+  if(!current())return;
+  if(engine==='vision'&&!out?.suggestions?.length&&deviceAllows('mobilenet'))out=await modelJob('mobilenet|'+key,{engine:'mobilenet',file,candidates});
   if(!current()||!out?.suggestions)return;
   const hits=normalizeSuggestions(out.suggestions,candidates).filter(x=>x.score>=(engine==='text' ? .42 : .08));
   suggestions(host,hits,candidates,selectProduct);
@@ -122,6 +126,6 @@ export async function automaticCatalogImage(file,identity){
 export function clearAIWork(){active?.cancel?.();attempted.clear();jobs.clear();}
 export function aiHealthMarkup(){
  let stats={};try{stats=JSON.parse(localStorage.getItem('jhb-ai-health-v206')||'{}')||{}}catch{}
- const labels={ocr:'PaddleOCR',cv:'OpenCV',segment:'U²-Net',birefnet:'BiRefNet',text:'MiniLM',vision:'CLIP'};
+ const labels={ocr:'PaddleOCR',cv:'OpenCV',segment:'U²-Net',birefnet:'BiRefNet',text:'MiniLM',vision:'CLIP',mobilenet:'MobileNet V4',lexical:'Local fuzzy search'};
  return '<section class="panel"><div class="sectiontop"><h2>AI engine health</h2><span class="tag">This device</span></div><div class="stack">'+Object.entries(labels).map(([k,label])=>{const x=stats[k]||{},ok=Math.max(0,Math.floor(Number(x.ok)||0)),failed=Math.max(0,Math.floor(Number(x.failed)||0));return '<div class="subtle"><b>'+label+'</b> · '+ok+' completed · '+failed+' fallback/errors'+(!ok&&!failed?' · Not used yet':'')+'</div>'}).join('')+'</div><small class="muted">Automatic local processing. Cloud suggestions require separately configured no-billing provider accounts.</small></section>';
 }

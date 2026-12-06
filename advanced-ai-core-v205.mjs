@@ -5,6 +5,7 @@ export const ENGINES=Object.freeze({
  birefnet:{label:'BiRefNet',purpose:'High-detail local segmentation',heavy:true},
  ocr:{label:'PaddleOCR',purpose:'Read packaging or receipt text',heavy:false},
  vision:{label:'CLIP',purpose:'Rank catalog product descriptions against a photo',heavy:true},
+ mobilenet:{label:'MobileNet V4',purpose:'Lightweight generic image-class matching',heavy:false},
  text:{label:'MiniLM',purpose:'Semantic product name suggestions',heavy:false}
 });
 export const MAX_IMAGE_BYTES=12*1024*1024;
@@ -63,4 +64,14 @@ export function safeAutomaticMask(original,output,w,h){
   if(distance>30)unlike++;
  }
  return visible>0&&center>0&&lost>0&&kept/visible>=.35&&lostCenter/center<=.005&&unlike/lost<=.005;
+}
+
+// An ImageNet class is only a generic hint, never a confirmed SKU.
+export function rankMobileClasses(classes,candidates){
+ const words=s=>new Set(String(s||'').toLowerCase().match(/[a-z]{3,}/g)||[]),ignore=new Set(['the','and','with','pack','product','food','bottle','container','box','packet','package']);
+ const hits=[];
+ for(const c of candidates){const w=words(c.label);let score=0;
+  for(const item of classes||[]){if(!Number.isFinite(item.score)||item.score<.2)continue;const common=[...words(item.label)].filter(t=>!ignore.has(t)&&w.has(t));if(common.length)score=Math.max(score,item.score);}
+  if(score>=.2)hits.push({id:c.id,score});
+ }return normalizeSuggestions(hits,candidates);
 }

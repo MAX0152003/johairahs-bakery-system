@@ -1,5 +1,5 @@
 import {finishPhotoCrop} from './photo-analyzer-v196.mjs';
-import {rankEmbeddings,normalizeSuggestions,validateCutout,safeAutomaticMask} from './advanced-ai-core-v205.mjs?v=208';
+import {rankEmbeddings,normalizeSuggestions,validateCutout,safeAutomaticMask,rankMobileClasses} from './advanced-ai-core-v205.mjs?v=209';
 const tfUrl='https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/transformers.min.js';
 const cvUrl='https://esm.sh/@techstark/opencv-js@4.10.0-release.1?bundle';
 const progress=p=>{if(p?.status==='progress'&&Number.isFinite(p.progress))self.postMessage({progress:Math.round(p.progress)});};
@@ -89,11 +89,15 @@ async function birefnet(tf,file,automatic){
   return {blob:await im.canvas.convertToBlob({type:'image/png'})};
  }finally{await model?.dispose?.();await processor?.dispose?.()}
 }
+async function mobileNet(tf,file,candidates){
+ const model='onnx-community/mobilenetv4s-webnn',pipe=await tf.pipeline('image-classification',model,{...opts,revision:'4d0797f'});
+ try{const im=await pixels(file,512),image=new tf.RawImage(im.data.data,im.w,im.h,4);const classes=await pipe(image,{top_k:5});return {suggestions:rankMobileClasses(classes,candidates),classes};}finally{await pipe.dispose()}
+}
 self.onmessage=async({data})=>{
  try{let result;
   if(data.engine==='cv')result=await cvAnalysis(data.file);
   else if(data.engine==='segment')result=await segment(data.file,data.cache,data.automatic===true);
-  else{const tf=await transformers(data.cache);if(data.engine==='text')result=await semantic(tf,data.query,data.candidates);else if(data.engine==='vision')result=await visual(tf,data.file,data.candidates);else if(data.engine==='birefnet')result=await birefnet(tf,data.file,data.automatic===true);else throw Error('Unknown model');}
+  else{const tf=await transformers(data.cache);if(data.engine==='text')result=await semantic(tf,data.query,data.candidates);else if(data.engine==='vision')result=await visual(tf,data.file,data.candidates);else if(data.engine==='mobilenet')result=await mobileNet(tf,data.file,data.candidates);else if(data.engine==='birefnet')result=await birefnet(tf,data.file,data.automatic===true);else throw Error('Unknown model');}
   self.postMessage({result});
  }catch(e){self.postMessage({error:String(e?.message||e).slice(0,250)})}
 };

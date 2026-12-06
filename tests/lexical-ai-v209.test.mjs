@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {safeLexicalCandidates,builtInLexical,lexicalSuggestions} from '../lexical-ai-v209.mjs';import {rankMobileClasses} from '../advanced-ai-core-v205.mjs';
+const items=[{id:'a',label:'Milo 24g'},{id:'b',label:'Milo 48g'},{id:'c',label:'Rice 1kg'},{id:'d',label:'Soap'}];
+test('offline fuzzy search never proposes an incompatible explicit pack or numeric barcode',async()=>{assert.deepEqual(safeLexicalCandidates('Mlo 24g',items).map(x=>x.id),['a']);assert.deepEqual(safeLexicalCandidates('1234567890',items),[]);assert.equal((await lexicalSuggestions('Mlo 24g',items,{}))[0].id,'a');});
+test('failed library load retains deterministic local fallback',()=>assert.equal(builtInLexical('Rice 1kg',items)[0].id,'c'));
+test('mobile classifier does not infer exact products from generic packaging labels',()=>{assert.deepEqual(rankMobileClasses([{label:'bottle',score:.9}],items),[]);assert.equal(rankMobileClasses([{label:'rice',score:.8}],items)[0].id,'c');});
