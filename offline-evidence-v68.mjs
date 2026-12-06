@@ -74,7 +74,7 @@ export function rememberPublicResults(query,id,data){
 }
 let lastWarmKey='',lastWarmAt=0;
 export function precacheProductImages(products=[],photos=[],db=null){
- if(typeof navigator==='undefined'||!navigator.serviceWorker?.controller||navigator.connection?.saveData)return;
+ if(typeof navigator==='undefined'||!navigator.serviceWorker?.controller||!navigator.onLine||navigator.connection?.saveData)return;
  void navigator.storage?.persist?.().catch(()=>false);
  const urls=new Set();
  for(const p of products.filter(p=>p.active!==false&&!p.merged_into).slice(0,500)){

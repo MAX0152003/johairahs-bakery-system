@@ -1,6 +1,6 @@
 (() => {
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('/sw.js', {updateViaCache: 'none'}).catch(() => {});
+    navigator.serviceWorker.register('/sw.js', {updateViaCache: 'none'}).then(()=>navigator.serviceWorker.ready).then(reg=>{if(navigator.onLine)reg.active?.postMessage({type:'JHB_WARM_PUBLIC_MODULES_V184'});}).catch(() => {});
   }
   const notice = document.createElement('aside');
   notice.className = 'notice';
@@ -15,7 +15,7 @@
   document.body.prepend(notice);
   let startupFailed = false;
   function update() {
-    notice.hidden = navigator.onLine && !startupFailed;
+    notice.hidden = !startupFailed && (navigator.onLine || !document.querySelector('#app > .boot-shell'));
     retry.hidden = !navigator.onLine;
     message.textContent = navigator.onLine
       ? 'The bakery system could not finish loading.'
@@ -32,6 +32,7 @@
       update();
     }
   }, true);
+  new MutationObserver(update).observe(document.querySelector('#app'),{childList:true});
   window.addEventListener('offline', update);
   window.addEventListener('online', () => {
     if (document.querySelector('#app > .boot-shell')) location.reload();

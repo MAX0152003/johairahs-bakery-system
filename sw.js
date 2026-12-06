@@ -1,5 +1,5 @@
-const APP_BUILD='183';
-const CACHE='johairahs-shell-v183';
+const APP_BUILD='184';
+const CACHE='johairahs-shell-v184';
 const PRODUCT_CUTOUTS='johairahs-verified-product-cutouts-v181';
 const SCRIPTS='johairahs-scripts-v81';
 const PRODUCT_PHOTOS='johairahs-product-images-v81';
@@ -48,6 +48,7 @@ async function cacheProductPhotoOnce(url){
  }catch{}
 }
 self.addEventListener('message',event=>{
+ if(event.data?.type==='JHB_WARM_PUBLIC_MODULES_V184'){event.waitUntil(warmPublicModules());return;}
  if(event.data?.type==='JHB_INVALIDATE_CATALOG_PHOTO_V177'&&Array.isArray(event.data.urls)){
   event.waitUntil((async()=>{const cache=await caches.open(PRODUCT_PHOTOS);for(const raw of event.data.urls.slice(0,4)){try{const url=new URL(raw);if(approvedImage(url))await cache.delete(url.href,{ignoreVary:true});}catch{}}})());return;
  }
@@ -60,23 +61,38 @@ self.addEventListener('message',event=>{
 });
 
 const STATIC=[
- '/ui-icons-v182.mjs','/ui-icons-v182.css?v=182','/ui-alignment-v183.css?v=183',
+ '/offline-resilience-v184.mjs','/ui-icons-v182.mjs','/ui-icons-v182.css?v=182','/ui-alignment-v183.css?v=183',
  '/','/index.html','/manifest.webmanifest','/icon.svg',
  '/apple-touch-icon.png','/style.css?v=17','/gemini-lookup.css?v=15','/ui-refinement-v18.css?v=18',
  '/ui-refinement-v19.css?v=19','/automatic-search-quality.css?v=22','/ui-refinement-v23.css?v=23','/staff-product-drafts.css?v=24',
  '/ui-refinement-v26.css?v=26','/workflow-ui-v27.css?v=27','/public-proposal-v28.css?v=28','/ui-v30.css?v=30',
  '/catalog-uniform-v31.css?v=31','/ui-integration-v32.css?v=43','/catalog-photo-v33.css?v=33','/chatgpt-readiness-v35.css?v=35',
  '/catalog-full-image-v36.css?v=36','/catalog-image-v37.css?v=38','/config.js','/free-ai-mode.js?v=34',
- '/workspace-v104.mjs?v=105','/workspace-v104.css?v=106','/gcash-overview-v106.mjs?v=150','/gcash-v103.js?v=183','/offline-gcash-v134.mjs','/gcash-v103.css?v=180','/gcash-setup.html','/offline-evidence-v68.mjs?v=181','/offline-catalog-v134.mjs','/app.js?v=183','/product-assist.js?v=89','/automatic-search-quality.js?v=22','/automatic-public-images.js?v=81','/workflow-ui-v27.js?v=27',
+ '/workspace-v104.mjs?v=105','/workspace-v104.css?v=106','/gcash-overview-v106.mjs?v=150','/gcash-v103.js?v=184','/offline-gcash-v134.mjs','/gcash-v103.css?v=180','/gcash-setup.html','/offline-evidence-v68.mjs?v=184','/offline-catalog-v134.mjs','/app.js?v=184','/product-assist.js?v=89','/automatic-search-quality.js?v=22','/automatic-public-images.js?v=81','/workflow-ui-v27.js?v=27',
  '/smart-search-v30.js?v=30','/catalog-photo-lightbox-v33.js?v=33','/chatgpt-readiness-v35.js?v=35',
  '/product-image-ai-v37.js?v=38','/icon-192.png','/icon-512.png','/product-tools.js','/product-tools.js?v=102','/product-tools.js?v=170','/product-tools.js?v=172','/product-tools.js?v=181','/catalog-artwork-v172.mjs','/catalog-zoom-v173.mjs','/catalog-zoom-v173.css?v=173','/catalog-photo-v175.mjs','/catalog-photo-v175.css?v=175','/catalog-normalize-v176.mjs','/catalog-artifacts-v177.mjs','/catalog-photo-revision-v177.mjs','/catalog-normalize-v176.css?v=176','/product-photo-recovery-v70.mjs','/product-photo-quality-v68.mjs','/photo-recovery-v70.css?v=70',
  '/cutout-integrity-v170.mjs','/catalog-media-v169.mjs','/catalog-rails-v169.css?v=170','/business-intelligence-v168.mjs','/catalog-tools.js','/catalog-tools.js?v=168','/smart-operations-v62.mjs','/smart-packaging-v63.mjs','/catalog-smart-v61.mjs','/avatar-crop.js','/product-assist.js','/scan-assist.js','/brand-directory-v57.js',
  '/saved-barcode-scans.js','/saved-barcode-scans.js?v=102','/saved-barcode-scans.css?v=55',
  '/staff-product-drafts.js?v=81','/staff-product-drafts.js?v=129','/offline-estimates-v129.mjs','/receipt-cost-assist.js?v=49', '/staff-estimate-approval.js?v=81','/staff-estimate-evidence-v59.js',
  '/product-modals-v44.css?v=44','/public-reference-v45.css?v=45','/product-search-v46.css?v=46', '/staff-estimate-restored-v49.css?v=49','/receipt-pricing-v49.css?v=49','/review-history-v51.css?v=51','/catalog-workflow-v50.css?v=50','/product-manager-v52.css?v=56','/layout-search-v53.css?v=53','/brand-directory-v57.css?v=57','/product-manager-v58.css?v=58','/staff-estimate-expand-v59.css?v=59','/ui-stability-v60.css?v=60','/mobile-form-smart-v61.css?v=61','/smart-operations-v62.css?v=62','/ui-stability-v63.css?v=63','/ui-refinement-v65.css?v=65','/catalog-identity-v65.mjs','/catalog-identity-v65.mjs?v=102','/retailer-source-v64.css?v=64',
- '/offline-store-v127.mjs','/offline-store-v127.mjs?v=134','/receipt-media-v126.mjs','/receipt-media-v126.mjs?v=128','/receipt-media-v126.mjs?v=129','/receipt-media-v126.mjs?v=135','/catalog-repair-v135.css?v=153','/operations-reliability-v128.mjs','/operations-reliability-v128.mjs?v=131','/ui-operations-v131.css','/ui-bakery-v132.css','/bakery-journal-v132.mjs','/stock-reconciliation-v130.mjs','/receipt-boot-v126.js','/catalog-photo-standards-v83.css?v=83','/catalog-auto-photo-v82.js?v=181','/public-compact-v90.css?v=90','/catalog-compact-v94.css?v=94','/catalog-showcase-v95.css?v=95','/catalog-photo-fix-v96.css?v=101','/offline-evidence-v68.mjs','/product-image-white-v69.css?v=69'
+ '/offline-store-v127.mjs','/offline-store-v127.mjs?v=134','/receipt-media-v126.mjs','/receipt-media-v126.mjs?v=128','/receipt-media-v126.mjs?v=129','/receipt-media-v126.mjs?v=135','/catalog-repair-v135.css?v=153','/operations-reliability-v128.mjs','/operations-reliability-v128.mjs?v=131','/ui-operations-v131.css','/ui-bakery-v132.css','/bakery-journal-v132.mjs','/stock-reconciliation-v130.mjs','/receipt-boot-v126.js?v=184','/catalog-photo-standards-v83.css?v=83','/catalog-auto-photo-v82.js?v=181','/public-compact-v90.css?v=90','/catalog-compact-v94.css?v=94','/catalog-showcase-v95.css?v=95','/catalog-photo-fix-v96.css?v=101','/offline-evidence-v68.mjs','/product-image-white-v69.css?v=69'
 ];
+// Explicitly warm the pinned public dependency graph even when the first
+// online page started before the service worker acquired control.
+async function warmPublicModules(){
+ const cache=await caches.open(SCRIPTS),seen=new Set(),queue=['https://esm.sh/@supabase/supabase-js@2.90.1','https://esm.sh/@zxing/browser@0.1.5'];
+ while(queue.length&&seen.size<100){
+  const url=queue.shift();if(seen.has(url))continue;seen.add(url);
+  try{let res=await cache.match(url);if(!res){res=await fetch(url,{signal:AbortSignal.timeout(8000),credentials:'omit'});if(!res.ok)continue;await cache.put(url,res.clone());}
+   const source=await res.text();
+   for(const m of source.matchAll(/(?:from\s*|import\s*\(?\s*|export\s*\*\s*from\s*)["']([^"']+)["']/g)){
+    const next=new URL(m[1],url);if(next.origin==='https://esm.sh'&&!seen.has(next.href))queue.push(next.href);
+   }
+  }catch{}
+ }
+}
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(STATIC)).then(()=>self.skipWaiting())));
+
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('johairahs-shell-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',event=>{
  const req=event.request,url=new URL(req.url);
@@ -91,7 +107,7 @@ self.addEventListener('fetch',event=>{
    const saved=(await cache.match('/index.html'))||(await cache.match('/'));
    const revalidate=async()=>{
     try{
-     const response=await fetch(req,{cache:'no-store'});
+     const response=await fetch(req,{cache:'no-store',signal:AbortSignal.timeout(2500)});
      if(response.ok&&/text\/html/i.test(response.headers.get('content-type')||'')){
       const content=await response.clone().text();
       // Render serves its OWN HTML loading splash during a cold start.
@@ -106,7 +122,7 @@ self.addEventListener('fetch',event=>{
    const live=await revalidate();
    if(live?.ok&&/text\/html/i.test(live.headers.get('content-type')||'')){
     const content=await live.clone().text();
-    if(content.includes('name="app-build"')&&content.includes('id="app"'))return live;
+    if(content.includes('name="app-build" content="'+APP_BUILD+'"')&&content.includes('id="app"'))return live;
    }
    return saved||live||new Response('The application is temporarily unavailable. Reconnect and reload.',{
     status:503,headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'}

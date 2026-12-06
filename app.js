@@ -1,10 +1,12 @@
+import {rememberOfflineAccount,forgetOfflineAccount,offlineAccount,rememberOfflinePage,offlinePage,clearReceiptSnapshot,warmReceiptSnapshot} from './offline-resilience-v184.mjs';
+import {listGCashDrafts} from './offline-gcash-v134.mjs';
 import {uiIcon} from './ui-icons-v182.mjs';
 import {requiresOriginalPhoto} from './cutout-integrity-v170.mjs';
 import {imageHealth,validCutoutBlob,railProducts,bindCatalogRails,clearRailPositions} from './catalog-media-v169.mjs';
 import {catalogSearchScore,stockInsights} from './business-intelligence-v168.mjs';
 import {gcashOverviewMarkup,mountGCashOverview} from './gcash-overview-v106.mjs?v=150';
 import {workspaceFor,pagesFor,homeFor,operationCounts} from './workspace-v104.mjs?v=105';
-import {gcashPage,mountGCash,captureUnverifiedDraft,restoreUnverifiedDraft} from './gcash-v103.js?v=183';
+import {gcashPage,mountGCash,captureUnverifiedDraft,restoreUnverifiedDraft} from './gcash-v103.js?v=184';
 import {checkReceiptSize,receiptImage,receiptReader,supplierDraftId,enhancedReceiptText,warmReceiptReader} from './receipt-media-v126.mjs?v=135';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.90.1';
 import {basePhotoUrl,photoRevision,revisedPhotoUrl,approvedPhotoChoice,matchingPhotoBackupPath} from './catalog-photo-revision-v177.mjs';
@@ -12,7 +14,7 @@ import {validGtin, barcodeEquivalent, canonicalPack, verifyCandidate, preparePro
 import {CATEGORY_ORDER,categoryOf,groupCatalog,suggestCategory,bestCatalogDisplay} from './catalog-tools.js?v=168';
 import {cropAvatar} from './avatar-crop.js';
 import {addReferenceEvidence, extractPack, fetchReferenceDetails, referencePrice, referencePriceDate, resolveImageLink, safeReferenceUrl, safeRetailProductImage, searchPublicProducts,cachedPublicResults} from './product-assist.js?v=89';
-import {precacheProductImages} from './offline-evidence-v68.mjs?v=181';
+import {precacheProductImages} from './offline-evidence-v68.mjs?v=184';
 import {saveCatalogSnapshot,readCatalogSnapshot,removeCatalogSnapshot,chooseCatalogSnapshot,prepareLocalEngines} from './offline-catalog-v134.mjs';
 import {queueReceipt,readReceipts,deleteReceipt,ownerSnapshot,offlineStock,allowedOfflinePage,markReceiptError,saveReceiptOcr} from './offline-store-v127.mjs?v=134';
 import {readinessCounts,catalogHealth,batchPlan,withAccountLock,keepPendingSales} from './operations-reliability-v128.mjs?v=131';
@@ -32,7 +34,7 @@ import {packagingEvidence,findMatchingReceiptLine,detectReceiptPrice} from './sm
 import {approvedCatalogMatch,approvedScanMatch} from './catalog-identity-v65.mjs';
 const config=window.JOHAIRAH_CONFIG||{};
 const configured=config.url?.startsWith('https://') && config.publishableKey && !config.publishableKey.startsWith('REPLACE_');
-const db=configured?createClient(config.url,config.publishableKey,{auth:{persistSession:true,autoRefreshToken:true}}):null;
+const db=configured?createClient(config.url,config.publishableKey,{auth:{persistSession:true,autoRefreshToken:navigator.onLine}}):null;
 const $=s=>document.querySelector(s);
 const html=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const peso=n=>'₱'+(Number(n)||0).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -91,7 +93,7 @@ function persistApprovedCache(){
 }
 let authRefreshVersion=0;
 function clearAccountRecords(){clearRailPositions();catalogImageChecks.clear();offlineCutoutMisses.clear();for(const visual of state.cutoutCache.values())if(String(visual).startsWith('blob:'))URL.revokeObjectURL(visual);state.cutoutCache.clear();for(const k of ['products','productPhotos','brandReferences','suppliers','stock','costs','packagingRules','purchases','purchaseItems','sales','saleItems','saleCosts','priceHistory','team','staffInvites','refunds','refundItems','discoveries','discoverySources','discoveryMatches','staffEstimateRecords'])state[k]=[];state.cart=[];state.lookup=null;state.search='';state.externalResults=[];state.externalQuery='';state.offlineReport=null;state.selectedPurchase=null;state.refundCodeConfigured=false;state.reviewLastRead='2000-01-01T00:00:00Z';state.cacheAsOf=null;}
-async function clearCatalogSnapshot(uid){if(!uid)return;try{localStorage.removeItem(cacheKey(uid))}catch{}await removeCatalogSnapshot(uid).catch(()=>{});}
+async function clearCatalogSnapshot(uid){if(!uid)return;clearReceiptSnapshot(uid);if(offlineAccount()===uid)forgetOfflineAccount();try{localStorage.removeItem(cacheKey(uid))}catch{}await removeCatalogSnapshot(uid).catch(()=>{});}
 async function restoreOfflineCache(session,epoch=authRefreshVersion){
  if(!session?.user?.id)return false;
  const sessionActive=Boolean(session.access_token&&session.expires_at&&session.expires_at*1000>Date.now());
@@ -107,7 +109,7 @@ async function restoreOfflineCache(session,epoch=authRefreshVersion){
   state.offline=true;state.cacheAsOf=c.savedAt;scheduleCatalogMediaWarm();
   for(const key of ['suppliers','stock','costs','packagingRules'])state[key]=owner()&&Array.isArray(c.ownerData?.[key])?c.ownerData[key]:[];
   state.offlineReport=owner()?c.ownerData?.report||null:null;
-  state.page='lookup';state.search='';state.referenceIndex=null;state.lookup=null;
+  const page=offlinePage(uid);state.page=allowedOfflinePage(page,owner())?page:'lookup';state.search='';state.referenceIndex=null;state.lookup=null;
   queueMicrotask(()=>{precacheProductImages(state.products,state.productPhotos,db);void auditStoredFactsPhotoQuality()});return true;}catch{return false}
 }
 function nameTokens(x){return String(x||'').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,' ').trim().split(/\s+/).filter(Boolean)}
@@ -284,6 +286,8 @@ async function load(){if(!state.profile)return;if(state.offline){render();return
   state.brandReferences.length?Promise.resolve(state.brandReferences):
    query('brand_product_reference','ref_key,department,segment,brand,product_line,entry_kind,search_terms,regulatory_note',{limit:500}).catch(()=>state.brandReferences)
  ]);if(!current())return;state.products=basic;state.productPhotos=productPhotos;state.brandReferences=brandReferences;
+ // Save core lookup immediately, even if an optional owner report fails.
+ persistApprovedCache();if(owner())void warmReceiptSnapshot(db,uid,current);
  if(initial&&(state.page==='lookup'||state.page==='catalog')){render();}
  if(owner()){const [suppliers,stock,costs,purchases,items,sales,lines,ct,prices,team,staffInvites,discoveries,discoverySources,discoveryMatches,staffEstimateRecords,packagingRules]=await Promise.all([
  query('suppliers'),query('stock_balances'),query('product_costs'),query('purchases','*',{order:'created_at'}),query('purchase_items'),query('sales','*',{order:'created_at'}),query('sale_items'),query('sale_costs'),query('price_history','*',{order:'changed_at'}),query('profiles','user_id,full_name,role,active,created_at'),query('staff_invites','id,created_at,expires_at,used_at,revoked_at',{order:'created_at'}),query('product_discoveries','*',{order:'last_seen',limit:250}),query('product_discovery_sources','*',{order:'last_seen',limit:1000}),query('discovery_match_flags','*',{limit:1000}),query('staff_price_estimates','id,product_name,brand,pack_size,barcode,status,submission_action',{order:'created_at',limit:500}).then(rows=>rows.filter(row=>row.submission_action==='explicit_staff_estimate')).catch(()=>[]),query('product_packaging_rules_v63','*',{limit:500}).catch(()=>[])]);
@@ -304,7 +308,7 @@ async function load(){if(!state.profile)return;if(state.offline){render();return
  if(offlineSales().length)void syncOfflineSales();
  void syncOfflineEstimates();
  if(owner()){void syncOwnerStockCounts();void syncBakeryRecords(db,uid,()=>current()&&owner()&&navigator.onLine).catch(()=>{});}
- }catch(e){if(current()){warn('Could not load data: '+errorMsg(e));render()}}}
+ }catch(e){if(current()){warn('Could not load all live data: '+errorMsg(e));if(!navigator.onLine){state.offline=true;if(!allowedOfflinePage(state.page,owner()))state.page='lookup';}render()}}}
 let catalogRefreshTimer,catalogRenderingTimer,estimateRefreshTimer,catalogLightInFlight;
 function catalogNeedsRerender(){
  return ['products','pricing','lookup','catalog','checkout'].includes(state.page);
@@ -387,10 +391,10 @@ async function refreshAuth(){
   if(attempt!==authRefreshVersion)return;
   const changed=previousUser!==user?.id||wasProfile?.role!==profile?.role;
   if(changed||!profile){clearAccountRecords();if(user?.id&&(!profile||wasProfile?.role&&wasProfile.role!==profile.role))await clearCatalogSnapshot(user.id);if(attempt!==authRefreshVersion)return;}
-  state.user=user;state.profile=profile;state.offline=false;
+  state.user=user;state.profile=profile;state.offline=false;if(profile)rememberOfflineAccount(user.id);else forgetOfflineAccount();
   if(profile){if(!wasProfile||changed){restoreWorkspace();state.page=homeFor(profile.role,state.workspace);}await load();}else render();
  }catch(e){if(attempt!==authRefreshVersion)return;if(navigator.onLine){warn('Unable to confirm sign-in. Checking the local lookup cache…');}
-  try{const {data:{session}}=await db.auth.getSession();if(attempt!==authRefreshVersion)return;if(await restoreOfflineCache(session,attempt))render();else if(attempt===authRefreshVersion){clearAccountRecords();state.offline=false;state.profile=null;render();}}catch{if(attempt===authRefreshVersion){clearAccountRecords();state.offline=false;state.profile=null;render();}}
+  try{const session=!navigator.onLine&&offlineAccount()?{user:{id:offlineAccount()}}:(await db.auth.getSession()).data.session;if(attempt!==authRefreshVersion)return;if(await restoreOfflineCache(session,attempt))render();else if(attempt===authRefreshVersion){clearAccountRecords();state.offline=false;state.profile=null;render();}}catch{if(attempt===authRefreshVersion){clearAccountRecords();state.offline=false;state.profile=null;render();}}
  }
 }
 
@@ -2023,7 +2027,7 @@ async function syncOfflineSales(){
 }
 function checkoutPage(){let total=state.cart.reduce((s,x)=>s+Number(productBy(x.id)?.selling_price||0)*x.qty,0);return `<div class="grid2"><section class="panel"><div class="sectiontop lookup-title"><h2>Choose products</h2>${savedScansButton()}</div><p class="saved-scan-feedback" data-scan-feedback role="status" ${scanSavedMessage?'':'hidden'}>${html(scanSavedMessage)}</p><div class="field"><label for="scanInput">Barcode or product search</label><input id="scanInput" class="searchinput" value="${html(state.search)}" placeholder="Scan product or type name..."/></div><div class="actions"><button class="btn outline" id="cameraScan">Scan barcode</button></div><div class="divider"></div><div id="lookupMatches">${searchProducts().map(p=>`<div class="cartline"><div><b>${html(p.name)}</b><br><span class="muted">${html(p.sku)}</span></div><div class="actions"><b>${peso(p.selling_price)}</b><button class="btn light small" data-addcart="${p.id}">+ Add</button></div></div>`).join('')||empty('No products','Create or search products first.')}</div></section><section class="panel"><div class="sectiontop"><h2>Current cart</h2><span class="tag">${state.cart.reduce((s,x)=>s+x.qty,0)} pcs</span></div>${state.cart.map(x=>{let p=productBy(x.id);return p?`<div class="cartline"><div><b>${html(p.name)}</b><br><span class="muted">${peso(p.selling_price)} each</span></div><div class="qtyrow"><button data-cartminus="${x.id}">−</button><b>${x.qty}</b><button data-cartplus="${x.id}">+</button></div></div>`:''}).join('')||empty('Cart is empty','Add products to start a checkout.')}<div class="total"><span>Total</span><span>${peso(total)}</span></div><form id="checkoutForm"><div class="field"><label>Payment method</label><select name="method" id="paymentMethod"><option value="cash">Cash</option><option value="gcash">GCash — manually confirmed</option></select></div><div class="field"><label>Cash received (₱)</label><input type="number" step="0.01" min="0" name="received" value="${total.toFixed(2)}" required/></div><button class="btn" style="width:100%" ${state.cart.length?'':'disabled'}>✓ Complete sale & deduct stock</button></form><p class="hints" style="margin-top:12px">Online sales are atomic. Offline cash sales require confirmed payment and idempotent server validation.</p>${offlineSalesPanel()}</section></div>`}
 function profilePage(){return `<div class="profile-layout profile-v5"><section class="panel profile-main"><div class="profile-hero"><div class="profile-avatar">${avatarMarkup()}</div><div><strong>${html(state.profile.full_name)}</strong><small>${html(state.user?.email||'')}</small><span class="tag">${owner()?'Owner':'Staff'}</span></div><label class="btn light small profile-photo-btn">Change photo<input id="avatarUpload" type="file" accept="image/jpeg,image/png,image/webp" hidden/></label></div><form id="updateProfileForm" class="profile-form"><div class="field"><label>Display name</label><input name="full_name" required minlength="2" maxlength="80" autocomplete="name" value="${html(state.profile.full_name||'')}"/></div><div class="field"><label>Bio</label><textarea name="bio" maxlength="280" rows="3" placeholder="About me">${html(state.profile.bio||'')}</textarea></div><div class="field"><label>Contact number</label><input type="tel" name="phone" maxlength="30" autocomplete="tel" value="${html(state.profile.phone||'')}" placeholder="Optional"/></div><div class="profile-actions"><button type="submit" class="btn">Save changes</button></div></form>${owner()?`<section class="profile-chatgpt-integration" id="chatgptIntegration" aria-label="ChatGPT plan connection"><div class="profile-chatgpt-header"><span class="profile-chatgpt-mark">✦</span><div><strong>ChatGPT plan integration</strong><small id="chatgptConnectionStatus" role="status">Not connected · Awaiting OpenAI approval</small></div></div><p>Optional ChatGPT plan-powered product assistance, using your own authorization. The free camera scanner, OCR and public search stay available.</p><div class="profile-chatgpt-actions"><a class="btn outline small" href="https://openai.com/form/sign-in-with-chatgpt-interest/" target="_blank" rel="noopener noreferrer">Request OpenAI access</a><a class="profile-chatgpt-learn" href="https://developers.openai.com/siwc/website" target="_blank" rel="noopener noreferrer">Integration requirements</a></div><small>ChatGPT is not connected yet. No API key, password, or payment details are requested here.</small></section>`:''}<div class="profile-security"><div><strong>Account access</strong><span>Sign out on this device when you finish your shift.</span></div><button type="button" id="profileLogout" class="btn outline profile-logout-bottom">${uiIcon('logout')} Log out</button></div></section></div>`}
-function pageBody(){if(state.offline&&state.page==='gcash')return gcashPage(false,selectedWorkspace());if(state.offline&&owner()&&state.page==='sales')return offlineReportPage();if(state.offline&&owner()&&state.page==='smart')return '<div class="smart-grid">'+bakeryPlannerMarkup()+bakeryJournalMarkup()+'</div>';if(state.offline&&owner()&&['inventory','products','pricing','suppliers','compare'].includes(state.page))return offlineOwnerView()+(state.page==='inventory'?stockCountPanel():'');if(state.offline&&state.page==='receipts'&&owner())return offlineReceiptsPage();switch(state.page){case'gcash':return gcashPage(owner(),selectedWorkspace());case'discoveries':return discoveriesPage();case'admin':return adminDashboard();case'dashboard':return ownerDashboard();case'smart':return owner()?smartOperationsPage():lookupPage();case'products':return productsPage();case'catalog':return catalogPage();case'suppliers':return suppliersPage();case'receipts':return receiptsPage();case'pricing':return pricingPage();case'inventory':return inventoryPage()+stockCountPanel();case'compare':return comparePage();case'sales':return salesPage();case'lookup':return lookupPage();case'checkout':return checkoutPage();case'transactions':return transactionsPage();case'team':return teamPage();case'profile':return profilePage();default:return owner()?selectedWorkspace()==='admin'?adminDashboard():ownerDashboard():lookupPage()}}
+function pageBody(){if(state.offline&&state.page==='gcash')return gcashPage(owner(),selectedWorkspace(),true);if(state.offline&&owner()&&state.page==='products')return '<div class="notice">Saved catalog · Read-only · Prices last synced '+html(state.cacheAsOf?new Date(state.cacheAsOf).toLocaleString('en-PH'):'unknown')+'</div>'+catalogPage();if(state.offline&&owner()&&state.page==='sales')return offlineReportPage();if(state.offline&&owner()&&state.page==='smart')return '<div class="smart-grid">'+bakeryPlannerMarkup()+bakeryJournalMarkup()+'</div>';if(state.offline&&owner()&&['inventory','products','pricing','suppliers','compare'].includes(state.page))return offlineOwnerView()+(state.page==='inventory'?stockCountPanel():'');if(state.offline&&state.page==='receipts'&&owner())return offlineReceiptsPage();switch(state.page){case'gcash':return gcashPage(owner(),selectedWorkspace());case'discoveries':return discoveriesPage();case'admin':return adminDashboard();case'dashboard':return ownerDashboard();case'smart':return owner()?smartOperationsPage():lookupPage();case'products':return productsPage();case'catalog':return catalogPage();case'suppliers':return suppliersPage();case'receipts':return receiptsPage();case'pricing':return pricingPage();case'inventory':return inventoryPage()+stockCountPanel();case'compare':return comparePage();case'sales':return salesPage();case'lookup':return lookupPage();case'checkout':return checkoutPage();case'transactions':return transactionsPage();case'team':return teamPage();case'profile':return profilePage();default:return owner()?selectedWorkspace()==='admin'?adminDashboard():ownerDashboard():lookupPage()}}
 
 
 function discoveryPhoto(p,size='review'){
@@ -2204,6 +2208,7 @@ let lastRenderedPage=null,lastNavScrollTop=0,lastSidebarScrollTop=0;
 function render(){
  const appRoot=document.querySelector('#app');if(!appRoot)return;
  if(state.profile&&!owner()&&['admin','dashboard'].includes(state.page))state.page='lookup';
+ if(state.profile&&state.user?.id&&allowedOfflinePage(state.page,owner()))rememberOfflinePage(state.user.id,state.page);
  const samePage=lastRenderedPage===state.page,oldY=window.scrollY;
  const oldNav=$('#mainSidebar .nav'),oldSidebar=$('#mainSidebar');
  if(oldNav)lastNavScrollTop=oldNav.scrollTop;
@@ -2222,7 +2227,7 @@ function render(){
  const newNav=$('#mainSidebar .nav'),newSidebar=$('#mainSidebar');
  if(newNav)newNav.scrollTop=lastNavScrollTop;
  if(newSidebar)newSidebar.scrollTop=lastSidebarScrollTop;
- bind();bindOfflineReadiness();bindBakeryPlanner();bindStockCountPanel();if(owner())void bindBakeryJournal({db,uid:state.user.id,isActive:uid=>state.user?.id===uid&&owner(),isOnline:()=>!state.offline&&navigator.onLine,products:state.products.filter(p=>p.active!==false&&/ingredients|rice & grains|dairy & chilled|eggs & fresh/i.test(categoryOf(p))).map(p=>({name:p.name,pack:p.pack_size||p.unit||'',stock:state.stock.some(s=>s.product_id===p.id)?stockOf(p.id):null,cost:state.costs.some(s=>s.product_id===p.id)?costOf(p.id):null})),notify:warn});document.querySelectorAll('[data-workspace-switch]').forEach(b=>b.onclick=switchWorkspace);if(owner()&&state.page==='dashboard'&&selectedWorkspace()==='owner'){const uid=state.user?.id;void mountGCashOverview(db,()=>owner()&&state.user?.id===uid&&state.page==='dashboard'&&selectedWorkspace()==='owner'&&!state.offline);}observeCatalogPhotos();savedBarcodeScans.mount();if(state.page==='gcash'&&state.profile)mountGCash({db,isOwner:owner()&&!state.offline,userId:state.user.id,workspace:selectedWorkspace(),offline:state.offline});
+ bind();bindOfflineReadiness();bindBakeryPlanner();bindStockCountPanel();if(owner())void bindBakeryJournal({db,uid:state.user.id,isActive:uid=>state.user?.id===uid&&owner(),isOnline:()=>!state.offline&&navigator.onLine,products:state.products.filter(p=>p.active!==false&&/ingredients|rice & grains|dairy & chilled|eggs & fresh/i.test(categoryOf(p))).map(p=>({name:p.name,pack:p.pack_size||p.unit||'',stock:state.stock.some(s=>s.product_id===p.id)?stockOf(p.id):null,cost:state.costs.some(s=>s.product_id===p.id)?costOf(p.id):null})),notify:warn});document.querySelectorAll('[data-workspace-switch]').forEach(b=>b.onclick=switchWorkspace);if(owner()&&state.page==='dashboard'&&selectedWorkspace()==='owner'){const uid=state.user?.id;void mountGCashOverview(db,()=>owner()&&state.user?.id===uid&&state.page==='dashboard'&&selectedWorkspace()==='owner'&&!state.offline);}observeCatalogPhotos();savedBarcodeScans.mount();if(state.page==='gcash'&&state.profile)mountGCash({db,isOwner:owner(),userId:state.user.id,workspace:selectedWorkspace(),offline:state.offline});
  if(state.profile&&!$('#editExistingProduct')){
   const newY=samePage?oldY:0;
   requestAnimationFrame(()=>{if(!$('#editExistingProduct'))
@@ -2237,7 +2242,7 @@ let receiptSyncBusy=false;
 function offlineReadinessMarkup(){return state.profile?'<details class="panel" id="offlineReadiness" '+(state.offline||!navigator.onLine||state.page==='profile'?'':'hidden ')+'style="padding:10px 14px;margin-bottom:12px'+(state.offline||!navigator.onLine||state.page==='profile'?'':';display:none')+'"><summary style="cursor:pointer;font-weight:600">'+(state.offline?'Offline mode':'Offline readiness')+' · <span id="offlineReadySummary">Checking local records</span></summary><div id="offlineReadyDetails" aria-live="polite"></div><button type="button" class="btn outline small" id="prepareOffline" '+(state.offline?'disabled':'')+'>Prepare offline resources</button></details>':''}
 let refreshOfflineReadiness=async()=>{},offlinePrepareTimer=null,offlineEngineState={barcode:false,ocr:false};
 function scheduleOfflinePreparation(){if(offlinePrepareTimer||state.offline||!navigator.onLine||navigator.connection?.saveData||!navigator.serviceWorker?.controller)return;offlinePrepareTimer=setTimeout(async()=>{offlinePrepareTimer=null;if(state.offline||!state.profile||!navigator.onLine||state.busy||state.page==='gcash'||document.visibilityState!=='visible'||document.querySelector('dialog[open],.modalcover'))return;await runOfflinePreparation(false)},6000);}
-async function runOfflinePreparation(manual){if(state.offline||!navigator.onLine)return;const uid=state.user?.id;precacheProductImages(state.products,state.productPhotos,db);offlineEngineState=manual?await prepareLocalEngines(warmOfflineBarcodeReader,warmReceiptReader,{manual:true}):{...offlineEngineState,barcode:await warmOfflineBarcodeReader()};if(uid===state.user?.id){if(manual)warn((offlineEngineState.barcode?'Barcode reader checked. ':'Barcode reader not ready. ')+(offlineEngineState.ocr?'Receipt recognition checked. ':'Receipt OCR not ready. ')+'Offline operation still depends on retained browser resources.',offlineEngineState.barcode&&offlineEngineState.ocr);void refreshOfflineReadiness()}}
+async function runOfflinePreparation(manual){if(state.offline||!navigator.onLine)return;const uid=state.user?.id;precacheProductImages(state.products,state.productPhotos,db);offlineEngineState=await prepareLocalEngines(warmOfflineBarcodeReader,warmReceiptReader,{manual});if(uid===state.user?.id){if(manual)warn((offlineEngineState.barcode?'Barcode reader checked. ':'Barcode reader not ready. ')+(offlineEngineState.ocr?'Receipt recognition checked. ':'Receipt OCR not ready. ')+'Offline operation still depends on retained browser resources.',offlineEngineState.barcode&&offlineEngineState.ocr);void refreshOfflineReadiness()}}
 async function syncOfflineEstimates(){if(!state.profile||state.offline||!navigator.onLine)return;const uid=state.user?.id;if(!uid)return;try{const posted=await syncEstimateDrafts(db,uid,()=>state.user?.id===uid&&Boolean(state.profile)&&!state.offline&&navigator.onLine);if(posted&&state.user?.id===uid)warn(posted+' saved estimate(s) sent for Owner approval.',true);}catch(e){console.warn('Pending estimates retained',e?.message)}finally{void refreshOfflineReadiness()}}
 function bindOfflineReadiness(){
  const host=$('#offlineReadiness');if(!host)return;const uid=state.user?.id;
@@ -2253,10 +2258,10 @@ function bindOfflineReadiness(){
    const drafts=owner()?await readReceipts(uid):[];const estimates=await listEstimateDrafts(uid);const counts=owner()?await listStockCounts(uid):[];
    const storage=await navigator.storage?.persisted?.().catch(()=>false);
    if(!host.isConnected||uid!==state.user?.id)return;
-   const pending=offlineSales().length+drafts.length+estimates.length+counts.length;
+   const gcashDrafts=await listGCashDrafts(uid).catch(()=>[]);if(!host.isConnected||uid!==state.user?.id)return;const pending=offlineSales().length+drafts.length+estimates.length+counts.length+gcashDrafts.length;
    setVisibility(pending);
    $('#offlineReadySummary').textContent=count.products+' products · '+pending+' pending';
-   $('#offlineReadyDetails').innerHTML='<p class="muted">Catalog: '+count.products+' · Approved prices: '+count.prices+' · Verified barcodes: '+count.barcodes+' · Cached image responses: '+count.images+'/'+count.products+' · Pending cash sales: '+offlineSales().length+' · Pending supplier drafts: '+drafts.length+' · Pending estimates: '+estimates.length+' · Pending stock counts: '+counts.length+'</p><p class="muted">Persistent catalog: '+(durable?'saved':'not confirmed')+' · Barcode engine: '+(offlineEngineState.barcode?'checked this session':'not checked')+' · Receipt OCR: '+(offlineEngineState.ocr?'checked this session':'not checked')+'</p>'+(owner()?'<p class="muted">Catalog audit: '+health.missingPhoto+' missing image URL · '+health.missingBrand+' missing brand · '+health.missingPack+' missing size · '+health.missingBarcode+' missing/invalid barcode · '+health.duplicateGroups+' repeated GTIN group(s). Review before merging.</p>':'')+'<p class="muted">Browser storage: '+(storage?'persistent granted':'may be cleared')+' · Photos and prices may be incomplete or outdated. Live GCash verification requires internet.</p>';
+   $('#offlineReadyDetails').innerHTML='<p class="muted">Catalog: '+count.products+' · Approved prices: '+count.prices+' · Verified barcodes: '+count.barcodes+' · Cached image responses: '+count.images+'/'+count.products+' · Pending cash sales: '+offlineSales().length+' · Pending supplier drafts: '+drafts.length+' · GCash drafts: '+gcashDrafts.length+' · Pending estimates: '+estimates.length+' · Pending stock counts: '+counts.length+'</p><p class="muted">Persistent catalog: '+(durable?'saved':'not confirmed')+' · Barcode engine: '+(offlineEngineState.barcode?'checked this session':'not checked')+' · Receipt OCR: '+(offlineEngineState.ocr?'checked this session':'not checked')+'</p>'+(owner()?'<p class="muted">Catalog audit: '+health.missingPhoto+' missing image URL · '+health.missingBrand+' missing brand · '+health.missingPack+' missing size · '+health.missingBarcode+' missing/invalid barcode · '+health.duplicateGroups+' repeated GTIN group(s). Review before merging.</p>':'')+'<p class="muted">Browser storage: '+(storage?'persistent granted':'may be cleared')+' · Photos and prices may be incomplete or outdated. Live GCash verification requires internet.</p>';
   }catch{if(host.isConnected){setVisibility(0,true);$('#offlineReadySummary').textContent='Local storage unavailable';}}
  };
  refreshOfflineReadiness=update;void update();host.addEventListener('toggle',()=>{if(host.open)void update()});
@@ -3096,7 +3101,7 @@ function bindProductActions(){
 }
 function bindStaffCatalogMore(){bindCatalogRails();}
 
-function bind(){document.querySelectorAll('#logout,.logoutbtn,#profileLogout').forEach(logout=>logout.onclick=async()=>{const userId=state.user?.id;if(offlineCheckoutBusy||receiptSyncBusy||stockCountSyncBusy)return warn('Synchronization in progress. Try signing out afterward.');if(userId){try{if(offlineSales().length||(await listEstimateDrafts(userId)).length||(owner()&&((await readReceipts(userId)).length||(await listStockCounts(userId)).length))){if(!confirm('Unsynchronized records are still on this device. They will not be erased. Sign in with the same account online to resume. Sign out?'))return;}}catch{if(!confirm('Local queue could not be checked. Sign out anyway?'))return;}}authRefreshVersion++;await db.auth.signOut();clearAccountRecords();if(userId)await clearCatalogSnapshot(userId);state.user=null;state.profile=null;state.cart=[];state.offline=false;render()});$('#loginform')?.addEventListener('submit',e=>{e.preventDefault();task(async()=>{let x=form(e.currentTarget);let{error}=await db.auth.signInWithPassword({email:x.email,password:x.password});if(error)throw error;await refreshAuth()})});
+function bind(){document.querySelectorAll('#logout,.logoutbtn,#profileLogout').forEach(logout=>logout.onclick=async()=>{const userId=state.user?.id;if(offlineCheckoutBusy||receiptSyncBusy||stockCountSyncBusy)return warn('Synchronization in progress. Try signing out afterward.');if(userId){try{if(offlineSales().length||(await listEstimateDrafts(userId)).length||(owner()&&((await readReceipts(userId)).length||(await listStockCounts(userId)).length))){if(!confirm('Unsynchronized records are still on this device. They will not be erased. Sign in with the same account online to resume. Sign out?'))return;}}catch{if(!confirm('Local queue could not be checked. Sign out anyway?'))return;}}authRefreshVersion++;forgetOfflineAccount();await db.auth.signOut({scope:'local'}).catch(()=>{});clearAccountRecords();if(userId)await clearCatalogSnapshot(userId);state.user=null;state.profile=null;state.cart=[];state.offline=false;render()});$('#loginform')?.addEventListener('submit',e=>{e.preventDefault();task(async()=>{let x=form(e.currentTarget);let{error}=await db.auth.signInWithPassword({email:x.email,password:x.password});if(error)throw error;await refreshAuth()})});
 document.querySelectorAll('[data-authtab]').forEach(b=>b.onclick=()=>{state.authTab=b.dataset.authtab;state.authMessage='';render()});
  document.querySelectorAll('[data-activate]').forEach(b=>b.onclick=()=>{state.activateType=b.dataset.activate;render()});
 
@@ -3398,7 +3403,7 @@ function discardInterruptedReceipt(){interruptedReceipt=null;clearTimeout(receip
 window.addEventListener('pagehide',discardInterruptedReceipt);
 window.addEventListener('offline',()=>{
  if(!state.profile)return;
- clearTimeout(onlineTimer);onlineController?.abort();
+ void db?.auth.stopAutoRefresh?.();clearTimeout(onlineTimer);onlineController?.abort();
  const wasReceipt=['gcash','receipts'].includes(state.page);
  if(state.page==='receipts'&&owner()&&!state.busy){const el=$('#addReceipt');if(el&&el.elements.supplier_id.value&&el.elements.purchased_on.value){const values=form(el),file=el.elements.cameraReceipt.files[0]||el.elements.receipt.files[0];if(file||values.invoice_no)void (async()=>{try{if(file)checkReceiptSize(file);const uid=state.user.id,id=await supplierDraftId(uid,values,file);await queueReceipt(uid,{id,values:{supplier_id:values.supplier_id,purchased_on:values.purchased_on,invoice_no:values.invoice_no||''},file:file||null});void updateReceiptQueue();}catch{warn('Could not preserve interrupted receipt. Keep the original.');}})();}}
  if(state.page==='gcash'){
@@ -3415,6 +3420,7 @@ window.addEventListener('offline',()=>{
  if(wasReceipt)warn(state.page==='gcash'?'Offline · Review and save unverified GCash drafts locally. No payment confirmed.':'Offline. Keep the original receipt and check history before retrying online.');
 });
 window.addEventListener('online',()=>{
+ void db?.auth.startAutoRefresh?.();
  if(state.offline&&state.page==='gcash'&&state.profile){discardInterruptedReceipt();const draft=captureUnverifiedDraft($('#gcVerify'));if(draft)interruptedReceipt={user:state.user.id,draft};}
  cutoutRetryAt.clear();cutoutRetryCount.clear();observeCatalogPhotos();pumpCatalogCutouts();
  if(state.profile&&state.offline)refreshAuth().then(()=>{
@@ -3432,7 +3438,7 @@ if(!configured)render();else{
  // Do not flash Sign in before a returning user is restored.
  void (async()=>{
   let session=null,fromCache=false;
-  try{const auth=await db.auth.getSession();session=auth?.data?.session||null;
+  try{if(!navigator.onLine&&offlineAccount())session={user:{id:offlineAccount()}};else{const auth=await db.auth.getSession();session=auth?.data?.session||null;}
    if(session?.user)fromCache=await restoreOfflineCache(session);
   }catch{}
   if(fromCache)render();
@@ -3441,7 +3447,7 @@ if(!configured)render();else{
    // static boot screen until the server verifies their active account.
    state.user=session.user;
   }else{render();void refreshSetupState();}
-  void refreshAuth();
+  if(navigator.onLine||!fromCache)void refreshAuth();
  })();
  db.auth.onAuthStateChange((event)=>{
   if(event!=='SIGNED_OUT')return;
@@ -3461,3 +3467,5 @@ if(!configured)render();else{
 
 // The Staff approval queue and navigation count are refreshed independently.
 
+
+if('serviceWorker' in navigator){navigator.serviceWorker.ready.then(()=>{if(state.profile&&!state.offline){precacheProductImages(state.products,state.productPhotos,db);scheduleOfflinePreparation();}}).catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(state.profile&&!state.offline){precacheProductImages(state.products,state.productPhotos,db);scheduleOfflinePreparation();}});}
