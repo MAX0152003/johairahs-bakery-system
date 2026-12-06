@@ -31,22 +31,48 @@ async function visual(tf,file,candidates){
  const results=await pipe(image,labels);const map=new Map(results.map(r=>[r.label,r.score]));
  return {suggestions:normalizeSuggestions(candidates.map(c=>({id:c.id,score:map.get(c.label)})),candidates)};}finally{await pipe.dispose()}
 }
-async function segment(tf,file){
- const im=await pixels(file,960),image=new tf.RawImage(im.data.data,im.w,im.h,4).rgb();
- const model=await tf.AutoModel.from_pretrained('onnx-community/BiRefNet_lite-ONNX',{...opts,revision:'de15b22'});
- try{const proc=await tf.AutoProcessor.from_pretrained('onnx-community/BiRefNet_lite-ONNX',{revision:'de15b22',progress_callback:progress});const {pixel_values}=await proc(image);
- const result=await model({input_image:pixel_values});const tensor=result.output_image;if(!tensor)throw Error('Model mask unavailable');
- const mask=await tf.RawImage.fromTensor(tensor[0].sigmoid().mul(255).to('uint8')).resize(im.w,im.h);
- const output=new Uint8ClampedArray(im.data.data);for(let i=0;i<im.w*im.h;i++)output[i*4+3]=Math.min(output[i*4+3],mask.data[i*mask.channels]);
- if(!validateCutout(im.data.data,output))throw Error('Unsafe or empty mask. Keep the original.');
- im.ctx.putImageData(new ImageData(output,im.w,im.h),0,0);
- return {blob:await im.canvas.convertToBlob({type:'image/png'})};
- }finally{await model.dispose()}
+// rembg's U2NETP preprocessing: ImageNet normalization, 320x320,
+ // max-RGB normalization, first output's min-max normalized alpha.
+const u2netUrl='https://huggingface.co/tomjackson2023/rembg/resolve/cd3a3d6767a7859efea31ef0f2f373582cf06d82/u2netp.onnx';
+const u2netHash='309c8469258dda742793dce0ebea8e6dd393174f89934733ecc8b14c76f4ddd8';
+async function checkedWeights(useCache){
+ const storage=useCache&&typeof caches!=='undefined'?await caches.open('johairahs-public-ai-models-v1').catch(()=>null):null;
+ let response=await storage?.match(u2netUrl);if(!response){response=await fetch(u2netUrl,{credentials:'omit'});if(!response.ok)throw Error('U²-Net-p weights unavailable');}
+ const bytes=await response.arrayBuffer();if(bytes.byteLength>6000000||bytes.byteLength<1000000)throw Error('Unexpected model size');
+ const hash=[...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))].map(v=>v.toString(16).padStart(2,'0')).join('');
+ if(hash!==u2netHash){await storage?.delete(u2netUrl);throw Error('Model checksum failed');}
+ if(storage)try{await storage.put(u2netUrl,new Response(bytes,{headers:{'Content-Type':'application/octet-stream'}}))}catch{}
+ return bytes;
+}
+async function segment(file,useCache){
+ const ort=await import('https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort.min.mjs');
+ ort.env.wasm.numThreads=1;ort.env.wasm.proxy=false;ort.env.wasm.wasmPaths='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/';
+ const im=await pixels(file,960),c=new OffscreenCanvas(320,320),ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(im.canvas,0,0,320,320);
+ const src=ctx.getImageData(0,0,320,320).data,N=320*320,values=new Float32Array(N*3);let peak=1;
+ for(let i=0;i<N;i++)peak=Math.max(peak,src[i*4],src[i*4+1],src[i*4+2]);
+ const means=[.485,.456,.406],std=[.229,.224,.225];
+ for(let ch=0;ch<3;ch++)for(let i=0;i<N;i++)values[ch*N+i]=(src[i*4+ch]/peak-means[ch])/std[ch];
+ const session=await ort.InferenceSession.create(await checkedWeights(useCache),{executionProviders:['wasm'],graphOptimizationLevel:'all'});
+ let output;
+ try{
+  const result=await session.run({[session.inputNames[0]]:new ort.Tensor('float32',values,[1,3,320,320])});
+  output=result[session.outputNames[0]];
+  if(!output||output.data.length!==N)throw Error('Unexpected mask shape');
+  let lo=Infinity,hi=-Infinity;for(const v of output.data){if(!Number.isFinite(v))throw Error('Invalid mask');lo=Math.min(lo,v);hi=Math.max(hi,v);}
+  if(hi-lo<.01)throw Error('No reliable foreground mask');
+  const mask=ctx.createImageData(320,320);for(let i=0;i<N;i++){const v=Math.round((output.data[i]-lo)/(hi-lo)*255);mask.data.set([v,v,v,255],i*4);}
+  ctx.putImageData(mask,0,0);
+  const large=new OffscreenCanvas(im.w,im.h),lc=large.getContext('2d',{willReadFrequently:true});lc.drawImage(c,0,0,im.w,im.h);const alpha=lc.getImageData(0,0,im.w,im.h).data;
+  const data=new Uint8ClampedArray(im.data.data);let removed=0;for(let i=0;i<data.length;i+=4){const old=data[i+3];data[i+3]=Math.min(old,alpha[i]);if(old>127&&data[i+3]<128)removed++;}
+  if(!removed||!validateCutout(im.data.data,data))throw Error('Unsafe or ineffective mask. Keep the original.');
+  im.ctx.putImageData(new ImageData(data,im.w,im.h),0,0);return {blob:await im.canvas.convertToBlob({type:'image/png'})};
+ }finally{await session.release()}
 }
 self.onmessage=async({data})=>{
  try{let result;
   if(data.engine==='cv')result=await cvAnalysis(data.file);
-  else{const tf=await transformers(data.cache);if(data.engine==='text')result=await semantic(tf,data.query,data.candidates);else if(data.engine==='vision')result=await visual(tf,data.file,data.candidates);else if(data.engine==='segment')result=await segment(tf,data.file);else throw Error('Unknown model');}
+  else if(data.engine==='segment')result=await segment(data.file,data.cache);
+  else{const tf=await transformers(data.cache);if(data.engine==='text')result=await semantic(tf,data.query,data.candidates);else if(data.engine==='vision')result=await visual(tf,data.file,data.candidates);else throw Error('Unknown model');}
   self.postMessage({result});
  }catch(e){self.postMessage({error:String(e?.message||e).slice(0,250)})}
 };

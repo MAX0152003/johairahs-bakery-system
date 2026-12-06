@@ -148,7 +148,7 @@ self.addEventListener('fetch',event=>{
  }
  // Cache public ESM modules after the first online visit; no Auth, API, or account data is cached by the service worker.
  const publicOcrAsset=url.hostname==='cdn.jsdelivr.net'&&/^\/npm\/(?:tesseract\.js@6\.0\.1\/dist\/|tesseract\.js-core@6\.0\.0\/|@tesseract\.js-data\/eng@1\.0\.0\/)/.test(url.pathname);
- const publicAiRuntime=url.hostname==='cdn.jsdelivr.net'&&/^\/npm\/@huggingface\/transformers@3\.8\.1\/dist\/[a-zA-Z0-9_.-]+\.(?:js|mjs|wasm)$/.test(url.pathname);
+ const publicAiRuntime=url.hostname==='cdn.jsdelivr.net'&&/^\/npm\/(?:@huggingface\/transformers@3\.8\.1|onnxruntime-web@1\.22\.0)\/dist\/[a-zA-Z0-9_.-]+\.(?:js|mjs|wasm)$/.test(url.pathname);
  if((url.hostname==='esm.sh'&&(req.destination==='script'||req.destination==='worker'))||publicOcrAsset||publicAiRuntime){
   event.respondWith(caches.open(SCRIPTS).then(async cache=>{
    const cached=await cache.match(req,{ignoreVary:true});

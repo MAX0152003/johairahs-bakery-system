@@ -44,7 +44,7 @@ export function mountAdvancedAI(host,{products=[],query='',selectProduct,receipt
  const result=el('div',null,'jhb-ai-results');details.append(result);
  let url='',controller=null;
  const cleanup=()=>{if(url)URL.revokeObjectURL(url);url='';result.replaceChildren()};
- const change=()=>{const k=select.value;input.hidden=k!=='text';file.hidden=k==='text';cacheLabel.hidden=!['text','vision','segment'].includes(k);info.textContent=ENGINES[k]?.heavy?'Large model: may need hundreds of MB of storage and significant memory. Prefer desktop.':k==='text'?'Quantized MiniLM weights are about 23 MB, plus runtime.':k==='ocr'?'Extra OCR resources require internet; the normal receipt scanner is unchanged.':'OpenCV runtime downloads on first use.';};
+ const change=()=>{const k=select.value;input.hidden=k!=='text';file.hidden=k==='text';cacheLabel.hidden=!['text','vision','segment'].includes(k);info.textContent=ENGINES[k]?.heavy?'Large model: may need hundreds of MB of storage and significant memory. Prefer desktop.':k==='segment'?'U²-Net-p model is about 4.6 MB, plus runtime.':k==='text'?'Quantized MiniLM weights are about 23 MB, plus runtime.':k==='ocr'?'Extra OCR resources require internet; the normal receipt scanner is unchanged.':'OpenCV runtime downloads on first use.';};
  select.onchange=change;change();
  const row=el('div',null,'jhb-ai-actions');
  const cancel=button('Cancel',()=>controller?.abort());cancel.disabled=true;
@@ -61,14 +61,14 @@ export function mountAdvancedAI(host,{products=[],query='',selectProduct,receipt
   try{
    let out;try{if(why)throw Error(why);
     out=engine==='ocr'?await paddle(img,signal):await workerJob({engine,file:img,query:q,candidates,cache:cache.checked},p=>{if(host.isConnected)status.textContent='Loading or analyzing · '+p+'%'},signal);
-   }catch(e){if(signal.aborted)throw e;if(!['cv','segment'].includes(engine))throw e;out=await localFallback(img,engine);}
+   }catch(e){if(signal.aborted)throw e;if(!['cv','segment'].includes(engine))throw e;out=await localFallback(img,engine);out.fallbackReason=String(e?.message||e).slice(0,120);}
    if(signal.aborted||!host.isConnected)return;
    if(out.suggestions){const hits=normalizeSuggestions(out.suggestions,candidates);result.append(el('small','Suggestions only — verify exact barcode, variant and size.'));for(const hit of hits){const p=candidates.find(x=>x.id===hit.id);if(!p)continue;result.append(button(p.label,()=>selectProduct?.(p.id)));}if(!hits.length)result.append(el('p','No matching suggestions.'));}
    if(typeof out.text==='string'){const pre=el('pre',out.text||'No text recognized.');result.append(pre);}
    if(out.blob){url=URL.createObjectURL(out.blob);const preview=el('img');preview.src=url;preview.alt='Proposed product cutout';result.append(preview,el('small','Inspect the original and preview before replacing any photo.'));const a=el('a','Save preview','btn outline small');a.href=url;a.download='product-cutout.png';result.append(a);}
    if(out.quality)result.append(el('p',out.quality));
    if(Number.isFinite(out.variance))result.append(el('p','Sharpness indicator: '+out.variance.toFixed(1)+' · Edge density: '+(out.edgeRatio*100).toFixed(1)+'%. Values depend on product and image size.'));
-   status.textContent=out.local?'Advanced model unavailable — existing local analyzer used.':ENGINES[engine].label+' completed. Review the result.';
+   status.textContent=out.local?'Advanced model unavailable — existing local analyzer used. '+(out.fallbackReason||''):ENGINES[engine].label+' completed. Review the result.';
   }catch(e){if(host.isConnected)status.textContent=signal.aborted?'Canceled. Existing tools are available.':'Advanced model unavailable: '+String(e?.message||e).slice(0,150)+'. Use the normal scanner or search.';}
   finally{active=null;controller=null;run.disabled=false;cancel.disabled=true;select.disabled=false;file.disabled=false;input.disabled=false;cache.disabled=false;}
  });

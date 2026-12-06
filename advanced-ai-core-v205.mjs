@@ -1,7 +1,7 @@
 // V197–V205: public model assets, local inference, no inference API.
 export const ENGINES=Object.freeze({
  cv:{label:'OpenCV.js',purpose:'Image sharpness and foreground edges',heavy:false},
- segment:{label:'BiRefNet lite',purpose:'Background-removal preview',heavy:true},
+ segment:{label:'U²-Net-p',purpose:'Background-removal preview',heavy:false},
  ocr:{label:'PaddleOCR',purpose:'Read packaging or receipt text',heavy:false},
  vision:{label:'CLIP',purpose:'Rank catalog product descriptions against a photo',heavy:true},
  text:{label:'MiniLM',purpose:'Semantic product name suggestions',heavy:false}
