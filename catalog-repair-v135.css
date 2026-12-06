@@ -16,3 +16,7 @@
 .product-detail-dialog .current-product h2{margin:4px 0 6px!important;overflow-wrap:anywhere}
 @media(max-width:480px){.staff-catalog-page .staff-product-grid{gap:12px 10px!important}.staff-catalog-page .staff-product-grid .staff-product-tile .store-product-visual{padding:4px 4px!important}}
 @media(prefers-reduced-motion:reduce){.staff-catalog-page img.item-photo,.product-detail-dialog img{transition:none!important}}
+
+/* V151: never blend away white packaging; original colors for every alpha cutout. */
+:is(.staff-catalog-page,.catalog-owner-page) :is(.store-product-visual,.owner-product-photo) img.item-photo.photo-cutout-applied.photo-targeted-repair,.product-detail-dialog .current-product .product-display-stage img.photo-cutout-applied.photo-targeted-repair{mix-blend-mode:normal!important;filter:drop-shadow(0 7px 6px rgba(45,32,18,.16))!important}
+:is(.staff-catalog-page,.catalog-owner-page) :is(.store-product-visual,.owner-product-photo) img.item-photo:not(.photo-cutout-applied),.product-detail-dialog .current-product .product-display-stage img:is(.item-photo,.public-photo):not(.photo-cutout-applied){mix-blend-mode:normal!important;filter:none!important}

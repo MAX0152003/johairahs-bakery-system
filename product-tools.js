@@ -116,262 +116,91 @@ export async function prepareProductPhoto(file,{removeBackground=false,maxDimens
    if(!blob||blob.size>5*1024*1024)return output(true,'already-transparent');
    return {blob,transparent:true,width:cw,height:ch,reason:'already-transparent-trimmed'};
   }
-  const sampleAt=(x,y)=>{
-   const i=(Math.max(0,Math.min(h-1,y))*w+Math.max(0,Math.min(w-1,x)))*4;
-   return [px[i],px[i+1],px[i+2]];
-  };
-  const corners=[sampleAt(1,1),sampleAt(w-2,1),sampleAt(1,h-2),sampleAt(w-2,h-2)];
-  const avg=[0,1,2].map(k=>Math.round(corners.reduce((sum,c)=>sum+c[k],0)/4));
-  const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
-  if(!corners.every(c=>distance(c,avg)<19))return output(false,'mixed-background');
-  let matching=0,samples=0;
-  for(let j=0;j<36;j++){
-   const x=Math.round(j*(w-1)/35),y=Math.round(j*(h-1)/35);
-   for(const [sx,sy] of [[x,0],[x,h-1],[0,y],[w-1,y]]){
-    samples++;if(distance(sampleAt(sx,sy),avg)<22)matching++;
-   }
-  }
-  if(matching/samples<.94)return output(false,'complex-background');
-  // Remove only edge-connected pixels similar to the perimeter.
-  const mask=new Uint8Array(w*h),queue=new Int32Array(w*h);let head=0,tail=0;
-  const check=index=>{
-   if(mask[index])return;
-   const i=index*4;
-   if(Math.hypot(px[i]-avg[0],px[i+1]-avg[1],px[i+2]-avg[2])>37)return;
-   mask[index]=1;queue[tail++]=index;
-  };
-  for(let x=0;x<w;x++){check(x);check((h-1)*w+x)}
-  for(let y=0;y<h;y++){check(y*w);check(y*w+w-1)}
-  while(head<tail){
-   const i=queue[head++],x=i%w,y=(i/w)|0;
-   if(x)check(i-1);if(x<w-1)check(i+1);
-   if(y)check(i-w);if(y<h-1)check(i+w);
-  }
-  const removedRatio=tail/(w*h);
-  // Product listing images frequently put tiny sachets on a huge white
-  // 1:1 canvas. The old maximum .80 rejected precisely those photos.
-  // A small central silhouette is allowed when it is distinct from a
-  // highly uniform, edge-connected background.
-  if(removedRatio<.06||removedRatio>.985)return output(false,'low-confidence');
-  let left=w,top=h,right=-1,bottom=-1,foreground=0,centerRetained=0,centerCount=0;
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-   const i=y*w+x;
-   if(x>w*.32&&x<w*.68&&y>h*.32&&y<h*.68){centerCount++;if(!mask[i])centerRetained++}
-   if(mask[i])continue;
-   foreground++;
-   left=Math.min(left,x);right=Math.max(right,x);
-   top=Math.min(top,y);bottom=Math.max(bottom,y);
-  }
-  const productWidth=right-left+1,productHeight=bottom-top+1;
-  const coverage=foreground/(w*h);
-  const centerX=(left+right)/2/w,centerY=(top+bottom)/2/h;
-  // Keep narrow sachets AND wide horizontal toothpaste cartons. A thin,
-  // off-center watermark or isolated corner lettering is not a product.
-  if(!foreground||coverage<.012||centerRetained/Math.max(1,centerCount)<.016||
-     productWidth<w*.055||productHeight<h*.09||
-     centerX<.22||centerX>.78||centerY<.18||centerY>.82)
-   return output(false,'product-edge-uncertain');
-  // Reject when the algorithm removes a large fraction of the central area.
-  // This is important for white packaging, soap sachets and translucent bottles.
-  let innerLost=0,innerCount=0;
-  for(let y=Math.round(h*.26);y<Math.round(h*.74);y+=2){
-   for(let x=Math.round(w*.26);x<Math.round(w*.74);x+=2){
-    innerCount++;if(mask[y*w+x])innerLost++;
-   }
-  }
-  // Previously .64 rejected legitimate small centered sachets. The
-  // edge-contiguous mask still preserves white packaging by requiring a
-  // contrasting, closed central foreground component.
-  if(innerLost/innerCount>.965)return output(false,'transparent-package-risk');
-  for(let i=0;i<w*h;i++)if(mask[i])px[i*4+3]=0;
-  ctx.putImageData(data,0,0);
-  // Tight silhouette framing leaves a modest transparent margin so the
-  // actual package appears large and consistent in equal-sized catalog tiles.
-  // The original source is never overwritten or cropped in the database.
-  const pad=Math.max(4,Math.round(Math.max(productWidth,productHeight)*.06));
-  const x0=Math.max(0,left-pad),y0=Math.max(0,top-pad);
-  const x1=Math.min(w,right+pad+1),y1=Math.min(h,bottom+pad+1);
-  const outWidth=x1-x0,outHeight=y1-y0;
-  // Tiny 8g sachets can be far narrower than 90 source pixels.
-  // Returning the original canvas here restored the exact white square
-  // the customer reported. An edge-confirmed 12px foreground is valid.
-  if(outWidth<12||outHeight<12)return output(false,'foreground-too-small');
-  const trimmed=document.createElement('canvas');
-  trimmed.width=outWidth;trimmed.height=outHeight;
-  const stage=trimmed.getContext('2d');
-  if(!stage)return output(true,'uniform-edge-background');
-  stage.clearRect(0,0,outWidth,outHeight);
-  stage.drawImage(canvas,x0,y0,outWidth,outHeight,0,0,outWidth,outHeight);
+  // Use the same conservative engine as online catalog photos.
+  const corners=[[1,1],[w-2,1],[1,h-2],[w-2,h-2]].map(([x,y])=>Array.from(px.subarray((y*w+x)*4,(y*w+x)*4+3)));
+  const avg=[0,1,2].map(c=>corners.reduce((n,p)=>n+p[c],0)/4);
+  if(!corners.every(c=>Math.hypot(c[0]-avg[0],c[1]-avg[1],c[2]-avg[2])<19))return output(false,'mixed-background');
+  const result=isolateCatalogPixels(px,w,h);
+  if(!result.ok)return output(false,result.reason);
+  const trimmed=document.createElement('canvas');trimmed.width=result.width;trimmed.height=result.height;
+  const stage=trimmed.getContext('2d');if(!stage)return output(false,'canvas-unavailable');
+  const image=typeof ImageData==='function'?new ImageData(result.pixels,result.width,result.height):stage.createImageData?stage.createImageData(result.width,result.height):{data:result.pixels,width:result.width,height:result.height};
+  if(image.data!==result.pixels)image.data.set(result.pixels);
+  stage.putImageData(image,0,0);
   const blob=await new Promise(resolve=>trimmed.toBlob(resolve,'image/png'));
-  if(!blob||blob.size>5*1024*1024)return output(true,'uniform-edge-background');
-  return {blob,transparent:true,width:outWidth,height:outHeight,reason:'verified-background-removed-and-trimmed'};
+  if(!blob||blob.size>5*1024*1024)return output(false,'cutout-too-large');
+  return {blob,transparent:true,width:result.width,height:result.height,reason:'verified-background-removed-and-trimmed'};
  }finally{source.close?.()}
 }
 
-// Browser and server share the same alpha-producing pixel processor.
-export function isolateCatalogPixels(input,w,h){
- if(!Number.isInteger(w)||!Number.isInteger(h)||w<12||h<12||w*h>1500000||input.length!==w*h*4)return {ok:false};
- const pixels=new Uint8ClampedArray(input),n=w*h,edge=[];
+// V151: original-color, white-safe segmentation shared by every cutout path.
+export function whiteSafeBackgroundMask(input,w,h){
+ const n=w*h,edge=[];
  for(let x=0;x<w;x++){edge.push(x);edge.push((h-1)*w+x)}
  for(let y=1;y<h-1;y++){edge.push(y*w);edge.push(y*w+w-1)}
- const minAt=i=>Math.min(pixels[i*4],pixels[i*4+1],pixels[i*4+2]);
- const spread=i=>Math.max(pixels[i*4],pixels[i*4+1],pixels[i*4+2])-minAt(i);
- if(edge.filter(i=>pixels[i*4+3]<24).length/edge.length<.15){
-  const pale=edge.filter(i=>minAt(i)>=208&&spread(i)<=28);
-  let matches;
-  if(pale.length/edge.length>=.50){
-   const values=pale.map(minAt).sort((a,b)=>a-b),floor=Math.max(195,values[Math.floor(values.length*.25)]-22);
-   matches=i=>minAt(i)>=floor&&spread(i)<=32;
-  }else{
-   const bins=new Map();
-   for(const i of edge){const k=i*4;if(pixels[k+3]<24)continue;
-    const key=[pixels[k]>>4,pixels[k+1]>>4,pixels[k+2]>>4].join(',');
-    const bin=bins.get(key)||[0,0,0,0];bin[0]++;for(let c=0;c<3;c++)bin[c+1]+=pixels[k+c];bins.set(key,bin);
-   }
-   const best=[...bins.values()].sort((a,b)=>b[0]-a[0])[0];
-   if(!best)return {ok:false,reason:'complex-background'};
-   const color=best.slice(1).map(v=>v/best[0]);
-   const close=(i,t)=>{const k=i*4;return Math.hypot(pixels[k]-color[0],pixels[k+1]-color[1],pixels[k+2]-color[2])<=t};
-   if(edge.filter(i=>close(i,40)).length/edge.length<.65)return {ok:false,reason:'complex-background'};
-   matches=i=>close(i,42);
-  }
-  // Detect the first narrow, continuous border on each side. Stop at
-  // the first gap so a separate advertisement cannot be mistaken for it.
-  const line=(vertical,far)=>{
-   const cross=vertical?w:h,along=vertical?h:w,limit=Math.max(1,Math.floor(cross*.07));
-   let last=-1,first=-1;
-   for(let d=0;d<limit;d++){
-    const at=far?cross-1-d:d;let hits=0;
-    for(let k=0;k<along;k++){const i=vertical?k*w+at:at*w+k;if(pixels[i*4+3]>=24&&!matches(i))hits++}
-    if(hits/along>.76){if(first<0)first=d;last=d}
-    else if(first>=0)break;
-   }
-   return first>=0&&last-first+1<=Math.max(3,cross*.025)?last+1:0;
-  };
-  const frame=[line(true,false),line(true,true),line(false,false),line(false,true)];
-  const visited=new Uint8Array(n),queue=new Int32Array(n);let head=0,tail=0;
-  const visit=i=>{
-   if(visited[i]||(pixels[i*4+3]>=24&&!matches(i)))return;
-   visited[i]=1;queue[tail++]=i;
-  };
-  if(frame.every(Boolean)){
-   const [l,r,t,b]=frame;
-   for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(x<l||x>=w-r||y<t||y>=h-b)pixels[(y*w+x)*4+3]=0;
-  }
-  for(const i of edge)visit(i);
-  while(head<tail){
-   const i=queue[head++],x=i%w,y=(i/w)|0;
-   if(x>0)visit(i-1);if(x<w-1)visit(i+1);
-   if(y>0)visit(i-w);if(y<h-1)visit(i+w);
-  }
-  if(tail/n<.045||tail/n>.988)return {ok:false,reason:'uncertain-background'};
-  for(let i=0;i<n;i++)if(visited[i])pixels[i*4+3]=0;
+ // A lowered-exposure, contrast-expanded lookup table is used ONLY for
+ // segmentation. No RGB values from this analysis are exported.
+ const tone=Uint8Array.from({length:256},(_,v)=>Math.round(225*Math.pow(v/255,1.42)));
+ const sample=edge.filter(i=>input[i*4+3]>=224);
+ if(sample.length<edge.length*.86)return {ok:false,reason:'mixed-alpha-background'};
+ const median=values=>{values.sort((a,b)=>a-b);return values[Math.floor(values.length/2)]};
+ const base=[0,1,2].map(c=>median(sample.map(i=>input[i*4+c])));
+ const distance=(i,color)=>{const k=i*4;return Math.max(...[0,1,2].map(c=>Math.abs(input[k+c]-color[c])))};
+ const bins=new Map();
+ for(const i of sample){const k=i*4;if(distance(i,base)>28)continue;
+  const key=[input[k]>>2,input[k+1]>>2,input[k+2]>>2].join(':');
+  const b=bins.get(key)||[0,0,0,0];b[0]++;for(let c=0;c<3;c++)b[c+1]+=input[k+c];bins.set(key,b);
  }
- // Rank connected silhouettes, excluding detached badges and thin frames.
- const labels=new Int32Array(n),queue=new Int32Array(n),parts=[];
- for(let start=0;start<n;start++){
-  if(labels[start]||pixels[start*4+3]<32)continue;
-  const id=parts.length+1;let head=0,tail=0,l=w,t=h,r=-1,b=-1,central=0;
-  const visit=i=>{if(!labels[i]&&pixels[i*4+3]>=32){labels[i]=id;queue[tail++]=i}};
-  visit(start);
-  while(head<tail){
-   const i=queue[head++],x=i%w,y=(i/w)|0;
-   l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y);
-   if(x>w*.12&&x<w*.88&&y>h*.12&&y<h*.88)central++;
-   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if((dx||dy)&&x+dx>=0&&x+dx<w&&y+dy>=0&&y+dy<h)visit(i+dy*w+dx);
-  }
-  const pw=r-l+1,ph=b-t+1,fill=tail/(pw*ph);
-  const frame=(pw>w*.70&&ph>h*.70&&fill<.15);
-  const strip=(pw>ph*9&&ph<h*.12)||(ph>pw*9&&pw<w*.12);
-  const score=frame||strip?0:tail*(.5+.5*central/tail)*Math.min(1,fill/.32);
-  parts.push({id,l,t,r,b,pw,ph,area:tail,central,score});
+ const colors=[base,...[...bins.values()].filter(b=>b[0]>=Math.max(6,edge.length*.025)).sort((a,b)=>b[0]-a[0]).slice(0,10).map(b=>b.slice(1).map(v=>Math.round(v/b[0])))];
+ const bgDistance=i=>{const k=i*4;let min=255;
+  for(const c of colors){const d=Math.max(Math.abs(tone[input[k]]-tone[c[0]]),Math.abs(tone[input[k+1]]-tone[c[1]]),Math.abs(tone[input[k+2]]-tone[c[2]]),distance(i,c));
+   if(d<min)min=d;if(min===0)break;
+  }return min;
+ };
+ const noise=median(sample.map(bgDistance)),limit=Math.min(8,Math.max(4,noise+3));
+ if(sample.filter(i=>bgDistance(i)<=limit).length/edge.length<.86)return {ok:false,reason:'complex-background'};
+ const allowed=new Uint8Array(n),diff=new Uint8Array(n);
+ for(let i=0;i<n;i++){diff[i]=bgDistance(i);allowed[i]=input[i*4+3]<24||diff[i]<=limit?1:0}
+ // Bridge only 1–2 px breaks between observed contour pixels. An open
+ // white label must not become connected to the exterior through a tiny gap.
+ const snapshot=allowed.slice();
+ for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
+  const i=y*w+x;if(!snapshot[i])continue;
+  if((!snapshot[i-1]&&!snapshot[i+1])||(!snapshot[i-w]&&!snapshot[i+w])||
+   (x>1&&x<w-2&&!snapshot[i-2]&&!snapshot[i+1])||
+   (y>1&&y<h-2&&!snapshot[i-2*w]&&!snapshot[i+w]))allowed[i]=0;
  }
- const ranked=parts.filter(p=>p.score>0).sort((a,b)=>b.score-a.score),main=ranked[0];
- if(!main||main.area<Math.max(50,n*.009)||main.pw<8||main.ph<8||main.central/main.area<.20)return {ok:false,reason:'uncertain-product'};
- const keep=new Set([main.id]);
- for(const p of ranked.slice(1)){
-  if(p.area<Math.max(32,main.area*.045))continue;
-  const overlapX=Math.max(0,Math.min(p.r,main.r)-Math.max(p.l,main.l)+1);
-  const gapY=Math.max(0,p.t-main.b-1,main.t-p.b-1);
-  if(p.b<main.t&&overlapX>=Math.min(p.pw,main.pw)*.75&&p.pw<=main.pw*1.12&&gapY<=Math.max(3,main.ph*.055)&&p.area<main.area*.40){keep.add(p.id);continue}
-  if(p.score>main.score*.70)return {ok:false,reason:'multiple-products'};
- }
- let left=w,top=h,right=-1,bottom=-1;
- for(let i=0;i<n;i++){
-  if(!keep.has(labels[i])){pixels[i*4+3]=0;continue}
-  const x=i%w,y=(i/w)|0;
-  left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);
- }
- const pw=right-left+1,ph=bottom-top+1;
- if(pw>=w*.98&&ph>=h*.98&&main.area/n>.90)return {ok:false,reason:'opaque-card'};
- const pad=Math.max(2,Math.round(Math.max(pw,ph)*.025)),x=Math.max(0,left-pad),y=Math.max(0,top-pad);
- const width=Math.min(w,right+pad+1)-x,height=Math.min(h,bottom+pad+1)-y;
- const out=new Uint8ClampedArray(width*height*4);
- for(let row=0;row<height;row++){const off=((y+row)*w+x)*4;out.set(pixels.subarray(off,off+width*4),row*width*4)}
- return {ok:true,pixels:out,width,height,reason:'transparent-trimmed'};
+ // A complete thin promotional frame can enclose the whole backdrop.
+ // Only remove a confirmed four-sided outer frame, not a product edge.
+ const line=(vertical,far)=>{
+  const cross=vertical?w:h,along=vertical?h:w,depth=Math.max(1,Math.floor(cross*.07));
+  let first=-1,last=-1;
+  for(let d=0;d<depth;d++){
+   const at=far?cross-1-d:d;let hits=0;
+   for(let k=0;k<along;k++)if(!snapshot[vertical?k*w+at:at*w+k])hits++;
+   if(hits/along>.76){if(first<0)first=d;last=d;}else if(first>=0)break;
+  }return first>=0&&last-first+1<=Math.max(3,cross*.025)?last+1:0;
+ };
+ const frame=[line(true,false),line(true,true),line(false,false),line(false,true)];
+ if(frame.every(Boolean)){const [l,r,t,b]=frame;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(x<l||x>=w-r||y<t||y>=h-b)allowed[y*w+x]=1;}
+ const mask=new Uint8Array(n),queue=new Int32Array(n);let head=0,tail=0;
+ const visit=i=>{if(allowed[i]&&!mask[i]){mask[i]=1;queue[tail++]=i;}};
+ for(const i of edge)visit(i);
+ while(head<tail){const i=queue[head++],x=i%w,y=(i/w)|0;if(x)visit(i-1);if(x<w-1)visit(i+1);if(y)visit(i-w);if(y<h-1)visit(i+w);}
+ if(tail/n<.045||tail/n>.988)return {ok:false,reason:'uncertain-background'};
+ return {ok:true,mask};
 }
-function preservePaleCatalogPixels(input,w,h){
- if(!Number.isInteger(w)||!Number.isInteger(h)||w<12||h<12||w*h>1500000||input.length!==w*h*4)return {ok:false};
- const pixels=new Uint8ClampedArray(input),n=w*h,edge=[];
- const original=new Uint8ClampedArray(input);
- const opaqueSource=(()=>{let count=0;for(let i=3;i<original.length;i+=4)if(original[i]<24)count++;return count/n<.01})();
- for(let x=0;x<w;x++){edge.push(x);edge.push((h-1)*w+x)}
- for(let y=1;y<h-1;y++){edge.push(y*w);edge.push(y*w+w-1)}
- const minAt=i=>Math.min(pixels[i*4],pixels[i*4+1],pixels[i*4+2]);
- const spread=i=>Math.max(pixels[i*4],pixels[i*4+1],pixels[i*4+2])-minAt(i);
- if(edge.filter(i=>pixels[i*4+3]<24).length/edge.length<.15){
-  const pale=edge.filter(i=>minAt(i)>=208&&spread(i)<=28);
-  let matches;
-  if(pale.length/edge.length>=.50){
-   const values=pale.map(minAt).sort((a,b)=>a-b),floor=Math.max(230,Math.min(248,values[Math.floor(values.length*.50)]-9));
-   // Pale bottle plastic and printed white labels are not background.
-   matches=i=>minAt(i)>=floor&&spread(i)<=18;
-  }else{
-   const bins=new Map();
-   for(const i of edge){const k=i*4;if(pixels[k+3]<24)continue;
-    const key=[pixels[k]>>4,pixels[k+1]>>4,pixels[k+2]>>4].join(',');
-    const bin=bins.get(key)||[0,0,0,0];bin[0]++;for(let c=0;c<3;c++)bin[c+1]+=pixels[k+c];bins.set(key,bin);
-   }
-   const best=[...bins.values()].sort((a,b)=>b[0]-a[0])[0];
-   if(!best)return {ok:false,reason:'complex-background'};
-   const color=best.slice(1).map(v=>v/best[0]);
-   const close=(i,t)=>{const k=i*4;return Math.hypot(pixels[k]-color[0],pixels[k+1]-color[1],pixels[k+2]-color[2])<=t};
-   if(edge.filter(i=>close(i,40)).length/edge.length<.65)return {ok:false,reason:'complex-background'};
-   matches=i=>close(i,42);
-  }
-  // Detect the first narrow, continuous border on each side. Stop at
-  // the first gap so a separate advertisement cannot be mistaken for it.
-  const line=(vertical,far)=>{
-   const cross=vertical?w:h,along=vertical?h:w,limit=Math.max(1,Math.floor(cross*.07));
-   let last=-1,first=-1;
-   for(let d=0;d<limit;d++){
-    const at=far?cross-1-d:d;let hits=0;
-    for(let k=0;k<along;k++){const i=vertical?k*w+at:at*w+k;if(pixels[i*4+3]>=24&&!matches(i))hits++}
-    if(hits/along>.76){if(first<0)first=d;last=d}
-    else if(first>=0)break;
-   }
-   return first>=0&&last-first+1<=Math.max(3,cross*.025)?last+1:0;
-  };
-  const frame=[line(true,false),line(true,true),line(false,false),line(false,true)];
-  const visited=new Uint8Array(n),queue=new Int32Array(n);let head=0,tail=0;
-  const visit=i=>{
-   if(visited[i]||(pixels[i*4+3]>=24&&!matches(i)))return;
-   visited[i]=1;queue[tail++]=i;
-  };
-  if(frame.every(Boolean)){
-   const [l,r,t,b]=frame;
-   for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(x<l||x>=w-r||y<t||y>=h-b)pixels[(y*w+x)*4+3]=0;
-  }
-  for(const i of edge)visit(i);
-  while(head<tail){
-   const i=queue[head++],x=i%w,y=(i/w)|0;
-   if(x>0)visit(i-1);if(x<w-1)visit(i+1);
-   if(y>0)visit(i-w);if(y<h-1)visit(i+w);
-  }
-  if(tail/n<.045||tail/n>.988)return {ok:false,reason:'uncertain-background'};
-  for(let i=0;i<n;i++)if(visited[i])pixels[i*4+3]=0;
+export function isolateCatalogPixels(input,w,h,{bundle=false}={}){
+ if(!Number.isInteger(w)||!Number.isInteger(h)||w<12||h<12||w*h>1500000||input.length!==w*h*4)return {ok:false,reason:'invalid-source'};
+ const n=w*h,pixels=new Uint8ClampedArray(input);let transparent=0,borderTransparent=0,edgeCount=0;
+ for(let i=0;i<n;i++){const x=i%w,y=(i/w)|0,a=input[i*4+3];if(a<24)transparent++;if(x===0||x===w-1||y===0||y===h-1){edgeCount++;if(a<24)borderTransparent++;}}
+ const hasAlpha=borderTransparent/edgeCount>=.15;
+ if(!hasAlpha){
+  // A partially transparent source with opaque edges is ambiguous.
+  if(transparent/n>.01)return {ok:false,reason:'mixed-alpha-background'};
+  const result=whiteSafeBackgroundMask(input,w,h);if(!result.ok)return result;
+  for(let i=0;i<n;i++)if(result.mask[i])pixels[i*4+3]=0;
  }
- // Rank connected silhouettes, excluding detached badges and thin frames.
  const labels=new Int32Array(n),queue=new Int32Array(n),parts=[];
  for(let start=0;start<n;start++){
   if(labels[start]||pixels[start*4+3]<32)continue;
@@ -385,53 +214,62 @@ function preservePaleCatalogPixels(input,w,h){
    for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if((dx||dy)&&x+dx>=0&&x+dx<w&&y+dy>=0&&y+dy<h)visit(i+dy*w+dx);
   }
   const pw=r-l+1,ph=b-t+1,fill=tail/(pw*ph);
-  const frame=(pw>w*.70&&ph>h*.70&&fill<.15);
+  const frame=pw>w*.70&&ph>h*.70&&fill<.15;
   const strip=(pw>ph*9&&ph<h*.12)||(ph>pw*9&&pw<w*.12)||((l<w*.08||r>w*.92)&&pw<w*.035&&ph>h*.25)||((t<h*.08||b>h*.92)&&ph<h*.035&&pw>w*.25);
   const score=frame||strip?0:tail*(.5+.5*central/tail)*Math.min(1,fill/.32);
-  parts.push({id,l,t,r,b,pw,ph,area:tail,central,score});
+  parts.push({id,l,t,r,b,pw,ph,area:tail,central,score,fill});
  }
  const ranked=parts.filter(p=>p.score>0).sort((a,b)=>b.score-a.score),main=ranked[0];
- if(!main||main.area<Math.max(50,n*.009)||main.pw<8||main.ph<8||main.central/main.area<.20)return {ok:false,reason:'uncertain-product'};
+ if(!main||main.area<Math.max(50,n*.009)||main.pw<8||main.ph<8||main.central/main.area<.20||(!hasAlpha&&main.fill<.12))return {ok:false,reason:'uncertain-product'};
+ // Never cut into a package that already touches the edge of an opaque image.
+ if(!hasAlpha&&(main.l===0||main.t===0||main.r===w-1||main.b===h-1))return {ok:false,reason:'product-touches-border'};
  const keep=new Set([main.id]);
  for(const p of ranked.slice(1)){
-  if(p.area<Math.max(32,main.area*.045))continue;
+  if(p.area<Math.max(24,main.area*.018))continue;
   const overlapX=Math.max(0,Math.min(p.r,main.r)-Math.max(p.l,main.l)+1);
-  const gapY=Math.max(0,p.t-main.b-1,main.t-p.b-1);
-  // Preserve aligned portions separated by pale printed bands, not side badges.
-  if((p.b<main.t||p.t>main.b)&&overlapX>=Math.min(p.pw,main.pw)*.80&&p.pw<=main.pw*1.12&&gapY<=Math.max(3,Math.min(h*.09,main.ph*.25))&&(p.pw/p.ph<5||p.b<main.t)&&p.area<main.area*.85){keep.add(p.id);continue}
+  const overlapY=Math.max(0,Math.min(p.b,main.b)-Math.max(p.t,main.t)+1);
+  const gapY=Math.max(0,p.t-main.b-1,main.t-p.b-1),gapX=Math.max(0,p.l-main.r-1,main.l-p.r-1);
+  const aligned=(p.b<main.t||p.t>main.b)&&overlapX>=Math.min(p.pw,main.pw)*.75&&p.pw<=main.pw*1.15&&gapY<=Math.max(3,Math.min(h*.09,main.ph*.25))&&(p.pw/p.ph<5||p.b<main.t)&&p.area<main.area*.85;
+  const adjacentBundle=bundle&&overlapY>=Math.min(p.ph,main.ph)*.50&&gapX<=Math.max(4,w*.10);
+  if(aligned||adjacentBundle){keep.add(p.id);continue}
   if(p.score>main.score*.70)return {ok:false,reason:'multiple-products'};
+  // Unclassified substantial fragments close to the product are safer left
+  // in the original photo than silently erased as advertisements.
+  if(p.area>main.area*.12&&gapX<=w*.035&&gapY<=h*.035)return {ok:false,reason:'uncertain-package-fragment'};
  }
- let left=w,top=h,right=-1,bottom=-1;
  const rowL=new Int32Array(h).fill(w),rowR=new Int32Array(h).fill(-1),colT=new Int32Array(w).fill(h),colB=new Int32Array(w).fill(-1);
+ let left=w,top=h,right=-1,bottom=-1;
  for(let i=0;i<n;i++){
-  if(!keep.has(labels[i])){pixels[i*4+3]=0;continue}
-  const x=i%w,y=(i/w)|0;
-  rowL[y]=Math.min(rowL[y],x);rowR[y]=Math.max(rowR[y],x);
-  colT[x]=Math.min(colT[x],y);colB[x]=Math.max(colB[x],y);
-  left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);
+  if(!keep.has(labels[i]))continue;
+  const x=i%w,y=(i/w)|0;left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);
+  rowL[y]=Math.min(rowL[y],x);rowR[y]=Math.max(rowR[y],x);colT[x]=Math.min(colT[x],y);colB[x]=Math.max(colB[x],y);
  }
  const pw=right-left+1,ph=bottom-top+1;
- if(opaqueSource){
-  // Restore the original pixels between observed product edges.
-  // Preserve pale text, lids, white labels and transparent bottle highlights.
-  // Never synthesize colors or fill the transparent pixels of an alpha original.
-  for(let y=top;y<=bottom;y++)for(let x=left;x<=right;x++){
-   if((x>=rowL[y]&&x<=rowR[y])||(y>=colT[x]&&y<=colB[x])){
-    const i=(y*w+x)*4;pixels[i+3]=original[i+3];
-   }
-  }
-  let missing=0;
-  for(let y=top;y<=bottom;y++){let present=false;for(let x=left;x<=right;x++)if(pixels[(y*w+x)*4+3]>=24){present=true;break}if(!present)missing++}
-  if(missing>Math.max(3,ph*.06))return {ok:false,reason:'fragmented-package'};
- }
  if(pw>=w*.98&&ph>=h*.98&&main.area/n>.90)return {ok:false,reason:'opaque-card'};
+ if(!hasAlpha){
+  // A closed outline already blocks the flood; restore gaps between observed
+  // boundaries along both axes, retaining original white print and highlights.
+  for(let y=top;y<=bottom;y++)for(let x=left;x<=right;x++){
+   const i=y*w+x;
+   if((x>=rowL[y]&&x<=rowR[y])||(y>=colT[x]&&y<=colB[x]))pixels[i*4+3]=input[i*4+3];
+  }
+ }
+ // Feather only removed pixels that have original partial alpha; opaque
+ // products are never thinned by erosion. Keep original antialiased pixels.
+ for(let i=0;i<n;i++){
+  if(keep.has(labels[i]))continue;
+  const x=i%w,y=(i/w)|0;
+  if(!hasAlpha&&x>=left&&x<=right&&y>=top&&y<=bottom&&((x>=rowL[y]&&x<=rowR[y])||(y>=colT[x]&&y<=colB[x])))continue;
+  if(hasAlpha&&input[i*4+3]>0&&input[i*4+3]<32&&x>=left-1&&x<=right+1&&y>=top-1&&y<=bottom+1)continue;
+  pixels[i*4+3]=0;
+ }
  const pad=Math.max(2,Math.round(Math.max(pw,ph)*.025)),x=Math.max(0,left-pad),y=Math.max(0,top-pad);
  const width=Math.min(w,right+pad+1)-x,height=Math.min(h,bottom+pad+1)-y;
  const out=new Uint8ClampedArray(width*height*4);
  for(let row=0;row<height;row++){const off=((y+row)*w+x)*4;out.set(pixels.subarray(off,off+width*4),row*width*4)}
- return {ok:true,pixels:out,width,height,reason:'transparent-trimmed'};
+ return {ok:true,pixels:out,width,height,x,y,reason:'transparent-trimmed'};
 }
-
+function preservePaleCatalogPixels(input,w,h){return isolateCatalogPixels(input,w,h);}
 
 // V101: source-scoped repairs. Do not change V98 for any unrelated photo.
 // These keys are source identifiers, not product-name guesses.
@@ -484,22 +322,8 @@ function repairBundlePixels(input,w,h,profile){
  }
  const crop=cropCatalogRegion(pixels,w,h,[l/w,t/h,r/w,b/h]);
  if(!crop)return {ok:false,reason:'invalid-bundle'};
- // A complete pale wrapper is more important than aggressive alpha removal.
- const result=preservePaleCatalogPixels(crop.pixels,crop.width,crop.height);
- if(result.ok)return result;
- // For legitimate grouped items that the single-object classifier rejects,
- // remove only edge-connected nearly white pixels, then tightly bound the
- // combined foreground. No alpha removal inside enclosed packaging.
- const {pixels:out,width:cw,height:ch}=crop,n=cw*ch;
- const seen=new Uint8Array(n),queue=new Int32Array(n);let tail=0,head=0;
- const visit=i=>{if(seen[i])return;const k=i*4,min=Math.min(out[k],out[k+1],out[k+2]),max=Math.max(out[k],out[k+1],out[k+2]);if(out[k+3]>=24&&(min<240||max-min>18))return;seen[i]=1;queue[tail++]=i;};
- for(let x=0;x<cw;x++){visit(x);visit((ch-1)*cw+x)}for(let y=0;y<ch;y++){visit(y*cw);visit(y*cw+cw-1)}
- while(head<tail){const i=queue[head++],x=i%cw,y=Math.floor(i/cw);out[i*4+3]=0;if(x)visit(i-1);if(x<cw-1)visit(i+1);if(y)visit(i-cw);if(y<ch-1)visit(i+cw);}
- let left=cw,right=-1,top=ch,bottom=-1;for(let y=0;y<ch;y++)for(let x=0;x<cw;x++){const i=(y*cw+x)*4;if(out[i+3]<32)continue;left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);}
- if(right-left<12||bottom-top<12||tail<n*.02)return {ok:false,reason:'uncertain-bundle'};
- const pad=Math.max(2,Math.round(Math.max(right-left,bottom-top)*.025));
- const final=cropCatalogRegion(out,cw,ch,[(left-pad)/cw,(top-pad)/ch,(right+pad+1)/cw,(bottom+pad+1)/ch]);
- return final?{ok:true,...final,reason:'bundle-trimmed'}:{ok:false,reason:'uncertain-bundle'};
+ // All bundles use the same white-safe mask; never use an aggressive fallback.
+ return isolateCatalogPixels(crop.pixels,crop.width,crop.height,{bundle:true});
 }
 
 export function repairCatalogPixels(input,w,h,profile=''){
