@@ -8,3 +8,6 @@ Compact admin KPIs and links, selectable owner catalog list/grid, swipeable cate
 
 ## V271–V275
 Aligned receipt upload/camera controls, concise OCR verification warnings, labeled GCash capture controls, compact verification dialog, checkout total and quantity controls, inventory/bakery forms and staff/owner workflow density. No transaction status or payment verification logic changed.
+
+## V276–V280
+Compact offline readiness copy, stable photo placeholders, large-text device preference, focus styling, versioned service-worker assets and synthetic responsive browser checks. No physical-device or authenticated usability verification is claimed. Existing local image/cache pipelines and business APIs remain intact. The redesign is incremental, not a replacement of every legacy stylesheet.
