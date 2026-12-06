@@ -1,0 +1,7 @@
+/* V176: universal fill, without enlarging the actual card or stretching packaging. */
+.catalog-owner-page .owner-product-grid .owner-product-tile .owner-product-photo,
+.staff-catalog-page .staff-product-grid .staff-product-tile .store-product-visual{padding:0!important;align-items:center!important;justify-content:center!important}
+.catalog-owner-page .owner-product-grid .owner-product-tile .owner-product-photo img.item-photo,
+.staff-catalog-page .staff-product-grid .staff-product-tile .store-product-visual img.item-photo,
+.product-detail-dialog .current-product .product-display-stage img:is(.item-photo,.public-photo){width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;object-position:center!important;transform:none!important;scale:1!important;border:0!important;box-shadow:none!important;background:transparent!important}
+img.saved-scan-image.photo-cutout-applied,img.staff-estimate-photo.photo-cutout-applied,img.public-photo.photo-cutout-applied{object-fit:contain!important;object-position:center!important;box-shadow:none!important;filter:none!important;background:transparent!important}

@@ -1,5 +1,6 @@
 import {cleanRetailerLayout,neutralStudioGradient} from './catalog-artwork-v172.mjs';
 import {reportedPhotoProfile,reportedPhotoCrop,zoomReportedPhoto} from './catalog-photo-v175.mjs';
+import {normalizeCatalogPhotoBounds,normalizeDisplayResult} from './catalog-normalize-v176.mjs';
 import {safeMarginCrop} from './catalog-zoom-v173.mjs';
 import {inspectCutout} from './cutout-integrity-v170.mjs';
 /** Shared product validation, matching, and on-device photo preparation. No AI service or secret key needed. */
@@ -561,14 +562,19 @@ export function checkedCatalogPixels(input,w,h,profile=''){
  return check;
 }
 export function catalogDisplayPixels(input,w,h,profile=''){
+ // Every image follows the same final normalization, even historical repairs.
  if(['ginisa-poster','star-tub','rebisco-frame'].includes(profile)){
   const region=reportedPhotoCrop(input,w,h,profile);
-  if(region){const zoom=zoomReportedPhoto(input,w,h,region);if(zoom)return zoom;}
-  // Changed source or uncertain separation: do not cut through the product.
-  return safeMarginCrop(input,w,h)||{ok:false,reason:'reported-source-uncertain'};
+  if(region){const zoom=zoomReportedPhoto(input,w,h,region);if(zoom)return normalizeDisplayResult(zoom);}
+  return normalizeCatalogPhotoBounds(input,w,h)||safeMarginCrop(input,w,h)||{ok:false,reason:'reported-source-uncertain'};
  }
+ // Already transparent artwork has a real silhouette: keep all pack pieces
+ // instead of discarding legitimate detached components as advertising.
+ if(!profile){const alpha=normalizeCatalogPhotoBounds(input,w,h,{alphaOnly:true});if(alpha)return alpha;}
  const result=checkedCatalogPixels(input,w,h,profile);
- return result.ok?result:(profile?result:safeMarginCrop(input,w,h)||result);
+ if(result.ok)return normalizeDisplayResult(result);
+ // If separation is unsafe, crop only a uniform outer border, never change RGB/alpha.
+ return normalizeCatalogPhotoBounds(input,w,h)||safeMarginCrop(input,w,h)||result;
 }
 export async function prepareOnlineCatalogPhoto(blob,profile=''){
  let bitmap,objectUrl;

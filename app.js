@@ -6,7 +6,7 @@ import {workspaceFor,pagesFor,homeFor,operationCounts} from './workspace-v104.mj
 import {gcashPage,mountGCash,captureUnverifiedDraft,restoreUnverifiedDraft} from './gcash-v103.js?v=168';
 import {checkReceiptSize,receiptImage,receiptReader,supplierDraftId,enhancedReceiptText,warmReceiptReader} from './receipt-media-v126.mjs?v=135';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.90.1';
-import {validGtin, barcodeEquivalent, canonicalPack, verifyCandidate, prepareProductPhoto, prepareOnlineCatalogPhoto, catalogRepairProfile} from './product-tools.js?v=175';
+import {validGtin, barcodeEquivalent, canonicalPack, verifyCandidate, prepareProductPhoto, prepareOnlineCatalogPhoto, catalogRepairProfile} from './product-tools.js?v=176';
 import {CATEGORY_ORDER,categoryOf,groupCatalog,suggestCategory,bestCatalogDisplay} from './catalog-tools.js?v=168';
 import {cropAvatar} from './avatar-crop.js';
 import {addReferenceEvidence, extractPack, fetchReferenceDetails, referencePrice, referencePriceDate, resolveImageLink, safeReferenceUrl, safeRetailProductImage, searchPublicProducts,cachedPublicResults} from './product-assist.js?v=89';
@@ -151,7 +151,7 @@ let fallbackQuery='';
 let scanSavedMessage='';
 let externalStatus='';
 const catalogCutoutJobs=[],catalogQueuedUrls=new Set();
-const cutoutSelector='.staff-product-tile img.item-photo,.owner-product-tile img.item-photo,.product-detail-dialog .product-display-stage img[data-cutout-source]';
+const cutoutSelector='.staff-product-tile img.item-photo,.owner-product-tile img.item-photo,img.item-photo[data-catalog-photo],.product-detail-dialog .product-display-stage img[data-cutout-source],img.saved-scan-image,img.staff-estimate-photo,img.public-photo';
 let catalogCutoutRunning=0;
 function applyCatalogCutout(url,visual){
  if(!visual)return;
@@ -196,7 +196,7 @@ const catalogObserver=typeof IntersectionObserver==='undefined'?null:new Interse
 function observeCatalogPhotos(){
  bindCatalogRails();updateCatalogMediaSummary();scheduleCatalogMediaWarm();
  catalogObserver?.disconnect();
- const photos=document.querySelectorAll('.staff-product-tile img.item-photo,.owner-product-tile img.item-photo');
+ const photos=document.querySelectorAll(cutoutSelector);
  for(const img of photos){
   const current=img.getAttribute('src')||'';
   // The photo recovery script can replace a missing or unavailable source.
@@ -217,8 +217,8 @@ document.addEventListener('load',e=>{
 },true);
 let recoveredPhotoTimer;
 if(typeof MutationObserver!=='undefined')new MutationObserver(changes=>{
- if(!changes.some(m=>m.type==='attributes'&&m.target.matches?.('.staff-product-tile img.item-photo,.owner-product-tile img.item-photo')||
-  m.type==='childList'&&[...m.addedNodes].some(n=>n.nodeType===1&&(n.matches?.('img.item-photo')||n.querySelector?.('.staff-product-tile img.item-photo,.owner-product-tile img.item-photo')))))return;
+ if(!changes.some(m=>m.type==='attributes'&&m.target.matches?.(cutoutSelector)||
+  m.type==='childList'&&[...m.addedNodes].some(n=>n.nodeType===1&&(n.matches?.(cutoutSelector)||n.querySelector?.(cutoutSelector)))))return;
  clearTimeout(recoveredPhotoTimer);recoveredPhotoTimer=setTimeout(observeCatalogPhotos,150);
 }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['src']});
 
@@ -1089,10 +1089,10 @@ function priceFreshness(ref){
  return {name:'Outdated · '+age+' days old',kind:'stale'};
 }
 function priceFreshnessTag(ref){const f=priceFreshness(ref);return `<span class="price-freshness ${f.kind}">${html(f.name)}</span>`;}
-const PRODUCT_CUTOUT_CACHE='johairahs-verified-product-cutouts-v175';
+const PRODUCT_CUTOUT_CACHE='johairahs-verified-product-cutouts-v176';
 function productCutoutCacheKey(url){
  // Synthetic same-origin key: never fetched by the service worker or backend.
- return new Request(location.origin+(['milk-bundle','noodle-bundle'].includes(catalogRepairProfile(url))?'/__integrity_product_cutout_v175__/':catalogRepairProfile(url)?'/__integrity_product_cutout_v175__/':'/__integrity_product_cutout_v175__/')+encodeURIComponent(url));
+ return new Request(location.origin+(['milk-bundle','noodle-bundle'].includes(catalogRepairProfile(url))?'/__integrity_product_cutout_v176__/':catalogRepairProfile(url)?'/__integrity_product_cutout_v176__/':'/__integrity_product_cutout_v176__/')+encodeURIComponent(url));
 }
 async function findPersistedCatalogCutout(url){
  if(!('caches' in window)||requiresOriginalPhoto(url))return '';
@@ -1123,7 +1123,7 @@ const cutoutProxyHosts=new Set([
  'cdn.store-assets.com','store.iloilosupermart.com','media.staluciagrocers.com',
  'ph-live-01.slatic.net','assets.unileversolutions.com','www.milo.com.ph',
  'ddmmw-assets.s3.ap-southeast-1.amazonaws.com',
- 'www.rosepharmacy.com','images.freshop.ncrcloud.com','aice.co.id','cdn.buldak.com','primomart.ph'
+ 'www.rosepharmacy.com','images.freshop.ncrcloud.com','aice.co.id','cdn.buldak.com','primomart.ph','ever.ph','png.pngtree.com'
 ]);
 async function tryRemoteProductCutout(ref,panel){
  if(!ref)return;
@@ -1152,7 +1152,7 @@ async function tryRemoteProductCutout(ref,panel){
     const blob=await response.blob();return blob.size&&blob.size<=3_800_000?blob:null;
    }catch{return null}finally{clearTimeout(timer)}
   };
-  let result=proxy?await load(proxyUrl+'&cutout=1&v=175',true):null;
+  let result=proxy?await load(proxyUrl+'&cutout=1&v=176',true):null;
   if(!result){
    const original=await load(proxy?proxyUrl:url)||(proxy?await load(url):null);
    if(original){result=await prepareOnlineCatalogPhoto(original,catalogRepairProfile(url));if(!result){cutoutRetryAt.set(url,Date.now()+24*60*60*1000);return;}}
@@ -1165,7 +1165,7 @@ async function tryRemoteProductCutout(ref,panel){
   const count=(cutoutRetryCount.get(url)||0)+1,delay=count<=2?12000:15*60*1000;
   cutoutRetryCount.set(url,count);cutoutRetryAt.set(url,Date.now()+delay);
   if(count<=2)setTimeout(()=>{
-   if(navigator.onLine&&document.visibilityState==='visible'&&Array.from(document.querySelectorAll('.staff-product-tile img.item-photo,.owner-product-tile img.item-photo')).some(el=>(el.dataset.cutoutSource||el.getAttribute('src'))===url))queueCatalogCutout(url);
+   if(navigator.onLine&&document.visibilityState==='visible'&&Array.from(document.querySelectorAll(cutoutSelector)).some(el=>(el.dataset.cutoutSource||el.getAttribute('src'))===url))queueCatalogCutout(url);
   },delay+100);
  }finally{cutoutPending.delete(url)}
 }
