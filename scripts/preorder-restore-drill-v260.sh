@@ -3,8 +3,11 @@ set -euo pipefail
 name="jhb-restore-$(date +%s)-$$"
 trap 'docker rm -f "$name" >/dev/null 2>&1 || true' EXIT
 docker run --rm -d --name "$name" -e POSTGRES_PASSWORD=synthetic-only postgres:17 >/dev/null
-for i in {1..60}; do if docker exec "$name" pg_isready -U postgres >/dev/null 2>&1; then break; fi; sleep 1; done
-docker exec "$name" pg_isready -U postgres >/dev/null
+ready=false
+# The initialization-only Unix socket can accept connections before the final server starts.
+for i in {1..60}; do if docker exec "$name" pg_isready -h 127.0.0.1 -U postgres >/dev/null 2>&1; then ready=true; break; fi; sleep 1; done
+if [[ "$ready" != true ]]; then docker logs --tail 60 "$name" >&2; exit 2; fi
+docker exec "$name" pg_isready -h 127.0.0.1 -U postgres
 docker exec -i "$name" psql -X -U postgres -v ON_ERROR_STOP=1 <<'SQL'
 create role anon nologin;
 create role authenticated nologin;
