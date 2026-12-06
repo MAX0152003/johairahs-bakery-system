@@ -1,0 +1,1 @@
+alter policy visual_read on public.ai_catalog_visual_v238 using ((select app_private.is_owner()) or ((select app_private.is_team_member()) and exists(select 1 from public.products p where p.id=product_id and p.active and p.merged_into is null and p.updated_at=product_updated_at)));

@@ -1,3 +1,4 @@
+import {validFingerprint} from './recognition-v240.mjs';
 import {readKnowledge,mergeKnowledge,photoMemoryKey} from './knowledge-memory-v215.mjs';
 // Local computer vision; original photos and approved catalog records are never altered.
 import {analyzePhotoBounds} from './photo-analyzer-v196.mjs';
@@ -66,24 +67,24 @@ async function fingerprint(blob){
 }
 const remembered=new Map();
 export function clearPhotoFingerprints(){remembered.clear()}
-export async function findCachedPhotoMatches(file,products,current=()=>true,scope=''){
+export async function findCachedPhotoMatches(file,products,current=()=>true,scope='',publish=null){
  if(typeof caches==='undefined'||!current())return [];
  const target=await fingerprint(file);if(!target)return [];
  const cache=await caches.open('johairahs-product-images-v81').catch(()=>null),cutouts=await caches.open('johairahs-verified-product-cutouts-v181').catch(()=>null);if(!cache&&!cutouts)return [];
- const hits=[],deadline=Date.now()+2200,memory=await readKnowledge(scope,'photo-dhash-v2'),updates={};
+ const hits=[],deadline=Date.now()+2200,memory=await readKnowledge(scope,'photo-dhash-v2'),shared=await readKnowledge(scope,'sharedVisual'),updates={},publishable=[];
  for(const p of products.slice(0,250)){
   if(!current()||Date.now()>deadline)break;
   if(!p?.id||p.active===false||p.merged_into||!/^https:\/\//i.test(p.image_url||''))continue;
-  const key=revisedPhotoUrl(p.image_url,p),recordKey=photoMemoryKey(p,key);let value=remembered.get(recordKey)||memory[recordKey]?.fingerprint;
-  if(value&&(!/^[01]{128}$/.test(value.hash||'')||!Array.isArray(value.rgb)||value.rgb.length!==3||!value.rgb.every(Number.isFinite)))value=null;
+  const key=revisedPhotoUrl(p.image_url,p),recordKey=photoMemoryKey(p,key);let value=remembered.get(recordKey)||memory[recordKey]?.fingerprint||shared[recordKey]?.fingerprint;
+  if(value&&!validFingerprint(value))value=null;
   if(!value){let response=null;
    if(cutouts&&!requiresOriginalPhoto(p.image_url))response=await cutouts.match(location.origin+'/__integrity_product_cutout_v196__/'+encodeURIComponent(key)).catch(()=>null);
    // A locked image's stale original cannot stand in for its current revision.
    if(!response?.ok&&!p.image_url_locked&&cache)response=await cache.match(p.image_url,{ignoreVary:true}).catch(()=>null);
-   if(!response?.ok||response.type==='opaque')continue;const blob=await response.blob().catch(()=>null);value=await fingerprint(blob);if(value){if(remembered.size>=300)remembered.delete(remembered.keys().next().value);remembered.set(recordKey,value);updates[recordKey]={fingerprint:value};}}
+   if(!response?.ok||response.type==='opaque')continue;const blob=await response.blob().catch(()=>null);value=await fingerprint(blob);if(value){if(remembered.size>=300)remembered.delete(remembered.keys().next().value);remembered.set(recordKey,value);updates[recordKey]={fingerprint:value};publishable.push({p,value});}}
   const score=fingerprintSimilarity(target,value);if(score>=.86)hits.push({id:String(p.id),score});
  }
- if(current())await mergeKnowledge(scope,'photo-dhash-v2',updates,300);
+ if(current()){await mergeKnowledge(scope,'photo-dhash-v2',updates,300);if(publishable.length&&publish)void publish(publishable,current);}
  return current()?hits.sort((a,b)=>b.score-a.score).slice(0,5):[];
 }
 export async function wasmBarcodePhoto(file,{timeoutMs=6500}={}){

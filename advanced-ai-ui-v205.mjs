@@ -1,3 +1,4 @@
+import {evidenceDecision,contextualQuery} from './recognition-v240.mjs';
 import {sharedCorrectionMatches} from './shared-knowledge-v226.mjs';
 import {ENGINES,validImage,catalogCandidates,normalizeSuggestions,textQuery,canRunEngine} from './advanced-ai-core-v205.mjs?v=211';
 import {findCachedPhotoMatches,clearPhotoFingerprints} from './photo-finder-v210.mjs';
@@ -77,7 +78,7 @@ function suggestions(host,hits,candidates,selectProduct){
 }
 // Normal app events call this automatically. No engine selector, extra uploader,
 // confirmation prompt, or Analyze button is exposed. No model sets prices or IDs.
-export function mountAdvancedAI(host,{products=[],query='',selectProduct,receipt=false,getFile=null,sourceOnly=false,allowed=null,reviewText=null,fallbackSearch=null,scope=''}={}){
+export function mountAdvancedAI(host,{products=[],query='',selectProduct,receipt=false,getFile=null,sourceOnly=false,allowed=null,reviewText=null,fallbackSearch=null,scope='',publishVisual=null}={}){
  if(!host||receipt||sourceOnly)return; // Catalog cutout pipeline retains its existing safety gates.
  const q=textQuery(query),candidates=catalogCandidates(products);
  const old=hostJobs.get(host);if(old)clearTimeout(old.timer);
@@ -90,9 +91,10 @@ export function mountAdvancedAI(host,{products=[],query='',selectProduct,receipt
   if(!current())return;
   // Exact/barcode and ordinary catalog matches stay first; semantic fallback is advisory.
   if(q&&fallbackSearch?.(q)?.length)return;
+  if(q&&contextualQuery(q)!==q){const hits=fallbackSearch?.(contextualQuery(q))||[];if(hits.length){suggestions(host,hits,candidates,selectProduct);return;}}
   if(q){const corrected=await sharedCorrectionMatches(scope,q,products);if(!current())return;if(corrected.length){suggestions(host,corrected,candidates,selectProduct);return;}}
   if(q){const hits=await lexicalSuggestions(q,candidates).catch(()=>[]);if(!current())return;if(hits.length){countResult('lexical',true);suggestions(host,hits,candidates,selectProduct);return;}}
-  if(!q&&validImage(file)){const hits=await findCachedPhotoMatches(file,products,current,scope).catch(()=>[]);if(!current())return;if(hits.length){countResult('photoMatch',true);suggestions(host,normalizeSuggestions(hits,candidates),candidates,selectProduct);return;}}
+  if(!q&&validImage(file)){const hits=await findCachedPhotoMatches(file,products,current,scope,publishVisual).catch(()=>[]);if(!current())return;if(hits.length){countResult('photoMatch',true);const decision=evidenceDecision({signals:hits.map(h=>({...h,kind:'photo'}))},products);suggestions(host,normalizeSuggestions(hits.filter(h=>decision.ids.includes(String(h.id))),candidates),candidates,selectProduct);return;}}
   const engine=q?'text':validImage(file)?(deviceAllows('vision')?'vision':'mobilenet'):'';
   if(!engine||!deviceAllows(engine))return;
   const signature=candidates.map(c=>c.id+':'+c.label).join('|');
