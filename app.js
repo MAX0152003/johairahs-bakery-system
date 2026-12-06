@@ -833,7 +833,7 @@ function smartOperationsPage(){
  <small class="smart-note">Different barcodes, pack sizes and approved prices are not automatically merged. Review exact matches before merging.</small></section>
  <section class="panel" data-smart-category="inventory"><div class="sectiontop"><h3>Predictive restocking</h3><span class="tag">30-day history · 7-day lead</span></div>
  ${restock.length?`<div class="smart-rows">${budget.rows.map(x=>
- row(x.product.name,`Stock ${x.available} · ${x.sold} net units · ${x.span} days · ${x.confidence} evidence`,'+'+x.reorder+' est.'+(x.budget===null?'':' · '+peso(x.budget))).join('')}</div><p class="smart-note">Estimated purchase budget: ${peso(budget.total)}${budget.missing?' · '+budget.missing+' items without verified receipt costs':''}</p>`:
+ row(x.product.name,`Stock ${x.available} · ${x.sold} net units · ${x.span} days · ${x.confidence} evidence`,'+'+x.reorder+' est.'+(x.budget===null?'':' · '+peso(x.budget)))).join('')}</div><p class="smart-note">Estimated purchase budget: ${peso(budget.total)}${budget.missing?' · '+budget.missing+' items without verified receipt costs':''}</p>`:
  '<p class="smart-note">No supported reorder estimate yet. Check stock and record at least seven selling days.</p>'}
  <small class="smart-note">Forecast uses recorded net units and observed history, skips untracked stock and sparse records. Stockouts may suppress demand. No order is created.</small></section>
  <section class="panel" data-smart-category="pricing"><div class="sectiontop"><h3>Supplier price tracker</h3><button class="btn outline small" data-smart-go="compare">Full comparison</button></div>
