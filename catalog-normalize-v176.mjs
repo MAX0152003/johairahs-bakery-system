@@ -35,10 +35,10 @@ export function normalizeCatalogPhotoBounds(input,w,h,{alphaOnly=false}={}){
  // Avoid cropping on ambiguous edge-touching opaque pictures. Transparent
  // photos can safely crop the other empty edges even if the pack touches one.
  if(!transparent&&(l<2||t<2||r>w-3||b>h-3))return null;
- const aspect=pw/ph,target=aspect<.7||aspect>1.35?.92:.90;
+ const aspect=pw/ph,target=aspect<.7||aspect>1.35?.94:.92;
  // Pale opaque packaging receives a larger safety allowance. For alpha
  // images use the true visible extent, including all separated pack pieces.
- const padding=Math.max(2,Math.ceil(Math.max(pw,ph)*(transparent?(1/target-1)/2:.06)));
+ const padding=Math.max(2,Math.ceil(Math.max(pw,ph)*(transparent?(1/target-1)/2:.045)));
  const x=Math.max(0,l-padding),y=Math.max(0,t-padding),width=Math.min(w,r+padding+1)-x,height=Math.min(h,b+padding+1)-y;
  if(width===w&&height===h)return null;
  const pixels=new Uint8ClampedArray(width*height*4);

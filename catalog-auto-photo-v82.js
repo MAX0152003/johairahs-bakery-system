@@ -1,4 +1,4 @@
-/* V175: bounded catalog photo loading, fallback and retry. */
+/* V177: bounded catalog photo loading, fallback and retry. */
 (()=>{
  const selector='[data-catalog-photo]',pending=new Map(),retryAfter=new Map(),queued=new WeakSet(),active=new WeakSet(),watched=new WeakSet(),timers=new WeakMap(),queue=[];
  let running=0;
@@ -6,16 +6,16 @@
  const proxyHosts=new Set(['encrypted-tbn0.gstatic.com','down-ph.img.susercontent.com','down-vn.img.susercontent.com','images.openfoodfacts.org','images.openproductsfacts.org','images.openbeautyfacts.org','images.openpetfoodfacts.org','cdn.store-assets.com','store.iloilosupermart.com','media.staluciagrocers.com','ph-live-01.slatic.net','assets.unileversolutions.com','www.milo.com.ph','ddmmw-assets.s3.ap-southeast-1.amazonaws.com','www.rosepharmacy.com','images.freshop.ncrcloud.com','aice.co.id','cdn.buldak.com','primomart.ph']);
  const canProxy=url=>{try{return valid(url)&&proxyHosts.has(new URL(url).hostname)}catch{return false}};
  const clear=el=>{clearTimeout(timers.get(el));timers.delete(el)};
- const evidence=el=>({name:el.dataset.productName||'',barcode:el.dataset.productBarcode||'',pack:el.dataset.productPack||'',brand:el.dataset.productBrand||''});
+ const evidence=el=>({id:el.dataset.productId||'',revision:el.dataset.photoRevision||'',name:el.dataset.productName||'',barcode:el.dataset.productBarcode||'',pack:el.dataset.productPack||'',brand:el.dataset.productBrand||''});
  const knownImages={'4800888607126':'https://primomart.ph/cdn/shop/files/4800888607126_700x700.jpg?v=1754891011'};
  // Persist only successfully decoded verified recovery photos, by signed-in
  // account and exact product identity; never overwrite owner-locked sources.
- const recoveryKey=info=>[info.barcode,info.name,info.pack,info.brand].join('|');
- const accountKey=()=>{const id=window.JohairahOfflineUserId?.();return /^[a-f0-9-]{20,40}$/i.test(String(id||''))?'jhb-catalog-recovered-v175:'+id:''};
+ const recoveryKey=info=>[info.id,info.revision,info.barcode,info.name,info.pack,info.brand].join('|');
+ const accountKey=()=>{const id=window.JohairahOfflineUserId?.();return /^[a-f0-9-]{20,40}$/i.test(String(id||''))?'jhb-catalog-recovered-v177:'+id:''};
  function saved(info){try{const k=accountKey();if(!k)return '';const v=JSON.parse(localStorage.getItem(k)||'{}')[recoveryKey(info)];return v&&Date.now()-v.at<30*86400000&&valid(v.url)?v.url:''}catch{return ''}}
  function remember(info,url){try{const k=accountKey();if(!k||!valid(url))return;const values=JSON.parse(localStorage.getItem(k)||'{}');values[recoveryKey(info)]={url,at:Date.now()};const keys=Object.keys(values);for(const old of keys.slice(0,Math.max(0,keys.length-350)))delete values[old];localStorage.setItem(k,JSON.stringify(values));navigator.serviceWorker?.controller?.postMessage({type:'JHB_CACHE_CATALOG_IMAGES_V68',urls:[url]})}catch{}}
  function forget(info,url){try{const k=accountKey();if(!k)return;const values=JSON.parse(localStorage.getItem(k)||'{}'),id=recoveryKey(info);if(values[id]?.url===url){delete values[id];localStorage.setItem(k,JSON.stringify(values))}}catch{}}
- const keyOf=(el,info)=>[window.JohairahOfflineUserId?.()||'',info.name,info.barcode,info.pack,info.brand,el.dataset.cutoutSource||''].join('|');
+ const keyOf=(el,info)=>[window.JohairahOfflineUserId?.()||'',info.id,info.revision,info.name,info.barcode,info.pack,info.brand,el.dataset.cutoutSource||''].join('|');
  function placeholder(el){
   clear(el);if(!el.isConnected)return null;
   const span=document.createElement('span');span.className=el.className.replace(/\bphoto-cutout-applied\b|\bphoto-crop-only\b|\bphoto-targeted-repair\b/g,'')+' photo-empty';
@@ -34,15 +34,15 @@
  async function evict(url){if(!valid(url)||!('caches' in window))return;try{const c=await caches.open('johairahs-product-images-v81');await c.delete(url,{ignoreVary:true})}catch{}}
  function fail(el){
   if(!el.isConnected)return;clear(el);
-  const url=el.dataset.cutoutSource||el.getAttribute('src')||'',mode=el.dataset.photoAttempt||'original';
+  const source=el.dataset.cutoutSource||el.getAttribute('src')||'',url=source.replace(/#jhb-photo-rev=[a-z0-9]+$/i,''),rev=source.match(/#jhb-photo-rev=([a-z0-9]+)$/i)?.[1]||'',mode=el.dataset.photoAttempt||'original';
   if(!navigator.onLine){const span=placeholder(el);if(span)span.dataset.photoFailedUrl=url;return}
   if((mode==='original'||mode==='recovered')&&valid(url)){
    void evict(url);
-   if(canProxy(url)){install(el,'/api/image-proxy?url='+encodeURIComponent(url),mode==='recovered'?'recovered-proxy':'proxy',url);return}
+   if(canProxy(url)){install(el,'/api/image-proxy?url='+encodeURIComponent(url)+(rev?'&rev='+rev:''),mode==='recovered'?'recovered-proxy':'proxy',source);return}
   }
   const span=placeholder(el);if(!span)return;
   if(mode==='recovered'||mode==='recovered-proxy'){forget(evidence(span),url);span.dataset.photoFailedUrl=url;const info=evidence(span);retryAfter.set(keyOf(span,info),Date.now()+60000);}
-  if(span.dataset.photoLocked==='1')return;
+  if(span.dataset.photoLocked==='1'){span.dataset.photoFailedUrl=source;return;}
   enqueue(span);
  }
  function watch(el){
@@ -51,7 +51,8 @@
   el.loading='eager';timers.set(el,setTimeout(()=>{if(el.isConnected&&(!el.complete||!el.naturalWidth))fail(el)},10000));
  }
  async function recover(el){
-  if(!el.isConnected||el.dataset.photoLocked==='1')return;
+  if(!el.isConnected)return;
+  if(el.dataset.photoLocked==='1'){const source=el.dataset.cutoutSource||'';if(navigator.onLine&&valid(source)){const k='locked|'+source;if((retryAfter.get(k)||0)<=Date.now()){retryAfter.set(k,Date.now()+120000);install(el,source,'original',source)}}return;}
   const info=evidence(el);if(info.name.length<4&&!/^\d{8,14}$/.test(info.barcode))return;
   if(info.barcode&&!/^\d{8,14}$/.test(info.barcode))info.barcode='';
   const cached=saved(info);if(cached&&cached!==el.dataset.photoFailedUrl){install(el,cached,'recovered',cached);return}
@@ -77,12 +78,13 @@
   el.textContent='Photo unavailable';el.setAttribute('aria-label','No verified product photo found; will retry online');
  }
  function pump(){while(running<3&&queue.length){const el=queue.shift();queued.delete(el);if(!el.isConnected)continue;running++;active.add(el);void recover(el).finally(()=>{active.delete(el);running--;pump()})}}
- function enqueue(el){if(queued.has(el)||active.has(el)||el.dataset.photoLocked==='1')return;queued.add(el);queue.push(el);pump()}
+ function enqueue(el){if(queued.has(el)||active.has(el))return;queued.add(el);queue.push(el);pump()}
  const observer=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{for(const e of entries){if(!e.isIntersecting)continue;observer.unobserve(e.target);if(e.target instanceof HTMLImageElement)watch(e.target);else enqueue(e.target)}},{rootMargin:'220px'}):null;
  function scan(){for(const el of document.querySelectorAll(selector)){if(el instanceof HTMLImageElement){if(el.complete&&el.naturalWidth>0)continue;if(observer)observer.observe(el);else watch(el)}else if(el.classList.contains('photo-empty')){if(observer)observer.observe(el);else enqueue(el)}}}
  document.addEventListener('load',e=>{if(e.target instanceof HTMLImageElement&&e.target.matches(selector)){const el=e.target;clear(el);if(['recovered','recovered-proxy'].includes(el.dataset.photoAttempt)&&el.naturalWidth>0&&el.dataset.photoLocked!=='1')remember(evidence(el),el.dataset.cutoutSource)}},true);
  document.addEventListener('error',e=>{const el=e.target;if(el instanceof HTMLImageElement&&el.matches(selector))fail(el)},true);
  let timer;new MutationObserver(()=>{clearTimeout(timer);timer=setTimeout(scan,200)}).observe(document.documentElement,{subtree:true,childList:true});
+ window.addEventListener('jhb-photo-replaced',e=>{const id=e.detail?.productId;if(!id)return;try{const k=accountKey(),values=JSON.parse(localStorage.getItem(k)||'{}');for(const key of Object.keys(values))if(key.startsWith(id+'|'))delete values[key];localStorage.setItem(k,JSON.stringify(values));}catch{}for(const k of [...retryAfter.keys()])if(k.includes(id))retryAfter.delete(k);});
  window.addEventListener('online',()=>{retryAfter.clear();for(const el of document.querySelectorAll(selector+'.photo-empty'))delete el.dataset.photoFailedUrl;scan()});
  setInterval(()=>{if(document.visibilityState==='visible'&&navigator.onLine)scan()},30000);
  scan();

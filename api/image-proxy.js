@@ -44,7 +44,7 @@ async function fetchProductImage(initial){
  let url=initial;
  const signal=AbortSignal.timeout(7500);
  for(let hop=0;hop<3;hop++){
-  const response=await fetch(url.href,{redirect:'manual',signal,headers:{Accept:'image/png,image/jpeg,image/webp,image/avif','User-Agent':'JohairahsBakery/1.1 product-thumbnail'}});
+  const response=await fetch(url.href,{cache:'no-store',redirect:'manual',signal,headers:{Accept:'image/png,image/jpeg,image/webp,image/avif','User-Agent':'JohairahsBakery/1.1 product-thumbnail'}});
   if([301,302,303,307,308].includes(response.status)){
    const location=response.headers.get('location');await response.body?.cancel();
    if(!location)throw Error('Missing photo redirect');
@@ -103,10 +103,11 @@ module.exports=async(req,res)=>{
  const profile=catalogRepairProfile(url.href);
  const {requiresOriginalPhoto}=await import('../cutout-integrity-v170.mjs');
  if(wantsCutout&&requiresOriginalPhoto(url.href))return reply(422,'Original photo protected');
- const key=(wantsCutout?'cutout-integrity-v176:':'original:')+url.href,existing=cache.get(key);
+ const rev=/^[a-z0-9]{1,20}$/i.test(String(req.query?.rev||''))?String(req.query.rev):'';
+ const key=(wantsCutout?'cutout-integrity-v177:':'original:')+url.href+'|'+rev,existing=cache.get(key);
  if(existing&&existing.expires>Date.now())return send(res,existing);
  try{
-  const rawKey='original:'+url.href;
+  const rawKey='original:'+url.href+'|'+rev;
   let original=cache.get(rawKey);
   if(!original||original.expires<Date.now()){
    original=await fetchProductImage(url);original.expires=Date.now()+300000;

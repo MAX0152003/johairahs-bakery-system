@@ -1,5 +1,6 @@
 import {cleanRetailerLayout,neutralStudioGradient} from './catalog-artwork-v172.mjs';
 import {reportedPhotoProfile,reportedPhotoCrop,zoomReportedPhoto} from './catalog-photo-v175.mjs';
+import {stripCatalogArtwork,gradientMarginCrop} from './catalog-artifacts-v177.mjs';
 import {normalizeCatalogPhotoBounds,normalizeDisplayResult} from './catalog-normalize-v176.mjs';
 import {safeMarginCrop} from './catalog-zoom-v173.mjs';
 import {inspectCutout} from './cutout-integrity-v170.mjs';
@@ -561,7 +562,9 @@ export function checkedCatalogPixels(input,w,h,profile=''){
  }
  return check;
 }
-export function catalogDisplayPixels(input,w,h,profile=''){
+export function catalogDisplayPixels(input,w,h,profile='',allowArtwork=true){
+ // Detect a detached retailer strip before the alpha-only fast path.
+ if(allowArtwork&&!profile){const art=stripCatalogArtwork(input,w,h);if(art){const r=catalogDisplayPixels(art.pixels,art.width,art.height,'',false);if(r?.ok)return {...r,x:r.x+art.x,y:r.y+art.y};return normalizeDisplayResult(art);}}
  // Every image follows the same final normalization, even historical repairs.
  if(['ginisa-poster','star-tub','rebisco-frame'].includes(profile)){
   const region=reportedPhotoCrop(input,w,h,profile);
@@ -574,7 +577,7 @@ export function catalogDisplayPixels(input,w,h,profile=''){
  const result=checkedCatalogPixels(input,w,h,profile);
  if(result.ok)return normalizeDisplayResult(result);
  // If separation is unsafe, crop only a uniform outer border, never change RGB/alpha.
- return normalizeCatalogPhotoBounds(input,w,h)||safeMarginCrop(input,w,h)||result;
+ return gradientMarginCrop(input,w,h)||normalizeCatalogPhotoBounds(input,w,h)||safeMarginCrop(input,w,h)||result;
 }
 export async function prepareOnlineCatalogPhoto(blob,profile=''){
  let bitmap,objectUrl;
