@@ -7,7 +7,7 @@ import {gcashPage,mountGCash,captureUnverifiedDraft,restoreUnverifiedDraft} from
 import {checkReceiptSize,receiptImage,receiptReader,supplierDraftId,enhancedReceiptText,warmReceiptReader} from './receipt-media-v126.mjs?v=135';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.90.1';
 import {basePhotoUrl,photoRevision,revisedPhotoUrl,approvedPhotoChoice} from './catalog-photo-revision-v177.mjs';
-import {validGtin, barcodeEquivalent, canonicalPack, verifyCandidate, prepareProductPhoto, prepareOnlineCatalogPhoto, catalogRepairProfile} from './product-tools.js?v=177';
+import {validGtin, barcodeEquivalent, canonicalPack, verifyCandidate, prepareProductPhoto, prepareOnlineCatalogPhoto, catalogRepairProfile} from './product-tools.js?v=178';
 import {CATEGORY_ORDER,categoryOf,groupCatalog,suggestCategory,bestCatalogDisplay} from './catalog-tools.js?v=168';
 import {cropAvatar} from './avatar-crop.js';
 import {addReferenceEvidence, extractPack, fetchReferenceDetails, referencePrice, referencePriceDate, resolveImageLink, safeReferenceUrl, safeRetailProductImage, searchPublicProducts,cachedPublicResults} from './product-assist.js?v=89';
@@ -1092,7 +1092,7 @@ function priceFreshness(ref){
  return {name:'Outdated · '+age+' days old',kind:'stale'};
 }
 function priceFreshnessTag(ref){const f=priceFreshness(ref);return `<span class="price-freshness ${f.kind}">${html(f.name)}</span>`;}
-const PRODUCT_CUTOUT_CACHE='johairahs-verified-product-cutouts-v177';
+const PRODUCT_CUTOUT_CACHE='johairahs-verified-product-cutouts-v178';
 async function invalidateOwnerPhoto(product,nextUrl){
  const old=basePhotoUrl(product?.image_url),next=basePhotoUrl(nextUrl),urls=[...new Set([old,next].filter(Boolean))];
  for(const url of urls){
@@ -1108,7 +1108,7 @@ async function invalidateOwnerPhoto(product,nextUrl){
 }
 function productCutoutCacheKey(url){
  // Synthetic same-origin key: never fetched by the service worker or backend.
- return new Request(location.origin+(['milk-bundle','noodle-bundle'].includes(catalogRepairProfile(url))?'/__integrity_product_cutout_v177__/':catalogRepairProfile(url)?'/__integrity_product_cutout_v177__/':'/__integrity_product_cutout_v177__/')+encodeURIComponent(url));
+ return new Request(location.origin+(['milk-bundle','noodle-bundle'].includes(catalogRepairProfile(url))?'/__integrity_product_cutout_v178__/':catalogRepairProfile(url)?'/__integrity_product_cutout_v178__/':'/__integrity_product_cutout_v178__/')+encodeURIComponent(url));
 }
 async function findPersistedCatalogCutout(url){
  if(!('caches' in window)||requiresOriginalPhoto(basePhotoUrl(url)))return '';
@@ -1168,7 +1168,7 @@ async function tryRemoteProductCutout(ref,panel){
     const blob=await response.blob();return blob.size&&blob.size<=3_800_000?blob:null;
    }catch{return null}finally{clearTimeout(timer)}
   };
-  let result=proxy?await load(proxyUrl+'&cutout=1&v=177',true):null;
+  let result=proxy?await load(proxyUrl+'&cutout=1&v=178',true):null;
   if(!result){
    const original=await load(proxy?proxyUrl:rawUrl)||(proxy?await load(rawUrl):null);
    if(original){result=await prepareOnlineCatalogPhoto(original,catalogRepairProfile(rawUrl));if(!result){cutoutRetryAt.set(url,Date.now()+15*60*1000);return;}}

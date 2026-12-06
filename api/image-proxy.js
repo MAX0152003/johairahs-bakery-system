@@ -1,6 +1,7 @@
 'use strict';
 /* Limited same-origin access for product photos already displayed in the catalog.
    Never proxy arbitrary web hosts, private IP addresses or redirected URLs. */
+const {catalogDisplayPixels,catalogRepairProfile,requiresOriginalPhoto}=require('../lib/catalog-image-engine.cjs');
 const cache=new Map();
 const allow=new Set([
  'down-ph.img.susercontent.com','down-vn.img.susercontent.com',
@@ -72,7 +73,6 @@ async function cutoutProductImage(bytes,profile=''){
  if(processing>=3)throw Error('Photo queue busy');
  processing++;
  try{
-  const {catalogDisplayPixels}=await import('../product-tools.js');
   const {data,info}=await sharp(bytes,{limitInputPixels:20000000,failOn:'error'}).rotate().resize({width:720,height:720,fit:'inside',withoutEnlargement:true}).ensureAlpha().raw().toBuffer({resolveWithObject:true});
   const result=catalogDisplayPixels(data,info.width,info.height,profile);
   if(!result.ok)return null;
@@ -99,12 +99,10 @@ module.exports=async(req,res)=>{
  try{const raw=String(req.query?.url||'');if(raw.length>2048)throw Error('too long');url=new URL(raw);if(!trustedProductPhoto(url))throw Error('untrusted')}catch{return reply(400,'Untrusted image address')}
  const wantsCutout=String(req.query?.cutout||'')==='1';
  if(wantsCutout&&!sharp)return reply(503,'Browser photo processing available');
- const {catalogRepairProfile}=await import('../product-tools.js');
  const profile=catalogRepairProfile(url.href);
- const {requiresOriginalPhoto}=await import('../cutout-integrity-v170.mjs');
  if(wantsCutout&&requiresOriginalPhoto(url.href))return reply(422,'Original photo protected');
  const rev=/^[a-z0-9]{1,20}$/i.test(String(req.query?.rev||''))?String(req.query.rev):'';
- const key=(wantsCutout?'cutout-integrity-v177:':'original:')+url.href+'|'+rev,existing=cache.get(key);
+ const key=(wantsCutout?'cutout-integrity-v178:':'original:')+url.href+'|'+rev,existing=cache.get(key);
  if(existing&&existing.expires>Date.now())return send(res,existing);
  try{
   const rawKey='original:'+url.href+'|'+rev;
