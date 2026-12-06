@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {summarizeDevice} from '../device-check-v260.mjs';
+test('device checks distinguish offline cache, database, and horizontal overflow',()=>{const r=Object.fromEntries(summarizeDevice({secure:true,worker:true,shell:true,idb:true,overflow:8}));assert.equal(r.Viewport,'Horizontal overflow');assert.equal(r['Offline shell'],'Cached');assert.equal(r.Connection,'Offline')});
