@@ -2,7 +2,7 @@ import {saveReceiptSnapshot,readReceiptSnapshot} from './offline-resilience-v184
 import {uiIcon} from './ui-icons-v182.mjs';
 import {receiptVisualSignature} from './business-intelligence-v168.mjs';
 import {captureReceipt, receiptImage, receiptReader} from './receipt-media-v126.mjs?v=135';
-import {saveGCashDraft,listGCashDrafts,removeGCashDraft} from './offline-gcash-v134.mjs';
+import {saveGCashDraft,listGCashDrafts,removeGCashDraft,minimalGCashDraft} from './offline-gcash-v134.mjs';
 
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const peso=c=>'₱'+(Number(c)/100).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -817,6 +817,7 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
    let result;try{result=await rpc('gcash_check_receipt_v168',{...args,...contact,p_commit:false});}catch(e){if(!navigator.onLine||/failed to fetch|networkerror|network request|load failed|fetch failed/i.test(e.message)){await saveGCashDraft(userId,f);status('Connection interrupted. Receipt details saved locally; verify online before any cash release.');void renderPending();return;}throw e;}
   if(!root.isConnected||!navigator.onLine||seq!==verifySequence)return;
   show(result,p,contact);
+  if(['recorded','recorded_claim','already_claimed'].includes(result.status)){try{await removeGCashDraft(userId,minimalGCashDraft(userId,f).id);void renderPending();}catch{}}
   if(isOwner)refreshReceiptLog().catch(()=>{});
  })};
 

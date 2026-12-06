@@ -79,13 +79,14 @@ const savedBarcodeScans=createSavedBarcodeScans({
 const savedScansButton=()=>'<button type="button" class="btn outline saved-scans-button" data-saved-scans>'+uiIcon('scan')+' Saved scans <small></small></button>';
 const CACHE_PREFIX='jhb-approved-offline-v8-';
 const cacheKey=id=>CACHE_PREFIX+String(id||'');
-function persistApprovedCache(){
+function persistApprovedCache({coreOnly=false}={}){
  if(!state.user?.id||!state.profile||state.offline)return;
  try{const record={savedAt:new Date().toISOString(),userId:state.user.id,
   profile:{user_id:state.user.id,full_name:state.profile.full_name,role:state.profile.role,active:true},
   products:state.products.filter(p=>p.active!==false).map(p=>({id:p.id,name:p.name,sku:p.sku,barcode:p.barcode,brand:p.brand,aliases:p.aliases||[],pack_size:p.pack_size,unit:p.unit,category:p.category,category_manual:p.category_manual,merged_skus:p.merged_skus,image_url:p.image_url,image_source_url:p.image_source_url,image_url_locked:p.image_url_locked,photo_revision:p.photo_revision,image_backup_path:p.image_backup_path,updated_at:p.updated_at,description:p.description,selling_price:p.selling_price,active:p.active})),
   productPhotos:state.productPhotos.map(p=>({id:p.id,product_id:p.product_id,storage_path:p.storage_path,angle:p.angle,is_primary:p.is_primary})),
   brandReferences:state.brandReferences,ownerData:owner()?ownerSnapshot(state):null};
+  if(coreOnly&&owner())try{const previous=JSON.parse(localStorage.getItem(cacheKey(state.user.id))||'null');if(previous?.userId===state.user.id&&previous.profile?.role==='owner'&&previous.ownerData)record.ownerData=previous.ownerData;}catch{}
   // The localStorage copy is only a compatibility fallback. IndexedDB is durable across larger catalogs.
   const uid=state.user.id;try{localStorage.setItem(cacheKey(uid),JSON.stringify(record))}catch{}
   void saveCatalogSnapshot(record).catch(()=>{});state.cacheAsOf=record.savedAt;
@@ -159,6 +160,9 @@ const cutoutSelector='.staff-product-tile img.item-photo,.owner-product-tile img
 let catalogCutoutRunning=0;
 function applyCatalogCutout(url,visual){
  if(!visual)return;
+ // A slow or missing original may have already become a placeholder. Restore
+ // the saved normalized image without needing the remote original again.
+ document.querySelectorAll('span[data-catalog-photo].photo-empty').forEach(el=>{if(el.dataset.cutoutSource!==url)return;const img=document.createElement('img');Object.assign(img.dataset,el.dataset);img.className=el.className.replace(/\bphoto-empty\b/g,'').trim()+' photo-cutout-applied';img.alt=(el.dataset.productName||'Product')+' photo';img.src=visual;el.replaceWith(img);});
  document.querySelectorAll(cutoutSelector).forEach(el=>{
   if((el.dataset.cutoutSource||el.getAttribute('src'))!==url)return;
   if(!el.dataset.cutoutSource)el.dataset.cutoutSource=url;
@@ -287,7 +291,7 @@ async function load(){if(!state.profile)return;if(state.offline){render();return
    query('brand_product_reference','ref_key,department,segment,brand,product_line,entry_kind,search_terms,regulatory_note',{limit:500}).catch(()=>state.brandReferences)
  ]);if(!current())return;state.products=basic;state.productPhotos=productPhotos;state.brandReferences=brandReferences;
  // Save core lookup immediately, even if an optional owner report fails.
- persistApprovedCache();if(owner())void warmReceiptSnapshot(db,uid,current);
+ persistApprovedCache({coreOnly:true});if(owner())void warmReceiptSnapshot(db,uid,current);
  if(initial&&(state.page==='lookup'||state.page==='catalog')){render();}
  if(owner()){const [suppliers,stock,costs,purchases,items,sales,lines,ct,prices,team,staffInvites,discoveries,discoverySources,discoveryMatches,staffEstimateRecords,packagingRules]=await Promise.all([
  query('suppliers'),query('stock_balances'),query('product_costs'),query('purchases','*',{order:'created_at'}),query('purchase_items'),query('sales','*',{order:'created_at'}),query('sale_items'),query('sale_costs'),query('price_history','*',{order:'changed_at'}),query('profiles','user_id,full_name,role,active,created_at'),query('staff_invites','id,created_at,expires_at,used_at,revoked_at',{order:'created_at'}),query('product_discoveries','*',{order:'last_seen',limit:250}),query('product_discovery_sources','*',{order:'last_seen',limit:1000}),query('discovery_match_flags','*',{limit:1000}),query('staff_price_estimates','id,product_name,brand,pack_size,barcode,status,submission_action',{order:'created_at',limit:500}).then(rows=>rows.filter(row=>row.submission_action==='explicit_staff_estimate')).catch(()=>[]),query('product_packaging_rules_v63','*',{limit:500}).catch(()=>[])]);
@@ -393,7 +397,9 @@ async function refreshAuth(){
   if(changed||!profile){clearAccountRecords();if(user?.id&&(!profile||wasProfile?.role&&wasProfile.role!==profile.role))await clearCatalogSnapshot(user.id);if(attempt!==authRefreshVersion)return;}
   state.user=user;state.profile=profile;state.offline=false;if(profile)rememberOfflineAccount(user.id);else forgetOfflineAccount();
   if(profile){if(!wasProfile||changed){restoreWorkspace();state.page=homeFor(profile.role,state.workspace);}await load();}else render();
- }catch(e){if(attempt!==authRefreshVersion)return;if(navigator.onLine){warn('Unable to confirm sign-in. Checking the local lookup cache…');}
+ }catch(e){if(attempt!==authRefreshVersion)return;
+  if(navigator.onLine&&([400,401,403].includes(Number(e?.status))||/session_not_found|refresh_token_not_found|user_not_found|bad_jwt/i.test(String(e?.code||'')))){forgetOfflineAccount();await clearCatalogSnapshot(previousUser);if(attempt!==authRefreshVersion)return;clearAccountRecords();state.user=null;state.profile=null;state.offline=false;render();return;}
+  if(navigator.onLine){warn('Unable to confirm sign-in. Checking the local lookup cache…');}
   try{const session=!navigator.onLine&&offlineAccount()?{user:{id:offlineAccount()}}:(await db.auth.getSession()).data.session;if(attempt!==authRefreshVersion)return;if(await restoreOfflineCache(session,attempt))render();else if(attempt===authRefreshVersion){clearAccountRecords();state.offline=false;state.profile=null;render();}}catch{if(attempt===authRefreshVersion){clearAccountRecords();state.offline=false;state.profile=null;render();}}
  }
 }
@@ -1137,6 +1143,7 @@ async function findPersistedCatalogCutout(url){
   return URL.createObjectURL(blob);
  }catch{return ''}
 }
+window.JohairahCachedPhoto=async url=>{const uid=state.user?.id,epoch=authRefreshVersion;if(!uid)return '';const visual=state.cutoutCache.get(url)||await findPersistedCatalogCutout(url);if(!visual)return '';if(uid!==state.user?.id||epoch!==authRefreshVersion){if(!state.cutoutCache.has(url))URL.revokeObjectURL(visual);return '';}state.cutoutCache.set(url,visual);return visual;};
 async function storePersistedCatalogCutout(url,blob){
  if(!('caches' in window)||blob?.type!=='image/png'||blob.size>3_000_000)return;
  try{
@@ -2241,7 +2248,7 @@ async function task(fn){if(state.busy)return;state.busy=true;try{await fn()}catc
 let receiptSyncBusy=false;
 function offlineReadinessMarkup(){return state.profile?'<details class="panel" id="offlineReadiness" '+(state.offline||!navigator.onLine||state.page==='profile'?'':'hidden ')+'style="padding:10px 14px;margin-bottom:12px'+(state.offline||!navigator.onLine||state.page==='profile'?'':';display:none')+'"><summary style="cursor:pointer;font-weight:600">'+(state.offline?'Offline mode':'Offline readiness')+' · <span id="offlineReadySummary">Checking local records</span></summary><div id="offlineReadyDetails" aria-live="polite"></div><button type="button" class="btn outline small" id="prepareOffline" '+(state.offline?'disabled':'')+'>Prepare offline resources</button></details>':''}
 let refreshOfflineReadiness=async()=>{},offlinePrepareTimer=null,offlineEngineState={barcode:false,ocr:false};
-function scheduleOfflinePreparation(){if(offlinePrepareTimer||state.offline||!navigator.onLine||navigator.connection?.saveData||!navigator.serviceWorker?.controller)return;offlinePrepareTimer=setTimeout(async()=>{offlinePrepareTimer=null;if(state.offline||!state.profile||!navigator.onLine||state.busy||state.page==='gcash'||document.visibilityState!=='visible'||document.querySelector('dialog[open],.modalcover'))return;await runOfflinePreparation(false)},6000);}
+function scheduleOfflinePreparation(){if(offlinePrepareTimer||state.offline||!navigator.onLine||navigator.connection?.saveData||!navigator.serviceWorker?.controller)return;offlinePrepareTimer=setTimeout(async()=>{offlinePrepareTimer=null;if(state.offline||!state.profile||!navigator.onLine||state.busy||document.visibilityState!=='visible'||document.querySelector('dialog[open],.modalcover')||document.activeElement?.matches('input,textarea,select'))return;await runOfflinePreparation(false)},6000);}
 async function runOfflinePreparation(manual){if(state.offline||!navigator.onLine)return;const uid=state.user?.id;precacheProductImages(state.products,state.productPhotos,db);offlineEngineState=await prepareLocalEngines(warmOfflineBarcodeReader,warmReceiptReader,{manual});if(uid===state.user?.id){if(manual)warn((offlineEngineState.barcode?'Barcode reader checked. ':'Barcode reader not ready. ')+(offlineEngineState.ocr?'Receipt recognition checked. ':'Receipt OCR not ready. ')+'Offline operation still depends on retained browser resources.',offlineEngineState.barcode&&offlineEngineState.ocr);void refreshOfflineReadiness()}}
 async function syncOfflineEstimates(){if(!state.profile||state.offline||!navigator.onLine)return;const uid=state.user?.id;if(!uid)return;try{const posted=await syncEstimateDrafts(db,uid,()=>state.user?.id===uid&&Boolean(state.profile)&&!state.offline&&navigator.onLine);if(posted&&state.user?.id===uid)warn(posted+' saved estimate(s) sent for Owner approval.',true);}catch(e){console.warn('Pending estimates retained',e?.message)}finally{void refreshOfflineReadiness()}}
 function bindOfflineReadiness(){
@@ -3469,3 +3476,5 @@ if(!configured)render();else{
 
 
 if('serviceWorker' in navigator){navigator.serviceWorker.ready.then(()=>{if(state.profile&&!state.offline){precacheProductImages(state.products,state.productPhotos,db);scheduleOfflinePreparation();}}).catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(state.profile&&!state.offline){precacheProductImages(state.products,state.productPhotos,db);scheduleOfflinePreparation();}});}
+
+setInterval(()=>{if(state.profile&&!state.offline&&navigator.onLine&&(!offlineEngineState.barcode||!offlineEngineState.ocr))scheduleOfflinePreparation()},60000);

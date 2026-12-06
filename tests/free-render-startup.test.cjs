@@ -29,7 +29,7 @@ function worker(){
  const self={location:{origin},addEventListener:(kind,callback)=>handlers.set(kind,callback),
   clients:{claim:async()=>{}},skipWaiting:async()=>{}};
  vm.runInNewContext(swSource,{
-  self,caches,fetch,Response,URL,console,setTimeout,clearTimeout
+  self,caches,fetch,Response,URL,AbortSignal,console,setTimeout,clearTimeout
  },{filename:'sw.js'});
  return {
   handlers,caches,requests,setResponder:fn=>{responder=fn},
@@ -76,3 +76,6 @@ test('private calls and live catalog searches are never served from public cache
   assert.equal(event.promise,null);
  }
 });
+
+test('offline hard reload uses the complete saved shell when fetch fails',async()=>{const w=worker(),cache=await w.caches.open(shellCache);const content='<meta name="app-build" content="'+appBuild+'"><div id="app"></div>';await cache.put('/index.html',new Response(content,{headers:{'Content-Type':'text/html'}}));w.setResponder(async()=>{throw Error('offline')});const e=w.emit({method:'GET',url:origin+'/',mode:'navigate',destination:'document'});assert.equal(await (await e.promise).text(),content);});
+test('worker does not serve a newer HTML version against older cached dependencies',async()=>{const w=worker(),cache=await w.caches.open(shellCache);const current='<meta name="app-build" content="'+appBuild+'"><div id="app"></div>';await cache.put('/index.html',new Response(current,{headers:{'Content-Type':'text/html'}}));w.setResponder(async()=>new Response('<meta name="app-build" content="99999"><div id="app"></div>',{headers:{'Content-Type':'text/html'}}));const e=w.emit({method:'GET',url:origin+'/',mode:'navigate',destination:'document'});assert.equal(await (await e.promise).text(),current);});

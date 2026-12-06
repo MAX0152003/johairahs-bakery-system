@@ -75,7 +75,7 @@ const STATIC=[
  '/saved-barcode-scans.js','/saved-barcode-scans.js?v=102','/saved-barcode-scans.css?v=55',
  '/staff-product-drafts.js?v=81','/staff-product-drafts.js?v=129','/offline-estimates-v129.mjs','/receipt-cost-assist.js?v=49', '/staff-estimate-approval.js?v=81','/staff-estimate-evidence-v59.js',
  '/product-modals-v44.css?v=44','/public-reference-v45.css?v=45','/product-search-v46.css?v=46', '/staff-estimate-restored-v49.css?v=49','/receipt-pricing-v49.css?v=49','/review-history-v51.css?v=51','/catalog-workflow-v50.css?v=50','/product-manager-v52.css?v=56','/layout-search-v53.css?v=53','/brand-directory-v57.css?v=57','/product-manager-v58.css?v=58','/staff-estimate-expand-v59.css?v=59','/ui-stability-v60.css?v=60','/mobile-form-smart-v61.css?v=61','/smart-operations-v62.css?v=62','/ui-stability-v63.css?v=63','/ui-refinement-v65.css?v=65','/catalog-identity-v65.mjs','/catalog-identity-v65.mjs?v=102','/retailer-source-v64.css?v=64',
- '/offline-store-v127.mjs','/offline-store-v127.mjs?v=134','/receipt-media-v126.mjs','/receipt-media-v126.mjs?v=128','/receipt-media-v126.mjs?v=129','/receipt-media-v126.mjs?v=135','/catalog-repair-v135.css?v=153','/operations-reliability-v128.mjs','/operations-reliability-v128.mjs?v=131','/ui-operations-v131.css','/ui-bakery-v132.css','/bakery-journal-v132.mjs','/stock-reconciliation-v130.mjs','/receipt-boot-v126.js?v=184','/catalog-photo-standards-v83.css?v=83','/catalog-auto-photo-v82.js?v=181','/public-compact-v90.css?v=90','/catalog-compact-v94.css?v=94','/catalog-showcase-v95.css?v=95','/catalog-photo-fix-v96.css?v=101','/offline-evidence-v68.mjs','/product-image-white-v69.css?v=69'
+ '/offline-store-v127.mjs','/offline-store-v127.mjs?v=134','/receipt-media-v126.mjs','/receipt-media-v126.mjs?v=128','/receipt-media-v126.mjs?v=129','/receipt-media-v126.mjs?v=135','/catalog-repair-v135.css?v=153','/operations-reliability-v128.mjs','/operations-reliability-v128.mjs?v=131','/ui-operations-v131.css','/ui-bakery-v132.css','/bakery-journal-v132.mjs','/stock-reconciliation-v130.mjs','/receipt-boot-v126.js?v=184','/catalog-photo-standards-v83.css?v=83','/catalog-auto-photo-v82.js?v=184','/public-compact-v90.css?v=90','/catalog-compact-v94.css?v=94','/catalog-showcase-v95.css?v=95','/catalog-photo-fix-v96.css?v=101','/offline-evidence-v68.mjs','/product-image-white-v69.css?v=69'
 ];
 // Explicitly warm the pinned public dependency graph even when the first
 // online page started before the service worker acquired control.
@@ -149,7 +149,7 @@ self.addEventListener('fetch',event=>{
  const publicOcrAsset=url.hostname==='cdn.jsdelivr.net'&&/^\/npm\/(?:tesseract\.js@6\.0\.1\/dist\/|tesseract\.js-core@6\.0\.0\/|@tesseract\.js-data\/eng@1\.0\.0\/)/.test(url.pathname);
  if((url.hostname==='esm.sh'&&(req.destination==='script'||req.destination==='worker'))||publicOcrAsset){
   event.respondWith(caches.open(SCRIPTS).then(async cache=>{
-   const cached=await cache.match(req);
+   const cached=await cache.match(req,{ignoreVary:true});
    if(cached)return cached;
    const res=await fetch(req);
    if(res.ok)await cache.put(req,res.clone());return res;

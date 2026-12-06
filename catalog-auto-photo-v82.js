@@ -28,6 +28,7 @@
   clear(el);const img=document.createElement('img');
   img.className=el.className.replace(/\bphoto-empty\b|\bphoto-cutout-applied\b|\bphoto-crop-only\b|\bphoto-targeted-repair\b/g,'').trim();
   Object.assign(img.dataset,el.dataset,{photoAttempt:mode,cutoutSource:source});
+  if(mode==='offline-cutout')img.classList.add('photo-cutout-applied');
   img.alt=(el.dataset.productName||'Product')+' photo';img.loading='eager';img.decoding='async';img.referrerPolicy='no-referrer';
   el.replaceWith(img);img.src=url;watch(img);
  }
@@ -35,7 +36,8 @@
  function fail(el){
   if(!el.isConnected)return;clear(el);
   const source=el.dataset.cutoutSource||el.getAttribute('src')||'',url=source.replace(/#jhb-photo-rev=[a-z0-9]+$/i,''),rev=source.match(/#jhb-photo-rev=([a-z0-9]+)$/i)?.[1]||'',mode=el.dataset.photoAttempt||'original';
-  if(!navigator.onLine){const span=placeholder(el);if(span)span.dataset.photoFailedUrl=url;return}
+  if(!navigator.onLine&&mode==='offline-cutout'){placeholder(el);return;}
+  if(!navigator.onLine){const span=placeholder(el);if(span){span.dataset.photoFailedUrl=url;void Promise.resolve(window.JohairahCachedPhoto?.(source)).then(visual=>{if(visual&&span.isConnected){install(span,visual,'offline-cutout',source);}else if(span.isConnected)enqueue(span)}).catch(()=>{});}return}
   if(mode==='original'&&el.dataset.photoBackup&&el.getAttribute('src')===el.dataset.photoBackup&&valid(url)){void evict(el.dataset.photoBackup);install(el,source,'original',source);return}
   if((mode==='original'||mode==='recovered')&&valid(url)){
    void evict(url);
