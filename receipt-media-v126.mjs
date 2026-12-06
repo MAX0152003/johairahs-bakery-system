@@ -1,3 +1,4 @@
+import {highQualityResize} from './image-intelligence-v217.mjs';
 import {receiptTextScore} from './operations-reliability-v128.mjs';
 const inputLimit = 24 * 1024 * 1024;
 
@@ -51,7 +52,7 @@ export async function receiptImage(file) {
     const context = canvas.getContext('2d');
     context.fillStyle = '#fff';
     context.fillRect(0, 0, canvas.width, canvas.height);
-    context.drawImage(picture, 0, 0, canvas.width, canvas.height);
+    await highQualityResize(picture,canvas);
     return canvas;
   } finally {
     picture.close?.();

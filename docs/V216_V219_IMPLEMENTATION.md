@@ -1,0 +1,2 @@
+# V216–V219
+Pica 9.0.1 local downscale, native fallback, original retained. OpenCV contour fallback inspired by jscanify (not a direct dependency). Advisory OCR printed-total reconciliation. Existing GCash RPC and locked images protected. Net-unit demand estimates with sparse data abstention, median/MAD cost alerts, bakery production estimates and recipe scaling; no automated orders or inventory changes. FEFO guidance only. Forecast backtesting and real-device validation remain.
