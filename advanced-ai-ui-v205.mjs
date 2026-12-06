@@ -15,7 +15,7 @@ function workerJob(payload,progress,signal){
  });
 }
 async function paddle(file,signal){
- // Browser SDK is loaded only when explicitly requested. No image is sent to an OCR API.
+ // Local-only OCR; no receipt bytes are sent to an inference API.
  const {PaddleOCR}=await import('https://cdn.jsdelivr.net/npm/@paddleocr/paddleocr-js@0.4.2/+esm');
  if(signal.aborted)throw Error('Analysis canceled');
  const ocr=await PaddleOCR.create({lang:'en',ocrVersion:'PP-OCRv5',worker:false,ortOptions:{backend:'wasm',numThreads:1}});
@@ -29,52 +29,70 @@ async function localFallback(file,engine){
  throw Error('No local fallback for this engine');
  }finally{bmp.close();c.width=c.height=1;}
 }
-export function mountAdvancedAI(host,{products=[],query='',selectProduct,receipt=false,getFile=null,sourceOnly=false,allowed=null,onCutout=null,reviewText=null,fallbackSearch=null}={}){
- if(!host||host.dataset.aiMounted)return;host.dataset.aiMounted='1';
- const candidates=catalogCandidates(products),details=el('details',null,'jhb-ai-panel'),summary=el('summary',receipt?'Advanced OCR (optional)':'Advanced AI analysis (optional)');details.append(summary);
- const note=el('p',receipt?'Read text only. Check every digit against the original; this cannot confirm payment.':'Models run on this device. First use downloads public model files. Suggestions never change catalog data or prices.','muted');details.append(note);
- const select=el('select');select.setAttribute('aria-label','Analysis engine');
- for(const [k,v] of Object.entries(ENGINES)){if(receipt&&k!=='ocr'||allowed&&!allowed.includes(k))continue;const option=el('option',v.label+' — '+v.purpose);option.value=k;select.append(option);}
- details.append(select);
- const file=el('input');file.type='file';file.accept='image/png,image/jpeg,image/webp,image/avif';file.setAttribute('aria-label','Photo to analyze');details.append(file);if(getFile){details.append(el('small',sourceOnly?'Analyze the currently selected catalog photograph. Original source remains unchanged.':'If no new file is selected, the last captured photo is used.','muted'));}
- const input=el('input');input.type='search';input.maxLength=90;input.value=query;input.placeholder='Product name or description';input.setAttribute('aria-label','Semantic search query');details.append(input);
- const cache=el('input');cache.type='checkbox';try{cache.checked=localStorage.getItem('jhb-ai-cache-opt-in-v205')==='1'}catch{}cache.onchange=()=>{try{localStorage.setItem('jhb-ai-cache-opt-in-v205',cache.checked?'1':'0')}catch{}};const cacheLabel=el('label',null,'jhb-ai-cache');cacheLabel.append(cache,document.createTextNode(' Keep compatible downloaded model files for later use'));details.append(cacheLabel);
- const info=el('small',null,'muted');details.append(info);
- const status=el('p',null,'jhb-ai-status');status.setAttribute('role','status');details.append(status);
- const result=el('div',null,'jhb-ai-results');details.append(result);
- let url='',controller=null;
- const cleanup=()=>{if(url)URL.revokeObjectURL(url);url='';result.replaceChildren()};
- const change=()=>{const k=select.value;input.hidden=k!=='text';file.hidden=sourceOnly||k==='text';cacheLabel.hidden=!['text','vision','segment'].includes(k);info.textContent=ENGINES[k]?.heavy?'Large model: may need hundreds of MB of storage and significant memory. Prefer desktop.':k==='segment'?'U²-Net-p model is about 4.6 MB, plus runtime.':k==='text'?'Quantized MiniLM weights are about 23 MB, plus runtime.':k==='ocr'?'Extra OCR resources require internet; the normal receipt scanner is unchanged.':'OpenCV runtime downloads on first use.';try{const tested=JSON.parse(localStorage.getItem('jhb-ai-tested-'+k)||'null');if(tested?.at)info.textContent+=' Last successful run: '+new Date(tested.at).toLocaleDateString('en-PH')+(tested.offline?' (offline).':' (online).');}catch{}};
- select.onchange=change;change();
- const row=el('div',null,'jhb-ai-actions');
- const cancel=button('Cancel',()=>controller?.abort());cancel.disabled=true;
- const run=button('Analyze',async()=>{
-  if(active){status.textContent='Another advanced analysis is running. Cancel it first.';return}
-  const engine=select.value,q=textQuery(input.value);let img=sourceOnly?null:file.files?.[0];
-  if(engine==='text'&&(!q||!candidates.length)){status.textContent='Enter a product name, not a barcode.';return;}
-  if(engine!=='text'&&img&&!validImage(img)||engine!=='text'&&!img&&!getFile){status.textContent='Choose a PNG, JPEG, WebP or AVIF image up to 12 MB.';return;}
-  if(engine==='vision'&&!candidates.length){status.textContent='No approved catalog loaded.';return;}
-  const memory=navigator.deviceMemory,online=navigator.onLine,why=canRunEngine(engine,{memory,saveData:navigator.connection?.saveData,online,cache:cache.checked&&engine!=='ocr'&&engine!=='cv'});
-  if(why&&!['cv','segment','text'].includes(engine)){status.textContent=why;return;}
-  if(!why&&online&&!confirm('Download and run '+ENGINES[engine].label+' locally? Large models may use significant data and memory.'))return;
-  cleanup();controller=new AbortController();const signal=controller.signal;active={cancel:()=>controller?.abort()};run.disabled=true;cancel.disabled=false;select.disabled=true;file.disabled=true;input.disabled=true;cache.disabled=true;status.textContent='Preparing '+ENGINES[engine].label+'…';
-  try{
-   if(engine!=='text'&&!img){img=await getFile(signal);if(signal.aborted||!host.isConnected)return;if(!validImage(img))throw Error('No readable current photo. Choose a new image or use normal capture.');}
-   let out;try{if(why)throw Error(why);
-    out=engine==='ocr'?await paddle(img,signal):await workerJob({engine,file:img,query:q,candidates,cache:cache.checked},p=>{if(host.isConnected)status.textContent='Loading or analyzing · '+p+'%'},signal);
-   }catch(e){if(signal.aborted)throw e;if(engine==='text'&&fallbackSearch){out={local:true,suggestions:fallbackSearch(q)};}else{if(!['cv','segment'].includes(engine))throw e;out=await localFallback(img,engine);}out.fallbackReason=String(e?.message||e).slice(0,120);}
-   if(signal.aborted||!host.isConnected)return;
-   if(out.suggestions){const hits=normalizeSuggestions(out.suggestions,candidates);result.append(el('small','Suggestions only — verify exact barcode, variant and size.'));for(const hit of hits){const p=candidates.find(x=>x.id===hit.id);if(!p)continue;result.append(button(p.label,()=>selectProduct?.(p.id)));}if(!hits.length)result.append(el('p','No matching suggestions.'));}
-   if(typeof out.text==='string'){const pre=el('pre',out.text||'No text recognized.');result.append(pre);if(reviewText){const fields=reviewText(out.text);for(const field of fields||[])result.append(el('small',String(field)));}}
-   if(out.blob){url=URL.createObjectURL(out.blob);const preview=el('img');preview.src=url;preview.alt='Proposed product cutout';result.append(preview,el('small','Inspect the original and preview before replacing any photo.'));const a=el('a','Save preview','btn outline small');a.href=url;a.download='product-cutout.png';result.append(a);if(onCutout){const apply=button('Use preview on this device',async()=>{apply.disabled=true;try{if(!confirm('Apply this crop to the current product on this device? Original source and prices stay unchanged.'))return;await onCutout(out.blob);if(host.isConnected)status.textContent='Preview saved to this device. Original image retained.';}catch(e){if(host.isConnected)status.textContent=String(e.message||e);}finally{apply.disabled=false}});result.append(apply);}}
-   if(out.quality)result.append(el('p',out.quality));
-   if(Number.isFinite(out.variance))result.append(el('p','Sharpness indicator: '+out.variance.toFixed(1)+' · Edge density: '+(out.edgeRatio*100).toFixed(1)+'%. Values depend on product and image size.'));
-   if(!out.local)try{localStorage.setItem('jhb-ai-tested-'+engine,JSON.stringify({at:Date.now(),offline:!navigator.onLine}))}catch{}
-   status.textContent=out.local?'Advanced model unavailable — existing local analyzer used. '+(out.fallbackReason||''):ENGINES[engine].label+' completed. Review the result.';
-  }catch(e){if(host.isConnected)status.textContent=signal.aborted?'Canceled. Existing tools are available.':'Advanced model unavailable: '+String(e?.message||e).slice(0,150)+'. Use the normal scanner or search.';}
-  finally{active=null;controller=null;run.disabled=false;cancel.disabled=true;select.disabled=false;file.disabled=false;input.disabled=false;cache.disabled=false;}
- });
- row.append(run,cancel);details.append(row);host.append(details);
- const observer=new MutationObserver(()=>{if(!host.isConnected){controller?.abort();cleanup();observer.disconnect()}});
- observer.observe(document.body,{childList:true,subtree:true});
+
+const jobs=new Map(),hostJobs=new WeakMap(),photoKeys=new WeakMap();
+let photoSeq=0,ocrBusy=false;
+const attempted=new Map();
+function photoKey(file){if(!photoKeys.has(file))photoKeys.set(file,++photoSeq);return photoKeys.get(file)}
+function deviceAllows(engine){
+ if(typeof navigator==='undefined'||navigator.connection?.saveData)return false;
+ if(!navigator.onLine)return false; // Normal cached scanner/search remain usable offline.
+ if(engine==='vision'&&((navigator.deviceMemory||0)<4||/iPhone|iPad|Android/i.test(navigator.userAgent||'')))return false;
+ return true;
+}
+function countResult(engine,success){
+ try{const key='jhb-ai-health-v206',h=JSON.parse(localStorage.getItem(key)||'{}');
+ const n=h[engine]||{ok:0,failed:0};n[success?'ok':'failed']++;n.at=Date.now();h[engine]=n;localStorage.setItem(key,JSON.stringify(h));}catch{}
+}
+export async function automaticReceiptOCR(file){
+ if(ocrBusy||!validImage(file)||!deviceAllows('ocr'))return '';
+ ocrBusy=true;const controller=new AbortController();let timer;
+ const work=paddle(file,controller.signal).then(x=>{countResult('ocr',true);return x.text||''}).catch(()=>{countResult('ocr',false);return ''}).finally(()=>{ocrBusy=false});
+ try{return await Promise.race([work,new Promise(resolve=>{timer=setTimeout(()=>{controller.abort();resolve('')},20000)})]);}
+ finally{clearTimeout(timer)}
+}
+function modelJob(key,payload){
+ if(jobs.has(key))return jobs.get(key);
+ const previous=attempted.get(key);if(previous&&Date.now()-previous.at<300000)return Promise.resolve(previous.result);
+ if(active||ocrBusy||!deviceAllows(payload.engine))return Promise.resolve(null);
+ const controller=new AbortController();active={cancel:()=>controller.abort()};
+ const timeout=setTimeout(()=>controller.abort(),payload.engine==='vision'?45000:30000);
+ const run=workerJob({...payload,cache:true},()=>{},controller.signal)
+ .then(result=>{countResult(payload.engine,true);return result})
+ .catch(()=>{countResult(payload.engine,false);return null})
+ .finally(()=>{clearTimeout(timeout);active=null;jobs.delete(key)});
+ const saved=run.then(result=>{attempted.set(key,{at:Date.now(),result});while(attempted.size>24)attempted.delete(attempted.keys().next().value);return result});
+ jobs.set(key,saved);return saved;
+}
+function suggestions(host,hits,candidates,selectProduct){
+ host.replaceChildren();if(!hits.length)return;
+ const section=el('div',null,'ai-suggestions'),list=el('div');
+ section.append(el('small','Other possible catalog matches'),list);
+ for(const hit of hits){const p=candidates.find(c=>c.id===hit.id);if(p)list.append(button(p.label,()=>selectProduct?.(p.id)))}
+ if(list.childElementCount)host.append(section);
+}
+// Normal app events call this automatically. No engine selector, extra uploader,
+// confirmation prompt, or Analyze button is exposed. No model sets prices or IDs.
+export function mountAdvancedAI(host,{products=[],query='',selectProduct,receipt=false,getFile=null,sourceOnly=false,allowed=null,reviewText=null,fallbackSearch=null}={}){
+ if(!host||receipt||sourceOnly)return; // Catalog cutout pipeline retains its existing safety gates.
+ const q=textQuery(query),candidates=catalogCandidates(products);
+ const old=hostJobs.get(host);if(old)clearTimeout(old.timer);
+ const token={};hostJobs.set(host,token);host.replaceChildren();
+ if(!candidates.length)return;
+ const current=()=>host.isConnected&&hostJobs.get(host)===token;
+ token.timer=setTimeout(async()=>{
+  if(!current())return;
+  let file=null;try{file=await getFile?.(new AbortController().signal)}catch{}
+  if(!current())return;
+  // Exact/barcode and ordinary catalog matches stay first; semantic fallback is advisory.
+  if(q&&fallbackSearch?.(q)?.length)return;
+  const engine=q?'text':validImage(file)?'vision':'';
+  if(!engine||!deviceAllows(engine))return;
+  const signature=candidates.map(c=>c.id+':'+c.label).join('|');
+  const key=engine+'|'+(q||photoKey(file))+'|'+signature;
+  const out=await modelJob(key,{engine,file,query:q,candidates});
+  if(!current()||!out?.suggestions)return;
+  const hits=normalizeSuggestions(out.suggestions,candidates).filter(x=>x.score>=(engine==='text'?.42:.08));
+  suggestions(host,hits,candidates,selectProduct);
+ },700);
 }

@@ -67,6 +67,12 @@ export async function enhancedReceiptText(reader,canvas){
   const ctx=copy.getContext('2d');ctx.filter='grayscale(1) contrast(1.5)';ctx.drawImage(canvas,0,0);
   try{await tryRead(copy,'11')}finally{copy.width=copy.height=1}
  }
+ if(receiptTextScore(best)<35){
+  try{const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+   const {automaticReceiptOCR}=await import('./advanced-ai-ui-v205.mjs?v=206');
+   const raw=await automaticReceiptOCR(blob);if(receiptTextScore(raw)>receiptTextScore(best))best=raw;
+  }catch{}
+ }
  return best;
 }
 export async function warmReceiptReader(){const canvas=document.createElement('canvas');canvas.width=240;canvas.height=70;const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,240,70);ctx.fillStyle='black';ctx.font='24px sans-serif';ctx.fillText('Receipt 12.00',8,40);const reader=receiptReader();try{return /12/.test(await reader.read(canvas,'7'))}catch{return false}finally{reader.stop();canvas.width=canvas.height=1}}
