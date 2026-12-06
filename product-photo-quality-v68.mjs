@@ -7,10 +7,10 @@ export function factsImage(url){
  try{return facts.test(new URL(url).hostname)}catch{return false}
 }
 const imageCache=new Map();
-export async function assessProductImage(url,{timeout=4800}={}){
+export async function assessProductImage(url,{timeout=4800,refresh=false}={}){
  const source=String(url||'');
  if(!/^https:\/\/[^\s]+$/i.test(source))return null;
- if(imageCache.has(source))return imageCache.get(source);
+ if(!refresh&&imageCache.has(source))return imageCache.get(source);
  const task=new Promise(resolve=>{
   if(typeof Image==='undefined')return resolve(null);
   let settled=false;
@@ -21,25 +21,26 @@ export async function assessProductImage(url,{timeout=4800}={}){
   image.onload=()=>{
    const width=image.naturalWidth,height=image.naturalHeight;
    if(!width||!height)return finish(null);
-   let whiteness=null,isolated=false;
+   let whiteness=null,isolated=false,blank=null;
    try{
     const canvas=document.createElement('canvas');
     canvas.width=48;canvas.height=48;
     const context=canvas.getContext('2d',{willReadFrequently:true});
     context.drawImage(image,0,0,48,48);
     const pixels=context.getImageData(0,0,48,48).data;
-    let white=0,count=0,centerNonwhite=0,centerCount=0;
+    let white=0,count=0,centerNonwhite=0,centerCount=0,visible=0,lo=255,hi=0;
     for(let y=0;y<48;y+=2)for(let x=0;x<48;x+=2){
      const i=(y*48+x)*4,r=pixels[i],g=pixels[i+1],b=pixels[i+2],a=pixels[i+3];
+     if(a>=35){visible++;lo=Math.min(lo,r,g,b);hi=Math.max(hi,r,g,b);}
      const neutral=Math.max(r,g,b)-Math.min(r,g,b)<=19;
      const clean=(a<35)||(r>=237&&g>=237&&b>=237&&neutral);
      if(x<7||y<7||x>=41||y>=41){count++;if(clean)white++}
      if(x>=12&&x<36&&y>=12&&y<36){centerCount++;if(!clean)centerNonwhite++}
     }
-    whiteness=count?white/count:0;
+    whiteness=count?white/count:0;blank=visible===0||(hi-lo<6&&whiteness>.95);
     isolated=whiteness>=.82 && centerNonwhite/Math.max(centerCount,1)>=.12;
    }catch{/* Cross-origin image cannot safely be inspected; do not guess white. */}
-   finish({width,height,whiteness,whiteBackground:isolated,inspected:whiteness!==null});
+   finish({width,height,whiteness,whiteBackground:isolated,inspected:whiteness!==null,blank});
   };
   image.onerror=()=>{
    // Some retailers disallow CORS, but still display images in an <img>.
@@ -52,9 +53,9 @@ export async function assessProductImage(url,{timeout=4800}={}){
   // Image-proxy returns limited, unredirected bytes for trusted Facts hosts,
   // overcoming their cross-origin Canvas restrictions without arbitrary SSRF.
   image.src=factsImage(source)?
-   'https://johairahs-bakery-ai-preview.onrender.com/api/image-proxy?url='+encodeURIComponent(source):source;
+   '/api/image-proxy?url='+encodeURIComponent(source):source;
  });
- imageCache.set(source,task);
+ imageCache.set(source,task);void task.then(value=>{if(!value&&imageCache.get(source)===task)imageCache.delete(source)});
  if(imageCache.size>100)imageCache.delete(imageCache.keys().next().value);
  return task;
 }

@@ -1,0 +1,16 @@
+/* Category shelves are horizontal; page itself never overflows horizontally. */
+.catalog-owner-page,.staff-catalog-page,.catalog-owner-groups,.catalog-owner-group,.staff-category-group,.staff-catalog-results{min-width:0!important;max-width:100%!important}
+.catalog-rail-heading{display:flex!important;align-items:center;justify-content:space-between;gap:8px;min-width:0;margin-bottom:6px}
+.catalog-rail-heading h3{margin:0!important}
+.catalog-rail-controls{display:flex;gap:4px;flex:none}
+.catalog-rail-controls button{width:32px;height:32px;padding:0!important;display:grid;place-items:center;font-size:18px;line-height:1}
+.catalog-owner-page .owner-product-grid[data-catalog-rail],.staff-catalog-page .staff-product-grid[data-catalog-rail]{display:grid!important;grid-template-columns:none!important;grid-template-rows:auto!important;grid-auto-flow:column!important;grid-auto-columns:clamp(236px,31vw,300px)!important;overflow-x:auto!important;overflow-y:hidden!important;overscroll-behavior-x:contain;scrollbar-width:none;scroll-snap-type:x proximity;padding:6px 2px 12px!important;max-width:100%;min-width:0;touch-action:pan-x pan-y}
+.staff-catalog-page .staff-product-grid[data-catalog-rail]{grid-auto-columns:clamp(135px,20vw,185px)!important}
+[data-catalog-rail]::-webkit-scrollbar,.catalog-popular-categories::-webkit-scrollbar{display:none}
+[data-catalog-rail]>*{scroll-snap-align:start;min-width:0!important}
+.staff-catalog-page .catalog-popular-categories{flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;max-height:none!important;scrollbar-width:none;overscroll-behavior-x:contain}
+.catalog-popular-categories .category-chip{flex:none;white-space:nowrap}
+.catalog-media-status{font-size:11px;color:#887c6d;margin:4px 0 8px;line-height:1.35}
+.catalog-media-status summary{cursor:pointer}
+.catalog-media-status .media-issue{overflow-wrap:anywhere;margin:4px 0}
+@media(max-width:600px){.catalog-owner-page .owner-product-grid[data-catalog-rail]{grid-auto-columns:min(82vw,290px)!important}.staff-catalog-page .staff-product-grid[data-catalog-rail]{grid-auto-columns:clamp(132px,42vw,172px)!important}.catalog-rail-controls button{width:34px;height:34px}}

@@ -72,6 +72,7 @@ export function rememberPublicResults(query,id,data){
  next.unshift({query:q,at:Date.now(),products:data.products.slice(0,maxProducts).map(publicRow)});
  try{store.setItem(key(id),JSON.stringify(next.slice(0,maxQueries)));return true}catch{return false}
 }
+let lastWarmKey='',lastWarmAt=0;
 export function precacheProductImages(products=[],photos=[],db=null){
  if(typeof navigator==='undefined'||!navigator.serviceWorker?.controller||navigator.connection?.saveData)return;
  void navigator.storage?.persist?.().catch(()=>false);
@@ -82,5 +83,6 @@ export function precacheProductImages(products=[],photos=[],db=null){
  if(db)for(const item of photos.slice(0,500))if(item.storage_path)
   try{urls.add(db.storage.from('catalog-product-photos').getPublicUrl(item.storage_path).data.publicUrl)}catch{}
  if(!urls.size)return;
- navigator.serviceWorker.controller.postMessage({type:'JHB_CACHE_CATALOG_IMAGES_V68',urls:[...urls].slice(0,600)});
+ const list=[...urls].slice(0,600),key=list.slice().sort().join('\n');if(key===lastWarmKey&&Date.now()-lastWarmAt<10*60*1000)return;lastWarmKey=key;lastWarmAt=Date.now();
+ navigator.serviceWorker.controller.postMessage({type:'JHB_CACHE_CATALOG_IMAGES_V68',urls:list});
 }

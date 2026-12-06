@@ -1,5 +1,5 @@
-const APP_BUILD='168';
-const CACHE='johairahs-shell-v168';
+const APP_BUILD='169';
+const CACHE='johairahs-shell-v169';
 const PRODUCT_CUTOUTS='johairahs-verified-product-cutouts-v153';
 const SCRIPTS='johairahs-scripts-v81';
 const PRODUCT_PHOTOS='johairahs-product-images-v81';
@@ -8,7 +8,7 @@ const imageOrigins=new Set([
  'images.openfoodfacts.org','static.openfoodfacts.org','images.openproductsfacts.org',
  'images.openbeautyfacts.org','images.openpetfoodfacts.org',
  'assets.unileversolutions.com','www.milo.com.ph','www.daily.com.ph','down-ph.img.susercontent.com','cdn.store-assets.com','media.staluciagrocers.com','ph-live-01.slatic.net',
- 'm.media-amazon.com','images-na.ssl-images-amazon.com','cdn.shopify.com','i5.walmartimages.com','i.ebayimg.com'
+ 'm.media-amazon.com','images-na.ssl-images-amazon.com','cdn.shopify.com','i5.walmartimages.com','i.ebayimg.com','down-vn.img.susercontent.com','www.rosepharmacy.com','images.freshop.ncrcloud.com','aice.co.id','cdn.buldak.com'
 ]);
 const approvedImage=(url)=>{
  if(url.protocol!=='https:')return false;
@@ -26,7 +26,9 @@ async function imageCachePut(cache,req,response){
   await cache.put(req,response.clone());
  }catch{ /* Storage pressure must not interrupt image loading. */ }
 }
-async function cacheProductPhoto(url){
+const photoWarmInFlight=new Map();
+function cacheProductPhoto(url){if(photoWarmInFlight.has(url))return photoWarmInFlight.get(url);const job=cacheProductPhotoOnce(url).finally(()=>photoWarmInFlight.delete(url));photoWarmInFlight.set(url,job);return job;}
+async function cacheProductPhotoOnce(url){
  let parsed;try{parsed=new URL(url)}catch{return}
  if(!approvedImage(parsed)||parsed.username||parsed.password||parsed.port||url.length>800)return;
  const request=new Request(url,{mode:'no-cors',credentials:'omit'});
@@ -57,10 +59,10 @@ const STATIC=[
  '/ui-refinement-v26.css?v=26','/workflow-ui-v27.css?v=27','/public-proposal-v28.css?v=28','/ui-v30.css?v=30',
  '/catalog-uniform-v31.css?v=31','/ui-integration-v32.css?v=43','/catalog-photo-v33.css?v=33','/chatgpt-readiness-v35.css?v=35',
  '/catalog-full-image-v36.css?v=36','/catalog-image-v37.css?v=38','/config.js','/free-ai-mode.js?v=34',
- '/workspace-v104.mjs?v=105','/workspace-v104.css?v=106','/gcash-overview-v106.mjs?v=150','/gcash-v103.js?v=168','/offline-gcash-v134.mjs','/gcash-v103.css?v=168','/gcash-setup.html','/offline-evidence-v68.mjs?v=134','/offline-catalog-v134.mjs','/app.js?v=168','/product-assist.js?v=89','/automatic-search-quality.js?v=22','/automatic-public-images.js?v=81','/workflow-ui-v27.js?v=27',
+ '/workspace-v104.mjs?v=105','/workspace-v104.css?v=106','/gcash-overview-v106.mjs?v=150','/gcash-v103.js?v=168','/offline-gcash-v134.mjs','/gcash-v103.css?v=168','/gcash-setup.html','/offline-evidence-v68.mjs?v=169','/offline-catalog-v134.mjs','/app.js?v=169','/product-assist.js?v=89','/automatic-search-quality.js?v=22','/automatic-public-images.js?v=81','/workflow-ui-v27.js?v=27',
  '/smart-search-v30.js?v=30','/catalog-photo-lightbox-v33.js?v=33','/chatgpt-readiness-v35.js?v=35',
  '/product-image-ai-v37.js?v=38','/icon-192.png','/icon-512.png','/product-tools.js','/product-tools.js?v=102','/product-tools.js?v=153','/product-photo-recovery-v70.mjs','/product-photo-quality-v68.mjs','/photo-recovery-v70.css?v=70',
- '/business-intelligence-v168.mjs','/catalog-tools.js','/catalog-tools.js?v=168','/smart-operations-v62.mjs','/smart-packaging-v63.mjs','/catalog-smart-v61.mjs','/avatar-crop.js','/product-assist.js','/scan-assist.js','/brand-directory-v57.js',
+ '/catalog-media-v169.mjs','/catalog-rails-v169.css?v=169','/business-intelligence-v168.mjs','/catalog-tools.js','/catalog-tools.js?v=168','/smart-operations-v62.mjs','/smart-packaging-v63.mjs','/catalog-smart-v61.mjs','/avatar-crop.js','/product-assist.js','/scan-assist.js','/brand-directory-v57.js',
  '/saved-barcode-scans.js','/saved-barcode-scans.js?v=102','/saved-barcode-scans.css?v=55',
  '/staff-product-drafts.js?v=81','/staff-product-drafts.js?v=129','/offline-estimates-v129.mjs','/receipt-cost-assist.js?v=49', '/staff-estimate-approval.js?v=81','/staff-estimate-evidence-v59.js',
  '/product-modals-v44.css?v=44','/public-reference-v45.css?v=45','/product-search-v46.css?v=46', '/staff-estimate-restored-v49.css?v=49','/receipt-pricing-v49.css?v=49','/review-history-v51.css?v=51','/catalog-workflow-v50.css?v=50','/product-manager-v52.css?v=56','/layout-search-v53.css?v=53','/brand-directory-v57.css?v=57','/product-manager-v58.css?v=58','/staff-estimate-expand-v59.css?v=59','/ui-stability-v60.css?v=60','/mobile-form-smart-v61.css?v=61','/smart-operations-v62.css?v=62','/ui-stability-v63.css?v=63','/ui-refinement-v65.css?v=65','/catalog-identity-v65.mjs','/catalog-identity-v65.mjs?v=102','/retailer-source-v64.css?v=64',
@@ -109,8 +111,7 @@ self.addEventListener('fetch',event=>{
    const cache=await caches.open(PRODUCT_PHOTOS);
    const saved=await cache.match(req,{ignoreVary:true});
    if(saved){
-    event.waitUntil(fetch(req).then(r=>imageCachePut(cache,req,r)).catch(()=>{}));
-    return saved;
+    return saved; // Persistent local original: no network request on every catalog visit.
    }
    try{
     const response=await fetch(req);

@@ -47,7 +47,7 @@ test('compact product listings are wired with pagination, category filter and ph
  const app=readFileSync(new URL('../app.js',import.meta.url),'utf8');
  const index=readFileSync(new URL('../index.html',import.meta.url),'utf8');
  const css=readFileSync(new URL('../catalog-compact-v94.css',import.meta.url),'utf8');
- for(const marker of ['ownerLoadMore','staffLoadMore','staffCategoryPicker',
+ for(const marker of ['data-catalog-rail','catalogRailControls','staffCategoryPicker',
   'owner-product-price','store-price-tag','pumpCatalogCutouts','applyCatalogCutout']){
   assert.ok(app.includes(marker),marker);
  }

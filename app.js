@@ -1,3 +1,4 @@
+import {imageHealth,validCutoutBlob,railProducts,bindCatalogRails,clearRailPositions} from './catalog-media-v169.mjs';
 import {catalogSearchScore,stockInsights} from './business-intelligence-v168.mjs';
 import {gcashOverviewMarkup,mountGCashOverview} from './gcash-overview-v106.mjs?v=150';
 import {workspaceFor,pagesFor,homeFor,operationCounts} from './workspace-v104.mjs?v=105';
@@ -8,7 +9,7 @@ import {validGtin, barcodeEquivalent, canonicalPack, verifyCandidate, preparePro
 import {CATEGORY_ORDER,categoryOf,groupCatalog,suggestCategory,bestCatalogDisplay} from './catalog-tools.js?v=168';
 import {cropAvatar} from './avatar-crop.js';
 import {addReferenceEvidence, extractPack, fetchReferenceDetails, referencePrice, referencePriceDate, resolveImageLink, safeReferenceUrl, safeRetailProductImage, searchPublicProducts,cachedPublicResults} from './product-assist.js?v=89';
-import {precacheProductImages} from './offline-evidence-v68.mjs?v=134';
+import {precacheProductImages} from './offline-evidence-v68.mjs?v=169';
 import {saveCatalogSnapshot,readCatalogSnapshot,removeCatalogSnapshot,chooseCatalogSnapshot,prepareLocalEngines} from './offline-catalog-v134.mjs';
 import {queueReceipt,readReceipts,deleteReceipt,ownerSnapshot,offlineStock,allowedOfflinePage,markReceiptError,saveReceiptOcr} from './offline-store-v127.mjs?v=134';
 import {readinessCounts,catalogHealth,batchPlan,withAccountLock,keepPendingSales} from './operations-reliability-v128.mjs?v=131';
@@ -83,10 +84,10 @@ function persistApprovedCache(){
   // The localStorage copy is only a compatibility fallback. IndexedDB is durable across larger catalogs.
   const uid=state.user.id;try{localStorage.setItem(cacheKey(uid),JSON.stringify(record))}catch{}
   void saveCatalogSnapshot(record).catch(()=>{});state.cacheAsOf=record.savedAt;
-  precacheProductImages(state.products,state.productPhotos,db);}catch{}
+  precacheProductImages(state.products,state.productPhotos,db);scheduleCatalogMediaWarm();}catch{}
 }
 let authRefreshVersion=0;
-function clearAccountRecords(){for(const k of ['products','productPhotos','brandReferences','suppliers','stock','costs','packagingRules','purchases','purchaseItems','sales','saleItems','saleCosts','priceHistory','team','staffInvites','refunds','refundItems','discoveries','discoverySources','discoveryMatches','staffEstimateRecords'])state[k]=[];state.cart=[];state.lookup=null;state.search='';state.externalResults=[];state.externalQuery='';state.offlineReport=null;state.selectedPurchase=null;state.refundCodeConfigured=false;state.reviewLastRead='2000-01-01T00:00:00Z';state.cacheAsOf=null;}
+function clearAccountRecords(){clearRailPositions();catalogImageChecks.clear();offlineCutoutMisses.clear();for(const visual of state.cutoutCache.values())if(String(visual).startsWith('blob:'))URL.revokeObjectURL(visual);state.cutoutCache.clear();for(const k of ['products','productPhotos','brandReferences','suppliers','stock','costs','packagingRules','purchases','purchaseItems','sales','saleItems','saleCosts','priceHistory','team','staffInvites','refunds','refundItems','discoveries','discoverySources','discoveryMatches','staffEstimateRecords'])state[k]=[];state.cart=[];state.lookup=null;state.search='';state.externalResults=[];state.externalQuery='';state.offlineReport=null;state.selectedPurchase=null;state.refundCodeConfigured=false;state.reviewLastRead='2000-01-01T00:00:00Z';state.cacheAsOf=null;}
 async function clearCatalogSnapshot(uid){if(!uid)return;try{localStorage.removeItem(cacheKey(uid))}catch{}await removeCatalogSnapshot(uid).catch(()=>{});}
 async function restoreOfflineCache(session,epoch=authRefreshVersion){
  if(!session?.user?.id)return false;
@@ -100,7 +101,7 @@ async function restoreOfflineCache(session,epoch=authRefreshVersion){
   state.user=session.user;state.profile=c.profile;state.products=c.products;restoreWorkspace();
   state.brandReferences=Array.isArray(c.brandReferences)?c.brandReferences:[];
   state.productPhotos=Array.isArray(c.productPhotos)?c.productPhotos:[];
-  state.offline=true;state.cacheAsOf=c.savedAt;
+  state.offline=true;state.cacheAsOf=c.savedAt;scheduleCatalogMediaWarm();
   for(const key of ['suppliers','stock','costs','packagingRules'])state[key]=owner()&&Array.isArray(c.ownerData?.[key])?c.ownerData[key]:[];
   state.offlineReport=owner()?c.ownerData?.report||null:null;
   state.page='lookup';state.search='';state.referenceIndex=null;state.lookup=null;
@@ -192,6 +193,7 @@ const catalogObserver=typeof IntersectionObserver==='undefined'?null:new Interse
  }
 },{rootMargin:'260px 0px',threshold:.01});
 function observeCatalogPhotos(){
+ bindCatalogRails();updateCatalogMediaSummary();scheduleCatalogMediaWarm();
  catalogObserver?.disconnect();
  const photos=document.querySelectorAll('.staff-product-tile img.item-photo,.owner-product-tile img.item-photo');
  for(const img of photos){
@@ -470,7 +472,8 @@ function ownerDashboard(){
 
 function dashboard(){const f=financials();const spent=state.purchases.filter(p=>p.status==='posted').reduce((s,p)=>s+Number(p.total_cost),0);const low=state.stock.filter(s=>s.on_hand<5).length;let recent=state.sales.slice(0,7);let top=state.saleItems.reduce((a,l)=>{a[l.product_id]=(a[l.product_id]||0)+l.quantity;return a},{});let leaders=Object.entries(top).sort((a,b)=>b[1]-a[1]).slice(0,5);let max=Math.max(1,...leaders.map(x=>x[1]));return `<div class="cards"><div class="card kpi"><span>Net sales revenue</span><strong>${peso(f.revenue)}</strong><small>After ${peso(f.refunded)} refunds</small></div><div class="card kpi"><span>Gross profit</span><strong class="green">${peso(f.gross)}</strong><small>Before operating expenses</small></div><div class="card kpi"><span>Inventory value</span><strong>${peso(f.stockValue)}</strong><small>Moving-average cost</small></div><div class="card kpi"><span>Low-stock products</span><strong>${low}</strong><small>Fewer than five units</small></div></div><div class="grid2"><section class="panel"><div class="sectiontop"><h2>Recent sales</h2><button class="btn outline small" data-page="sales">View all</button></div>${recent.length?`<div class="table-wrap"><table><thead><tr><th>Transaction</th><th>Time</th><th class="right">Total</th></tr></thead><tbody>${recent.map(x=>`<tr><td><b>${html(x.transaction_no)}</b></td><td>${fmtDate(x.created_at)}</td><td class="right"><b>${peso(Number(x.total)-refundedOnSale(x.id))}</b></td></tr>`).join('')}</tbody></table></div>`:empty('No sales yet','Completed checkouts will appear here.')}</section><section class="panel"><div class="sectiontop"><h2>Quick insights</h2><span class="tag">All time</span></div><div class="stack"><div class="subtle">📦 <b>${f.items}</b> pieces on hand</div><button type="button" class="btn outline small" data-page="discoveries">${pendingStaffEstimates()} products to review</button><div class="subtle">🧾 <b>${state.purchases.filter(p=>p.status==='draft').length}</b> receipts awaiting review</div><div class="subtle">💳 <b>${peso(spent)}</b> purchase spending posted</div></div><div class="divider"></div><h3 style="font-size:16px;margin-bottom:12px">Best sellers</h3>${leaders.length?leaders.map(([id,n])=>`<div style="margin-bottom:14px"><div class="sectiontop" style="margin-bottom:0;font-size:12px"><b>${html(productBy(id)?.name||'Product')}</b><span>${n} sold</span></div><div class="bar"><div style="width:${100*n/max}%"></div></div></div>`).join(''):empty('No product trends','Record sales to see your best sellers.')}</section></div>`}
 
-function productsPage(){const activeProducts=state.products.filter(p=>p.active!==false);const frontCount=activeProducts.filter(p=>productHasPhotoView(p.id,'front')).length;const barcodeCount=activeProducts.filter(p=>productHasPhotoView(p.id,'barcode')).length;return `<section class="panel catalog-owner-page"><div class="sectiontop"><div><span class="eyebrow">PRODUCT CATALOG</span><h2>Store products <span class="muted">(${activeProducts.length} active)</span></h2><small id="smartCatalogStatus" class="smart-catalog-status" aria-live="polite">${html(state.smartCatalogMessage)}</small></div><div class="product-catalog-top-actions"><button type="button" class="btn outline small" id="toggleArchivedProducts" aria-pressed="${state.ownerCatalogArchivedOnly}">${state.ownerCatalogArchivedOnly?'← Active products':'Archived ('+state.products.filter(p=>p.active===false&&!p.archive_hidden_at).length+')'}</button><button type="button" class="btn" id="toggleProduct">+ Add product</button></div></div><div id="productform" hidden><form id="addProduct" class="subtle"><h3 style="margin-bottom:12px">New product details</h3><div class="formgrid"><div class="field"><label>Product name</label><input name="name" required placeholder="Great Taste White Twin Pack"/></div><div class="field"><label>SKU (unique)</label><input name="sku" required placeholder="GT-WHITE-50"/></div><div class="field"><label>Barcode (optional)</label><input name="barcode" placeholder="Scan or enter barcode"/></div><div class="field"><label>Brand (optional)</label><input name="brand" maxlength="100" placeholder="Product brand"/></div><div class="field"><label>Category</label><select name="category">${categoryOptions()}</select></div><div class="field"><label>Approved price (₱)</label><input name="price" type="number" min="0" step="0.01" value="0" required/></div><div class="field"><label>Pack size / weight</label><input name="pack_size" maxlength="50" placeholder="60g, 1L, 10 pcs"/></div><div class="field"><label>Product description</label><input name="description" maxlength="400" placeholder="Optional"/></div><div class="field"><label>Stock unit</label><select name="unit"><option value="piece">Piece</option><option value="pack">Pack</option><option value="loaf">Loaf</option><option value="kg">Kilogram</option></select></div><div class="field"><label>Other search names (optional)</label><input name="aliases" placeholder="Great Taste White, GT White"/></div><div class="field"><label>Product image URL (https, optional)</label><input name="image_url" type="url" placeholder="https://..."/></div></div><button type="submit" class="btn">Save new product</button></form><div class="divider"></div></div><div class="catalog-toolbar"><input class="searchinput" id="filterProducts" placeholder="Search products, brands, SKU or barcode" value="${html(state.search)}" aria-label="Filter catalog products"/><select id="ownerCatalogCategory" aria-label="Category filter"><option value="All">All categories</option>${[...new Set(activeProducts.map(categoryOf))].sort((a,b)=>a.localeCompare(b)).map(c=>`<option value="${html(c)}" ${state.ownerCatalogCategory===c?'selected':''}>${html(c)} (${activeProducts.filter(p=>categoryOf(p)===c).length})</option>`).join('')}</select></div><div id="productsTable">${productTable()}</div></section>`}
+function productsPage(){const activeProducts=state.products.filter(p=>p.active!==false);const frontCount=activeProducts.filter(p=>productHasPhotoView(p.id,'front')).length;const barcodeCount=activeProducts.filter(p=>productHasPhotoView(p.id,'barcode')).length;return `<section class="panel catalog-owner-page"><div class="sectiontop"><div><span class="eyebrow">PRODUCT CATALOG</span><h2>Store products <span class="muted">(${activeProducts.length} active)</span></h2><small id="smartCatalogStatus" class="smart-catalog-status" aria-live="polite">${html(state.smartCatalogMessage)}</small></div><div class="product-catalog-top-actions"><button type="button" class="btn outline small" id="toggleArchivedProducts" aria-pressed="${state.ownerCatalogArchivedOnly}">${state.ownerCatalogArchivedOnly?'← Active products':'Archived ('+state.products.filter(p=>p.active===false&&!p.archive_hidden_at).length+')'}</button><button type="button" class="btn" id="toggleProduct">+ Add product</button></div></div><div id="productform" hidden><form id="addProduct" class="subtle"><h3 style="margin-bottom:12px">New product details</h3><div class="formgrid"><div class="field"><label>Product name</label><input name="name" required placeholder="Great Taste White Twin Pack"/></div><div class="field"><label>SKU (unique)</label><input name="sku" required placeholder="GT-WHITE-50"/></div><div class="field"><label>Barcode (optional)</label><input name="barcode" placeholder="Scan or enter barcode"/></div><div class="field"><label>Brand (optional)</label><input name="brand" maxlength="100" placeholder="Product brand"/></div><div class="field"><label>Category</label><select name="category">${categoryOptions()}</select></div><div class="field"><label>Approved price (₱)</label><input name="price" type="number" min="0" step="0.01" value="0" required/></div><div class="field"><label>Pack size / weight</label><input name="pack_size" maxlength="50" placeholder="60g, 1L, 10 pcs"/></div><div class="field"><label>Product description</label><input name="description" maxlength="400" placeholder="Optional"/></div><div class="field"><label>Stock unit</label><select name="unit"><option value="piece">Piece</option><option value="pack">Pack</option><option value="loaf">Loaf</option><option value="kg">Kilogram</option></select></div><div class="field"><label>Other search names (optional)</label><input name="aliases" placeholder="Great Taste White, GT White"/></div><div class="field"><label>Product image URL (https, optional)</label><input name="image_url" type="url" placeholder="https://..."/></div></div><button type="submit" class="btn">Save new product</button></form><div class="divider"></div></div><div class="catalog-toolbar"><input class="searchinput" id="filterProducts" placeholder="Search products, brands, SKU or barcode" value="${html(state.search)}" aria-label="Filter catalog products"/><select id="ownerCatalogCategory" aria-label="Category filter"><option value="All">All categories</option>${[...new Set(activeProducts.map(categoryOf))].sort((a,b)=>a.localeCompare(b)).map(c=>`<option value="${html(c)}" ${state.ownerCatalogCategory===c?'selected':''}>${html(c)} (${activeProducts.filter(p=>categoryOf(p)===c).length})</option>`).join('')}</select></div><details class="catalog-media-status" id="catalogMediaHealth"><summary id="catalogMediaSummary">Checking product images…</summary><div id="catalogMediaIssues"></div></details><div id="productsTable">${productTable()}</div></section>`}
+function catalogRailControls(){return '<div class="catalog-rail-controls"><button type="button" class="btn outline small" data-rail-step="-1" aria-label="Scroll products left">‹</button><button type="button" class="btn outline small" data-rail-step="1" aria-label="Scroll products right">›</button></div>'}
 function productTable(){
  const products=state.products.filter(p=>p.active!==false);
  if(state.ownerCatalogArchivedOnly){
@@ -488,37 +491,25 @@ function productTable(){
  }
  const groups=groupCatalog(products,state.search,state.ownerCatalogCategory);
  if(!groups.length)return empty('No matching products','Choose a different category or search.');
- const total=groups.reduce((sum,g)=>sum+g.products.length,0);
- let remaining=Math.max(24,state.ownerCatalogVisible||24);
- const shown=groups.map(g=>{
-  const count=Math.min(remaining,g.products.length);remaining=Math.max(0,remaining-count);
-  return {...g,shown:g.products.slice(0,count)};
- }).filter(g=>g.shown.length);
- const displayed=shown.reduce((sum,g)=>sum+g.shown.length,0);
- return `<div class="catalog-owner-groups compact-owner-catalog">${shown.map(g=>`<section class="catalog-owner-group"><h3>${html(g.category)} <small>${g.products.length} products</small></h3><div class="owner-product-grid">${g.shown.map(p=>`<article class="owner-product-tile"><div class="owner-product-photo">${photo(p,'small')}</div><div class="owner-product-info"><div class="owner-product-heading"><strong>${html(p.name)}</strong><b class="owner-product-price">${peso(p.selling_price)}</b></div><small>${html([p.brand,p.pack_size||p.unit].filter(Boolean).join(' · '))}</small><span class="owner-product-sku">${html(p.sku)}${p.barcode?' · '+html(p.barcode):''}</span></div><div class="owner-product-actions"><button type="button" class="btn outline small product-manage-btn" data-editproduct="${html(p.id)}" title="Manage product details">${uiIcon('products')} Manage</button><button type="button" class="btn light small product-delete-btn" data-archiveproduct="${html(p.id)}" title="Archive this product">${uiIcon('trash')}</button></div></article>`).join('')}</div></section>`).join('')}</div><div class="catalog-page-progress"><span>Showing ${displayed} of ${total} products</span>${displayed<total?'<button type="button" class="btn outline small" id="ownerLoadMore">Show 24 more</button>':''}</div>`;
+ const shown=railProducts(groups);
+ return `<div class="catalog-owner-groups compact-owner-catalog">${shown.map(g=>`<section class="catalog-owner-group"><div class="catalog-rail-heading"><h3>${html(g.category)} <small>${g.products.length} products</small></h3>${catalogRailControls()}</div><div class="owner-product-grid" tabindex="0" role="region" aria-label="${html(g.category)} products" data-catalog-rail="owner:${html(g.category)}">${g.shown.map(p=>`<article class="owner-product-tile"><div class="owner-product-photo">${photo(p,'small')}</div><div class="owner-product-info"><div class="owner-product-heading"><strong>${html(p.name)}</strong><b class="owner-product-price">${peso(p.selling_price)}</b></div><small>${html([p.brand,p.pack_size||p.unit].filter(Boolean).join(' · '))}</small><span class="owner-product-sku">${html(p.sku)}${p.barcode?' · '+html(p.barcode):''}</span></div><div class="owner-product-actions"><button type="button" class="btn outline small product-manage-btn" data-editproduct="${html(p.id)}" title="Manage product details">${uiIcon('products')} Manage</button><button type="button" class="btn light small product-delete-btn" data-archiveproduct="${html(p.id)}" title="Archive this product">${uiIcon('trash')}</button></div></article>`).join('')}</div></section>`).join('')}</div>`;
 }
 function catalogPage(){
  const all=bestCatalogDisplay(state.products).filter(p=>p.active!==false);
  const counts=new Map();
  for(const p of all){const cat=categoryOf(p);counts.set(cat,(counts.get(cat)||0)+1)}
  const names=[...counts.keys()].sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:'base'}));
- const quick=names.slice().sort((a,b)=>counts.get(b)-counts.get(a)||a.localeCompare(b)).slice(0,5);
+ const quick=names;
  const options=['All',...quick].map(c=>`<button type="button" class="category-chip ${state.staffCatalogCategory===c?'selected':''}" data-catalog-category="${html(c)}" aria-pressed="${state.staffCatalogCategory===c}">${html(c==='All'?'All products':c)}</button>`).join('');
  const select=`<select id="staffCategoryPicker" class="catalog-category-picker" aria-label="Choose product category"><option value="All" ${state.staffCatalogCategory==='All'?'selected':''}>All categories (${all.length})</option>${names.map(c=>`<option value="${html(c)}" ${state.staffCatalogCategory===c?'selected':''}>${html(c)} (${counts.get(c)})</option>`).join('')}</select>`;
- return `<section class="panel staff-catalog-page catalog-studio-compact"><div class="sectiontop"><div><span class="eyebrow">APPROVED STORE PRODUCTS</span><h2>Store catalog <span class="muted">${all.length} products</span></h2></div></div><div class="staff-catalog-controls"><label class="catalog-search-box">${uiIcon('lookup')}<input id="staffCatalogSearch" class="searchinput" maxlength="90" autocomplete="off" placeholder="Find product or scan barcode" aria-label="Search approved catalog" value="${html(state.staffCatalogSearch)}"/></label>${select}</div><div class="category-chip-list catalog-popular-categories" role="group" aria-label="Popular product categories">${options}</div><div id="staffCatalogResults" class="staff-catalog-results">${staffCatalogResults()}</div><div id="staffCatalogSuggestions" aria-live="polite">${staffCatalogSuggestions()}</div></section>`;
+ return `<section class="panel staff-catalog-page catalog-studio-compact"><div class="sectiontop"><div><span class="eyebrow">APPROVED STORE PRODUCTS</span><h2>Store catalog <span class="muted">${all.length} products</span></h2></div></div><div class="staff-catalog-controls"><label class="catalog-search-box">${uiIcon('lookup')}<input id="staffCatalogSearch" class="searchinput" maxlength="90" autocomplete="off" placeholder="Find product or scan barcode" aria-label="Search approved catalog" value="${html(state.staffCatalogSearch)}"/></label>${select}</div><div class="category-chip-list catalog-popular-categories" role="group" aria-label="All product categories">${options}</div><div id="staffCatalogResults" class="staff-catalog-results">${staffCatalogResults()}</div><div id="staffCatalogSuggestions" aria-live="polite">${staffCatalogSuggestions()}</div></section>`;
 }
 function staffCatalogResults(groups=groupCatalog(state.products,state.staffCatalogSearch,state.staffCatalogCategory)){
  if(!groups.length)return empty('No matching products','Try a different product name or category.');
  const flagged=new Set(duplicateAudit(state.products).flatMap(pair=>[pair.a.id,pair.b.id]));
- const total=groups.reduce((n,g)=>n+g.products.length,0);
- let remaining=Math.max(24,state.staffCatalogVisible||24);
- const showing=groups.map(g=>{
-  const count=Math.min(remaining,g.products.length);remaining=Math.max(0,remaining-count);
-  return {...g,visible:g.products.slice(0,count)};
- }).filter(g=>g.visible.length);
- const rendered=showing.reduce((n,g)=>n+g.visible.length,0);
- const results=showing.map(g=>`<section class="staff-category-group"><div class="staff-category-heading"><h3>${html(g.category)}</h3><span>${g.products.length} items</span></div><div class="staff-product-grid">${g.visible.map(p=>`<button type="button" class="staff-product-tile" data-catalog-product="${html(p.id)}" aria-label="${html(p.name)}, ${peso(p.selling_price)}"><span class="store-product-visual" aria-hidden="true">${photo(p,'small')}</span><span class="staff-product-copy"><b class="store-price-tag">${peso(p.selling_price)}</b><strong>${html(p.name)}</strong><small>${html([p.brand,p.pack_size||p.unit||'Piece'].filter(Boolean).join(' · '))}</small>${flagged.has(p.id)?'<span class="catalog-duplicate-indicator">Check duplicate</span>':''}</span></button>`).join('')}</div></section>`).join('');
- return results+`<div class="catalog-page-progress"><span>Showing ${rendered} of ${total} products</span>${rendered<total?'<button type="button" id="staffLoadMore" class="btn outline small">Show 24 more</button>':''}</div>`;
+ const showing=railProducts(groups);
+ const results=showing.map(g=>`<section class="staff-category-group"><div class="staff-category-heading catalog-rail-heading"><h3>${html(g.category)} <small>${g.products.length} items</small></h3>${catalogRailControls()}</div><div class="staff-product-grid" tabindex="0" role="region" aria-label="${html(g.category)} products" data-catalog-rail="staff:${html(g.category)}">${g.visible.map(p=>`<button type="button" class="staff-product-tile" data-catalog-product="${html(p.id)}" aria-label="${html(p.name)}, ${peso(p.selling_price)}"><span class="store-product-visual" aria-hidden="true">${photo(p,'small')}</span><span class="staff-product-copy"><b class="store-price-tag">${peso(p.selling_price)}</b><strong>${html(p.name)}</strong><small>${html([p.brand,p.pack_size||p.unit||'Piece'].filter(Boolean).join(' · '))}</small>${flagged.has(p.id)?'<span class="catalog-duplicate-indicator">Check duplicate</span>':''}</span></button>`).join('')}</div></section>`).join('');
+ return results;
 }
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-catalog-product]');if(!b)return;const product=productBy(b.dataset.catalogProduct);void enrichApprovedProduct(product);state.lookup=product;state.referenceIndex=null;state.activeProductPhoto=null;showPriceDialog(b)});
@@ -1052,8 +1043,10 @@ const untrustworthyCatalogPhoto = value => /^https:\/\/(?:encrypted-tbn\d+\.gsta
 // Google Images' Share command copies a results-page URL, not an image file.
 // Detect the link before storing it as an <img> source.
 const googleImagesSharePage = value => /^https:\/\/(?:share\.google(?:\/|$)|(?:www\.)?google\.[a-z.]+\/(?:imgres|url)(?:[/?#]|$))/i.test(String(value||''));
+const catalogImageChecks=new Map();
+const imageIssue=url=>catalogImageChecks.get(url)?.issue;
 const photoNeedsRetailer = product => !product?.image_url || deprecatedFactsPhoto(product.image_url)||
- untrustworthyCatalogPhoto(product.image_url);
+ untrustworthyCatalogPhoto(product.image_url)||['low-resolution','blank-image','busy-background','unavailable'].includes(imageIssue(product.image_url));
 const displayCatalogPhotoUrl = value => safeReferenceUrl(value); // Existing source-backed catalog photos remain visible while better images are verified.
 function photo(p,size='medium'){
  const confirmed=state.productPhotos.filter(x=>x.product_id===p?.id).sort((a,b)=>Number(b.is_primary)-Number(a.is_primary)||Number(b.angle==='front')-Number(a.angle==='front'))[0];
@@ -1102,7 +1095,7 @@ async function findPersistedCatalogCutout(url){
   const cached=await storage.match(productCutoutCacheKey(url));
   if(!cached||cached.headers.get('content-type')!=='image/png')return '';
   const blob=await cached.blob();
-  if(!blob.size||blob.size>3_000_000)return '';
+  if(!await validCutoutBlob(blob)){await storage.delete(productCutoutCacheKey(url));return '';}
   return URL.createObjectURL(blob);
  }catch{return ''}
 }
@@ -1112,7 +1105,7 @@ async function storePersistedCatalogCutout(url,blob){
   const storage=await caches.open(PRODUCT_CUTOUT_CACHE);
   const keys=await storage.keys();
   // Bounded persistent gallery cache; never stores private product details.
-  if(keys.length>=600)await storage.delete(keys[0]);
+  if(keys.length>=600&&!await storage.match(productCutoutCacheKey(url)))await storage.delete(keys[0]);
   await storage.put(productCutoutCacheKey(url),
    new Response(blob,{headers:{'Content-Type':'image/png','Cache-Control':'public, max-age=2592000'}}));
  }catch{ /* Private browsing/storage pressure must not interrupt the gallery. */ }
@@ -1130,8 +1123,8 @@ async function tryRemoteProductCutout(ref,panel){
  if(!ref)return;
  const url=String(ref.image_url||ref.image_front_small_url||'');
  if(!/^https:\/\/[^\s]+$/i.test(url)||cutoutPending.has(url))return;
- const detail=panel?.querySelector('.product-display-stage img');
- const show=visual=>{if(!visual)return;state.cutoutCache.set(url,visual);applyCatalogCutout(url,visual);if(detail?.isConnected&&(detail.dataset.cutoutSource||detail.dataset.publicUrl||detail.getAttribute('src'))===url){detail.src=visual;detail.classList.add('photo-cutout-applied');detail.classList.toggle('photo-targeted-repair',Boolean(catalogRepairProfile(url)));}};
+ const detail=panel?.querySelector('.product-display-stage img'),account=state.user?.id,epoch=authRefreshVersion;
+ const show=visual=>{if(!visual)return;if(state.user?.id!==account||authRefreshVersion!==epoch){if(String(visual).startsWith('blob:'))URL.revokeObjectURL(visual);return;}state.cutoutCache.set(url,visual);applyCatalogCutout(url,visual);if(detail?.isConnected&&(detail.dataset.cutoutSource||detail.dataset.publicUrl||detail.getAttribute('src'))===url){detail.src=visual;detail.classList.add('photo-cutout-applied');detail.classList.toggle('photo-targeted-repair',Boolean(catalogRepairProfile(url)));}};
  if(state.cutoutCache.get(url)){show(state.cutoutCache.get(url));return}
  if((cutoutRetryAt.get(url)||0)>Date.now())return;
  cutoutPending.add(url);
@@ -1158,7 +1151,7 @@ async function tryRemoteProductCutout(ref,panel){
    const original=await load(proxy?proxyUrl:url)||(proxy?await load(url):null);
    if(original)result=await prepareOnlineCatalogPhoto(original,catalogRepairProfile(url));
   }
-  if(result&&result.type==='image/png'){
+  if(result&&await validCutoutBlob(result)){
    const object=URL.createObjectURL(result);show(object);
    cutoutRetryAt.delete(url);cutoutRetryCount.delete(url);void storePersistedCatalogCutout(url,result);
   }else throw Error('Cutout not yet available');
@@ -1560,11 +1553,10 @@ async function improveApprovedRetailPhoto(product,ref){
  if(current&&!deprecatedFactsPhoto(current)&&!untrustworthyCatalogPhoto(current)){
   const source=String(product.image_source_url||'');
   // Never replace an Owner-chosen photo or a photo with unknown provenance.
-  if(!/open(?:food|products|beauty|petfood)facts\.org|daily\.com\.ph|iloilosupermart\.com|emmaflordrug\.com|merrymartwholesale\.com/i.test(source))
+  if(!/open(?:food|products|beauty|petfood)facts\.org|daily\.com\.ph|iloilosupermart\.com|emmaflordrug\.com|merrymartwholesale\.com|citimartdelivery\.com|citimart\.com\.ph|staluciagrocers\.com|milo\.com\.ph|unilever\.com|lazada\.com\.ph/i.test(source))
    return false;
-  if(!previous?.width||!previous?.height||
-    newPhoto.width*newPhoto.height<previous.width*previous.height*1.35 ||
-    Math.max(newPhoto.width,newPhoto.height)<Math.max(previous.width,previous.height)*1.1)return false;
+  const issue=imageIssue(current),confirmedBroken=issue==='unavailable'&&catalogImageChecks.get(current)?.failures>=2&&!previous;
+  if(!confirmedBroken&&(!previous?.width||!previous?.height||newPhoto.width*newPhoto.height<previous.width*previous.height*1.35||Math.max(newPhoto.width,newPhoto.height)<Math.max(previous.width,previous.height)*1.1))return false;
  }
  if(!owner()||state.offline||uid!==state.user?.id||epoch!==authRefreshVersion||state.productPhotos.some(x=>x.product_id===product.id))return false;
  const latest=state.products.find(p=>p.id===product.id);
@@ -2398,6 +2390,11 @@ async function enrichApprovedProduct(product,barcodeHint=''){
 }
 let catalogAuditTimer=null,catalogAuditRunning=false;
 const catalogAuditCooldown=new Map();
+let mediaWarmTimer=null,mediaWarmBusy=false;const offlineCutoutMisses=new Set();
+function updateCatalogMediaSummary(){const summary=$('#catalogMediaSummary'),issues=$('#catalogMediaIssues');if(!summary||!issues)return;const rows=state.products.filter(p=>p.active!==false&&!p.merged_into),details=[];let checked=0;for(const p of rows){const url=selectedApprovedPhoto(p).url||locallySavedPhoto(p)?.image_url||'';const issue=url?imageIssue(url):'missing';if(issue)checked++;if(issue&&issue!=='ok')details.push({p,issue});}summary.textContent='Images · '+checked+'/'+rows.length+' checked · '+details.length+' need attention';issues.innerHTML=details.slice(0,60).map(({p,issue})=>'<div class="media-issue"><b>'+html(p.name)+'</b> · '+html(issue.replaceAll('-',' '))+(p.image_url_locked?' · Owner locked':'')+'</div>').join('')+(details.length>60?'<div>Additional issues: '+(details.length-60)+'</div>':'')||'<div>No issues found in checked images.</div>';}
+function scheduleCatalogMediaWarm(){if(mediaWarmTimer||mediaWarmBusy||!state.profile)return;mediaWarmTimer=setTimeout(()=>{mediaWarmTimer=null;void warmCatalogMedia()},1500);}
+async function warmCatalogMedia(){if(mediaWarmBusy||!state.profile||document.visibilityState!=='visible'||state.busy||state.page==='gcash'||document.querySelector('dialog[open],.modalcover'))return;mediaWarmBusy=true;const uid=state.user?.id,epoch=authRefreshVersion,active=()=>state.user?.id===uid&&authRefreshVersion===epoch&&state.profile&&document.visibilityState==='visible'&&!state.busy&&state.page!=='gcash'&&!document.querySelector('dialog[open],.modalcover');try{const sources=new Set();for(const p of state.products.filter(p=>p.active!==false&&!p.merged_into)){const url=selectedApprovedPhoto(p).url||locallySavedPhoto(p)?.image_url;if(url)sources.add(url);for(const angle of photoGallery(p))if(angle.url)sources.add(angle.url);if(p.image_url)sources.add(p.image_url);}const online=!state.offline&&navigator.onLine&&!navigator.connection?.saveData;const urls=[...sources].filter(url=>/^https:\/\//i.test(url));const now=Date.now();const due=urls.filter(url=>{const r=catalogImageChecks.get(url);return !r||now-r.at>(r.issue==='unavailable'?15*60*1000:24*60*60*1000)});const uncached=urls.filter(url=>!state.cutoutCache.has(url)&&!cutoutPending.has(url)&&(online?(cutoutRetryAt.get(url)||0)<=now:!offlineCutoutMisses.has(url)));const jobs=[...new Set([...(online?due.slice(0,6):[]),...uncached,...(online?due:[])])].slice(0,12);for(let i=0;i<jobs.length&&active();i+=2){await Promise.all(jobs.slice(i,i+2).map(async url=>{if(!active())return;if(!state.cutoutCache.has(url)){if(online&&catalogCutoutRunning<3){catalogCutoutRunning++;try{await tryRemoteProductCutout({image_url:url})}finally{catalogCutoutRunning--;pumpCatalogCutouts()}}else if(!online){const saved=await findPersistedCatalogCutout(url);if(saved&&active()){state.cutoutCache.set(url,saved);applyCatalogCutout(url,saved)}else if(saved)URL.revokeObjectURL(saved);else offlineCutoutMisses.add(url);}}if(!online||!active()||!due.includes(url))return;const old=catalogImageChecks.get(url);const quality=await assessProductImage(url,{refresh:true}).catch(()=>null);if(!active())return;const issue=imageHealth(quality);catalogImageChecks.set(url,{issue,at:Date.now(),failures:issue==='unavailable'?(old?.failures||0)+1:0});if(issue==='unavailable'&&(old?.failures||0)>=1){try{const cache=await caches.open('johairahs-product-images-v81');await cache.delete(url,{ignoreVary:true});}catch{}}}));updateCatalogMediaSummary();}if(active()&&online&&owner())scheduleSmartCatalogAudit();}finally{mediaWarmBusy=false;}}
+setInterval(()=>{if(state.profile)scheduleCatalogMediaWarm()},12000);
 function scheduleSmartCatalogAudit(){
  if(catalogAuditTimer||catalogAuditRunning||!state.profile||state.offline||!navigator.onLine)return;
  if(navigator.connection?.saveData)return;
@@ -3000,21 +2997,9 @@ function bindProductActions(){
  document.querySelectorAll('[data-deletearchived]').forEach(b=>b.onclick=()=>void removeArchivedProductFromList(productBy(b.dataset.deletearchived)));
  document.querySelectorAll('[data-editmedia]').forEach(b=>b.onclick=()=>openEditProductDialog(productBy(b.dataset.editmedia)));
  document.querySelectorAll('[data-editprice]').forEach(b=>b.onclick=()=>openPriceDialog(productBy(b.dataset.editprice)));
- const more=$('#ownerLoadMore');
- if(more)more.onclick=()=>{
-  state.ownerCatalogVisible=Math.min(state.ownerCatalogVisible+24,10000);
-  $('#productsTable').innerHTML=productTable();
-  bindProductActions();observeCatalogPhotos();
- };
+ bindCatalogRails();
 }
-function bindStaffCatalogMore(){
- const more=$('#staffLoadMore');
- if(more)more.onclick=()=>{
-  state.staffCatalogVisible=Math.min(state.staffCatalogVisible+24,10000);
-  $('#staffCatalogResults').innerHTML=staffCatalogResults();
-  observeCatalogPhotos();bindStaffCatalogMore();
- };
-}
+function bindStaffCatalogMore(){bindCatalogRails();}
 
 function bind(){document.querySelectorAll('#logout,.logoutbtn,#profileLogout').forEach(logout=>logout.onclick=async()=>{const userId=state.user?.id;if(offlineCheckoutBusy||receiptSyncBusy||stockCountSyncBusy)return warn('Synchronization in progress. Try signing out afterward.');if(userId){try{if(offlineSales().length||(await listEstimateDrafts(userId)).length||(owner()&&((await readReceipts(userId)).length||(await listStockCounts(userId)).length))){if(!confirm('Unsynchronized records are still on this device. They will not be erased. Sign in with the same account online to resume. Sign out?'))return;}}catch{if(!confirm('Local queue could not be checked. Sign out anyway?'))return;}}authRefreshVersion++;await db.auth.signOut();clearAccountRecords();if(userId)await clearCatalogSnapshot(userId);state.user=null;state.profile=null;state.cart=[];state.offline=false;render()});$('#loginform')?.addEventListener('submit',e=>{e.preventDefault();task(async()=>{let x=form(e.currentTarget);let{error}=await db.auth.signInWithPassword({email:x.email,password:x.password});if(error)throw error;await refreshAuth()})});
 document.querySelectorAll('[data-authtab]').forEach(b=>b.onclick=()=>{state.authTab=b.dataset.authtab;state.authMessage='';render()});
