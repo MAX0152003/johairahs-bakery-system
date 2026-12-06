@@ -2682,7 +2682,7 @@ setInterval(()=>{if(document.visibilityState==='visible'&&owner()&&!state.offlin
 function exactStoreMatches(code){
  const query=String(code||'').trim().toLowerCase();
  code=String(code||'').trim();
- return state.products.filter(product=>product.active!==false&&!product.merged_into&&
+ return state.products.filter(product=>product.active!==false&&!product.merged_into&&!barcodePackConflict(product)&&
   (barcodeEquivalent(product.barcode,code)||[product.sku,...(product.merged_skus||[])].some(sku=>String(sku||'').toLowerCase()===query)));
 }
 function lookupCode(code){
@@ -2694,7 +2694,7 @@ function lookupCode(code){
  state.referenceIndex=null;state.staffEstimate=null;state.activeProductPhoto=null;state.aiReference=null;externalStatus='';
  scanSavedMessage='';
  const expected=knownPackBarcode(state.search);if(expected&&!exactStoreMatches(state.search).some(p=>!barcodePackConflict(p)&&p.barcode)){state.lookup=null;render();return warn('This is a verified multipack barcode (5 × 80 ml), not an individual bottle. Select the single bottle by name, or ask the Owner to set a pack price.');}
- const matches=bestCatalogDisplay(exactStoreMatches(state.search).filter(p=>!barcodePackConflict(p)));
+ const matches=bestCatalogDisplay(exactStoreMatches(state.search));
  const product=matches.length===1?matches[0]:null;
  state.lookup=product;
  if(product){
