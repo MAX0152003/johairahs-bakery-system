@@ -28,7 +28,8 @@ export function stripCatalogArtwork(p,w,h){
     const bw=box.r-box.l,bh=box.b-box.t,mw=main.r-main.l,mh=main.b-main.t;
     if(bw<6||bh<6||mw<12||mh<12||main.n<Math.max(60,w*h*.015))continue;
     const long=vertical?bh:bw,short=vertical?bw:bh,mainLong=vertical?mh:mw;
-    if(long/short<1.9||long<mainLong*.65||box.n/(bw*bh)<.48)continue;
+    const mainShort=vertical?mw:mh;
+    if(long/short<1.9||long<mainLong*.65||short>mainShort*.65||box.n/(bw*bh)<.48)continue;
     // Use quantized color dominance and the prevalence of flat-color rows/
     // columns. A photo of a second bottle/sachet has a varying silhouette.
     const bins=new Map();let colored=0,total=0,flatLines=0;

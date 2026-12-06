@@ -64,7 +64,7 @@
     const exclude=el.dataset.photoFailedUrl||el.dataset.cutoutSource||'';
     const known=knownImages[info.barcode];if(known&&known!==exclude)return known;
     for(const [host,fast] of [[location.origin,'1'],[location.origin,'0'],['https://johairahs-bakery-ai-preview.onrender.com','1']]){
-     const qs=new URLSearchParams({...info,fields:'image',fast,exclude:valid(exclude)?exclude:''});
+     const qs=new URLSearchParams({name:info.name,barcode:info.barcode,pack:info.pack,brand:info.brand,fields:'image',fast,exclude:valid(exclude)?exclude:''});
      try{const response=await fetch(host+'/api/public-image?'+qs,{signal:AbortSignal.timeout(9000),credentials:'omit',headers:{Accept:'application/json'}});
       if(!response.ok)continue;const result=await response.json();
       if(valid(result.image_url)&&result.image_url!==exclude&&['barcode','name_and_pack_size'].includes(result.image_match_basis))return result.image_url;
