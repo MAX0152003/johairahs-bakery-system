@@ -10,3 +10,5 @@ The new public product typo/abbreviation suggestion route uses only a typed prod
 - Existing server SUPABASE_PUBLISHABLE_KEY or SUPABASE_ANON_KEY required for membership validation. Keep secrets in Vercel, never client code.
 
 No cloud inference occurs without configuration. When free quota is exhausted or a model is removed, fall back to existing product lookup. Never substitute a paid model. AI suggestions are advisory and cannot change approved prices, package sizes or payment state.
+
+December 7, 2026: Gemini adapter now pins gemini-3.5-flash-lite (standard inference, no grounding). Google documents free-tier input/output; availability and quota are account-specific. Keep billing disabled and explicitly activate only after confirming the free-tier project. Live credentials are not tested by synthetic CI.
