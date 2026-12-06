@@ -58,7 +58,7 @@ test('navigation refresh accepts only actual bakery HTML, not platform splash',a
  const current=`<meta name="app-build" content="${appBuild}"><div id="app"></div>`;
  w.setResponder(async()=>new Response(current,{headers:{'Content-Type':'text/html'}}));
  const event=w.emit({method:'GET',url:origin+'/index.html',mode:'navigate',destination:'document'});
- assert.equal(await (await event.promise).text(),'old app');
+ assert.equal(await (await event.promise).text(),current);
  await Promise.all(event.waits);
  assert.equal(await (await cache.match('/index.html')).text(),current);
 });

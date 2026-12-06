@@ -25,7 +25,7 @@ test('reject fake pricing, bad dates, wrong barcode, foreign currency, and weigh
   {id:103,date:'2026-11-18',price:50,currency:'PHP',product_code:'9999999999999',price_per:'UNIT'},
   {id:104,date:'2026-11-18',price:5,currency:'PHP',product_code:barcode,price_per:'KILOGRAM'},
   {id:105,date:'2026-02-30',price:5,currency:'PHP',product_code:barcode,price_per:'UNIT'},
-  {id:106,date:'2026-12-05',price:6,currency:'PHP',product_code:barcode,price_per:'UNIT'},
+  {id:106,date:'2099-12-31',price:6,currency:'PHP',product_code:barcode,price_per:'UNIT'},
   {id:107,date:'2026-11-02',price:-2,currency:'PHP',product_code:barcode,price_per:'UNIT'},
   {id:108,date:'2026-11-07',price:12,currency:'PHP',product_code:barcode,duplicate_of:5}
  ];

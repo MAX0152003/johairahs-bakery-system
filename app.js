@@ -1,10 +1,11 @@
+import {catalogSearchScore,stockInsights} from './business-intelligence-v168.mjs';
 import {gcashOverviewMarkup,mountGCashOverview} from './gcash-overview-v106.mjs?v=150';
 import {workspaceFor,pagesFor,homeFor,operationCounts} from './workspace-v104.mjs?v=105';
-import {gcashPage,mountGCash,captureUnverifiedDraft,restoreUnverifiedDraft} from './gcash-v103.js?v=150';
+import {gcashPage,mountGCash,captureUnverifiedDraft,restoreUnverifiedDraft} from './gcash-v103.js?v=168';
 import {checkReceiptSize,receiptImage,receiptReader,supplierDraftId,enhancedReceiptText,warmReceiptReader} from './receipt-media-v126.mjs?v=135';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.90.1';
 import {validGtin, barcodeEquivalent, canonicalPack, verifyCandidate, prepareProductPhoto, prepareOnlineCatalogPhoto, catalogRepairProfile} from './product-tools.js?v=153';
-import {CATEGORY_ORDER,categoryOf,groupCatalog,suggestCategory,bestCatalogDisplay} from './catalog-tools.js?v=100';
+import {CATEGORY_ORDER,categoryOf,groupCatalog,suggestCategory,bestCatalogDisplay} from './catalog-tools.js?v=168';
 import {cropAvatar} from './avatar-crop.js';
 import {addReferenceEvidence, extractPack, fetchReferenceDetails, referencePrice, referencePriceDate, resolveImageLink, safeReferenceUrl, safeRetailProductImage, searchPublicProducts,cachedPublicResults} from './product-assist.js?v=89';
 import {precacheProductImages} from './offline-evidence-v68.mjs?v=134';
@@ -586,7 +587,7 @@ function pricingPage(){const shown=bestCatalogDisplay(state.products);return `<s
  <div class="pricing-mobile-cards">${shown.map(pricingMobileCard).join('')}</div>`:empty('No products','Create products in the product catalog.')}</section>
  <section class="panel" style="margin-top:18px"><h2>Recent price adjustments</h2><div class="table-wrap"><table><thead><tr><th>Product</th><th>Previous</th><th>New</th><th>Date</th></tr></thead>
  <tbody>${state.priceHistory.slice(0,20).map(h=>`<tr><td>${html(productBy(h.product_id)?.name||'Product')}</td><td>${h.old_price===null?'Initial':peso(h.old_price)}</td><td><b>${peso(h.new_price)}</b></td><td>${fmtDate(h.changed_at)}</td></tr>`).join('')}</tbody></table></div></section>`}
-function inventoryPage(){return `<section class="panel"><div class="sectiontop"><h2>Stock monitor</h2><span class="tag">Owner only</span></div><div class="notice">Price lookup never changes stock. Stock increases when a receipt is posted, and decreases when checkout completes. Adjustments require an Owner reason.</div>${state.products.length?`<div class="table-wrap"><table><thead><tr><th>Product</th><th class="right">On hand</th><th>Stock level</th><th class="right">Valuation</th><th>Action</th></tr></thead><tbody>${state.products.map(p=>{let n=stockOf(p.id);return `<tr><td><b>${html(p.name)}</b></td><td class="right">${n} ${html(p.unit)}(s)</td><td><span class="tag ${n<5?'warn':'ok'}">${n===0?'Out of stock':n<5?'Low stock':'In stock'}</span></td><td class="right">${peso(n*costOf(p.id))}</td><td><button class="btn outline small" data-stock="${p.id}">Adjust</button></td></tr>`}).join('')}</tbody></table></div>`:empty('No inventory','Add products and post receipts.')}</section>`}
+function inventoryPage(){const insights=stockInsights({products:state.products,stock:state.stock,sales:state.sales,lines:state.saleItems});const restock=insights.filter(r=>r.suggested>0).sort((a,b)=>b.suggested-a.suggested).slice(0,8);const popular=insights.filter(r=>r.units>0).slice(0,5);return `<section class="panel"><div class="sectiontop"><h2>Stock monitor</h2><span class="tag">Owner only</span></div><div class="notice">Price lookup never changes stock. Stock increases when a receipt is posted, and decreases when checkout completes. Adjustments require an Owner reason.</div><details class="panel"><summary>Restocking &amp; sales insights</summary><p class="muted">14-day gross unit sales · 7-day stock target · suggestions only.</p><div class="grid2"><div><h3>Suggested replenishment</h3>${restock.map(r=>`<p>${html(r.name)} · <b>${r.suggested}</b> more</p>`).join('')||'No recorded low-stock products.'}</div><div><h3>Fast-moving products</h3>${popular.map(r=>`<p>${html(r.name)} · ${r.units} sold</p>`).join('')||'No recorded sales.'}</div></div></details>${state.products.length?`<div class="table-wrap"><table><thead><tr><th>Product</th><th class="right">On hand</th><th>Stock level</th><th class="right">Valuation</th><th>Action</th></tr></thead><tbody>${state.products.filter(p=>p.active!==false&&!p.merged_into).map(p=>{let n=stockOf(p.id);return `<tr><td><b>${html(p.name)}</b></td><td class="right">${n} ${html(p.unit)}(s)</td><td><span class="tag ${n<5?'warn':'ok'}">${n===0?'Out of stock':n<5?'Low stock':'In stock'}</span></td><td class="right">${peso(n*costOf(p.id))}</td><td><button class="btn outline small" data-stock="${p.id}">Adjust</button></td></tr>`}).join('')}</tbody></table></div>`:empty('No inventory','Add products and post receipts.')}</section>`}
 function packagingWorksheet(){return `<details class="smart-packaging-panel" id="smartPackagingPanel" open>
  <summary>✦ Automatic packaging conversion</summary>
  <p class="smart-pack-guide">Enter just the receipt quantity and outer package. Verified package sizes will fill automatically.</p>
@@ -1034,29 +1035,8 @@ function withoutPack(value){
 }
 const searchSynonyms={bigas:'rice',harina:'flour',sorbetes:'icecream',icecream:'icecream',asukal:'sugar',itlog:'egg',eggs:'egg',gatas:'milk',mantika:'oil',tinapay:'bread',kape:'coffee',suka:'vinegar',soda:'softdrink',softdrinks:'softdrink',softdrink:'softdrink',pop:'softdrink',choco:'chocolate',choc:'chocolate',biscuit:'cookies',biscuits:'cookies',cookie:'cookies',cookies:'cookies',sachet:'sachets',sachets:'sachets',powdered:'powder',powder:'powder',litre:'liter',litres:'liter',liter:'liter'};
 function searchTerms(v){return String(v||'').replace(/\bice[ -]?cream\b/gi,'icecream').split(' ').filter(Boolean).map(t=>searchSynonyms[t]??t).filter(Boolean)}
-function scoreProduct(p,q){
- const raw=String(q||'').trim();if(!raw)return 1;
- if(/^\d{8,14}$/.test(raw))return barcodeEquivalent(p.barcode,raw)||[p.sku,...(p.merged_skus||[])].includes(raw)?1000:0;
- const normalized=norm(raw),sku=norm(p.sku);
- if(normalized===sku||(p.merged_skus||[]).some(alias=>norm(alias)===normalized))return 950;
- if(normalized.length>=3&&sku.startsWith(normalized))return 700;
- const requestPack=canonicalPack(raw),recordPack=canonicalPack(p.pack_size||p.name);
- if(requestPack&&recordPack&&requestPack!==recordPack)return 0;
- const requested=withoutPack(raw);if(!requested)return 0;
- const words=searchTerms(requested);
- const aliases=(p.aliases||[]).filter(Boolean);
- let best=0;
- for(const alt of [p.name,p.brand,[p.brand,p.name].filter(Boolean).join(' '),...aliases]){
-  const candidate=withoutPack(alt);if(!candidate)continue;
-  if(candidate===requested){best=Math.max(best,900);continue}
-  if(candidate.startsWith(requested)&&requested.length>=2){best=Math.max(best,660);continue}
-  const hay=searchTerms(candidate);
-  if(!words.every(w=>hay.some(h=>h===w||(w.length>=3&&h.startsWith(w))||(w.length>=5&&h.length>=5&&editDistance(h,w)<=Math.min(2,Math.floor(w.length/5))))))continue;
-  const matchedExact=words.filter(w=>hay.includes(w)).length;
-  best=Math.max(best,260+Math.round(250*matchedExact/words.length));
- }
- return best;
-}
+function scoreProduct(p,q){return catalogSearchScore(p,q);}
+
 function smartSearch(search,products=state.products,limit=20){
  const q=String(search||'').trim();return products.filter(p=>p.active!==false)
   .map(p=>({p,score:scoreProduct(p,q)})).filter(x=>!q||x.score>0)
@@ -1183,7 +1163,7 @@ async function tryRemoteProductCutout(ref,panel){
    cutoutRetryAt.delete(url);cutoutRetryCount.delete(url);void storePersistedCatalogCutout(url,result);
   }else throw Error('Cutout not yet available');
  }catch{
-  const count=(cutoutRetryCount.get(url)||0)+1,delay=count<=2?12000:180000;
+  const count=(cutoutRetryCount.get(url)||0)+1,delay=count<=2?12000:15*60*1000;
   cutoutRetryCount.set(url,count);cutoutRetryAt.set(url,Date.now()+delay);
   if(count<=2)setTimeout(()=>{
    if(navigator.onLine&&document.visibilityState==='visible'&&Array.from(document.querySelectorAll('.staff-product-tile img.item-photo,.owner-product-tile img.item-photo')).some(el=>(el.dataset.cutoutSource||el.getAttribute('src'))===url))queueCatalogCutout(url);
@@ -2446,7 +2426,9 @@ async function auditRetailPhotoForApprovedProduct(product){
 async function runSmartCatalogAudit(){
  if(catalogAuditRunning||!state.profile||state.offline||!navigator.onLine)return;
  catalogAuditRunning=true;
- if(owner()){try{const {data,error}=await db.rpc('merge_catalog_complements_v150',{});if(!error&&Number(data?.merged)>0){const result=await db.from('products').select('*');if(!result.error&&Array.isArray(result.data)){state.products=result.data;persistApprovedCache();deferCatalogRender();}}}catch{}}
+ const auditUser=state.user?.id,auditEpoch=authRefreshVersion;
+ if(owner()){try{const {data,error}=await db.rpc('merge_catalog_complements_v150',{});if(!error&&Number(data?.merged)>0){const result=await db.from('products').select('*');if(!result.error&&Array.isArray(result.data)&&state.user?.id===auditUser&&authRefreshVersion===auditEpoch&&owner()){state.products=result.data;persistApprovedCache();deferCatalogRender();}}}catch{}}
+ if(state.user?.id!==auditUser||authRefreshVersion!==auditEpoch){catalogAuditRunning=false;return;}
  const userId=state.user?.id||'team',storageKey='jhb-smart-catalog-audit-v70:'+userId;
  let stored={};
  try{stored=JSON.parse(localStorage.getItem(storageKey)||'{}')||{};}catch{}
@@ -2458,7 +2440,7 @@ async function runSmartCatalogAudit(){
    !String(product?.metadata_source||'').trim(),
    !product?.category_manual&&['General','Other'].includes(product?.category)
  ].filter(Boolean).length;
- const candidates=state.products.filter(p=>(needsCatalogAudit(p)||(owner()&&photoNeedsRetailer(p)&&!state.productPhotos.some(x=>x.product_id===p.id)))&&
+ const candidates=state.products.filter(p=>p.active!==false&&!p.merged_into&&(needsCatalogAudit(p)||(owner()&&photoNeedsRetailer(p)&&!state.productPhotos.some(x=>x.product_id===p.id)))&&
   now-Number(stored[p.id]||catalogAuditCooldown.get(p.id)||0)>=15*60*1000)
   // Product Catalog first: finish identity, brand, size, description and
   // category before spending the next background cycle on standalone photos.

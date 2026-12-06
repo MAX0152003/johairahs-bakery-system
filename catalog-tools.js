@@ -1,3 +1,4 @@
+import {catalogSearchScore} from './business-intelligence-v168.mjs';
 /** Catalog categories, local label matching, and public reference filtering. */
 export const CATEGORY_ORDER=['Drinks','Coffee','Milk & Creamers','Powdered Juice & Tea','Energy & Sports Drinks','Bottled Water','Malt & Breakfast Drinks','Canned Goods','Noodles','Pasta & Spaghetti','Ingredients','Seasonings','Condiments & Sauces','Snacks','Biscuits & Cookies','Candies & Chocolates','Bread & Bakery','Dairy & Chilled','Ice Cream','Cigarettes & Tobacco','Frozen Foods','Rice & Grains','Eggs & Fresh','Meat & Seafood','Personal Care','Baby Care','Cleaning Supplies','Household Essentials','Other'];
 const legacyCategories={'Smoke':'Cigarettes & Tobacco','Cigarettes':'Cigarettes & Tobacco','Smoking':'Cigarettes & Tobacco','Frozen & Ice Cream':'Frozen Foods','Junk Food':'Snacks','Junkfoods':'Snacks','Powder Juices':'Powdered Juice & Tea','Powdered Juices':'Powdered Juice & Tea','Energy Drinks':'Energy & Sports Drinks','Bottled Drinks':'Drinks','Chocolate & Malt Drinks':'Malt & Breakfast Drinks','Breakfast Drinks':'Malt & Breakfast Drinks'};
@@ -137,7 +138,7 @@ export function groupCatalog(items,search='',category='All'){
   const c=categoryOf(x);if(category!=='All'&&c!==category)return false;
   if(!words.length)return true;
   const hay=searchNormalize([x.name,x.brand,x.sku,x.barcode,x.pack_size,...(x.aliases||[]),...(x.merged_skus||[])].join(' '));
-  return words.every(w=>hay.includes(w));
+  return catalogSearchScore(x,search)>0;
  }).sort((a,b)=>categoryOf(a).localeCompare(categoryOf(b))||String(a.name).localeCompare(String(b.name),undefined,{numeric:true}));
  const groups=new Map(CATEGORY_ORDER.map(x=>[x,[]]));for(const p of list)groups.get(categoryOf(p)).push(p);
  return [...groups.keys()].sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:'base'})).filter(key=>groups.get(key).length).map(key=>({category:key,products:groups.get(key)}));

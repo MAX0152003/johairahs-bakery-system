@@ -1,5 +1,5 @@
-const APP_BUILD='153';
-const CACHE='johairahs-shell-v153';
+const APP_BUILD='168';
+const CACHE='johairahs-shell-v168';
 const PRODUCT_CUTOUTS='johairahs-verified-product-cutouts-v153';
 const SCRIPTS='johairahs-scripts-v81';
 const PRODUCT_PHOTOS='johairahs-product-images-v81';
@@ -57,10 +57,10 @@ const STATIC=[
  '/ui-refinement-v26.css?v=26','/workflow-ui-v27.css?v=27','/public-proposal-v28.css?v=28','/ui-v30.css?v=30',
  '/catalog-uniform-v31.css?v=31','/ui-integration-v32.css?v=43','/catalog-photo-v33.css?v=33','/chatgpt-readiness-v35.css?v=35',
  '/catalog-full-image-v36.css?v=36','/catalog-image-v37.css?v=38','/config.js','/free-ai-mode.js?v=34',
- '/workspace-v104.mjs?v=105','/workspace-v104.css?v=106','/gcash-overview-v106.mjs?v=150','/gcash-v103.js?v=150','/offline-gcash-v134.mjs','/gcash-v103.css?v=150','/gcash-setup.html','/offline-evidence-v68.mjs?v=134','/offline-catalog-v134.mjs','/app.js?v=153','/product-assist.js?v=89','/automatic-search-quality.js?v=22','/automatic-public-images.js?v=81','/workflow-ui-v27.js?v=27',
+ '/workspace-v104.mjs?v=105','/workspace-v104.css?v=106','/gcash-overview-v106.mjs?v=150','/gcash-v103.js?v=168','/offline-gcash-v134.mjs','/gcash-v103.css?v=168','/gcash-setup.html','/offline-evidence-v68.mjs?v=134','/offline-catalog-v134.mjs','/app.js?v=168','/product-assist.js?v=89','/automatic-search-quality.js?v=22','/automatic-public-images.js?v=81','/workflow-ui-v27.js?v=27',
  '/smart-search-v30.js?v=30','/catalog-photo-lightbox-v33.js?v=33','/chatgpt-readiness-v35.js?v=35',
  '/product-image-ai-v37.js?v=38','/icon-192.png','/icon-512.png','/product-tools.js','/product-tools.js?v=102','/product-tools.js?v=153','/product-photo-recovery-v70.mjs','/product-photo-quality-v68.mjs','/photo-recovery-v70.css?v=70',
- '/catalog-tools.js','/catalog-tools.js?v=100','/smart-operations-v62.mjs','/smart-packaging-v63.mjs','/catalog-smart-v61.mjs','/avatar-crop.js','/product-assist.js','/scan-assist.js','/brand-directory-v57.js',
+ '/business-intelligence-v168.mjs','/catalog-tools.js','/catalog-tools.js?v=168','/smart-operations-v62.mjs','/smart-packaging-v63.mjs','/catalog-smart-v61.mjs','/avatar-crop.js','/product-assist.js','/scan-assist.js','/brand-directory-v57.js',
  '/saved-barcode-scans.js','/saved-barcode-scans.js?v=102','/saved-barcode-scans.css?v=55',
  '/staff-product-drafts.js?v=81','/staff-product-drafts.js?v=129','/offline-estimates-v129.mjs','/receipt-cost-assist.js?v=49', '/staff-estimate-approval.js?v=81','/staff-estimate-evidence-v59.js',
  '/product-modals-v44.css?v=44','/public-reference-v45.css?v=45','/product-search-v46.css?v=46', '/staff-estimate-restored-v49.css?v=49','/receipt-pricing-v49.css?v=49','/review-history-v51.css?v=51','/catalog-workflow-v50.css?v=50','/product-manager-v52.css?v=56','/layout-search-v53.css?v=53','/brand-directory-v57.css?v=57','/product-manager-v58.css?v=58','/staff-estimate-expand-v59.css?v=59','/ui-stability-v60.css?v=60','/mobile-form-smart-v61.css?v=61','/smart-operations-v62.css?v=62','/ui-stability-v63.css?v=63','/ui-refinement-v65.css?v=65','/catalog-identity-v65.mjs','/catalog-identity-v65.mjs?v=102','/retailer-source-v64.css?v=64',

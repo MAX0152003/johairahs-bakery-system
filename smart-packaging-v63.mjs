@@ -28,9 +28,11 @@ export function extractPackageMultipliers(text,outerName){
  const evidence=[...raw.matchAll(regex)].map(m=>({
   count:Number(m[1]),inner:canonical(m[2]),outer:canonical(m[3])
  })).filter(x=>x.count>=1&&x.count<=10000);
- const first=evidence.find(x=>x.outer===outer);
+ const firsts=evidence.filter(x=>x.outer===outer),first=firsts[0];
+ if(new Set(firsts.map(x=>x.count+'|'+x.inner)).size>1)return {perOuter:null,innerName:null,perInner:null,unitName:null,source:'Conflicting printed conversions'};
  if(!first)return {perOuter:null,innerName:null,perInner:null,unitName:null,source:''};
- const second=evidence.find(x=>x.outer===first.inner);
+ const seconds=evidence.filter(x=>x.outer===first.inner),second=seconds[0];
+ if(new Set(seconds.map(x=>x.count+'|'+x.inner)).size>1||second?.inner===outer)return {perOuter:null,innerName:null,perInner:null,unitName:null,source:'Conflicting printed conversions'};
  return {perOuter:first.count,innerName:first.inner,
   perInner:second?.count|| (['bottle','piece','sachet'].includes(first.inner)?1:null),
   unitName:second?.inner||first.inner,

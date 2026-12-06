@@ -59,3 +59,5 @@
 
 /* V149 receipt log */
 .gc-receipt-log{max-height:60dvh;overflow:auto;overscroll-behavior:contain}.gc-popup-breakdown b{text-align:right;overflow-wrap:anywhere}.gc-receipt-log .gc-history-row small{line-height:1.6}.gc-receipt-log .gc-history-row>div{flex:1}.gc-receipt-log .gc-history-row>strong{white-space:nowrap}
+
+#gcSecurityLog .gc-row{gap:8px;min-width:0}#gcSecurityLog .gc-row>div{min-width:0;overflow-wrap:anywhere}#gcSecurityLog .gc-row strong{white-space:nowrap}
