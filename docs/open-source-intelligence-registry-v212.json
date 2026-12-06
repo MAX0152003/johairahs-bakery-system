@@ -1,0 +1,118 @@
+{
+  "version": 212,
+  "policy": "Free local-first, no paid API, no unverified identity or price mutation. Registry entries are research references, not automatic executable dependencies.",
+  "repositories": [
+    {
+      "area": "Product data",
+      "repository": "https://github.com/openfoodfacts/openfoodfacts-server",
+      "status": "existing public API",
+      "role": "GTIN-based metadata, permitted images, product categories",
+      "constraint": "ODbL database; image and content terms separate, attribution, API rate limits"
+    },
+    {
+      "area": "Product data",
+      "repository": "https://github.com/openfoodfacts/open-prices",
+      "status": "existing public references",
+      "role": "Dated, location-specific public price observations",
+      "constraint": "ODbL; no guarantee of Philippine coverage; never approved price"
+    },
+    {
+      "area": "Product data",
+      "repository": "https://github.com/openfoodfacts/robotoff",
+      "status": "reference architecture",
+      "role": "Evidence extraction, product insights and category predictions",
+      "constraint": "Python service requires infrastructure; review model/data terms before reuse; not deployed"
+    },
+    {
+      "area": "Product data",
+      "repository": "https://github.com/openfoodfacts/off-category-classification",
+      "status": "reference architecture",
+      "role": "Food category classifier",
+      "constraint": "Verify training data and model licenses; not a complete mini-store taxonomy"
+    },
+    {
+      "area": "Visual",
+      "repository": "https://github.com/huggingface/transformers.js",
+      "status": "existing runtime",
+      "role": "Local embeddings, classification and inference",
+      "constraint": "Apache-2.0 runtime; separate model-weight licenses"
+    },
+    {
+      "area": "Visual",
+      "repository": "https://github.com/nodeca/pica",
+      "status": "recommended",
+      "role": "High quality local image resizing prior to OCR",
+      "constraint": "MIT; no inference API; test receipt digits and pale packaging"
+    },
+    {
+      "area": "Visual",
+      "repository": "https://github.com/puffinsoft/jscanify",
+      "status": "recommended",
+      "role": "Alternative document edge detection and perspective correction",
+      "constraint": "MIT; OpenCV dependency; original retained and owner confirms"
+    },
+    {
+      "area": "Visual",
+      "repository": "https://github.com/jwagner/smartcrop.js",
+      "status": "existing integration",
+      "role": "Content-aware crop suggestions",
+      "constraint": "MIT; not a proof of correct crop"
+    },
+    {
+      "area": "Scanning",
+      "repository": "https://github.com/Sec-ant/zxing-wasm",
+      "status": "existing integration",
+      "role": "Photo barcode fallback",
+      "constraint": "MIT wrapper / Apache-2.0 engine; checksum and unique-match validation"
+    },
+    {
+      "area": "Visual",
+      "repository": "https://github.com/backblaze-b2-samples/clip-visual-product-search",
+      "status": "reference architecture",
+      "role": "Image-to-image embedding index design",
+      "constraint": "Reference only; do not require Backblaze, Python server or paid vector DB"
+    },
+    {
+      "area": "Offline",
+      "repository": "https://github.com/googlechrome/workbox",
+      "status": "recommended selective adoption",
+      "role": "Cache expiration and safe offline retry",
+      "constraint": "MIT; preserve existing SW and auth isolation"
+    },
+    {
+      "area": "Offline",
+      "repository": "https://github.com/dexie/Dexie.js",
+      "status": "recommended optional",
+      "role": "Local IndexedDB wrapper for indexes and correction memory",
+      "constraint": "Use local library only; Dexie Cloud not required; license review of version"
+    },
+    {
+      "area": "Analytics",
+      "repository": "https://github.com/simple-statistics/simple-statistics",
+      "status": "recommended",
+      "role": "Robust cost anomaly scoring, backtested demand estimates",
+      "constraint": "MIT; local calculation; require history"
+    },
+    {
+      "area": "Reasoning",
+      "repository": "https://github.com/mlc-ai/web-llm",
+      "status": "optional desktop pilot",
+      "role": "Private local product text normalization and owner assistant",
+      "constraint": "Apache-2.0 runtime; separate model license; WebGPU, large downloads; never financial writes"
+    },
+    {
+      "area": "Quality",
+      "repository": "https://github.com/ajv-validator/ajv",
+      "status": "recommended",
+      "role": "Strict structured AI evidence validation",
+      "constraint": "MIT; no remote schema retrieval"
+    },
+    {
+      "area": "Quality",
+      "repository": "https://github.com/dequelabs/axe-core",
+      "status": "recommended dev-only",
+      "role": "Accessibility audits",
+      "constraint": "MPL-2.0; test on mobile/desktop; not an AI model"
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+import {catalogKnowledgeAudit,knowledgeIssueLabel} from './catalog-knowledge-v212.mjs';
 import {croppedLabelPhoto} from './photo-finder-v210.mjs';
 import {mountAdvancedAI,automaticCatalogImage,aiHealthMarkup,clearAIWork,automaticReceiptOCR} from './advanced-ai-ui-v205.mjs?v=211';
 import {similarProducts,cacheAudit,catalogExport,validateCatalogExport,stockAttention} from './roadmap-operations-v195.mjs';
@@ -775,6 +776,7 @@ function marginMarkup(target=.25){
   '<p class="smart-note">No products with recorded costs fall below this target.</p>';
 }
 function smartOperationsPage(){
+ const knowledge=catalogKnowledgeAudit(state.products);
  const insights=storeInsights(state.products,state.sales,state.saleItems,state.stock,state.costs);
  const duplicates=duplicateAudit(state.products);
  const restock=insights.data.filter(x=>x.urgency!=='ok').slice(0,15);
@@ -799,6 +801,9 @@ function smartOperationsPage(){
  <div class="smart-grid">
  ${bakeryPlannerMarkup()}
  ${bakeryJournalMarkup()}
+ <section class="panel" data-smart-category="catalog"><div class="sectiontop"><h3>Catalog knowledge</h3><span class="tag">${knowledge.total} active</span></div>
+ <div class="smart-rows">${['image','source','category','brand','pack','barcode_missing','barcode_unverified','metadata'].map(k=>row(knowledgeIssueLabel[k],k==='barcode_missing'?'Optional for bakery or bulk goods':'Fields to review',String(knowledge.counts[k]))).join('')}</div>
+ <h4>Priority checks (${knowledge.priorityCount})</h4><div class="smart-rows">${knowledge.priority.map(r=>`<div class="smart-row"><div><strong>${html(r.name)}</strong><small>${html(r.issues.map(i=>knowledgeIssueLabel[i]).join(' · '))}</small></div><button type="button" class="btn outline small" data-smart-edit="${html(r.id)}">Inspect</button></div>`).join('')||'<p class="smart-note">No priority field gaps found in the loaded catalog.</p>'}</div><small class="smart-note">Presence checks only, not independent verification. Owner photos and internal barcodes may be valid without public evidence. Prices are unchanged.</small></section>
  <section class="panel" data-smart-category="catalog"><div class="sectiontop"><h3>Duplicate audit</h3><span class="tag">${duplicates.length}</span></div>
  ${duplicates.length?`<div class="smart-rows">${duplicates.slice(0,20).map(({a,b,priceConflict,needReview,reason})=>
  `<div class="smart-row"><div><strong>${html(a.name)}</strong><small>${html(a.name)} / ${html(b.name)} · ${html(reason)} · ${html(a.sku)} / ${html(b.sku)}</small></div><div class="smart-actions"><button class="btn outline small" data-smart-edit="${html(a.id)}">Inspect</button><button class="btn outline small" data-smart-edit="${html(b.id)}">Other record</button>${!needReview?`<button class="btn light small" data-merge-exact="${html(a.id)}" data-merge-from="${html(b.id)}">Merge exact</button>`:''}</div></div>`).join('')}</div>`:
