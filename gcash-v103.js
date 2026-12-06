@@ -1,4 +1,4 @@
-import {mountAdvancedAI} from './advanced-ai-ui-v205.mjs';
+import {mountAdvancedAI} from './advanced-ai-ui-v205.mjs?v=205';
 import {editReceipt} from './receipt-editor-v185.mjs?v=195';
 import {saveReceiptSnapshot,readReceiptSnapshot} from './offline-resilience-v184.mjs';
 import {uiIcon} from './ui-icons-v182.mjs';
@@ -765,7 +765,6 @@ export function gcashPage(isOwner,workspace='admin',offline=false){
 export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
  const root=document.querySelector('#gcashModule');if(!root||!db)return;
  const get=id=>root.querySelector('#'+id);
- mountAdvancedAI(get('advancedReceiptAI'),{receipt:true});
  const status=(msg)=>{if(root.isConnected)get('gcNotice').textContent=msg};
  let rows=[],localRows=[],reports=[],cycleSummary=null,cycleLoading=false,activeTab='verify';
  const receiptDate=v=>v?new Date(v).toLocaleString('en-PH',{timeZone:'Asia/Manila',year:'numeric',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',second:'2-digit',hour12:true}):'Not available';
@@ -803,6 +802,7 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
 
  let verifySequence=0,scanSequence=0,activeReader=null,lastFile=null,lastOriginal=null,editorOpen=false,receivingAccount=null,receiptFingerprint={p_image_hash:'',p_image_signature:''};
  const verify=get('gcVerify');
+ mountAdvancedAI(get('advancedReceiptAI'),{receipt:true,getFile:()=>activeReader?null:lastFile||lastOriginal,reviewText:raw=>{const r=receiptScanFields(raw);return ['Advisory only — compare against the receipt before entering values.',r.ref?'Reference: '+r.ref:'Reference: not confidently recognized',r.amount?'Amount: '+r.amount:'Amount: not confidently recognized',r.time?'Date/time: '+r.time:'Date/time: not confidently recognized'];}});
  const pending=document.createElement('section');pending.className='gc-local-drafts';pending.innerHTML='<h3>Pending device drafts</h3><p class="muted">Only save on a trusted device. These are unverified receipt details, not received money. Recipient names, phone numbers and images are not stored.</p><div data-local-gcash-list aria-live="polite"></div>';verify.after(pending);
  const renderPending=async()=>{try{const drafts=(await listGCashDrafts(userId)).filter(r=>!r.test);if(!root.isConnected)return;const host=pending.querySelector('[data-local-gcash-list]');host.innerHTML=drafts.length?drafts.map(r=>'<div class="gc-row"><div><b>'+esc(r.ref)+'</b><small>'+esc(r.time||'No receipt time')+' · Pending verification'+'</small></div><strong>'+peso(r.amountCents)+'</strong><button type="button" class="btn outline small" data-resume-draft="'+esc(r.id)+'">Open</button><button type="button" class="btn outline small" data-remove-draft="'+esc(r.id)+'">Discard</button></div>').join(''):'<p class="muted">No unverified drafts saved.</p>';host.querySelectorAll('[data-resume-draft]').forEach(b=>b.onclick=()=>{const r=drafts.find(d=>d.id===b.dataset.resumeDraft);if(!r)return;verify.reset();receiptFingerprint={p_image_hash:'',p_image_signature:''};for(const [key,value] of Object.entries({ref:r.ref,amount:(r.amountCents/100).toFixed(2),time:r.time,bank:r.bank}))verify.elements[key].value=value||'';get('gcReceiptDetails').open=Boolean(r.bank);status(offline?'Draft opened. No payment verified.':'Review the original receipt and reenter any recipient details before verification.');});host.querySelectorAll('[data-remove-draft]').forEach(b=>b.onclick=async()=>{if(!confirm('Discard this local draft? No payment or server record will be changed.'))return;await removeGCashDraft(userId,b.dataset.removeDraft);void renderPending()});}catch{status('Device storage unavailable. Keep the original receipt.')}};
  if(offline){verify.querySelector('button').textContent='Save unverified draft';get('gcReceivingAccount').textContent='Offline · Payment verification and claims unavailable';root.querySelector('[data-gc-tab="settings"]')?.setAttribute('hidden','');get('gcRefresh')?.setAttribute('disabled','');}

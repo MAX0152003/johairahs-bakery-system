@@ -2,8 +2,8 @@
 const {createServer}=require('node:http'),{readFileSync,statSync}=require('node:fs'),{resolve,extname}=require('node:path'),{spawn}=require('node:child_process'),assert=require('node:assert/strict');
 const root=resolve(__dirname,'..'),mime={'.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.html':'text/html'};
 const engine=process.argv[2]||'cv';assert.ok(['cv','text','vision','segment','ocr'].includes(engine));
-const fixture=`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/advanced-ai-v205.css?v=197"><div id="host"></div><pre id="result">PENDING</pre><script type="module">
-import {mountAdvancedAI} from '/advanced-ai-ui-v205.mjs';
+const fixture=`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/advanced-ai-v205.css?v=205"><div id="host"></div><pre id="result">PENDING</pre><script type="module">
+import {mountAdvancedAI} from '/advanced-ai-ui-v205.mjs?v=205';
 try{
  window.confirm=()=>true;
  const engine=${JSON.stringify(engine)},host=document.querySelector('#host');

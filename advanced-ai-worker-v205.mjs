@@ -1,4 +1,5 @@
-import {rankEmbeddings,normalizeSuggestions,validateCutout} from './advanced-ai-core-v205.mjs';
+import {finishPhotoCrop} from './photo-analyzer-v196.mjs';
+import {rankEmbeddings,normalizeSuggestions,validateCutout} from './advanced-ai-core-v205.mjs?v=205';
 const tfUrl='https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/transformers.min.js';
 const cvUrl='https://esm.sh/@techstark/opencv-js@4.10.0-release.1?bundle';
 const progress=p=>{if(p?.status==='progress'&&Number.isFinite(p.progress))self.postMessage({progress:Math.round(p.progress)});};
@@ -65,7 +66,7 @@ async function segment(file,useCache){
   const large=new OffscreenCanvas(im.w,im.h),lc=large.getContext('2d',{willReadFrequently:true});lc.drawImage(c,0,0,im.w,im.h);const alpha=lc.getImageData(0,0,im.w,im.h).data;
   const data=new Uint8ClampedArray(im.data.data);let removed=0;for(let i=0;i<data.length;i+=4){const old=data[i+3];data[i+3]=Math.min(old,alpha[i]);if(old>127&&data[i+3]<128)removed++;}
   if(!removed||!validateCutout(im.data.data,data))throw Error('Unsafe or ineffective mask. Keep the original.');
-  im.ctx.putImageData(new ImageData(data,im.w,im.h),0,0);return {blob:await im.canvas.convertToBlob({type:'image/png'})};
+  const cropped=finishPhotoCrop({ok:true,pixels:data,width:im.w,height:im.h});im.canvas.width=cropped.width;im.canvas.height=cropped.height;im.canvas.getContext('2d').putImageData(new ImageData(cropped.pixels,cropped.width,cropped.height),0,0);return {blob:await im.canvas.convertToBlob({type:'image/png'})};
  }finally{await session.release()}
 }
 self.onmessage=async({data})=>{

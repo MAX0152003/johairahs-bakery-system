@@ -1,4 +1,4 @@
-import {mountAdvancedAI} from './advanced-ai-ui-v205.mjs';
+import {mountAdvancedAI} from './advanced-ai-ui-v205.mjs?v=205';
 import {similarProducts,cacheAudit,catalogExport,validateCatalogExport,stockAttention} from './roadmap-operations-v195.mjs';
 import {rememberOfflineAccount,forgetOfflineAccount,offlineAccount,rememberOfflinePage,offlinePage,clearReceiptSnapshot,warmReceiptSnapshot} from './offline-resilience-v184.mjs';
 import {listGCashDrafts} from './offline-gcash-v134.mjs';
@@ -8,7 +8,7 @@ import {imageHealth,validCutoutBlob,railProducts,bindCatalogRails,clearRailPosit
 import {catalogSearchScore,stockInsights} from './business-intelligence-v168.mjs';
 import {gcashOverviewMarkup,mountGCashOverview} from './gcash-overview-v106.mjs?v=150';
 import {workspaceFor,pagesFor,homeFor,operationCounts} from './workspace-v104.mjs?v=105';
-import {gcashPage,mountGCash,captureUnverifiedDraft,restoreUnverifiedDraft} from './gcash-v103.js?v=197';
+import {gcashPage,mountGCash,captureUnverifiedDraft,restoreUnverifiedDraft} from './gcash-v103.js?v=205';
 import {checkReceiptSize,receiptImage,receiptReader,supplierDraftId,enhancedReceiptText,warmReceiptReader} from './receipt-media-v126.mjs?v=135';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.90.1';
 import {basePhotoUrl,photoRevision,revisedPhotoUrl,approvedPhotoChoice,matchingPhotoBackupPath,matchingAutoPhotoBackupPath,matchingStoredPhotoPath} from './catalog-photo-revision-v177.mjs?v=19502';
@@ -1513,9 +1513,10 @@ function lookupPage(){
    ${state.scanPreviewUrl?`<section class="scan-preview" aria-label="Scanned product photo"><img src="${html(state.scanPreviewUrl)}" alt="Product photo being analyzed"/><div><strong>${state.scanPreviewPending?'Reading product photo…':'Scan result'}</strong><span class="muted" role="status">${html(state.scanPreviewPending?'Checking your barcode and label on this device':state.scanFeedback||'Review the matches below')}</span></div>${state.scanPhotoFile&&!state.scanPreviewPending?`<button type="button" id="retakeScanPhoto" class="btn outline small">Retake</button>`:''}<button type="button" id="clearScanPreview" class="scan-preview-dismiss" aria-label="Remove photo">${uiIcon('close')}</button></section>`:''}
    ${state.scanIdentity?`<p class="scan-verification" role="status">${html(state.scanIdentity.reason)} · Confirm the exact product before applying a store price.</p>`:''}
    ${state.aiSuggestions.length?`<div class="ai-suggestions"><div>${state.aiSuggestions.map(a=>`<button class="btn outline small" data-aisearch="${html(a.label)}" type="button">${html(a.label)}</button>`).join('')}</div></div>`:''}
+   <div id="advancedProductAI"></div>
    <section id="combinedResults" class="combined-results" ${searched||state.scanPreviewUrl?'':'hidden'}><div class="sectiontop results-heading"><div><span class="eyebrow">STORE CATALOG · PRODUCT REFERENCES</span><h3>Product matches</h3></div><span class="tag">${state.externalLoading?'Searching…':state.externalResults.length+' public'}</span></div>
    <div id="unifiedAISlot"></div>
-   <div id="advancedProductAI"></div><div id="lookupMatches" class="unified-offers" aria-live="polite">${lookupResults()}</div><div id="discoverySaved" class="discovery-saved" role="status">${html(state.discoverySaveNotice||'')}</div>
+   <div id="lookupMatches" class="unified-offers" aria-live="polite">${lookupResults()}</div><div id="discoverySaved" class="discovery-saved" role="status">${html(state.discoverySaveNotice||'')}</div>
   </section>
   </section><aside class="lookup-side"><section class="panel price-panel price-v6" id="pricePanel">${priceDetailView()}</section></aside></div>`;
 }
@@ -2931,6 +2932,7 @@ function openEditProductDialog(p){
    '<div class="manager-photo-help"><strong>Best verified product image</strong>'+
    '<small>Matching product photos are checked automatically. No separate photo view or upload form.</small>'+
    '<span class="manager-photo-source">'+html(p.metadata_source||'Catalog verification enabled')+'</span></div></div>'+
+   '<div id="advancedCatalogPhotoAI"></div>'+
    '<div class="field product-manager-image-link"><label>Image URL (optional fallback)<input form="editExistingProductForm" name="image_url" type="url" maxlength="700" placeholder="https://..." value="'+html(displayCatalogPhotoUrl(p.image_url))+'"></label><small id="productImageUrlHint" role="status">Paste any public HTTPS picture, Google Images share link, or supported retailer product page. We will extract and check the photo.</small><a class="manager-google-photo" href="'+html(googleImageVerificationUrl(p))+'" target="_blank" rel="noopener noreferrer">Verify image with Google</a></div>'+
   '</section>'+
   '<div class="product-manager-save"><button type="submit" form="editExistingProductForm" class="btn" id="saveProductManager">Save changes</button>'+
@@ -2956,6 +2958,22 @@ function openEditProductDialog(p){
  const escapeManager=e=>{if(e.key==='Escape'&&!state.busy){e.preventDefault();close();}};
  document.addEventListener('keydown',escapeManager);
  cover.querySelector('#closeExistingProduct').onclick=close;
+ const aiPhotoHost=cover.querySelector('#advancedCatalogPhotoAI'),aiPhotoImage=cover.querySelector('.manager-photo-preview [data-cutout-source]'),aiSource=aiPhotoImage?.dataset.cutoutSource||'',aiAccount=state.user?.id,aiEpoch=authRefreshVersion,aiRevision=p.photo_revision||p.updated_at||'';
+ const stillCurrent=()=>{const latest=productBy(p.id);return cover.isConnected&&owner()&&state.user?.id===aiAccount&&authRefreshVersion===aiEpoch&&latest&&(latest.photo_revision||latest.updated_at||'')===aiRevision&&latest.image_url===p.image_url&&cover.querySelector('.manager-photo-preview [data-cutout-source]')?.dataset.cutoutSource===aiSource};
+ if(aiPhotoHost&&aiSource&&!requiresOriginalPhoto(basePhotoUrl(aiSource)))mountAdvancedAI(aiPhotoHost,{sourceOnly:true,allowed:['cv','segment','ocr'],getFile:async signal=>{
+  if(!stillCurrent())throw Error('Product photo changed. Reopen Manage.');
+  const raw=basePhotoUrl(aiSource),backup=aiPhotoImage.dataset.photoBackup||'';let candidates=[backup,raw].filter(Boolean);
+  try{if(cutoutProxyHosts.has(new URL(raw).hostname))candidates.push('/api/image-proxy?url='+encodeURIComponent(raw));}catch{}
+  for(const url of candidates){if(signal.aborted)return null;try{const res=await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.any([signal,AbortSignal.timeout(9000)])});if(res.ok&&/^image\/(?:png|jpeg|webp|avif)/i.test(res.headers.get('content-type')||'')){const blob=await res.blob();if(blob.size<=12000000)return blob;}}catch{}}
+  return null;
+ },onCutout:async blob=>{
+  if(!stillCurrent()||cutoutPending.has(aiSource))throw Error('The image changed or is still processing. Reopen Manage and try again.');
+  if(!await validCutoutBlob(blob)||!stillCurrent())throw Error('Preview does not meet the existing catalog safety rules.');
+  await storePersistedCatalogCutout(aiSource,blob);if(!stillCurrent())throw Error('Product photo changed before saving.');
+  const stored=await findPersistedCatalogCutout(aiSource);if(!stored)throw Error('Browser storage could not retain this preview.');
+  if(!stillCurrent()){URL.revokeObjectURL(stored);throw Error('Product changed before applying preview.');}
+  const old=state.cutoutCache.get(aiSource);state.cutoutCache.set(aiSource,stored);applyCatalogCutout(aiSource,stored);if(old&&old!==stored&&old.startsWith('blob:'))URL.revokeObjectURL(old);
+ }});
  const imageField=cover.querySelector('input[name="image_url"]');
  const imageHint=cover.querySelector('#productImageUrlHint');
  let photoEdited=false;
@@ -3120,7 +3138,7 @@ function bindProductActions(){
 }
 function bindStaffCatalogMore(){bindCatalogRails();}
 
-function bind(){const aiHost=$('#advancedProductAI');if(aiHost&&state.profile)mountAdvancedAI(aiHost,{products:state.products,query:state.search,selectProduct:id=>{const p=productBy(id);if(!p||p.active===false||p.merged_into)return;state.search=p.barcode||p.name;state.lookup=null;state.referenceIndex=null;state.staffEstimate=null;render();schedulePublicSearch(state.search,true)}});const exportButton=$('#exportCatalog');if(exportButton)exportButton.onclick=()=>{if(!owner())return;const record=catalogExport(state.products,state.stock);if(!validateCatalogExport(record)){warn('Catalog could not be validated for export.');return;}const url=URL.createObjectURL(new Blob([JSON.stringify(record,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='johairah-catalog-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};document.querySelectorAll('#logout,.logoutbtn,#profileLogout').forEach(logout=>logout.onclick=async()=>{const userId=state.user?.id;if(offlineCheckoutBusy||receiptSyncBusy||stockCountSyncBusy)return warn('Synchronization in progress. Try signing out afterward.');if(userId){try{if(offlineSales().length||(await listEstimateDrafts(userId)).length||(owner()&&((await readReceipts(userId)).length||(await listStockCounts(userId)).length))){if(!confirm('Unsynchronized records are still on this device. They will not be erased. Sign in with the same account online to resume. Sign out?'))return;}}catch{if(!confirm('Local queue could not be checked. Sign out anyway?'))return;}}authRefreshVersion++;forgetOfflineAccount();await db.auth.signOut({scope:'local'}).catch(()=>{});clearAccountRecords();if(userId)await clearCatalogSnapshot(userId);state.user=null;state.profile=null;state.cart=[];state.offline=false;render()});$('#loginform')?.addEventListener('submit',e=>{e.preventDefault();task(async()=>{let x=form(e.currentTarget);let{error}=await db.auth.signInWithPassword({email:x.email,password:x.password});if(error)throw error;await refreshAuth()})});
+function bind(){const aiHost=$('#advancedProductAI');if(aiHost&&state.profile)mountAdvancedAI(aiHost,{products:state.products,query:state.search,getFile:()=>state.scanPreviewPending?null:state.scanPhotoFile,fallbackSearch:q=>smartSearch(q,bestCatalogDisplay(state.products),5).map((p,i)=>({id:p.id,score:1/(i+1)})),selectProduct:id=>{const p=productBy(id);if(!p||p.active===false||p.merged_into)return;state.search=p.barcode||p.name;state.lookup=null;state.referenceIndex=null;state.staffEstimate=null;render();schedulePublicSearch(state.search,true)}});const exportButton=$('#exportCatalog');if(exportButton)exportButton.onclick=()=>{if(!owner())return;const record=catalogExport(state.products,state.stock);if(!validateCatalogExport(record)){warn('Catalog could not be validated for export.');return;}const url=URL.createObjectURL(new Blob([JSON.stringify(record,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='johairah-catalog-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};document.querySelectorAll('#logout,.logoutbtn,#profileLogout').forEach(logout=>logout.onclick=async()=>{const userId=state.user?.id;if(offlineCheckoutBusy||receiptSyncBusy||stockCountSyncBusy)return warn('Synchronization in progress. Try signing out afterward.');if(userId){try{if(offlineSales().length||(await listEstimateDrafts(userId)).length||(owner()&&((await readReceipts(userId)).length||(await listStockCounts(userId)).length))){if(!confirm('Unsynchronized records are still on this device. They will not be erased. Sign in with the same account online to resume. Sign out?'))return;}}catch{if(!confirm('Local queue could not be checked. Sign out anyway?'))return;}}authRefreshVersion++;forgetOfflineAccount();await db.auth.signOut({scope:'local'}).catch(()=>{});clearAccountRecords();if(userId)await clearCatalogSnapshot(userId);state.user=null;state.profile=null;state.cart=[];state.offline=false;render()});$('#loginform')?.addEventListener('submit',e=>{e.preventDefault();task(async()=>{let x=form(e.currentTarget);let{error}=await db.auth.signInWithPassword({email:x.email,password:x.password});if(error)throw error;await refreshAuth()})});
 document.querySelectorAll('[data-authtab]').forEach(b=>b.onclick=()=>{state.authTab=b.dataset.authtab;state.authMessage='';render()});
  document.querySelectorAll('[data-activate]').forEach(b=>b.onclick=()=>{state.activateType=b.dataset.activate;render()});
 
