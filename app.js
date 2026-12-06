@@ -1080,7 +1080,7 @@ function smartSearch(search,products=state.products,limit=20){
   .map(p=>({p,score:scoreProduct(p,q)})).filter(x=>!q||x.score>0)
   .sort((a,b)=>b.score-a.score||a.p.name.localeCompare(b.p.name)).slice(0,limit).map(x=>x.p);
 }
-function searchProducts(){const q=state.search.trim();if(!q)return [];const products=bestCatalogDisplay(state.products),exact=smartSearch(q,products,9);return exact.length?exact:contextualQuery(q)!==q?smartSearch(contextualQuery(q),products,9):[];}
+function searchProducts(){const q=state.search.trim();if(!q)return [];const exact=smartSearch(state.search,bestCatalogDisplay(state.products),9);return exact.length?exact:contextualQuery(q)!==q?smartSearch(contextualQuery(q),bestCatalogDisplay(state.products),9):[];}
 // Legacy community-sourced product photos are hidden until a retailer match is verified.
 const deprecatedFactsPhoto = value => {
  try{return /^(?:images|static)\.open(?:food|products|beauty|petfood)facts\.org$/i.test(new URL(value).hostname)}
