@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {publicReceiptCandidates,rankPublicRows} from '../gemini-hybrid-v223.mjs';
+const products=[{id:'a',name:'Milo Chocolate Powder 24g'},{id:'b',name:'Milo Chocolate Drink 24g'},{id:'c',name:'Milo Chocolate Drink 48g'}];
+test('receipt sends only catalog labels and known product tokens, not private receipt data or totals',()=>{const row=publicReceiptCandidates('Customer Maria 09123456789\nMilo Chocolate 24g 12 500.00\nTotal 500.00',products);assert.ok(row);assert.equal(row.query,'milo chocolate 24g');assert.deepEqual(row.rows.map(p=>p.id),['a','b']);assert.doesNotMatch(JSON.stringify(row),/Maria|09123456789|500\.00/);assert.equal(publicReceiptCandidates('Customer Milo Chocolate 24g 500.00',products),null);});
+test('no duplicate or out-of-range public ranking',()=>{assert.deepEqual(rankPublicRows(['a','b'],[1,0]),['b','a']);assert.deepEqual(rankPublicRows(['a','b'],[1,1]),['a','b']);});

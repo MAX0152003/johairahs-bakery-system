@@ -1,4 +1,4 @@
-import {geminiTask,publicLabel,clearGeminiHybrid,photoCloudConsent,resetPhotoCloudConsent,publicPhotoSample,rankPublicRows} from './gemini-hybrid-v223.mjs';
+import {geminiTask,publicLabel,clearGeminiHybrid,photoCloudConsent,resetPhotoCloudConsent,publicPhotoSample,rankPublicRows,publicReceiptCandidates} from './gemini-hybrid-v223.mjs';
 import {prepareDisplayInput} from './image-intelligence-v217.mjs';
 import {allowSyncAttempt,recordSyncFailure,clearSyncRetry,clearSyncGuards} from './sync-guard-v220.mjs';
 import {localReasoningEnabled,setLocalReasoning,localReasoningCapable,localReasoningHint,stopLocalReasoning} from './local-reasoning-v221.mjs';
@@ -577,7 +577,7 @@ function receiptOcrSuggestions(receipt){
  if(!receipt?.ocr_text||receipt.status!=='draft')return '';
  const candidates=receiptSuggestions(receipt.ocr_text,state.products);
  const arithmetic=receiptArithmeticHints(receipt.ocr_text);
- if(!candidates.length&&!arithmetic.length)return '<p class="receipt-ocr-empty">Receipt text is unclear. Check the original image and enter the costs manually.</p>';
+ if(!candidates.length&&!arithmetic.length)return '<p class="receipt-ocr-empty">Receipt text is unclear. Check the original image and enter the costs manually.</p><div id="geminiReceiptMatches" aria-live="polite"></div>';
  return `<section class="receipt-ai-suggestions"><div class="sectiontop"><h3>Receipt scan assistance</h3><span class="tag">Review required</span></div>
  ${candidates.map((item,index)=>`<div class="receipt-ai-row"><div class="receipt-ai-text"><strong>${html(item.productName)}</strong>
  <small>${html(item.rawLine)}</small>
@@ -587,7 +587,7 @@ function receiptOcrSuggestions(receipt){
  ${arithmetic.map((item,index)=>`<div class="receipt-ai-row"><div class="receipt-ai-text"><strong>${item.quantity} × ${peso(item.unitPrice)} = ${peso(item.suggestedTotal)}</strong>
  <small>${html(item.rawLine)}</small><small>Product unconfirmed · OCR arithmetic only</small></div>
  <button type="button" class="btn outline small" data-ocr-math="${index}">Use figures</button></div>`).join('')}</details>`:''}
- <p class="receipt-cost-note">Compare the original receipt. Verify product, sellable pieces and actual paid total. Nothing is added to stock until you approve and post.</p></section>`;
+ <div id="geminiReceiptMatches" aria-live="polite"></div><p class="receipt-cost-note">Compare the original receipt. Verify product, sellable pieces and actual paid total. Nothing is added to stock until you approve and post.</p></section>`;
 }
 function pricingMobileCard(p){
  const info=supplierUnitEvidence(p);
@@ -652,7 +652,10 @@ function packagingPreview(form){
   perOuter:get('per_outer'),innerName:get('inner_name'),perInner:get('per_inner'),
   unitName:get('unit_name'),lineCost});
 }
+async function geminiCatalogReview(){const host=$('#geminiCatalogReview'),uid=state.user?.id,epoch=authRefreshVersion;if(!host||!uid||state.offline||!navigator.onLine)return;const current=()=>host.isConnected&&state.page==='smart'&&state.user?.id===uid&&authRefreshVersion===epoch&&owner();const rows=state.products.filter(p=>p.active!==false&&!p.merged_into&&!p.category_manual&&(!p.category||['Other','General','Uncategorized'].includes(p.category))).map(p=>({p,label:publicLabel([p.brand,p.name,p.pack_size].filter(Boolean).join(' '))})).filter(x=>x.label).slice(0,3);if(!rows.length)return;for(const {p,label} of rows){if(!current())return;const data=await geminiTask(db,uid,{task:'category',label},current);if(!current())return;if(!data||data.status!=='ok')break;const category=data.result?.category;if(!CATEGORY_ORDER.includes(category)||category==='Other')continue;const row=document.createElement('div');row.className='smart-row';const text=document.createElement('span');text.textContent=p.name+' · Suggested: '+category;const b=document.createElement('button');b.type='button';b.className='btn outline small';b.textContent='Review';b.onclick=()=>{if(current())openEditProductDialog(p)};row.append(text,b);host.append(row);}}
+async function geminiReceiptReview(){const host=$('#geminiReceiptMatches'),form=$('#addPurchaseItem'),uid=state.user?.id,epoch=authRefreshVersion,receipt=state.purchases.find(p=>p.id===state.selectedPurchase);if(!host||!form||!uid||!owner()||state.offline||receipt?.status!=='draft'||!receipt.ocr_text)return;const current=()=>host.isConnected&&form.isConnected&&state.user?.id===uid&&authRefreshVersion===epoch&&state.selectedPurchase===receipt.id&&owner();const known=receiptSuggestions(receipt.ocr_text,state.products).map(x=>x.productId),candidate=publicReceiptCandidates(receipt.ocr_text,state.products,known);if(!candidate)return;const result=await geminiTask(db,uid,{task:'rank',query:candidate.query,labels:candidate.rows.map(p=>p.label)},current);if(!current()||result?.status!=='ok')return;const heading=document.createElement('small');heading.textContent='Possible additional products · confirm against original receipt';host.append(heading);for(const p of rankPublicRows(candidate.rows,result.result.order)){const b=document.createElement('button');b.type='button';b.className='btn outline small';b.textContent=p.label;b.onclick=()=>{if(!current())return;const select=form.elements.namedItem('product_id');if(![...select.options].some(o=>o.value===p.id))return;select.value=p.id;select.dispatchEvent(new Event('change'));warn('Product selected. Verify receipt quantity, packaging and amount.',true);};host.append(b);}}
 function bindReceiptPackaging(){
+ void geminiReceiptReview();
  const form=$('#addPurchaseItem'),panel=$('#smartPackagingPanel');
  if(!form||!panel)return;
  const field=name=>form.elements.namedItem(name),output=$('#smartPackResult'),
@@ -814,7 +817,7 @@ function smartOperationsPage(){
  ${bakeryJournalMarkup()}
  <section class="panel" data-smart-category="catalog"><div class="sectiontop"><h3>Catalog knowledge</h3><span class="tag">${knowledge.total} active</span></div>
  <div class="smart-rows">${['image','source','category','brand','pack','barcode_missing','barcode_unverified','metadata'].map(k=>row(knowledgeIssueLabel[k],k==='barcode_missing'?'Optional for bakery or bulk goods':'Fields to review',String(knowledge.counts[k]))).join('')}</div>
- <h4>Priority checks (${knowledge.priorityCount})</h4><div class="smart-rows">${knowledge.priority.map(r=>`<div class="smart-row"><div><strong>${html(r.name)}</strong><small>${html(r.issues.map(i=>knowledgeIssueLabel[i]).join(' · '))}</small></div><button type="button" class="btn outline small" data-smart-edit="${html(r.id)}">Inspect</button></div>`).join('')||'<p class="smart-note">No priority field gaps found in the loaded catalog.</p>'}</div><small class="smart-note">Presence checks only, not independent verification. Owner photos and internal barcodes may be valid without public evidence. Prices are unchanged.</small></section>
+ <div id="geminiCatalogReview" aria-live="polite"></div><h4>Priority checks (${knowledge.priorityCount})</h4><div class="smart-rows">${knowledge.priority.map(r=>`<div class="smart-row"><div><strong>${html(r.name)}</strong><small>${html(r.issues.map(i=>knowledgeIssueLabel[i]).join(' · '))}</small></div><button type="button" class="btn outline small" data-smart-edit="${html(r.id)}">Inspect</button></div>`).join('')||'<p class="smart-note">No priority field gaps found in the loaded catalog.</p>'}</div><small class="smart-note">Presence checks only, not independent verification. Owner photos and internal barcodes may be valid without public evidence. Prices are unchanged.</small></section>
  <section class="panel" data-smart-category="catalog"><div class="sectiontop"><h3>Duplicate audit</h3><span class="tag">${duplicates.length}</span></div>
  ${duplicates.length?`<div class="smart-rows">${duplicates.slice(0,20).map(({a,b,priceConflict,needReview,reason})=>
  `<div class="smart-row"><div><strong>${html(a.name)}</strong><small>${html(a.name)} / ${html(b.name)} · ${html(reason)} · ${html(a.sku)} / ${html(b.sku)}</small></div><div class="smart-actions"><button class="btn outline small" data-smart-edit="${html(a.id)}">Inspect</button><button class="btn outline small" data-smart-edit="${html(b.id)}">Other record</button>${!needReview?`<button class="btn light small" data-merge-exact="${html(a.id)}" data-merge-from="${html(b.id)}">Merge exact</button>`:''}</div></div>`).join('')}</div>`:
@@ -941,6 +944,7 @@ function bindPhotoCorrectionHistory(){
 }
 function bindSmartOperations(){
  if(state.page!=='smart'||!owner())return;
+ void geminiCatalogReview();
  const picker=document.querySelector('.smart-filter-bar');
  picker?.addEventListener('click',event=>{
   const choice=event.target.closest('[data-smart-filter]');if(!choice)return;

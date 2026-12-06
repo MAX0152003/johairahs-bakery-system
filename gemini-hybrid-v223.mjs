@@ -35,3 +35,21 @@ export function rankPublicRows(rows,order){
  if(!Array.isArray(order)||order.length!==rows.length||new Set(order).size!==rows.length||!order.every(i=>Number.isInteger(i)&&i>=0&&i<rows.length))return rows;
  return order.map(i=>rows[i]);
 }
+
+// Only words from known public catalog labels are eligible to leave the device.
+// The original receipt, supplier name, invoice, prices, dates and quantities never leave.
+const receiptPrivate=/\b(?:gcash|receipt|invoice|subtotal|total|amount|balance|cash|change|discount|vat|tender|reference|account|customer|address|phone|mobile|email|tin|bank)\b/i;
+const words=s=>String(s||'').normalize('NFKC').toLowerCase().match(/[\p{L}]{3,}/gu)||[];
+const pack=s=>{const m=String(s||'').toLowerCase().match(/\b(\d+(?:\.\d+)?)\s*(kg|g|ml|l|pcs?|pieces?|sachets?|packs?)\b/);if(!m)return '';let n=Number(m[1]),u=m[2];if(u==='kg'){n*=1000;u='g'}if(u==='l'){n*=1000;u='ml'}return n+u};
+export function publicReceiptCandidates(ocr,products,excluded=[]){
+ const known=products.filter(p=>p&&p.active!==false&&!p.merged_into&&!excluded.includes(p.id)).slice(0,1000).map(p=>({id:p.id,label:publicLabel([p.name,p.pack_size&&!String(p.name).toLowerCase().includes(String(p.pack_size).toLowerCase())?p.pack_size:''].filter(Boolean).join(' ')),tokens:[...new Set(words([p.name,p.brand].filter(Boolean).join(' ')))],pack:pack(p.pack_size||p.name)})).filter(p=>p.label&&p.tokens.length);
+ for(const line of String(ocr||'').split(/\r?\n/).slice(0,120)){
+  if(line.length>180||receiptPrivate.test(line)||!/[0-9]/.test(line))continue;
+  const lineWords=new Set(words(line)),linePack=pack(line);
+  const rows=known.map(p=>({...p,hits:p.tokens.filter(w=>lineWords.has(w))})).filter(p=>p.hits.length>=2&&p.hits.length/p.tokens.length>=.5&&(!linePack||p.pack===linePack)).sort((a,b)=>b.hits.length-a.hits.length).slice(0,5);
+  if(rows.length<2||new Set(rows.map(p=>p.label)).size!==rows.length)continue;
+  const shared=[...new Set(rows.flatMap(p=>p.hits))].slice(0,5).join(' '),query=publicLabel(shared+(linePack?' '+linePack:''));
+  if(query)return {query,rows:rows.map(({id,label})=>({id,label}))};
+ }
+ return null;
+}
