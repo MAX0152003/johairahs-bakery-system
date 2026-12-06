@@ -1,5 +1,5 @@
 import {acquireCamera,releaseCamera} from './scanner-camera-v260.mjs';
-import {highQualityResize} from './image-intelligence-v217.mjs';
+import {automaticReceiptCanvas,boundedReceiptReader} from './receipt-fast-v282.mjs';
 import {receiptTextScore} from './operations-reliability-v128.mjs';
 const inputLimit = 24 * 1024 * 1024;
 
@@ -46,14 +46,14 @@ export async function receiptImage(file) {
     }
   }
   try {
-    const scale = Math.min(1, 3000 / Math.max(picture.width, picture.height));
+    const scale = Math.min(1, 2400 / Math.max(picture.width, picture.height), Math.sqrt(3500000/(picture.width*picture.height)));
     const canvas = document.createElement('canvas');
     canvas.width = Math.max(1, Math.round(picture.width * scale));
     canvas.height = Math.max(1, Math.round(picture.height * scale));
     const context = canvas.getContext('2d');
     context.fillStyle = '#fff';
     context.fillRect(0, 0, canvas.width, canvas.height);
-    await highQualityResize(picture,canvas);
+    context.imageSmoothingQuality='high';context.drawImage(picture,0,0,canvas.width,canvas.height);
     return canvas;
   } finally {
     picture.close?.();
@@ -61,21 +61,14 @@ export async function receiptImage(file) {
 }
 
 export async function enhancedReceiptText(reader,canvas){
- let best='';
- const tryRead=async(img,mode)=>{try{const raw=await reader.read(img,mode);if(receiptTextScore(raw)>receiptTextScore(best))best=raw;}catch{}};
- await tryRead(canvas,'6');
- if(receiptTextScore(best)<35){
-  const copy=document.createElement('canvas');copy.width=canvas.width;copy.height=canvas.height;
-  const ctx=copy.getContext('2d');ctx.filter='grayscale(1) contrast(1.5)';ctx.drawImage(canvas,0,0);
-  try{await tryRead(copy,'11')}finally{copy.width=copy.height=1}
- }
- if(receiptTextScore(best)<35){
-  try{const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
-   const {automaticReceiptOCR}=await import('./advanced-ai-ui-v205.mjs?v=211');
-   const raw=await automaticReceiptOCR(blob);if(receiptTextScore(raw)>receiptTextScore(best))best=raw;
-  }catch{}
- }
- return best;
+ let best='',adjusted=automaticReceiptCanvas(canvas);
+ const limited=boundedReceiptReader(reader,{maxPasses:3,timeoutMs:24000});
+ const tryRead=async(img,mode)=>{if(!limited.canRead())return;try{const raw=await limited.read(img,mode);if(receiptTextScore(raw)>receiptTextScore(best))best=raw;}catch{}};
+ try{await tryRead(adjusted||canvas,'6');
+ if(adjusted&&receiptTextScore(best)<35)await tryRead(canvas,'6');
+ if(receiptTextScore(best)<35&&limited.canRead()){const copy=document.createElement('canvas');copy.width=canvas.width;copy.height=canvas.height;const ctx=copy.getContext('2d');ctx.filter='grayscale(1) contrast(1.5)';ctx.drawImage(adjusted||canvas,0,0,copy.width,copy.height);try{await tryRead(copy,'11')}finally{copy.width=copy.height=1}}
+ if(receiptTextScore(best)<35&&limited.remaining()>1000){try{const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(blob&&limited.remaining()>1000){const {automaticReceiptOCR}=await import('./advanced-ai-ui-v205.mjs?v=211');const raw=await automaticReceiptOCR(blob,{timeoutMs:Math.min(4000,limited.remaining())});if(receiptTextScore(raw)>receiptTextScore(best))best=raw}}catch{}}
+ return best;}finally{if(adjusted)adjusted.width=adjusted.height=1}
 }
 export async function warmReceiptReader(){const canvas=document.createElement('canvas');canvas.width=240;canvas.height=70;const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,240,70);ctx.fillStyle='black';ctx.font='24px sans-serif';ctx.fillText('Receipt 12.00',8,40);const reader=receiptReader();try{return /12/.test(await reader.read(canvas,'7'))}catch{return false}finally{reader.stop();canvas.width=canvas.height=1}}
 export function receiptReader() {

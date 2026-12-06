@@ -48,12 +48,12 @@ function countResult(engine,success){
  try{const key='jhb-ai-health-v206',h=JSON.parse(localStorage.getItem(key)||'{}');
  const n=h[engine]||{ok:0,failed:0};n[success?'ok':'failed']++;n.at=Date.now();h[engine]=n;localStorage.setItem(key,JSON.stringify(h));}catch{}
 }
-export async function automaticReceiptOCR(file){
- if(ocrBusy||!validImage(file)||!deviceAllows('ocr'))return '';
+export async function automaticReceiptOCR(file,{timeoutMs=20000}={}){
+ if(ocrBusy||!validImage(file)||!deviceAllows('ocr')||!Number.isFinite(timeoutMs)||timeoutMs<500)return '';
  active?.cancel?.();
  ocrBusy=true;const controller=new AbortController();let timer;
  const work=paddle(file,controller.signal).then(x=>{countResult('ocr',true);return x.text||''}).catch(()=>{countResult('ocr',false);return ''}).finally(()=>{ocrBusy=false});
- try{return await Promise.race([work,new Promise(resolve=>{timer=setTimeout(()=>{controller.abort();resolve('')},20000)})]);}
+ try{return await Promise.race([work,new Promise(resolve=>{timer=setTimeout(()=>{controller.abort();resolve('')},Math.min(20000,timeoutMs))})]);}
  finally{clearTimeout(timer)}
 }
 function modelJob(key,payload){
