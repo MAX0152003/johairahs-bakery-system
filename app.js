@@ -6,7 +6,7 @@ import {workspaceFor,pagesFor,homeFor,operationCounts} from './workspace-v104.mj
 import {gcashPage,mountGCash,captureUnverifiedDraft,restoreUnverifiedDraft} from './gcash-v103.js?v=168';
 import {checkReceiptSize,receiptImage,receiptReader,supplierDraftId,enhancedReceiptText,warmReceiptReader} from './receipt-media-v126.mjs?v=135';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.90.1';
-import {validGtin, barcodeEquivalent, canonicalPack, verifyCandidate, prepareProductPhoto, prepareOnlineCatalogPhoto, catalogRepairProfile} from './product-tools.js?v=172';
+import {validGtin, barcodeEquivalent, canonicalPack, verifyCandidate, prepareProductPhoto, prepareOnlineCatalogPhoto, catalogRepairProfile} from './product-tools.js?v=174';
 import {CATEGORY_ORDER,categoryOf,groupCatalog,suggestCategory,bestCatalogDisplay} from './catalog-tools.js?v=168';
 import {cropAvatar} from './avatar-crop.js';
 import {addReferenceEvidence, extractPack, fetchReferenceDetails, referencePrice, referencePriceDate, resolveImageLink, safeReferenceUrl, safeRetailProductImage, searchPublicProducts,cachedPublicResults} from './product-assist.js?v=89';
@@ -1152,7 +1152,7 @@ async function tryRemoteProductCutout(ref,panel){
     const blob=await response.blob();return blob.size&&blob.size<=3_800_000?blob:null;
    }catch{return null}finally{clearTimeout(timer)}
   };
-  let result=proxy?await load(proxyUrl+'&cutout=1&v=172',true):null;
+  let result=proxy?await load(proxyUrl+'&cutout=1&v=173',true):null;
   if(!result){
    const original=await load(proxy?proxyUrl:url)||(proxy?await load(url):null);
    if(original){result=await prepareOnlineCatalogPhoto(original,catalogRepairProfile(url));if(!result){cutoutRetryAt.set(url,Date.now()+24*60*60*1000);return;}}

@@ -1,6 +1,6 @@
 /* V173: bounded catalog photo loading, fallback and retry. */
 (()=>{
- const selector='[data-catalog-photo]',pending=new Map(),retryAfter=new Map(),queued=new WeakSet(),watched=new WeakSet(),timers=new WeakMap(),queue=[];
+ const selector='[data-catalog-photo]',pending=new Map(),retryAfter=new Map(),queued=new WeakSet(),active=new WeakSet(),watched=new WeakSet(),timers=new WeakMap(),queue=[];
  let running=0;
  const valid=u=>{try{const x=new URL(u);return x.protocol==='https:'&&!x.username&&!x.password&&!x.port}catch{return false}};
  const proxyHosts=new Set(['encrypted-tbn0.gstatic.com','down-ph.img.susercontent.com','down-vn.img.susercontent.com','images.openfoodfacts.org','images.openproductsfacts.org','images.openbeautyfacts.org','images.openpetfoodfacts.org','cdn.store-assets.com','store.iloilosupermart.com','media.staluciagrocers.com','ph-live-01.slatic.net','assets.unileversolutions.com','www.milo.com.ph','ddmmw-assets.s3.ap-southeast-1.amazonaws.com','www.rosepharmacy.com','images.freshop.ncrcloud.com','aice.co.id','cdn.buldak.com']);
@@ -28,9 +28,9 @@
   if(!el.isConnected)return;clear(el);
   const url=el.dataset.cutoutSource||el.getAttribute('src')||'',mode=el.dataset.photoAttempt||'original';
   if(!navigator.onLine){placeholder(el);return}
-  if(mode==='original'&&valid(url)){
+  if((mode==='original'||mode==='recovered')&&valid(url)){
    void evict(url);
-   if(canProxy(url)){install(el,'/api/image-proxy?url='+encodeURIComponent(url),'proxy',url);return}
+   if(canProxy(url)){install(el,'/api/image-proxy?url='+encodeURIComponent(url),mode==='recovered'?'recovered-proxy':'proxy',url);return}
   }
   const span=placeholder(el);if(!span)return;
   if(mode==='recovered'||mode==='recovered-proxy'){span.dataset.photoFailedUrl=url;const info=evidence(span);retryAfter.set(keyOf(span,info),Date.now()+60000);}
@@ -65,8 +65,8 @@
   retryAfter.set(k,Date.now()+120000);if(retryAfter.size>700)retryAfter.delete(retryAfter.keys().next().value);
   el.textContent='Photo unavailable';el.setAttribute('aria-label','No verified product photo found; will retry online');
  }
- function pump(){while(running<3&&queue.length){const el=queue.shift();queued.delete(el);if(!el.isConnected)continue;running++;void recover(el).finally(()=>{running--;pump()})}}
- function enqueue(el){if(queued.has(el)||!navigator.onLine||el.dataset.photoLocked==='1')return;queued.add(el);queue.push(el);pump()}
+ function pump(){while(running<3&&queue.length){const el=queue.shift();queued.delete(el);if(!el.isConnected)continue;running++;active.add(el);void recover(el).finally(()=>{active.delete(el);running--;pump()})}}
+ function enqueue(el){if(queued.has(el)||active.has(el)||!navigator.onLine||el.dataset.photoLocked==='1')return;queued.add(el);queue.push(el);pump()}
  const observer=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{for(const e of entries){if(!e.isIntersecting)continue;observer.unobserve(e.target);if(e.target instanceof HTMLImageElement)watch(e.target);else enqueue(e.target)}},{rootMargin:'220px'}):null;
  function scan(){for(const el of document.querySelectorAll(selector)){if(el instanceof HTMLImageElement){if(el.complete&&el.naturalWidth>0)continue;if(observer)observer.observe(el);else watch(el)}else if(el.classList.contains('photo-empty')){if(observer)observer.observe(el);else enqueue(el)}}}
  document.addEventListener('load',e=>{if(e.target instanceof HTMLImageElement&&e.target.matches(selector))clear(e.target)},true);
