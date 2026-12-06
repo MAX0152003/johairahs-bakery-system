@@ -1,0 +1,4 @@
+/* Keyboard-accessible priority cards, scoped to the final release. */
+.jhb-skip-v260{position:absolute;left:12px;top:12px;z-index:2000;padding:12px 16px;background:#fff;color:#35291f;border:2px solid #2b7450;border-radius:8px;transform:translateY(-200%)}.jhb-skip-v260:focus{transform:none}
+.jhb-priority-v260 .ops-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px}.jhb-priority-v260 .ops-link{min-width:0;text-align:left;min-height:48px}.jhb-priority-v260 .ops-link span{min-width:0;overflow-wrap:anywhere}
+.jhb-priority-v260 .ops-link:focus-visible{outline:2px solid #2b7450;outline-offset:3px}
