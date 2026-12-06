@@ -17,7 +17,7 @@ test('V40 public search UI lists products instead of dictionary/web discovery',(
  assert.ok(!app.includes('id="googleWebSearch"'));
  assert.ok(!app.includes("$('#googleWebSearch')"));
  assert.ok(app.includes('Public product references'));
- assert.ok(app.includes('STORE CATALOG · PRODUCT REFERENCES'));
+ assert.ok(app.includes('id="combinedResults"')&&app.includes('<h3>Matches</h3>'));
  assert.ok(app.includes('data-reference='));
  assert.ok(!server.includes('hybrid-discovery'));
 });
