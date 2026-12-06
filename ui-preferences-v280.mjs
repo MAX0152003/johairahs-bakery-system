@@ -1,0 +1,6 @@
+// Local device appearance only. No account data or network calls.
+export function normalizeDisplay(value){return value==='large'?'large':'standard'}
+export function readDisplay(storage=globalThis.localStorage){try{return normalizeDisplay(storage?.getItem('jhb-display-size'))}catch{return 'standard'}}
+export function applyDisplayPreference(value=readDisplay(),root=globalThis.document?.documentElement){if(root)root.dataset.jhbText=normalizeDisplay(value);return normalizeDisplay(value)}
+export function displayPreferenceMarkup(){return '<section class="profile-security jhb-display-settings"><div><strong>Display</strong><span>Text size on this device</span></div><div class="jhb-layout-switch" role="group" aria-label="Text size"><button type="button" data-display-size="standard">Standard</button><button type="button" data-display-size="large">Large</button></div></section>'}
+export function bindDisplayPreference(){const buttons=[...document.querySelectorAll('[data-display-size]')];const update=value=>{const size=applyDisplayPreference(value);buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.displaySize===size)))};update(readDisplay());buttons.forEach(b=>b.onclick=()=>{const size=normalizeDisplay(b.dataset.displaySize);try{localStorage.setItem('jhb-display-size',size)}catch{}update(size)})}

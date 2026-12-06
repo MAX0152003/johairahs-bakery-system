@@ -22,7 +22,7 @@ test('Product manager removes photo-view/upload friction, preserving approved pr
  const part=app.slice(app.indexOf('function openEditProductDialog('),app.indexOf('function setCatalogProductActive('));
  assert.match(part,/manager-photo-summary/);
  assert.match(part,/manager-photo-preview/);
- assert.match(part,/Improved automatically/);
+ assert.match(part,/Matching photos are checked automatically/);
  assert.match(part,/product-manager-image-link/);
  assert.doesNotMatch(part,/productUploadForm|Photo view|data-primaryphoto|data-removephoto|angle/);
  assert.match(part,/selling_price:Math.round\(price\*100\)\/100/);
