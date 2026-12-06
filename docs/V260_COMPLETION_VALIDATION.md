@@ -11,3 +11,7 @@
 - Owner-only preorder creation, reserved/ready/collected/cancelled transitions, batch requirements, server-side access policies and compare-and-set updates. This is pickup planning, not a public ordering storefront. Online writes only; no automatic stock or cash posting.
 - Shared camera acquisition/release for product and receipt scanning, desktop supplier camera with native input fallback. Recognition pipelines remain isolated.
 - Owner live AI validation runs four synthetic product tasks against the existing provider, reporting actual responses. Credentials and customer receipts are not used as fixtures. Physical devices and real payment tests still require the actual user.
+
+## Fourth recovery and validation patch
+- Isolated PostgreSQL backup/restore test with synthetic records, actual preorder SQL and owner/staff restrictions.
+- Device verification panel runs local app-shell, IndexedDB, viewport and optional camera-access checks. This is not proof of testing every physical device.
