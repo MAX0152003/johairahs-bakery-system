@@ -1,0 +1,24 @@
+name: One-time precise product silhouette corrections
+on:
+  push:
+    branches: [catalog-photo-assets-batch-20261208]
+    paths: ['scripts/one-time-catalog-precision.mjs', '.github/workflows/one-time-photo-precision.yml']
+permissions:
+  contents: write
+jobs:
+  repair:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund --ignore-scripts
+      - run: node scripts/one-time-catalog-precision.mjs
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add catalog-precision-pass
+          git commit -m 'Save six individually traced packaging cutouts'
+          git push origin HEAD:catalog-photo-assets-batch-20261208
