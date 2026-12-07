@@ -1,0 +1,25 @@
+name: One-time catalog photo asset repair
+on:
+  push:
+    branches: [catalog-photo-assets-batch-20261208]
+    paths: ['tools/catalog-photo-source-batch.json', 'scripts/one-time-catalog-photo-assets.mjs', '.github/workflows/one-time-photo-assets.yml']
+permissions:
+  contents: write
+jobs:
+  create-assets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund --ignore-scripts
+      - run: node scripts/one-time-catalog-photo-assets.mjs
+      - name: Save actual binary assets to isolated branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add catalog-repaired-assets
+          git commit -m 'Save source-checked transparent catalog photo assets'
+          git push origin HEAD:catalog-photo-assets-batch-20261208
