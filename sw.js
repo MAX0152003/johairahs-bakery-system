@@ -1,5 +1,5 @@
-const APP_BUILD='506';
-const CACHE='johairahs-shell-v506-intelligence50600';
+const APP_BUILD='522';
+const CACHE='johairahs-shell-v522-integrity52200';
 const PRODUCT_CUTOUTS='johairahs-verified-product-cutouts-v181';
 const SCRIPTS='johairahs-scripts-v81';
 const PRODUCT_PHOTOS='johairahs-product-images-v81';
@@ -61,6 +61,7 @@ self.addEventListener('message',event=>{
 });
 
 const STATIC=[
+ '/app.js?v=52200','/retail-bundle-v410.css?v=52200','/retail-evidence-v450.mjs?v=52200','/workspace-v245.mjs?v=52200','/offline-store-v127.mjs?v=52200',
  '/app.js?v=50600','/retail-bundle-v410.css?v=50600','/recognition-v240.mjs?v=50600','/premium-workspace-v450.mjs?v=50600','/live-ai-check-v260.mjs?v=50600','/smart-packaging-v63.mjs?v=50600','/gcash-v103.js?v=50600',
  '/app.js?v=49800','/retail-bundle-v410.css?v=49800','/ui-motion-v310.mjs?v=49800',
  '/app.js?v=49000','/retail-bundle-v410.css?v=49000','/catalog-media-v169.mjs?v=49000','/offline-resilience-v184.mjs?v=49000','/premium-workspace-v450.mjs?v=49000','/retail-evidence-v450.mjs?v=49000',
@@ -102,6 +103,8 @@ async function warmPublicModules(){
 }
 // Install only after the current HTML and its directly referenced local resources are cached.
 // Obsolete optional aliases must not prevent newer releases from activating.
+const shellPaths=new Set(STATIC.map(p=>p.split('?')[0]));
+function isShellAsset(path){return STATIC.includes(path)||(/^\/[a-zA-Z0-9_.-]+\.(?:m?js|css)\?v=\d{1,10}$/.test(path)&&shellPaths.has(path.split('?')[0]));}
 async function installShell(){
  const cache=await caches.open(CACHE);
  const response=await fetch('/index.html',{cache:'reload',signal:AbortSignal.timeout(15000)});
@@ -110,10 +113,10 @@ async function installShell(){
  if(!source.includes('name="app-build" content="'+APP_BUILD+'"')||!source.includes('id="app"'))throw Error('Wrong shell version');
  const critical=new Set(['/index.html','/']);
  const liveSource=source.replace(/<template id="retail-style-source-manifest">[\s\S]*?<\/template>/,'');
- for(const match of liveSource.matchAll(/(?:src|href)="(\/[^"]+)"/g)){const path=match[1];if(STATIC.includes(path))critical.add(path)}
+ for(const match of liveSource.matchAll(/(?:src|href)="(\/[^"]+)"/g)){const path=match[1];if(isShellAsset(path))critical.add(path)}
  const app=[...critical].find(p=>p.startsWith('/app.js?'));if(!app)throw Error('Missing app entry');
  const appResponse=await fetch(app,{cache:'reload',signal:AbortSignal.timeout(15000)});if(!appResponse.ok)throw Error('App entry unavailable');const appSource=await appResponse.clone().text();await cache.put(app,appResponse);
- for(const match of appSource.matchAll(/(?:from\s*|import\s*|import\s*\(\s*)['"](\.\/[^'"]+)['"]/g)){const path='/'+match[1].slice(2);if(STATIC.includes(path))critical.add(path)}
+ for(const match of appSource.matchAll(/(?:from\s*|import\s*|import\s*\(\s*)['"](\.\/[^'"]+)['"]/g)){const path='/'+match[1].slice(2);if(isShellAsset(path))critical.add(path)}
  await cache.put('/index.html',response.clone());await cache.put('/',response.clone());
  const required=[...critical].filter(p=>p!=='/'&&p!=='/index.html'&&p!==app);
  // Traverse local module imports at their exact versioned URLs, including transitive dependencies.
@@ -125,7 +128,7 @@ async function installShell(){
     const content=await r.clone().text();
     for(const match of content.matchAll(/(?:from\s*|import\s*|import\s*\(\s*)['"](\.\/[^'"]+)['"]/g)){
      const resolved=new URL(match[1],new URL(path,self.location.origin));const child=resolved.pathname+resolved.search;
-     if(STATIC.includes(child)&&!critical.has(child)){critical.add(child);required.push(child)}
+     if(isShellAsset(child)&&!critical.has(child)){critical.add(child);required.push(child)}
     }
    }
    await cache.put(path,r);
@@ -202,7 +205,7 @@ self.addEventListener('fetch',event=>{
   }));return;
  }
  if(url.origin!==self.location.origin||url.pathname.startsWith('/api/'))return;
- const shell=STATIC.includes(url.pathname+url.search);
+ const shell=isShellAsset(url.pathname+url.search);
  if(!shell)return;
  // After SW installation, serve versioned JS/CSS and icons locally rather
  // than waiting for an idle Render instance for every static resource.

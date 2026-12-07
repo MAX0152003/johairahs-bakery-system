@@ -20,3 +20,19 @@ export async function probeRetailHost({fetcher=globalThis.fetch,clock=Date.now,o
  if(pendingProbe)return pendingProbe;
  pendingProbe=(async()=>{const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),4500);let result='unavailable';try{const r=await fetcher('/healthz',{cache:'no-store',signal:controller.signal});if(r.ok&&/application\/json/i.test(r.headers.get('content-type')||'')){const data=await r.json();if(data.status==='ok'&&data.service==='johairahs-bakery')result='reachable'}}catch{}finally{clearTimeout(timer)}recentProbe={at:clock(),result};return result})();try{return await pendingProbe}finally{pendingProbe=null}
 }
+
+// Refuse to certify profit with incomplete linked costs.
+export function financialCostCoverage({sales=[],saleItems=[],saleCosts=[],refunds=[],refundItems=[]}={}){
+ const amount=x=>x!==null&&x!==undefined&&String(x).trim()!==''&&Number.isFinite(Number(x))&&Number(x)>=0;
+ const quantity=x=>amount(x)&&Number(x)>0;
+ const index=(rows,key)=>{const m=new Map();for(const row of rows){const id=String(row[key]??'');if(!id)continue;const group=m.get(id)||[];group.push(row);m.set(id,group)}return m};
+ const costs=index(saleCosts,'sale_item_id'),lines=index(saleItems,'sale_id'),returns=index(refundItems,'refund_id'),saleIds=new Set(sales.map(x=>String(x.id??''))),lineIds=new Set(saleItems.map(x=>String(x.id??'')));
+ let missingCostLines=0,missingSaleLines=0,missingRefundLines=0,orphanRecords=0;
+ for(const sale of sales)if(!sale.id||!lines.has(String(sale.id))||!amount(sale.total))missingSaleLines++;
+ for(const line of saleItems){const matching=costs.get(String(line.id??''))||[];if(!line.id||matching.length!==1||!amount(matching[0]?.unit_cost)||!quantity(line.quantity))missingCostLines++;if(!line.sale_id||!saleIds.has(String(line.sale_id)))orphanRecords++;}
+ for(const row of saleCosts)if(!row.sale_item_id||!lineIds.has(String(row.sale_item_id)))orphanRecords++;
+ const refundIds=new Set(refunds.map(x=>String(x.id??'')));
+ for(const refund of refunds){if(!refund.id||!amount(refund.amount)){missingRefundLines++;continue;}if(refund.restock===true){const rows=returns.get(String(refund.id))||[];if(!rows.length||rows.some(x=>!amount(x.unit_cost)||!quantity(x.quantity)))missingRefundLines++;}}
+ for(const row of refundItems)if(!row.refund_id||!refundIds.has(String(row.refund_id)))orphanRecords++;
+ return {complete:missingCostLines+missingSaleLines+missingRefundLines+orphanRecords===0,missingCostLines,missingSaleLines,missingRefundLines,orphanRecords};
+}

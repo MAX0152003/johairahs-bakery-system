@@ -15,9 +15,9 @@ test('Trusted repeat scans enrich metadata; Owner selling price is never set by 
  const source=read('supabase/functions/_shared/catalog-enrichment.mjs');
  assert.match(app,/db\.functions\.invoke\('catalog-enrich'/);
  assert.match(app,/void linkApprovedBarcode\(product,code\)\.then/);assert.match(app,/void enrichApprovedProduct\(product,code\)/);
- assert.match(app,/void enrichApprovedProduct\(matched\[0\]\)/);
+ const label=app.slice(app.indexOf('async function recognizeLabel('),app.indexOf('async function recognizeWithCloud('));assert.match(label,/evidenceDecision\(/);assert.doesNotMatch(label,/enrichApprovedProduct\(/);
  assert.match(app,/function matchingUncodedCatalogProduct/);
- assert.match(app,/if\(matched.length===1\)void enrichApprovedProduct\(matched\[0\]\)/);
+ assert.match(label,/Label-only recognition is advisory/);
  assert.match(app,/selling_price:latest\.selling_price/);
  assert.match(source,/catalog_enrichment_events/);
  assert.match(route,/auth\.getUser\(token\)/);
