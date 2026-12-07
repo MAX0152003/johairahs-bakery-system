@@ -24,5 +24,7 @@ jobs:
         run: node --test tests/*.test.cjs tests/*.test.mjs
       - name: Browser smoke test (synthetic receipt, responsive widths)
         run: node scripts/browser-smoke-v195.cjs
+      - name: Operations layout browser test (actual page renderers)
+        run: node scripts/operations-layout-v382.cjs
       - name: Isolated PostgreSQL preorder access and restore drill
         run: bash scripts/preorder-restore-drill-v260.sh

@@ -4,6 +4,9 @@ on:
     branches: [main]
     paths:
       - 'scripts/browser-matrix-v375.cjs'
+      - 'scripts/operations-layout-v382.cjs'
+      - 'operations-workspace-v382.mjs'
+      - 'ui-operations-v382.css'
       - 'scripts/catalog-layout-v366.cjs'
       - 'product-studio-v363.mjs'
       - 'glb-product-v368.mjs'
@@ -28,3 +31,4 @@ jobs:
       - run: npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.51.1
       - run: npx playwright install --with-deps ${{ matrix.engine }}
       - run: node scripts/browser-matrix-v375.cjs ${{ matrix.engine }}
+      - run: node scripts/browser-matrix-v375.cjs ${{ matrix.engine }} operations
