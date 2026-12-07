@@ -871,3 +871,34 @@
 :root[data-j450-theme] body .scan-cover.j410-scanner .camera-stage{flex:1 1 auto!important;height:auto!important;min-height:180px!important;max-height:none!important}}
 @media(orientation:landscape) and (max-height:520px){:root[data-j450-theme] body .scan-cover.j410-scanner .camera-modal{display:grid!important;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)!important;grid-template-rows:auto auto auto auto auto auto!important;width:min(100%,900px)!important;max-height:100dvh!important}
 :root[data-j450-theme] body .scan-cover.j410-scanner .camera-stage{grid-column:1!important;grid-row:2/7!important;height:100%!important;min-height:120px!important;max-height:65dvh!important}}
+
+
+/* V491–V498: one theme contract for operational surfaces, focus, and safe-area scanner. */
+:root[data-j450-theme] body{color-scheme:light}
+:root[data-j450-theme=dark] body{color-scheme:dark}
+:root[data-j450-theme] .j410-retail.j361-shell .j361-workspace{--j498-gap:clamp(10px,2vw,18px);min-width:0}
+:root[data-j450-theme] .j410-retail.j361-shell :is(.j458-overview,.j458-worklist,.j311-management,.op382-workspace,.profile-layout,.j410-checkout,.j410-gcash){min-width:0;overflow-wrap:anywhere}
+:root[data-j450-theme] .j410-retail.j361-shell :is(.j458-overview,.j311-command,.op382-workspace,.profile-layout,.j410-checkout) :is(h2,h3){line-height:1.25;letter-spacing:-.025em}
+:root[data-j450-theme] .j410-retail.j361-shell :is(.ops-kpi,.j410-cart-total,.j311-finance-hero,.j410-money-grid){font-variant-numeric:tabular-nums}
+:root[data-j450-theme] .j410-retail.j361-shell :is(.op382-workspace,.j410-checkout,.profile-layout,.j410-gcash) :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),textarea,select){min-width:0;max-width:100%;font-size:16px!important;box-sizing:border-box}
+:root[data-j450-theme] .j410-retail.j361-shell :is(.cartline,.pricing-mobile-card,.op382-metric,.team-member,.gc-row,.gc-history-row)>*{min-width:0}
+:root[data-j450-theme] body :is(.saved-scans-dialog,.product-manager-modal,.j410-product-detail,.gc-result-dialog,.receipt-editor-v185,.brand-directory-dialog,.j450-command-dialog){background:var(--j454-surface)!important;color:var(--j454-ink)!important;border-color:var(--retail-line)!important;overscroll-behavior:contain}
+:root[data-j450-theme] body :is(.saved-scans-dialog,.receipt-editor-v185,.brand-directory-dialog,.j450-command-dialog) :is(header,form,fieldset,.saved-scan,.saved-scan-heading,.saved-candidate,.saved-scans-toolbar){background:var(--j454-surface)!important;color:var(--j454-ink)!important;border-color:var(--retail-line)!important}
+:root[data-j450-theme] body :is(.saved-scans-dialog,.receipt-editor-v185,.brand-directory-dialog,.j450-command-dialog,.product-manager-modal) :is(h2,h3,label,strong,b,summary){color:var(--j454-ink)!important}
+:root[data-j450-theme] body :is(.saved-scans-dialog,.receipt-editor-v185,.brand-directory-dialog,.j450-command-dialog) :is(small,.muted){color:var(--j454-muted)!important}
+:root[data-j450-theme] body :is(.saved-scans-dialog,.receipt-editor-v185,.brand-directory-dialog,.j450-command-dialog) :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),textarea,select){background:var(--j454-field)!important;color:var(--j454-ink)!important;border-color:var(--retail-line)!important;font-size:16px!important;min-width:0;max-width:100%}
+:root[data-j450-theme] body :is(.saved-scans-dialog,.receipt-editor-v185,.brand-directory-dialog,.j450-command-dialog) :is(button.btn.light,button.btn.outline,[data-close-scans],[data-refresh-scans]){background:var(--j454-field)!important;color:var(--j454-ink)!important;border-color:var(--retail-line)!important}
+:root[data-j450-theme] body :is(.saved-scans-dialog,.receipt-editor-v185,.brand-directory-dialog,.j450-command-dialog,.product-manager-modal,.gc-result-dialog,.j410-product-detail) :is(button,input,select,textarea,a,summary):focus-visible{outline:2px solid var(--j454-price)!important;outline-offset:2px}
+:root[data-j450-theme] body .saved-scans-dialog a{color:var(--j454-price)!important}
+:root[data-j450-theme] body .saved-scans-dialog .saved-scan-image{object-fit:contain!important}
+:root[data-j450-theme] body .scan-cover.j410-scanner{height:var(--j498-viewport,100dvh)!important;max-height:var(--j498-viewport,100dvh)!important;align-items:center!important;overscroll-behavior:contain}
+:root[data-j450-theme] body .scan-cover.j410-scanner .camera-modal{max-height:var(--j498-viewport,100dvh)!important}
+:root[data-j450-theme] body .scan-cover.j410-scanner .camera-modal :is(button,input,label):focus-visible{outline:2px solid #bce8ca!important;outline-offset:2px}
+:root[data-j450-theme] body .scan-cover.j410-scanner[data-keyboard=true] .camera-modal{height:var(--j498-viewport,100dvh)!important;justify-content:flex-start!important}
+:root[data-j450-theme] body .scan-cover.j410-scanner[data-keyboard=true] .camera-stage{flex:0 1 auto!important;min-height:80px!important;height:min(24dvh,120px)!important;max-height:120px!important}
+:root[data-j450-theme] body .scan-cover.j410-scanner[data-keyboard=true] .camera-manual-entry{position:sticky;bottom:0;z-index:2}
+@media(max-width:820px){:root[data-j450-theme] body .scan-cover.j410-scanner .camera-modal{padding:max(12px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))!important;width:100%!important;max-width:100%!important;height:var(--j498-viewport,100dvh)!important;border-radius:0!important}
+:root[data-j450-theme] body :is(.product-manager-modal,.saved-scans-dialog,.receipt-editor-v185){max-width:100%;max-height:calc(100dvh - env(safe-area-inset-top,0px));scroll-padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+:root[data-j450-theme] .j410-retail.j361-shell .j410-checkout .qtyrow button{min-width:44px;min-height:44px}
+:root[data-j450-theme] .j410-retail.j361-shell .j361-workspace{gap:var(--j498-gap)!important}}
+@media(prefers-reduced-motion:reduce){:root[data-j450-theme] .j410-retail *,:root[data-j450-theme] body :is(.modalcover,dialog){scroll-behavior:auto!important}}

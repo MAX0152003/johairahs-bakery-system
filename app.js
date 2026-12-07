@@ -26,7 +26,7 @@ import {mountLiveAICheck,liveAICheckMarkup} from './live-ai-check-v260.mjs?v=366
 import {deviceCheckMarkup,mountDeviceCheck} from './device-check-v260.mjs?v=375';
 import {displayPreferenceMarkup,bindDisplayPreference,applyDisplayPreference} from './ui-preferences-v280.mjs';
 applyDisplayPreference();
-import {initAppearance,appearanceMarkup,bindAppearance,enterPage,animateProductDetail,createScrollMemory,navigateWithMotion,motionAllowed,installVisualFeedback,focusWithinDialog,bindReleaseUpdate,currentAppVersion,installGalleryMotion,observeGalleryMotion,bindSpatialDock,bindPhotoSwipe,animateSpatialEntry,primeNearbyPhotos,installGenerationMotion,animateOverview} from './ui-motion-v310.mjs?v=46200';
+import {initAppearance,appearanceMarkup,bindAppearance,enterPage,animateProductDetail,createScrollMemory,navigateWithMotion,motionAllowed,installVisualFeedback,focusWithinDialog,bindReleaseUpdate,currentAppVersion,installGalleryMotion,observeGalleryMotion,bindSpatialDock,bindPhotoSwipe,animateSpatialEntry,primeNearbyPhotos,installGenerationMotion,animateOverview} from './ui-motion-v310.mjs?v=49800';
 import {parseCatalogIntent,matchesPrice,unitMargin,recordedSalesDays,horizontalGesture} from './spatial-core-v360.mjs?v=360';
 initAppearance();installPremiumAppearance();installVisualFeedback();installGalleryMotion();installGenerationMotion();
 import {reconciliationPairs,possibleExisting,selectMergeOrder,knownPackBarcode,barcodePackConflict} from './catalog-reconcile-v260.mjs';
@@ -2915,12 +2915,16 @@ function scanCamera(event){
   ${lookupMode?`<label class="scan-auto-option"><input id="autoIdentifyLabel" type="checkbox" checked> Auto-read labels</label>`:''}
   ${!lookupMode?`<label class="scan-auto-option"><input id="keepScanningProducts" type="checkbox" checked> Continuous scanning</label>`:''}</div>
   <div class="layout-actions classic-scan-actions j311-scan-dock"><button type="button" class="btn" id="readLabelNow" aria-label="Capture product" disabled><span class="j311-shutter" aria-hidden="true"></span><span class="j311-scan-label">Capture</span></button><label class="btn outline scan-upload-button" title="Upload photo">${uiIcon('image')} Upload<input type="file" id="cameraImageInput" accept="image/jpeg,image/png,image/webp" aria-label="Upload product photo"></label><button type="button" class="btn light" id="switchCamera" disabled>${uiIcon('refresh')} Flip</button><button type="button" class="btn light" id="toggleTorch" hidden>${uiIcon('smart')} Flash</button></div>
-  <form id="manualBarcodeForm" class="camera-manual-entry"><label class="scan-manual-label sr-only" for="manualBarcodeInput">Manual barcode</label><div class="camera-manual-row"><input id="manualBarcodeInput" type="text" inputmode="search" autocomplete="off" spellcheck="false" maxlength="48" placeholder="Barcode or SKU"><button type="submit" class="btn outline">Find item</button></div></form></div>`;
+  <form id="manualBarcodeForm" class="camera-manual-entry"><label class="scan-manual-label sr-only" for="manualBarcodeInput">Manual barcode</label><div class="camera-manual-row"><input id="manualBarcodeInput" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="48" aria-describedby="cameraStatus" placeholder="Barcode or SKU"><button type="submit" class="btn outline">Find item</button></div></form></div>`;
  document.body.append(modal);state.scanning=true;focusWithinDialog(modal);
  const video=modal.querySelector('video'),status=modal.querySelector('#cameraStatus'),tip=modal.querySelector('#scanQualityTip');
  const captureButton=modal.querySelector('#readLabelNow'),flip=modal.querySelector('#switchCamera'),torch=modal.querySelector('#toggleTorch');
  let stream,controls,decodeTimer,qualityTimer,run=0,closed=false,capturing=false,torchOn=false;
  let facing='environment',seen='',seenAt=0,reads=0,lastAccepted='',lastAcceptedAt=0;
+ const manual=modal.querySelector('#manualBarcodeInput'),viewport=window.visualViewport;
+ function updateScannerViewport(){const height=Math.round(viewport?.height||innerHeight);if(height>0)modal.style.setProperty('--j498-viewport',height+'px');modal.dataset.keyboard=String(document.activeElement===manual&&innerHeight-height>110);}
+ function suspendScanner(){if(closed)return;if(document.hidden){run++;stop();captureButton.disabled=true;flip.disabled=true;torch.hidden=true;status.textContent='Camera paused';}else{updateScannerViewport();void start();}}
+ viewport?.addEventListener('resize',updateScannerViewport);window.addEventListener('resize',updateScannerViewport);manual.addEventListener('focus',updateScannerViewport);manual.addEventListener('blur',updateScannerViewport);document.addEventListener('visibilitychange',suspendScanner);updateScannerViewport();
  const updateTip=(message,condition)=>{
   const short={dark:'Low light',glare:'Glare',moving:'',soft:'',ready:'',checking:''}[condition]??'';
   if(tip.textContent!==short)tip.textContent=short;
@@ -2935,17 +2939,18 @@ function scanCamera(event){
   if(closed)return;
   closed=true;run++;state.scanning=false;stop();
   document.removeEventListener('keydown',escape);window.removeEventListener('pagehide',close);
-  modal.remove();opener?.focus({preventScroll:true});
+  document.removeEventListener('visibilitychange',suspendScanner);viewport?.removeEventListener('resize',updateScannerViewport);window.removeEventListener('resize',updateScannerViewport);manual.removeEventListener('focus',updateScannerViewport);manual.removeEventListener('blur',updateScannerViewport);
+  modal.remove();if(opener?.isConnected)opener.focus({preventScroll:true});
  }
  function escape(e){if(e.key==='Escape'){e.preventDefault();close();}}
  document.addEventListener('keydown',escape);window.addEventListener('pagehide',close);
  modal.querySelector('#closeScan').onclick=close;
  modal.querySelector('#closeScan').focus();
  modal.addEventListener('click',e=>{if(e.target===modal)close();});
- function known(code){return state.products.some(p=>p.active!==false&&(barcodeEquivalent(p.barcode,code)||String(p.sku||'').toLowerCase()===code.toLowerCase()));}
+ function known(code){return state.products.some(p=>p.active!==false&&!p.merged_into&&!barcodePackConflict(p)&&(barcodeEquivalent(p.barcode,code)||String(p.sku||'').toLowerCase()===code.toLowerCase()));}
  function found(raw){
   const code=String(raw||'').trim();
-  if(closed||!code||!validGtin(code)&&!known(code))return;
+  if(closed||document.hidden||document.activeElement===manual||!code||!validGtin(code)&&!known(code))return;
   const now=Date.now();reads=code===seen&&now-seenAt<2500?reads+1:1;seen=code;seenAt=now;
   if(reads<2){updateTip('Confirming barcode…','ready');return;}
   try{navigator.vibrate?.(45);}catch{}
@@ -3016,7 +3021,7 @@ function scanCamera(event){
   const sample=scanQualitySampler(),startedAt=Date.now();
   let readyFrames=0;
   qualityTimer=setInterval(()=>{
-   if(!active()||document.hidden||capturing||video.readyState<2||Date.now()-seenAt<1800)return;
+   if(!active()||document.hidden||document.activeElement===manual||capturing||video.readyState<2||Date.now()-seenAt<1800)return;
    const quality=sample(video,video.videoWidth,video.videoHeight);
    if(!quality)return;
    readyFrames=quality.ready?readyFrames+1:0;
