@@ -34,7 +34,9 @@ export async function alternativeDocumentCorners(image){
 export async function prepareDisplayInput(blob){
  if(typeof createImageBitmap!=='function'||!blob?.size||blob.size>8000000)return blob;
  let bmp,c;
- try{bmp=await createImageBitmap(blob);const w=bmp.width,h=bmp.height,k=Math.min(1,720/Math.max(w,h));if(k>.8||w*h>12000000)return blob;
+ try{bmp=await createImageBitmap(blob);const w=bmp.width,h=bmp.height,k=Math.min(1,720/Math.max(w,h));if(w*h>12000000)return blob;
+ if(Math.max(w,h)<480){const scale=Math.min(3,960/Math.max(w,h));c=document.createElement('canvas');c.width=Math.round(w*scale);c.height=Math.round(h*scale);const ctx=c.getContext('2d',{willReadFrequently:true});ctx.imageSmoothingQuality='high';ctx.drawImage(bmp,0,0,c.width,c.height);const im=ctx.getImageData(0,0,c.width,c.height),src=new Uint8ClampedArray(im.data),stride=c.width*4;for(let y=1;y<c.height-1;y++)for(let x=1;x<c.width-1;x++){const i=y*stride+x*4;if(src[i+3]<250||[i-4,i+4,i-stride,i+stride].some(j=>src[j+3]<250))continue;for(let ch=0;ch<3;ch++){const j=i+ch;im.data[j]=src[j]+.18*(4*src[j]-src[j-4]-src[j+4]-src[j-stride]-src[j+stride]);}}ctx.putImageData(im,0,0);return await new Promise(ok=>c.toBlob(ok,'image/png'))||blob;}
+ if(k>.8)return blob;
  c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));
  if(!await highQualityResize(bmp,c))return blob;
  return await new Promise(ok=>c.toBlob(ok,'image/png'))||blob;
