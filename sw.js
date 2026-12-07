@@ -1,6 +1,6 @@
-const APP_BUILD='565';
-const CACHE='johairahs-shell-v565-stable56500';
-const PRODUCT_CUTOUTS='johairahs-verified-product-cutouts-v523';
+const APP_BUILD='566';
+const CACHE='johairahs-shell-v566-stable56600';
+const PRODUCT_CUTOUTS='johairahs-verified-product-cutouts-v566';
 const SCRIPTS='johairahs-scripts-v81';
 const PRODUCT_PHOTOS='johairahs-product-images-v81';
 const imageOrigins=new Set([
@@ -11,7 +11,7 @@ const imageOrigins=new Set([
  'm.media-amazon.com','images-na.ssl-images-amazon.com','cdn.shopify.com','i5.walmartimages.com','i.ebayimg.com','down-vn.img.susercontent.com','www.rosepharmacy.com','images.freshop.ncrcloud.com','aice.co.id','cdn.buldak.com'
 ]);
 const approvedImage=(url)=>{
- if(url.origin===self.location.origin&&/^\/catalog-repaired-assets\/[a-f0-9-]{36}-[a-f0-9]{12}\.webp$/.test(url.pathname)&&!url.search)return true;
+ if(url.origin===self.location.origin&&/^\/(?:catalog-repaired-assets|catalog-verified-v566)\/[a-f0-9-]{36}-[a-f0-9]{12}\.webp$/.test(url.pathname)&&!url.search)return true;
  if(url.protocol!=='https:')return false;
  if(url.hostname==='ever.ph')return /^\/cdn\/shop\/files\/[A-Za-z0-9_-]+\.(?:jpe?g|png|webp)$/i.test(url.pathname);
  if(url.hostname==='png.pngtree.com')return /^\/png-clipart\/\d{8}\/original\/[A-Za-z0-9_-]+\.png$/i.test(url.pathname);
@@ -63,7 +63,8 @@ self.addEventListener('message',event=>{
 });
 
 const STATIC=[
- '/app.js?v=56500','/retail-bundle-v410.css?v=56500','/ui-motion-v310.mjs?v=56500','/premium-workspace-v450.mjs?v=56500','/catalog-media-v169.mjs?v=56500',
+ '/photo-lifecycle.mjs?v=56600','/catalog-auto-photo-v82.js?v=56600',
+ '/app.js?v=56600','/retail-bundle-v410.css?v=56600','/ui-motion-v310.mjs?v=56600','/premium-workspace-v450.mjs?v=56600','/catalog-media-v169.mjs?v=56600',
  '/app.js?v=55200','/retail-bundle-v410.css?v=55200',
  '/app.js?v=55100','/retail-bundle-v410.css?v=55100',
  '/app.js?v=55001','/retail-bundle-v410.css?v=55001','/catalog-auto-photo-v82.js?v=55001','/offline-evidence-v68.mjs?v=55001',
@@ -152,7 +153,7 @@ self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=
 self.addEventListener('fetch',event=>{
  const req=event.request,url=new URL(req.url);
  if(req.method!=='GET'||req.headers?.has('Authorization'))return;
- if(url.origin===self.location.origin&&url.pathname.startsWith('/__integrity_product_cutout_v523__/')&&!url.search){event.respondWith((async()=>{const cache=await caches.open(PRODUCT_CUTOUTS);const saved=await cache.match(req,{ignoreVary:true});return saved&&saved.headers.get('X-JHB-Photo-Integrity')==='v523-source-preserved'?saved:new Response('',{status:404,headers:{'Cache-Control':'no-store'}})})());return;}
+ if(url.origin===self.location.origin&&url.pathname.startsWith('/__integrity_product_cutout_v566__/')&&!url.search){event.respondWith((async()=>{const cache=await caches.open(PRODUCT_CUTOUTS);const saved=await cache.match(req,{ignoreVary:true});return saved&&saved.headers.get('X-JHB-Photo-Integrity')==='v566-source-preserved'?saved:new Response('',{status:404,headers:{'Cache-Control':'no-store'}})})());return;}
  // Only the PUBLIC, static app shell can be served before Render wakes.
  // Never cache authentication, account data, price approvals or /api/*.
  // On subsequent visits this bypasses Render's free-tier wake-up splash.

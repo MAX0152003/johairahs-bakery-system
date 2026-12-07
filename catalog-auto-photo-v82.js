@@ -1,6 +1,6 @@
 /* V177: bounded catalog photo loading, fallback and retry. */
 (()=>{
- const selector='[data-catalog-photo]',pending=new Map(),retryAfter=new Map(),queued=new WeakSet(),active=new WeakSet(),watched=new WeakSet(),timers=new WeakMap(),queue=[];
+ const selector='[data-catalog-photo]:not([data-qc-gate="1"])',pending=new Map(),retryAfter=new Map(),queued=new WeakSet(),active=new WeakSet(),watched=new WeakSet(),timers=new WeakMap(),queue=[];
  let running=0;
  const valid=u=>{try{const x=new URL(u);return x.protocol==='https:'&&!x.username&&!x.password&&!x.port}catch{return false}};
  const proxyHosts=new Set(['encrypted-tbn0.gstatic.com','down-ph.img.susercontent.com','down-vn.img.susercontent.com','images.openfoodfacts.org','images.openproductsfacts.org','images.openbeautyfacts.org','images.openpetfoodfacts.org','cdn.store-assets.com','store.iloilosupermart.com','media.staluciagrocers.com','ph-live-01.slatic.net','assets.unileversolutions.com','www.milo.com.ph','ddmmw-assets.s3.ap-southeast-1.amazonaws.com','www.rosepharmacy.com','images.freshop.ncrcloud.com','aice.co.id','cdn.buldak.com','primomart.ph']);

@@ -221,3 +221,5 @@ for(const asset of assets){const from=path.join(root,asset),to=path.join(out,ass
 const repairedDir=path.join(root,'catalog-repaired-assets');
 if(fs.existsSync(repairedDir)){const target=path.join(out,'catalog-repaired-assets');fs.mkdirSync(target,{recursive:true});for(const file of fs.readdirSync(repairedDir)){if(/^[a-f0-9-]{36}-[a-f0-9]{12}\.webp$/.test(file))fs.copyFileSync(path.join(repairedDir,file),path.join(target,file));}}
 console.log('Public client output: '+assets.length+' assets');
+
+const verifiedDir=path.join(root,'catalog-verified-v566');if(fs.existsSync(verifiedDir)){const target=path.join(out,'catalog-verified-v566');fs.mkdirSync(target,{recursive:true});for(const file of fs.readdirSync(verifiedDir)){if(/^[a-f0-9-]{36}-[a-f0-9]{12}\.webp$/.test(file))fs.copyFileSync(path.join(verifiedDir,file),path.join(target,file));}}
