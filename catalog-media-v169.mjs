@@ -180,6 +180,25 @@ export function previewDimensions(w,h){if(!Number.isFinite(w)||!Number.isFinite(
 export function imageRepairNeeded(record){return Boolean(record?.issue&&record.issue!=='ok')}
 const protectedReports=new WeakMap();
 export const protectedPhotoReport=blob=>protectedReports.get(blob)||null;
+
+// Remove only small detached, text-like islands outside a dominant product's
+// bounding rectangle. Reject ambiguous multi-object scenes and pale packaging.
+export function stripDetachedCatalogLabels(input,w,h){
+ const n=w*h;if(!input||input.length!==n*4||w<32||h<32||n>800000)return null;
+ const white=i=>{const k=i*4;return input[k+3]>=250&&Math.min(input[k],input[k+1],input[k+2])>=245&&Math.max(input[k],input[k+1],input[k+2])-Math.min(input[k],input[k+1],input[k+2])<=10};
+ let edge=0,clear=0;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(x===0||y===0||x===w-1||y===h-1){edge++;if(white(y*w+x))clear++;}
+ if(clear/edge<.99)return null;
+ const seen=new Uint8Array(n),q=new Int32Array(n),parts=[];
+ for(let i=0;i<n;i++){if(seen[i]||white(i))continue;let a=0,b=0,l=w,r=-1,t=h,bot=-1;q[b++]=i;seen[i]=1;while(a<b){const j=q[a++],x=j%w,y=(j/w)|0;l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);bot=Math.max(bot,y);for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const xx=x+dx,yy=y+dy,k=yy*w+xx;if(xx>=0&&xx<w&&yy>=0&&yy<h&&!seen[k]&&!white(k)){seen[k]=1;q[b++]=k;}}}parts.push({count:b,l,r,t,bot,pixels:q.slice(0,b)});if(parts.length>600)return null;}
+ parts.sort((a,b)=>b.count-a.count);const main=parts[0];if(!main||parts.length<2)return null;
+ const mw=main.r-main.l+1,mh=main.bot-main.t+1,others=parts.slice(1),sum=others.reduce((a,p)=>a+p.count,0);
+ if(main.count<n*.10||main.count<mw*mh*.48||sum>main.count*.12)return null;
+ const gap=Math.max(3,Math.ceil(Math.max(mw,mh)*.025));
+ // Do not remove any object overlapping or immediately adjacent to the product.
+ if(!others.every(p=>(p.r<main.l-gap||p.l>main.r+gap||p.bot<main.t-gap||p.t>main.bot+gap)&&p.count<main.count*.035&&(p.bot-p.t+1)<=mh*.18&&(p.r-p.l+1)<=mw*.40))return null;
+ const copy=new Uint8ClampedArray(input);for(const p of others)for(const i of p.pixels){const k=i*4;copy[k]=copy[k+1]=copy[k+2]=copy[k+3]=255;}return copy;
+}
+
 export async function prepareProtectedCatalogPhoto(blob,options={}){
  if(!blob?.size||blob.size>3800000)return null;
  let image,url,canvas,enhanced;
@@ -190,14 +209,14 @@ export async function prepareProtectedCatalogPhoto(blob,options={}){
   if(iw<16||ih<16||iw*ih>20000000)return null;
   const scale=Math.min(1,800/Math.max(iw,ih)),w=Math.max(1,Math.round(iw*scale)),h=Math.max(1,Math.round(ih*scale));
   canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;const ctx=canvas.getContext('2d',{willReadFrequently:true});if(!ctx)return null;ctx.drawImage(image,0,0,w,h);
-  const input=ctx.getImageData(0,0,w,h).data;let result=protectedCatalogPixels(input,w,h,options);if(!result)return null;
-  const accepted=verifyProtectedPixels(input,w,h,result)&&(result.kind!=='isolated'||inspectCutout(input,w,h,{...result,ok:true}).ok);if(!accepted)result={pixels:input,width:w,height:h,x:0,y:0,kind:'preserved'};
+  const original=ctx.getImageData(0,0,w,h).data,cleaned=!options.sensitive?stripDetachedCatalogLabels(original,w,h):null;const input=cleaned||original;let result=protectedCatalogPixels(input,w,h,options);if(!result)return null;
+  const accepted=verifyProtectedPixels(input,w,h,result)&&(result.kind!=='isolated'||inspectCutout(input,w,h,{...result,ok:true}).ok);if(!accepted||cleaned&&result.kind!=='isolated')result={pixels:original,width:w,height:h,x:0,y:0,kind:'preserved'};
   const quality=iw<120||ih<120||Math.max(iw,ih)<300?'low-resolution':result.kind==='preserved'?'owner-review':'ok';
   canvas.width=result.width;canvas.height=result.height;canvas.getContext('2d').putImageData(new ImageData(result.pixels,result.width,result.height),0,0);
   const dims=previewDimensions(result.width,result.height);
   let output=await new Promise(ok=>canvas.toBlob(ok,'image/png')),previewWidth=result.width,previewHeight=result.height,upscaled=false;
   if(dims?.upscaled){enhanced=document.createElement('canvas');enhanced.width=dims.width;enhanced.height=dims.height;const ec=enhanced.getContext('2d');if(ec){ec.imageSmoothingEnabled=true;ec.imageSmoothingQuality='high';ec.drawImage(canvas,0,0,dims.width,dims.height);const candidate=await new Promise(ok=>enhanced.toBlob(ok,'image/png'));if(candidate?.size&&candidate.size<=3000000&&await validCutoutBlob(candidate)){output=candidate;previewWidth=dims.width;previewHeight=dims.height;upscaled=true}}}
-  if(output)protectedReports.set(output,{issue:quality,kind:result.kind,width:iw,height:ih,previewWidth,previewHeight,upscaled,pipeline:555,integrity:accepted?'source-pixels-checked':'original-preserved',reason:(!accepted?'candidate rejected; original retained':result.kind==='preserved'?'background ambiguous; source retained':'pixel comparison passed')+(upscaled?' · enlarged preview, original detail unchanged':'')});return output;
+  if(output)protectedReports.set(output,{issue:quality,kind:result.kind,width:iw,height:ih,previewWidth,previewHeight,upscaled,pipeline:555,integrity:accepted?'source-pixels-checked':'original-preserved',reason:(!accepted?'candidate rejected; original retained':result.kind==='preserved'?'background ambiguous; source retained':'pixel comparison passed')+(cleaned&&accepted&&result.kind==='isolated'?' · detached exterior text removed':'')+(upscaled?' · enlarged preview, original detail unchanged':'')});return output;
  }catch{return null}finally{image?.close?.();if(url)URL.revokeObjectURL(url);if(canvas)canvas.width=canvas.height=1;if(enhanced)enhanced.width=enhanced.height=1}
 }
 
