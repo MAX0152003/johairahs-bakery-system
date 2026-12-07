@@ -4,7 +4,7 @@ const active=p=>p&&p.active!==false&&!p.merged_into;
 const name=p=>norm(stripProductPack(p?.name||p?.product_name));
 const brand=p=>norm(p?.brand||p?.brands);
 const code=p=>String(p?.barcode||p?.code||'').trim();
-export const knownPackBarcode=v=>barcodeEquivalent(v,'0054028367911')?'5x80ml':'';
+export const knownPackBarcode=v=>barcodeEquivalent(v,'0054028367911')?'5x80ml':barcodeEquivalent(v,'8801073144484')?'5x130g':'';
 export const packOf=p=>canonicalPack(p?.pack_size||p?.quantity||p?.name||p?.product_name)||'';
 export function barcodePackConflict(p){const expected=knownPackBarcode(code(p));return Boolean(expected&&(packOf(p)!==expected||norm(p.unit)!=='pack'))}
 function comparable(a,b){if(!active(a)||!active(b)||!brand(a)||brand(a)!==brand(b))return false;const x=name(a),y=name(b);if(x.length<5||y.length<5)return false;if(x===y)return true;const clean=v=>v.split(' ').filter(w=>!['original','drink','probiotic','cultured','milk'].includes(w)).join(' ');return clean(x)===clean(y)&&clean(x).length>=5}

@@ -830,3 +830,44 @@
 :root[data-j450-effects=reduced] :is(.j410-retail,.j410-scanner,.j410-product-detail,.j450-command-dialog),:root[data-j450-effects=reduced] :is(.j410-retail,.j410-scanner,.j410-product-detail,.j450-command-dialog) *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;transition:none!important;animation:none!important;scroll-behavior:auto!important}
 :root[data-j27-motion=off] *, :root[data-j27-motion=off] *::before,:root[data-j27-motion=off] *::after{animation:none!important;transition:none!important}
 @media(prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root),::view-transition-group(root){animation:none!important}}
+/* V485: theme-consistent forms, scanner and search. */
+:root[data-j450-theme] body #staffEstimateQueue.staff-estimate-v59,
+:root[data-j450-theme] body #staffEstimateQueue.staff-estimate-v59 :is(.staff-estimate-header,.staff-estimate-expanded,.staff-estimate-edit-form,.staff-estimate-fields,.staff-estimate-foot){background:var(--j454-surface)!important;color:var(--j454-ink)!important;border-color:var(--retail-line)!important}
+:root[data-j450-theme] body #staffEstimateQueue.staff-estimate-v59 :is(h3,label,strong,summary){color:var(--j454-ink)!important}
+:root[data-j450-theme] body #staffEstimateQueue.staff-estimate-v59 :is(small,.staff-estimate-help,.staff-estimate-editor-status){color:var(--j454-muted)!important}
+:root[data-j450-theme] body #staffEstimateQueue.staff-estimate-v59 a{color:var(--j454-price)!important}
+:root[data-j450-theme] body #staffEstimateQueue.staff-estimate-v59 .staff-estimate-expanded{padding:12px!important;border-radius:12px!important}
+:root[data-j450-theme] body .product-manager-modal,
+:root[data-j450-theme] body .product-manager-modal :is(.product-manager-head,.product-manager-intro,.j330-manager-nav,.product-manager-scroll,.product-manager-form,.product-manager-section,.edit-product-fields,.product-manager-footer,.product-manager-foot,.product-manager-actions){background:var(--j454-surface)!important;color:var(--j454-ink)!important;border-color:var(--retail-line)!important}
+:root[data-j450-theme] body .product-manager-modal :is(h2,h3,h4,label,strong,.j362-product-identity){color:var(--j454-ink)!important}
+:root[data-j450-theme] body .product-manager-modal small{color:var(--j454-muted)!important}
+:root[data-j450-theme] body .product-manager-modal .j361-manager-price{color:var(--j454-price)!important}
+:root[data-j450-theme] body .product-manager-modal :is(input:not([type=file]):not([type=checkbox]):not([type=radio]),select,textarea){color:var(--j454-ink)!important;background:var(--j454-field)!important;border:1px solid var(--retail-line)!important;font-size:16px!important}
+:root[data-j450-theme] body .product-manager-modal :is(.product-manager-close,.j330-manager-nav button){background:var(--j454-field)!important;color:var(--j454-ink)!important}
+:root[data-j450-theme] body .product-manager-modal .j330-manager-nav button[aria-current=true]{background:var(--j454-active)!important;color:var(--j454-active-ink)!important}
+:root[data-j450-theme] body .j410-retail.j361-shell .j360-lookup .searchbar-wrap:focus-within{outline:2px solid var(--j454-price)!important;outline-offset:1px!important;box-shadow:none!important}
+:root[data-j450-theme] body .j410-retail.j361-shell .j360-lookup .searchbar-wrap input:focus{outline:none!important;box-shadow:none!important}
+:root[data-j450-theme] body .j410-retail.j361-shell .j360-lookup .searchbar-wrap button{background:transparent!important;color:var(--j454-muted)!important;border:0!important;box-shadow:none!important}
+:root[data-j450-theme=dark] .j410-retail.j361-shell .j332-gallery .j332-depth img:not(.photo-cutout-applied),:root[data-j450-theme=dark] .j410-retail.j361-shell .j332-gallery .j332-depth img.photo-crop-only{border-radius:12px!important;mix-blend-mode:normal!important;filter:none!important}
+:root[data-j450-theme] body .scan-cover.j410-scanner .camera-modal{background:#151b18!important;color:#f1f4ee!important;box-sizing:border-box!important;gap:8px!important;overflow:auto!important;overscroll-behavior:contain!important;padding:clamp(12px,3vw,20px)!important}
+:root[data-j450-theme] body .scan-cover.j410-scanner .camera-modal .sectiontop{display:flex!important;align-items:center!important;justify-content:space-between!important;min-height:44px!important;flex:none!important;margin:0!important}
+:root[data-j450-theme] body .scan-cover.j410-scanner .camera-modal .sectiontop h2{display:block!important;visibility:visible!important;color:#f1f4ee!important;font-size:20px!important;line-height:1.2!important}
+:root[data-j450-theme] body .scan-cover.j410-scanner .camera-modal #closeScan{background:#2b3530!important;color:#f1f4ee!important;border:0!important;min-width:44px!important;min-height:44px!important}
+:root[data-j450-theme] body .scan-cover.j410-scanner .camera-stage{background:#080d0a!important;border-radius:18px!important;width:100%!important;overflow:hidden!important}
+:root[data-j450-theme] body .scan-cover.j410-scanner :is(.camera-status,.scan-preference,#scanQualityTip,.scan-auto-option){color:#e0e9e1!important;margin:0!important}
+:root[data-j450-theme] body .scan-cover.j410-scanner .scan-live-status:has(#scanQualityTip:empty){display:none!important}
+:root[data-j450-theme] body .scan-cover.j410-scanner .j311-scan-dock{display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;margin:0!important;flex:none!important}
+:root[data-j450-theme] body .scan-cover.j410-scanner .j311-scan-dock>*:not([hidden]){display:flex!important;flex:1 1 0!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;background:#27332d!important;color:#f1f4ee!important;min-height:58px!important;min-width:0!important;border:0!important;box-shadow:none!important;border-radius:12px!important;gap:4px!important;font-size:12px!important}
+:root[data-j450-theme] body .scan-cover.j410-scanner .j311-scan-dock>[hidden]{display:none!important}
+:root[data-j450-theme] body .scan-cover.j410-scanner .j311-scan-dock>#readLabelNow{background:#256d4d!important}
+:root[data-j450-theme] body .scan-cover.j410-scanner .j311-scan-dock .j311-shutter{width:26px!important;height:26px!important;border:2px solid #fff!important;box-shadow:none!important}
+:root[data-j450-theme] body .scan-cover.j410-scanner .j311-scan-dock .j311-scan-label{display:block!important;color:#fff!important}
+:root[data-j450-theme] body .scan-cover.j410-scanner .j311-scan-dock button:disabled{opacity:.5!important}
+:root[data-j450-theme] body .scan-cover.j410-scanner .camera-manual-entry{background:#26312b!important;color:#f1f4ee!important;border:0!important;border-radius:12px!important;padding:6px!important;margin:0!important;flex:none!important}
+:root[data-j450-theme] body .scan-cover.j410-scanner .camera-manual-row input{background:#151b18!important;color:#f1f4ee!important;border:1px solid #53665a!important;font-size:16px!important;min-width:0!important}
+:root[data-j450-theme] body .scan-cover.j410-scanner .camera-manual-row input::placeholder{color:#b4c0b5!important}
+:root[data-j450-theme] body .scan-cover.j410-scanner .camera-manual-row button{background:#34483b!important;color:#fff!important;border:0!important;min-height:44px!important}
+@media(orientation:portrait){:root[data-j450-theme] body .scan-cover.j410-scanner .camera-modal{display:flex!important;flex-direction:column!important;justify-content:flex-start!important;height:min(100dvh,780px)!important;max-height:100dvh!important;width:min(100%,560px)!important}
+:root[data-j450-theme] body .scan-cover.j410-scanner .camera-stage{flex:1 1 auto!important;height:auto!important;min-height:180px!important;max-height:none!important}}
+@media(orientation:landscape) and (max-height:520px){:root[data-j450-theme] body .scan-cover.j410-scanner .camera-modal{display:grid!important;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)!important;grid-template-rows:auto auto auto auto auto auto!important;width:min(100%,900px)!important;max-height:100dvh!important}
+:root[data-j450-theme] body .scan-cover.j410-scanner .camera-stage{grid-column:1!important;grid-row:2/7!important;height:100%!important;min-height:120px!important;max-height:65dvh!important}}
