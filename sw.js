@@ -109,7 +109,21 @@ async function installShell(){
  for(const match of appSource.matchAll(/(?:from\s*|import\s*)['"](\.\/[^'"]+)['"]/g)){const path='/'+match[1].slice(2);if(STATIC.includes(path))critical.add(path)}
  await cache.put('/index.html',response.clone());await cache.put('/',response.clone());
  const required=[...critical].filter(p=>p!=='/'&&p!=='/index.html'&&p!==app);
- for(let i=0;i<required.length;i+=12)await cache.addAll(required.slice(i,i+12).map(p=>new Request(p,{cache:'reload'})));
+ // Traverse local module imports at their exact versioned URLs, including transitive dependencies.
+ for(let i=0;i<required.length;i+=12){
+  const group=required.slice(i,i+12);
+  await Promise.all(group.map(async path=>{
+   const r=await fetch(path,{cache:'reload',signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('Missing required asset: '+path);
+   if(/\.(?:m?js)(?:\?|$)/.test(path)){
+    const content=await r.clone().text();
+    for(const match of content.matchAll(/(?:from\s*|import\s*|import\s*\(\s*)['"](\.\/[^'"]+)['"]/g)){
+     const resolved=new URL(match[1],new URL(path,self.location.origin));const child=resolved.pathname+resolved.search;
+     if(STATIC.includes(child)&&!critical.has(child)){critical.add(child);required.push(child)}
+    }
+   }
+   await cache.put(path,r);
+  }));
+ }
  const optional=[...new Map(STATIC.filter(p=>!critical.has(p)).map(p=>[p.split('?')[0],p])).values()].filter(p=>![...critical].some(k=>k.split('?')[0]===p.split('?')[0]));
  for(let i=0;i<optional.length;i+=12)await Promise.allSettled(optional.slice(i,i+12).map(async p=>{const r=await fetch(p,{cache:'reload',signal:AbortSignal.timeout(5000)});if(r.ok)await cache.put(p,r)}));
 }
