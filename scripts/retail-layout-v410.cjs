@@ -8,6 +8,8 @@ function extract(name){const start=source.indexOf('function '+name+'('),next=sou
 const scanStart=source.indexOf('function scanCamera(event)'),markupStart=source.indexOf('modal.innerHTML=',scanStart),markupEnd=source.indexOf('document.body.append(modal)',markupStart);if(scanStart<0||markupStart<0||markupEnd<0)throw Error('Scanner markup missing');
 const pages=['lookupPage','checkoutPage','adminDashboard','ownerDashboard'].map(extract).join('\n')+'\nfunction scannerMarkup(lookupMode){const modal={};'+source.slice(markupStart,markupEnd)+'return modal.innerHTML}';
 const logic=String.raw`
+import {dailyBrief,themeControls,bindPremiumAppearance,openCommandCenter} from '/premium-workspace-v450.mjs';
+const premiumBriefMarkup=()=>'<section class="j450-brief">Today at the store</section>';
 import {gcashPage} from '/gcash-v103.js';
 import {bindReceiptLogFilters,bindPhotoZoom,bindRetailValidation,bindProductContext} from '/retail-interactions-v410.mjs';
 const html=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),peso=n=>'₱'+Number(n).toFixed(2),uiIcon=()=>'<span aria-hidden="true">◈</span>';
