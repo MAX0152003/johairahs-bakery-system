@@ -72,8 +72,8 @@ export function focusedGCashReferences(raw){
 export function expressFieldRegions(photo,field){
  const relative=(l,t,r,b)=>{const W=photo.right-photo.left,H=photo.bottom-photo.top;return [Math.max(0,photo.left+W*l),Math.max(0,photo.top+H*t),Math.min(1,photo.left+W*r),Math.min(1,photo.top+H*b)]};
  if(field==='ref'){
-  const fallback=[[.13,.63,.86,.72],[.13,.60,.90,.76],[.37,.64,.69,.672],[.20,.49,.76,.55],[.22,.55,.80,.61],[.22,.68,.82,.74]];
-  return photo?[relative(.15,.585,.79,.635),relative(.06,.70,.94,.79),relative(.05,.80,.95,.89),...fallback]:fallback;
+  const fallback=[[.18,.59,.83,.67],[.13,.63,.86,.72],[.13,.60,.90,.76],[.37,.64,.69,.672],[.20,.49,.76,.55],[.22,.55,.80,.61],[.22,.68,.82,.74]];
+  return photo?[relative(.02,.36,.98,.64),relative(.15,.585,.79,.635),relative(.06,.70,.94,.79),relative(.05,.80,.95,.89),...fallback]:fallback;
  }
  const fallback=[[.13,.47,.90,.56],[.15,.45,.91,.59],[.30,.544,.77,.60],[.20,.43,.83,.49],[.15,.48,.87,.56]];
  return photo?[relative(.01,.435,.98,.525),relative(.01,.28,.98,.37),relative(.01,.54,.98,.64),...fallback]:fallback;
@@ -309,9 +309,36 @@ export function gcashTransactionDetails(text){
  }
  return {ref:refs.size===1?[...refs][0]:'',amount:debit?'':signed,recipientName:'',recipientNumber:dests.length===1?dests[0]:'',direction:debit?'outgoing':signed?'incoming':'unknown'};
 }
+// Read unfamiliar bank layouts without guessing the bank or approving a payment.
+export function photographedBankReference(raw){
+ const s=String(raw||'').normalize('NFKC').replace(/\r/g,'');
+ const refs=new Set();
+ const lines=s.split('\n');
+ for(let i=0;i<lines.length;i++){
+  const label=lines[i].match(/\btransaction[ \t]+reference[ \t]+(?:number|no\.?)[ \t:.-]*/i);
+  if(!label)continue;
+  let value=lines[i].slice(label.index+label[0].length).trim(),j=i+1;
+  if(!value)value=(lines[j++]||'').trim();
+  if(!/^[A-Z]{2,8}[ \t-]*\d(?:[ \t-]*\d){7,31}$/i.test(value))continue;
+  const next=(lines[j]||'').trim();
+  // Only a contiguous numeric continuation directly below the labeled ID.
+  if(/^\d{1,6}$/.test(next))value+=next;
+  value=value.replace(/[ \t-]/g,'').toUpperCase();
+  if(/^[A-Z]{2,8}\d{8,32}$/.test(value)&&value.length<=40)refs.add(value);
+ }
+ return refs.size===1?[...refs][0]:'';
+}
+function photographedBankTransfer(raw){
+ const s=String(raw||'').normalize('NFKC').replace(/\r/g,'');
+ if(!/\bInsta\s*Pay\b/i.test(s)||!/\bTransfer\s+To\b/i.test(s))return null;
+ const dest=s.match(/\bTransfer[ \t]+To[ \t:]*\n?[ \t]*(?:G\s*Cash|G[- ]?Xchange)[ \t:.-]*(\+?63[ \t-]*9(?:[ \t-]*\d){9}|09(?:[ \t-]*\d){9})(?!\d)/i);
+ const name=s.match(/\bRecipient[ \t]*(?:\n[ \t]*)?Name[ \t:]*\n?[ \t]*([\p{L}][\p{L} .'-]{1,79})(?=[ \t]*(?:\n|$))/iu);
+ return {recipientNumber:dest?normalizeGCashNumber(dest[1]):'',recipientName:name?name[1].trim():'',destinationWallet:dest?'GCash':'',time:receiptTimestamp(s,{seconds:true})};
+}
 export function receiptScanFields(text,dotGroups=[],providerHint=''){
  const bank=bankReceiptFields(text,providerHint);if(bank)return bank;
- const ordinary={...receiptFields(text),...receiptIdentity(text,dotGroups)},details=gcashTransactionDetails(text);
+ const ordinary={...receiptFields(text),...receiptIdentity(text,dotGroups)},externalRef=photographedBankReference(text),external=photographedBankTransfer(text),details=gcashTransactionDetails(text);
+ if(externalRef||external)return {...ordinary,...(external||{}),ref:externalRef,externalBank:true};
  if(!details)return ordinary;
  const ref=details.ref&&ordinary.ref&&details.ref!==ordinary.ref?'':details.ref||ordinary.ref;
  return {...ordinary,ref,amount:details.direction==='outgoing'?'':details.amount||ordinary.amount,recipientName:'',recipientNumber:details.recipientNumber||ordinary.recipientNumber,transactionDetails:true,direction:details.direction};
@@ -912,6 +939,8 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
    if(!current())return;
    let initial=mergeReceiptReadings(readings,fields);originalChecked=!images.cropped;
    const detailFirst=rawReadings.some(t=>/\btransaction\s+details\b/i.test(t));
+   const upperBankRef=detailFirst&&rawReadings.some(t=>/\b(?:Insta\s*Pay|transaction\s+reference\s+number)\b/i.test(t));
+   if(upperBankRef&&!initial.ref&&reader.canRead()&&reader.passes()<3){const crop=images.focusReference([.08,.19,.93,.53],true);try{await collect(crop,'6',['ref'])}catch{}finally{crop.width=crop.height=1;images.allocated.delete(crop)}initial=mergeReceiptReadings(readings,fields);}
    // First use OCR's actual line coordinates; fixed crop regions are fallback only.
    const needed=['ref','amount','time'].filter(k=>!initial[k]||(k==='ref'&&!initial.bank&&initial.ref.length<13));
    for(const plan of labelRegions(ocrBlocks,images.adjusted.width,images.adjusted.height,needed)){
@@ -1042,8 +1071,9 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
    get('gcReceiptDetails').open=Boolean(f.bank);
    for(const k of ['ref','amount','time']){const el=verify.elements[k];if(!el.value)el.setAttribute('aria-invalid','true');else el.removeAttribute('aria-invalid');}
    const missing=['ref','amount','time'].filter(k=>!verify.elements[k].value).map(k=>k==='ref'?'reference number':k==='time'?'receipt date/time':'amount');
-   scanComplete=!missing.length&&!prefixReview;
-   status(missing.length?'Check '+missing.join(', ')+'. Recognized details retained.':prefixReview?'GoTyme reference suggested from repeated OCR. Compare the ITO prefix with the original before verification.':!verify.elements.time.value?'Reference and amount ready. Date/time unreadable or conflicting; check the receipt and enter it.':offline?'Reference, amount and date/time ready. Save an unverified draft.':'Receipt details ready. Checking duplicate claim…');
+   const unfamiliarBank=!f.bank&&(/^[A-Z]/i.test(f.ref||'')||rawReadings.some(t=>Boolean(photographedBankTransfer(t))));
+   scanComplete=!missing.length&&!prefixReview&&!unfamiliarBank;
+   status(missing.length?'Check '+missing.join(', ')+'. Recognized details retained.':unfamiliarBank?'Bank transfer details read. Check the original reference and receiving-account history before verification.':prefixReview?'GoTyme reference suggested from repeated OCR. Compare the ITO prefix with the original before verification.':!verify.elements.time.value?'Reference and amount ready. Date/time unreadable or conflicting; check the receipt and enter it.':offline?'Reference, amount and date/time ready. Save an unverified draft.':'Receipt details ready. Checking duplicate claim…');
   }catch(error){if(current()){applyReceiptSuggestions(verify,{},fields,{final:true});status((error.message||'Unable to read image.')+' Retry or enter details.')}}
   finally{watch.disconnect();reader.stop();if(images){images.originalRaw.width=images.originalRaw.height=1;images.raw.width=images.raw.height=1;for(const canvas of images.allocated)canvas.width=canvas.height=1}if(current()){activeReader=null;submit.disabled=Boolean(verify.dataset.busy);get('gcRetry').hidden=false;if(originalChecked&&scanComplete&&verify.checkValidity()&&verify.elements.ref.value&&verify.elements.amount.value&&verify.elements.time.value&&!fields.some(k=>verify.elements[k].dataset.ocrManual==='1')&&verify.elements.ref.dataset.ocrFilled==='1')verify.requestSubmit();else if(!originalChecked&&verify.checkValidity())status('Review the original receipt, then verify.');}}
  }
