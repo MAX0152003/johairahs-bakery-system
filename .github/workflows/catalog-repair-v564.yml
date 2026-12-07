@@ -1,4 +1,4 @@
-name: V564 second-pass photo quality review
+name: V564 targeted outline repair
 on:
   push:
     branches: [v564-image-repair-batch]
@@ -8,22 +8,22 @@ permissions:
 jobs:
   repair:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 6
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-      - name: Install pinned free CPU background removal model
+      - name: Install image processing dependency
         run: |
-          python3 -m venv "$RUNNER_TEMP/jhb-neural"
-          "$RUNNER_TEMP/jhb-neural/bin/pip" install --disable-pip-version-check --no-cache-dir "rembg[cpu]==2.0.89"
-      - name: Segment original photographs and generate comparison sheets
+          python3 -m venv "$RUNNER_TEMP/jhb-outlines"
+          "$RUNNER_TEMP/jhb-outlines/bin/pip" install --disable-pip-version-check --no-cache-dir Pillow
+      - name: Repair exact source outlines
         run: |
-          "$RUNNER_TEMP/jhb-neural/bin/python" scripts/repair-catalog-v564-neural.py
-      - name: Save review candidates only
+          "$RUNNER_TEMP/jhb-outlines/bin/python" scripts/repair-catalog-v564-outlines.py
+      - name: Save candidate images and comparison sheets
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add catalog-repair-v564/second-pass/
+          git add catalog-repair-v564/third-pass/
           if ! git diff --cached --quiet; then
-            git commit -m "V564: store neural cutout candidates and visual review sheets"
+            git commit -m "V564: save targeted outline repairs and visual review sheets"
             git push origin HEAD:refs/heads/v564-image-repair-batch
           fi
