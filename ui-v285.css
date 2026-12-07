@@ -1,0 +1,36 @@
+/* Classic scanner in the same warm store palette; no dark full-screen design. */
+.scan-classic-v285 .camera-modal{width:min(520px,100%)!important;max-height:calc(100dvh - 24px)!important;background:#fff!important;color:var(--coffee)!important;border:1px solid var(--outline)!important;border-radius:16px!important;padding:14px!important}
+.scan-classic-v285 .sectiontop h2{font-size:20px!important;color:var(--coffee)!important;margin:0!important}
+.scan-classic-v285 #closeScan{background:#f7f4ee!important;color:var(--coffee)!important;border:1px solid var(--outline)!important}
+.scan-classic-v285 .camera-stage{width:auto!important;max-width:100%!important;height:min(43dvh,360px)!important;aspect-ratio:var(--camera-ratio,.75)!important;margin:auto!important;border:0!important;border-radius:12px!important;background:#eee8df!important;min-height:0!important}
+.scan-classic-v285 .camera-stage video{width:100%!important;height:100%!important;max-height:none!important;object-fit:contain!important}
+.scan-classic-v285 .camera-status{color:var(--green)!important;margin:8px 0 0!important;font-size:13px!important}
+.scan-classic-v285 .scan-live-status{min-height:0!important;height:auto!important}
+.scan-classic-v285 #scanQualityTip{position:static!important;transform:none!important;background:transparent!important;padding:0!important;margin:0!important;box-shadow:none!important;border:0!important;color:var(--muted)!important;font-size:12px!important}
+.scan-classic-v285 #scanQualityTip:empty{display:none!important}
+.scan-classic-v285 .classic-scan-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;margin:8px 0!important}
+.scan-classic-v285 .classic-scan-actions>*{min-height:44px!important;min-width:0!important;max-width:100%!important;display:flex!important;align-items:center;justify-content:center;gap:6px;font-size:13px!important;white-space:normal!important;padding:8px!important;border-radius:10px!important}
+.scan-classic-v285 .classic-scan-actions>[hidden]{display:none!important}
+.scan-classic-v285 #readLabelNow{background:var(--green)!important;color:white!important}
+.scan-classic-v285 .scan-upload-button{position:relative;overflow:hidden}
+.scan-classic-v285 .scan-upload-button input{position:absolute;inset:0;opacity:0;width:100%;height:100%}
+.scan-classic-v285 .camera-manual-entry{border-top:1px solid var(--outline)!important;margin-top:8px!important;padding-top:8px!important}
+.scan-classic-v285 .camera-manual-row input{font-size:16px!important;min-width:0!important}
+.scan-classic-v285 .camera-manual-row button{min-height:44px!important;white-space:nowrap}
+@media(orientation:landscape) and (max-height:520px){.scan-classic-v285 .camera-modal{width:min(760px,100%)!important;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 14px}.scan-classic-v285 .camera-modal>.sectiontop{grid-column:1/-1}.scan-classic-v285 .camera-stage{grid-column:1;grid-row:2/7;height:min(65dvh,300px)!important}.scan-classic-v285 .camera-status,.scan-classic-v285 .scan-live-status,.scan-classic-v285 .scan-preference,.scan-classic-v285 .classic-scan-actions,.scan-classic-v285 .camera-manual-entry{grid-column:2}}
+/* All category items are rendered vertically; no expand or swipe-only controls. */
+.jhb-ui .catalog-owner-page .owner-product-grid[data-catalog-full],.jhb-ui .staff-catalog-page .staff-product-grid[data-catalog-full]{grid-auto-flow:row!important;grid-auto-columns:auto!important;grid-template-rows:none!important;overflow:visible!important;scroll-snap-type:none!important;min-width:0!important;max-width:100%!important}
+.jhb-ui .staff-catalog-page .staff-product-grid[data-catalog-full]{grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),1fr))!important;gap:12px!important}
+.jhb-ui .staff-catalog-page .staff-product-grid[data-catalog-full]>.staff-product-tile{min-width:0!important;max-width:100%!important;overflow:hidden!important}
+.jhb-ui .staff-catalog-page .staff-product-grid[data-catalog-full] .staff-product-copy{min-width:0!important;max-width:100%!important;overflow:hidden!important}
+.jhb-ui .staff-catalog-page .staff-product-grid[data-catalog-full] .staff-product-copy strong{white-space:normal!important;overflow-wrap:anywhere!important}
+.jhb-ui .catalog-owner-page .jhb-catalog-list .owner-product-grid[data-catalog-full]{grid-template-columns:minmax(0,1fr)!important}
+@media(min-width:900px){.jhb-ui .catalog-owner-page .jhb-catalog-list .owner-product-grid[data-catalog-full]{grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))!important}}
+.gc-auto-preview{margin:8px 0 12px;border:1px solid var(--outline);border-radius:10px;padding:8px 10px;color:var(--coffee);font-size:12px}
+.gc-auto-preview[hidden]{display:none!important}.gc-auto-preview summary{cursor:pointer}.gc-auto-preview canvas{display:block;max-width:100%;max-height:340px;width:auto;height:auto;margin:8px auto 0;border-radius:6px}
+
+/* Receipt capture follows the same light scanner theme. */
+.jhb-receipt-camera{background:#fff!important;color:var(--coffee)!important;border:1px solid var(--outline)!important;border-radius:16px!important}
+.jhb-receipt-camera .jhb-capture-head .btn,.jhb-receipt-camera [data-upload]{background:#f7f4ee!important;color:var(--coffee)!important;border:1px solid var(--outline)!important}
+.jhb-receipt-camera p{color:var(--muted)!important}
+.jhb-receipt-camera [data-capture]{border-radius:10px!important;min-width:110px!important;min-height:44px!important;background:var(--green)!important;color:#fff!important}

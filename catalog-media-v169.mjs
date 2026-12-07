@@ -23,6 +23,7 @@ export function bindCatalogRails(root=document){
  for(const rail of root.querySelectorAll('[data-catalog-rail]')){
   const key=rail.dataset.catalogRail;
   if(rail.dataset.railBound==='1')continue;rail.dataset.railBound='1';
+  if(rail.dataset.catalogFull==='1'){rail.classList.add('catalog-rail-expanded');rail.scrollLeft=0;continue;}
   rail.scrollLeft=railPositions.get(key)||0;
   rail.addEventListener('scroll',()=>{if(!expandedRails.has(key))railPositions.set(key,rail.scrollLeft)},{passive:true});
   const section=rail.closest('section');

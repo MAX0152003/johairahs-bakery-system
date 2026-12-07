@@ -43,14 +43,15 @@ test('image proxy accepts strict public product image paths, not arbitrary hosts
   'https://evil.com/wp-content/uploads/2020/05/product.jpg'
  ])assert.equal(proxy.trustedProductPhoto(new URL(url)),false,url);
 });
-test('compact product listings are wired with pagination, category filter and photograph processing',()=>{
+test('complete product listings are wired with category filter and photograph processing',()=>{
  const app=readFileSync(new URL('../app.js',import.meta.url),'utf8');
  const index=readFileSync(new URL('../index.html',import.meta.url),'utf8');
  const css=readFileSync(new URL('../catalog-compact-v94.css',import.meta.url),'utf8');
- for(const marker of ['data-catalog-rail','catalogRailControls','staffCategoryPicker',
+ for(const marker of ['data-catalog-rail','data-catalog-full','staffCategoryPicker',
   'owner-product-price','store-price-tag','pumpCatalogCutouts','applyCatalogCutout']){
   assert.ok(app.includes(marker),marker);
  }
+ assert.doesNotMatch(app,/catalogRailControls|data-rail-expand/);
  assert.ok(index.includes('catalog-compact-v94.css?v=94'));
  assert.ok(index.includes('catalog-showcase-v95.css?v=95'));
  const build=index.match(/app-build" content="(\d+)"/)?.[1];assert.ok(Number(build)>=102);assert.ok(index.includes('app.js?v='+build));
