@@ -32,7 +32,7 @@ import {initAppearance,appearanceMarkup,bindAppearance,enterPage,animateProductD
 import {parseCatalogIntent,matchesPrice,unitMargin,recordedSalesDays,horizontalGesture} from './spatial-core-v360.mjs?v=360';
 initAppearance();installPremiumAppearance();installVisualFeedback();installGalleryMotion();installGenerationMotion();
 import {reconciliationPairs,possibleExisting,selectMergeOrder,knownPackBarcode,barcodePackConflict} from './catalog-reconcile-v260.mjs';
-import {mountAdvancedAI,automaticCatalogImage,neuralProductUpscale,aiHealthMarkup,clearAIWork,automaticReceiptOCR} from './advanced-ai-ui-v205.mjs?v=290';
+import {mountAdvancedAI,automaticCatalogImage,neuralProductUpscale,aiHealthMarkup,clearAIWork,automaticReceiptOCR,repairCatalogNeural} from './advanced-ai-ui-v205.mjs?v=56500';
 import {similarProducts,cacheAudit,catalogExport,validateCatalogExport,stockAttention} from './roadmap-operations-v195.mjs';
 import {rememberOfflineAccount,forgetOfflineAccount,offlineAccount,rememberOfflinePage,offlinePage,clearReceiptSnapshot,warmReceiptSnapshot} from './offline-resilience-v184.mjs?v=49000';
 import {listGCashDrafts} from './offline-gcash-v134.mjs';
@@ -203,7 +203,7 @@ function sourceProductIds(source){return state.products.filter(p=>p.active!==fal
 function photoSources(){const urls=new Set();for(const p of state.products.filter(p=>p.active!==false&&!p.merged_into)){const chosen=selectedApprovedPhoto(p).url;if(chosen)urls.add(chosen);for(const angle of photoGallery(p))if(angle.url)urls.add(revisedPhotoUrl(angle.url,p));if(p.image_url)urls.add(revisedPhotoUrl(p.image_url,p));}return [...urls].filter(u=>/^https:\/\//i.test(u));}
 async function hydratePhotoJournal(){const uid=state.user?.id,epoch=authRefreshVersion;if(!uid)return;if(photoJournalWork?.uid===uid&&photoJournalWork.epoch===epoch)return photoJournalWork.job;if(photoJournalAccount===uid)return;
  const current=()=>state.user?.id===uid&&authRefreshVersion===epoch;
- const job=(async()=>{const [records,route]=await Promise.all([photoDB.list(uid).catch(()=>[]),localPhotoRouteAvailable()]);if(!current())return;photoLocalRoute=route;photoJournalAccount=uid;for(const r of records){photoJournal.set(r.source,r);if(r.issue)catalogImageChecks.set(r.source,r);if(r.pipeline===563&&r.nextAttempt!=null)cutoutRetryAt.set(r.source,r.nextAttempt);else if(r.status==='owner-review'&&!r.kind)cutoutRetryAt.set(r.source,Infinity);else if(r.status==='failed')cutoutRetryAt.set(r.source,r.nextAttempt||0)}
+ const job=(async()=>{const [records,route]=await Promise.all([photoDB.list(uid).catch(()=>[]),localPhotoRouteAvailable()]);if(!current())return;photoLocalRoute=route;photoJournalAccount=uid;for(const r of records){photoJournal.set(r.source,r);if(r.issue)catalogImageChecks.set(r.source,r);if(r.pipeline===565&&r.nextAttempt!=null)cutoutRetryAt.set(r.source,r.nextAttempt);else if(r.status==='owner-review'&&!r.kind)cutoutRetryAt.set(r.source,Infinity);else if(r.status==='failed')cutoutRetryAt.set(r.source,r.nextAttempt||0)}
  // Use a stable local URL for every accepted stored preview. No source downloads,
  // image decoding, or segmentation on page entry. Older validated V523 entries
  // without kind metadata are adopted lazily from their actual blob.
@@ -222,11 +222,13 @@ function verifiedRepairSource(url){const a=ownerRepairSourcesV563.get(url);const
 const screenshotRepairV563=/lampein.*(?:small|large)|cerelac.*rice|rebisco.*plain|nature.?s? spring.*distilled|perla.*white|smart dishwashing paste|great taste.*(?:choco|white)|kopiko.*(?:supreme|twin|blanca)|(?:silver swan|ss).*soy sauce.*100|cornetto max|selecta.*(?:3.in.1|choco berry|creamdae)|sorbetes.*choco|vanilla nut|young master|ajinomoto ginisa|doowee donut/i;
 function catalogRepairPriority(url){return state.products.some(p=>!p.image_url_locked&&p.active!==false&&!p.merged_into&&revisedPhotoUrl(p.image_url,p)===url&&(ownerRepairIdsV563.has(p.id)||screenshotRepairV563.test(p.name||'')));}
 function catalogSourceLocked(url){return isImmutableCatalogAsset(url)||state.products.some(p=>p.image_url_locked&&p.active!==false&&!p.merged_into&&revisedPhotoUrl(p.image_url,p)===url);}
-function qcCurrent(url){return photoJournal.get(url)?.pipeline===563;}
-function qcNeedsReview(url){const r=photoJournal.get(url);return !catalogSourceLocked(url)&&(!qcCurrent(url)||(r?.nextAttempt!=null&&r.nextAttempt<=Date.now()&&r?.status!=='ready'));}
-function qcReadyPreview(url){const r=photoJournal.get(url),v=state.cutoutCache.get(url);return r?.pipeline===563&&r.status==='ready'&&v&&catalogPreviewKinds.get(v)==='transparent'?v:'';}
+function qcCurrent(url){return photoJournal.get(url)?.pipeline===565;}
+function qcNeedsReview(url){const r=photoJournal.get(url);return !catalogSourceLocked(url)&&(!qcCurrent(url)||(r?.nextAttempt!=null&&r.nextAttempt<=Date.now()&&r?.status!=='ready'&&(r.attempts||0)<3));}
+function qcReadyPreview(url){const r=photoJournal.get(url),v=state.cutoutCache.get(url);return r?.pipeline===565&&r.status==='ready'&&v&&catalogPreviewKinds.get(v)==='transparent'?v:'';}
+function qcIdentityLabel(url){const p=state.products.filter(p=>p.active!==false&&!p.merged_into&&revisedPhotoUrl(p.image_url,p)===url);if(p.length!==1)return '';const x=p[0];return publicLabel([x.brand,x.name,x.pack_size].filter(Boolean).join(' ').slice(0,80));}
+function qcSourceSafe(r){return r?.identity==='match'&&r.confidence>=.9&&Array.isArray(r.issues)&&!r.issues.some(x=>['damaged-package','distorted','private-content','multiple-objects','uncertain'].includes(x));}
 function qcGeminiAllowed(uid,raw){try{return Boolean(owner()&&uid&&localStorage.getItem('jhb-public-product-photo-consent-v223:'+uid)==='yes'&&cutoutProxyHosts.has(new URL(raw).hostname));}catch{return false;}}
-async function qcGemini(blob,uid,current,background='white'){const sample=await publicPhotoSample(blob,{background});if(!sample||!current())return null;return geminiTask(db,uid,{task:'image_quality',image:sample,consent:true,nonce:crypto.randomUUID()},current);}
+async function qcGemini(blob,uid,current,background='white',label=''){const sample=await publicPhotoSample(blob,{background});if(!sample||!current()||!label)return null;return geminiTask(db,uid,{task:'image_quality',image:sample,label,consent:true,nonce:crypto.randomUUID()},current);}
 
 function staticCatalogPreview(url){
  const a=catalogRepairedAssetsV558.get(url);
@@ -275,8 +277,8 @@ function queueCatalogCutout(url){
  if(usableCatalogPreview(url)&&!qcNeedsReview(url)){
   applyCatalogCutout(url,usableCatalogPreview(url));return;
  }
- if(!repairDue(photoJournal.get(url))&&!photoJournal.get(url)?.kind)return;
- if((cutoutRetryAt.get(url)||0)>Date.now())return;
+ if(!qcNeedsReview(url)&&!repairDue(photoJournal.get(url))&&!photoJournal.get(url)?.kind)return;
+ if(qcCurrent(url)&&(cutoutRetryAt.get(url)||0)>Date.now())return;
  if(catalogQueuedUrls.has(url))return;
  // Deduplication and one worker bound concurrency; do not silently drop visible work.
  catalogQueuedUrls.add(url);catalogCutoutJobs.push(url);pumpCatalogCutouts();
@@ -1370,7 +1372,7 @@ async function tryRemoteProductCutout(ref,panel,{revalidate=false}={}){
   const current=()=>state.user?.id===account&&authRefreshVersion===epoch;
   if(!revalidate&&!repairDue(photoJournal.get(url))&&!photoJournal.get(url)?.kind)return;
   const productId=sourceProductIds(url)[0];
-  if(productId&&(!revalidate||isCatalog)){const cloud=await restoreCloudPreview(db,productId,isCatalog?url+'|qc-v563':url,()=>current()&&photoActivity());if(cloud&&current()&&await photoBlobAlphaKind(cloud)==='transparent'){const stored=await storePersistedCatalogCutout(url,cloud,'transparent',account);if(!current())return;const visual=stored==='cache'&&photoLocalRoute?productCutoutCacheKey(url).url:makeCatalogPreview(cloud,'transparent');catalogPreviewKinds.set(visual,'transparent');await savePhotoRecord(account,url,{status:'ready',issue:'ok',kind:'transparent',stored,cloud:'restored',pipeline:isCatalog?563:555,geminiStatus:isCatalog?'verified':'local-only',reason:'Versioned owner backup restored; content hash matched',at:Date.now(),attempts:0},current);if(current()&&!catalogSourceLocked(url))show(visual);return;}}
+  if(productId&&(!revalidate||isCatalog)){const cloud=await restoreCloudPreview(db,productId,isCatalog?url+'|qc-v565':url,()=>current()&&photoActivity());if(cloud&&current()&&await photoBlobAlphaKind(cloud)==='transparent'){const stored=await storePersistedCatalogCutout(url,cloud,'transparent',account);if(!current())return;const visual=stored==='cache'&&photoLocalRoute?productCutoutCacheKey(url).url:makeCatalogPreview(cloud,'transparent');catalogPreviewKinds.set(visual,'transparent');await savePhotoRecord(account,url,{status:'ready',issue:'ok',kind:'transparent',stored,cloud:'restored',pipeline:isCatalog?565:555,geminiStatus:isCatalog?'verified':'local-only',reason:'Versioned owner backup restored; content hash matched',at:Date.now(),attempts:0},current);if(current()&&!catalogSourceLocked(url))show(visual);return;}}
   if(!current()||!photoActivity())return;
   const rawUrl=basePhotoUrl(url),source=new URL(rawUrl);
   if(source.username||source.password||source.port)throw Error('Untrusted photo');
@@ -1398,32 +1400,37 @@ async function tryRemoteProductCutout(ref,panel,{revalidate=false}={}){
   if(!current()||!photoActivity())return;
   let sourceReview=null,candidateReview=null,providerStatus='local-only',region=null;
   const qcActive=()=>current()&&photoActivity()&&!catalogSourceLocked(url);
-  const geminiAllowed=Boolean(original&&isCatalog&&qcGeminiAllowed(account,alternate||rawUrl));
-  if(geminiAllowed&&qcActive()){const response=await qcGemini(original,account,qcActive);providerStatus=response?.status||'unavailable';sourceReview=response?.result||null;if(sourceReview)region=await cropCatalogRegion(original,sourceReview);}
+  const expectedLabel=isCatalog?qcIdentityLabel(url):'';
+  const geminiAllowed=Boolean(original&&isCatalog&&expectedLabel&&qcGeminiAllowed(account,alternate||rawUrl));
+  if(geminiAllowed&&qcActive()){const response=await qcGemini(original,account,qcActive,'white',expectedLabel);providerStatus=response?.status||'unavailable';sourceReview=response?.result||null;if(qcSourceSafe(sourceReview))region=await cropCatalogRegion(original,sourceReview);}
   if(!qcActive())return;
-  const result=original?await prepareProtectedCatalogPhoto(region||original,{sensitive}):null;
+  let result=original?await prepareProtectedCatalogPhoto(region||original,{sensitive}):null,engine='source-pixel';
+  if(isCatalog&&qcActive()&&qcSourceSafe(sourceReview)&&(!result||await photoBlobAlphaKind(result)!=='transparent'||(await inspectCatalogCandidate(result)).length)){
+   const repaired=await repairCatalogNeural(region||original,url+'|'+expectedLabel,qcActive);
+   if(repaired?.blob&&await validCutoutBlob(repaired.blob)&&!(await inspectCatalogCandidate(repaired.blob)).length){result=repaired.blob;engine=repaired.engine;}
+  }
   if(state.user?.id!==account||authRefreshVersion!==epoch)return;
   if(result&&await validCutoutBlob(result)){
    const kind=await photoBlobAlphaKind(result);if(kind==='invalid')throw Error('Invalid photo preview');
-   const resolved=kind==='transparent'?'transparent':'preserved',report=protectedPhotoReport(result)||{issue:'owner-review',reason:'Inspection report unavailable'};
+   const resolved=kind==='transparent'?'transparent':'preserved',report=protectedPhotoReport(result)||(engine!=='source-pixel'?{issue:'ok',reason:'Source-preserving neural mask; requires independent visual review'}:{issue:'owner-review',reason:'Inspection report unavailable'});
    const localIssues=isCatalog?await inspectCatalogCandidate(result):[];
-   if(geminiAllowed&&providerStatus==='ok'&&resolved==='transparent'&&!localIssues.length&&qcActive()){const response=await qcGemini(result,account,qcActive,'dark');providerStatus=response?.status||'unavailable';candidateReview=response?.result||null;}
+   if(geminiAllowed&&providerStatus==='ok'&&resolved==='transparent'&&!localIssues.length&&qcActive()){const response=await qcGemini(result,account,qcActive,'dark',expectedLabel);providerStatus=response?.status||'unavailable';candidateReview=response?.result||null;}
    if(!qcActive())return;
    const sourceIssues=Array.isArray(sourceReview?.issues)?sourceReview.issues:[];
    const candidateIssues=Array.isArray(candidateReview?.issues)?candidateReview.issues:[];
-   const verified=report.issue==='ok'&&resolved==='transparent'&&!localIssues.length&&catalogGeminiPass(candidateReview)&&!sourceIssues.some(x=>['damaged-package','distorted','private-content','multiple-objects','uncertain'].includes(x))&&(!sourceIssues.includes('external-artwork')||Boolean(region));
-   const localPass=report.issue==='ok'&&resolved==='transparent'&&!localIssues.length&&!catalogRepairPriority(url)&&!geminiAllowed&&!region;
-   if(isCatalog&&!verified&&!localPass){const old=photoJournal.get(url);await savePhotoRecord(account,url,{...report,pipeline:563,status:'owner-review',issue:'owner-review',kind:old?.kind||'',reason:[...new Set([...localIssues,...sourceIssues,...candidateIssues,providerStatus==='ok'?'Gemini review required':providerStatus])].join(' · ').slice(0,240),nextAttempt:Date.now()+86400000,geminiStatus:providerStatus,attempts:0,at:Date.now()},current);cutoutRetryAt.set(url,Date.now()+86400000);return;}
+   const verified=report.issue==='ok'&&resolved==='transparent'&&!localIssues.length&&qcSourceSafe(sourceReview)&&candidateReview?.identity==='match'&&catalogGeminiPass(candidateReview)&&(!sourceIssues.includes('external-artwork')||Boolean(region)||engine!=='source-pixel');
+   const localPass=!isCatalog&&report.issue==='ok'&&resolved==='transparent'&&!localIssues.length; // No catalog promotion without exact identity and Gemini review.
+   if(isCatalog&&!verified&&!localPass){const old=photoJournal.get(url);await savePhotoRecord(account,url,{...report,pipeline:565,status:'owner-review',issue:'owner-review',kind:old?.kind||'',reason:[...new Set([...localIssues,...sourceIssues,...candidateIssues,sourceReview?.identity==='mismatch'||candidateReview?.identity==='mismatch'?'Wrong product or pack size':sourceReview?.identity!=='match'||candidateReview?.identity!=='match'?'Product identity not confirmed':providerStatus==='ok'?'Gemini review required':providerStatus])].join(' · ').slice(0,240),nextAttempt:Date.now()+86400000,geminiStatus:providerStatus,engine,attempts:Math.min(3,(old?.pipeline===565?old.attempts||0:0)+1),at:Date.now()},current);cutoutRetryAt.set(url,Date.now()+86400000);return;}
    const stored=await storePersistedCatalogCutout(url,result,resolved,account);if(!current()||catalogSourceLocked(url))return;
    const object=stored==='cache'&&photoLocalRoute&&!revalidate?productCutoutCacheKey(url).url:makeCatalogPreview(result,resolved);catalogPreviewKinds.set(object,resolved);
-   await savePhotoRecord(account,url,{...report,pipeline:isCatalog?563:report.pipeline,status:isCatalog?(verified?'ready':'owner-review'):(report.issue==='ok'?'ready':'owner-review'),issue:isCatalog&&!verified?'owner-review':report.issue,kind:resolved,stored,geminiStatus:verified?'verified':'local-only',nextAttempt:isCatalog&&!verified?Date.now()+86400000:null,reason:verified?'Source and final cutout checked by Gemini and local alpha checks':report.reason,attempts:0,at:Date.now()},current);
+   await savePhotoRecord(account,url,{...report,pipeline:isCatalog?565:report.pipeline,status:isCatalog?(verified?'ready':'owner-review'):(report.issue==='ok'?'ready':'owner-review'),issue:isCatalog&&!verified?'owner-review':report.issue,kind:resolved,stored,geminiStatus:verified?'verified':'local-only',nextAttempt:isCatalog&&!verified?Date.now()+86400000:null,engine,reason:verified?'Exact product and pack checked by Gemini; final alpha checks passed':report.reason,attempts:0,at:Date.now()},current);
    if(!current()||catalogSourceLocked(url))return;show(object);
-   if(owner()&&productId&&(verified||!isCatalog&&resolved==='transparent'&&report.issue==='ok')&&current()&&photoActivity()){const cloud=await saveCloudPreview(db,account,productId,isCatalog?url+'|qc-v563':url,result,()=>current()&&owner()&&photoActivity());if(current())await savePhotoRecord(account,url,{...photoJournal.get(url),cloud},current);}
+   if(owner()&&productId&&(verified||!isCatalog&&resolved==='transparent'&&report.issue==='ok')&&current()&&photoActivity()){const cloud=await saveCloudPreview(db,account,productId,isCatalog?url+'|qc-v565':url,result,()=>current()&&owner()&&photoActivity());if(current())await savePhotoRecord(account,url,{...photoJournal.get(url),cloud},current);}
    cutoutRetryAt.delete(url);cutoutRetryCount.delete(url);
   }else throw Error('Cutout not yet available');
  }catch(e){
   if(state.user?.id!==account||authRefreshVersion!==epoch||state.offline||!navigator.onLine)return;
-  const old=photoJournal.get(url),failure=failedPhotoRecord(old,Date.now(),String(e?.message||'Photo unavailable').slice(0,120));if(revalidate&&old?.kind){failure.kind=old.kind;failure.status='owner-review';failure.reason='Prior preview retained; original could not be revalidated';failure.nextAttempt=Date.now()+86400000;failure.pipeline=563;}
+  const old=photoJournal.get(url),failure=failedPhotoRecord(old,Date.now(),String(e?.message||'Photo unavailable').slice(0,120));if(revalidate&&old?.kind){failure.kind=old.kind;failure.status='owner-review';failure.reason='Prior preview retained; original could not be revalidated';failure.nextAttempt=Date.now()+86400000;failure.pipeline=565;}
   cutoutRetryCount.set(url,failure.attempts);cutoutRetryAt.set(url,failure.nextAttempt??Infinity);
   await savePhotoRecord(account,url,failure,()=>state.user?.id===account&&authRefreshVersion===epoch);
  }finally{cutoutPending.delete(url)}
@@ -2708,7 +2715,7 @@ async function warmCatalogMedia(){
   // quality audit for already inspected source revisions, even after reopening.
   for(const url of urls.filter(u=>requiresOriginalPhoto(basePhotoUrl(u))&&!isImmutableCatalogAsset(u)&&!photoJournal.has(u)))await savePhotoRecord(uid,url,{status:'owner-review',issue:'owner-review',reason:'Protected original; segmentation disabled',at:now},active);
   const review=url=>online&&qcNeedsReview(url);
-  const jobs=urls.filter(url=>!catalogSourceLocked(url)&&!requiresOriginalPhoto(basePhotoUrl(url))&&(!usableCatalogPreview(url)||review(url))&&!cutoutPending.has(url)&&!catalogQueuedUrls.has(url)&&(online?(review(url)||repairDue(photoJournal.get(url),now)||Boolean(photoJournal.get(url)?.kind))&&(!qcCurrent(url)||(cutoutRetryAt.get(url)||0)<=now):!offlineCutoutMisses.has(url))).sort((a,b)=>Number(catalogRepairPriority(b))-Number(catalogRepairPriority(a))||Number(review(b))-Number(review(a))||Number(sensitivePhotoName(catalogPhotoName(b)))-Number(sensitivePhotoName(catalogPhotoName(a)))).slice(0,8);
+  const jobs=urls.filter(url=>!catalogSourceLocked(url)&&!requiresOriginalPhoto(basePhotoUrl(url))&&(!online||review(url)||!usableCatalogPreview(url)&&!qcCurrent(url))&&!cutoutPending.has(url)&&!catalogQueuedUrls.has(url)&&(online?(review(url)||repairDue(photoJournal.get(url),now)||Boolean(photoJournal.get(url)?.kind))&&(!qcCurrent(url)||(cutoutRetryAt.get(url)||0)<=now):!offlineCutoutMisses.has(url))).sort((a,b)=>Number(catalogRepairPriority(b))-Number(catalogRepairPriority(a))||Number(review(b))-Number(review(a))||Number(sensitivePhotoName(catalogPhotoName(b)))-Number(sensitivePhotoName(catalogPhotoName(a)))).slice(0,8);
   for(const url of jobs){if(!active())break;if(catalogCutoutRunning>=1)break;catalogCutoutRunning++;
    try{if(online)await tryRemoteProductCutout({image_url:url},null,{revalidate:review(url)});else{const saved=await findPersistedCatalogCutout(url);if(saved&&active())rememberCatalogPreview(url,saved);else if(saved){catalogPreviewKinds.delete(saved);if(saved.startsWith('blob:'))URL.revokeObjectURL(saved)}else offlineCutoutMisses.add(url)}}finally{catalogCutoutRunning--}
    await new Promise(ok=>setTimeout(ok,180));
@@ -3349,7 +3356,7 @@ function bindStudioRepair(){
   const protectedCount=sources.filter(x=>x.url&&(catalogSourceLocked(x.url)||requiresOriginalPhoto(basePhotoUrl(x.url)))).length;
   studioRepairRunning=true;button.disabled=true;let checked=0,transparent=0,source=0;
   try{for(const url of urls){if(!current())break;
-   if(!cutoutPending.has(url)&&!catalogSourceLocked(url)&&(!qcCurrent(url)||photoJournal.get(url)?.status!=='ready')){cutoutRetryAt.delete(url);await tryRemoteProductCutout({image_url:url},null,{revalidate:true});}
+   if(!cutoutPending.has(url)&&!catalogSourceLocked(url)&&(!qcCurrent(url)||photoJournal.get(url)?.status!=='ready')){cutoutRetryAt.delete(url);const prior=photoJournal.get(url);if(prior?.attempts>=3)await savePhotoRecord(uid,url,{...prior,attempts:0,nextAttempt:Date.now()},current);await tryRemoteProductCutout({image_url:url},null,{revalidate:true});}
    if(!current())break;
    if(qcCurrent(url)&&photoJournal.get(url)?.status==='ready')transparent++;else source++;
    checked++;if(status.isConnected)status.textContent=checked+'/'+urls.length+' sources checked · '+transparent+' transparent · '+source+' retained or needs review';
