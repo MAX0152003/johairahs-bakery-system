@@ -21,7 +21,7 @@ import {mountLiveAICheck,liveAICheckMarkup} from './live-ai-check-v260.mjs';
 import {deviceCheckMarkup,mountDeviceCheck} from './device-check-v260.mjs';
 import {displayPreferenceMarkup,bindDisplayPreference,applyDisplayPreference} from './ui-preferences-v280.mjs';
 applyDisplayPreference();
-import {initAppearance,appearanceMarkup,bindAppearance,enterPage,animateProductDetail,createScrollMemory,navigateWithMotion} from './ui-motion-v310.mjs?v=312';
+import {initAppearance,appearanceMarkup,bindAppearance,enterPage,animateProductDetail,createScrollMemory,navigateWithMotion} from './ui-motion-v310.mjs?v=313';
 initAppearance();
 import {reconciliationPairs,possibleExisting,selectMergeOrder,knownPackBarcode,barcodePackConflict} from './catalog-reconcile-v260.mjs';
 import {mountAdvancedAI,automaticCatalogImage,neuralProductUpscale,aiHealthMarkup,clearAIWork,automaticReceiptOCR} from './advanced-ai-ui-v205.mjs?v=290';
@@ -474,6 +474,10 @@ async function claimOwner(name,code){
 }
 
 
+let j313SidebarCollapsed=false;try{j313SidebarCollapsed=localStorage.getItem('j313-sidebar')==='collapsed'}catch{}
+const sidebarGlyph=()=>'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 15h10"/></svg>';
+function syncJ313Menu(open){state.mobileNavOpen=open;document.querySelectorAll('[data-j313-menu]').forEach(b=>b.setAttribute('aria-expanded',String(open)));$('#mainSidebar')?.classList.toggle('is-open',open);$('#closeMenuScrim')?.classList.toggle('visible',open)}
+function toggleJ313Menu(){if(matchMedia('(max-width:820px)').matches){const open=!state.mobileNavOpen;syncJ313Menu(open);if(open)$('#closeMobileMenu')?.focus({preventScroll:true});else $('#j313TopMenu')?.focus({preventScroll:true});return}j313SidebarCollapsed=!j313SidebarCollapsed;try{localStorage.setItem('j313-sidebar',j313SidebarCollapsed?'collapsed':'expanded')}catch{}$('.j313-shell')?.classList.toggle('j313-collapsed',j313SidebarCollapsed);$('#j313TopMenu')?.setAttribute('aria-expanded',String(!j313SidebarCollapsed))}
 function shell(body){
  const isOwner=owner(),mode=selectedWorkspace(),isAdmin=mode==='admin';
  let previousSection='';
@@ -485,11 +489,11 @@ function shell(body){
  }).join('');
  const quick=(key,label)=>`<button type="button" data-page="${key}" class="quick-nav-item ${state.page===key?'selected':''}" aria-current="${state.page===key?'page':'false'}"><span class="quick-nav-icon">${uiIcon(key)}</span><span class="quick-nav-label">${label}</span></button>`;
  const keys=isOwner?(isAdmin?['admin','lookup','products','gcash']:['dashboard','sales','pricing','gcash']):['lookup','catalog','checkout','gcash','profile'];
- const more=`<button type="button" id="openMobileMenu" class="quick-nav-item ${!keys.includes(state.page)?'selected':''}" aria-label="More navigation" aria-controls="mainSidebar" aria-expanded="${state.mobileNavOpen}"><span class="quick-nav-icon">${uiIcon('menu')}</span><span class="quick-nav-label">More</span></button>`;
+ const more=`<button type="button" id="openMobileMenu" data-j313-menu class="quick-nav-item ${!keys.includes(state.page)?'selected':''}" aria-label="More navigation" aria-controls="mainSidebar" aria-expanded="${state.mobileNavOpen}"><span class="quick-nav-icon">${sidebarGlyph()}</span><span class="quick-nav-label">Menu</span></button>`;
  const mobile=isOwner?(isAdmin?quick('admin','Admin')+quick('lookup','Lookup')+quick('products','Products')+quick('gcash','GCash')+more:quick('dashboard','Owner')+quick('sales','Sales')+quick('pricing','Prices')+quick('gcash','GCash')+more):
  quick('lookup','Lookup')+quick('catalog','Catalog')+quick('checkout','Cashier')+quick('gcash','GCash')+quick('profile','Profile');
  const desc={gcash:'Verify incoming transactions',smart:'Smart analyses and safe operational tools',catalog:'Browse all approved products',dashboard:'Your store at a glance',lookup:'Instant, Owner-approved selling prices',checkout:'Record purchases and payments',products:'Manage your product catalog',receipts:'Record and verify supplier purchases',pricing:'Review selling prices and margins',inventory:'Keep stock accurate',suppliers:'Your supplier directory',compare:'Compare historical item costs',sales:'Sales, costs, and gross profit',team:'Invite and manage Staff',transactions:'Your completed transactions',profile:'Update your photo, bio and personal details'};
- return `<div class="shell shell-v3 jhb-ui j311-shell" data-workspace="${html(mode)}" data-screen="${html(state.page)}"><aside class="sidebar ${state.mobileNavOpen?'is-open':''}" id="mainSidebar"><div class="brand"><span class="brand-icon">${uiIcon('bakery')}</span><div><b>Johairah's</b><small>BAKERY & MINI STORE</small></div><button type="button" class="close-sidebar" id="closeMobileMenu" aria-label="Close menu">${uiIcon('close')}</button></div>${isOwner?`<div class="workspace-sidebar-switch">${workspaceSwitch()}</div>`:''}<nav class="nav" aria-label="Main navigation">${items}</nav><div class="sidefoot"><button type="button" data-page="profile" class="user-avatar account-avatar" aria-label="My profile">${avatarMarkup()}</button><div><b>${html(state.profile?.full_name||state.user?.email)}</b><span>${isOwner?(isAdmin?'Admin workspace':'Owner'):'Staff member'}</span></div><button type="button" class="logoutbtn" title="Sign out" aria-label="Sign out">${uiIcon('logout')}</button></div></aside><button class="sidebar-scrim ${state.mobileNavOpen?'visible':''}" id="closeMenuScrim" aria-label="Close menu"></button><main class="content" id="mainContent" tabindex="-1"><a class="jhb-skip-v260" href="#mainContent">Skip to main content</a><header class="topbar j311-topbar"><div class="j311-title-wrap"><span class="j311-app-mark" aria-hidden="true">${uiIcon(state.page)}</span><div class="top-title"><h1>${html(title[state.page]||'Johairah\'s')}</h1></div></div><div class="top-actions">${isOwner?workspaceSwitch():''}${state.offline?'<span class="role-pill offline-pill">Offline</span>':`<span class="role-pill">${isOwner?(isAdmin?'Admin':'Owner'):'Staff'}</span>`}<button type="button" data-page="profile" class="top-profile" title="Edit profile" aria-label="Open profile"><span class="top-profile-frame">${avatarMarkup()}</span></button></div></header>${offlineReadinessMarkup()}<div class="j27-page-body">${body}</div><footer class="app-footer">${state.offline?'Offline · local data':"Johairah’s Bakery · V312.0"}</footer></main><nav class="bottom-nav" aria-label="Quick navigation">${mobile}</nav></div><div id="toast" role="status" aria-live="polite"></div>`;
+ return `<div class="shell shell-v3 jhb-ui j311-shell j313-shell ${j313SidebarCollapsed?'j313-collapsed':''}" data-workspace="${html(mode)}" data-screen="${html(state.page)}"><aside class="sidebar ${state.mobileNavOpen?'is-open':''}" id="mainSidebar"><div class="brand"><span class="brand-icon">${uiIcon('bakery')}</span><div><b>Johairah's</b><small>Bakery & Mini Store</small></div><button type="button" class="close-sidebar" id="closeMobileMenu" aria-label="Close menu">${uiIcon('close')}</button></div>${isOwner?`<div class="workspace-sidebar-switch">${workspaceSwitch()}</div>`:''}<nav class="nav" aria-label="Main navigation">${items}</nav><div class="sidefoot"><button type="button" data-page="profile" class="user-avatar account-avatar" aria-label="My profile">${avatarMarkup()}</button><div><b>${html(state.profile?.full_name||state.user?.email)}</b><span>${isOwner?(isAdmin?'Admin workspace':'Owner'):'Staff member'}</span></div><button type="button" class="logoutbtn" title="Sign out" aria-label="Sign out">${uiIcon('logout')}</button></div></aside><button class="sidebar-scrim ${state.mobileNavOpen?'visible':''}" id="closeMenuScrim" aria-label="Close menu"></button><main class="content" id="mainContent" tabindex="-1"><a class="jhb-skip-v260" href="#mainContent">Skip to main content</a><header class="topbar j311-topbar"><div class="j311-title-wrap"><button type="button" id="j313TopMenu" class="j313-menu-toggle" data-j313-menu aria-label="Toggle navigation sidebar" aria-controls="mainSidebar" aria-expanded="${matchMedia('(max-width:820px)').matches?state.mobileNavOpen:!j313SidebarCollapsed}">${sidebarGlyph()}</button><div class="top-title"><h1>${html(title[state.page]||'Johairah\'s')}</h1></div></div><div class="top-actions">${isOwner?workspaceSwitch():''}${state.offline?'<span class="role-pill offline-pill">Offline</span>':`<span class="role-pill">${isOwner?(isAdmin?'Admin':'Owner'):'Staff'}</span>`}<button type="button" data-page="profile" class="top-profile" title="Edit profile" aria-label="Open profile"><span class="top-profile-frame">${avatarMarkup()}</span></button></div></header>${offlineReadinessMarkup()}<div class="j27-page-body">${body}</div><footer class="app-footer">${state.offline?'Offline · local data':"Johairah’s Bakery · V313.0"}</footer></main><nav class="bottom-nav" aria-label="Quick navigation">${mobile}</nav></div><div id="toast" role="status" aria-live="polite"></div>`;
 }
 const empty=(heading,subtitle)=>`<div class="empty"><b>${html(heading)}</b>${html(subtitle)}</div>`;
 function productBy(id){return state.products.find(p=>p.id===id)}
@@ -539,16 +543,13 @@ function productTable(){
    (!q||[p.name,p.sku,p.barcode,p.pack_size,...(p.aliases||[])].join(' ').toLowerCase().includes(q)))
    .sort((a,b)=>String(a.name).localeCompare(String(b.name,undefined,{numeric:true,sensitivity:'base'})));
   if(!archived.length)return empty('No archived products','Deleted products appear here and can be restored.');
-  return '<div class="archived-product-list">'+archived.map(p=>'<article class="archived-product-row">'+photo(p,'small')+
-    '<div class="archived-product-copy"><strong>'+html(p.name)+'</strong><small>'+html(p.pack_size||p.unit)+' · '+html(p.sku)+'</small></div>'+
-    '<div class="archived-product-actions">'+(p.merged_into?'<span class="tag">Merged into '+html(productBy(p.merged_into)?.name||'catalog product')+'</span>':
-      '<button type="button" class="btn outline small" data-restoreproduct="'+html(p.id)+'">'+uiIcon('restore')+' Restore</button>')+
-      '<button type="button" class="btn light small product-delete-btn" data-deletearchived="'+html(p.id)+'" title="Remove from the archived list">'+uiIcon('trash')+' Delete</button></div></article>').join('')+'</div>';
+  return '<div class="archived-product-list">'+archived.map(p=>'<button type="button" class="archived-product-row j313-archived-row" data-editproduct="'+html(p.id)+'" aria-label="Manage '+html(p.name)+'">'+photo(p,'small')+
+    '<span class="archived-product-copy"><strong>'+html(p.name)+'</strong><small>'+html(p.pack_size||p.unit)+' · '+html(p.sku)+'</small>'+(p.merged_into?'<small>Merged into '+html(productBy(p.merged_into)?.name||'catalog product')+'</small>':'')+'</span><span aria-hidden="true">›</span></button>').join('')+'</div>';
  }
  const groups=groupCatalog(products,state.search,state.ownerCatalogCategory);
  if(!groups.length)return empty('No matching products','Choose a different category or search.');
  const shown=railProducts(groups);
- return `<div class="catalog-owner-groups compact-owner-catalog jhb-catalog-${ownerCatalogLayout}">${shown.map(g=>`<section class="catalog-owner-group"><div class="catalog-rail-heading"><h3>${html(g.category)} <small>${g.products.length} products</small></h3></div><div class="owner-product-grid catalog-rail-expanded" data-catalog-full="1" role="region" aria-label="${html(g.category)} products" data-catalog-rail="owner:${html(g.category)}">${g.shown.map(p=>`<article class="owner-product-tile j311-product"><button type="button" class="j311-product-open" data-editproduct="${html(p.id)}" aria-label="Manage ${html(p.name)}"><span class="owner-product-photo j311-product-visual">${photo(p,'small')}</span><span class="j311-product-copy"><strong title="${html(p.name)}">${html(catalogDisplayName(p.name))}</strong><small>${html(p.pack_size||p.unit||'')}</small><b>${peso(p.selling_price)}</b></span><span class="j311-edit-mark" aria-hidden="true">${uiIcon('edit')}</span></button><button type="button" class="j311-product-archive" data-archiveproduct="${html(p.id)}" title="Archive product" aria-label="Archive ${html(p.name)}">${uiIcon('archive')}</button></article>`).join('')}</div></section>`).join('')}</div>`;
+ return `<div class="catalog-owner-groups compact-owner-catalog jhb-catalog-${ownerCatalogLayout}">${shown.map(g=>`<section class="catalog-owner-group"><div class="catalog-rail-heading"><h3>${html(g.category)} <small>${g.products.length} products</small></h3></div><div class="owner-product-grid catalog-rail-expanded" data-catalog-full="1" role="region" aria-label="${html(g.category)} products" data-catalog-rail="owner:${html(g.category)}">${g.shown.map(p=>`<article class="owner-product-tile j311-product"><button type="button" class="j311-product-open" data-editproduct="${html(p.id)}" aria-label="Manage ${html(p.name)}"><span class="owner-product-photo j311-product-visual">${photo(p,'small')}</span><span class="j311-product-copy"><strong title="${html(p.name)}">${html(catalogDisplayName(p.name))}</strong><small>${html(p.pack_size||p.unit||'')}</small><b>${peso(p.selling_price)}</b></span><span class="j311-edit-mark" aria-hidden="true">${uiIcon('edit')}</span></button></article>`).join('')}</div></section>`).join('')}</div>`;
 }
 function catalogPage(){
  const all=bestCatalogDisplay(state.products).filter(p=>p.active!==false);
@@ -3026,9 +3027,9 @@ function openEditProductDialog(p){
 
    '<div class="field product-manager-image-link"><label>Image URL (optional fallback)<input form="editExistingProductForm" name="image_url" type="url" maxlength="700" placeholder="https://..." value="'+html(displayCatalogPhotoUrl(p.image_url))+'"></label><small id="productImageUrlHint" role="status">Public HTTPS image or retailer link.</small><a class="manager-google-photo" href="'+html(googleImageVerificationUrl(p))+'" target="_blank" rel="noopener noreferrer">Verify image with Google</a></div>'+
   '</section>'+
-  '<section class="product-manager-danger"><div><strong>Remove from catalog</strong><small>Deleted products retain sales, receipts and history.</small></div>'+
-   (p.active===false?'<button type="button" class="btn outline small" id="restoreFromManager">Restore</button>':
-    '<button type="button" class="btn light small product-delete-btn" id="archiveFromManager">'+uiIcon('trash')+' Delete</button>')+'</section>'+
+  '<details class="product-manager-danger j313-danger"><summary>Product actions</summary><div class="j313-danger-body"><small>Sales and receipt history are preserved.</small>'+
+   (p.active===false?(!p.merged_into?'<button type="button" class="btn outline small" id="restoreFromManager">'+uiIcon('restore')+' Restore product</button>':'')+'<button type="button" class="btn outline small product-delete-btn" id="deleteFromManager">'+uiIcon('trash')+' Remove from archived list</button>':
+    '<button type="button" class="btn outline small product-delete-btn" id="archiveFromManager">'+uiIcon('archive')+' Archive product</button>')+'</div></details>'+
   '</div><div class="product-manager-save j312-savebar"><span id="productManagerSaveStatus" role="status"></span><button type="submit" form="editExistingProductForm" class="btn" id="saveProductManager">Save changes</button></div></div>';
  document.body.append(cover);
  // No position:fixed on body: desktop page remains usable after closing.
@@ -3132,12 +3133,13 @@ function openEditProductDialog(p){
  };
  cover.querySelector('#archiveFromManager')?.addEventListener('click',()=>void setCatalogProductActive(p,false,close));
  cover.querySelector('#restoreFromManager')?.addEventListener('click',()=>void setCatalogProductActive(p,true,close));
+ cover.querySelector('#deleteFromManager')?.addEventListener('click',()=>void removeArchivedProductFromList(p,close));
  cover.querySelector('.product-manager-modal')?.focus({preventScroll:true});
 }
 function setCatalogProductActive(p,makeActive,onSuccess){
  if(!p||!owner()||state.offline||state.busy)return;
  const trigger=document.activeElement;
- const action=makeActive?'Restore':'Delete';
+ const action=makeActive?'Restore':'Archive';
  const dialog=document.createElement('dialog');
  dialog.className='saved-scans-dialog catalog-action-dialog';
  dialog.setAttribute('aria-label',action+' product');
@@ -3190,7 +3192,7 @@ function refreshProductCatalogPanel(){
  bindProductActions();observeCatalogPhotos();
  // Catalog updates in place; do not change Windows scroll position.
 }
-function removeArchivedProductFromList(product){
+function removeArchivedProductFromList(product,onSuccess){
  if(!product||!owner()||product.active!==false||product.archive_hidden_at||state.offline)return;
  if(!confirm('Delete "'+product.name+'" from Archived?\n\nIt will disappear from this list. Sales, receipts, and audit records stay preserved.'))return;
  void task(async()=>{
@@ -3198,7 +3200,7 @@ function removeArchivedProductFromList(product){
   if(error)throw error;
   if(!data?.hidden)throw Error('Could not confirm archived removal.');
   state.products=state.products.map(p=>p.id===product.id?{...p,archive_hidden_at:new Date().toISOString()}:p);
-  persistApprovedCache();refreshProductCatalogPanel();warn('Archived item removed',true);
+  persistApprovedCache();onSuccess?.();refreshProductCatalogPanel();warn('Archived item removed',true);
  });
 }
 function bindProductActions(){
@@ -3236,9 +3238,9 @@ $('#claimOwnerForm')?.addEventListener('submit',e=>{e.preventDefault();const x=f
  else {state.authTab='login';state.authMessage='Account created. Verify the email once, then sign in here with your password. Your Staff role is already assigned—no more codes or forms.';render();}
  })});
 
- $('#claimStaffForm')?.addEventListener('submit',e=>{e.preventDefault();const x=form(e.currentTarget);task(()=>claimStaff(state.user?.user_metadata?.full_name||state.user?.email?.split('@')[0]||'Staff member',x.invite_code))});document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>{if(state.offline&&!allowedOfflinePage(b.dataset.page,owner()))return warn('This action requires a server connection. Offline lookup, cash sales and owner receipt drafts are available.');const destination=b.dataset.page,account=state.user?.id;const change=()=>{if(state.user?.id!==account)return;state.page=destination;state.search='';state.lookup=null;scanSavedMessage='';externalStatus='';state.externalLoading=false;state.externalError='';state.referenceIndex=null;state.staffEstimate=null;state.mobileNavOpen=false;state.newStaffCode=null;state.externalResults=[];state.externalQuery='';state.discoverySaveNotice='';onlineController?.abort();clearTimeout(onlineTimer);if(state.scanPreviewUrl){URL.revokeObjectURL(state.scanPreviewUrl);state.scanPreviewUrl=null;}state.scanPhotoFile=null;render();if(state.page==='catalog')schedulePublicSearch(state.staffCatalogSearch);if(['lookup','checkout','dashboard','discoveries'].includes(state.page))load()};if(destination===state.page){if(state.mobileNavOpen){state.mobileNavOpen=false;$('#openMobileMenu')?.setAttribute('aria-expanded','false');$('#mainSidebar')?.classList.remove('is-open');$('#closeMenuScrim')?.classList.remove('visible')}return;}navigateWithMotion(change)});
-$('#openMobileMenu')?.addEventListener('click',()=>{state.mobileNavOpen=true;const side=$('#mainSidebar');$('#openMobileMenu')?.setAttribute('aria-expanded','true');side?.classList.add('is-open');$('#closeMenuScrim')?.classList.add('visible')});
- ['#closeMobileMenu','#closeMenuScrim'].forEach(id=>$(id)?.addEventListener('click',()=>{state.mobileNavOpen=false;$('#openMobileMenu')?.setAttribute('aria-expanded','false');$('#mainSidebar')?.classList.remove('is-open');$('#closeMenuScrim')?.classList.remove('visible')}));
+ $('#claimStaffForm')?.addEventListener('submit',e=>{e.preventDefault();const x=form(e.currentTarget);task(()=>claimStaff(state.user?.user_metadata?.full_name||state.user?.email?.split('@')[0]||'Staff member',x.invite_code))});document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>{if(state.offline&&!allowedOfflinePage(b.dataset.page,owner()))return warn('This action requires a server connection. Offline lookup, cash sales and owner receipt drafts are available.');const destination=b.dataset.page,account=state.user?.id;const change=()=>{if(state.user?.id!==account)return;state.page=destination;state.search='';state.lookup=null;scanSavedMessage='';externalStatus='';state.externalLoading=false;state.externalError='';state.referenceIndex=null;state.staffEstimate=null;state.mobileNavOpen=false;state.newStaffCode=null;state.externalResults=[];state.externalQuery='';state.discoverySaveNotice='';onlineController?.abort();clearTimeout(onlineTimer);if(state.scanPreviewUrl){URL.revokeObjectURL(state.scanPreviewUrl);state.scanPreviewUrl=null;}state.scanPhotoFile=null;render();if(state.page==='catalog')schedulePublicSearch(state.staffCatalogSearch);if(['lookup','checkout','dashboard','discoveries'].includes(state.page))load()};if(destination===state.page){if(state.mobileNavOpen)syncJ313Menu(false);return;}navigateWithMotion(change)});
+document.querySelectorAll('[data-j313-menu]').forEach(b=>b.addEventListener('click',toggleJ313Menu));
+ ['#closeMobileMenu','#closeMenuScrim'].forEach(id=>$(id)?.addEventListener('click',()=>{syncJ313Menu(false);$('#j313TopMenu')?.focus({preventScroll:true})}));
  $('#toggleProduct')?.addEventListener('click',()=>{const form=$('#productform');form.hidden=!form.hidden;$('#toggleProduct').setAttribute('aria-expanded',String(!form.hidden));});
  $('#toggleArchivedProducts')?.addEventListener('click',()=>{
   state.ownerCatalogArchivedOnly=!state.ownerCatalogArchivedOnly;
