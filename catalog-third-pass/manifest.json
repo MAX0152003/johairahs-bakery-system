@@ -1,0 +1,3280 @@
+[
+  {
+    "id": "6bedea7a-4338-4984-b992-53b65b8d4d95",
+    "name": "Aice Orange ice stick",
+    "packSize": "65ml",
+    "barcode": "8885013130676",
+    "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRjH6xK6-ljclM4MrrrAa8YrrTjKco-mG6tNwUPISqWrQ&s=10",
+    "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRjH6xK6-ljclM4MrrrAa8YrrTjKco-mG6tNwUPISqWrQ&s=10",
+    "sourceEvidence": "",
+    "originalWidth": 420,
+    "originalHeight": 388,
+    "originalSha256": "7b45969e64d9482491291530a6de94b945b14497ce3db76d4844839674db11e2",
+    "status": "not-replaced",
+    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "foregroundCoverage": 0.311,
+    "reason": "Visual review: retain original pending better packaging or silhouette evidence",
+    "number": 4,
+    "alternate": "",
+    "candidates": [
+      {
+        "mode": "edge",
+        "path": "6bedea7a-4338-4984-b992-53b65b8d4d95-edge.webp",
+        "sha256": "aa2d38de6c25c6a74a86139bd464c08de5565f1b3aeb7033e0c92cc8a3e1bd1b",
+        "width": 433,
+        "height": 992,
+        "bytes": 87090
+      },
+      {
+        "mode": "shape",
+        "path": "6bedea7a-4338-4984-b992-53b65b8d4d95-shape.webp",
+        "sha256": "aba7fc20b77c101610d512d71c4c27848ef195e76730f06fbaeb7a26b6ba3b81",
+        "width": 436,
+        "height": 992,
+        "bytes": 74014
+      },
+      {
+        "mode": "full",
+        "path": "6bedea7a-4338-4984-b992-53b65b8d4d95-full.webp",
+        "sha256": "10463e444aef1ab9330d602e02c3d9c7633a843c7c741c4a2b8a3a64aba3b339",
+        "width": 432,
+        "height": 992,
+        "bytes": 87028
+      }
+    ]
+  },
+  {
+    "id": "ccc797f2-982e-4ac4-9f06-4cf6319ef28c",
+    "name": "Aice Taro Crispy",
+    "packSize": "70ml",
+    "barcode": "8885013131123",
+    "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTgk23ey3122c7ebSPToWm06FYuDXxUhhlcQ9RRyI3B_g&s=10",
+    "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTgk23ey3122c7ebSPToWm06FYuDXxUhhlcQ9RRyI3B_g&s=10",
+    "sourceEvidence": "",
+    "originalWidth": 447,
+    "originalHeight": 447,
+    "originalSha256": "b211aaf150c1c3004fa0a8d2a231dd3ad2040afdd6802d4678e20d68685578a9",
+    "status": "not-replaced",
+    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "foregroundCoverage": 0.1622,
+    "reason": "Visual review: retain original pending better packaging or silhouette evidence",
+    "number": 5,
+    "alternate": "",
+    "candidates": [
+      {
+        "mode": "edge",
+        "path": "ccc797f2-982e-4ac4-9f06-4cf6319ef28c-edge.webp",
+        "sha256": "75063fc7fe1cf75443743267a6b2fdeee97fc9689cbbe9babb69b2d439fe2e5e",
+        "width": 992,
+        "height": 426,
+        "bytes": 87184
+      },
+      {
+        "mode": "shape",
+        "path": "ccc797f2-982e-4ac4-9f06-4cf6319ef28c-shape.webp",
+        "sha256": "612892cc08c3f10300701dccb7f447adbfb914e8563f8f3e7db28f5bb52515c4",
+        "width": 992,
+        "height": 426,
+        "bytes": 67216
+      },
+      {
+        "mode": "full",
+        "path": "ccc797f2-982e-4ac4-9f06-4cf6319ef28c-full.webp",
+        "sha256": "ddb69712d4f45d769f1326ba5e8605cd1c4a6a99e849903faca817877bbbf6ee",
+        "width": 992,
+        "height": 426,
+        "bytes": 80740
+      }
+    ]
+  },
+  {
+    "id": "7d5f2469-0cc7-4b29-85fb-38a0eb940eaf",
+    "name": "Apa mini cones",
+    "packSize": "40ml",
+    "barcode": "8885013132984",
+    "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRaIZ-Qq1CH7dZJGCBImAzxORcaC3FiQeQA6P4o-gUmoQ&s=10",
+    "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRaIZ-Qq1CH7dZJGCBImAzxORcaC3FiQeQA6P4o-gUmoQ&s=10",
+    "sourceEvidence": "",
+    "originalWidth": 515,
+    "originalHeight": 388,
+    "originalSha256": "f2c0db91d49f6c3c7a11dbf5097d25141df8d9ddf3a101935f4b2cc810396835",
+    "status": "not-replaced",
+    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "foregroundCoverage": 0.7296,
+    "reason": "Visual review: retain original pending better packaging or silhouette evidence",
+    "number": 7,
+    "alternate": "",
+    "candidates": [
+      {
+        "mode": "edge",
+        "path": "7d5f2469-0cc7-4b29-85fb-38a0eb940eaf-edge.webp",
+        "sha256": "cd503541ba5e897ebba4d76d24d02708656a5f12d544124415a43370e5c61b19",
+        "width": 992,
+        "height": 755,
+        "bytes": 209896
+      },
+      {
+        "mode": "shape",
+        "path": "7d5f2469-0cc7-4b29-85fb-38a0eb940eaf-shape.webp",
+        "sha256": "2a30f2b451f635fc6aa9daa653a92150d28d4896eebc12bead5c93d70964e6e5",
+        "width": 992,
+        "height": 776,
+        "bytes": 223706
+      },
+      {
+        "mode": "full",
+        "path": "7d5f2469-0cc7-4b29-85fb-38a0eb940eaf-full.webp",
+        "sha256": "cd503541ba5e897ebba4d76d24d02708656a5f12d544124415a43370e5c61b19",
+        "width": 992,
+        "height": 755,
+        "bytes": 209896
+      }
+    ]
+  },
+  {
+    "id": "66dab855-0fd3-49ab-b3f3-62328b781b11",
+    "name": "Buldak Carbonara Flavour Hot Chicken Flavour Ramen carbonara flavour",
+    "packSize": "130g",
+    "barcode": "8801073113893",
+    "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRoszG1YT6GlvKic3_kCd8dkgTKhCDKGT_b6SWNkYfxZg&s=10",
+    "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRoszG1YT6GlvKic3_kCd8dkgTKhCDKGT_b6SWNkYfxZg&s=10",
+    "sourceEvidence": "",
+    "originalWidth": 447,
+    "originalHeight": 447,
+    "originalSha256": "b5267ff070f7728a73a8ef64d10d6116e1fc8efd1ee10d26e41d9e821dd47c42",
+    "status": "not-replaced",
+    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "foregroundCoverage": 0.2087,
+    "reason": "Visual review: retain original pending better packaging or silhouette evidence",
+    "number": 11,
+    "alternate": "",
+    "candidates": [
+      {
+        "mode": "edge",
+        "path": "66dab855-0fd3-49ab-b3f3-62328b781b11-edge.webp",
+        "sha256": "52ece6a9398f4a569b9a8834b0cf1a1e428dbfe63c007ec87561e1a4fadd5983",
+        "width": 992,
+        "height": 809,
+        "bytes": 162162
+      },
+      {
+        "mode": "shape",
+        "path": "66dab855-0fd3-49ab-b3f3-62328b781b11-shape.webp",
+        "sha256": "2d75fd1876a3b8e172902e40eaf098b3da3916d8d4091c5303c1302d9e353bd8",
+        "width": 927,
+        "height": 992,
+        "bytes": 181578
+      },
+      {
+        "mode": "full",
+        "path": "66dab855-0fd3-49ab-b3f3-62328b781b11-full.webp",
+        "sha256": "dfcce22e4d89adbe005bd2aa20a8747c5107d8bddab9f10c971a6ef7d1824ac6",
+        "width": 927,
+        "height": 992,
+        "bytes": 207742
+      }
+    ]
+  },
+  {
+    "id": "83cc52e6-50c2-4f42-b3e9-5ff5c0e6e720",
+    "name": "Buldak Spicy Ramen Habanero Lime",
+    "packSize": "135 g",
+    "barcode": "8801073115514",
+    "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTIbc6XotjWYNoSl9ZmKF0ox4keYgEIeP5zb80vM4IQhg&s",
+    "actualSource": "https://fooddrinkssuppliers.com/media/buldak-habanero-lime-packet.webp",
+    "sourceEvidence": "https://fooddrinkssuppliers.com/samyang-buldak-noodles/buldak-habanero-lime-packet/",
+    "originalWidth": 600,
+    "originalHeight": 600,
+    "originalSha256": "597c5520feb97f09f1757d2145027e5519ba93217be4b3899b02fa011a96a7ff",
+    "status": "not-replaced",
+    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "foregroundCoverage": 0.3638,
+    "reason": "Visual review: retain original pending better packaging or silhouette evidence",
+    "number": 12,
+    "alternate": "https://fooddrinkssuppliers.com/samyang-buldak-noodles/buldak-habanero-lime-packet/",
+    "candidates": [
+      {
+        "mode": "edge",
+        "path": "83cc52e6-50c2-4f42-b3e9-5ff5c0e6e720-edge.webp",
+        "sha256": "d1a0c82fce10359d1c201311a51da95eb38e58970677bc3b3d4849d3d14396fc",
+        "width": 992,
+        "height": 992,
+        "bytes": 168538
+      },
+      {
+        "mode": "shape",
+        "path": "83cc52e6-50c2-4f42-b3e9-5ff5c0e6e720-shape.webp",
+        "sha256": "273c06379c55c4ba6bfa536703945cc6cc915b6d0016ae880b96e8e58097613d",
+        "width": 992,
+        "height": 826,
+        "bytes": 176024
+      },
+      {
+        "mode": "full",
+        "path": "83cc52e6-50c2-4f42-b3e9-5ff5c0e6e720-full.webp",
+        "sha256": "d1a0c82fce10359d1c201311a51da95eb38e58970677bc3b3d4849d3d14396fc",
+        "width": 992,
+        "height": 992,
+        "bytes": 168538
+      }
+    ]
+  },
+  {
+    "id": "ccc9ac0c-f0cc-4985-bb9a-eb5d1e6b540a",
+    "name": "Cannon menthol",
+    "packSize": "20s",
+    "barcode": "8936187130020",
+    "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSWz_yVR8xMdDs-L_qp9L1r_Wd5bUnCVoCNGt-yeS9bzw&s=10",
+    "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSWz_yVR8xMdDs-L_qp9L1r_Wd5bUnCVoCNGt-yeS9bzw&s=10",
+    "sourceEvidence": "",
+    "originalWidth": 505,
+    "originalHeight": 396,
+    "originalSha256": "ac546e970cd31d9cfe15cc4bbdc540359ac2d2f91b25b3b0ab43df254bfafc8d",
+    "status": "not-replaced",
+    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "foregroundCoverage": 0.7704,
+    "reason": "Visual review: retain original pending better packaging or silhouette evidence",
+    "number": 13,
+    "alternate": "",
+    "candidates": [
+      {
+        "mode": "edge",
+        "path": "ccc9ac0c-f0cc-4985-bb9a-eb5d1e6b540a-edge.webp",
+        "sha256": "a50235f2ca7163effc5d3073b2cd104b7a3fa0788518c445911264cfaed55f81",
+        "width": 992,
+        "height": 741,
+        "bytes": 96540
+      },
+      {
+        "mode": "shape",
+        "path": "ccc9ac0c-f0cc-4985-bb9a-eb5d1e6b540a-shape.webp",
+        "sha256": "779925c119af611c8495129774fa79bdc1d9f6280bdf7709a7fb82543d6ac3fe",
+        "width": 992,
+        "height": 766,
+        "bytes": 86350
+      },
+      {
+        "mode": "full",
+        "path": "ccc9ac0c-f0cc-4985-bb9a-eb5d1e6b540a-full.webp",
+        "sha256": "4586a037c8cad63d124121c125ccac3e2a502d860cc719adc200488a892c94c7",
+        "width": 992,
+        "height": 769,
+        "bytes": 90058
+      }
+    ]
+  },
+  {
+    "id": "1136c237-7872-4f73-86dd-b1cd033c13cd",
+    "name": "Coca-Cola Zero Sugar",
+    "packSize": "1.5 L",
+    "barcode": "5449000133328",
+    "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSKZ9dQcmFjRZMmxCy97ffr_jmt9zg3C74N4E5Mdc3NLg&s=10",
+    "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSKZ9dQcmFjRZMmxCy97ffr_jmt9zg3C74N4E5Mdc3NLg&s=10",
+    "sourceEvidence": "",
+    "originalWidth": 447,
+    "originalHeight": 447,
+    "originalSha256": "12ba252656cbfc7c7656f3b0eda6c2718e72b9f5b14713cb82a6959e0ec9dde6",
+    "status": "not-replaced",
+    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "foregroundCoverage": 0.1879,
+    "reason": "Visual review: retain original pending better packaging or silhouette evidence",
+    "number": 14,
+    "alternate": "",
+    "candidates": [
+      {
+        "mode": "edge",
+        "path": "1136c237-7872-4f73-86dd-b1cd033c13cd-edge.webp",
+        "sha256": "4c067fbac8d75eef20c6c37af0f40b8267f2e138f65150110b3ca1fe09afc8e8",
+        "width": 404,
+        "height": 992,
+        "bytes": 72194
+      },
+      {
+        "mode": "shape",
+        "path": "1136c237-7872-4f73-86dd-b1cd033c13cd-shape.webp",
+        "sha256": "5d98abe8b71371aeb4ff84194993dff5295ec82a5b0b9f9f06836751152cf06b",
+        "width": 315,
+        "height": 992,
+        "bytes": 53040
+      },
+      {
+        "mode": "full",
+        "path": "1136c237-7872-4f73-86dd-b1cd033c13cd-full.webp",
+        "sha256": "9e8a42bd74725b309bf52643fc4d6221476d23f0990e9cd8d36ec7d688f139ea",
+        "width": 315,
+        "height": 992,
+        "bytes": 59674
+      }
+    ]
+  },
+  {
+    "id": "3afbfd93-01ec-425b-a9c4-be59a8ef8658",
+    "name": "Cornetto MAX Peanut & Chocolate",
+    "packSize": "110ml",
+    "barcode": "8711327681125",
+    "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRfRI5dxtZ79RWIe9uGHxQOct-uPEFT0Yv7EcaCdkA94A&s=10",
+    "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRfRI5dxtZ79RWIe9uGHxQOct-uPEFT0Yv7EcaCdkA94A&s=10",
+    "sourceEvidence": "",
+    "originalWidth": 447,
+    "originalHeight": 447,
+    "originalSha256": "1299a4dd273030de6976d9d8d189ad210992f1e0802522bb526879accac1626e",
+    "status": "not-replaced",
+    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "foregroundCoverage": 0.1481,
+    "reason": "Visual review: retain original pending better packaging or silhouette evidence",
+    "number": 18,
+    "alternate": "",
+    "candidates": [
+      {
+        "mode": "edge",
+        "path": "3afbfd93-01ec-425b-a9c4-be59a8ef8658-edge.webp",
+        "sha256": "3ef01e62b7d575b4f378e88baf855d5fe87af4cb4789b417a3d9a5ca98da7549",
+        "width": 352,
+        "height": 992,
+        "bytes": 78348
+      },
+      {
+        "mode": "shape",
+        "path": "3afbfd93-01ec-425b-a9c4-be59a8ef8658-shape.webp",
+        "sha256": "a31729ad3e32710ecad55332500bdf326ee15e59c7288227bd68a9aec18bb09d",
+        "width": 350,
+        "height": 992,
+        "bytes": 71554
+      },
+      {
+        "mode": "full",
+        "path": "3afbfd93-01ec-425b-a9c4-be59a8ef8658-full.webp",
+        "sha256": "833a4a244ee257935cc2f4acb6d0852621b9b265ecc4c5cff74d7434841642e3",
+        "width": 352,
+        "height": 992,
+        "bytes": 76164
+      }
+    ]
+  },
+  {
+    "id": "ca6a8187-ecb8-4138-ab9c-237697aa5071",
+    "name": "Crispy coating mix",
+    "packSize": "200g",
+    "barcode": "4809011955127",
+    "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT9BB7y47MzYQ56MrP7w3mbRIRda6nnGKW6S4i4rHc_Re4HvN-GNdzf25M&s=10",
+    "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT9BB7y47MzYQ56MrP7w3mbRIRda6nnGKW6S4i4rHc_Re4HvN-GNdzf25M&s=10",
+    "sourceEvidence": "",
+    "originalWidth": 475,
+    "originalHeight": 645,
+    "originalSha256": "139bb118ef7868cea4606c6b84e07fe6a1e9e538960d6459461ba363762d222b",
+    "status": "not-replaced",
+    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "foregroundCoverage": 0.6661,
+    "reason": "Visual review: retain original pending better packaging or silhouette evidence",
+    "number": 19,
+    "alternate": "",
+    "candidates": [
+      {
+        "mode": "edge",
+        "path": "ca6a8187-ecb8-4138-ab9c-237697aa5071-edge.webp",
+        "sha256": "236fd3d207335b44e73be3cd8cf982fc81d8c42f3f00b3b91b05523fee8298e4",
+        "width": 739,
+        "height": 992,
+        "bytes": 215112
+      },
+      {
+        "mode": "shape",
+        "path": "ca6a8187-ecb8-4138-ab9c-237697aa5071-shape.webp",
+        "sha256": "e046f38f40261cdd7f42bfb6a4786dfe240ab7bcbe1d4c96a0f32816dfb18ce6",
+        "width": 732,
+        "height": 992,
+        "bytes": 234478
+      },
+      {
+        "mode": "full",
+        "path": "ca6a8187-ecb8-4138-ab9c-237697aa5071-full.webp",
+        "sha256": "236fd3d207335b44e73be3cd8cf982fc81d8c42f3f00b3b91b05523fee8298e4",
+        "width": 739,
+        "height": 992,
+        "bytes": 215112
+      }
+    ]
+  },
+  {
+    "id": "fdd0498e-d1ee-4ac3-b833-6181cdb1e217",
+    "name": "DATU PUTI OYSTERRIFIC OYSTER SAUCE 30G",
+    "packSize": "30g",
+    "barcode": "4801668603659",
+    "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTzr4tY2jUajPA6EUq9sFypQjjBslJbZs7eRjzBamWlUA&s=10",
+    "actualSource": "https://store.iloilosupermart.com/wp-content/uploads/2020/05/79874564.png",
+    "sourceEvidence": "https://store.iloilosupermart.com/product/datu-puti-oysterrific-oyster-sauce-30g/",
+    "originalWidth": 920,
+    "originalHeight": 686,
+    "originalSha256": "696f29104d6b9dbb388c1734fbb80c84f223344e2c5a1186282295705d6d5b81",
+    "status": "not-replaced",
+    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "foregroundCoverage": 0.4897,
+    "reason": "Visual review: retain original pending better packaging or silhouette evidence",
+    "number": 20,
+    "alternate": "https://store.iloilosupermart.com/product/datu-puti-oysterrific-oyster-sauce-30g/",
+    "candidates": [
+      {
+        "mode": "edge",
+        "path": "fdd0498e-d1ee-4ac3-b833-6181cdb1e217-edge.webp",
+        "sha256": "c059080ceac4febd530dbe26e9d26cfa1f18f19d123dccbf70ac3b513ae55e6b",
+        "width": 992,
+        "height": 647,
+        "bytes": 132212
+      },
+      {
+        "mode": "shape",
+        "path": "fdd0498e-d1ee-4ac3-b833-6181cdb1e217-shape.webp",
+        "sha256": "6374a442599f39335d20c01dc330166511abd3a3e0b2c9a295a9ce79d14c80e2",
+        "width": 992,
+        "height": 642,
+        "bytes": 122492
+      },
+      {
+        "mode": "full",
+        "path": "fdd0498e-d1ee-4ac3-b833-6181cdb1e217-full.webp",
+        "sha256": "5b9c39e0f70aa567e9926f27b1f4da0abdf1e56c2c82946b2f743ec4f640fc1e",
+        "width": 992,
+        "height": 641,
+        "bytes": 123952
+      }
+    ]
+  },
+  {
+    "id": "757850bf-406e-4172-af0a-e46a8580c377",
+    "name": "Giv Soap",
+    "packSize": "1pc",
+    "barcode": "8998866602389",
+    "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSgj7uRo1Vuf96bRp09BEx4WUWVcYVnBAFg0G9BggKJsQ&s=10",
+    "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSgj7uRo1Vuf96bRp09BEx4WUWVcYVnBAFg0G9BggKJsQ&s=10",
+    "sourceEvidence": "",
+    "originalWidth": 554,
+    "originalHeight": 554,
+    "originalSha256": "e713044dcffaf6ba0362a78b9ebd7e20a037583d4357dfec7767db8e0aaf1d36",
+    "status": "not-replaced",
+    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "foregroundCoverage": 0.2872,
+    "reason": "Visual review: retain original pending better packaging or silhouette evidence",
+    "number": 25,
+    "alternate": "",
+    "candidates": [
+      {
+        "mode": "edge",
+        "path": "757850bf-406e-4172-af0a-e46a8580c377-edge.webp",
+        "sha256": "dfbcfc9d50a3603c4d58be40c5c9f893a26af8774f0a0e1e05878f72933a55d1",
+        "width": 992,
+        "height": 669,
+        "bytes": 115198
+      },
+      {
+        "mode": "shape",
+        "path": "757850bf-406e-4172-af0a-e46a8580c377-shape.webp",
+        "sha256": "32704f27196e5a81a40b2384f8b808747dc7160fdf71cbc02efc5c1ff02ecbfa",
+        "width": 992,
+        "height": 668,
+        "bytes": 103086
+      },
+      {
+        "mode": "full",
+        "path": "757850bf-406e-4172-af0a-e46a8580c377-full.webp",
+        "sha256": "671ce6863c93d16c8d22d3c28426a6245ccfbd19835580f9f91cd2f48b4f8746",
+        "width": 992,
+        "height": 668,
+        "bytes": 107432
+      }
+    ]
+  },
+  {
+    "id": "1e8a7920-984e-4411-a229-9e23d283c454",
+    "name": "GoodNom Fresh Gata (225mL)",
+    "packSize": "225mL",
+    "barcode": "4807770500008",
+    "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQeUeojnExjx8222uDnKXBGJGC9QyKYaI8EUoQQiCZnHg&s",
+    "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQeUeojnExjx8222uDnKXBGJGC9QyKYaI8EUoQQiCZnHg&s",
+    "sourceEvidence": "",
+    "originalWidth": 259,
+    "originalHeight": 194,
+    "originalSha256": "b9a4822aea491a9788f1fd039ace49885c0177daaf366955137f16cd983243a1",
+    "status": "not-replaced",
+    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "foregroundCoverage": 0.257,
+    "reason": "Visual review: retain original pending better packaging or silhouette evidence",
+    "number": 26,
+    "alternate": "",
+    "candidates": [
+      {
+        "mode": "edge",
+        "path": "1e8a7920-984e-4411-a229-9e23d283c454-edge.webp",
+        "sha256": "9e4bc9405556899d19d0bec7046bbf7c99aa4bff4b91ad15b65ffa61a70fdf15",
+        "width": 992,
+        "height": 695,
+        "bytes": 67392
+      },
+      {
+        "mode": "shape",
+        "path": "1e8a7920-984e-4411-a229-9e23d283c454-shape.webp",
+        "sha256": "d9b837ec61b3c0ef6d0021ee2cd12be0ea39f4aa296370e719975212e91be1be",
+        "width": 587,
+        "height": 992,
+        "bytes": 78842
+      },
+      {
+        "mode": "full",
+        "path": "1e8a7920-984e-4411-a229-9e23d283c454-full.webp",
+        "sha256": "5e4fdd3641377e68178c2355b7be30258b0b781ee42c1d0b8bfd6d2c95c93aa6",
+        "width": 583,
+        "height": 992,
+        "bytes": 93604
+      }
+    ]
+  },
+  {
+    "id": "53975f76-83aa-47cf-9aaa-6d416a0c2c9a",
+    "name": "honey graham 25g",
+    "packSize": "25 g",
+    "barcode": "0750515021228",
+    "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQTc62JE09OEl8XY1wQPza1VUEtc-AOSh2nuyemY4YTUQ&s=10",
+    "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQTc62JE09OEl8XY1wQPza1VUEtc-AOSh2nuyemY4YTUQ&s=10",
+    "sourceEvidence": "",
+    "originalWidth": 447,
+    "originalHeight": 447,
+    "originalSha256": "32e131bf17bf259dc6e486b2386ce7f079290966c321da8840279854036d1720",
+    "status": "not-replaced",
+    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "foregroundCoverage": 0.1098,
+    "reason": "Visual review: retain original pending better packaging or silhouette evidence",
+    "number": 27,
+    "alternate": "",
+    "candidates": [
+      {
+        "mode": "edge",
+        "path": "53975f76-83aa-47cf-9aaa-6d416a0c2c9a-edge.webp",
+        "sha256": "7e4995906ebb88a0b46f44bd5964f8a7d0c22465e48712999030b689e6ccef94",
+        "width": 545,
+        "height": 992,
+        "bytes": 105980
+      },
+      {
+        "mode": "shape",
+        "path": "53975f76-83aa-47cf-9aaa-6d416a0c2c9a-shape.webp",
+        "sha256": "75ec25e9ed7d442b3dd4b66f5cf100ef9eb9d0867d091ce60939d7d41e454def",
+        "width": 547,
+        "height": 992,
+        "bytes": 93220
+      },
+      {
+        "mode": "full",
+        "path": "53975f76-83aa-47cf-9aaa-6d416a0c2c9a-full.webp",
+        "sha256": "7e4995906ebb88a0b46f44bd5964f8a7d0c22465e48712999030b689e6ccef94",
+        "width": 545,
+        "height": 992,
+        "bytes": 105980
+      }
+    ]
+  },
+  {
+    "id": "a857cdb9-9a07-4ca9-adef-e8666ced16d8",
+    "name": "Lipovitan 100ml",
+    "packSize": "100ml",
+    "barcode": null,
+    "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ9ODhnePn78iA0bwvvYFXcsQz8DBxFsEmSBa01mGHEQg&s=10",
+    "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ9ODhnePn78iA0bwvvYFXcsQz8DBxFsEmSBa01mGHEQg&s=10",
+    "sourceEvidence": "",
+    "originalWidth": 447,
+    "originalHeight": 447,
+    "originalSha256": "9186f7b22eaa7e558ff6a9ccb059fe24b8c55f38480c4a6296c6b2eb61785a49",
+    "status": "not-replaced",
+    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "foregroundCoverage": 0.1658,
+    "reason": "Visual review: retain original pending better packaging or silhouette evidence",
+    "number": 30,
+    "alternate": "",
+    "candidates": [
+      {
+        "mode": "edge",
+        "path": "a857cdb9-9a07-4ca9-adef-e8666ced16d8-edge.webp",
+        "sha256": "3bfb48785e4cbdcce9580782918c6bbf1104f01d0c7584c602a7f6c9265faea9",
+        "width": 415,
+        "height": 992,
+        "bytes": 84582
+      },
+      {
+        "mode": "shape",
+        "path": "a857cdb9-9a07-4ca9-adef-e8666ced16d8-shape.webp",
+        "sha256": "eb07cdc973c1daf70c50d9f3c0fccc5c11842c99e7d3a3edbc383ed11fa2ae4e",
+        "width": 384,
+        "height": 992,
+        "bytes": 71026
+      },
+      {
+        "mode": "full",
+        "path": "a857cdb9-9a07-4ca9-adef-e8666ced16d8-full.webp",
+        "sha256": "35fe462cf028a3a712bacdae294478445a5803470e2396dff6694a9154e0a3e0",
+        "width": 386,
+        "height": 992,
+        "bytes": 77004
+      }
+    ]
+  },
+  {
+    "id": "5920fe6f-111f-44c0-9036-549add8be2c8",
+    "name": "Lucky Me Pancit Canton | Kalamansi Flavor",
+    "packSize": "60g",
+    "barcode": "4807770270123",
+    "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQb-NHfbmYY-hK9cMx7ulvtO11Ws6oJwCI78bjgDnr9FQ&s=10",
+    "actualSource": "https://shopgaisano.com/cdn/shop/products/14gkRlVcvj15UjTWsCewRIjO2B1hJlers_w868-h1010_675b0620-f536-4be8-986e-5f873cffadae_grande.jpg?v=1603777572",
+    "sourceEvidence": "https://shopgaisano.com/products/lucky-me-pancit-canton-kalamansi-60g",
+    "originalWidth": 600,
+    "originalHeight": 600,
+    "originalSha256": "ab57a0ea5547c2af2993612b2cccd67c54033134f1a7ecaf95f707915a514eff",
+    "status": "not-replaced",
+    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "foregroundCoverage": 0.4727,
+    "reason": "Visual review: retain original pending better packaging or silhouette evidence",
+    "number": 32,
+    "alternate": "https://shopgaisano.com/products/lucky-me-pancit-canton-kalamansi-60g",
+    "candidates": [
+      {
+        "mode": "edge",
+        "path": "5920fe6f-111f-44c0-9036-549add8be2c8-edge.webp",
+        "sha256": "c938c1614f5ff9dae483dea742c519636591fe70d36632460ff6509a4c2b7a65",
+        "width": 992,
+        "height": 737,
+        "bytes": 218750
+      },
+      {
+        "mode": "shape",
+        "path": "5920fe6f-111f-44c0-9036-549add8be2c8-shape.webp",
+        "sha256": "5f46f1df4efbb0e99aff8451a802c26c79af712daefefb0d4a8e41158352f91f",
+        "width": 992,
+        "height": 768,
+        "bytes": 159196
+      },
+      {
+        "mode": "full",
+        "path": "5920fe6f-111f-44c0-9036-549add8be2c8-full.webp",
+        "sha256": "fbb3e360083a0cf89506bc4863cc2464bd0054160c6bcb8e34bc99f838d9353b",
+        "width": 992,
+        "height": 668,
+        "bytes": 179750
+      }
+    ]
+  },
+  {
+    "id": "9d07034e-6c8c-4af4-bec6-439d325adf86",
+    "name": "Master Chef Condensada",
+    "packSize": "390g",
+    "barcode": "4806510850199",
+    "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQrW1v758BwiaPbVD23T41e3DR3VHy4RSsp1RjTTJjeuQ&s=10",
+    "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQrW1v758BwiaPbVD23T41e3DR3VHy4RSsp1RjTTJjeuQ&s=10",
+    "sourceEvidence": "",
+    "originalWidth": 506,
+    "originalHeight": 395,
+    "originalSha256": "bae843745863105761fa5ed0439af2eb3a7761f10f47ccbabe2275f740152d5c",
+    "status": "not-replaced",
+    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "foregroundCoverage": 0.1779,
+    "reason": "Visual review: retain original pending better packaging or silhouette evidence",
+    "number": 36,
+    "alternate": "",
+    "candidates": [
+      {
+        "mode": "edge",
+        "path": "9d07034e-6c8c-4af4-bec6-439d325adf86-edge.webp",
+        "sha256": "5136b058cee6e27b38a71ccadbab5257cbea6c7b6f73bf30e3cc163762cdab3b",
+        "width": 864,
+        "height": 992,
+        "bytes": 167902
+      },
+      {
+        "mode": "shape",
+        "path": "9d07034e-6c8c-4af4-bec6-439d325adf86-shape.webp",
+        "sha256": "aafc2de54e1f5c5e545209e6ea0124f14de984af05978a76b130eaafc2e4ab68",
+        "width": 877,
+        "height": 992,
+        "bytes": 142964
+      },
+      {
+        "mode": "full",
+        "path": "9d07034e-6c8c-4af4-bec6-439d325adf86-full.webp",
+        "sha256": "bb371c974a12395b8eba14c583578905e7029e1f4bbf4b7ac6b84faa993839de",
+        "width": 881,
+        "height": 992,
+        "bytes": 146308
+      }
+    ]
+  },
+  {
+    "id": "63e00fc9-b9cf-42f7-9e66-ff8f0924831d",
+    "name": "Modern",
+    "packSize": "20s",
+    "barcode": "8997218460158",
+    "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTb2Uzmz3kb68GINDHAqDk8olzEuJ7IRK3OzoXbayhMKQ&s=10",
+    "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTb2Uzmz3kb68GINDHAqDk8olzEuJ7IRK3OzoXbayhMKQ&s=10",
+    "sourceEvidence": "",
+    "originalWidth": 554,
+    "originalHeight": 554,
+    "originalSha256": "e5daa57147c917e160610ea027ce2d752c7d2e3c5d6ef47398a67f8e7eac63bb",
+    "status": "not-replaced",
+    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "foregroundCoverage": 0.4699,
+    "reason": "Visual review: retain original pending better packaging or silhouette evidence",
+    "number": 37,
+    "alternate": "",
+    "candidates": [
+      {
+        "mode": "edge",
+        "path": "63e00fc9-b9cf-42f7-9e66-ff8f0924831d-edge.webp",
+        "sha256": "841ba5e3dfafaa39203c71e868f303320be2abebc03eab8b5bf3e7d8ba852662",
+        "width": 992,
+        "height": 992,
+        "bytes": 85398
+      },
+      {
+        "mode": "shape",
+        "path": "63e00fc9-b9cf-42f7-9e66-ff8f0924831d-shape.webp",
+        "sha256": "8bd30dad4b18effec0770c18f8e5387be898b9a6115adc55b05bce694502bca2",
+        "width": 873,
+        "height": 992,
+        "bytes": 108346
+      },
+      {
+        "mode": "full",
+        "path": "63e00fc9-b9cf-42f7-9e66-ff8f0924831d-full.webp",
+        "sha256": "841ba5e3dfafaa39203c71e868f303320be2abebc03eab8b5bf3e7d8ba852662",
+        "width": 992,
+        "height": 992,
+        "bytes": 85398
+      }
+    ]
+  },
+  {
+    "id": "50d9de11-78b8-4fca-886f-7116a9dc6edf",
+    "name": "Mr. Chips",
+    "packSize": "98g",
+    "barcode": null,
+    "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQUCNSxtHDk21yYSgFVy8bL-KCWOcInGKdzNnfnQ8YgMg&s=10",
+    "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQUCNSxtHDk21yYSgFVy8bL-KCWOcInGKdzNnfnQ8YgMg&s=10",
+    "sourceEvidence": "",
+    "originalWidth": 447,
+    "originalHeight": 447,
+    "originalSha256": "70e505dc64215fada1c86cc959e0463795a53ad8705d83b7d1a9a6cd7a3cf7d4",
+    "status": "not-replaced",
+    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "foregroundCoverage": 0.5229,
+    "reason": "Visual review: retain original pending better packaging or silhouette evidence",
+    "number": 38,
+    "alternate": "",
+    "candidates": [
+      {
+        "mode": "edge",
+        "path": "50d9de11-78b8-4fca-886f-7116a9dc6edf-edge.webp",
+        "sha256": "a9990ce47b271aa6c1c9997685ea985f7a8e4a00775ad4cecf2855e5c40ffcfa",
+        "width": 876,
+        "height": 992,
+        "bytes": 205342
+      },
+      {
+        "mode": "shape",
+        "path": "50d9de11-78b8-4fca-886f-7116a9dc6edf-shape.webp",
+        "sha256": "3b3eca88e8ec2b35d58c60c65d5ae973a2ad23254387fe251d9d624ee1d6556b",
+        "width": 992,
+        "height": 702,
+        "bytes": 128112
+      },
+      {
+        "mode": "full",
+        "path": "50d9de11-78b8-4fca-886f-7116a9dc6edf-full.webp",
+        "sha256": "e33c62b98626aef283bce4f7caa7ed15ad76695f0772f3ddbff8ff8dbbd92fd5",
+        "width": 953,
+        "height": 992,
+        "bytes": 207962
+      }
+    ]
+  },
+  {
+    "id": "604a9b0f-de7b-4506-851a-b5f01622f694",
+    "name": "Nam Nam All in one Seasoning Granules",
+    "packSize": "4 g",
+    "barcode": "4807770273247",
+    "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRLHqC64UzAx7EZPVR-qjdu1S9WPa2kmw0KsC69wpGaFA&s=10",
+    "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRLHqC64UzAx7EZPVR-qjdu1S9WPa2kmw0KsC69wpGaFA&s=10",
+    "sourceEvidence": "",
+    "originalWidth": 365,
+    "originalHeight": 547,
+    "originalSha256": "f8af02ee943fca80cfc78699357025a7a704cff6233b17343b020e869737f979",
+    "status": "not-replaced",
+    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "foregroundCoverage": 0.3149,
+    "reason": "Visual review: retain original pending better packaging or silhouette evidence",
+    "number": 39,
+    "alternate": "",
+    "candidates": [
+      {
+        "mode": "edge",
+        "path": "604a9b0f-de7b-4506-851a-b5f01622f694-edge.webp",
+        "sha256": "d83e20d1beddef1baeb3d7a47da2ea9684b4c4e310f293441a32b58273dab76b",
+        "width": 777,
+        "height": 992,
+        "bytes": 169144
+      },
+      {
+        "mode": "shape",
+        "path": "604a9b0f-de7b-4506-851a-b5f01622f694-shape.webp",
+        "sha256": "e39774095880ded85c8c1a92a5f88eca4b7763b3c1dc8428154977d89e4071de",
+        "width": 761,
+        "height": 992,
+        "bytes": 151678
+      },
+      {
+        "mode": "full",
+        "path": "604a9b0f-de7b-4506-851a-b5f01622f694-full.webp",
+        "sha256": "ab8f0260f80092da64f4a7a63f89db88f217a597dd12cfa069f9d0d9c379f2d2",
+        "width": 764,
+        "height": 992,
+        "bytes": 163138
+      }
+    ]
+  },
+  {
+    "id": "8511a3b3-4318-45ac-b247-b75684e4a3b6",
+    "name": "Nescaf\u00e9 Original 50g",
+    "packSize": "50g",
+    "barcode": null,
+    "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQyBB00-_ySMJkQYLulcUSgj2KFXAZGhE8d9mJ8ClyNqw&s=10",
+    "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQyBB00-_ySMJkQYLulcUSgj2KFXAZGhE8d9mJ8ClyNqw&s=10",
+    "sourceEvidence": "",
+    "originalWidth": 554,
+    "originalHeight": 554,
+    "originalSha256": "ade915d48a19644b2d0c5f4beb70bf0c57af776d4b4ee29f59a237fcbedbeae6",
+    "status": "not-replaced",
+    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "foregroundCoverage": 0.4703,
+    "reason": "Visual review: retain original pending better packaging or silhouette evidence",
+    "number": 40,
+    "alternate": "",
+    "candidates": [
+      {
+        "mode": "edge",
+        "path": "8511a3b3-4318-45ac-b247-b75684e4a3b6-edge.webp",
+        "sha256": "7371cbfd8f00b53bea8f43b2e7b6d1049c73e4675e87cd16c075422b979515fb",
+        "width": 804,
+        "height": 992,
+        "bytes": 138664
+      },
+      {
+        "mode": "shape",
+        "path": "8511a3b3-4318-45ac-b247-b75684e4a3b6-shape.webp",
+        "sha256": "72e867b1f570714fa77711a71fa6ce77fcc598df2e7209fe1c36298c7bdb9f5e",
+        "width": 779,
+        "height": 992,
+        "bytes": 138856
+      },
+      {
+        "mode": "full",
+        "path": "8511a3b3-4318-45ac-b247-b75684e4a3b6-full.webp",
+        "sha256": "c71a2b106677ea57744e54070193b77ecca20c9e4c9006f1e178935434b8d6a6",
+        "width": 781,
+        "height": 992,
+        "bytes": 137822
+      }
+    ]
+  },
+  {
+    "id": "a870775e-7b9c-485d-a936-a924eb403d87",
+    "name": "Nestl\u00e9 CERELAC Rice and Soya",
+    "packSize": "120 g",
+    "barcode": "9556001132499",
+    "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQaANJW1xR3aiNJy2rTx2hdzCM9o2KMef8aMvNQYy3MRw&s=10",
+    "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQaANJW1xR3aiNJy2rTx2hdzCM9o2KMef8aMvNQYy3MRw&s=10",
+    "sourceEvidence": "",
+    "originalWidth": 554,
+    "originalHeight": 554,
+    "originalSha256": "11dd29919331cadc3fd2210b13a38417803ddebb300c47b9e6b72c41d23cf18e",
+    "status": "not-replaced",
+    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "foregroundCoverage": 0.4143,
+    "reason": "Visual review: retain original pending better packaging or silhouette evidence",
+    "number": 41,
+    "alternate": "",
+    "candidates": [
+      {
+        "mode": "edge",
+        "path": "a870775e-7b9c-485d-a936-a924eb403d87-edge.webp",
+        "sha256": "6e9ad6d13de64ca00f42e2ce55965731ed9a4a045ca589ba737ffdad53a9d2fc",
+        "width": 992,
+        "height": 640,
+        "bytes": 182684
+      },
+      {
+        "mode": "shape",
+        "path": "a870775e-7b9c-485d-a936-a924eb403d87-shape.webp",
+        "sha256": "699d028da5f263c7e90fa237569edadcb8ec747b727701d04528db6348138eeb",
+        "width": 992,
+        "height": 641,
+        "bytes": 177392
+      },
+      {
+        "mode": "full",
+        "path": "a870775e-7b9c-485d-a936-a924eb403d87-full.webp",
+        "sha256": "e3f6d6db64a9feccae3d75ca89bbfd7a5d89c9298d316f41cad232a1260dddb8",
+        "width": 992,
+        "height": 643,
+        "bytes": 178394
+      }
+    ]
+  },
+  {
+    "id": "5fad954a-d3a0-4d4f-b855-c4ef3019871a",
+    "name": "nova (r) 38g cheddar",
+    "packSize": "40 g",
+    "barcode": "4800016663802",
+    "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSVrIZt5jgbUpOFsMfbMhw0j7j0h2MZOyIfWKxCWnIjRw&s=10",
+    "actualSource": "https://primomart.ph/cdn/shop/files/4800016663802_0439a4ec-2a10-4bbc-a85f-bb08b27b51a7_1200x1200.jpg?v=1754892477",
+    "sourceEvidence": "https://primomart.ph/products/4800016663802",
+    "originalWidth": 980,
+    "originalHeight": 980,
+    "originalSha256": "fb8c2408af486077a1c31676628ef3f79cab15c6dfe6a44a3cbb11d0583cc2c2",
+    "status": "not-replaced",
+    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "foregroundCoverage": 0.5823,
+    "reason": "Visual review: retain original pending better packaging or silhouette evidence",
+    "number": 42,
+    "alternate": "https://primomart.ph/products/4800016663802",
+    "candidates": [
+      {
+        "mode": "edge",
+        "path": "5fad954a-d3a0-4d4f-b855-c4ef3019871a-edge.webp",
+        "sha256": "25239b13f605dcf0379a2d9d3614352161ab195e76fe0e5dc8569fdb3131be2b",
+        "width": 800,
+        "height": 992,
+        "bytes": 208394
+      },
+      {
+        "mode": "shape",
+        "path": "5fad954a-d3a0-4d4f-b855-c4ef3019871a-shape.webp",
+        "sha256": "7dc4f59205f4eb5d0763af979a83e83663dfbdfda2ad74dd84bcfd7dd4b5170f",
+        "width": 802,
+        "height": 992,
+        "bytes": 191316
+      },
+      {
+        "mode": "full",
+        "path": "5fad954a-d3a0-4d4f-b855-c4ef3019871a-full.webp",
+        "sha256": "d84ddda556cb1d1526b16c9628e440da6bc36307238c27ca31edbac241b01f84",
+        "width": 801,
+        "height": 992,
+        "bytes": 201506
+      }
+    ]
+  },
+  {
+    "id": "821e3b47-8533-4d88-9c8c-a0e51924791e",
+    "name": "Platinum Red",
+    "packSize": "20s",
+    "barcode": "736832870312",
+    "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRs0SRqNMdYhNB1qX45ybc2uO5DF_2ZRTO_0bSt_rs91A&s=10",
+    "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRs0SRqNMdYhNB1qX45ybc2uO5DF_2ZRTO_0bSt_rs91A&s=10",
+    "sourceEvidence": "",
+    "originalWidth": 500,
+    "originalHeight": 500,
+    "originalSha256": "a70c25b76d61de389c82eab43e4f50b61ccb765af3bac3a08aeecc1f2ea5720c",
+    "status": "not-replaced",
+    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "foregroundCoverage": 0.3575,
+    "reason": "Visual review: retain original pending better packaging or silhouette evidence",
+    "number": 45,
+    "alternate": "",
+    "candidates": [
+      {
+        "mode": "edge",
+        "path": "821e3b47-8533-4d88-9c8c-a0e51924791e-edge.webp",
+        "sha256": "bb1ce1bcdff0fafa4ebbc72a897448794bbea4cfb8a014270ed070c5431d8160",
+        "width": 643,
+        "height": 992,
+        "bytes": 100286
+      },
+      {
+        "mode": "shape",
+        "path": "821e3b47-8533-4d88-9c8c-a0e51924791e-shape.webp",
+        "sha256": "d16cee897eb79524a7543b3484e6283a9bce0b182efc7e5c62894bd1476cf69a",
+        "width": 622,
+        "height": 992,
+        "bytes": 92622
+      },
+      {
+        "mode": "full",
+        "path": "821e3b47-8533-4d88-9c8c-a0e51924791e-full.webp",
+        "sha256": "395f4696d1666e9ec4c0f35b0f6f82ea2bd8266c9e27858b49ff8f106fda6beb",
+        "width": 624,
+        "height": 992,
+        "bytes": 91932
+      }
+    ]
+  },
+  {
+    "id": "78f7908a-720f-4158-a512-4fa084413320",
+    "name": "Quake Vanilla Thrilla Chocolate Cake With Vanilla Filling",
+    "packSize": null,
+    "barcode": "4800016111051",
+    "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRqU0yhIgQ44wFQYJwhnK6uqykUJFL6-MyIoCXoqzVSzQ&s=10",
+    "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRqU0yhIgQ44wFQYJwhnK6uqykUJFL6-MyIoCXoqzVSzQ&s=10",
+    "sourceEvidence": "",
+    "originalWidth": 447,
+    "originalHeight": 447,
+    "originalSha256": "779c7dec8720dbaf715be9b3cc9b9c557e685ec806f7f7fefd585e0936473cc7",
+    "status": "not-replaced",
+    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "foregroundCoverage": 0.2955,
+    "reason": "Visual review: retain original pending better packaging or silhouette evidence",
+    "number": 46,
+    "alternate": "",
+    "candidates": [
+      {
+        "mode": "edge",
+        "path": "78f7908a-720f-4158-a512-4fa084413320-edge.webp",
+        "sha256": "f4a4c875b0be2ad92a81da6b6c2caebc73510d8bcbd803983e2221198895a2c1",
+        "width": 992,
+        "height": 608,
+        "bytes": 153484
+      },
+      {
+        "mode": "shape",
+        "path": "78f7908a-720f-4158-a512-4fa084413320-shape.webp",
+        "sha256": "59447cd81fc00d08ccc5f52779eb309368b7c6655cc30d4ababba936b96fc410",
+        "width": 992,
+        "height": 584,
+        "bytes": 127986
+      },
+      {
+        "mode": "full",
+        "path": "78f7908a-720f-4158-a512-4fa084413320-full.webp",
+        "sha256": "8d655cb3cfab3d08c1d227f5cdcbaa92f9ce6b9998f96fcbb508fa2b21cb2014",
+        "width": 992,
+        "height": 584,
+        "bytes": 151588
+      }
+    ]
+  },
+  {
+    "id": "0417f69d-60e8-4fb9-a678-abff3a965b74",
+    "name": "Raisind",
+    "packSize": "6pcs",
+    "barcode": "4800017917003",
+    "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQd37luVQ3DgFh91DDvt06JFrCAv5jh94tHauoMTHQ--g&s",
+    "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQd37luVQ3DgFh91DDvt06JFrCAv5jh94tHauoMTHQ--g&s",
+    "sourceEvidence": "",
+    "originalWidth": 225,
+    "originalHeight": 225,
+    "originalSha256": "58a7938a327daa34bbbfd51f41058d6346c2ec4c036987b1af9de93ef09873c7",
+    "status": "not-replaced",
+    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "foregroundCoverage": 0.3795,
+    "reason": "Visual review: retain original pending better packaging or silhouette evidence",
+    "number": 47,
+    "alternate": "",
+    "candidates": [
+      {
+        "mode": "edge",
+        "path": "0417f69d-60e8-4fb9-a678-abff3a965b74-edge.webp",
+        "sha256": "3bde0252530bb61a151509b1281967c9c79e491602e139cc3a3f62dc245f1694",
+        "width": 749,
+        "height": 992,
+        "bytes": 143592
+      },
+      {
+        "mode": "shape",
+        "path": "0417f69d-60e8-4fb9-a678-abff3a965b74-shape.webp",
+        "sha256": "cb29290e16e1fb89b1e4fb317d9d0ed28a9e8d88bf3083610a645b48322f7a61",
+        "width": 733,
+        "height": 992,
+        "bytes": 132572
+      },
+      {
+        "mode": "full",
+        "path": "0417f69d-60e8-4fb9-a678-abff3a965b74-full.webp",
+        "sha256": "1627ab440cdd34cd37d5fd5af8c8b332e0ca5890242049da784f98e622965bba",
+        "width": 733,
+        "height": 992,
+        "bytes": 135776
+      }
+    ]
+  },
+  {
+    "id": "8d494fd7-9673-43ca-a49f-5308551160a0",
+    "name": "Royal Cheesy Celebration",
+    "packSize": "1.6kg",
+    "barcode": "4800110098715",
+    "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR54X2F8-RH_ujeEgi-HL7HqKG35HXFAaGyyVCFKMVEbw&s=10",
+    "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR54X2F8-RH_ujeEgi-HL7HqKG35HXFAaGyyVCFKMVEbw&s=10",
+    "sourceEvidence": "",
+    "originalWidth": 447,
+    "originalHeight": 447,
+    "originalSha256": "550a7e627773d2726e72a63170905a14320ae8d12d22299cf9b5d83fb20a5d21",
+    "status": "not-replaced",
+    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "foregroundCoverage": 0.4159,
+    "reason": "Visual review: retain original pending better packaging or silhouette evidence",
+    "number": 50,
+    "alternate": "",
+    "candidates": [
+      {
+        "mode": "edge",
+        "path": "8d494fd7-9673-43ca-a49f-5308551160a0-edge.webp",
+        "sha256": "40328b4483735ea64f2be4d901e07a9d559626d04a27c24aad262ca6e4066e97",
+        "width": 677,
+        "height": 992,
+        "bytes": 166898
+      },
+      {
+        "mode": "shape",
+        "path": "8d494fd7-9673-43ca-a49f-5308551160a0-shape.webp",
+        "sha256": "ce53f04583da843cff4d1a1f056c6553d10fee74d19e034b66c5755eed201a74",
+        "width": 763,
+        "height": 992,
+        "bytes": 166006
+      },
+      {
+        "mode": "full",
+        "path": "8d494fd7-9673-43ca-a49f-5308551160a0-full.webp",
+        "sha256": "ca646445b46636fca594151ffc751ed1924b217cc92ec08b380e76ca3b4a9538",
+        "width": 759,
+        "height": 992,
+        "bytes": 180552
+      }
+    ]
+  },
+  {
+    "id": "f013c794-6d4a-4f7e-bd59-7ab4ec16a7a1",
+    "name": "Royal Orange Mini In Can 180mL",
+    "packSize": "180mL",
+    "barcode": null,
+    "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTeJTnBaOQ0XOcidfJXH51fEdAR9M94YblravTsQ2CeuA&s=10",
+    "actualSource": "https://sukigrocer.com/cdn/shop/files/S9ee6f39a45214b08a53e8721b034a8bbz.jpg?v=1726033462",
+    "sourceEvidence": "https://sukigrocer.com/products/royal-tru-orange-mini-180ml",
+    "originalWidth": 600,
+    "originalHeight": 600,
+    "originalSha256": "609b53af3e8de0eeb98d7809fa261e2164c04083c91047064ec7ce8e96da0f13",
+    "status": "not-replaced",
+    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "foregroundCoverage": 0.4616,
+    "reason": "Visual review: retain original pending better packaging or silhouette evidence",
+    "number": 51,
+    "alternate": "https://sukigrocer.com/products/royal-tru-orange-mini-180ml",
+    "candidates": [
+      {
+        "mode": "edge",
+        "path": "f013c794-6d4a-4f7e-bd59-7ab4ec16a7a1-edge.webp",
+        "sha256": "fda4e09bc46fde70bf7c12665c95e5a0667f102032432ac902e35887b134ddf1",
+        "width": 535,
+        "height": 992,
+        "bytes": 70904
+      },
+      {
+        "mode": "shape",
+        "path": "f013c794-6d4a-4f7e-bd59-7ab4ec16a7a1-shape.webp",
+        "sha256": "857006074f784c17e827de88806f723f334362fda3260c507fd00312fb737897",
+        "width": 535,
+        "height": 992,
+        "bytes": 74334
+      },
+      {
+        "mode": "full",
+        "path": "f013c794-6d4a-4f7e-bd59-7ab4ec16a7a1-full.webp",
+        "sha256": "fda4e09bc46fde70bf7c12665c95e5a0667f102032432ac902e35887b134ddf1",
+        "width": 535,
+        "height": 992,
+        "bytes": 70904
+      }
+    ]
+  },
+  {
+    "id": "a35e98b1-3f05-4e42-aca6-2a8fde94c5ec",
+    "name": "San Marino Original",
+    "packSize": "20s",
+    "barcode": "78403178",
+    "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSjfrUq7SzjjtCfHVtEIUWxR_jfAKpbZccbwkKw8I9nSg&s=10",
+    "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSjfrUq7SzjjtCfHVtEIUWxR_jfAKpbZccbwkKw8I9nSg&s=10",
+    "sourceEvidence": "",
+    "originalWidth": 266,
+    "originalHeight": 383,
+    "originalSha256": "ea542ab1d02b4c68767d4789ed75dcdc2817aa4c7b64a521f2a3071966c424b0",
+    "status": "not-replaced",
+    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "foregroundCoverage": 0.4672,
+    "reason": "Visual review: retain original pending better packaging or silhouette evidence",
+    "number": 52,
+    "alternate": "",
+    "candidates": [
+      {
+        "mode": "edge",
+        "path": "a35e98b1-3f05-4e42-aca6-2a8fde94c5ec-edge.webp",
+        "sha256": "903ca4e0d8e48849b4961b9adefe0517c995bd6f26bf45f6f621f606126a75c3",
+        "width": 704,
+        "height": 992,
+        "bytes": 54670
+      },
+      {
+        "mode": "shape",
+        "path": "a35e98b1-3f05-4e42-aca6-2a8fde94c5ec-shape.webp",
+        "sha256": "a04d5b357e1c1c06ddb446959f14b5bea87351a7fbac4fcc10e2ac6d0976f8ca",
+        "width": 703,
+        "height": 992,
+        "bytes": 52096
+      },
+      {
+        "mode": "full",
+        "path": "a35e98b1-3f05-4e42-aca6-2a8fde94c5ec-full.webp",
+        "sha256": "903ca4e0d8e48849b4961b9adefe0517c995bd6f26bf45f6f621f606126a75c3",
+        "width": 704,
+        "height": 992,
+        "bytes": 54670
+      }
+    ]
+  },
+  {
+    "id": "5211afbe-65df-4bb8-bf13-2b5f12f25c95",
+    "name": "San Mig Sugar Free",
+    "packSize": "140g",
+    "barcode": "4806513742156",
+    "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTIzrNhEssIaurD8Qt4qwo7bGytLS1ftVryKfFnFgzQ0g&s=10",
+    "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTIzrNhEssIaurD8Qt4qwo7bGytLS1ftVryKfFnFgzQ0g&s=10",
+    "sourceEvidence": "",
+    "originalWidth": 512,
+    "originalHeight": 512,
+    "originalSha256": "e89744d7b1f697248c45277ec5378d6039d589d9cc7d82251cd3c5de599043c2",
+    "status": "not-replaced",
+    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "foregroundCoverage": 0.4486,
+    "reason": "Visual review: retain original pending better packaging or silhouette evidence",
+    "number": 53,
+    "alternate": "",
+    "candidates": [
+      {
+        "mode": "edge",
+        "path": "5211afbe-65df-4bb8-bf13-2b5f12f25c95-edge.webp",
+        "sha256": "8f82fb5e3b0ebbfe83fb47c34b05f4bffaf6f027e54c6636ad28fe4a0a0cd3ba",
+        "width": 992,
+        "height": 544,
+        "bytes": 115814
+      },
+      {
+        "mode": "shape",
+        "path": "5211afbe-65df-4bb8-bf13-2b5f12f25c95-shape.webp",
+        "sha256": "7d9dc4bfe6c45b0c5b0ee0e498fafc629ecf29ae142911e5ef6e2e19af5db8ca",
+        "width": 992,
+        "height": 550,
+        "bytes": 105878
+      },
+      {
+        "mode": "full",
+        "path": "5211afbe-65df-4bb8-bf13-2b5f12f25c95-full.webp",
+        "sha256": "3c63deab191c7313e1d10e996a892d38fea2fdca4d583167b86bf2cde7047061",
+        "width": 992,
+        "height": 546,
+        "bytes": 109212
+      }
+    ]
+  },
+  {
+    "id": "5c148bd6-854f-4588-ba95-086dfd145c7c",
+    "name": "San mig super coffee",
+    "packSize": "140g",
+    "barcode": "4806513740855",
+    "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQA-NeDNJv5gwa5jearbOVLLFyh0JxpUdgyZt3hAUFpeQ&s=10",
+    "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQA-NeDNJv5gwa5jearbOVLLFyh0JxpUdgyZt3hAUFpeQ&s=10",
+    "sourceEvidence": "",
+    "originalWidth": 387,
+    "originalHeight": 516,
+    "originalSha256": "c581a9faf98f1d47f39a286bbbf24cc91125b273c18aaaf8971485dea33f1662",
+    "status": "not-replaced",
+    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "foregroundCoverage": 0.3064,
+    "reason": "Visual review: retain original pending better packaging or silhouette evidence",
+    "number": 54,
+    "alternate": "",
+    "candidates": [
+      {
+        "mode": "edge",
+        "path": "5c148bd6-854f-4588-ba95-086dfd145c7c-edge.webp",
+        "sha256": "78243543f7c360e0c88a3cbe211ccd8f24fae7d34d83086c8363049bbfe57790",
+        "width": 887,
+        "height": 992,
+        "bytes": 159632
+      },
+      {
+        "mode": "shape",
+        "path": "5c148bd6-854f-4588-ba95-086dfd145c7c-shape.webp",
+        "sha256": "1c028bd262bde60c7d4b7a1ce343ea18443a3892a56c0efe6f4c3acc788d3007",
+        "width": 884,
+        "height": 992,
+        "bytes": 154032
+      },
+      {
+        "mode": "full",
+        "path": "5c148bd6-854f-4588-ba95-086dfd145c7c-full.webp",
+        "sha256": "10687be05b5b00f8595c512d79fd562d9a82db76864650e457f109f766e45f30",
+        "width": 890,
+        "height": 992,
+        "bytes": 155082
+      }
+    ]
+  },
+  {
+    "id": "16ea123f-94ed-4433-b4b4-f13fd7795353",
+    "name": "Selecta Birthday Espesyal Choco Berry Fudge Ice Cream",
+    "packSize": "1.25l",
+    "barcode": "4800086050748",
+    "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS6utvHJQY-IU2N8rMhfSK_aAO1coCFY010VqjfhGk2sw&s=10",
+    "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS6utvHJQY-IU2N8rMhfSK_aAO1coCFY010VqjfhGk2sw&s=10",
+    "sourceEvidence": "",
+    "originalWidth": 447,
+    "originalHeight": 447,
+    "originalSha256": "75ce7ae87b5647399392fb48931b5962be65e72a250389f8626cab463c6c5017",
+    "status": "not-replaced",
+    "reason": "uncertain foreground",
+    "number": 55,
+    "alternate": "",
+    "candidates": [
+      {
+        "mode": "edge",
+        "path": "16ea123f-94ed-4433-b4b4-f13fd7795353-edge.webp",
+        "sha256": "22b0b0d72b88605c766b1a061a4825d5d8bcbfae4349f7a6a9617cb91bd8d0f4",
+        "width": 992,
+        "height": 992,
+        "bytes": 129086
+      },
+      {
+        "mode": "shape",
+        "path": "16ea123f-94ed-4433-b4b4-f13fd7795353-shape.webp",
+        "sha256": "9ea6fc49c713f40e50030938c56c0b8eec088cc942ef4da582f6efe130e50cef",
+        "width": 992,
+        "height": 750,
+        "bytes": 149400
+      },
+      {
+        "mode": "full",
+        "path": "16ea123f-94ed-4433-b4b4-f13fd7795353-full.webp",
+        "sha256": "22b0b0d72b88605c766b1a061a4825d5d8bcbfae4349f7a6a9617cb91bd8d0f4",
+        "width": 992,
+        "height": 992,
+        "bytes": 129086
+      }
+    ]
+  },
+  {
+    "id": "bbf335a8-1316-48fe-a6c1-b4fc93074a24",
+    "name": "Sister Panty Liner Violet (155mn) Pack of 20+2",
+    "packSize": "20+1",
+    "barcode": "4806506318917",
+    "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSnD7mSea8LBSt9IHatv0bcJdckc5NNBSYxm3QmKMZmug&s=10",
+    "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSnD7mSea8LBSt9IHatv0bcJdckc5NNBSYxm3QmKMZmug&s=10",
+    "sourceEvidence": "",
+    "originalWidth": 554,
+    "originalHeight": 554,
+    "originalSha256": "12f143e625b084816e8747b3b35cd165e7bfba79c3dfeedb68f410763520fad4",
+    "status": "not-replaced",
+    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "foregroundCoverage": 0.3909,
+    "reason": "Visual review: retain original pending better packaging or silhouette evidence",
+    "number": 57,
+    "alternate": "",
+    "candidates": [
+      {
+        "mode": "edge",
+        "path": "bbf335a8-1316-48fe-a6c1-b4fc93074a24-edge.webp",
+        "sha256": "4497575f5143f3c2bb6398799ac9f4852b4989fcca92ad198655051d94efa1f7",
+        "width": 992,
+        "height": 524,
+        "bytes": 90882
+      },
+      {
+        "mode": "shape",
+        "path": "bbf335a8-1316-48fe-a6c1-b4fc93074a24-shape.webp",
+        "sha256": "9b0c593081a5fd8d47e020e789a22dfb4990fc715cda730059660fe95e598abb",
+        "width": 992,
+        "height": 523,
+        "bytes": 89822
+      },
+      {
+        "mode": "full",
+        "path": "bbf335a8-1316-48fe-a6c1-b4fc93074a24-full.webp",
+        "sha256": "61efb4917c1f6027c285e0e3334d2fa70d1c24528d0620841456420ee22119c6",
+        "width": 992,
+        "height": 525,
+        "bytes": 90252
+      }
+    ]
+  },
+  {
+    "id": "93f676d4-b883-42bb-9444-ff72f794cacd",
+    "name": "Sisters Napkin With Wings Day Maxi 8+1",
+    "packSize": "8 pads",
+    "barcode": "4806506318832",
+    "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS7x8JEepQ2qz-dRN19_O1VmfacJXxXEEQ5GGXH-9-pmQ&s=10",
+    "actualSource": "https://primomart.ph/cdn/shop/files/4806506318832_0e691b46-39ae-4720-badb-3630d0ccd17b_1200x1200.jpg?v=1754894092",
+    "sourceEvidence": "https://primomart.ph/products/4806506318832",
+    "originalWidth": 980,
+    "originalHeight": 980,
+    "originalSha256": "26bc26149860381a2c4843d30e5b8ed7cd6c5b4cd461c3c95f22fe3d3769eaf2",
+    "status": "not-replaced",
+    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "foregroundCoverage": 0.3553,
+    "reason": "Visual review: retain original pending better packaging or silhouette evidence",
+    "number": 58,
+    "alternate": "https://primomart.ph/products/4806506318832",
+    "candidates": [
+      {
+        "mode": "edge",
+        "path": "93f676d4-b883-42bb-9444-ff72f794cacd-edge.webp",
+        "sha256": "519a1db56361ac14c46d4b1d9a1ae8e71efd92ba21653743f344ce3256bc0765",
+        "width": 992,
+        "height": 881,
+        "bytes": 156072
+      },
+      {
+        "mode": "shape",
+        "path": "93f676d4-b883-42bb-9444-ff72f794cacd-shape.webp",
+        "sha256": "e2569a5b4f2bad7675a5c3dc7f945ccdcccf5de2d88d53712cb18381e7217f31",
+        "width": 992,
+        "height": 874,
+        "bytes": 151708
+      },
+      {
+        "mode": "full",
+        "path": "93f676d4-b883-42bb-9444-ff72f794cacd-full.webp",
+        "sha256": "937cc2cc48fb4e296815e612b3e407396ae563806e179fea0749182bef2d979e",
+        "width": 992,
+        "height": 871,
+        "bytes": 152908
+      }
+    ]
+  },
+  {
+    "id": "4e8c4626-1f98-4422-bc80-96f0f16f346a",
+    "name": "snackers chesy puffs",
+    "packSize": "300g",
+    "barcode": "4800365671299",
+    "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRcRiQ1qHsJRwgTJKLwzlhLHouBamLyeDR2rR97c8tj-g&s=10",
+    "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRcRiQ1qHsJRwgTJKLwzlhLHouBamLyeDR2rR97c8tj-g&s=10",
+    "sourceEvidence": "",
+    "originalWidth": 341,
+    "originalHeight": 586,
+    "originalSha256": "6311b1445f7d49e7bf51eec0f8d388ce132b1a6eff077c38ca1ce823e3783159",
+    "status": "not-replaced",
+    "reason": "uncertain corners",
+    "number": 59,
+    "alternate": "",
+    "candidates": [
+      {
+        "mode": "edge",
+        "path": "4e8c4626-1f98-4422-bc80-96f0f16f346a-edge.webp",
+        "sha256": "4744cec0fa99c5b0c1ee0eb2627e57ac117c84f0dd5ab87918994a504f208b50",
+        "width": 591,
+        "height": 992,
+        "bytes": 171520
+      },
+      {
+        "mode": "shape",
+        "path": "4e8c4626-1f98-4422-bc80-96f0f16f346a-shape.webp",
+        "sha256": "b921a5f65e9ca6cc4f5f6f64b6683d82b68e21a2ee37bdb8a96b99fc3b84b10b",
+        "width": 586,
+        "height": 992,
+        "bytes": 157270
+      },
+      {
+        "mode": "full",
+        "path": "4e8c4626-1f98-4422-bc80-96f0f16f346a-full.webp",
+        "sha256": "b310fafe158970b14464490f8d0a5dd4dd5373328971c98a62dac7239e2fb9dd",
+        "width": 591,
+        "height": 992,
+        "bytes": 168978
+      }
+    ]
+  },
+  {
+    "id": "76f1defd-172b-46fa-bfed-d9ad48a31ae4",
+    "name": "Sorbetes Choco time ice cream",
+    "packSize": "100ml",
+    "barcode": "8885013132267",
+    "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQe5xroNbz3s7LDNVOsC-r1qPBa5k6ha8JG1KFzTtG2uQ&s=10",
+    "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQe5xroNbz3s7LDNVOsC-r1qPBa5k6ha8JG1KFzTtG2uQ&s=10",
+    "sourceEvidence": "",
+    "originalWidth": 415,
+    "originalHeight": 739,
+    "originalSha256": "1e130612f7f802b58f1877bc1e1f360c52849adcfa0fec7710576c21404cfec2",
+    "status": "not-replaced",
+    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "foregroundCoverage": 0.2882,
+    "reason": "Visual review: retain original pending better packaging or silhouette evidence",
+    "number": 60,
+    "alternate": "",
+    "candidates": [
+      {
+        "mode": "edge",
+        "path": "76f1defd-172b-46fa-bfed-d9ad48a31ae4-edge.webp",
+        "sha256": "b4e1980e7ba299c8618eb989a8f0dd4018ea733b835917f65d2f6338a038f4a5",
+        "width": 571,
+        "height": 992,
+        "bytes": 96320
+      },
+      {
+        "mode": "shape",
+        "path": "76f1defd-172b-46fa-bfed-d9ad48a31ae4-shape.webp",
+        "sha256": "f825e4e53c768cbac43f707fffbb2d8b4563e2cdcd1fd543483fefc3ee5c8531",
+        "width": 992,
+        "height": 620,
+        "bytes": 114544
+      },
+      {
+        "mode": "full",
+        "path": "76f1defd-172b-46fa-bfed-d9ad48a31ae4-full.webp",
+        "sha256": "b4e1980e7ba299c8618eb989a8f0dd4018ea733b835917f65d2f6338a038f4a5",
+        "width": 571,
+        "height": 992,
+        "bytes": 96320
+      }
+    ]
+  },
+  {
+    "id": "4705ef35-4b8a-4ebc-9712-0186adf79006",
+    "name": "Sprite Swakto",
+    "packSize": "195ml",
+    "barcode": "4801981127191",
+    "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQFM57_IFOUCMaJgJZCty-ekudChkUAuwHMoyBkKH4CLw&s=10",
+    "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQFM57_IFOUCMaJgJZCty-ekudChkUAuwHMoyBkKH4CLw&s=10",
+    "sourceEvidence": "",
+    "originalWidth": 318,
+    "originalHeight": 514,
+    "originalSha256": "3e14284c8bde247f68c5ffd4d4f069a61a0bb791efb38e79f4e348a5ff66a632",
+    "status": "not-replaced",
+    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "foregroundCoverage": 0.4933,
+    "reason": "Visual review: retain original pending better packaging or silhouette evidence",
+    "number": 62,
+    "alternate": "",
+    "candidates": [
+      {
+        "mode": "edge",
+        "path": "4705ef35-4b8a-4ebc-9712-0186adf79006-edge.webp",
+        "sha256": "ce67a0a395a28e647bea02d893e648b7389c3746336a639038fcc192a16a979e",
+        "width": 438,
+        "height": 992,
+        "bytes": 74750
+      },
+      {
+        "mode": "shape",
+        "path": "4705ef35-4b8a-4ebc-9712-0186adf79006-shape.webp",
+        "sha256": "8b8fa6daf631e91211be278be178f40071c5de4a1452952e1f680e2ae91ff6d6",
+        "width": 438,
+        "height": 992,
+        "bytes": 67762
+      },
+      {
+        "mode": "full",
+        "path": "4705ef35-4b8a-4ebc-9712-0186adf79006-full.webp",
+        "sha256": "a5824684c8f3551125b95c313eaee72afe339bc4f4fb22384042303164a57de5",
+        "width": 439,
+        "height": 992,
+        "bytes": 71966
+      }
+    ]
+  },
+  {
+    "id": "690b7d17-5b79-4fb8-8440-2bb009af1d17",
+    "name": "Squid Balls",
+    "packSize": "500g",
+    "barcode": "4806518440101",
+    "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTcE62bqvnJz-XBQO1Qelzyc41IfPMkBEFVcRGxJzI1TQ&s=10",
+    "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTcE62bqvnJz-XBQO1Qelzyc41IfPMkBEFVcRGxJzI1TQ&s=10",
+    "sourceEvidence": "",
+    "originalWidth": 447,
+    "originalHeight": 447,
+    "originalSha256": "ba78282e79d1e30f2592afe3a63d6d79517b6656a658ddcf6dd85301f1f1ba59",
+    "status": "not-replaced",
+    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "foregroundCoverage": 0.4302,
+    "reason": "Visual review: retain original pending better packaging or silhouette evidence",
+    "number": 63,
+    "alternate": "",
+    "candidates": [
+      {
+        "mode": "edge",
+        "path": "690b7d17-5b79-4fb8-8440-2bb009af1d17-edge.webp",
+        "sha256": "c593feef9ba5e791429685074cc12091f6910d5f889f039104c2436f98dd613e",
+        "width": 856,
+        "height": 992,
+        "bytes": 132808
+      },
+      {
+        "mode": "shape",
+        "path": "690b7d17-5b79-4fb8-8440-2bb009af1d17-shape.webp",
+        "sha256": "670402369f3bb61a2d4c9b347a6d0fb9febd9fda4c64f2c11375622c0b73cec4",
+        "width": 856,
+        "height": 992,
+        "bytes": 108622
+      },
+      {
+        "mode": "full",
+        "path": "690b7d17-5b79-4fb8-8440-2bb009af1d17-full.webp",
+        "sha256": "8ba75f51a1781fce31859d8998fbd4b8aa9db8f29d599b5a566f416293551938",
+        "width": 859,
+        "height": 992,
+        "bytes": 135970
+      }
+    ]
+  },
+  {
+    "id": "870d4a07-705d-4bcc-bcf5-152410b211e3",
+    "name": "ss soy sauce 200ml",
+    "packSize": "200ml",
+    "barcode": "4800344001949",
+    "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT4PbLMwgwKBWIGpNcYXVO2IuXFVqiipDrjGRL6P59Jeg&s=10",
+    "actualSource": "https://shopgaisano.com/cdn/shop/products/1IWFVx_tJN7-J3D-ZuFuwH7aO1OcXhqV0_w868-h1010_grande.jpg?v=1603777300",
+    "sourceEvidence": "https://shopgaisano.com/products/silver-swan-soy-sauce-200ml",
+    "originalWidth": 600,
+    "originalHeight": 600,
+    "originalSha256": "b5fa6f86677264f49d59af8e0c4c787e104d65a16ae270bdfc0c6fbd5625b741",
+    "status": "not-replaced",
+    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "foregroundCoverage": 0.4456,
+    "reason": "Visual review: retain original pending better packaging or silhouette evidence",
+    "number": 64,
+    "alternate": "https://shopgaisano.com/products/silver-swan-soy-sauce-200ml",
+    "candidates": [
+      {
+        "mode": "edge",
+        "path": "870d4a07-705d-4bcc-bcf5-152410b211e3-edge.webp",
+        "sha256": "7c4fbf28f5b23acdb2df264b04ac573ff25ad2739de4b28fb7ecdb792fb3b0e0",
+        "width": 632,
+        "height": 992,
+        "bytes": 108630
+      },
+      {
+        "mode": "shape",
+        "path": "870d4a07-705d-4bcc-bcf5-152410b211e3-shape.webp",
+        "sha256": "1f59f2de2c6e751ee824bb5da4513a2b93cd936531b50cc35f209328b04f1214",
+        "width": 626,
+        "height": 992,
+        "bytes": 95564
+      },
+      {
+        "mode": "full",
+        "path": "870d4a07-705d-4bcc-bcf5-152410b211e3-full.webp",
+        "sha256": "1fe4eab716e9c36bec9d65984c0ee8fe1100a5cd3bc90f76b27c471097fff8e1",
+        "width": 624,
+        "height": 992,
+        "bytes": 100454
+      }
+    ]
+  },
+  {
+    "id": "e06836ae-d7c5-421b-8512-717e92d454db",
+    "name": "Vitamilk Double Choco Shake Soy Milk Drink",
+    "packSize": "1.02 - 1.79",
+    "barcode": "8851028002505",
+    "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR1slZHskYtQY3D0PbC6RqOaojLE3mClVrb2rV0IbBGMA&s=10",
+    "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR1slZHskYtQY3D0PbC6RqOaojLE3mClVrb2rV0IbBGMA&s=10",
+    "sourceEvidence": "",
+    "originalWidth": 447,
+    "originalHeight": 447,
+    "originalSha256": "a07079dacc84c66cadac4aceeea5016b09d65d74bb6892ced5a93e6763380256",
+    "status": "not-replaced",
+    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "foregroundCoverage": 0.1587,
+    "reason": "Visual review: retain original pending better packaging or silhouette evidence",
+    "number": 69,
+    "alternate": "",
+    "candidates": [
+      {
+        "mode": "edge",
+        "path": "e06836ae-d7c5-421b-8512-717e92d454db-edge.webp",
+        "sha256": "7beae8bd9149dc8ef4bd484409a0f6b74b6804063256f8ca5c0fe6b9a3f9a242",
+        "width": 322,
+        "height": 992,
+        "bytes": 70336
+      },
+      {
+        "mode": "shape",
+        "path": "e06836ae-d7c5-421b-8512-717e92d454db-shape.webp",
+        "sha256": "08e567504cdc85732804c5e38277362c4569c1664899d81e36aee9155cfc4462",
+        "width": 317,
+        "height": 992,
+        "bytes": 58722
+      },
+      {
+        "mode": "full",
+        "path": "e06836ae-d7c5-421b-8512-717e92d454db-full.webp",
+        "sha256": "4fddf716a3ad861cbb6800ce087447c4fc2a3cde380a12806d51ba919ff27559",
+        "width": 320,
+        "height": 992,
+        "bytes": 63958
+      }
+    ]
+  },
+  {
+    "id": "a5c2b069-d506-47f3-b3b3-07eed7334558",
+    "name": "Whole Kernel Corn",
+    "packSize": "410g",
+    "barcode": "4800017999801",
+    "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTvn4O_4KYxInoISziwTo-TZ7Nxtb2BzsQHB_1aH1_Mjg&s=10",
+    "actualSource": "https://media.staluciagrocers.com/products/4800017999801-LUehSFrKH0ZHABNqvyQ5USDimV6o1Y.jpg",
+    "sourceEvidence": "https://staluciagrocers.com/products/ram-golden-sweet-whole-kernel-corn-15oz-410g",
+    "originalWidth": 912,
+    "originalHeight": 751,
+    "originalSha256": "b43ff66f739f296ae6bc8f981277a732acef0fb2e72eb05f736e541c3de9f8ac",
+    "status": "not-replaced",
+    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "foregroundCoverage": 0.4012,
+    "reason": "Visual review: retain original pending better packaging or silhouette evidence",
+    "number": 71,
+    "alternate": "https://staluciagrocers.com/products/ram-golden-sweet-whole-kernel-corn-15oz-410g",
+    "candidates": [
+      {
+        "mode": "edge",
+        "path": "a5c2b069-d506-47f3-b3b3-07eed7334558-edge.webp",
+        "sha256": "b8507841c3b3814e0ccd23d91f90263ad8df9a6c8f67c7bbdd95b7738c53dc0f",
+        "width": 629,
+        "height": 992,
+        "bytes": 151508
+      },
+      {
+        "mode": "shape",
+        "path": "a5c2b069-d506-47f3-b3b3-07eed7334558-shape.webp",
+        "sha256": "e8eae7b069db0194181a4a352889b9bdb877f2790ef22173843405e41ced70f7",
+        "width": 626,
+        "height": 992,
+        "bytes": 145134
+      },
+      {
+        "mode": "full",
+        "path": "a5c2b069-d506-47f3-b3b3-07eed7334558-full.webp",
+        "sha256": "b177dd2d13e8db82174c4742bc72a2348676ea4691b8a5538b19372faf621625",
+        "width": 627,
+        "height": 992,
+        "bytes": 149532
+      }
+    ]
+  },
+  {
+    "id": "162d2d70-fed0-4593-b311-6ba67cac5d76",
+    "name": "Ajinomoto Crispy Fry Breading Mix Garlic Party Pack 238g",
+    "packSize": "238g",
+    "barcode": "4801958395004",
+    "source": "https://cdn.store-assets.com/s/377840/i/17695591.jpg",
+    "actualSource": "https://cdn.store-assets.com/s/377840/i/17695591.jpg",
+    "sourceEvidence": "",
+    "originalWidth": 700,
+    "originalHeight": 850,
+    "originalSha256": "a2007beac161141744f58195cc341bdb5332f72a832cd603f4585482bdc6c872",
+    "status": "not-replaced",
+    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "foregroundCoverage": 0.511,
+    "reason": "Visual review: retain original pending better packaging or silhouette evidence",
+    "number": 75,
+    "alternate": "",
+    "candidates": [
+      {
+        "mode": "edge",
+        "path": "162d2d70-fed0-4593-b311-6ba67cac5d76-edge.webp",
+        "sha256": "43fbbfe9120f1f4551126c72a15e5f154de96700b8401e60a14976bbed492362",
+        "width": 823,
+        "height": 992,
+        "bytes": 249466
+      },
+      {
+        "mode": "shape",
+        "path": "162d2d70-fed0-4593-b311-6ba67cac5d76-shape.webp",
+        "sha256": "ea3ab4665aa00f7c73ebc613cf33a605f198e6c039aa4e2e52f50bb6512e37f6",
+        "width": 857,
+        "height": 992,
+        "bytes": 282834
+      },
+      {
+        "mode": "full",
+        "path": "162d2d70-fed0-4593-b311-6ba67cac5d76-full.webp",
+        "sha256": "43fbbfe9120f1f4551126c72a15e5f154de96700b8401e60a14976bbed492362",
+        "width": 823,
+        "height": 992,
+        "bytes": 249466
+      }
+    ]
+  },
+  {
+    "id": "84209ebc-eba0-4386-bcfe-e2a22fdcb916",
+    "name": "Ajinomoto Ginisa 8g",
+    "packSize": "8g",
+    "barcode": "4801958846001",
+    "source": "https://cdn.store-assets.com/s/377840/i/41010638.jpg",
+    "actualSource": "https://cdn.store-assets.com/s/377840/i/41010638.jpg",
+    "sourceEvidence": "",
+    "originalWidth": 850,
+    "originalHeight": 850,
+    "originalSha256": "07997a83d3b1ad6e6fff9cebe3b0c39bfabd2f4d3db555e382ecf2550cf19e52",
+    "status": "not-replaced",
+    "reason": "uncertain corners",
+    "number": 76,
+    "alternate": "",
+    "candidates": [
+      {
+        "mode": "edge",
+        "path": "84209ebc-eba0-4386-bcfe-e2a22fdcb916-edge.webp",
+        "sha256": "3a9aab5db68c32616b90f439796791078fdfbd7fb8b6102016eb5c17c9228a16",
+        "width": 992,
+        "height": 992,
+        "bytes": 162956
+      },
+      {
+        "mode": "shape",
+        "path": "84209ebc-eba0-4386-bcfe-e2a22fdcb916-shape.webp",
+        "sha256": "eb0643ca0aeee60bb68513118f6645679ecf4b2f48c764a3d2d9196db3dd62c6",
+        "width": 689,
+        "height": 992,
+        "bytes": 202020
+      },
+      {
+        "mode": "full",
+        "path": "84209ebc-eba0-4386-bcfe-e2a22fdcb916-full.webp",
+        "sha256": "3a9aab5db68c32616b90f439796791078fdfbd7fb8b6102016eb5c17c9228a16",
+        "width": 992,
+        "height": 992,
+        "bytes": 162956
+      }
+    ]
+  },
+  {
+    "id": "7d56cb11-bcaa-4cdc-9fb0-fd1b1baed3dc",
+    "name": "bear brand (w) milk 33g",
+    "packSize": "33g",
+    "barcode": "4800361410816",
+    "source": "https://images.openfoodfacts.org/images/products/480/036/141/0816/front_en.98.400.jpg",
+    "actualSource": "https://images.openfoodfacts.org/images/products/480/036/141/0816/front_en.98.400.jpg",
+    "sourceEvidence": "",
+    "originalWidth": 318,
+    "originalHeight": 400,
+    "originalSha256": "66b1781c6ff8dac56ae3c36038a61c9ff6e086ed84b0df2ea89023310b8355d1",
+    "status": "not-replaced",
+    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "foregroundCoverage": 0.4456,
+    "reason": "Visual review: retain original pending better packaging or silhouette evidence",
+    "number": 81,
+    "alternate": "https://www.citimartdelivery.com.ph/products/1616546",
+    "candidates": [
+      {
+        "mode": "edge",
+        "path": "7d56cb11-bcaa-4cdc-9fb0-fd1b1baed3dc-edge.webp",
+        "sha256": "9876dd8e430c6f1fc1262064e2d00dbcb47b24d0674215a9141633febaa5504f",
+        "width": 795,
+        "height": 992,
+        "bytes": 159516
+      },
+      {
+        "mode": "shape",
+        "path": "7d56cb11-bcaa-4cdc-9fb0-fd1b1baed3dc-shape.webp",
+        "sha256": "c5c937b0b89a0b82af1b737628e2e309f78390437158e2be4906551e0bff3859",
+        "width": 992,
+        "height": 776,
+        "bytes": 115546
+      },
+      {
+        "mode": "full",
+        "path": "7d56cb11-bcaa-4cdc-9fb0-fd1b1baed3dc-full.webp",
+        "sha256": "5eac93d24690ab62720d55be037ecda603dbe087bb8c7ea81a2dedc01c4ef201",
+        "width": 992,
+        "height": 779,
+        "bytes": 125512
+      }
+    ]
+  },
+  {
+    "id": "7b56ab9a-bc99-41cd-994b-b5604bfffe13",
+    "name": "century tuna (h) 155g",
+    "packSize": "155 g",
+    "barcode": "0748485100418",
+    "source": "https://images.openfoodfacts.org/images/products/074/848/510/0418/front_en.21.400.jpg",
+    "actualSource": "https://images.openfoodfacts.org/images/products/074/848/510/0418/front_en.21.400.jpg",
+    "sourceEvidence": "",
+    "originalWidth": 263,
+    "originalHeight": 400,
+    "originalSha256": "7b8be93a1dbf179bc006252cfb858b5c6463bd7a885c880d7228b0a5b30397bb",
+    "status": "not-replaced",
+    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "foregroundCoverage": 0.8635,
+    "reason": "Visual review: retain original pending better packaging or silhouette evidence",
+    "number": 86,
+    "alternate": "",
+    "candidates": [
+      {
+        "mode": "edge",
+        "path": "7b56ab9a-bc99-41cd-994b-b5604bfffe13-edge.webp",
+        "sha256": "d066600058942a178372ff7a5a87704bab55da6be1c95cba316d538221bd78da",
+        "width": 663,
+        "height": 992,
+        "bytes": 133886
+      },
+      {
+        "mode": "shape",
+        "path": "7b56ab9a-bc99-41cd-994b-b5604bfffe13-shape.webp",
+        "sha256": "1a3d8ab01ca70e203117df01fe74fb54b62f04225fee216c74bb61d569915e2f",
+        "width": 660,
+        "height": 992,
+        "bytes": 132894
+      },
+      {
+        "mode": "full",
+        "path": "7b56ab9a-bc99-41cd-994b-b5604bfffe13-full.webp",
+        "sha256": "c29f0b2b36bbc64026ef7bd3b9a01522b1996816278cb3ec86d4de841ea84784",
+        "width": 665,
+        "height": 992,
+        "bytes": 148042
+      }
+    ]
+  },
+  {
+    "id": "33c9e86c-a288-4d90-9d5c-049e106f1c89",
+    "name": "chippy (b) 25g",
+    "packSize": "1",
+    "barcode": "4800016641008",
+    "source": "https://images.openfoodfacts.org/images/products/480/001/664/1008/front_en.12.400.jpg",
+    "actualSource": "https://images.openfoodfacts.org/images/products/480/001/664/1008/front_en.12.400.jpg",
+    "sourceEvidence": "",
+    "originalWidth": 330,
+    "originalHeight": 400,
+    "originalSha256": "694f5f3e951d659b5c547363cc02ee818aad52b8c0b97085cd81ecef1c406270",
+    "status": "not-replaced",
+    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "foregroundCoverage": 0.596,
+    "reason": "Visual review: retain original pending better packaging or silhouette evidence",
+    "number": 90,
+    "alternate": "",
+    "candidates": [
+      {
+        "mode": "edge",
+        "path": "33c9e86c-a288-4d90-9d5c-049e106f1c89-edge.webp",
+        "sha256": "76f2998724ac9f795c9d90dd7a7653a8ce73f6c191c6cafea2c26c0cb77b178d",
+        "width": 814,
+        "height": 992,
+        "bytes": 171014
+      },
+      {
+        "mode": "shape",
+        "path": "33c9e86c-a288-4d90-9d5c-049e106f1c89-shape.webp",
+        "sha256": "98694b011c154a8e3a600dd03526498bff8aae167f60ed08acc1860e23683288",
+        "width": 986,
+        "height": 992,
+        "bytes": 139344
+      },
+      {
+        "mode": "full",
+        "path": "33c9e86c-a288-4d90-9d5c-049e106f1c89-full.webp",
+        "sha256": "df3f85b5b0428ffd80b5e5677a1150cbc5a524b49bd2271fc5e959c4e980366a",
+        "width": 812,
+        "height": 992,
+        "bytes": 170002
+      }
+    ]
+  },
+  {
+    "id": "5371d516-f1ce-4860-91b0-636e542ab135",
+    "name": "clover (o) chili cheese 24g",
+    "packSize": "22g",
+    "barcode": "4800216122215",
+    "source": "https://images.openfoodfacts.org/images/products/480/021/612/2215/front_en.45.400.jpg",
+    "actualSource": "https://images.openfoodfacts.org/images/products/480/021/612/2215/front_en.45.400.jpg",
+    "sourceEvidence": "",
+    "originalWidth": 303,
+    "originalHeight": 400,
+    "originalSha256": "d70b7d3ec81adaa69f7c4a64832a2b4dbf633ad9112b989155ccb31e5ab35f69",
+    "status": "not-replaced",
+    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "foregroundCoverage": 0.2153,
+    "reason": "Visual review: retain original pending better packaging or silhouette evidence",
+    "number": 91,
+    "alternate": "",
+    "candidates": [
+      {
+        "mode": "edge",
+        "path": "5371d516-f1ce-4860-91b0-636e542ab135-edge.webp",
+        "sha256": "90af0d549c0653b5656f2ec5798a97fd066e2cd5d3d5b5637f79086803b37e4b",
+        "width": 761,
+        "height": 992,
+        "bytes": 142524
+      },
+      {
+        "mode": "shape",
+        "path": "5371d516-f1ce-4860-91b0-636e542ab135-shape.webp",
+        "sha256": "a2c1a2f75a8a98e38d1d3f85ccfdaf635550f818744b0caacd3fe2326ab99afc",
+        "width": 992,
+        "height": 930,
+        "bytes": 145618
+      },
+      {
+        "mode": "full",
+        "path": "5371d516-f1ce-4860-91b0-636e542ab135-full.webp",
+        "sha256": "6620d03731a963fadb5a76f393f9ff744ff2c0fcacf6131c606aab4c49671efc",
+        "width": 992,
+        "height": 930,
+        "bytes": 155196
+      }
+    ]
+  },
+  {
+    "id": "1c9ca4a5-bb1c-4d63-b0b5-38c034a11271",
+    "name": "Coca-Cola",
+    "packSize": "330 ml",
+    "barcode": "5449000000996",
+    "source": "https://images.openfoodfacts.org/images/products/544/900/000/0996/front_en.1129.400.jpg",
+    "actualSource": "https://images.openfoodfacts.org/images/products/544/900/000/0996/front_en.1129.400.jpg",
+    "sourceEvidence": "",
+    "originalWidth": 151,
+    "originalHeight": 400,
+    "originalSha256": "ac29a4e84a2373f638e5dc623d4d24fe2dc717a68aae4b53e8cba5c6a0d029b0",
+    "status": "not-replaced",
+    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "foregroundCoverage": 0.9161,
+    "reason": "Visual review: retain original pending better packaging or silhouette evidence",
+    "number": 93,
+    "alternate": "",
+    "candidates": [
+      {
+        "mode": "edge",
+        "path": "1c9ca4a5-bb1c-4d63-b0b5-38c034a11271-edge.webp",
+        "sha256": "9b2878a91581318b27a41d712d1ef462fba3160cdb5a24affdc75e6fa21a5b93",
+        "width": 391,
+        "height": 992,
+        "bytes": 54810
+      },
+      {
+        "mode": "shape",
+        "path": "1c9ca4a5-bb1c-4d63-b0b5-38c034a11271-shape.webp",
+        "sha256": "a170863e71cddd967a39e4e8f6d581ee0c0907f350dc0d7ebc9faf1e54445db8",
+        "width": 389,
+        "height": 992,
+        "bytes": 47046
+      },
+      {
+        "mode": "full",
+        "path": "1c9ca4a5-bb1c-4d63-b0b5-38c034a11271-full.webp",
+        "sha256": "fd7d54ce10946db632f2da837fa72afcdd239b60929dc22eb8a7db182cbfbb23",
+        "width": 390,
+        "height": 992,
+        "bytes": 53558
+      }
+    ]
+  },
+  {
+    "id": "22b3d24e-6fdf-4475-8938-b59e5ed7f06d",
+    "name": "Coco Mama Fresh Gata 200mL",
+    "packSize": "200ml",
+    "barcode": "0748485150079",
+    "source": "https://media.staluciagrocers.com/products/748485150079-Yu3KfwVxz15D2ikY3NHFhgqxbv1y3v.jpg",
+    "actualSource": "https://media.staluciagrocers.com/products/748485150079-Yu3KfwVxz15D2ikY3NHFhgqxbv1y3v.jpg",
+    "sourceEvidence": "",
+    "originalWidth": 912,
+    "originalHeight": 750,
+    "originalSha256": "36707f628fd22fea92df1b6ba5ebaf62dc6ca0436b65adea3d09ee40730f017d",
+    "status": "not-replaced",
+    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "foregroundCoverage": 0.2054,
+    "reason": "Visual review: retain original pending better packaging or silhouette evidence",
+    "number": 94,
+    "alternate": "",
+    "candidates": [
+      {
+        "mode": "edge",
+        "path": "22b3d24e-6fdf-4475-8938-b59e5ed7f06d-edge.webp",
+        "sha256": "419006591170fa817e164d0981ac85bed1a4342c0b9dce46329d5276b5f1eab7",
+        "width": 553,
+        "height": 992,
+        "bytes": 109390
+      },
+      {
+        "mode": "shape",
+        "path": "22b3d24e-6fdf-4475-8938-b59e5ed7f06d-shape.webp",
+        "sha256": "49a4d6a01477ba7a4fee720cf3e027cdef9794c8e9c00eacd0ffc85646032899",
+        "width": 561,
+        "height": 992,
+        "bytes": 124726
+      },
+      {
+        "mode": "full",
+        "path": "22b3d24e-6fdf-4475-8938-b59e5ed7f06d-full.webp",
+        "sha256": "163e8b7607d5a4924ac8c90a93be82cdbe18b6006d25de7a41badd49f6434972",
+        "width": 563,
+        "height": 992,
+        "bytes": 126832
+      }
+    ]
+  },
+  {
+    "id": "18e35169-0663-42a3-835d-a305db065069",
+    "name": "Colgate Great Regular Twin Pack",
+    "packSize": "24",
+    "barcode": null,
+    "source": "https://www.rosepharmacy.com/ph1/wp-content/uploads/2020/01/36802-800x931.jpg",
+    "actualSource": "https://www.rosepharmacy.com/ph1/wp-content/uploads/2020/01/36802-800x931.jpg",
+    "sourceEvidence": "",
+    "originalWidth": 800,
+    "originalHeight": 931,
+    "originalSha256": "2a0159de71456872663607569d0e864a453f5602a43374c439d457e0a68aa500",
+    "status": "not-replaced",
+    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "foregroundCoverage": 0.4303,
+    "reason": "Visual review: retain original pending better packaging or silhouette evidence",
+    "number": 96,
+    "alternate": "",
+    "candidates": [
+      {
+        "mode": "edge",
+        "path": "18e35169-0663-42a3-835d-a305db065069-edge.webp",
+        "sha256": "4367602f412c368182d71e718a451d4b25a0b19f67654d626e351c22d5c0d3ae",
+        "width": 527,
+        "height": 992,
+        "bytes": 102824
+      },
+      {
+        "mode": "shape",
+        "path": "18e35169-0663-42a3-835d-a305db065069-shape.webp",
+        "sha256": "bf66e2da4621683336ffb4fff613cc93967e777cd95c9c6880c105a00ce3fdba",
+        "width": 521,
+        "height": 992,
+        "bytes": 101726
+      },
+      {
+        "mode": "full",
+        "path": "18e35169-0663-42a3-835d-a305db065069-full.webp",
+        "sha256": "3d628051bb3877b1bf3a7264dec6d3b97e0f48fe76c02a668179a4809eba67d7",
+        "width": 521,
+        "height": 992,
+        "bytes": 104416
+      }
+    ]
+  },
+  {
+    "id": "3bdb888b-5607-40b0-b49e-1a684dc3bcc3",
+    "name": "Extra Big xtra hot 128g",
+    "packSize": "130 g",
+    "barcode": "4800016556807",
+    "source": "https://images.openfoodfacts.org/images/products/480/001/655/6807/front_en.12.400.jpg",
+    "actualSource": "https://images.openfoodfacts.org/images/products/480/001/655/6807/front_en.12.400.jpg",
+    "sourceEvidence": "",
+    "originalWidth": 400,
+    "originalHeight": 290,
+    "originalSha256": "9c09e08ec57259930b160b78d80d0f4e29118b185581bb4522ca7ec375a67443",
+    "status": "not-replaced",
+    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "foregroundCoverage": 0.2955,
+    "reason": "Visual review: retain original pending better packaging or silhouette evidence",
+    "number": 101,
+    "alternate": "",
+    "candidates": [
+      {
+        "mode": "edge",
+        "path": "3bdb888b-5607-40b0-b49e-1a684dc3bcc3-edge.webp",
+        "sha256": "e99ace5909718f15f815efdf650a66c3ffcf724f5085d7e25b33e6181a50e301",
+        "width": 992,
+        "height": 718,
+        "bytes": 156636
+      },
+      {
+        "mode": "shape",
+        "path": "3bdb888b-5607-40b0-b49e-1a684dc3bcc3-shape.webp",
+        "sha256": "1191d5772413fe2716d798fc72b0d1b2d7d47c9e26098870001fe324e64abf85",
+        "width": 992,
+        "height": 992,
+        "bytes": 170982
+      },
+      {
+        "mode": "full",
+        "path": "3bdb888b-5607-40b0-b49e-1a684dc3bcc3-full.webp",
+        "sha256": "da8ddae6ae34204cf1f22b771d0076ca4fa73d0e5107225ad272b7294ec3c0b7",
+        "width": 992,
+        "height": 992,
+        "bytes": 171656
+      }
+    ]
+  },
+  {
+    "id": "dad6d747-75ac-4e33-80ee-d9d6a8af5c10",
+    "name": "great taste twin (w) white 40g",
+    "packSize": "50g",
+    "barcode": "4800016022265",
+    "source": "https://images.openfoodfacts.org/images/products/480/001/602/2265/front_en.36.400.jpg",
+    "actualSource": "https://images.openfoodfacts.org/images/products/480/001/602/2265/front_en.36.400.jpg",
+    "sourceEvidence": "",
+    "originalWidth": 400,
+    "originalHeight": 279,
+    "originalSha256": "6ac7db3177f86e7df8b496f5dcbc4e4384a544adabcb780ddb92c5339e27b93d",
+    "status": "not-replaced",
+    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "foregroundCoverage": 0.4455,
+    "reason": "Visual review: retain original pending better packaging or silhouette evidence",
+    "number": 104,
+    "alternate": "",
+    "candidates": [
+      {
+        "mode": "edge",
+        "path": "dad6d747-75ac-4e33-80ee-d9d6a8af5c10-edge.webp",
+        "sha256": "fc4268d18a9e48dda4bf745e24addd4bbd23748c8011760a65d788c91e2e1ab6",
+        "width": 992,
+        "height": 702,
+        "bytes": 115256
+      },
+      {
+        "mode": "shape",
+        "path": "dad6d747-75ac-4e33-80ee-d9d6a8af5c10-shape.webp",
+        "sha256": "dae8616439353b0708715aae68d4beb2a44f78d2eec4f0aaba9e0167e0102314",
+        "width": 992,
+        "height": 942,
+        "bytes": 144170
+      },
+      {
+        "mode": "full",
+        "path": "dad6d747-75ac-4e33-80ee-d9d6a8af5c10-full.webp",
+        "sha256": "fc4268d18a9e48dda4bf745e24addd4bbd23748c8011760a65d788c91e2e1ab6",
+        "width": 992,
+        "height": 702,
+        "bytes": 115256
+      }
+    ]
+  },
+  {
+    "id": "b322b564-fedc-4250-8b3e-a7facf4c6383",
+    "name": "Juicy Lemon Carbonated Flavored Drink 237mL",
+    "packSize": "237mL",
+    "barcode": "4806527714163",
+    "source": "https://media.staluciagrocers.com/products/4806527714163-E7uKzLkpuXjqq7I8JT0z6JpJ2ZlEUg.jpg",
+    "actualSource": "https://media.staluciagrocers.com/products/4806527714163-E7uKzLkpuXjqq7I8JT0z6JpJ2ZlEUg.jpg",
+    "sourceEvidence": "",
+    "originalWidth": 912,
+    "originalHeight": 751,
+    "originalSha256": "cef1cbb1d9d3f4860818eac85825b44f1f679d30d7349b61d9bfb8a64dae4349",
+    "status": "not-replaced",
+    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "foregroundCoverage": 0.1197,
+    "reason": "Visual review: retain original pending better packaging or silhouette evidence",
+    "number": 106,
+    "alternate": "",
+    "candidates": [
+      {
+        "mode": "edge",
+        "path": "b322b564-fedc-4250-8b3e-a7facf4c6383-edge.webp",
+        "sha256": "8416a88068f0c3ef9a79381234093ff3293dc1d384e165a31271308b9eab8fd4",
+        "width": 338,
+        "height": 992,
+        "bytes": 57568
+      },
+      {
+        "mode": "shape",
+        "path": "b322b564-fedc-4250-8b3e-a7facf4c6383-shape.webp",
+        "sha256": "6f99f01838045e36bae0d86868e1d235d6ef4c20acca59fca2d3e9699851b55f",
+        "width": 326,
+        "height": 992,
+        "bytes": 53038
+      },
+      {
+        "mode": "full",
+        "path": "b322b564-fedc-4250-8b3e-a7facf4c6383-full.webp",
+        "sha256": "64785f4fc94a744ef874d14bfa5cbbf7f304a66dcba7bdb3a01f1e216c9d70d6",
+        "width": 326,
+        "height": 992,
+        "bytes": 56678
+      }
+    ]
+  },
+  {
+    "id": "3c99cab2-12a6-42ef-a784-03a777fcd30d",
+    "name": "Knorr Sinigang Sa Sampalok Mix Original 22g",
+    "packSize": "22g",
+    "barcode": "4800888600790",
+    "source": "https://cdn.store-assets.com/s/377840/i/49282344.jpeg",
+    "actualSource": "https://cdn.store-assets.com/s/377840/i/49282344.jpeg",
+    "sourceEvidence": "",
+    "originalWidth": 850,
+    "originalHeight": 850,
+    "originalSha256": "94224a011331ad92987e71c5e0758d1f11e7951e4ad0c50ec2195bb5994ab145",
+    "status": "not-replaced",
+    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "foregroundCoverage": 0.7212,
+    "reason": "Visual review: retain original pending better packaging or silhouette evidence",
+    "number": 107,
+    "alternate": "",
+    "candidates": [
+      {
+        "mode": "edge",
+        "path": "3c99cab2-12a6-42ef-a784-03a777fcd30d-edge.webp",
+        "sha256": "9445d29ef813d9902a58918649116c0938bbce8476d1b3508dbb5614c64aae79",
+        "width": 861,
+        "height": 992,
+        "bytes": 160260
+      },
+      {
+        "mode": "shape",
+        "path": "3c99cab2-12a6-42ef-a784-03a777fcd30d-shape.webp",
+        "sha256": "da3023693154567753b64142201b6ae5ea97405364a5e05e55fe7466b0c875cf",
+        "width": 991,
+        "height": 992,
+        "bytes": 160852
+      },
+      {
+        "mode": "full",
+        "path": "3c99cab2-12a6-42ef-a784-03a777fcd30d-full.webp",
+        "sha256": "d590165a7765035c745812d4c9d2fae3f89f211acca7645ce76d8eab522788d4",
+        "width": 992,
+        "height": 984,
+        "bytes": 160264
+      }
+    ]
+  },
+  {
+    "id": "46caaef6-0ba9-4992-a227-b4fa4929c608",
+    "name": "kopiko twin (b) black 40g",
+    "packSize": "40 g",
+    "barcode": "8998666001702",
+    "source": "https://images.openfoodfacts.org/images/products/899/866/600/1702/front_en.30.400.jpg",
+    "actualSource": "https://images.openfoodfacts.org/images/products/899/866/600/1702/front_en.30.400.jpg",
+    "sourceEvidence": "",
+    "originalWidth": 400,
+    "originalHeight": 286,
+    "originalSha256": "a99eb847b5c4e6a0a5ca40c3d3895a17f049f1484ebe32071123fd5e6b042633",
+    "status": "not-replaced",
+    "reason": "uncertain foreground",
+    "number": 109,
+    "alternate": "",
+    "candidates": [
+      {
+        "mode": "edge",
+        "path": "46caaef6-0ba9-4992-a227-b4fa4929c608-edge.webp",
+        "sha256": "4f2216eefdfd580f550aa386d7185045ef48fc12a6d610d03ac7945ed4eadec6",
+        "width": 992,
+        "height": 718,
+        "bytes": 121648
+      },
+      {
+        "mode": "shape",
+        "path": "46caaef6-0ba9-4992-a227-b4fa4929c608-shape.webp",
+        "sha256": "10ba92af87952492b83dd6d657cae49304fc207562282dbd8aa9c69999fa410f",
+        "width": 992,
+        "height": 330,
+        "bytes": 53982
+      },
+      {
+        "mode": "full",
+        "path": "46caaef6-0ba9-4992-a227-b4fa4929c608-full.webp",
+        "sha256": "4f2216eefdfd580f550aa386d7185045ef48fc12a6d610d03ac7945ed4eadec6",
+        "width": 992,
+        "height": 718,
+        "bytes": 121648
+      }
+    ]
+  },
+  {
+    "id": "37bfc101-08f1-47df-ba67-2ed7d5ddf886",
+    "name": "kopiko twin (w) 40g blanca",
+    "packSize": "52g",
+    "barcode": "8998666001726",
+    "source": "https://images.openfoodfacts.org/images/products/899/866/600/1726/front_en.69.400.jpg",
+    "actualSource": "https://images.openfoodfacts.org/images/products/899/866/600/1726/front_en.69.400.jpg",
+    "sourceEvidence": "",
+    "originalWidth": 400,
+    "originalHeight": 305,
+    "originalSha256": "3697c42fc31c9bfe610cade7432f6e2312c09493429838e35da69479978a9221",
+    "status": "not-replaced",
+    "reason": "uncertain foreground",
+    "number": 110,
+    "alternate": "",
+    "candidates": [
+      {
+        "mode": "edge",
+        "path": "37bfc101-08f1-47df-ba67-2ed7d5ddf886-edge.webp",
+        "sha256": "1192e81a725b25a7ef9bb0aa14fe98a88d7017d1c74b5335ff5b4c3e64e6d40b",
+        "width": 992,
+        "height": 754,
+        "bytes": 123376
+      },
+      {
+        "mode": "shape",
+        "path": "37bfc101-08f1-47df-ba67-2ed7d5ddf886-shape.webp",
+        "sha256": "2dcf43bcf354ff29d7d8259e5fab94b04d5d8644bc696b6cf2a97dc349d67bae",
+        "width": 992,
+        "height": 745,
+        "bytes": 119078
+      },
+      {
+        "mode": "full",
+        "path": "37bfc101-08f1-47df-ba67-2ed7d5ddf886-full.webp",
+        "sha256": "fdf8627513c8e5cc31c030a9053de1daa1b9ff0e8ea25006de4a7db6f50a4266",
+        "width": 992,
+        "height": 751,
+        "bytes": 124236
+      }
+    ]
+  },
+  {
+    "id": "137e686f-3b54-4bc5-9ba0-5f79dada7961",
+    "name": "ladys choice (b) mayonnaise 27ml",
+    "packSize": "27 mL",
+    "barcode": "4800888607126",
+    "source": "https://primomart.ph/cdn/shop/files/4800888607126_700x700.jpg?v=1754891011",
+    "actualSource": "https://primomart.ph/cdn/shop/files/4800888607126_700x700.jpg?v=1754891011",
+    "sourceEvidence": "",
+    "originalWidth": 700,
+    "originalHeight": 700,
+    "originalSha256": "93841d229eb4df340798699244c008ab37f978b4cedf8c93dbb1ed7569cf84ab",
+    "status": "not-replaced",
+    "reason": "uncertain corners",
+    "number": 112,
+    "alternate": "",
+    "candidates": [
+      {
+        "mode": "edge",
+        "path": "137e686f-3b54-4bc5-9ba0-5f79dada7961-edge.webp",
+        "sha256": "dbe094b31ad9416688b28b15fb56f1fe2e5d7095d0f9ea0cedd75ab6b3a49f95",
+        "width": 992,
+        "height": 992,
+        "bytes": 107684
+      },
+      {
+        "mode": "shape",
+        "path": "137e686f-3b54-4bc5-9ba0-5f79dada7961-shape.webp",
+        "sha256": "7cf992f45b4d706d3ad8770a7807128e0618bb8b7476c78cad790254eac887b9",
+        "width": 992,
+        "height": 564,
+        "bytes": 98604
+      },
+      {
+        "mode": "full",
+        "path": "137e686f-3b54-4bc5-9ba0-5f79dada7961-full.webp",
+        "sha256": "dbe094b31ad9416688b28b15fb56f1fe2e5d7095d0f9ea0cedd75ab6b3a49f95",
+        "width": 992,
+        "height": 992,
+        "bytes": 107684
+      }
+    ]
+  },
+  {
+    "id": "93bbc158-2aab-4e29-8f29-081f39e41b8f",
+    "name": "lm beef spicy labuyo 50g",
+    "packSize": "50g",
+    "barcode": "4807770272097",
+    "source": "https://images.openfoodfacts.org/images/products/480/777/027/2097/front_en.22.400.jpg",
+    "actualSource": "https://images.openfoodfacts.org/images/products/480/777/027/2097/front_en.22.400.jpg",
+    "sourceEvidence": "",
+    "originalWidth": 400,
+    "originalHeight": 262,
+    "originalSha256": "dd7e0f151579ec2f59eb5ccc3b5f03855d7e824d3e15dc258075b87b96d994dc",
+    "status": "not-replaced",
+    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "foregroundCoverage": 0.5883,
+    "reason": "Visual review: retain original pending better packaging or silhouette evidence",
+    "number": 113,
+    "alternate": "",
+    "candidates": [
+      {
+        "mode": "edge",
+        "path": "93bbc158-2aab-4e29-8f29-081f39e41b8f-edge.webp",
+        "sha256": "d97db89b1d0768e6aa3e3ad6489548b1a040e7a8bcbb41a1b2cd57bcd14a5941",
+        "width": 992,
+        "height": 661,
+        "bytes": 150162
+      },
+      {
+        "mode": "shape",
+        "path": "93bbc158-2aab-4e29-8f29-081f39e41b8f-shape.webp",
+        "sha256": "8987fbcabff8aea52e52650ab5061d97f2574b506e71c86151ffbac24a518218",
+        "width": 992,
+        "height": 668,
+        "bytes": 144048
+      },
+      {
+        "mode": "full",
+        "path": "93bbc158-2aab-4e29-8f29-081f39e41b8f-full.webp",
+        "sha256": "fa26e354d8cae1600ab33a214e572b0d16bfb782dfe09bf1ea1148df524b68be",
+        "width": 992,
+        "height": 669,
+        "bytes": 154800
+      }
+    ]
+  },
+  {
+    "id": "db93a272-5ce8-4f69-9835-85b847d60878",
+    "name": "lm chicken 55g",
+    "packSize": "55 g",
+    "barcode": "4807770270024",
+    "source": "https://images.openfoodfacts.org/images/products/480/777/027/0024/front_en.84.400.jpg",
+    "actualSource": "https://images.openfoodfacts.org/images/products/480/777/027/0024/front_en.84.400.jpg",
+    "sourceEvidence": "",
+    "originalWidth": 400,
+    "originalHeight": 243,
+    "originalSha256": "d50a5d2e5b95de24d0dcdd6a780f86ce898d5277e7b961233b8379b9c71293d4",
+    "status": "not-replaced",
+    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "foregroundCoverage": 0.3023,
+    "reason": "Visual review: retain original pending better packaging or silhouette evidence",
+    "number": 114,
+    "alternate": "",
+    "candidates": [
+      {
+        "mode": "edge",
+        "path": "db93a272-5ce8-4f69-9835-85b847d60878-edge.webp",
+        "sha256": "6484bd5aaba476b99dcf3720464e66e6ef0ba1adb8e82856cb90cdd1c10dc79e",
+        "width": 992,
+        "height": 615,
+        "bytes": 111148
+      },
+      {
+        "mode": "shape",
+        "path": "db93a272-5ce8-4f69-9835-85b847d60878-shape.webp",
+        "sha256": "83a6e3b67fb9bff3c8dcadbd69b2b117983ec148b20232e21c5fd3729b3f1e9b",
+        "width": 992,
+        "height": 882,
+        "bytes": 142114
+      },
+      {
+        "mode": "full",
+        "path": "db93a272-5ce8-4f69-9835-85b847d60878-full.webp",
+        "sha256": "6484bd5aaba476b99dcf3720464e66e6ef0ba1adb8e82856cb90cdd1c10dc79e",
+        "width": 992,
+        "height": 615,
+        "bytes": 111148
+      }
+    ]
+  },
+  {
+    "id": "db09e717-27f6-4e8f-817e-a3a0ddb90b8b",
+    "name": "lm pc sweet & spicy 120g",
+    "packSize": "120 g",
+    "barcode": "4807770274473",
+    "source": "https://images.openfoodfacts.org/images/products/480/777/027/4473/front_en.29.400.jpg",
+    "actualSource": "https://images.openfoodfacts.org/images/products/480/777/027/4473/front_en.29.400.jpg",
+    "sourceEvidence": "",
+    "originalWidth": 400,
+    "originalHeight": 284,
+    "originalSha256": "4c986fe53e90d3021ba0f34a54e3532dfa525264297024d30452890ecf3c2103",
+    "status": "not-replaced",
+    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "foregroundCoverage": 0.2981,
+    "reason": "Visual review: retain original pending better packaging or silhouette evidence",
+    "number": 115,
+    "alternate": "",
+    "candidates": [
+      {
+        "mode": "edge",
+        "path": "db09e717-27f6-4e8f-817e-a3a0ddb90b8b-edge.webp",
+        "sha256": "642004c99dfdc8de5e64ba29cfcfbf1442d2663fa00203650e051acec5301b51",
+        "width": 992,
+        "height": 714,
+        "bytes": 135454
+      },
+      {
+        "mode": "shape",
+        "path": "db09e717-27f6-4e8f-817e-a3a0ddb90b8b-shape.webp",
+        "sha256": "abbc29e2840923c692ecb2888ee3041e22d920d1aabc5d33a4eaf1ae6daa713c",
+        "width": 992,
+        "height": 934,
+        "bytes": 172710
+      },
+      {
+        "mode": "full",
+        "path": "db09e717-27f6-4e8f-817e-a3a0ddb90b8b-full.webp",
+        "sha256": "642004c99dfdc8de5e64ba29cfcfbf1442d2663fa00203650e051acec5301b51",
+        "width": 992,
+        "height": 714,
+        "bytes": 135454
+      }
+    ]
+  },
+  {
+    "id": "12662c74-a8f9-4eb4-9cd8-6b0607018158",
+    "name": "Lucky Me! Pancit Canton Chilimansi (60g)",
+    "packSize": "60g",
+    "barcode": "4807770270291",
+    "source": "https://store.iloilosupermart.com/wp-content/uploads/2020/05/87456456.jpg",
+    "actualSource": "https://store.iloilosupermart.com/wp-content/uploads/2020/05/87456456.jpg",
+    "sourceEvidence": "",
+    "originalWidth": 1184,
+    "originalHeight": 944,
+    "originalSha256": "54566c31b81fc4cab25298434cbcd1c2a3923d471e9869f43793762396c3f98f",
+    "status": "not-replaced",
+    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "foregroundCoverage": 0.225,
+    "reason": "Visual review: retain original pending better packaging or silhouette evidence",
+    "number": 116,
+    "alternate": "",
+    "candidates": [
+      {
+        "mode": "edge",
+        "path": "12662c74-a8f9-4eb4-9cd8-6b0607018158-edge.webp",
+        "sha256": "3db29fee74d7e71060dbd0ca2d0db3881e16cff5d74428f5e633a7deafc6463a",
+        "width": 992,
+        "height": 634,
+        "bytes": 178124
+      },
+      {
+        "mode": "shape",
+        "path": "12662c74-a8f9-4eb4-9cd8-6b0607018158-shape.webp",
+        "sha256": "9e8a80ee02edfe97d2d7dacd3a98a85d65d3b58fd786d6e6fe153f4f571819c8",
+        "width": 992,
+        "height": 645,
+        "bytes": 167702
+      },
+      {
+        "mode": "full",
+        "path": "12662c74-a8f9-4eb4-9cd8-6b0607018158-full.webp",
+        "sha256": "88f0f531e5d8762fcd7c74e78f7c14cc70fed2e91696e2f1fcbcae11731edde8",
+        "width": 992,
+        "height": 657,
+        "bytes": 176870
+      }
+    ]
+  },
+  {
+    "id": "accf6f29-ada4-4f5c-ab2d-7fa94f3bb03e",
+    "name": "Lucky Me! Pancit Canton Sweet & Spicy (60g)",
+    "packSize": "60g",
+    "barcode": null,
+    "source": "https://store.iloilosupermart.com/wp-content/uploads/2020/05/54251321231.jpg",
+    "actualSource": "https://store.iloilosupermart.com/wp-content/uploads/2020/05/54251321231.jpg",
+    "sourceEvidence": "",
+    "originalWidth": 982,
+    "originalHeight": 770,
+    "originalSha256": "7fde9d07d9367da29744e560455475219eee15490a7820f6225e1e45cd195483",
+    "status": "not-replaced",
+    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "foregroundCoverage": 0.4649,
+    "reason": "Visual review: retain original pending better packaging or silhouette evidence",
+    "number": 118,
+    "alternate": "",
+    "candidates": [
+      {
+        "mode": "edge",
+        "path": "accf6f29-ada4-4f5c-ab2d-7fa94f3bb03e-edge.webp",
+        "sha256": "321d2dd4010cbf8a3050bf1c3e887e9c53ee96e85670e01ed0a70c21e237df9d",
+        "width": 992,
+        "height": 633,
+        "bytes": 179624
+      },
+      {
+        "mode": "shape",
+        "path": "accf6f29-ada4-4f5c-ab2d-7fa94f3bb03e-shape.webp",
+        "sha256": "50cbe84399e36e62f1d83957665a6cce29deec31a6152deb5dd77c32d672dd7d",
+        "width": 992,
+        "height": 634,
+        "bytes": 173236
+      },
+      {
+        "mode": "full",
+        "path": "accf6f29-ada4-4f5c-ab2d-7fa94f3bb03e-full.webp",
+        "sha256": "1581f200b5793b0d75b37fdaf0dd1682c3573d2a8c39b7c7b92ac2b10177dd5c",
+        "width": 992,
+        "height": 635,
+        "bytes": 179568
+      }
+    ]
+  },
+  {
+    "id": "9aa4321d-f28b-4168-8d90-f703632a94cf",
+    "name": "magic sarap 8g",
+    "packSize": "8g",
+    "barcode": "48025522",
+    "source": "https://images.openfoodfacts.org/images/products/000/004/802/5522/front_en.56.400.jpg",
+    "actualSource": "https://images.openfoodfacts.org/images/products/000/004/802/5522/front_en.56.400.jpg",
+    "sourceEvidence": "",
+    "originalWidth": 339,
+    "originalHeight": 400,
+    "originalSha256": "c84050093d1449474551fb7b53484b3298f8fee093b0ab87317ad2a09e577208",
+    "status": "not-replaced",
+    "reason": "uncertain foreground",
+    "number": 120,
+    "alternate": "",
+    "candidates": [
+      {
+        "mode": "edge",
+        "path": "9aa4321d-f28b-4168-8d90-f703632a94cf-edge.webp",
+        "sha256": "245ab282f94b1f91361688642020b4a3ab23d983ab68c3754d5f06b74f2751bc",
+        "width": 846,
+        "height": 992,
+        "bytes": 120906
+      },
+      {
+        "mode": "shape",
+        "path": "9aa4321d-f28b-4168-8d90-f703632a94cf-shape.webp",
+        "sha256": "858c66e393f035820d7efd547de71ea2b033e033126e0e88b4f9ce42f36cc543",
+        "width": 858,
+        "height": 992,
+        "bytes": 144854
+      },
+      {
+        "mode": "full",
+        "path": "9aa4321d-f28b-4168-8d90-f703632a94cf-full.webp",
+        "sha256": "245ab282f94b1f91361688642020b4a3ab23d983ab68c3754d5f06b74f2751bc",
+        "width": 846,
+        "height": 992,
+        "bytes": 120906
+      }
+    ]
+  },
+  {
+    "id": "b4054d27-74d5-40b7-adb4-e47df24c7f9a",
+    "name": "mang juan (bwn) 26g espesyal sukat sili",
+    "packSize": "26g",
+    "barcode": "4800016110542",
+    "source": "https://images.openfoodfacts.org/images/products/480/001/611/0542/front_en.35.400.jpg",
+    "actualSource": "https://images.openfoodfacts.org/images/products/480/001/611/0542/front_en.35.400.jpg",
+    "sourceEvidence": "",
+    "originalWidth": 400,
+    "originalHeight": 400,
+    "originalSha256": "52ff184ad92458c6ea0483610e19b53095782c0c3b3eec70eddf49f716e85f1e",
+    "status": "not-replaced",
+    "reason": "uncertain foreground",
+    "number": 122,
+    "alternate": "",
+    "candidates": [
+      {
+        "mode": "edge",
+        "path": "b4054d27-74d5-40b7-adb4-e47df24c7f9a-edge.webp",
+        "sha256": "06939bb0b380315ebe12fb4552e8c6df83a3e60b310030f9a604f0012aecc129",
+        "width": 992,
+        "height": 985,
+        "bytes": 232506
+      },
+      {
+        "mode": "shape",
+        "path": "b4054d27-74d5-40b7-adb4-e47df24c7f9a-shape.webp",
+        "sha256": "8b5f18fe2c0065b73b73bf12576df05f62175cfcc9ce055ab8a361886713078c",
+        "width": 992,
+        "height": 872,
+        "bytes": 163746
+      },
+      {
+        "mode": "full",
+        "path": "b4054d27-74d5-40b7-adb4-e47df24c7f9a-full.webp",
+        "sha256": "65d59b32a617ec330a7552099bdb436685b8268cf160603f06f66d81fbff6d96",
+        "width": 992,
+        "height": 934,
+        "bytes": 206218
+      }
+    ]
+  },
+  {
+    "id": "aed1306c-1a2c-407f-8811-a359335b70ab",
+    "name": "mang juan (g) 90g sukang paombong",
+    "packSize": "90g",
+    "barcode": "4800016110511",
+    "source": "https://images.openfoodfacts.org/images/products/480/001/611/0511/front_es.28.400.jpg",
+    "actualSource": "https://images.openfoodfacts.org/images/products/480/001/611/0511/front_es.28.400.jpg",
+    "sourceEvidence": "",
+    "originalWidth": 279,
+    "originalHeight": 400,
+    "originalSha256": "21aba921d159956b2f656e759ca0d962538d558af69f2bc849e17657dda9e209",
+    "status": "not-replaced",
+    "reason": "uncertain foreground",
+    "number": 123,
+    "alternate": "",
+    "candidates": [
+      {
+        "mode": "edge",
+        "path": "aed1306c-1a2c-407f-8811-a359335b70ab-edge.webp",
+        "sha256": "393569d3f068bada6bfce964f20c1c6043e05b84773c065211d6c3c8efcdbeaf",
+        "width": 702,
+        "height": 992,
+        "bytes": 176370
+      },
+      {
+        "mode": "shape",
+        "path": "aed1306c-1a2c-407f-8811-a359335b70ab-shape.webp",
+        "sha256": "3c90e10bf5b8734cf2a57cefb3d3b39d1724741879f3f12ea4abbff53e9d9818",
+        "width": 978,
+        "height": 992,
+        "bytes": 157446
+      },
+      {
+        "mode": "full",
+        "path": "aed1306c-1a2c-407f-8811-a359335b70ab-full.webp",
+        "sha256": "80e3ecabe2f2499564126ba3eb11c0fd158f0a3da4163e2642cceda19f686607",
+        "width": 983,
+        "height": 992,
+        "bytes": 174364
+      }
+    ]
+  },
+  {
+    "id": "7e7c33d4-846a-4f7f-8a14-02109274fd58",
+    "name": "Mega Sardines",
+    "packSize": "Bundle 5pcs",
+    "barcode": "4806504719617",
+    "source": "https://ever.ph/cdn/shop/files/100000074767-Mega-Sardines-in-Tomato-Sauce-5x155g-SAVE-210317.jpg?v=1616743581",
+    "actualSource": "https://ever.ph/cdn/shop/files/100000074767-Mega-Sardines-in-Tomato-Sauce-5x155g-SAVE-210317.jpg?v=1616743581",
+    "sourceEvidence": "",
+    "originalWidth": 1250,
+    "originalHeight": 1250,
+    "originalSha256": "ad58c91620c438e9ec8b21afb0731848cf81915de7f15232c1c8fcd99019709b",
+    "status": "not-replaced",
+    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "foregroundCoverage": 0.3634,
+    "reason": "Visual review: retain original pending better packaging or silhouette evidence",
+    "number": 126,
+    "alternate": "",
+    "candidates": [
+      {
+        "mode": "edge",
+        "path": "7e7c33d4-846a-4f7f-8a14-02109274fd58-edge.webp",
+        "sha256": "cd4fce65f3718d275068f9a0af5ae7fd972b75fedca1977a002ec16667de3535",
+        "width": 992,
+        "height": 488,
+        "bytes": 158092
+      },
+      {
+        "mode": "shape",
+        "path": "7e7c33d4-846a-4f7f-8a14-02109274fd58-shape.webp",
+        "sha256": "e3496a4d585973fa2bbb60940dec3780e4843600f4c50a0dfadfadf7c9f8ba53",
+        "width": 992,
+        "height": 491,
+        "bytes": 154686
+      },
+      {
+        "mode": "full",
+        "path": "7e7c33d4-846a-4f7f-8a14-02109274fd58-full.webp",
+        "sha256": "ea7f2164956673fc265f24b3b4a64a641d1f76eb718331d22111ce72729a4a06",
+        "width": 992,
+        "height": 491,
+        "bytes": 155792
+      }
+    ]
+  },
+  {
+    "id": "5903ab54-dc5e-4b2c-81cc-39b9d087be7c",
+    "name": "nescafe (r) 40g classic",
+    "packSize": "40g",
+    "barcode": "4800361430616",
+    "source": "https://images.openfoodfacts.org/images/products/480/036/143/0616/front_en.6.400.jpg",
+    "actualSource": "https://images.openfoodfacts.org/images/products/480/036/143/0616/front_en.6.400.jpg",
+    "sourceEvidence": "",
+    "originalWidth": 317,
+    "originalHeight": 400,
+    "originalSha256": "6f4c435e8d6517999a55187d18c4a74c74226b6c974cbc60f08d5332c49e336e",
+    "status": "not-replaced",
+    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "foregroundCoverage": 0.1811,
+    "reason": "Visual review: retain original pending better packaging or silhouette evidence",
+    "number": 133,
+    "alternate": "",
+    "candidates": [
+      {
+        "mode": "edge",
+        "path": "5903ab54-dc5e-4b2c-81cc-39b9d087be7c-edge.webp",
+        "sha256": "f7f76e9b05ed1b33ac01f62f7f97d730525338aff3855acad9d164fea3364eab",
+        "width": 802,
+        "height": 992,
+        "bytes": 129772
+      },
+      {
+        "mode": "shape",
+        "path": "5903ab54-dc5e-4b2c-81cc-39b9d087be7c-shape.webp",
+        "sha256": "9da5d05ef92dcbd86251db3b6de5b33690a5b3dd2ece25faf6e90258a5e0e683",
+        "width": 992,
+        "height": 587,
+        "bytes": 94722
+      },
+      {
+        "mode": "full",
+        "path": "5903ab54-dc5e-4b2c-81cc-39b9d087be7c-full.webp",
+        "sha256": "11ff924ccd0f50304fee1dbd64affd9a9a8ab6e1e93159bea03188452e6b72a4",
+        "width": 966,
+        "height": 992,
+        "bytes": 161770
+      }
+    ]
+  },
+  {
+    "id": "0dc94676-a523-4900-9c5f-7863824f4327",
+    "name": "Nescafe Classic",
+    "packSize": "80g",
+    "barcode": "4800361393683",
+    "source": "https://cdn.store-assets.com/s/377840/i/56660551.jpeg",
+    "actualSource": "https://cdn.store-assets.com/s/377840/i/56660551.jpeg",
+    "sourceEvidence": "",
+    "originalWidth": 850,
+    "originalHeight": 850,
+    "originalSha256": "4185c67df33c640c1f95acd25c36835cf07645cf2c5dbc753e153fa8263e321e",
+    "status": "not-replaced",
+    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "foregroundCoverage": 0.3226,
+    "reason": "Visual review: retain original pending better packaging or silhouette evidence",
+    "number": 134,
+    "alternate": "",
+    "candidates": [
+      {
+        "mode": "edge",
+        "path": "0dc94676-a523-4900-9c5f-7863824f4327-edge.webp",
+        "sha256": "f653d0c4baefed0e618a9582703b387054e49ebd09b3130e6442830b55ce9cee",
+        "width": 777,
+        "height": 992,
+        "bytes": 125624
+      },
+      {
+        "mode": "shape",
+        "path": "0dc94676-a523-4900-9c5f-7863824f4327-shape.webp",
+        "sha256": "cdc40ca3eb1a8298d8268125a3741d8189f00e9b2b397bd8368719ea6a5726de",
+        "width": 779,
+        "height": 992,
+        "bytes": 122920
+      },
+      {
+        "mode": "full",
+        "path": "0dc94676-a523-4900-9c5f-7863824f4327-full.webp",
+        "sha256": "bc3431004d60a7f7b47ba64e189d11bba668ef800a95efecbd2a3c6344eb0d05",
+        "width": 777,
+        "height": 992,
+        "bytes": 124380
+      }
+    ]
+  },
+  {
+    "id": "7af26b05-6c5e-47aa-b048-7023e7b281ad",
+    "name": "nescafe twin (bwn) creamy latte 40g",
+    "packSize": "40g",
+    "barcode": "4800361413992",
+    "source": "https://images.openfoodfacts.org/images/products/480/036/141/3992/front_en.22.400.jpg",
+    "actualSource": "https://images.openfoodfacts.org/images/products/480/036/141/3992/front_en.22.400.jpg",
+    "sourceEvidence": "",
+    "originalWidth": 400,
+    "originalHeight": 369,
+    "originalSha256": "6418eeab5592f6769161371e7e4078616a2b6e996b3dd7d55a9a19bdcf0767f5",
+    "status": "not-replaced",
+    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "foregroundCoverage": 0.2553,
+    "reason": "Visual review: retain original pending better packaging or silhouette evidence",
+    "number": 136,
+    "alternate": "",
+    "candidates": [
+      {
+        "mode": "edge",
+        "path": "7af26b05-6c5e-47aa-b048-7023e7b281ad-edge.webp",
+        "sha256": "33e76f36f03b64bdbc812ba00ec6199497f359eaa85e4aa3ea9a0d699e359669",
+        "width": 992,
+        "height": 918,
+        "bytes": 108994
+      },
+      {
+        "mode": "shape",
+        "path": "7af26b05-6c5e-47aa-b048-7023e7b281ad-shape.webp",
+        "sha256": "152739f63b0fd7c4f52cb42a9142749b72f07eac0dbfb2bcb57b5e69c57edd03",
+        "width": 992,
+        "height": 982,
+        "bytes": 117176
+      },
+      {
+        "mode": "full",
+        "path": "7af26b05-6c5e-47aa-b048-7023e7b281ad-full.webp",
+        "sha256": "33e76f36f03b64bdbc812ba00ec6199497f359eaa85e4aa3ea9a0d699e359669",
+        "width": 992,
+        "height": 918,
+        "bytes": 108994
+      }
+    ]
+  },
+  {
+    "id": "454e3289-a214-42b5-bb1f-93aeeba17fa1",
+    "name": "piattos (b) 45g cheese",
+    "packSize": "45 g",
+    "barcode": "4800016644801",
+    "source": "https://images.openfoodfacts.org/images/products/480/001/664/4801/front_en.56.400.jpg",
+    "actualSource": "https://images.openfoodfacts.org/images/products/480/001/664/4801/front_en.56.400.jpg",
+    "sourceEvidence": "",
+    "originalWidth": 398,
+    "originalHeight": 400,
+    "originalSha256": "c9d2e4e4662898e50b6e0bae7327070ad52a282503a7e08cc660a834a1e817e7",
+    "status": "not-replaced",
+    "reason": "uncertain corners",
+    "number": 142,
+    "alternate": "",
+    "candidates": [
+      {
+        "mode": "edge",
+        "path": "454e3289-a214-42b5-bb1f-93aeeba17fa1-edge.webp",
+        "sha256": "99cb162efd2b551ae1857cbea4746c09ebf282e3a25adb5eae9e6bdd6ab6a2dd",
+        "width": 990,
+        "height": 992,
+        "bytes": 188392
+      },
+      {
+        "mode": "shape",
+        "path": "454e3289-a214-42b5-bb1f-93aeeba17fa1-shape.webp",
+        "sha256": "648330fe5ae7aff76a01b1a919ad0c9d58c7683efcc5a479d09b163c76a245a4",
+        "width": 992,
+        "height": 819,
+        "bytes": 138502
+      },
+      {
+        "mode": "full",
+        "path": "454e3289-a214-42b5-bb1f-93aeeba17fa1-full.webp",
+        "sha256": "dd42868f7719834a28693368e515211da08739e5dcdf0ddeb3237b6b7cc933ea",
+        "width": 992,
+        "height": 821,
+        "bytes": 157950
+      }
+    ]
+  },
+  {
+    "id": "27f01ca9-4c14-4b2c-99f1-28290edeea70",
+    "name": "prawn crackers (o) 24g sweet & extra hot",
+    "packSize": "24g",
+    "barcode": "4800194104951",
+    "source": "https://images.openfoodfacts.org/images/products/480/019/410/4951/front_en.9.400.jpg",
+    "actualSource": "https://media.staluciagrocers.com/products/4800194104951-86LGpw7ZGnWBHq7xJSJbWSqG92Z0Z7.jpg",
+    "sourceEvidence": "https://staluciagrocers.com/products/oishi-prawn-crackers-sweet--extra-hot-flavor-24g",
+    "originalWidth": 912,
+    "originalHeight": 750,
+    "originalSha256": "b4124b1f468e92b5bbbdfd221edc420bc4f4dfb6ceb501582d85da89f84bc544",
+    "status": "not-replaced",
+    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "foregroundCoverage": 0.6433,
+    "reason": "Visual review: retain original pending better packaging or silhouette evidence",
+    "number": 144,
+    "alternate": "https://staluciagrocers.com/products/oishi-prawn-crackers-sweet--extra-hot-flavor-24g",
+    "candidates": [
+      {
+        "mode": "edge",
+        "path": "27f01ca9-4c14-4b2c-99f1-28290edeea70-edge.webp",
+        "sha256": "55aadcc04de07e08566c28aae0ff22bfdc5ffadead5db9734941c8358b9127da",
+        "width": 855,
+        "height": 992,
+        "bytes": 223336
+      },
+      {
+        "mode": "shape",
+        "path": "27f01ca9-4c14-4b2c-99f1-28290edeea70-shape.webp",
+        "sha256": "19d70e7b0de9da1f1fa53d0d66ebae81ff247d3aaab9d2965b888750063d5a41",
+        "width": 857,
+        "height": 992,
+        "bytes": 202386
+      },
+      {
+        "mode": "full",
+        "path": "27f01ca9-4c14-4b2c-99f1-28290edeea70-full.webp",
+        "sha256": "8acc49ed211f339a411784fecca42b18248d44f4d8a8bcfb160597ca34c6aeb2",
+        "width": 858,
+        "height": 992,
+        "bytes": 218588
+      }
+    ]
+  },
+  {
+    "id": "b401f5c8-20b3-4c9a-8399-a4373fa9b56d",
+    "name": "Quickchow instant noodles Beef Flavor",
+    "packSize": "55g",
+    "barcode": "4804888889025",
+    "source": "https://images.openfoodfacts.org/images/products/480/488/888/9025/front_en.6.400.jpg",
+    "actualSource": "https://images.openfoodfacts.org/images/products/480/488/888/9025/front_en.6.400.jpg",
+    "sourceEvidence": "",
+    "originalWidth": 400,
+    "originalHeight": 283,
+    "originalSha256": "48325be8b5e7c9d58414659f514abdd980acc3d79e1f358d294f2fdb1610a1ae",
+    "status": "not-replaced",
+    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "foregroundCoverage": 0.6667,
+    "reason": "Visual review: retain original pending better packaging or silhouette evidence",
+    "number": 146,
+    "alternate": "",
+    "candidates": [
+      {
+        "mode": "edge",
+        "path": "b401f5c8-20b3-4c9a-8399-a4373fa9b56d-edge.webp",
+        "sha256": "cd5b192b622073c7b01014f2dddbd79a9140afb7420a46d74c531bd60f7c4112",
+        "width": 992,
+        "height": 689,
+        "bytes": 158704
+      },
+      {
+        "mode": "shape",
+        "path": "b401f5c8-20b3-4c9a-8399-a4373fa9b56d-shape.webp",
+        "sha256": "b9fc01bbdc3dd8c1a920c67b54637dda7e8728b07bfd098f6e2ea25e7678409a",
+        "width": 992,
+        "height": 682,
+        "bytes": 148626
+      },
+      {
+        "mode": "full",
+        "path": "b401f5c8-20b3-4c9a-8399-a4373fa9b56d-full.webp",
+        "sha256": "42818c6f30280d41677ad4f2135d2f2fc6f3bf77414cf27166a5cd6fc5fafb8a",
+        "width": 992,
+        "height": 682,
+        "bytes": 163668
+      }
+    ]
+  },
+  {
+    "id": "a2034327-037f-42ac-9de0-bd35ba50d3f2",
+    "name": "Samyang cheese buldak spicy ramen",
+    "packSize": "140g",
+    "barcode": "8801073113312",
+    "source": "https://cdn.buldak.com/images/1768192582319-ae-buldak-cheese-pouch-relaunch-0109.png?w=1080&q=80&fit=contain",
+    "actualSource": "https://cdn.buldak.com/images/1768192582319-ae-buldak-cheese-pouch-relaunch-0109.png?w=1080&q=80&fit=contain",
+    "sourceEvidence": "",
+    "originalWidth": 1080,
+    "originalHeight": 845,
+    "originalSha256": "aecd3f4c65895aff88a2a74b243358a7da0e4a6b9514cea91cd9afc6ca2303b2",
+    "status": "not-replaced",
+    "reason": "model disagrees with source transparency",
+    "number": 151,
+    "alternate": "",
+    "candidates": [
+      {
+        "mode": "edge",
+        "path": "a2034327-037f-42ac-9de0-bd35ba50d3f2-edge.webp",
+        "sha256": "9c91ce424ade3355263daee11947403f080a34a5c38ff0b2ae4c7d020648718a",
+        "width": 992,
+        "height": 783,
+        "bytes": 196578
+      },
+      {
+        "mode": "shape",
+        "path": "a2034327-037f-42ac-9de0-bd35ba50d3f2-shape.webp",
+        "sha256": "9c91ce424ade3355263daee11947403f080a34a5c38ff0b2ae4c7d020648718a",
+        "width": 992,
+        "height": 783,
+        "bytes": 196578
+      },
+      {
+        "mode": "full",
+        "path": "a2034327-037f-42ac-9de0-bd35ba50d3f2-full.webp",
+        "sha256": "9c91ce424ade3355263daee11947403f080a34a5c38ff0b2ae4c7d020648718a",
+        "width": 992,
+        "height": 783,
+        "bytes": 196578
+      }
+    ]
+  },
+  {
+    "id": "8a6fa6ba-675e-4444-9442-6a1289ffb62a",
+    "name": "Selecta Birthday 3-in-1 Ice Cream",
+    "packSize": "1L",
+    "barcode": null,
+    "source": "https://assets.unileversolutions.com/v1/131338783.png",
+    "actualSource": "https://assets.unileversolutions.com/v1/131338783.png",
+    "sourceEvidence": "",
+    "originalWidth": 2880,
+    "originalHeight": 2880,
+    "originalSha256": "ab59eb41c5b65f905a028cc1422f5fcd99abb049b4fb5733c3391976b00a8c7d",
+    "status": "not-replaced",
+    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "foregroundCoverage": 0.4176,
+    "reason": "Visual review: retain original pending better packaging or silhouette evidence",
+    "number": 152,
+    "alternate": "",
+    "candidates": [
+      {
+        "mode": "edge",
+        "path": "8a6fa6ba-675e-4444-9442-6a1289ffb62a-edge.webp",
+        "sha256": "ce57307b7f5ca5503441670ccb390b72aa26613869a3d94f075c6cf88fbb1603",
+        "width": 992,
+        "height": 772,
+        "bytes": 171050
+      },
+      {
+        "mode": "shape",
+        "path": "8a6fa6ba-675e-4444-9442-6a1289ffb62a-shape.webp",
+        "sha256": "32fdcca7ea4cb9601637e13bdea0171c530c52b2c780e938ee273cb41bfb65b3",
+        "width": 992,
+        "height": 773,
+        "bytes": 167666
+      },
+      {
+        "mode": "full",
+        "path": "8a6fa6ba-675e-4444-9442-6a1289ffb62a-full.webp",
+        "sha256": "f11f905969a0f3db9e8accd152bd55d36f20a5cac6db3a980a480e4b86856fc7",
+        "width": 992,
+        "height": 772,
+        "bytes": 167396
+      }
+    ]
+  },
+  {
+    "id": "7040d38e-c2f6-47fa-ac3c-ffe254bf641d",
+    "name": "SILVER SWAN SUKANG PUTI 350ML",
+    "packSize": "350ml",
+    "barcode": "4800344004414",
+    "source": "https://store.iloilosupermart.com/wp-content/uploads/2020/05/12-2.png",
+    "actualSource": "https://store.iloilosupermart.com/wp-content/uploads/2020/05/12-2.png",
+    "sourceEvidence": "",
+    "originalWidth": 1244,
+    "originalHeight": 1551,
+    "originalSha256": "584aef65a5df3b5b6e28c9de6257cddd0ef93c7079c620255fcc5d64b504e144",
+    "status": "not-replaced",
+    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "foregroundCoverage": 0.2354,
+    "reason": "Visual review: retain original pending better packaging or silhouette evidence",
+    "number": 155,
+    "alternate": "",
+    "candidates": [
+      {
+        "mode": "edge",
+        "path": "7040d38e-c2f6-47fa-ac3c-ffe254bf641d-edge.webp",
+        "sha256": "73fadf725884ad9bb07d5b7056418aee3f97f66af159f4944bf28574a17acad8",
+        "width": 377,
+        "height": 992,
+        "bytes": 89790
+      },
+      {
+        "mode": "shape",
+        "path": "7040d38e-c2f6-47fa-ac3c-ffe254bf641d-shape.webp",
+        "sha256": "ba4b14193bb4143c87d282a1ed6d05a016f3a1a6e544065f0946821bb66acfeb",
+        "width": 350,
+        "height": 992,
+        "bytes": 77082
+      },
+      {
+        "mode": "full",
+        "path": "7040d38e-c2f6-47fa-ac3c-ffe254bf641d-full.webp",
+        "sha256": "97005c08c06f0f54c204f0d4280050e7eb15ca9148f94be0810281dcf8144731",
+        "width": 348,
+        "height": 992,
+        "bytes": 81340
+      }
+    ]
+  },
+  {
+    "id": "b1451eb9-16bc-4576-819e-2bbbb3c16524",
+    "name": "Tang Orange Powdered Juice 19g",
+    "packSize": "19 g",
+    "barcode": "7622300559991",
+    "source": "https://store.iloilosupermart.com/wp-content/uploads/2020/05/3e180a489ad7aa8b024449e2fcca8a79.jpg",
+    "actualSource": "https://store.iloilosupermart.com/wp-content/uploads/2020/05/3e180a489ad7aa8b024449e2fcca8a79.jpg",
+    "sourceEvidence": "",
+    "originalWidth": 1024,
+    "originalHeight": 1024,
+    "originalSha256": "4bcb12318d4375721b016fc76250e5320cb492896272b43334d4248fa00f05ed",
+    "status": "not-replaced",
+    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "foregroundCoverage": 0.5332,
+    "reason": "Visual review: retain original pending better packaging or silhouette evidence",
+    "number": 161,
+    "alternate": "",
+    "candidates": [
+      {
+        "mode": "edge",
+        "path": "b1451eb9-16bc-4576-819e-2bbbb3c16524-edge.webp",
+        "sha256": "40df13403a4d1c6dd181f3be37ae8c2b475629eaa7a98e9ca1ce2f97f51cff7e",
+        "width": 992,
+        "height": 933,
+        "bytes": 198368
+      },
+      {
+        "mode": "shape",
+        "path": "b1451eb9-16bc-4576-819e-2bbbb3c16524-shape.webp",
+        "sha256": "9ecbc11d4812e5723522b9e546b5413c379b65c967dd934bb1b0bfbdb92f6e51",
+        "width": 992,
+        "height": 932,
+        "bytes": 184344
+      },
+      {
+        "mode": "full",
+        "path": "b1451eb9-16bc-4576-819e-2bbbb3c16524-full.webp",
+        "sha256": "eded5f1b25dd106a7e198c8e26149a55b7eb5760c9e2b27fe46d8ced13174833",
+        "width": 992,
+        "height": 934,
+        "bytes": 184858
+      }
+    ]
+  }
+]
