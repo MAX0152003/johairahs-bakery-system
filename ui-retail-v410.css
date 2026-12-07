@@ -962,3 +962,9 @@
  :root[data-j450-theme] body #editExistingProduct.j362-manager #j360ZoomPhoto{width:64px!important;height:64px!important;min-width:64px!important;max-width:64px!important;min-height:64px!important;max-height:64px!important}
  :root[data-j450-theme] body #editExistingProduct.j362-manager .product-manager-head{padding:4px 12px!important}
 }
+
+:root[data-j450-theme] .j540-media-status{color:var(--j454-muted);font-size:12px;line-height:1.45;margin:0 0 10px;padding:7px 2px;border-bottom:1px solid var(--retail-line);background:transparent}
+:root[data-j450-theme] .j540-media-status summary{cursor:pointer;color:var(--j454-muted);font-weight:600;min-height:32px;display:flex;align-items:center;gap:8px;overflow-wrap:anywhere}
+:root[data-j450-theme] .j540-media-status summary:before{content:'›';font-size:18px;color:var(--j454-price)}
+:root[data-j450-theme] .j540-media-status[open] summary:before{transform:rotate(90deg)}
+:root[data-j450-theme] .j540-media-status .media-issue{padding:7px 0;border-top:1px solid var(--retail-line);overflow-wrap:anywhere}

@@ -102,6 +102,7 @@ const assets=[
   "package-preview-v364.mjs",
   "photo-analyzer-v196.mjs",
   "photo-lifecycle.mjs",
+  "photo-cloud-backup.mjs",
   "photo-finder-v210.mjs",
   "photo-recovery-v70.css",
   "premium-workspace-v450.mjs",

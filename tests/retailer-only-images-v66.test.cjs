@@ -44,7 +44,7 @@ test('Buyer and supplier details remain unchanged by retailer photo improvements
 });
 test('Owner-uploaded and existing photos remain visible while the catalog flags legacy sources for improvement',()=>{
  const app=read('app.js'),approval=read('staff-estimate-approval.js');
- assert.match(app,/const displayCatalogPhotoUrl = value => safeReferenceUrl\(value\)/);assert.match(app,/const photoNeedsRetailer = product => !product\?\.image_url \|\| deprecatedFactsPhoto\(product.image_url\)/);
+ assert.match(app,/const displayCatalogPhotoUrl = value => safeReferenceUrl\(value\)/);assert.match(app,/const photoNeedsRetailer = product => !product\?\.image_url \|\| \(!photoJournal.get/);assert.match(app,/deprecatedFactsPhoto\(product.image_url\)/);
  assert.match(app,/resolveImageLink\(imageUrl\)/);
  assert.match(app,/function discoveryPhoto[\s\S]*displayCatalogPhotoUrl/);
  assert.match(approval,/trustedStaffPhoto/);

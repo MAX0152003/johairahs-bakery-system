@@ -14,6 +14,7 @@ const premiumBriefMarkup=()=>'<section class="j450-brief">Today at the store</se
 import {gcashPage} from '/gcash-v103.js';
 import {canonicalPack} from '/product-tools.js';
 import {recordedPackConflict} from '/catalog-media-v169.mjs';
+import {photoDB,photoKey,photoLocalUrl,readLocalPreview,repairDue} from '/photo-lifecycle.mjs';
 import {motionAllowed,visualMotion} from '/ui-motion-v310.mjs';
 import {bindReceiptLogFilters,bindPhotoZoom,bindRetailValidation,bindProductContext} from '/retail-interactions-v410.mjs';
 const html=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),peso=n=>'₱'+Number(n).toFixed(2),uiIcon=()=>'<span aria-hidden="true">◈</span>';
@@ -39,6 +40,9 @@ async function checkProductDialogs(theme){
 }
 
 try{
+ const source='https://example.invalid/stable-photo.png',account='isolated-browser-fixture',key=photoKey(account,source),cache=await caches.open('jhb-test-durable-media'),width=new URL(location.href).searchParams.get('width');
+ if(width==='360'){const canvas=document.createElement('canvas');canvas.width=canvas.height=32;const ctx=canvas.getContext('2d');ctx.fillStyle='red';ctx.fillRect(8,8,16,16);const blob=await new Promise(ok=>canvas.toBlob(ok,'image/png'));await photoDB.saveOriginal(key,blob);await photoDB.saveFallback(key,blob);await photoDB.put({key,account,source,status:'ready',kind:'transparent',at:Date.now()});await cache.put(photoLocalUrl(source,location.origin),new Response(blob,{headers:{'Content-Type':'image/png','X-JHB-Photo-Integrity':'v523-source-preserved'}}))}
+ const persisted=(await photoDB.list(account)).find(r=>r.key===key);check(persisted?.status==='ready'&&!repairDue(persisted),'Persisted image lifecycle lost');const original=await photoDB.original(key),fallback=await photoDB.fallback(key),cached=await readLocalPreview(cache,source,location.origin);check(original?.size>0&&fallback?.size===original.size&&cached&&(await cached.blob()).size===original.size,'Original/processed cache lost across navigation');
  for(const [name,render,required] of [['lookup',lookupPage,['#scanInput','#cameraScan','.j410-staff-actions']],['checkout',checkoutPage,['#checkoutForm','.j410-cart-total','[data-cartplus]']],['admin',adminDashboard,['.j410-health','.j311-launch-grid']],['dashboard',ownerDashboard,['.j410-owner-home','.j311-finance-hero']],['gcash',()=>gcashPage(true),['#gcVerify','#gcCamera','#gcUpload','[data-gc-tab="history"]']]]){
   state.profile.role=['admin','dashboard','gcash'].includes(name)?'owner':'staff';shell.dataset.screen=name;host.innerHTML=render();await frame();
   for(const selector of required)check(q(selector),name+' missing '+selector);
