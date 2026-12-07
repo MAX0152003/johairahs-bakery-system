@@ -28,3 +28,9 @@
 @media(min-width:900px){.jhb-ui .catalog-owner-page .jhb-catalog-list .owner-product-grid[data-catalog-full]{grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))!important}}
 .gc-auto-preview{margin:8px 0 12px;border:1px solid var(--outline);border-radius:10px;padding:8px 10px;color:var(--coffee);font-size:12px}
 .gc-auto-preview[hidden]{display:none!important}.gc-auto-preview summary{cursor:pointer}.gc-auto-preview canvas{display:block;max-width:100%;max-height:340px;width:auto;height:auto;margin:8px auto 0;border-radius:6px}
+
+/* Receipt capture follows the same light scanner theme. */
+.jhb-receipt-camera{background:#fff!important;color:var(--coffee)!important;border:1px solid var(--outline)!important;border-radius:16px!important}
+.jhb-receipt-camera .jhb-capture-head .btn,.jhb-receipt-camera [data-upload]{background:#f7f4ee!important;color:var(--coffee)!important;border:1px solid var(--outline)!important}
+.jhb-receipt-camera p{color:var(--muted)!important}
+.jhb-receipt-camera [data-capture]{border-radius:10px!important;min-width:110px!important;min-height:44px!important;background:var(--green)!important;color:#fff!important}
