@@ -74,7 +74,7 @@ export function rememberPublicResults(query,id,data){
  try{store.setItem(key(id),JSON.stringify(next.slice(0,maxQueries)));return true}catch{return false}
 }
 let lastWarmKey='',lastWarmAt=0;
-export async function precacheProductImages(products=[],photos=[],db=null){
+export async function precacheProductImages(products=[],photos=[],db=null,{force=false}={}){
  if(typeof navigator==='undefined'||!navigator.serviceWorker?.controller||!navigator.onLine||navigator.connection?.saveData)return;
  try{const space=await navigator.storage?.estimate?.();if(space?.quota&&((space.usage||0)/space.quota>.85||space.quota-(space.usage||0)<32*1024*1024))return;}catch{}
  const urls=new Set();
@@ -86,6 +86,6 @@ export async function precacheProductImages(products=[],photos=[],db=null){
  if(db)for(const item of photos.slice(0,500))if(item.storage_path)
   try{urls.add(db.storage.from('catalog-product-photos').getPublicUrl(item.storage_path).data.publicUrl)}catch{}
  if(!urls.size)return;
- const list=[...urls].slice(0,600),key=list.slice().sort().join('\n');if(key===lastWarmKey&&Date.now()-lastWarmAt<2*60*1000)return;lastWarmKey=key;lastWarmAt=Date.now();
+ const list=[...urls].slice(0,600),key=list.slice().sort().join('\n');if(!force&&key===lastWarmKey)return;lastWarmKey=key;lastWarmAt=Date.now();
  try{navigator.serviceWorker.controller?.postMessage({type:'JHB_CACHE_CATALOG_IMAGES_V68',urls:list});}catch{}
 }
