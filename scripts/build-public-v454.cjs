@@ -9,6 +9,7 @@ const assets=[
   "advanced-ai-ui-v205.mjs",
   "advanced-ai-v205.css",
   "advanced-ai-worker-v205.mjs",
+  "catalog-trimap-v567.mjs",
   "ai-client-v235.mjs",
   "ai-workforce-ui.css",
   "ai-workforce-ui.js",

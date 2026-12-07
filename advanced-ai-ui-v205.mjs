@@ -10,7 +10,7 @@ export function stopAdvancedAI(){active?.cancel?.()}
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e};
 const button=(text,handler)=>{const b=el('button',text,'btn outline small');b.type='button';b.onclick=handler;return b};
 function workerJob(payload,progress,signal){
- return new Promise((resolve,reject)=>{const w=new Worker('/advanced-ai-worker-v205.mjs?v=290',{type:'module'});let done=false;
+ return new Promise((resolve,reject)=>{const w=new Worker('/advanced-ai-worker-v205.mjs?v=56700',{type:'module'});let done=false;
   const finish=(error,value)=>{if(done)return;done=true;clearTimeout(timer);signal.removeEventListener('abort',cancel);w.terminate();error?reject(error):resolve(value)};
   const cancel=()=>finish(Error('Analysis canceled'));const timer=setTimeout(()=>finish(Error('Model download or analysis timed out')),150000);
   signal.addEventListener('abort',cancel,{once:true});if(signal.aborted){cancel();return}
@@ -40,7 +40,7 @@ const attempted=new Map();
 function photoKey(file){if(!photoKeys.has(file))photoKeys.set(file,++photoSeq);return photoKeys.get(file)}
 function deviceAllows(engine){
  if(typeof navigator==='undefined'||navigator.connection?.saveData)return false;
- if(!navigator.onLine){try{if(!['text','vision','segment','birefnet','mobilenet'].includes(engine)||localStorage.getItem('jhb-ai-ready-'+engine)!=='1')return false;}catch{return false;}}
+ if(!navigator.onLine){try{if(!['text','vision','segment','catalog-refine','birefnet','mobilenet'].includes(engine)||localStorage.getItem('jhb-ai-ready-'+engine)!=='1')return false;}catch{return false;}}
  if(engine==='upscale'&&((navigator.deviceMemory||0)<4||/iPhone|iPad|Android/i.test(navigator.userAgent||'')))return false;
  if(engine==='vision'&&((navigator.deviceMemory||0)<4||/iPhone|iPad|Android/i.test(navigator.userAgent||'')))return false;
  return true;
@@ -138,19 +138,19 @@ export async function automaticCatalogImage(file,identity){
 
 // Catalog repair is display-only. The source remains unchanged; callers must
 // independently validate the final pixels and the actual package identity.
-export async function repairCatalogNeural(file,identity,current=()=>true){
+export async function repairCatalogNeural(file,identity,current=()=>true,{solid=false,accept=async()=>true}={}){
  if(!validImage(file)||!current()||!deviceAllows('segment')||document.hidden)return null;
  const key=String(identity||photoKey(file)).slice(0,1200);
- const first=await modelJob('catalog-repair-u2net|'+key,{engine:'segment',file,candidates:[],automatic:true});
- if(!current())return null;if(first?.blob)return {blob:first.blob,engine:'U2-Net'};
+ const attempt=async(engine,label)=>{if(!current()||!deviceAllows(engine))return null;const r=await modelJob('catalog-repair-v567|'+engine+'|'+key,{engine,file,candidates:[],automatic:true,solid});if(!current()||!r?.blob||!await accept(r.blob))return null;return {blob:r.blob,engine:r.engine||label}};
+ const refined=await attempt('catalog-refine','U2-Net + trimap');if(refined)return refined;
+ const plain=await attempt('segment','U2-Net');if(plain)return plain;
  if((navigator.deviceMemory||0)<8||!navigator.onLine||/iPhone|iPad|Android/i.test(navigator.userAgent||''))return null;
  try{const s=await navigator.storage?.estimate?.();if(!s||s.quota-s.usage<700000000)return null}catch{return null}
- const second=await modelJob('catalog-repair-birefnet|'+key,{engine:'birefnet',file,candidates:[],automatic:true});
- return current()&&second?.blob?{blob:second.blob,engine:'BiRefNet'}:null;
+ return attempt('birefnet','BiRefNet');
 }
 export function clearAIWork(){clearPhotoFingerprints();active?.cancel?.();attempted.clear();jobs.clear();}
 export function aiHealthMarkup(){
  let stats={};try{stats=JSON.parse(localStorage.getItem('jhb-ai-health-v206')||'{}')||{}}catch{}
- const labels={upscale:'Swin2SR',ocr:'PaddleOCR',cv:'OpenCV',segment:'U²-Net',birefnet:'BiRefNet',text:'MiniLM',vision:'CLIP',mobilenet:'MobileNet V4',lexical:'Local fuzzy search',photoMatch:'Cached photo matching'};
+ const labels={upscale:'Swin2SR',ocr:'PaddleOCR',cv:'OpenCV',segment:'U²-Net','catalog-refine':'U²-Net + OpenCV refinement',birefnet:'BiRefNet',text:'MiniLM',vision:'CLIP',mobilenet:'MobileNet V4',lexical:'Local fuzzy search',photoMatch:'Cached photo matching'};
  return '<section class="panel"><div class="sectiontop"><h2>AI engine health</h2><span class="tag">This device</span></div><div class="stack">'+Object.entries(labels).map(([k,label])=>{const x=stats[k]||{},ok=Math.max(0,Math.floor(Number(x.ok)||0)),failed=Math.max(0,Math.floor(Number(x.failed)||0));return '<div class="subtle"><b>'+label+'</b> · '+ok+' completed · '+failed+' fallback/errors'+(!ok&&!failed?' · Not used yet':'')+'</div>'}).join('')+'</div><small class="muted">Automatic local processing. Cloud suggestions require separately configured no-billing provider accounts.</small></section>';
 }

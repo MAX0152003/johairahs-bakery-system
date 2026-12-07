@@ -32,7 +32,7 @@ import {initAppearance,appearanceMarkup,bindAppearance,enterPage,animateProductD
 import {parseCatalogIntent,matchesPrice,unitMargin,recordedSalesDays,horizontalGesture} from './spatial-core-v360.mjs?v=360';
 initAppearance();installPremiumAppearance();installVisualFeedback();installGalleryMotion();installGenerationMotion();
 import {reconciliationPairs,possibleExisting,selectMergeOrder,knownPackBarcode,barcodePackConflict} from './catalog-reconcile-v260.mjs';
-import {mountAdvancedAI,automaticCatalogImage,neuralProductUpscale,aiHealthMarkup,clearAIWork,automaticReceiptOCR,repairCatalogNeural} from './advanced-ai-ui-v205.mjs?v=56600';
+import {mountAdvancedAI,automaticCatalogImage,neuralProductUpscale,aiHealthMarkup,clearAIWork,automaticReceiptOCR,repairCatalogNeural} from './advanced-ai-ui-v205.mjs?v=56700';
 import {similarProducts,cacheAudit,catalogExport,validateCatalogExport,stockAttention} from './roadmap-operations-v195.mjs';
 import {rememberOfflineAccount,forgetOfflineAccount,offlineAccount,rememberOfflinePage,offlinePage,clearReceiptSnapshot,warmReceiptSnapshot} from './offline-resilience-v184.mjs?v=49000';
 import {listGCashDrafts} from './offline-gcash-v134.mjs';
@@ -1420,9 +1420,10 @@ async function tryRemoteProductCutout(ref,panel,{revalidate=false}={}){
   if(geminiAllowed&&qcActive()){const response=await qcGemini(original,account,qcActive,'white',expectedLabel);providerStatus=response?.status||'unavailable';sourceReview=response?.result||null;if(qcSourceSafe(sourceReview))region=await cropCatalogRegion(original,sourceReview);}
   if(!qcActive())return;
   let result=original?await prepareProtectedCatalogPhoto(region||original,{sensitive}):null,engine='source-pixel';
-  if(isCatalog&&qcActive()&&qcSourceSafe(sourceReview)&&(!result||await photoBlobAlphaKind(result)!=='transparent'||(await inspectCatalogCandidate(result)).length)){
-   const repaired=await repairCatalogNeural(region||original,url+'|'+expectedLabel,qcActive);
-   if(repaired?.blob&&await validCutoutBlob(repaired.blob)&&!(await inspectCatalogCandidate(repaired.blob)).length){result=repaired.blob;engine=repaired.engine;}
+  if(isCatalog&&original&&qcActive()&&sourceReview?.identity!=='mismatch'&&(!result||await photoBlobAlphaKind(result)!=='transparent'||(await inspectCatalogCandidate(result)).length||sourceReview?.issues?.includes('external-artwork'))){
+   const solid=!sensitive&&/\b(?:bar|sachet|pack|packet|powder|coffee|cracker|biscuit|noodle|seasoning|choco|diaper|soap|snack|box)\b/i.test(named)&&!/\b(?:water|clear|transparent|bottle|refill)\b/i.test(named);
+   const repaired=await repairCatalogNeural(region||original,url+'|'+expectedLabel,qcActive,{solid,accept:async blob=>Boolean(await validCutoutBlob(blob)&&await photoBlobAlphaKind(blob)==='transparent'&&!(await inspectCatalogCandidate(blob)).length)});
+   if(repaired?.blob&&qcActive()){result=repaired.blob;engine=repaired.engine;}
   }
   if(state.user?.id!==account||authRefreshVersion!==epoch)return;
   if(result&&await validCutoutBlob(result)){
@@ -1445,7 +1446,7 @@ async function tryRemoteProductCutout(ref,panel,{revalidate=false}={}){
   }else throw Error('Cutout not yet available');
  }catch(e){
   if(state.user?.id!==account||authRefreshVersion!==epoch||state.offline||!navigator.onLine)return;
-  const old=photoJournal.get(url),failure=failedPhotoRecord(old,Date.now(),String(e?.message||'Photo unavailable').slice(0,120));if(revalidate&&old?.kind){failure.kind=old.kind;failure.status='owner-review';failure.reason='Prior preview retained; original could not be revalidated';failure.nextAttempt=Date.now()+86400000;failure.pipeline=566;}
+  const prior=photoJournal.get(url),old=prior?.pipeline===566?prior:undefined,failure=failedPhotoRecord(old,Date.now(),String(e?.message||'Photo unavailable').slice(0,120));if(isCatalog)failure.pipeline=566;if(revalidate&&old?.kind){failure.kind=old.kind;failure.status='owner-review';failure.reason='Prior preview retained; original could not be revalidated';failure.nextAttempt=Date.now()+86400000;failure.pipeline=566;}
   cutoutRetryCount.set(url,failure.attempts);cutoutRetryAt.set(url,failure.nextAttempt??Infinity);
   await savePhotoRecord(account,url,failure,()=>state.user?.id===account&&authRefreshVersion===epoch);
  }finally{cutoutPending.delete(url)}
