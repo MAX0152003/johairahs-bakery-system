@@ -15,3 +15,5 @@ This release advances the roadmap without claiming unsupported completion. No fi
 - Battery/memory: resource cleanup and background throttling, physical battery measurements outstanding.
 - Physical device acceptance: /qa-v363.html, requires real device access.
 - Final audit: release candidate only until genuine assets, cross-device historical migration decision, actual user workflow and device acceptance are verified.
+
+V379 cross-browser matrix passed all three engines at five viewport sizes. V380 initial CI detected generated server image-engine drift after browser cleanup change; regenerated using the existing deterministic bundle generator rather than changing the test. The next CI run must independently confirm all tests.
