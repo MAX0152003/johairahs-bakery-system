@@ -18,7 +18,10 @@
     "bytes": 196794,
     "method": "Individually traced packaging silhouette, with source artwork retained",
     "foregroundCoverage": 0.3994,
-    "review": "Compared full-resolution output to original; preserved label details. White portions of actual packaging retained."
+    "review": "Compared full-resolution output to original; preserved label details. White portions of actual packaging retained.",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 1,
+    "ownerReviewVersion": 561
   },
   {
     "id": "4df68812-bbf1-42d8-b10a-26aa1b977f4f",
@@ -39,7 +42,10 @@
     "bytes": 102334,
     "method": "Individually traced packaging silhouette, with source artwork retained",
     "foregroundCoverage": 0.2699,
-    "review": "Compared full-resolution output to original; preserved label details. White portions of actual packaging retained."
+    "review": "Compared full-resolution output to original; preserved label details. White portions of actual packaging retained.",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 2,
+    "ownerReviewVersion": 561
   },
   {
     "id": "141b6987-5a71-482b-9006-a060efb44e28",
@@ -60,7 +66,10 @@
     "bytes": 141688,
     "method": "Individually traced packaging silhouette, with source artwork retained",
     "foregroundCoverage": 0.3613,
-    "review": "Compared full-resolution output to original; preserved label details. White portions of actual packaging retained."
+    "review": "Compared full-resolution output to original; preserved label details. White portions of actual packaging retained.",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 3,
+    "ownerReviewVersion": 561
   },
   {
     "id": "6bedea7a-4338-4984-b992-53b65b8d4d95",
@@ -82,7 +91,10 @@
     "height": 992,
     "bytes": 87090,
     "status": "asset-created",
-    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source.",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 4,
+    "ownerReviewVersion": 561
   },
   {
     "id": "ccc797f2-982e-4ac4-9f06-4cf6319ef28c",
@@ -104,7 +116,10 @@
     "height": 426,
     "bytes": 80740,
     "status": "asset-created",
-    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source.",
+    "ownerReview": "repair-requested",
+    "ownerReviewNumber": 5,
+    "ownerReviewVersion": 561
   },
   {
     "id": "5065ab2f-1569-4644-bf3c-6a6408947482",
@@ -125,7 +140,10 @@
     "bytes": 66634,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.2389,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 6,
+    "ownerReviewVersion": 561
   },
   {
     "id": "7d5f2469-0cc7-4b29-85fb-38a0eb940eaf",
@@ -162,7 +180,10 @@
     "bytes": 161678,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.4862,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 7,
+    "ownerReviewVersion": 561
   },
   {
     "id": "584d1908-ac10-42e0-ab39-3aca3a09a4e1",
@@ -183,7 +204,10 @@
     "bytes": 74824,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.2344,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 8,
+    "ownerReviewVersion": 561
   },
   {
     "id": "d882bef4-800d-482f-ab8e-c18d9a961608",
@@ -204,7 +228,10 @@
     "bytes": 108202,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.2633,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 9,
+    "ownerReviewVersion": 561
   },
   {
     "id": "66dab855-0fd3-49ab-b3f3-62328b781b11",
@@ -226,7 +253,10 @@
     "height": 809,
     "bytes": 162162,
     "status": "asset-created",
-    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source.",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 10,
+    "ownerReviewVersion": 561
   },
   {
     "id": "83cc52e6-50c2-4f42-b3e9-5ff5c0e6e720",
@@ -247,7 +277,10 @@
     "width": 992,
     "height": 783,
     "bytes": 210488,
-    "review": "Compared full-resolution output to original; preserved label details. White portions of actual packaging retained."
+    "review": "Compared full-resolution output to original; preserved label details. White portions of actual packaging retained.",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 11,
+    "ownerReviewVersion": 561
   },
   {
     "id": "ccc9ac0c-f0cc-4985-bb9a-eb5d1e6b540a",
@@ -300,7 +333,10 @@
     "bytes": 58360,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.2556,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 12,
+    "ownerReviewVersion": 561
   },
   {
     "id": "dfc82348-9ce2-4ff8-b674-68781fd6743d",
@@ -321,7 +357,10 @@
     "bytes": 165002,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.4943,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 13,
+    "ownerReviewVersion": 561
   },
   {
     "id": "2113f017-e7fa-46a2-9785-273b2885ec1f",
@@ -342,7 +381,10 @@
     "bytes": 78654,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.099,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 14,
+    "ownerReviewVersion": 561
   },
   {
     "id": "3afbfd93-01ec-425b-a9c4-be59a8ef8658",
@@ -396,7 +438,10 @@
     "height": 641,
     "bytes": 123952,
     "status": "asset-created",
-    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source.",
+    "ownerReview": "repair-requested",
+    "ownerReviewNumber": 15,
+    "ownerReviewVersion": 561
   },
   {
     "id": "9168121b-6292-4a30-accc-2234d6055a98",
@@ -417,7 +462,10 @@
     "bytes": 87218,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.2494,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 16,
+    "ownerReviewVersion": 561
   },
   {
     "id": "718fdf53-bff2-4dc3-a707-546fe07b5a2e",
@@ -438,7 +486,10 @@
     "bytes": 133244,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.3635,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 17,
+    "ownerReviewVersion": 561
   },
   {
     "id": "ac2362cf-bb4e-48a2-ad52-109b6f9ffea5",
@@ -459,7 +510,10 @@
     "bytes": 101150,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.2219,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 18,
+    "ownerReviewVersion": 561
   },
   {
     "id": "9b0718f5-82aa-4a63-9dc1-0b6144e18c39",
@@ -480,7 +534,10 @@
     "bytes": 63570,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.2456,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 19,
+    "ownerReviewVersion": 561
   },
   {
     "id": "757850bf-406e-4172-af0a-e46a8580c377",
@@ -502,7 +559,10 @@
     "height": 668,
     "bytes": 107432,
     "status": "asset-created",
-    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source.",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 20,
+    "ownerReviewVersion": 561
   },
   {
     "id": "1e8a7920-984e-4411-a229-9e23d283c454",
@@ -523,7 +583,10 @@
     "width": 638,
     "height": 992,
     "bytes": 93762,
-    "review": "Compared full-resolution output to original; preserved label details. White portions of actual packaging retained."
+    "review": "Compared full-resolution output to original; preserved label details. White portions of actual packaging retained.",
+    "ownerReview": "repair-requested",
+    "ownerReviewNumber": 21,
+    "ownerReviewVersion": 561
   },
   {
     "id": "53975f76-83aa-47cf-9aaa-6d416a0c2c9a",
@@ -545,7 +608,10 @@
     "height": 992,
     "bytes": 105980,
     "status": "asset-created",
-    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source.",
+    "ownerReview": "repair-requested",
+    "ownerReviewNumber": 22,
+    "ownerReviewVersion": 561
   },
   {
     "id": "f76c125f-ed3b-4f66-9d31-49ecd3c107b8",
@@ -566,7 +632,10 @@
     "bytes": 98180,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.2983,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 23,
+    "ownerReviewVersion": 561
   },
   {
     "id": "af4d8d5f-c852-42ab-a150-64cd9b194a7f",
@@ -587,7 +656,10 @@
     "bytes": 102202,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.3732,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 24,
+    "ownerReviewVersion": 561
   },
   {
     "id": "a857cdb9-9a07-4ca9-adef-e8666ced16d8",
@@ -609,7 +681,10 @@
     "height": 992,
     "bytes": 77004,
     "status": "asset-created",
-    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source.",
+    "ownerReview": "repair-requested",
+    "ownerReviewNumber": 25,
+    "ownerReviewVersion": 561
   },
   {
     "id": "b5ee2d2a-eb2a-435c-9a73-9d530b98ba07",
@@ -630,7 +705,10 @@
     "bytes": 177604,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.393,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 26,
+    "ownerReviewVersion": 561
   },
   {
     "id": "5920fe6f-111f-44c0-9036-549add8be2c8",
@@ -652,7 +730,10 @@
     "height": 737,
     "bytes": 218750,
     "status": "asset-created",
-    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source.",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 27,
+    "ownerReviewVersion": 561
   },
   {
     "id": "788bb225-7261-4238-906d-eb40961e2ef6",
@@ -673,7 +754,10 @@
     "bytes": 109072,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.3231,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 28,
+    "ownerReviewVersion": 561
   },
   {
     "id": "63248381-607b-4612-a003-5da45e549f88",
@@ -694,7 +778,10 @@
     "bytes": 183050,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.4186,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 29,
+    "ownerReviewVersion": 561
   },
   {
     "id": "ba75b22a-c170-42fb-abb3-5eb16a622e22",
@@ -715,7 +802,10 @@
     "bytes": 95984,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.4678,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 30,
+    "ownerReviewVersion": 561
   },
   {
     "id": "9d07034e-6c8c-4af4-bec6-439d325adf86",
@@ -737,7 +827,10 @@
     "height": 992,
     "bytes": 146308,
     "status": "asset-created",
-    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source.",
+    "ownerReview": "repair-requested",
+    "ownerReviewNumber": 31,
+    "ownerReviewVersion": 561
   },
   {
     "id": "63e00fc9-b9cf-42f7-9e66-ff8f0924831d",
@@ -775,7 +868,10 @@
     "height": 992,
     "bytes": 205342,
     "status": "asset-created",
-    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source.",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 32,
+    "ownerReviewVersion": 561
   },
   {
     "id": "604a9b0f-de7b-4506-851a-b5f01622f694",
@@ -797,7 +893,10 @@
     "height": 992,
     "bytes": 163138,
     "status": "asset-created",
-    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source.",
+    "ownerReview": "repair-requested",
+    "ownerReviewNumber": 33,
+    "ownerReviewVersion": 561
   },
   {
     "id": "8511a3b3-4318-45ac-b247-b75684e4a3b6",
@@ -819,7 +918,10 @@
     "height": 992,
     "bytes": 138664,
     "status": "asset-created",
-    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source.",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 34,
+    "ownerReviewVersion": 561
   },
   {
     "id": "a870775e-7b9c-485d-a936-a924eb403d87",
@@ -872,7 +974,10 @@
     "bytes": 155842,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.6893,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 35,
+    "ownerReviewVersion": 561
   },
   {
     "id": "6087f4dc-03c0-47a2-bf68-6b15975e5bfd",
@@ -893,7 +998,10 @@
     "bytes": 52054,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.2629,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 36,
+    "ownerReviewVersion": 561
   },
   {
     "id": "821e3b47-8533-4d88-9c8c-a0e51924791e",
@@ -931,7 +1039,10 @@
     "height": 584,
     "bytes": 127986,
     "status": "asset-created",
-    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source.",
+    "ownerReview": "repair-requested",
+    "ownerReviewNumber": 37,
+    "ownerReviewVersion": 561
   },
   {
     "id": "0417f69d-60e8-4fb9-a678-abff3a965b74",
@@ -968,7 +1079,10 @@
     "bytes": 126208,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.2536,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 38,
+    "ownerReviewVersion": 561
   },
   {
     "id": "b5376cc1-4d9a-4f0f-9eea-f85a831dd7bd",
@@ -989,7 +1103,10 @@
     "bytes": 106258,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.4523,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "repair-requested",
+    "ownerReviewNumber": 39,
+    "ownerReviewVersion": 561
   },
   {
     "id": "8d494fd7-9673-43ca-a49f-5308551160a0",
@@ -1011,7 +1128,10 @@
     "height": 992,
     "bytes": 166898,
     "status": "asset-created",
-    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source.",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 40,
+    "ownerReviewVersion": 561
   },
   {
     "id": "f013c794-6d4a-4f7e-bd59-7ab4ec16a7a1",
@@ -1033,7 +1153,10 @@
     "height": 992,
     "bytes": 70904,
     "status": "asset-created",
-    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source.",
+    "ownerReview": "repair-requested",
+    "ownerReviewNumber": 41,
+    "ownerReviewVersion": 561
   },
   {
     "id": "a35e98b1-3f05-4e42-aca6-2a8fde94c5ec",
@@ -1071,7 +1194,10 @@
     "height": 550,
     "bytes": 105878,
     "status": "asset-created",
-    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source.",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 42,
+    "ownerReviewVersion": 561
   },
   {
     "id": "5c148bd6-854f-4588-ba95-086dfd145c7c",
@@ -1093,7 +1219,10 @@
     "height": 992,
     "bytes": 155082,
     "status": "asset-created",
-    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source.",
+    "ownerReview": "repair-requested",
+    "ownerReviewNumber": 43,
+    "ownerReviewVersion": 561
   },
   {
     "id": "16ea123f-94ed-4433-b4b4-f13fd7795353",
@@ -1128,7 +1257,10 @@
     "bytes": 165376,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.548,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 44,
+    "ownerReviewVersion": 561
   },
   {
     "id": "bbf335a8-1316-48fe-a6c1-b4fc93074a24",
@@ -1166,7 +1298,10 @@
     "height": 871,
     "bytes": 152908,
     "status": "asset-created",
-    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source.",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 45,
+    "ownerReviewVersion": 561
   },
   {
     "id": "4e8c4626-1f98-4422-bc80-96f0f16f346a",
@@ -1187,7 +1322,10 @@
     "bytes": 171520,
     "status": "asset-created",
     "method": "Third-pass source-preserving segmentation; enlarged display derivative",
-    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source.",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 46,
+    "ownerReviewVersion": 561
   },
   {
     "id": "76f1defd-172b-46fa-bfed-d9ad48a31ae4",
@@ -1224,7 +1362,10 @@
     "bytes": 79746,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.1435,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "repair-requested",
+    "ownerReviewNumber": 47,
+    "ownerReviewVersion": 561
   },
   {
     "id": "4705ef35-4b8a-4ebc-9712-0186adf79006",
@@ -1278,7 +1419,10 @@
     "height": 992,
     "bytes": 100454,
     "status": "asset-created",
-    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source.",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 48,
+    "ownerReviewVersion": 561
   },
   {
     "id": "4c05e690-d837-42f6-a2e7-8a4a304cd22a",
@@ -1299,7 +1443,10 @@
     "bytes": 137062,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.3253,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 49,
+    "ownerReviewVersion": 561
   },
   {
     "id": "a549ffbf-d586-42e9-895d-1ec26006b266",
@@ -1320,7 +1467,10 @@
     "bytes": 65362,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.1136,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "repair-requested",
+    "ownerReviewNumber": 50,
+    "ownerReviewVersion": 561
   },
   {
     "id": "549650b7-e8ac-479b-bcdc-a736642e4d5e",
@@ -1341,7 +1491,10 @@
     "bytes": 259020,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.8747,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 51,
+    "ownerReviewVersion": 561
   },
   {
     "id": "dda97531-4d72-41b8-9750-636a19e5f2c9",
@@ -1362,7 +1515,10 @@
     "bytes": 106372,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.4643,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "repair-requested",
+    "ownerReviewNumber": 52,
+    "ownerReviewVersion": 561
   },
   {
     "id": "e06836ae-d7c5-421b-8512-717e92d454db",
@@ -1399,7 +1555,10 @@
     "bytes": 48586,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.1502,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "repair-requested",
+    "ownerReviewNumber": 53,
+    "ownerReviewVersion": 561
   },
   {
     "id": "a5c2b069-d506-47f3-b3b3-07eed7334558",
@@ -1421,7 +1580,10 @@
     "height": 992,
     "bytes": 149532,
     "status": "asset-created",
-    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source.",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 54,
+    "ownerReviewVersion": 561
   },
   {
     "id": "1438e298-6e7f-4983-91ab-7c18c0cca98f",
@@ -1442,7 +1604,10 @@
     "bytes": 68924,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.3882,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 55,
+    "ownerReviewVersion": 561
   },
   {
     "id": "34bcd979-feea-4965-8f3c-fa942c1ad0b3",
@@ -1463,7 +1628,10 @@
     "bytes": 61386,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.1631,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 56,
+    "ownerReviewVersion": 561
   },
   {
     "id": "0e2f47db-34f4-4d52-8255-8f5945de4c6a",
@@ -1481,7 +1649,10 @@
     "height": 473,
     "bytes": 74040,
     "method": "source-pixel cutout and Lanczos enlargement; no generated labels",
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 57,
+    "ownerReviewVersion": 561
   },
   {
     "id": "162d2d70-fed0-4593-b311-6ba67cac5d76",
@@ -1503,7 +1674,10 @@
     "height": 992,
     "bytes": 249466,
     "status": "asset-created",
-    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source.",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 58,
+    "ownerReviewVersion": 561
   },
   {
     "id": "84209ebc-eba0-4386-bcfe-e2a22fdcb916",
@@ -1538,7 +1712,10 @@
     "bytes": 179460,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.2661,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 59,
+    "ownerReviewVersion": 561
   },
   {
     "id": "ff3a1a97-7f59-4b39-81ff-f469f45fc464",
@@ -1559,7 +1736,10 @@
     "bytes": 159342,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.2439,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 60,
+    "ownerReviewVersion": 561
   },
   {
     "id": "1f0ce5e9-89fa-44c8-af6c-6cca30fde14e",
@@ -1580,7 +1760,10 @@
     "bytes": 104588,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.1879,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 61,
+    "ownerReviewVersion": 561
   },
   {
     "id": "5a1f8e23-3661-435b-9e69-f38b069a019d",
@@ -1601,7 +1784,10 @@
     "bytes": 119646,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.2192,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 62,
+    "ownerReviewVersion": 561
   },
   {
     "id": "7d56cb11-bcaa-4cdc-9fb0-fd1b1baed3dc",
@@ -1638,7 +1824,10 @@
     "bytes": 101072,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.3081,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 63,
+    "ownerReviewVersion": 561
   },
   {
     "id": "8e3eda57-606b-41c5-b66c-728abd204951",
@@ -1659,7 +1848,10 @@
     "bytes": 138238,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.3495,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 64,
+    "ownerReviewVersion": 561
   },
   {
     "id": "e158106e-0de8-40d1-be6f-2b0c4988c3b2",
@@ -1680,7 +1872,10 @@
     "bytes": 149154,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.321,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 65,
+    "ownerReviewVersion": 561
   },
   {
     "id": "c53e2695-9fd4-4c65-bbf3-ec54e1a95cd3",
@@ -1701,7 +1896,10 @@
     "bytes": 64958,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.8101,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 66,
+    "ownerReviewVersion": 561
   },
   {
     "id": "7b56ab9a-bc99-41cd-994b-b5604bfffe13",
@@ -1723,7 +1921,10 @@
     "height": 992,
     "bytes": 132894,
     "status": "asset-created",
-    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source.",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 67,
+    "ownerReviewVersion": 561
   },
   {
     "id": "d850cf64-cc00-4fb8-8c25-99a30fe1c45f",
@@ -1744,7 +1945,10 @@
     "bytes": 158398,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.2323,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 68,
+    "ownerReviewVersion": 561
   },
   {
     "id": "d8cfcd06-7ceb-44a7-a4cf-02786fc4c326",
@@ -1765,7 +1969,10 @@
     "bytes": 231852,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.5642,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 69,
+    "ownerReviewVersion": 561
   },
   {
     "id": "32c8f6ec-27fe-4b25-8bb6-d2f9408f21f6",
@@ -1786,7 +1993,10 @@
     "bytes": 203782,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.4345,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 70,
+    "ownerReviewVersion": 561
   },
   {
     "id": "33c9e86c-a288-4d90-9d5c-049e106f1c89",
@@ -1808,7 +2018,10 @@
     "height": 992,
     "bytes": 171014,
     "status": "asset-created",
-    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source.",
+    "ownerReview": "repair-requested",
+    "ownerReviewNumber": 71,
+    "ownerReviewVersion": 561
   },
   {
     "id": "5371d516-f1ce-4860-91b0-636e542ab135",
@@ -1845,7 +2058,10 @@
     "bytes": 62676,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.1408,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 72,
+    "ownerReviewVersion": 561
   },
   {
     "id": "1c9ca4a5-bb1c-4d63-b0b5-38c034a11271",
@@ -1883,7 +2099,10 @@
     "height": 992,
     "bytes": 124726,
     "status": "asset-created",
-    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source.",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 73,
+    "ownerReviewVersion": 561
   },
   {
     "id": "c79bafbf-76c5-4e16-8c18-03d7e8702bc3",
@@ -1904,7 +2123,10 @@
     "bytes": 55060,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.0978,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 74,
+    "ownerReviewVersion": 561
   },
   {
     "id": "18e35169-0663-42a3-835d-a305db065069",
@@ -1941,7 +2163,10 @@
     "bytes": 89504,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.1139,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 75,
+    "ownerReviewVersion": 561
   },
   {
     "id": "090a8b9d-47f3-4e0a-9c14-9bff960540d3",
@@ -1962,7 +2187,10 @@
     "bytes": 174696,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.3162,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 76,
+    "ownerReviewVersion": 561
   },
   {
     "id": "5d44a223-990f-4e55-9129-748bbe7efd93",
@@ -1983,7 +2211,10 @@
     "bytes": 118180,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.4672,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 77,
+    "ownerReviewVersion": 561
   },
   {
     "id": "6046bb8a-6f96-4979-a10c-602741eb8224",
@@ -2004,7 +2235,10 @@
     "bytes": 177192,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.3226,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 78,
+    "ownerReviewVersion": 561
   },
   {
     "id": "3bdb888b-5607-40b0-b49e-1a684dc3bcc3",
@@ -2041,7 +2275,10 @@
     "bytes": 72000,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.127,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 79,
+    "ownerReviewVersion": 561
   },
   {
     "id": "a26180ea-a4bc-47a3-9dd3-4a8864c526b4",
@@ -2062,7 +2299,10 @@
     "bytes": 155614,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.8061,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 80,
+    "ownerReviewVersion": 561
   },
   {
     "id": "dad6d747-75ac-4e33-80ee-d9d6a8af5c10",
@@ -2099,7 +2339,10 @@
     "bytes": 188444,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.4424,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 81,
+    "ownerReviewVersion": 561
   },
   {
     "id": "b322b564-fedc-4250-8b3e-a7facf4c6383",
@@ -2121,7 +2364,10 @@
     "height": 992,
     "bytes": 56678,
     "status": "asset-created",
-    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source.",
+    "ownerReview": "repair-requested",
+    "ownerReviewNumber": 82,
+    "ownerReviewVersion": 561
   },
   {
     "id": "3c99cab2-12a6-42ef-a784-03a777fcd30d",
@@ -2143,7 +2389,10 @@
     "height": 992,
     "bytes": 186724,
     "status": "asset-created",
-    "review": "Compared full-resolution output to original; preserved label details. White portions of actual packaging retained."
+    "review": "Compared full-resolution output to original; preserved label details. White portions of actual packaging retained.",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 83,
+    "ownerReviewVersion": 561
   },
   {
     "id": "b299de2a-2ada-4125-9f8c-ab911fcf3492",
@@ -2164,7 +2413,10 @@
     "bytes": 91128,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.2251,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 84,
+    "ownerReviewVersion": 561
   },
   {
     "id": "46caaef6-0ba9-4992-a227-b4fa4929c608",
@@ -2185,7 +2437,10 @@
     "bytes": 121648,
     "status": "asset-created",
     "method": "Third-pass source-preserving segmentation; enlarged display derivative",
-    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source.",
+    "ownerReview": "repair-requested",
+    "ownerReviewNumber": 85,
+    "ownerReviewVersion": 561
   },
   {
     "id": "37bfc101-08f1-47df-ba67-2ed7d5ddf886",
@@ -2220,7 +2475,10 @@
     "bytes": 114952,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.3062,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 86,
+    "ownerReviewVersion": 561
   },
   {
     "id": "137e686f-3b54-4bc5-9ba0-5f79dada7961",
@@ -2241,7 +2499,10 @@
     "bytes": 98604,
     "status": "asset-created",
     "method": "Third-pass source-preserving segmentation; enlarged display derivative",
-    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source.",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 87,
+    "ownerReviewVersion": 561
   },
   {
     "id": "93bbc158-2aab-4e29-8f29-081f39e41b8f",
@@ -2263,7 +2524,10 @@
     "height": 661,
     "bytes": 150162,
     "status": "asset-created",
-    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source.",
+    "ownerReview": "repair-requested",
+    "ownerReviewNumber": 88,
+    "ownerReviewVersion": 561
   },
   {
     "id": "db93a272-5ce8-4f69-9835-85b847d60878",
@@ -2285,7 +2549,10 @@
     "height": 615,
     "bytes": 111148,
     "status": "asset-created",
-    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source.",
+    "ownerReview": "repair-requested",
+    "ownerReviewNumber": 89,
+    "ownerReviewVersion": 561
   },
   {
     "id": "db09e717-27f6-4e8f-817e-a3a0ddb90b8b",
@@ -2307,7 +2574,10 @@
     "height": 714,
     "bytes": 135454,
     "status": "asset-created",
-    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source.",
+    "ownerReview": "repair-requested",
+    "ownerReviewNumber": 90,
+    "ownerReviewVersion": 561
   },
   {
     "id": "12662c74-a8f9-4eb4-9cd8-6b0607018158",
@@ -2329,7 +2599,10 @@
     "height": 634,
     "bytes": 178124,
     "status": "asset-created",
-    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source.",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 91,
+    "ownerReviewVersion": 561
   },
   {
     "id": "8d318e07-844a-4af9-83a5-3bb9e91d1b35",
@@ -2350,7 +2623,10 @@
     "bytes": 160984,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.4911,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 92,
+    "ownerReviewVersion": 561
   },
   {
     "id": "accf6f29-ada4-4f5c-ab2d-7fa94f3bb03e",
@@ -2372,7 +2648,10 @@
     "height": 633,
     "bytes": 179624,
     "status": "asset-created",
-    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source.",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 93,
+    "ownerReviewVersion": 561
   },
   {
     "id": "c4dd69c3-2493-4797-aeed-2e160f2dc14c",
@@ -2393,7 +2672,10 @@
     "bytes": 85246,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.3343,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 94,
+    "ownerReviewVersion": 561
   },
   {
     "id": "9aa4321d-f28b-4168-8d90-f703632a94cf",
@@ -2414,7 +2696,10 @@
     "bytes": 120906,
     "status": "asset-created",
     "method": "Third-pass source-preserving segmentation; enlarged display derivative",
-    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source.",
+    "ownerReview": "repair-requested",
+    "ownerReviewNumber": 95,
+    "ownerReviewVersion": 561
   },
   {
     "id": "20e0b53a-8a86-4118-9e77-5e0d2d68cefa",
@@ -2435,7 +2720,10 @@
     "bytes": 150456,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.1904,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 96,
+    "ownerReviewVersion": 561
   },
   {
     "id": "b4054d27-74d5-40b7-adb4-e47df24c7f9a",
@@ -2456,7 +2744,10 @@
     "bytes": 232506,
     "status": "asset-created",
     "method": "Third-pass source-preserving segmentation; enlarged display derivative",
-    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source.",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 97,
+    "ownerReviewVersion": 561
   },
   {
     "id": "aed1306c-1a2c-407f-8811-a359335b70ab",
@@ -2477,7 +2768,10 @@
     "bytes": 176370,
     "status": "asset-created",
     "method": "Third-pass source-preserving segmentation; enlarged display derivative",
-    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source.",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 98,
+    "ownerReviewVersion": 561
   },
   {
     "id": "9f0608c4-1164-465d-84ee-023765372ba9",
@@ -2498,7 +2792,10 @@
     "bytes": 217818,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.8348,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 99,
+    "ownerReviewVersion": 561
   },
   {
     "id": "39e6a951-04c2-460a-b803-f8a01c49c1bc",
@@ -2519,7 +2816,10 @@
     "bytes": 229254,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.8349,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 100,
+    "ownerReviewVersion": 561
   },
   {
     "id": "7e7c33d4-846a-4f7f-8a14-02109274fd58",
@@ -2541,7 +2841,10 @@
     "height": 491,
     "bytes": 154686,
     "status": "asset-created",
-    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source.",
+    "ownerReview": "repair-requested",
+    "ownerReviewNumber": 101,
+    "ownerReviewVersion": 561
   },
   {
     "id": "0c42de44-5c6a-4b68-b828-d739895bd507",
@@ -2562,7 +2865,10 @@
     "bytes": 143882,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.1828,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 102,
+    "ownerReviewVersion": 561
   },
   {
     "id": "9600aa65-d98b-4612-8101-c5adba40e99f",
@@ -2583,7 +2889,10 @@
     "bytes": 146980,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.3736,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 103,
+    "ownerReviewVersion": 561
   },
   {
     "id": "32630985-8db2-4f37-b0f2-161e817fce37",
@@ -2604,7 +2913,10 @@
     "bytes": 71030,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.1976,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 104,
+    "ownerReviewVersion": 561
   },
   {
     "id": "9423f5c3-5dec-4bfa-a025-14807da82c76",
@@ -2625,7 +2937,10 @@
     "bytes": 55300,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.137,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 105,
+    "ownerReviewVersion": 561
   },
   {
     "id": "b7831b5c-01f5-4050-a1cb-ddfb4340b6ee",
@@ -2646,7 +2961,10 @@
     "bytes": 59894,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.2099,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 106,
+    "ownerReviewVersion": 561
   },
   {
     "id": "31ff8328-3482-49e4-9748-bf46da75ae42",
@@ -2667,7 +2985,10 @@
     "bytes": 215382,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.3227,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 107,
+    "ownerReviewVersion": 561
   },
   {
     "id": "5903ab54-dc5e-4b2c-81cc-39b9d087be7c",
@@ -2689,7 +3010,10 @@
     "height": 992,
     "bytes": 129772,
     "status": "asset-created",
-    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source.",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 108,
+    "ownerReviewVersion": 561
   },
   {
     "id": "0dc94676-a523-4900-9c5f-7863824f4327",
@@ -2726,7 +3050,10 @@
     "bytes": 49764,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.7912,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 109,
+    "ownerReviewVersion": 561
   },
   {
     "id": "7af26b05-6c5e-47aa-b048-7023e7b281ad",
@@ -2748,7 +3075,10 @@
     "height": 918,
     "bytes": 108994,
     "status": "asset-created",
-    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source.",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 110,
+    "ownerReviewVersion": 561
   },
   {
     "id": "d387b0c8-98a4-4150-b6ea-a41863128109",
@@ -2769,7 +3099,10 @@
     "bytes": 156852,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.2198,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 111,
+    "ownerReviewVersion": 561
   },
   {
     "id": "f0a246a0-df2f-4066-9f1e-76d6649a045f",
@@ -2790,7 +3123,10 @@
     "bytes": 110258,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.2104,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "repair-requested",
+    "ownerReviewNumber": 112,
+    "ownerReviewVersion": 561
   },
   {
     "id": "83e32152-f50f-4ff6-af85-87f707b37e81",
@@ -2811,7 +3147,10 @@
     "bytes": 148610,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.5618,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 113,
+    "ownerReviewVersion": 561
   },
   {
     "id": "62e30872-c087-4908-bb23-8e8be40b47de",
@@ -2832,7 +3171,10 @@
     "bytes": 154624,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.2434,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 114,
+    "ownerReviewVersion": 561
   },
   {
     "id": "ffee4ef4-215b-4714-b8c0-b3917a51a306",
@@ -2853,7 +3195,10 @@
     "bytes": 268124,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.41,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 115,
+    "ownerReviewVersion": 561
   },
   {
     "id": "454e3289-a214-42b5-bb1f-93aeeba17fa1",
@@ -2874,7 +3219,10 @@
     "bytes": 188392,
     "status": "asset-created",
     "method": "Third-pass source-preserving segmentation; enlarged display derivative",
-    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source.",
+    "ownerReview": "repair-requested",
+    "ownerReviewNumber": 116,
+    "ownerReviewVersion": 561
   },
   {
     "id": "ea51aa77-aee7-4262-9083-a2117cb42dbb",
@@ -2895,7 +3243,10 @@
     "bytes": 58562,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.2212,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 117,
+    "ownerReviewVersion": 561
   },
   {
     "id": "27f01ca9-4c14-4b2c-99f1-28290edeea70",
@@ -2917,7 +3268,10 @@
     "height": 992,
     "bytes": 218588,
     "status": "asset-created",
-    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source.",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 118,
+    "ownerReviewVersion": 561
   },
   {
     "id": "c5649ab3-de56-4815-abba-7772b04fe10f",
@@ -2938,7 +3292,10 @@
     "bytes": 71984,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.239,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 119,
+    "ownerReviewVersion": 561
   },
   {
     "id": "b401f5c8-20b3-4c9a-8399-a4373fa9b56d",
@@ -2960,7 +3317,10 @@
     "height": 689,
     "bytes": 158704,
     "status": "asset-created",
-    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source.",
+    "ownerReview": "repair-requested",
+    "ownerReviewNumber": 120,
+    "ownerReviewVersion": 561
   },
   {
     "id": "f29ec1ed-0701-42b1-9834-6d5e9e2606b0",
@@ -2981,7 +3341,10 @@
     "bytes": 259988,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.4929,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 121,
+    "ownerReviewVersion": 561
   },
   {
     "id": "0d30efab-1d39-440e-9924-aea3590a9492",
@@ -3002,7 +3365,10 @@
     "bytes": 145226,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.5074,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 122,
+    "ownerReviewVersion": 561
   },
   {
     "id": "f7dd3117-add7-48cd-b744-946a27c211cb",
@@ -3023,7 +3389,10 @@
     "bytes": 80844,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.1518,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 123,
+    "ownerReviewVersion": 561
   },
   {
     "id": "e7eea822-e284-482e-8e37-d050c70b93d3",
@@ -3044,7 +3413,10 @@
     "bytes": 81976,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.2185,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 124,
+    "ownerReviewVersion": 561
   },
   {
     "id": "a2034327-037f-42ac-9de0-bd35ba50d3f2",
@@ -3065,7 +3437,10 @@
     "bytes": 196578,
     "status": "asset-created",
     "method": "Third-pass source-preserving segmentation; enlarged display derivative",
-    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source.",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 125,
+    "ownerReviewVersion": 561
   },
   {
     "id": "8a6fa6ba-675e-4444-9442-6a1289ffb62a",
@@ -3102,7 +3477,10 @@
     "bytes": 154592,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.4641,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 126,
+    "ownerReviewVersion": 561
   },
   {
     "id": "66e89bb7-6e7a-4944-85be-3ec80e48249c",
@@ -3123,7 +3501,10 @@
     "bytes": 97984,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.1628,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 127,
+    "ownerReviewVersion": 561
   },
   {
     "id": "7040d38e-c2f6-47fa-ac3c-ffe254bf641d",
@@ -3145,7 +3526,10 @@
     "height": 992,
     "bytes": 89790,
     "status": "asset-created",
-    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source.",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 128,
+    "ownerReviewVersion": 561
   },
   {
     "id": "9a1bd646-42a5-4e3f-a485-11d8b21360d4",
@@ -3166,7 +3550,10 @@
     "bytes": 61316,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.135,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 129,
+    "ownerReviewVersion": 561
   },
   {
     "id": "32d7ec01-575f-43e7-8d6f-7aced2ead895",
@@ -3187,7 +3574,10 @@
     "bytes": 47952,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.194,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 130,
+    "ownerReviewVersion": 561
   },
   {
     "id": "1343188b-b957-4709-a2f3-7c758993af50",
@@ -3208,7 +3598,10 @@
     "bytes": 133200,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.2426,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 131,
+    "ownerReviewVersion": 561
   },
   {
     "id": "1732bafd-3c3c-47e3-b9f7-387947776b0e",
@@ -3229,7 +3622,10 @@
     "bytes": 126386,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.5842,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 132,
+    "ownerReviewVersion": 561
   },
   {
     "id": "51ceecdb-2611-46fa-b4bd-daa3bed8d37e",
@@ -3250,7 +3646,10 @@
     "bytes": 94280,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.1811,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 133,
+    "ownerReviewVersion": 561
   },
   {
     "id": "b1451eb9-16bc-4576-819e-2bbbb3c16524",
@@ -3272,7 +3671,10 @@
     "height": 992,
     "bytes": 242980,
     "status": "asset-created",
-    "review": "Compared full-resolution output to original; preserved label details. White portions of actual packaging retained."
+    "review": "Compared full-resolution output to original; preserved label details. White portions of actual packaging retained.",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 134,
+    "ownerReviewVersion": 561
   },
   {
     "id": "a89ecff8-2f33-410a-a69a-4aa9eda6712b",
@@ -3293,7 +3695,10 @@
     "bytes": 46280,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.1694,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 135,
+    "ownerReviewVersion": 561
   },
   {
     "id": "956cbe3f-bb5f-4a84-b102-226419b89f5a",
@@ -3314,7 +3719,10 @@
     "bytes": 75642,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.2319,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "repair-requested",
+    "ownerReviewNumber": 136,
+    "ownerReviewVersion": 561
   },
   {
     "id": "a53dfc5f-4977-49f7-b1c5-5e4a03001deb",
@@ -3335,6 +3743,9 @@
     "bytes": 64132,
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.2344,
-    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item"
+    "review": "Accepted after light/dark visual inspection; source identity not independently barcode-verified for every item",
+    "ownerReview": "approved-locked",
+    "ownerReviewNumber": 137,
+    "ownerReviewVersion": 561
   }
 ]
