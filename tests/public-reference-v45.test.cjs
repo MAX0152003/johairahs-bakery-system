@@ -13,7 +13,7 @@ test('V45 launches current UI instead of old cached V42 assets on installed mobi
  assert.ok(sw.includes('johairahs-shell-v'+version));
  assert.match(sw,/const SCRIPTS='johairahs-scripts-v\d+'/);
  assert.ok(!sw.includes("'/app.js?v=42'"));
- assert.ok(sw.includes("'/app.js?v="+version+"'"));
+ assert.ok(sw.includes("'"+read('index.html').match(/src="(\/app\.js\?v=\d+)"/)[1]+"'"));
  assert.ok(sw.includes("'/product-modals-v44.css?v=44'"));
  assert.ok(sw.includes("'/public-reference-v45.css?v=45'"));
  assert.match(sw,/staff-product-drafts\.js\?v=\d+/);

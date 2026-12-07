@@ -31,7 +31,7 @@ import {rememberOfflineAccount,forgetOfflineAccount,offlineAccount,rememberOffli
 import {listGCashDrafts} from './offline-gcash-v134.mjs';
 import {uiIcon} from './ui-icons-v182.mjs';
 import {requiresOriginalPhoto} from './cutout-integrity-v170.mjs';
-import {openAssetStudio,openProductOrbit,mountVirtualCatalog,virtualChunks,bindStockFilter,bindManagementFilters} from './product-studio-v363.mjs?v=363';
+import {openProductOrbit,mountVirtualCatalog,virtualChunks,bindStockFilter,bindManagementFilters} from './product-studio-v363.mjs?v=365';
 import {imageHealth,validCutoutBlob,railProducts,bindCatalogRails,clearRailPositions} from './catalog-media-v169.mjs?v=285';
 import {catalogSearchScore,stockInsights} from './business-intelligence-v168.mjs';
 import {gcashOverviewMarkup,mountGCashOverview} from './gcash-overview-v106.mjs?v=150';
@@ -1168,7 +1168,7 @@ function approvalPhotoStage(product){
  if(!chosen.url&&reference)return `<div class="product-display-stage reference-stage">${publicPhoto(reference,'hero')}</div><span class="owner-photo-label">Public photo · ${html(reference.image_source||reference.source)}</span>`;
  const original=chosen.backup||chosen.url,visual=requiresOriginalPhoto(basePhotoUrl(chosen.url))?original:state.cutoutCache.get(chosen.url)||original;
  const stage=/^https:\/\/[^\s]+$/i.test(chosen.url)?`<img class="item-photo hero studio-cutout${visual!==original?' photo-cutout-applied'+(catalogRepairProfile(chosen.url)?' photo-targeted-repair':''):''}" data-cutout-source="${html(chosen.url)}" data-photo-backup="${html(chosen.backup||'')}" data-catalog-photo="1" data-product-id="${html(product.id)}" data-photo-revision="${html(product.photo_revision||product.updated_at||'')}" data-photo-locked="${product.image_url_locked||chosen.id?'1':'0'}" data-product-name="${html(product.name)}" data-product-brand="${html(product.brand||'')}" data-product-pack="${html(product.pack_size||'')}" data-product-barcode="${html(product.barcode||'')}" src="${html(visual)}" alt="${html(product.name)} · ${html(chosen.angle)} view" loading="eager" referrerpolicy="no-referrer"/>`:photo(product,'hero');
- return `<div class="product-display-stage studio-stage j361-showcase" data-palette="${productShowcasePalette(product)}"><span class="j361-orbit" aria-hidden="true"></span><span class="j361-floor" aria-hidden="true"></span>${stage}<button type="button" class="j363-orbit-open" aria-label="Open 360 degree product viewer">360°</button><button type="button" class="j361-showcase-zoom" aria-label="View full product photo" title="View full product photo">${uiIcon('image')}</button></div>${pics.length>1?`<div class="product-angles" aria-label="Product photo views">${pics.map(x=>`<button type="button" class="photo-angle ${chosen.id===x.id?'active':''}" data-productphoto="${x.id}" title="${html(x.angle)} view" aria-label="Show ${html(x.angle)} view"><img src="${html(x.url)}" loading="lazy" alt=""/><span>${html(x.angle)}</span></button>`).join('')}</div>`:''}`;
+ return `<div class="product-display-stage studio-stage j361-showcase" data-palette="${productShowcasePalette(product)}"><span class="j361-orbit" aria-hidden="true"></span><span class="j361-floor" aria-hidden="true"></span>${stage}<button type="button" class="j363-orbit-open" aria-label="Open interactive product preview">3D</button><button type="button" class="j361-showcase-zoom" aria-label="View full product photo" title="View full product photo">${uiIcon('image')}</button></div>${pics.length>1?`<div class="product-angles" aria-label="Product photo views">${pics.map(x=>`<button type="button" class="photo-angle ${chosen.id===x.id?'active':''}" data-productphoto="${x.id}" title="${html(x.angle)} view" aria-label="Show ${html(x.angle)} view"><img src="${html(x.url)}" loading="lazy" alt=""/><span>${html(x.angle)}</span></button>`).join('')}</div>`:''}`;
 }
 function priceFreshness(ref){
  if(!ref)return {name:'Price unavailable',kind:'missing'};
@@ -1939,7 +1939,7 @@ function showPriceDialog(opener){
  dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
  dialog.addEventListener('close',()=>{dialog.remove();opener?.focus({preventScroll:true})},{once:true});
  dialog.showModal();animateSpatialEntry(opener,dialog.querySelector('.product-display-stage'));animateProductDetail(opener,dialog);bindEstimateForm(panel);bindApprovedPhotoChoices(panel);bindPriceTools(dialog);
- // Owner-approved images use the conservative photo studio. Never apply a
+ // Owner-approved images use automatic conservative photo processing. Never apply a
  // second uncontrolled cutout that could crop Sprite or transparent packaging.
  const ref=selectedPublic();
  if(ref){void hydrateReference(state.referenceIndex);void tryRemoteProductCutout(ref,panel);}
@@ -1949,7 +1949,7 @@ function prepareDetailCutout(panel){const image=panel?.querySelector('.product-d
 function bindApprovedPhotoChoices(panel=$('#pricePanel')){
  panel?.querySelectorAll('[data-productphoto]').forEach(b=>b.onclick=()=>{
   state.activeProductPhoto=b.dataset.productphoto;panel.innerHTML=priceDetailView();bindApprovedPhotoChoices(panel);prepareDetailCutout(panel);
-  // The product studio observes the new photo and preserves the approved original.
+  // Automatic photo processing preserves the approved original.
  });
  bindPhotoSwipe(panel);
  const orbit=panel?.querySelector('.j363-orbit-open'),orbitProduct=state.lookup;if(orbit&&orbitProduct)orbit.onclick=()=>openProductOrbit({uid:state.user?.id,product:orbitProduct,photos:photoGallery(orbitProduct),source:panel.querySelector('.j361-showcase img')?.currentSrc||''});
@@ -3019,7 +3019,7 @@ function openEditProductDialog(p){
   '<button type="button" class="product-manager-close" id="closeExistingProduct" aria-label="Close product manager">'+uiIcon('close')+'</button></div>'+
   '<div class="product-manager-intro j360-studio-intro j361-studio" data-palette="'+productShowcasePalette(p)+'"><button type="button" class="j360-studio-photo" id="j360ZoomPhoto" aria-label="View product photograph">'+photo(p,'hero')+'</button><div class="j362-product-identity"><strong>'+html(catalogDisplayName(p.name))+'</strong><small>'+html(p.pack_size||p.unit||'')+'</small>'+
   '<span class="j361-manager-price">'+peso(p.selling_price)+'</span><span class="tag '+(p.active===false?'warn':'ok')+'">'+(p.active===false?'Archived':'Active')+'</span></div></div>'+
-  '<nav class="j330-manager-nav" aria-label="Product sections"><button type="button" data-j330-section="details" aria-current="true">Details</button><button type="button" data-j330-section="price">Price</button><button type="button" data-j330-section="photo">Photo</button><button type="button" data-j330-section="actions">Actions</button></nav><div class="product-manager-scroll">'+
+  '<nav class="j330-manager-nav" aria-label="Product sections"><button type="button" data-j330-section="details" aria-current="true">Details</button><button type="button" data-j330-section="price">Price</button><button type="button" data-j330-section="photo">Image</button><button type="button" data-j330-section="actions">Actions</button></nav><div class="product-manager-scroll">'+
   '<form id="editExistingProductForm" class="product-manager-form">'+
    '<section class="product-manager-section" data-j330-target="details" aria-label="Product details"><div class="product-manager-section-heading"><h3>Details</h3></div>'+
     '<div class="edit-product-fields">'+
@@ -3041,13 +3041,13 @@ function openEditProductDialog(p){
     '<div class="j360-margin" id="j360Margin" role="status"></div><p class="hints">Future sales only; history is unchanged.</p></section>'+
   '</form>'+
   '<section class="product-manager-section product-manager-media" data-j330-target="photo" aria-label="Automatic product image">'+
-   '<div class="product-manager-section-heading"><h3>Photo studio</h3></div><button type="button" class="btn outline j363-studio-action" id="j363AssetStudio">Edit photo / 360° assets</button>'+
+   '<div class="product-manager-section-heading"><h3>Product image</h3><small>Automatic</small></div>'+
    '<div class="manager-photo-summary"><div class="manager-photo-preview">'+photo(p,'medium')+'</div>'+
-   '<div class="manager-photo-help"><strong>Best verified product image</strong>'+
+   '<div class="manager-photo-help"><strong>Automatic image enhancement</strong>'+
    ''+
    '<span class="manager-photo-source">'+html(p.metadata_source||'Catalog verification enabled')+'</span></div></div>'+
 
-   '<div class="field product-manager-image-link"><label>Image URL (optional fallback)<input form="editExistingProductForm" name="image_url" type="url" maxlength="700" placeholder="https://..." value="'+html(displayCatalogPhotoUrl(p.image_url))+'"></label><small id="productImageUrlHint" role="status">Public HTTPS image or retailer link.</small><a class="manager-google-photo" href="'+html(googleImageVerificationUrl(p))+'" target="_blank" rel="noopener noreferrer">Verify image with Google</a></div>'+
+   '<div class="field product-manager-image-link"><label>Image URL (optional fallback)<input form="editExistingProductForm" name="image_url" type="url" maxlength="700" placeholder="https://..." value="'+html(displayCatalogPhotoUrl(p.image_url))+'"></label><small id="productImageUrlHint" role="status">Public HTTPS image or retailer link.</small></div>'+
   '</section>'+
   '<details class="product-manager-danger j313-danger" data-j330-target="actions"><summary>Product actions</summary><div class="j313-danger-body"><small>Sales and receipt history are preserved.</small>'+
    (p.active===false?(!p.merged_into?'<button type="button" class="btn outline small" id="restoreFromManager">'+uiIcon('restore')+' Restore product</button>':'')+'<button type="button" class="btn outline small product-delete-btn" id="deleteFromManager">'+uiIcon('trash')+' Remove from archived list</button>':
@@ -3071,7 +3071,6 @@ function openEditProductDialog(p){
  let dirty=false;const requestClose=()=>{if(state.busy)return;if(!dirty||confirm('Discard unsaved product changes?'))close()};const escapeManager=e=>{if(e.key==='Escape'&&!state.busy&&!document.querySelector('dialog[open]')){e.preventDefault();requestClose();}};
  document.addEventListener('keydown',escapeManager);
  cover.querySelector('#closeExistingProduct').onclick=requestClose;cover.addEventListener('input',()=>{dirty=true});cover.addEventListener('change',()=>{dirty=true});const margin=cover.querySelector('#j360Margin'),priceInput=cover.querySelector('input[name="price"]');const updateMargin=()=>{const value=unitMargin(priceInput.value,recordedCost);margin.textContent=value?'Unit gross profit: '+peso(value.profit)+(value.margin===null?'':' · '+value.margin.toFixed(1)+'% margin'):'Unit margin unavailable · no recorded cost or valid price';margin.dataset.loss=String(Boolean(value&&value.profit<0))};priceInput.addEventListener('input',updateMargin);updateMargin();cover.querySelector('#j360ZoomPhoto').onclick=()=>{const preview=cover.querySelector('.j360-studio-photo img');if(!preview)return;const d=document.createElement('dialog');d.className='j360-photo-viewer';d.setAttribute('aria-label','Product photograph');const closePhoto=document.createElement('button');closePhoto.type='button';closePhoto.textContent='Close';const img=preview.cloneNode();img.removeAttribute('data-catalog-photo');img.removeAttribute('data-cutout-source');d.append(closePhoto,img);document.body.append(d);closePhoto.onclick=()=>d.close();d.addEventListener('close',()=>{d.remove();cover.querySelector('#j360ZoomPhoto')?.focus()},{once:true});d.showModal()};animateSpatialEntry(document.querySelector('[data-editproduct="'+CSS.escape(p.id)+'"]'),cover.querySelector('.j360-studio-photo'));
- const assetUid=state.user?.id;cover.querySelector('#j363AssetStudio').onclick=()=>openAssetStudio({uid:assetUid,product:p,source:cover.querySelector('#j360ZoomPhoto img')?.currentSrc||'',photos:photoGallery(p),canEdit:()=>cover.isConnected&&owner()&&state.user?.id===assetUid});
  const imageField=cover.querySelector('input[name="image_url"]');
  const imageHint=cover.querySelector('#productImageUrlHint');
  let photoEdited=false;

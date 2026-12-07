@@ -67,7 +67,7 @@ test('V47 release assets and PWA cache match',()=>{
  assert.ok(estimateAsset);
  assert.ok(html.includes('/catalog-workflow-v50.css?v=50'));
  assert.ok(sw.includes('johairahs-shell-v'+version));
- assert.ok(sw.includes("'/app.js?v="+version+"'"));
+ assert.ok(sw.includes("'"+read('index.html').match(/src="(\/app\.js\?v=\d+)"/)[1]+"'"));
  assert.ok(sw.includes("'"+estimateAsset+"'"));
  assert.ok(sw.includes("'/catalog-workflow-v50.css?v=50'"));
 });

@@ -1,8 +1,8 @@
 // V364: approximate packaging geometry. No fabricated labels or back photos.
 export function packageKind(name=''){
  const s=String(name).toLowerCase();
- if(/\b(bottle|bottled|can|canned|tin|soda|cola|juice drink)\b/.test(s))return 'cylinder';
- if(/\b(sachet|pouch|chips|crackers|noodles|snack|pack|bag)\b/.test(s))return 'pouch';
+ if(/\b(bottle|bottled|can|canned|tin|soda|cola|juice drink|sardines|corned beef|evaporated milk|condensed milk)\b/.test(s))return 'cylinder';
+ if(/\b(sachet|pouch|chips|crackers|noodles|snack|bag|instant coffee|powdered milk)\b/.test(s))return 'pouch';
  return 'box';
 }
 export function packageMesh(kind='box',aspect=.7){
@@ -38,7 +38,7 @@ export function mountGeneratedPackage(host,{name,source}){
  const doc=host.ownerDocument,canvas=doc.createElement('canvas'),controls=doc.createElement('div'),kind=doc.createElement('select'),reset=doc.createElement('button'),note=doc.createElement('p');
  canvas.width=640;canvas.height=460;canvas.tabIndex=0;canvas.setAttribute('aria-label','Approximate 3D package. Drag or use arrow keys to rotate.');
  controls.className='j363-controls';kind.setAttribute('aria-label','Approximate package shape');for(const k of ['box','pouch','cylinder']){const o=doc.createElement('option');o.value=k;o.textContent=k[0].toUpperCase()+k.slice(1);kind.append(o)}kind.value=packageKind(name);
- reset.type='button';reset.textContent='Reset view';controls.append(kind,reset);
+ reset.type='button';reset.textContent='Reset view';controls.append(reset);
  note.textContent='Generated shape estimate · existing front photo only · blank sides are not verified packaging.';
  host.replaceChildren(canvas,controls,note);
  const ctx=canvas.getContext('2d');if(!ctx){note.textContent='3D preview unavailable on this device.';return}

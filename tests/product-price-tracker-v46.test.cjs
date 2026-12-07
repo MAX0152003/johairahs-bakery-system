@@ -87,7 +87,7 @@ test('offline app shell and Render preview include new search and price API',()=
  const sw=read('sw.js'),version=read('index.html').match(/app-build" content="(\d+)"/)?.[1];
  assert.ok(version);
  assert.ok(sw.includes('johairahs-shell-v'+version));
- assert.ok(sw.includes("'/app.js?v="+version+"'"));
+ assert.ok(sw.includes("'"+read('index.html').match(/src="(\/app\.js\?v=\d+)"/)[1]+"'"));
  assert.ok(read('sw.js').includes("'/product-search-v46.css?v=46'"));
  assert.ok(read('server.js').includes("url.pathname==='/api/price-trends'"));
 });

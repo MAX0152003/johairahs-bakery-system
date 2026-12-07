@@ -25,3 +25,7 @@
 
 /* V364: visible controls and compact landscape studio */
 .j363-orbit-stage select{min-height:44px;max-width:100%;border:1px solid #dfe4e6;border-radius:12px;padding:8px;background:white;color:#202326}.j363-orbit-stage canvas:focus-visible{outline:2px solid #087e65;outline-offset:2px}.j363-orbit-stage canvas{object-fit:contain;touch-action:none}.j363-dialog input[type=range]{min-height:32px}.j363-access{opacity:1;background:transparent;color:#626770;border:0;font-size:12px}.j363-access:not(:focus-visible){opacity:.7}@media(max-height:480px) and (orientation:landscape){.j363-dialog{max-height:calc(100dvh - 12px);border-radius:16px}.j363-body canvas,.j363-orbit-stage img{max-height:52dvh}}
+
+/* V365 automatic product presentation */
+.j363-orbit-open{font-size:12px;min-width:46px;min-height:44px}.j363-orbit-stage canvas{max-width:100%;background:linear-gradient(155deg,#f5f7f7,#e8eceb)}.j363-orbit-stage .j363-controls{justify-content:center}.j363-dialog .j363-body>p:first-child{display:none}.j363-dialog .j363-body>p[role=status]{display:block}.j363-dialog button:focus-visible{outline:2px solid #087e65;outline-offset:2px}@media(max-width:480px){.j363-dialog{width:calc(100vw - 12px);padding:10px;border-radius:18px}.j363-dialog h2{font-size:16px}.j363-controls button{flex:1}}
+@media(prefers-reduced-motion:reduce){.j363-dialog *, .j363-orbit-stage *{animation:none!important;transition:none!important}}
