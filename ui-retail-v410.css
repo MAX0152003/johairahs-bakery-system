@@ -1019,3 +1019,63 @@
  :root[data-j450-theme] .auth-layout .auth-side{justify-content:flex-start;padding-block:16px}
  :root[data-j450-theme] .auth-layout .story-center{padding-block:20px}
 }
+
+/* V552: theme contract for the remaining operational surfaces. Scoped to modules;
+   never change photo pixels, transaction values, or payment/claim states. */
+:root[data-j450-theme]{--j552-notice-bg:#f4eee0;--j552-notice-ink:#60491e}
+:root[data-j450-theme=dark]{--j552-notice-bg:#393327;--j552-notice-ink:#f2d7a2}
+:root[data-j450-theme] body .j410-retail.j361-shell .staff-catalog-page .staff-catalog-controls{background:var(--j454-surface)!important;border:1px solid var(--retail-line)!important;box-shadow:none!important;border-radius:14px!important;padding:6px!important;gap:8px!important;min-width:0}
+:root[data-j450-theme] body .j410-retail.j361-shell .staff-catalog-controls :is(.catalog-search-box,.catalog-category-picker,input){background:var(--j454-field)!important;color:var(--j454-ink)!important;border-color:var(--retail-line)!important;box-shadow:none!important;min-width:0;max-width:100%}
+:root[data-j450-theme] body .j410-retail.j361-shell .staff-catalog-controls .catalog-search-box svg{color:var(--j454-muted)!important;stroke:currentColor!important}
+:root[data-j450-theme] body .j410-retail.j361-shell .staff-catalog-controls input::placeholder{color:var(--j454-muted)!important;opacity:1}
+:root[data-j450-theme] body .j410-retail.j361-shell.j313-collapsed .sidebar .workspace-sidebar-switch{width:100%!important;min-width:0!important;padding:0!important;display:flex!important;justify-content:center!important}
+:root[data-j450-theme] body .j410-retail.j361-shell.j313-collapsed .sidebar .workspace-sidebar-switch .workspace-switch{width:44px!important;min-width:44px!important;max-width:44px!important;height:44px!important;padding:0!important;display:grid!important;place-items:center!important}
+:root[data-j450-theme] body .j410-retail.j361-shell.j313-collapsed .sidebar .workspace-switch>span{display:none!important}
+:root[data-j450-theme] body .j410-retail.j361-shell.j313-collapsed .sidebar .workspace-switch svg{width:22px!important;height:22px!important;margin:0!important}
+:root[data-j450-theme] body .j410-retail.j361-shell :is(.jhb-health-grid>div,.gc-overview-kpi,.receipt-ai-suggestions,.receipt-ai-arithmetic,.receipt-ai-row,.supplier-cost-breakdown,.supplier-cost-breakdown>div,.pricing-mobile-card,.pricing-mobile-metrics>div,.pricing-cost-guidance){background:var(--j454-field)!important;color:var(--j454-ink)!important;border:1px solid var(--retail-line)!important;box-shadow:none!important}
+:root[data-j450-theme] body .j410-retail.j361-shell :is(.jhb-health-grid>div,.gc-overview-kpi) :is(b,strong){color:var(--j454-price)!important;font-variant-numeric:tabular-nums}
+:root[data-j450-theme] body .j410-retail.j361-shell :is(.jhb-health-grid>div,.gc-overview-kpi) :is(small,span),:root[data-j450-theme] body .j410-retail.j361-shell .gc-overview-unclaimed{color:var(--j454-muted)!important}
+:root[data-j450-theme] body .j410-retail.j361-shell .gc-overview-unclaimed b{color:var(--j454-ink)!important}
+:root[data-j450-theme] body .j410-retail.j361-shell .j360-sales .j360-bar-space{background:var(--j454-field)!important;border:1px solid var(--retail-line)!important;box-sizing:border-box;position:relative}
+:root[data-j450-theme] body .j410-retail.j361-shell .j360-sales .j360-bar-space>span{background:var(--j454-price)!important;animation:none!important}
+:root[data-j450-theme] body .j410-retail.j361-shell .j360-sales .j360-chart small,:root[data-j450-theme] body .j410-retail.j361-shell #j360ChartValue{color:var(--j454-muted)!important}
+:root[data-j450-theme] body .j410-retail.j361-shell .j360-sales .j360-chart button{background:transparent!important;box-shadow:none!important}
+:root[data-j450-theme] body .j410-retail.j361-shell .j360-sales .j360-chart button[data-zero=true] .j360-bar-space:after{content:'0';position:absolute;bottom:5px;left:0;right:0;text-align:center;font-size:12px;color:var(--j454-muted)}
+:root[data-j450-theme] body .j410-retail.j361-shell .j360-sales .j360-chart button[aria-pressed=true] .j360-bar-space{outline:2px solid var(--j454-price);outline-offset:-2px}
+:root[data-j450-theme] body .j410-retail.j361-shell .j410-gcash :is(.gc-history-row,.gc-row){padding:12px 14px!important;gap:10px!important;min-width:0!important;align-items:center!important}
+:root[data-j450-theme] body .j410-retail.j361-shell .j410-gcash .gc-receipt-log{display:grid;gap:8px;max-height:none!important;overflow:visible!important}
+:root[data-j450-theme] body .j410-retail.j361-shell .j410-gcash :is(.gc-history-row,.gc-row)>div{min-width:0;overflow-wrap:anywhere}
+:root[data-j450-theme] body .j410-retail.j361-shell .j410-gcash :is(.gc-history-row,.gc-row) small,:root[data-j450-theme] body .j410-retail.j361-shell #gc410HistoryCount{color:var(--j454-muted)!important;opacity:1!important}
+:root[data-j450-theme] body .j410-retail.j361-shell .j410-gcash :is(.gc-history-row,.gc-row) :is(b,strong){color:var(--j454-ink)!important}
+:root[data-j450-theme] body .j410-retail.j361-shell .j410-gcash .gc-state{background:var(--j454-field)!important;color:var(--j454-ink)!important;border:1px solid var(--retail-line)!important}
+:root[data-j450-theme] body .j410-retail.j361-shell .j410-gcash .gc-state[data-state=pending]{background:var(--j552-notice-bg)!important;color:var(--j552-notice-ink)!important}
+:root[data-j450-theme] body .j410-retail.j361-shell .j410-gcash .gc-state[data-state=unclaimed]{background:var(--j454-active)!important;color:var(--j454-active-ink)!important}
+:root[data-j450-theme] body .j410-retail.j361-shell :is(.j410-receipts,.op382-pricing) :is(.notice,.pricing-draft-warning){background:var(--j552-notice-bg)!important;color:var(--j552-notice-ink)!important;border:1px solid var(--retail-line)!important}
+:root[data-j450-theme] body .j410-retail.j361-shell :is(.j410-receipts,.op382-pricing) :is(.notice,.pricing-draft-warning) b{color:inherit!important}
+:root[data-j450-theme] body .j410-retail.j361-shell .j410-receipts :is(.receipt-ai-suggestions,.receipt-ai-arithmetic,.receipt-ai-row) :is(h3,strong,summary){color:var(--j454-ink)!important}
+:root[data-j450-theme] body .j410-retail.j361-shell .j410-receipts :is(.receipt-ai-text small,.receipt-cost-note,.receipt-ocr-empty){color:var(--j454-muted)!important}
+:root[data-j450-theme] body .j410-retail.j361-shell .j410-receipts .receipt-ai-suggestions .tag{background:var(--j552-notice-bg)!important;color:var(--j552-notice-ink)!important}
+:root[data-j450-theme] body .j410-retail.j361-shell .j410-receipts #addReceipt>.btn{background:var(--j454-primary)!important;color:#fff!important;box-shadow:none!important}
+:root[data-j450-theme] body .j410-retail.j361-shell .owner-pricing-page table :is(td,th){background:var(--j454-surface)!important;color:var(--j454-ink)!important;border-color:var(--retail-line)!important}
+:root[data-j450-theme] body .j410-retail.j361-shell .owner-pricing-page table th{background:var(--j454-field)!important;color:var(--j454-muted)!important}
+:root[data-j450-theme] body .j410-retail.j361-shell .owner-pricing-page :is(td b,.pricing-mobile-card h3,.pricing-mobile-card strong,.supplier-cost-details summary,.supplier-cost-breakdown b){color:var(--j454-ink)!important}
+:root[data-j450-theme] body .j410-retail.j361-shell .owner-pricing-page :is(td:nth-child(3) b,.pricing-mobile-metrics strong){color:var(--j454-price)!important}
+:root[data-j450-theme] body .j410-retail.j361-shell .owner-pricing-page :is(.supplier-cost-missing,.supplier-cost-details small,.supplier-cost-breakdown span,.supplier-cost-note,.pricing-mobile-metrics small){color:var(--j454-muted)!important}
+:root[data-j450-theme] body .j410-retail.j361-shell .pricing-draft-warning button{background:var(--j454-field)!important;color:var(--j454-ink)!important;border-color:var(--retail-line)!important}
+:root[data-j450-theme] body .modalcover:has(.refund-modal){display:flex!important;align-items:center!important;justify-content:center!important;padding:12px!important;box-sizing:border-box;overflow-y:auto!important}
+:root[data-j450-theme] body .modalcover .refund-modal{background:var(--j454-surface)!important;color:var(--j454-ink)!important;border:1px solid var(--retail-line)!important;box-shadow:none!important;width:min(100%,680px)!important;max-width:100%!important;max-height:calc(100dvh - 24px)!important;overflow-y:auto!important;min-height:0!important;box-sizing:border-box;overscroll-behavior:contain;scroll-padding-bottom:72px}
+:root[data-j450-theme] body .modalcover .refund-modal :is(h2,h3,b,label,.refund-estimate strong){color:var(--j454-ink)!important}
+:root[data-j450-theme] body .modalcover .refund-modal :is(.eyebrow,.muted,small,.hints){color:var(--j454-muted)!important}
+:root[data-j450-theme] body .modalcover .refund-modal :is(.refund-estimate,.checkrow,input:not([type=checkbox]),textarea,.btn.outline){background:var(--j454-field)!important;color:var(--j454-ink)!important;border-color:var(--retail-line)!important;box-shadow:none!important}
+:root[data-j450-theme] body .modalcover .refund-modal :is(input:not([type=checkbox]),textarea){font-size:16px!important;-webkit-text-fill-color:var(--j454-ink)!important}
+:root[data-j450-theme] body .modalcover .refund-modal .refund-line{border-color:var(--retail-line)!important;min-width:0}
+:root[data-j450-theme] body .modalcover .refund-modal .notice{background:var(--j552-notice-bg)!important;color:var(--j552-notice-ink)!important;border-color:var(--retail-line)!important}
+:root[data-j450-theme] body .modalcover .refund-modal input[type=checkbox]{accent-color:var(--j454-primary)}
+:root[data-j450-theme] body .modalcover .refund-modal #refundForm>button[type=submit]{position:sticky;bottom:0;z-index:1;background:var(--j454-primary)!important;color:#fff!important;min-height:46px!important;width:100%;box-shadow:0 -4px 0 var(--j454-surface)!important}
+:root[data-j450-theme] body .modalcover .refund-modal :is(button,input,textarea):focus-visible{outline:2px solid var(--j454-price)!important;outline-offset:2px}
+:root[data-j450-theme] .auth-layout .authform input:focus{outline:2px solid var(--j454-price)!important;outline-offset:2px;border-color:var(--j454-price)!important;box-shadow:none!important}
+:root[data-j450-theme] .auth-layout .authform input:is(:autofill,:-webkit-autofill){-webkit-box-shadow:0 0 0 1000px var(--j454-field) inset!important;-webkit-text-fill-color:var(--j454-ink)!important;caret-color:var(--j454-ink)!important}
+@media(max-width:600px){
+ :root[data-j450-theme] body .j410-retail.j361-shell .j410-gcash :is(.gc-history-row,.gc-row){padding:10px!important;align-items:start!important}
+ :root[data-j450-theme] body .modalcover .refund-modal{padding:16px!important}
+}

@@ -9,6 +9,7 @@ function extract(name){const start=appSource.indexOf('function '+name+'(');if(st
 const names=['operationMetrics','suppliersPage','inventoryPage','receiptsPage','pricingMobileCard','pricingPage','comparePage','salesPage','salesFilterMarkup','salesTable','teamPage'];
 const pages=names.map(extract).join('\n');
 const logic=String.raw`
+import {applyPremiumAppearance} from '/premium-workspace-v450.mjs';
 import {stockSummary,receiptSummary,supplierSummary,bindOperationsWorkspace} from '/operations-workspace-v382.mjs';
 import {bindStockFilter,bindManagementFilters} from '/product-studio-v363.mjs';
 const html=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),peso=n=>'₱'+Number(n).toFixed(2),fmtDate=x=>String(x||''),uiIcon=()=>'<span aria-hidden="true">◈</span>';
@@ -19,7 +20,7 @@ const state={products,stock:[{product_id:'p1',on_hand:0},{product_id:'p2',on_han
 const productBy=id=>products.find(p=>p.id===id),stockOf=id=>({p1:0,p2:3,p3:20})[id]||0,costOf=()=>6,stockInsights=()=>[{name:'Milo',suggested:2,units:6}],bestCatalogDisplay=x=>x,supplierUnitEvidence=p=>({hasReceipts:p.id==='p2',baseline:6}),supplierCostDetails=p=>p.id==='p2'?'₱6.00':'No cost evidence',receiptReconciliation=()=>({status:'unavailable'}),receiptOcrSuggestions=()=>'',packagingWorksheet=()=>'',receiptPackagingDetails=()=>'',financials=()=>({grossSales:100,refunded:10,revenue:90,gross:40}),refundedOnSale=()=>10;
 const q=s=>document.querySelector(s),frame=()=>new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok))),check=(ok,msg)=>{if(!ok)throw Error(msg)},change=(el,value,event='input')=>{el.value=value;el.dispatchEvent(new Event(event,{bubbles:true}))};
 const shell=q('.shell'),host=q('#fixture'),result=q('#result');
-try{for(const [name,render,required] of [
+try{for(const theme of ['dark','light']){localStorage.setItem('j450-theme',JSON.stringify(theme));applyPremiumAppearance();host.innerHTML=pricingPage();shell.dataset.screen='pricing';await frame();const visible=el=>el.getBoundingClientRect().width>0&&el.getBoundingClientRect().height>0;const lum=c=>{const rgb=c.match(/[\\d.]+/g).slice(0,3).map(x=>{const v=Number(x)/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});return rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722};for(const el of [...host.querySelectorAll('.owner-pricing-page td b,.pricing-mobile-card h3,.pricing-mobile-metrics strong')].filter(visible)){let n=el,bg;while(n){bg=getComputedStyle(n).backgroundColor;if(bg!=='rgba(0, 0, 0, 0)')break;n=n.parentElement}const l=lum(getComputedStyle(el).color),b=lum(bg);check((Math.max(l,b)+.05)/(Math.min(l,b)+.05)>=4.5,theme+' pricing contrast '+el.textContent)}}for(const [name,render,required] of [
  ['suppliers',suppliersPage,['#addSupplier','.op382-directory','.op382-add-supplier']],
  ['inventory',inventoryPage,['#j363StockSearch','.op382-stock-table','[data-stock]']],
  ['receipts',receiptsPage,['#addReceipt','#addPurchaseItem','#postPurchase','.op382-receipt-history','.op382-receipt-review']],
