@@ -394,3 +394,15 @@
 :root[data-jhb-text=large][data-j450-theme] .j410-retail.j361-shell .j332-gallery:not(:has(.jhb-catalog-list)) [data-v366-grid] .j363-chunk :is(.j311-product-open,.staff-product-tile){grid-template-rows:minmax(0,1fr) 90px!important}
 :root[data-jhb-text=large][data-j450-theme] .j410-retail.j361-shell .j332-gallery:not(:has(.jhb-catalog-list)) [data-v366-grid] :is(.j311-product-copy,.staff-product-copy){grid-template-rows:46px 18px 22px!important}
 :root[data-jhb-text=large][data-j450-theme] .j410-retail.j361-shell .j332-gallery:not(:has(.jhb-catalog-list)) [data-v366-grid] :is(.j311-product-copy,.staff-product-copy)>strong{font-size:17px!important;line-height:23px!important}
+
+/* Readability guard: standard and list views must pass real browser geometry QA. */
+.j410-retail.j361-shell .j332-gallery [data-v366-grid] :is(.j311-product-copy,.staff-product-copy)>strong,
+:root[data-j450-theme] .j410-retail.j361-shell .j332-gallery:not(:has(.jhb-catalog-list)) [data-v366-grid] :is(.j311-product-copy,.staff-product-copy)>strong{font-size:14px!important;line-height:18px!important}
+.j410-retail.j361-shell .j332-gallery [data-v366-grid] :is(.j311-product-copy,.staff-product-copy)>b,
+:root[data-j450-theme] .j410-retail.j361-shell .j332-gallery:not(:has(.jhb-catalog-list)) [data-v366-grid] :is(.j311-product-copy,.staff-product-copy)>b{font-size:17px!important;line-height:20px!important}
+:root[data-j450-theme] .j410-retail.j361-shell .j332-gallery:not(:has(.jhb-catalog-list)) [data-v366-grid] .j363-chunk :is(.j311-product-open,.staff-product-tile){grid-template-rows:minmax(0,1fr) 72px!important}
+:root[data-j450-theme] .j410-retail.j361-shell .j332-gallery:not(:has(.jhb-catalog-list)) [data-v366-grid] :is(.j311-product-copy,.staff-product-copy){grid-template-rows:36px 14px 20px!important}
+:root[data-jhb-text=large] .j410-retail.j361-shell .j332-gallery [data-v366-grid] :is(.j311-product-copy,.staff-product-copy)>strong,
+:root[data-jhb-text=large][data-j450-theme] .j410-retail.j361-shell .j332-gallery:not(:has(.jhb-catalog-list)) [data-v366-grid] :is(.j311-product-copy,.staff-product-copy)>strong{font-size:17px!important;line-height:23px!important}
+:root[data-jhb-text=large][data-j450-theme] .j410-retail.j361-shell .j332-gallery:not(:has(.jhb-catalog-list)) [data-v366-grid] .j363-chunk :is(.j311-product-open,.staff-product-tile){grid-template-rows:minmax(0,1fr) 90px!important}
+:root[data-jhb-text=large][data-j450-theme] .j410-retail.j361-shell .j332-gallery:not(:has(.jhb-catalog-list)) [data-v366-grid] :is(.j311-product-copy,.staff-product-copy){grid-template-rows:46px 18px 22px!important}

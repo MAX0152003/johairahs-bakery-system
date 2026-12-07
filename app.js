@@ -46,7 +46,7 @@ import {checkReceiptSize,receiptImage,receiptReader,supplierDraftId,enhancedRece
 import {primeReceiptOCR,setReceiptScope} from './ocr-pool-v283.mjs';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.90.1';
 import {basePhotoUrl,photoRevision,revisedPhotoUrl,approvedPhotoChoice,matchingPhotoBackupPath,matchingAutoPhotoBackupPath,matchingStoredPhotoPath} from './catalog-photo-revision-v177.mjs?v=19502';
-import {validGtin, barcodeEquivalent, canonicalPack, verifyCandidate, prepareProductPhoto, prepareOnlineCatalogPhoto, catalogRepairProfile} from './product-tools.js?v=45006';
+import {validGtin, barcodeEquivalent, canonicalPack, verifyCandidate, prepareProductPhoto, prepareOnlineCatalogPhoto, catalogRepairProfile} from './product-tools.js?v=380';
 import {CATEGORY_ORDER,categoryOf,groupCatalog,suggestCategory,bestCatalogDisplay} from './catalog-tools.js?v=168';
 import {cropAvatar} from './avatar-crop.js';
 import {addReferenceEvidence, extractPack, fetchReferenceDetails, referencePrice, referencePriceDate, resolveImageLink, safeReferenceUrl, safeRetailProductImage, searchPublicProducts,cachedPublicResults} from './product-assist.js?v=89';
@@ -1210,7 +1210,7 @@ async function findPersistedCatalogCutout(url){
  if(!('caches' in window)||requiresOriginalPhoto(basePhotoUrl(url)))return '';
  try{
   const storage=await caches.open(PRODUCT_CUTOUT_CACHE);
-  const cached=await storage.match(productCutoutCacheKey(url))||((state.offline||!navigator.onLine)?await storage.match(productCutoutCacheKey(url,true)):null);
+  const cached=await storage.match(productCutoutCacheKey(url))||((state.offline||!navigator.onLine)?await storage.match(new Request(location.origin+'/__integrity_product_cutout_v196__/'+encodeURIComponent(url)))||await storage.match(productCutoutCacheKey(url,true)):null);
   if(!cached||cached.headers.get('content-type')!=='image/png')return '';
   const blob=await cached.blob();
   if(!await validCutoutBlob(blob)){await storage.delete(productCutoutCacheKey(url));return '';}
@@ -1321,17 +1321,21 @@ async function tryRemoteProductCutout(ref,panel){
    }catch{return null}finally{clearTimeout(timer)}
   };
   const backup=backupForPhotoSource(url);
+  const matching=state.products.filter(p=>basePhotoUrl(p.image_url||'')===rawUrl);
+  const named=matching.length===1?String(matching[0].name||''):'';
+  const profile=catalogRepairProfile(rawUrl)||(/\b(?:water|bleach)\b/i.test(named)?'water':'');
+  const prepare=async original=>prepareOnlineCatalogPhoto(profile==='water'?original:await prepareDisplayInput(original),profile);
   let result=null;
   if(backup){
    const original=await load(backup);
-   if(original){result=await prepareOnlineCatalogPhoto(original,catalogRepairProfile(rawUrl));}
+   if(original){result=await prepare(original);}
   }
   // Prefer source pixels over previously generated proxy masks; stale cutouts can lose pale labels.
   if(!result){
    const original=await load(proxy?proxyUrl:rawUrl)||(proxy?await load(rawUrl):null);
-   if(original){result=await prepareOnlineCatalogPhoto(original,catalogRepairProfile(rawUrl));
+   if(original){result=await prepare(original);
     const locked=state.products.some(p=>p.image_url_locked&&p.image_url&&basePhotoUrl(p.image_url)===rawUrl);
-    if(!result&&!locked&&state.user?.id===account&&authRefreshVersion===epoch&&state.page!=='gcash'&&document.visibilityState==='visible'){
+    if(!result&&profile!=='water'&&!locked&&state.user?.id===account&&authRefreshVersion===epoch&&state.page!=='gcash'&&document.visibilityState==='visible'){
      let preserve=false;
      if(owner()&&!state.offline&&state.user?.id===account&&proxy&&source.hostname!=='localhost'&&!source.hostname.endsWith('supabase.co')){let consent=false;try{consent=localStorage.getItem('jhb-public-product-photo-consent-v223:'+account)==='yes'}catch{}if(consent){const sample=await publicPhotoSample(original);if(sample){const current=()=>state.user?.id===account&&authRefreshVersion===epoch&&state.page!=='gcash';const advice=await geminiTask(db,account,{task:'image_quality',image:sample,consent:true,nonce:crypto.randomUUID()},current);preserve=advice?.result?.strategy==='preserve';}}}
      if(!preserve){result=await automaticCatalogImage(original,url);if(!result&&state.user?.id===account&&state.page==='products'){const enhanced=await neuralProductUpscale(original,url);if(enhanced&&state.user?.id===account&&authRefreshVersion===epoch)result=await prepareOnlineCatalogPhoto(enhanced,catalogRepairProfile(rawUrl));}}
