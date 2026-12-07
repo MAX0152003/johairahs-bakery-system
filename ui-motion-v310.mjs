@@ -22,7 +22,28 @@ let visualInstalled=false;
 export function installVisualFeedback(doc=globalThis.document){if(!doc||visualInstalled)return;visualInstalled=true;doc.addEventListener('load',e=>{const img=e.target;if(!img?.matches?.('img[data-catalog-photo],img.public-photo')||!motionAllowed()||img.dataset.j330Seen)return;img.dataset.j330Seen='1';if(typeof img.animate==='function')img.animate([{opacity:.65},{opacity:1}],{duration:140,easing:'ease-out'});},true);}
 export function focusWithinDialog(container){if(!container)return;container.addEventListener('keydown',e=>{if(e.key!=='Tab')return;const list=[...container.querySelectorAll('button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),a[href],summary,[tabindex="0"]')].filter(el=>el.getClientRects().length&&!el.closest('[hidden]'));if(!list.length)return;const first=list[0],last=list[list.length-1],active=container.ownerDocument.activeElement;if(e.shiftKey&&(active===first||!container.contains(active))){e.preventDefault();last.focus()}else if(!e.shiftKey&&(active===last||!container.contains(active))){e.preventDefault();first.focus()}});}
 
-export function bindReleaseUpdate(){const b=document.getElementById('j331CheckUpdate'),out=document.getElementById('j331UpdateStatus');if(!b||!out)return;b.onclick=async()=>{if(!navigator.onLine){out.textContent='Reconnect to check updates.';return}b.disabled=true;out.textContent='Checking…';try{const reg=await navigator.serviceWorker?.getRegistration();if(reg)await reg.update();const r=await fetch('/index.html?release-check=363',{cache:'no-store',signal:AbortSignal.timeout(5000)});const html=await r.text(),remote=html.match(/name="app-build" content="(\d+)"/)?.[1],local=document.querySelector('meta[name="app-build"]')?.content;if(!r.ok||!remote)throw Error('Version unavailable');out.textContent=remote===local?'Latest version loaded.':'New version available. Reopen after update.';if(remote!==local){b.textContent='Reload app';b.onclick=()=>location.reload()}}catch{out.textContent='Update check unavailable.'}finally{b.disabled=false}}}
+export function currentAppBuild(doc=globalThis.document){const value=doc?.querySelector('meta[name="app-build"]')?.content;return /^\d+$/.test(value||'')?value:null}
+export function currentAppVersion(doc=globalThis.document){const build=currentAppBuild(doc);return build?'V'+build:'Version unavailable'}
+export function compareAppBuild(local,remote){if(!/^\d+$/.test(local||'')||!/^\d+$/.test(remote||''))return 'unknown';const a=Number(local),b=Number(remote);if(!Number.isSafeInteger(a)||!Number.isSafeInteger(b))return 'unknown';return b>a?'update':b<a?'older':'current'}
+export function bindReleaseUpdate(){
+ const b=document.getElementById('j331CheckUpdate'),out=document.getElementById('j331UpdateStatus');if(!b||!out)return;
+ const check=async()=>{if(!navigator.onLine){out.textContent='Offline · reconnect to check updates.';return}
+  b.disabled=true;out.textContent='Checking…';
+  try{
+   const local=currentAppBuild();if(!local)throw Error('Local version unavailable');
+   const r=await fetch('/index.html?release-check='+encodeURIComponent(local)+'&t='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(8000)});
+   if(!r.ok)throw Error('Version unavailable');const markup=await r.text(),remote=new DOMParser().parseFromString(markup,'text/html').querySelector('meta[name="app-build"]')?.content;
+   const status=compareAppBuild(local,remote);if(status==='unknown')throw Error('Version unavailable');
+   if(status==='older'){out.textContent='Server is serving an older build (V'+remote+').';return}
+   if(status==='current'){out.textContent='Latest version loaded · V'+local;return}
+   out.textContent='Update available · V'+remote;
+   const reg=await navigator.serviceWorker?.getRegistration();if(reg)await reg.update();
+   if(b.isConnected){b.textContent='Reload app';b.onclick=()=>location.reload()}
+  }catch{out.textContent='Update check unavailable. Current build: '+currentAppVersion()}
+  finally{b.disabled=false}
+ };b.onclick=check;
+}
+
 
 // Product depth effects are presentation-only. One bounded reveal per visible
 // product per gallery mount. No continuously running frames, no sensor access.
