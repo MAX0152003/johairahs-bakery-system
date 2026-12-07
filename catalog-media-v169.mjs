@@ -92,3 +92,18 @@ export async function photoBlobAlphaKind(blob){
  }catch{return 'invalid'}finally{image?.close?.();if(url)URL.revokeObjectURL(url);if(c)c.width=c.height=1}
 }
 export function sensitivePhotoName(name){return !String(name||'').trim()||/\b(?:white|clear|milk|water|bleach|perla|glass|flour|rice|salt|sugar|cream|yogurt|mayonnaise|diaper|tissue)\b/i.test(String(name))}
+
+/* V488–V489: distinguish inspected source, pending inspection, and verified alpha.
+   A cached or opaque file is not a successful cutout. */
+export function summarizeCatalogImageAudit(products,sourceFor,checkFor,kindFor){
+ const out={total:0,checked:0,pending:0,transparent:0,issues:[]};
+ for(const p of products){if(p.active===false||p.merged_into)continue;out.total++;
+  const url=sourceFor(p);if(!url){out.checked++;out.issues.push({p,issue:'missing'});continue}
+  const checked=checkFor(url),kind=kindFor(url);
+  if(kind==='transparent')out.transparent++;
+  if(!checked?.issue){out.pending++;continue}
+  out.checked++;const issue=checked.issue==='ok'?(checked.presentation||'ok'):checked.issue;
+  if(issue!=='ok')out.issues.push({p,issue});
+ }
+ return out;
+}

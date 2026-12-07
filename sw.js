@@ -1,5 +1,5 @@
-const APP_BUILD='487';
-const CACHE='johairahs-shell-v487-stability48700';
+const APP_BUILD='490';
+const CACHE='johairahs-shell-v490-integrity49000';
 const PRODUCT_CUTOUTS='johairahs-verified-product-cutouts-v181';
 const SCRIPTS='johairahs-scripts-v81';
 const PRODUCT_PHOTOS='johairahs-product-images-v81';
@@ -61,6 +61,7 @@ self.addEventListener('message',event=>{
 });
 
 const STATIC=[
+ '/app.js?v=49000','/retail-bundle-v410.css?v=49000','/catalog-media-v169.mjs?v=49000','/offline-resilience-v184.mjs?v=49000','/premium-workspace-v450.mjs?v=49000','/retail-evidence-v450.mjs?v=49000',
  '/app.js?v=48700','/retail-bundle-v410.css?v=48700','/saved-barcode-scans.js?v=48700','/gcash-v103.js?v=48700',
  '/app.js?v=48600','/retail-bundle-v410.css?v=48600','/saved-barcode-scans.js?v=48600','/gcash-v103.js?v=48600',
  '/app.js?v=48500','/retail-bundle-v410.css?v=48500','/saved-barcode-scans.js?v=48400',
@@ -131,9 +132,9 @@ async function installShell(){
  const optional=[...new Map(STATIC.filter(p=>!critical.has(p)).map(p=>[p.split('?')[0],p])).values()].filter(p=>![...critical].some(k=>k.split('?')[0]===p.split('?')[0]));
  for(let i=0;i<optional.length;i+=12)await Promise.allSettled(optional.slice(i,i+12).map(async p=>{const r=await fetch(p,{cache:'reload',signal:AbortSignal.timeout(5000)});if(r.ok)await cache.put(p,r)}));
 }
-self.addEventListener('install',event=>event.waitUntil(installShell().then(()=>self.skipWaiting())));
+self.addEventListener('install',event=>event.waitUntil(installShell().then(()=>self.skipWaiting()).catch(async error=>{await caches.delete(CACHE);throw error})));
 
-self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('johairahs-shell-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>{const previous=keys.filter(k=>k.startsWith('johairahs-shell-')&&k!==CACHE).sort((a,b)=>Number(b.match(/shell-v(\d+)/)?.[1]||0)-Number(a.match(/shell-v(\d+)/)?.[1]||0));return Promise.all(previous.slice(1).map(k=>caches.delete(k)))}).then(()=>self.clients.claim())));
 self.addEventListener('fetch',event=>{
  const req=event.request,url=new URL(req.url);
  if(req.method!=='GET'||req.headers?.has('Authorization'))return;
