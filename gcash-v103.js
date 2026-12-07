@@ -926,11 +926,11 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
   function crop(w,h){return [Math.round(w*box[0]),Math.round(h*box[1]),Math.max(1,Math.round(w*box[2])-Math.round(w*box[0])),Math.max(1,Math.round(h*box[3])-Math.round(h*box[1]))];}
   function draw(target,scale){const g=geometry();target.width=Math.max(1,Math.round(g.w*scale));target.height=Math.max(1,Math.round(g.h*scale));const p=target.getContext('2d');p.fillStyle='#fff';p.fillRect(0,0,target.width,target.height);p.translate(target.width/2,target.height/2);p.rotate(g.a);p.drawImage(source,-source.width*scale/2,-source.height*scale/2,source.width*scale,source.height*scale);p.setTransform(1,0,0,1,0,0);}
   function render(){const g=geometry();draw(preview,Math.min(1,700/Math.max(g.w,g.h)));const p=preview.getContext('2d'),[x,y,w,h]=crop(preview.width,preview.height);p.fillStyle='rgba(0,0,0,.55)';p.fillRect(0,0,preview.width,y);p.fillRect(0,y,x,h);p.fillRect(x+w,y,preview.width-x-w,h);p.fillRect(0,y+h,preview.width,preview.height-y-h);p.strokeStyle='#22c55e';p.lineWidth=3;p.strokeRect(x,y,w,h);const size=Math.max(8,preview.width*.025);p.fillStyle='#fff';for(const [a,b] of [[x,y],[x+w,y],[x,y+h],[x+w,y+h],[x+w/2,y],[x+w/2,y+h],[x,y+h/2],[x+w,y+h/2]]){p.beginPath();p.arc(a,b,size,0,Math.PI*2);p.fill();p.stroke();}}
-  let cropRevision=0;
+  let cropRevision=0,previewReader=null;
   async function autoCrop(){
-   const rev=++cropRevision,g=geometry();draw(work,Math.min(1,500/Math.max(g.w,g.h)));const p=work.getContext('2d'),w=work.width,h=work.height,data=p.getImageData(0,0,w,h).data,b=photographedReceiptBounds(data,w,h)||gcashCardBounds(data,w,h);
+   previewReader?.stop();const rev=++cropRevision,g=geometry();draw(work,Math.min(1,500/Math.max(g.w,g.h)));const p=work.getContext('2d'),w=work.width,h=work.height,data=p.getImageData(0,0,w,h).data,b=photographedReceiptBounds(data,w,h)||gcashCardBounds(data,w,h);
    box=b?[clamp(b.left-.035,0,1),clamp(b.top-.06,0,1),clamp(b.right+.035,0,1),clamp(b.bottom+.06,0,1)]:[0,0,1,1];render();
-   const probe=document.createElement('canvas');draw(probe,Math.min(1,1800/Math.max(g.w,g.h)));const detector=boundedReceiptReader(receiptReader(),{maxPasses:1,timeoutMs:10000}),button=dialog.querySelector('[data-auto]');button.textContent='Finding details…';
+   const probe=document.createElement('canvas');draw(probe,Math.min(1,1800/Math.max(g.w,g.h)));const detector=boundedReceiptReader(receiptReader(),{maxPasses:1,timeoutMs:10000}),button=dialog.querySelector('[data-auto]');previewReader=detector;button.textContent='Finding details…';
    try{const result=await detector.read(probe,'11',{layout:true});if(closed||rev!==cropRevision||seq!==editSequence)return;
     const lines=(result.blocks||[]).flatMap(b=>(b.paragraphs||[]).flatMap(p=>p.lines||[])).filter(l=>l.bbox&&l.text).sort((a,b)=>a.bbox.y0-b.bbox.y0);
     const regions=labelRegions(result.blocks,probe.width,probe.height,['ref','amount','time']);
@@ -940,21 +940,21 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
      const left=Math.min(...hits.map(l=>l.bbox.x0/probe.width)),right=Math.max(...hits.map(l=>l.bbox.x1/probe.width));
      if(bottom-top>.12&&right-left>.18){box=[clamp(Math.min(left-.07,box[0]),0,1),clamp(top-.045,0,1),clamp(Math.max(right+.07,box[2]),0,1),clamp(bottom+.055,0,1)];render();}
     }
-   }catch{}finally{probe.width=probe.height=1;if(!closed&&rev===cropRevision)button.textContent='Auto crop';}
+   }catch{}finally{detector.stop();if(previewReader===detector)previewReader=null;probe.width=probe.height=1;if(!closed&&rev===cropRevision)button.textContent='Auto crop';}
   }
   function point(e){const r=preview.getBoundingClientRect();return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height];}
-  preview.onpointerdown=e=>{if(drag)return;cropRevision++;dialog.querySelector('[data-auto]').textContent='Auto crop';const [x,y]=point(e),[l,t,r,b]=box,rect=preview.getBoundingClientRect(),dx=24/rect.width,dy=24/rect.height;let hx=Math.abs(x-l)<dx?-1:Math.abs(x-r)<dx?1:0,hy=Math.abs(y-t)<dy?-1:Math.abs(y-b)<dy?1:0;if(x<l-dx||x>r+dx||y<t-dy||y>b+dy)return;drag={id:e.pointerId,x,y,box:[...box],hx,hy};preview.setPointerCapture(e.pointerId);e.preventDefault();};
+  preview.onpointerdown=e=>{if(drag)return;previewReader?.stop();cropRevision++;dialog.querySelector('[data-auto]').textContent='Auto crop';const [x,y]=point(e),[l,t,r,b]=box,rect=preview.getBoundingClientRect(),dx=24/rect.width,dy=24/rect.height;let hx=Math.abs(x-l)<dx?-1:Math.abs(x-r)<dx?1:0,hy=Math.abs(y-t)<dy?-1:Math.abs(y-b)<dy?1:0;if(x<l-dx||x>r+dx||y<t-dy||y>b+dy)return;drag={id:e.pointerId,x,y,box:[...box],hx,hy};preview.setPointerCapture(e.pointerId);e.preventDefault();};
   preview.onpointermove=e=>{if(!drag||drag.id!==e.pointerId)return;const [x,y]=point(e),dx=x-drag.x,dy=y-drag.y,[l,t,r,b]=drag.box;box=[l,t,r,b];if(drag.hx<0)box[0]=clamp(l+dx,0,r-.08);if(drag.hx>0)box[2]=clamp(r+dx,l+.08,1);if(drag.hy<0)box[1]=clamp(t+dy,0,b-.08);if(drag.hy>0)box[3]=clamp(b+dy,t+.08,1);if(!drag.hx&&!drag.hy){const a=clamp(dx,-l,1-r),z=clamp(dy,-t,1-b);box=[l+a,t+z,r+a,b+z];}render();};
   preview.onpointerup=preview.onpointercancel=preview.onlostpointercapture=()=>{drag=null};
   preview.onkeydown=e=>{const d={ArrowLeft:[-.02,0],ArrowRight:[.02,0],ArrowUp:[0,-.02],ArrowDown:[0,.02]}[e.key];if(!d)return;e.preventDefault();const [l,t,r,b]=box,a=clamp(d[0],-l,1-r),z=clamp(d[1],-t,1-b);box=[l+a,t+z,r+a,b+z];render();};
-  function close(){if(closed)return;closed=true;dialog.close();dialog.remove();source.width=source.height=work.width=work.height=preview.width=preview.height=1;}
+  function close(){if(closed)return;closed=true;previewReader?.stop();dialog.close();dialog.remove();source.width=source.height=work.width=work.height=preview.width=preview.height=1;}
   dialog.addEventListener('cancel',e=>{e.preventDefault();close()});
   dialog.querySelector('[data-cancel]').onclick=close;
   dialog.querySelector('[data-original]').onclick=()=>{close();if(root.isConnected)void scan(file,file)};
   dialog.querySelectorAll('[data-turn]').forEach(b=>b.onclick=()=>{turn=(turn+Number(b.dataset.turn))%360;box=[0,0,1,1];autoCrop()});
   dialog.querySelector('[data-reset]').onclick=()=>{cropRevision++;dialog.querySelector('[data-auto]').textContent='Auto crop';turn=0;box=[0,0,1,1];render()};
   dialog.querySelector('[data-auto]').onclick=autoCrop;
-  dialog.querySelector('[data-apply]').onclick=()=>{dialog.querySelectorAll('button,input').forEach(x=>x.disabled=true);try{const g=geometry();draw(work,Math.min(1,3200/Math.max(g.w,g.h)));const [x,y,w,h]=crop(work.width,work.height),out=document.createElement('canvas');out.width=w;out.height=h;out.getContext('2d').drawImage(work,x,y,w,h,0,0,w,h);out.toBlob(blob=>{out.width=out.height=1;close();if(root.isConnected&&seq===editSequence)void scan(blob||file,file)},'image/png');}catch{close();if(root.isConnected)void scan(file,file)}};
+  dialog.querySelector('[data-apply]').onclick=()=>{cropRevision++;previewReader?.stop();dialog.querySelectorAll('button,input').forEach(x=>x.disabled=true);try{const g=geometry();draw(work,Math.min(1,3200/Math.max(g.w,g.h)));const [x,y,w,h]=crop(work.width,work.height),out=document.createElement('canvas');out.width=w;out.height=h;out.getContext('2d').drawImage(work,x,y,w,h,0,0,w,h);out.toBlob(blob=>{out.width=out.height=1;close();if(root.isConnected&&seq===editSequence)void scan(blob||file,file)},'image/png');}catch{close();if(root.isConnected)void scan(file,file)}};
   root.append(dialog);autoCrop();dialog.showModal();
  }
  async function scan(file,original=file){
@@ -983,9 +983,9 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
    };
    // Read the automatically straightened and zoomed image first. For cropped documents, reconcile with the uncropped original before automatic verification.
    status('Reading receipt…');
-   try{await collect(images.adjusted,'11',undefined,true)}catch(error){if(!current())throw error}
+   try{await collect(images.raw,'6',undefined,true)}catch(error){if(!current())throw error}
    if(!current())return;
-   let initial=mergeReceiptReadings(readings,fields);originalChecked=!images.cropped;
+   let initial=mergeReceiptReadings(readings,fields);originalChecked=Boolean(initial.ref&&initial.amount&&initial.time)||!images.cropped;if((!initial.ref||!initial.amount||!initial.time)&&images.adjusted!==images.raw&&reader.canRead()){try{await collect(images.adjusted,'11',undefined,true)}catch{}initial=mergeReceiptReadings(readings,fields);}else if(images.raw!==images.adjusted)ocrBlocks=[];
    const detailFirst=rawReadings.some(t=>/\btransaction\s+details\b/i.test(t));
    const upperBankRef=detailFirst&&rawReadings.some(t=>/\b(?:Insta\s*Pay|transaction\s+reference\s+number)\b/i.test(t));
    if(upperBankRef&&!initial.ref&&reader.canRead()&&reader.passes()<3){const crop=images.focusReference([.08,.19,.93,.53],true);try{await collect(crop,'6',['ref'])}catch{}finally{crop.width=crop.height=1;images.allocated.delete(crop)}initial=mergeReceiptReadings(readings,fields);}

@@ -34,7 +34,7 @@ module.exports=async(req,res)=>{
   if(['health','category','packaging','reconcile','image_quality'].includes(task.task)&&auth.role!=='owner')return send(res,403,{status:'owner_required'});
   if(!providers.includes('gemini'))return send(res,200,{status:'not_configured'});
   const k='hybrid:'+auth.id+':'+JSON.stringify(['photo','image_quality'].includes(task.task)?{task:task.task,image:require('node:crypto').createHash('sha256').update(task.image).digest('hex')}:task);
-  const value=await coordinator.run(k,async()=>{if(task.task!=='health'&&!coordinator.available('gemini'))return {status:'provider_cooldown'};if(!budget(auth.id))return {status:'local_quota_exhausted'};const result=await callHybrid(task);coordinator.record('gemini',result.status);return result;},{priority:task.task==='photo'||task.task==='health'?3:task.task==='rank'?2:1,cacheable:!['health','photo','image_quality'].includes(task.task)});
+  const value=await coordinator.run(k,async()=>{if(task.task!=='health'&&!coordinator.available('gemini'))return {status:'provider_cooldown'};if(!budget(auth.id))return {status:'local_quota_exhausted'};const started=Date.now();const result=await callHybrid(task);coordinator.record('gemini',result.status,Date.now()-started);return result;},{priority:task.task==='photo'||task.task==='health'?3:task.task==='rank'?2:1,cacheable:!['health','photo','image_quality'].includes(task.task)});
   return send(res,200,value);
  }
  if(!body||Object.keys(body).some(k=>k!=='query')||!query(body.query))return send(res,400,{error:'Only a public product search phrase is supported'});

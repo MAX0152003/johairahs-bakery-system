@@ -10,7 +10,7 @@ export function stopAdvancedAI(){active?.cancel?.()}
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e};
 const button=(text,handler)=>{const b=el('button',text,'btn outline small');b.type='button';b.onclick=handler;return b};
 function workerJob(payload,progress,signal){
- return new Promise((resolve,reject)=>{const w=new Worker('/advanced-ai-worker-v205.mjs?v=211',{type:'module'});let done=false;
+ return new Promise((resolve,reject)=>{const w=new Worker('/advanced-ai-worker-v205.mjs?v=290',{type:'module'});let done=false;
   const finish=(error,value)=>{if(done)return;done=true;clearTimeout(timer);signal.removeEventListener('abort',cancel);w.terminate();error?reject(error):resolve(value)};
   const cancel=()=>finish(Error('Analysis canceled'));const timer=setTimeout(()=>finish(Error('Model download or analysis timed out')),150000);
   signal.addEventListener('abort',cancel,{once:true});if(signal.aborted){cancel();return}
@@ -41,6 +41,7 @@ function photoKey(file){if(!photoKeys.has(file))photoKeys.set(file,++photoSeq);r
 function deviceAllows(engine){
  if(typeof navigator==='undefined'||navigator.connection?.saveData)return false;
  if(!navigator.onLine){try{if(!['text','vision','segment','birefnet','mobilenet'].includes(engine)||localStorage.getItem('jhb-ai-ready-'+engine)!=='1')return false;}catch{return false;}}
+ if(engine==='upscale'&&((navigator.deviceMemory||0)<4||/iPhone|iPad|Android/i.test(navigator.userAgent||'')))return false;
  if(engine==='vision'&&((navigator.deviceMemory||0)<4||/iPhone|iPad|Android/i.test(navigator.userAgent||'')))return false;
  return true;
 }
@@ -58,7 +59,7 @@ export async function automaticReceiptOCR(file,{timeoutMs=20000}={}){
 }
 function modelJob(key,payload){
  if(jobs.has(key))return jobs.get(key);
- const previous=attempted.get(key);if(previous&&Date.now()-previous.at<300000)return Promise.resolve(previous.result);
+ const previous=attempted.get(key);if(previous&&Date.now()-previous.at<(previous.result?300000:30000))return Promise.resolve(previous.result);
  if(active||ocrBusy||!deviceAllows(payload.engine))return Promise.resolve(null);
  const controller=new AbortController();active={cancel:()=>controller.abort()};
  const timeout=setTimeout(()=>controller.abort(),payload.engine==='vision'?90000:60000);
@@ -117,8 +118,14 @@ export async function runLocalModel(payload,signal=new AbortController().signal)
 }
 // Additional image engines run only as a fallback on compatible devices.
 // The returned cutout is display-only, not an owner product-photo replacement.
+export async function neuralProductUpscale(file,identity){
+ if(!validImage(file)||!deviceAllows('upscale')||!navigator.onLine||document.hidden)return null;let b;try{b=await createImageBitmap(file);if(Math.max(b.width,b.height)>256||Math.min(b.width,b.height)<24)return null;}catch{return null}finally{b?.close()}
+ const result=await modelJob('upscale|'+String(identity||photoKey(file)).slice(0,1500),{engine:'upscale',file,candidates:[]});return result?.blob||null;
+}
 export async function automaticCatalogImage(file,identity){
- if(!validImage(file)||!deviceAllows('cv')||!deviceAllows('segment')||(navigator.deviceMemory||0)<4||/iPhone|iPad|Android/i.test(navigator.userAgent||''))return null;
+ if(!validImage(file)||!deviceAllows('segment'))return null;
+ const mobile=/iPhone|iPad|Android/i.test(navigator.userAgent||'');if(mobile){const result=await modelJob('segment|'+String(identity||photoKey(file)).slice(0,1500),{engine:'segment',file,candidates:[],automatic:true});return result?.blob||null;}
+ if(!deviceAllows('cv')||(navigator.deviceMemory||0)<4)return null;
  const key=String(identity||photoKey(file)).slice(0,1500);
  const quality=await modelJob('cv|'+key,{engine:'cv',file,candidates:[]});
  if(!quality||!Number.isFinite(quality.variance)||!Number.isFinite(quality.edgeRatio))return null;
@@ -132,6 +139,6 @@ export async function automaticCatalogImage(file,identity){
 export function clearAIWork(){clearPhotoFingerprints();active?.cancel?.();attempted.clear();jobs.clear();}
 export function aiHealthMarkup(){
  let stats={};try{stats=JSON.parse(localStorage.getItem('jhb-ai-health-v206')||'{}')||{}}catch{}
- const labels={ocr:'PaddleOCR',cv:'OpenCV',segment:'U²-Net',birefnet:'BiRefNet',text:'MiniLM',vision:'CLIP',mobilenet:'MobileNet V4',lexical:'Local fuzzy search',photoMatch:'Cached photo matching'};
+ const labels={upscale:'Swin2SR',ocr:'PaddleOCR',cv:'OpenCV',segment:'U²-Net',birefnet:'BiRefNet',text:'MiniLM',vision:'CLIP',mobilenet:'MobileNet V4',lexical:'Local fuzzy search',photoMatch:'Cached photo matching'};
  return '<section class="panel"><div class="sectiontop"><h2>AI engine health</h2><span class="tag">This device</span></div><div class="stack">'+Object.entries(labels).map(([k,label])=>{const x=stats[k]||{},ok=Math.max(0,Math.floor(Number(x.ok)||0)),failed=Math.max(0,Math.floor(Number(x.failed)||0));return '<div class="subtle"><b>'+label+'</b> · '+ok+' completed · '+failed+' fallback/errors'+(!ok&&!failed?' · Not used yet':'')+'</div>'}).join('')+'</div><small class="muted">Automatic local processing. Cloud suggestions require separately configured no-billing provider accounts.</small></section>';
 }

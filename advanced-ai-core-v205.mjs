@@ -1,5 +1,6 @@
 // V197–V205: public model assets, local inference, no inference API.
 export const ENGINES=Object.freeze({
+ upscale:{label:'Swin2SR',purpose:'Local 2x product image super-resolution',heavy:true},
  cv:{label:'OpenCV.js',purpose:'Image sharpness and foreground edges',heavy:false},
  segment:{label:'U²-Net-p',purpose:'Background-removal preview',heavy:false},
  birefnet:{label:'BiRefNet',purpose:'High-detail local segmentation',heavy:true},

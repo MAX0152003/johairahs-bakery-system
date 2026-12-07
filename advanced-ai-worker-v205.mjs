@@ -93,6 +93,9 @@ async function birefnet(tf,file,automatic){
   return {blob:await im.canvas.convertToBlob({type:'image/png'})};
  }finally{await model?.dispose?.();await processor?.dispose?.()}
 }
+async function upscale(tf,file){
+ const bitmap=await createImageBitmap(file);let pipe;try{if(Math.max(bitmap.width,bitmap.height)>256||Math.min(bitmap.width,bitmap.height)<24)throw Error('Image outside neural upscale limits');const im=await pixels(file,256);for(let i=3;i<im.data.data.length;i+=4)if(im.data.data[i]!==255)throw Error('Preserve transparent packaging edges');pipe=await tf.pipeline('image-to-image','Xenova/swin2SR-classical-sr-x2-64',{...opts,dtype:'fp32',revision:'ced171ba9dd9698b8a1169364885cb304a4b92a9'});const output=await pipe(new tf.RawImage(im.data.data,im.w,im.h,4).rgb());if(output.width!==im.w*2||output.height!==im.h*2||output.channels!==3)throw Error('Unexpected upscale result');const c=new OffscreenCanvas(output.width,output.height),ctx=c.getContext('2d'),out=ctx.createImageData(output.width,output.height);for(let i=0,j=0;i<out.data.length;i+=4,j+=3){out.data[i]=output.data[j];out.data[i+1]=output.data[j+1];out.data[i+2]=output.data[j+2];out.data[i+3]=255;}ctx.putImageData(out,0,0);return {blob:await c.convertToBlob({type:'image/png'})};}finally{bitmap.close();await pipe?.dispose?.()}
+}
 async function mobileNet(tf,file,candidates){
  const model='onnx-community/mobilenetv4s-webnn',pipe=await tf.pipeline('image-classification',model,{...opts,revision:'4d0797f'});
  try{const im=await pixels(file,512),image=new tf.RawImage(im.data.data,im.w,im.h,4);const classes=await pipe(image,{top_k:5});return {suggestions:rankMobileClasses(classes,candidates),classes};}finally{await pipe.dispose()}
@@ -101,7 +104,7 @@ self.onmessage=async({data})=>{
  try{let result;
   if(data.engine==='cv')result=await cvAnalysis(data.file);
   else if(data.engine==='segment')result=await segment(data.file,data.cache,data.automatic===true);
-  else{const tf=await transformers(data.cache);if(data.engine==='text')result=await semantic(tf,data.query,data.candidates,data.scope);else if(data.engine==='vision')result=await visual(tf,data.file,data.candidates);else if(data.engine==='mobilenet')result=await mobileNet(tf,data.file,data.candidates);else if(data.engine==='birefnet')result=await birefnet(tf,data.file,data.automatic===true);else throw Error('Unknown model');}
+  else{const tf=await transformers(data.cache);if(data.engine==='upscale')result=await upscale(tf,data.file);else if(data.engine==='text')result=await semantic(tf,data.query,data.candidates,data.scope);else if(data.engine==='vision')result=await visual(tf,data.file,data.candidates);else if(data.engine==='mobilenet')result=await mobileNet(tf,data.file,data.candidates);else if(data.engine==='birefnet')result=await birefnet(tf,data.file,data.automatic===true);else throw Error('Unknown model');}
   self.postMessage({result});
  }catch(e){self.postMessage({error:String(e?.message||e).slice(0,250)})}
 };

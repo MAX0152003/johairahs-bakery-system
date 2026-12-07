@@ -10,10 +10,10 @@ export function createClientQueue({clock=Date.now,concurrency=1,maxQueue=8}={}){
   if(!probe&&(cooldowns.get(group)||0)>clock()){metrics.fallback++;return {status:'provider_cooldown'}}
   if(pending.has(key)){const v=await pending.get(key);return g===generation&&current()?v:null}
   if(queue.length>=maxQueue){metrics.fallback++;return null}
-  const job=new Promise(resolve=>{queue.push({g,current,priority,resolve,work:async()=>{metrics.sent++;return work()}});queue.sort((a,b)=>b.priority-a.priority)});
+  const started=clock();const job=new Promise(resolve=>{queue.push({g,current,priority,resolve,work:async()=>{metrics.sent++;return work()}});queue.sort((a,b)=>b.priority-a.priority)});
   pending.set(key,job);pump();
   try{const value=await job;if(g!==generation||!current())return null;
-   const status=String(value?.status||'unavailable');outcomes.set(group,{status,at:clock()});if(task&&['health','query','category','packaging','rank','photo','status','reconcile'].includes(task))tasks.set(task,{status,at:clock()});if(['ok','suggestion'].includes(value?.status)){cooldowns.delete(group);metrics.success++;if(cacheable){if(cache.size>=80)cache.delete(cache.keys().next().value);cache.set(key,{value,until:clock()+3600000})}}
+   const status=String(value?.status||'unavailable');outcomes.set(group,{status,at:clock(),ms:clock()-started});if(task&&['health','query','category','packaging','rank','photo','status','reconcile','image_quality'].includes(task))tasks.set(task,{status,at:clock(),ms:clock()-started});if(['ok','suggestion'].includes(value?.status)){cooldowns.delete(group);metrics.success++;if(cacheable){if(cache.size>=80)cache.delete(cache.keys().next().value);cache.set(key,{value,until:clock()+3600000})}}
    else{metrics.fallback++;if(['quota_exhausted','local_quota_exhausted','provider_cooldown','credential_or_access_error','model_unavailable','free_provider_not_configured','not_configured'].includes(value?.status))cooldowns.set(group,clock()+120000);}
    return value;
   }finally{if(pending.get(key)===job)pending.delete(key)}
