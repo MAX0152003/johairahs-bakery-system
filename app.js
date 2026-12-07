@@ -5,7 +5,7 @@ import {checkoutBalance,scannerOutcome} from './workspace-v245.mjs';
 import {syncVisualKnowledge,publishVisualKnowledge,clearVisualSync} from './shared-visual-v238.mjs';
 import {contextualQuery} from './recognition-v240.mjs';
 import {geminiTask,publicLabel,clearGeminiHybrid,photoCloudConsent,resetPhotoCloudConsent,publicPhotoSample,rankPublicRows,publicReceiptCandidates} from './gemini-hybrid-v223.mjs';
-import {prepareDisplayInput} from './image-intelligence-v217.mjs';
+import {prepareDisplayInput} from './image-intelligence-v217.mjs?v=281';
 import {allowSyncAttempt,recordSyncFailure,clearSyncRetry,clearSyncGuards} from './sync-guard-v220.mjs';
 import {localReasoningEnabled,setLocalReasoning,localReasoningCapable,localReasoningHint,stopLocalReasoning} from './local-reasoning-v221.mjs';
 import {receiptReconciliation} from './receipt-reconcile-v216.mjs';
@@ -1304,7 +1304,9 @@ async function tryRemoteProductCutout(ref,panel){
    if(original){result=await prepareOnlineCatalogPhoto(await prepareDisplayInput(original),catalogRepairProfile(rawUrl));
     const locked=state.products.some(p=>p.image_url_locked&&p.image_url&&basePhotoUrl(p.image_url)===rawUrl);
     if(!result&&!locked&&state.user?.id===account&&authRefreshVersion===epoch&&state.page!=='gcash'&&document.visibilityState==='visible'){
-     result=await automaticCatalogImage(original,url);
+     let preserve=false;
+     if(owner()&&!state.offline&&state.user?.id===account){let consent=false;try{consent=localStorage.getItem('jhb-public-product-photo-consent-v223:'+account)==='yes'}catch{}if(consent){const sample=await publicPhotoSample(original);if(sample){const current=()=>state.user?.id===account&&authRefreshVersion===epoch&&state.page!=='gcash';const advice=await geminiTask(db,account,{task:'image_quality',image:sample,consent:true,nonce:crypto.randomUUID()},current);preserve=advice?.result?.strategy==='preserve';}}}
+     if(!preserve)result=await automaticCatalogImage(original,url);
     }
     if(!result){cutoutRetryAt.set(url,Date.now()+15*60*1000);return;}
    }
