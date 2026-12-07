@@ -1,0 +1,1850 @@
+{
+  "total": 104,
+  "candidates": 81,
+  "unresolved": 23,
+  "approvedModified": 0,
+  "results": [
+    {
+      "id": "ccc797f2-982e-4ac4-9f06-4cf6319ef28c",
+      "name": "Aice Taro Crispy",
+      "pack": "70ml",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTgk23ey3122c7ebSPToWm06FYuDXxUhhlcQ9RRyI3B_g&s=10",
+      "legacyLock": false,
+      "status": "candidate-review-required",
+      "issues": [
+        "low-resolution-original"
+      ],
+      "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTgk23ey3122c7ebSPToWm06FYuDXxUhhlcQ9RRyI3B_g&s=10",
+      "originalDimensions": [
+        447,
+        447
+      ],
+      "originalSha256": "b211aaf150c1c3004fa0a8d2a231dd3ad2040afdd6802d4678e20d68685578a9",
+      "file": "ccc797f2-982e-4ac4-9f06-4cf6319ef28c-ae7a98394dc3.webp",
+      "sha256": "ae7a98394dc353cf9ce194e82b01601ef0012def93cba239ebca7acf8ad473e7",
+      "gemini": "not-run"
+    },
+    {
+      "id": "84209ebc-eba0-4386-bcfe-e2a22fdcb916",
+      "name": "Ajinomoto Ginisa 8g",
+      "pack": "8g",
+      "source": "https://cdn.store-assets.com/s/377840/i/41010638.jpg",
+      "legacyLock": false,
+      "status": "needs-source-or-manual-mask",
+      "issues": [
+        "ambiguous-silhouette-or-background"
+      ]
+    },
+    {
+      "id": "33c9e86c-a288-4d90-9d5c-049e106f1c89",
+      "name": "chippy (b) 25g",
+      "pack": "1",
+      "source": "https://images.openfoodfacts.org/images/products/480/001/664/1008/front_en.12.400.jpg",
+      "legacyLock": false,
+      "status": "candidate-review-required",
+      "issues": [
+        "package-touches-frame-review",
+        "low-resolution-original"
+      ],
+      "actualSource": "https://images.openfoodfacts.org/images/products/480/001/664/1008/front_en.12.400.jpg",
+      "originalDimensions": [
+        330,
+        400
+      ],
+      "originalSha256": "694f5f3e951d659b5c547363cc02ee818aad52b8c0b97085cd81ecef1c406270",
+      "file": "33c9e86c-a288-4d90-9d5c-049e106f1c89-7f63dd3f7c09.webp",
+      "sha256": "7f63dd3f7c09ed7936dfb70874c0c4c0115ac331470cd99ca82b5970bb61e442",
+      "gemini": "not-run"
+    },
+    {
+      "id": "fdd0498e-d1ee-4ac3-b833-6181cdb1e217",
+      "name": "DATU PUTI OYSTERRIFIC OYSTER SAUCE 30G",
+      "pack": "30g",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTzr4tY2jUajPA6EUq9sFypQjjBslJbZs7eRjzBamWlUA&s=10",
+      "legacyLock": false,
+      "status": "candidate-review-required",
+      "issues": [],
+      "actualSource": "https://store.iloilosupermart.com/wp-content/uploads/2020/05/79874564.png",
+      "originalDimensions": [
+        920,
+        686
+      ],
+      "originalSha256": "696f29104d6b9dbb388c1734fbb80c84f223344e2c5a1186282295705d6d5b81",
+      "file": "fdd0498e-d1ee-4ac3-b833-6181cdb1e217-593114bddc99.webp",
+      "sha256": "593114bddc998b9105d6436c9db211cc2768c2e89173aff5357ad4ae9a9f18a6",
+      "gemini": "not-run"
+    },
+    {
+      "id": "1e8a7920-984e-4411-a229-9e23d283c454",
+      "name": "GoodNom Fresh Gata (225mL)",
+      "pack": "225mL",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQeUeojnExjx8222uDnKXBGJGC9QyKYaI8EUoQQiCZnHg&s",
+      "legacyLock": false,
+      "status": "candidate-review-required",
+      "issues": [],
+      "actualSource": "https://primomart.ph/cdn/shop/files/4807770500008_85539cf0-c7b7-4026-9d61-65fd0ecfa135_1200x1200.jpg?v=1754890097",
+      "originalDimensions": [
+        980,
+        980
+      ],
+      "originalSha256": "db641d2bcd358654d04972469e0255864e43d6cce8dd04ea45861f47ca86fc73",
+      "file": "1e8a7920-984e-4411-a229-9e23d283c454-4752209fd548.webp",
+      "sha256": "4752209fd54859511626df0fcf472df6a50dc6216f62d5bb1e8cbc149f441602",
+      "gemini": "not-run"
+    },
+    {
+      "id": "53975f76-83aa-47cf-9aaa-6d416a0c2c9a",
+      "name": "honey graham 25g",
+      "pack": "25 g",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQTc62JE09OEl8XY1wQPza1VUEtc-AOSh2nuyemY4YTUQ&s=10",
+      "legacyLock": false,
+      "status": "needs-source-or-manual-mask",
+      "issues": [
+        "ambiguous-silhouette-or-background"
+      ]
+    },
+    {
+      "id": "b322b564-fedc-4250-8b3e-a7facf4c6383",
+      "name": "Juicy Lemon Carbonated Flavored Drink 237mL",
+      "pack": "237mL",
+      "source": "https://media.staluciagrocers.com/products/4806527714163-E7uKzLkpuXjqq7I8JT0z6JpJ2ZlEUg.jpg",
+      "legacyLock": false,
+      "status": "candidate-review-required",
+      "issues": [
+        "detached-components-excluded-review"
+      ],
+      "actualSource": "https://media.staluciagrocers.com/products/4806527714163-E7uKzLkpuXjqq7I8JT0z6JpJ2ZlEUg.jpg",
+      "originalDimensions": [
+        912,
+        751
+      ],
+      "originalSha256": "cef1cbb1d9d3f4860818eac85825b44f1f679d30d7349b61d9bfb8a64dae4349",
+      "file": "b322b564-fedc-4250-8b3e-a7facf4c6383-a5f1b7647d0b.webp",
+      "sha256": "a5f1b7647d0b2e780f3ca28865a1b95b7539c8c96f67fffc3d4456f7d57cd88f",
+      "gemini": "not-run"
+    },
+    {
+      "id": "56ecd89b-c25b-4f12-a5bd-4b1937195b58",
+      "name": "Kopiko Supreme 2g",
+      "pack": "2g",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSL9BThl7co_rVchdyE2ux1xP56rmLzn0euWl03QQX_Ng&s=10",
+      "legacyLock": true,
+      "status": "needs-source-or-manual-mask",
+      "issues": [
+        "ambiguous-silhouette-or-background"
+      ]
+    },
+    {
+      "id": "46caaef6-0ba9-4992-a227-b4fa4929c608",
+      "name": "kopiko twin (b) black 40g",
+      "pack": "40 g",
+      "source": "https://images.openfoodfacts.org/images/products/899/866/600/1702/front_en.30.400.jpg",
+      "legacyLock": false,
+      "status": "needs-source-or-manual-mask",
+      "issues": [
+        "ambiguous-silhouette-or-background"
+      ]
+    },
+    {
+      "id": "606d2e22-2d08-4d45-bb9b-50d6c1e0d366",
+      "name": "lampein Baby Comfort Small",
+      "pack": "15pcs",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTRTghGHpEfobkPqNfTBVyT7cVEdbPGB71WyU__XNLZUQ&s=10",
+      "legacyLock": true,
+      "status": "candidate-review-required",
+      "issues": [
+        "detached-components-excluded-review"
+      ],
+      "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTRTghGHpEfobkPqNfTBVyT7cVEdbPGB71WyU__XNLZUQ&s=10",
+      "originalDimensions": [
+        554,
+        554
+      ],
+      "originalSha256": "a0e97de6f7235af0908875c0f0e0af9f1eff5283e1c3990b5be66671a44dc906",
+      "file": "606d2e22-2d08-4d45-bb9b-50d6c1e0d366-075ca6644d3a.webp",
+      "sha256": "075ca6644d3a0b89ea1fe38f27a49341c8bb5407b2c35020ec0e26e15f367047",
+      "gemini": "not-run"
+    },
+    {
+      "id": "7069515e-c53f-4388-a27f-2b4f01ba5d9b",
+      "name": "Lampein Baby Diaper Large",
+      "pack": "15pcs",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQFS4xrZiGJD41O8zSyf0bioMBri3G40cYyd2_8gcxqDA&s=10",
+      "legacyLock": true,
+      "status": "candidate-review-required",
+      "issues": [
+        "low-resolution-original",
+        "pale-package-check"
+      ],
+      "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQFS4xrZiGJD41O8zSyf0bioMBri3G40cYyd2_8gcxqDA&s=10",
+      "originalDimensions": [
+        447,
+        447
+      ],
+      "originalSha256": "461d71693711d326837be716e44ee268bdf72b12a5697bae0ed060a0ce0f8d53",
+      "file": "7069515e-c53f-4388-a27f-2b4f01ba5d9b-42edc376bbc4.webp",
+      "sha256": "42edc376bbc42d210c99bab206f8bcf6ac67f6ebaaffb55ee70a903ca048e123",
+      "gemini": "not-run"
+    },
+    {
+      "id": "a857cdb9-9a07-4ca9-adef-e8666ced16d8",
+      "name": "Lipovitan 100ml",
+      "pack": "100ml",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ9ODhnePn78iA0bwvvYFXcsQz8DBxFsEmSBa01mGHEQg&s=10",
+      "legacyLock": false,
+      "status": "candidate-review-required",
+      "issues": [
+        "detached-components-excluded-review",
+        "low-resolution-original"
+      ],
+      "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ9ODhnePn78iA0bwvvYFXcsQz8DBxFsEmSBa01mGHEQg&s=10",
+      "originalDimensions": [
+        447,
+        447
+      ],
+      "originalSha256": "9186f7b22eaa7e558ff6a9ccb059fe24b8c55f38480c4a6296c6b2eb61785a49",
+      "file": "a857cdb9-9a07-4ca9-adef-e8666ced16d8-17b886ee327b.webp",
+      "sha256": "17b886ee327bdf5619db68d7e997cf756e4ba930c757b0863dc0f85e3d3acf38",
+      "gemini": "not-run"
+    },
+    {
+      "id": "93bbc158-2aab-4e29-8f29-081f39e41b8f",
+      "name": "lm beef spicy labuyo 50g",
+      "pack": "50g",
+      "source": "https://images.openfoodfacts.org/images/products/480/777/027/2097/front_en.22.400.jpg",
+      "legacyLock": false,
+      "status": "candidate-review-required",
+      "issues": [
+        "package-touches-frame-review",
+        "low-resolution-original"
+      ],
+      "actualSource": "https://images.openfoodfacts.org/images/products/480/777/027/2097/front_en.22.400.jpg",
+      "originalDimensions": [
+        400,
+        262
+      ],
+      "originalSha256": "dd7e0f151579ec2f59eb5ccc3b5f03855d7e824d3e15dc258075b87b96d994dc",
+      "file": "93bbc158-2aab-4e29-8f29-081f39e41b8f-47e0098db43e.webp",
+      "sha256": "47e0098db43e05b376575a892ac582c6717a971526d94b535c13b4493f3b8e63",
+      "gemini": "not-run"
+    },
+    {
+      "id": "db93a272-5ce8-4f69-9835-85b847d60878",
+      "name": "lm chicken 55g",
+      "pack": "55 g",
+      "source": "https://images.openfoodfacts.org/images/products/480/777/027/0024/front_en.84.400.jpg",
+      "legacyLock": false,
+      "status": "candidate-review-required",
+      "issues": [
+        "package-touches-frame-review",
+        "low-resolution-original"
+      ],
+      "actualSource": "https://images.openfoodfacts.org/images/products/480/777/027/0024/front_en.84.400.jpg",
+      "originalDimensions": [
+        400,
+        243
+      ],
+      "originalSha256": "d50a5d2e5b95de24d0dcdd6a780f86ce898d5277e7b961233b8379b9c71293d4",
+      "file": "db93a272-5ce8-4f69-9835-85b847d60878-0a5a70892173.webp",
+      "sha256": "0a5a7089217356ebe7ace46fe85701cd37c3678b285ae0ca0f9ef18ecb67a129",
+      "gemini": "not-run"
+    },
+    {
+      "id": "db09e717-27f6-4e8f-817e-a3a0ddb90b8b",
+      "name": "lm pc sweet & spicy 120g",
+      "pack": "120 g",
+      "source": "https://images.openfoodfacts.org/images/products/480/777/027/4473/front_en.29.400.jpg",
+      "legacyLock": false,
+      "status": "needs-source-or-manual-mask",
+      "issues": [
+        "ambiguous-silhouette-or-background"
+      ]
+    },
+    {
+      "id": "9aa4321d-f28b-4168-8d90-f703632a94cf",
+      "name": "magic sarap 8g",
+      "pack": "8g",
+      "source": "https://images.openfoodfacts.org/images/products/000/004/802/5522/front_en.56.400.jpg",
+      "legacyLock": false,
+      "status": "needs-source-or-manual-mask",
+      "issues": [
+        "ambiguous-silhouette-or-background"
+      ]
+    },
+    {
+      "id": "9d07034e-6c8c-4af4-bec6-439d325adf86",
+      "name": "Master Chef Condensada",
+      "pack": "390g",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQrW1v758BwiaPbVD23T41e3DR3VHy4RSsp1RjTTJjeuQ&s=10",
+      "legacyLock": false,
+      "status": "needs-source-or-manual-mask",
+      "issues": [
+        "ambiguous-silhouette-or-background"
+      ]
+    },
+    {
+      "id": "7e7c33d4-846a-4f7f-8a14-02109274fd58",
+      "name": "Mega Sardines",
+      "pack": "Bundle 5pcs",
+      "source": "https://ever.ph/cdn/shop/files/100000074767-Mega-Sardines-in-Tomato-Sauce-5x155g-SAVE-210317.jpg?v=1616743581",
+      "legacyLock": false,
+      "status": "candidate-review-required",
+      "issues": [],
+      "actualSource": "https://ever.ph/cdn/shop/files/100000074767-Mega-Sardines-in-Tomato-Sauce-5x155g-SAVE-210317.jpg?v=1616743581",
+      "originalDimensions": [
+        1250,
+        1250
+      ],
+      "originalSha256": "ad58c91620c438e9ec8b21afb0731848cf81915de7f15232c1c8fcd99019709b",
+      "file": "7e7c33d4-846a-4f7f-8a14-02109274fd58-20b34307e248.webp",
+      "sha256": "20b34307e248d7eb471e5d4b498a80d1f908aa53812dc34c7ec35fff7991cb7b",
+      "gemini": "not-run"
+    },
+    {
+      "id": "604a9b0f-de7b-4506-851a-b5f01622f694",
+      "name": "Nam Nam All in one Seasoning Granules",
+      "pack": "4 g",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRLHqC64UzAx7EZPVR-qjdu1S9WPa2kmw0KsC69wpGaFA&s=10",
+      "legacyLock": false,
+      "status": "candidate-review-required",
+      "issues": [],
+      "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRLHqC64UzAx7EZPVR-qjdu1S9WPa2kmw0KsC69wpGaFA&s=10",
+      "originalDimensions": [
+        365,
+        547
+      ],
+      "originalSha256": "f8af02ee943fca80cfc78699357025a7a704cff6233b17343b020e869737f979",
+      "file": "604a9b0f-de7b-4506-851a-b5f01622f694-3eb7eddd2a6d.webp",
+      "sha256": "3eb7eddd2a6da0c23ca37327409ca63fe9b42ecd9d1f83d9a3fd82e445e5c1a9",
+      "gemini": "not-run"
+    },
+    {
+      "id": "f0a246a0-df2f-4066-9f1e-76d6649a045f",
+      "name": "nestle all purpose cream 250ml",
+      "pack": "250mL",
+      "source": "https://store.iloilosupermart.com/wp-content/uploads/2020/05/nestle-cream.jpg",
+      "legacyLock": false,
+      "status": "candidate-review-required",
+      "issues": [
+        "pale-package-check"
+      ],
+      "actualSource": "https://store.iloilosupermart.com/wp-content/uploads/2020/05/nestle-cream.jpg",
+      "originalDimensions": [
+        1024,
+        1024
+      ],
+      "originalSha256": "ea74de10c42b8db36be8449bee733ce49f4eae2eeb8e995c3639cfed36bfcc5b",
+      "file": "f0a246a0-df2f-4066-9f1e-76d6649a045f-9b26a02bcb5e.webp",
+      "sha256": "9b26a02bcb5e3f6b8fcedcb5d7ea520474735609ef206202eda04bab170594e4",
+      "gemini": "not-run"
+    },
+    {
+      "id": "94dc2d4b-1434-4eca-b707-4a1316b817fb",
+      "name": "perla bar (w) white 110g",
+      "pack": "110g",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS7Lot5D46CMkvRFkBZXjrKOARtGvuaVmHlTbwOKNBMuA&s=10",
+      "legacyLock": true,
+      "status": "candidate-review-required",
+      "issues": [
+        "low-resolution-original",
+        "pale-package-check"
+      ],
+      "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS7Lot5D46CMkvRFkBZXjrKOARtGvuaVmHlTbwOKNBMuA&s=10",
+      "originalDimensions": [
+        447,
+        447
+      ],
+      "originalSha256": "f2d3b84600ee1be2ae7285de246327841ed458b1df7319643adf50adf01c075c",
+      "file": "94dc2d4b-1434-4eca-b707-4a1316b817fb-043ee9407935.webp",
+      "sha256": "043ee94079350349a8096d3ff5cd9be0626ec90be66084fce0e64e42cc25d564",
+      "gemini": "not-run"
+    },
+    {
+      "id": "454e3289-a214-42b5-bb1f-93aeeba17fa1",
+      "name": "piattos (b) 45g cheese",
+      "pack": "45 g",
+      "source": "https://images.openfoodfacts.org/images/products/480/001/664/4801/front_en.56.400.jpg",
+      "legacyLock": false,
+      "status": "candidate-review-required",
+      "issues": [
+        "package-touches-frame-review",
+        "low-resolution-original"
+      ],
+      "actualSource": "https://images.openfoodfacts.org/images/products/480/001/664/4801/front_en.56.400.jpg",
+      "originalDimensions": [
+        398,
+        400
+      ],
+      "originalSha256": "c9d2e4e4662898e50b6e0bae7327070ad52a282503a7e08cc660a834a1e817e7",
+      "file": "454e3289-a214-42b5-bb1f-93aeeba17fa1-8bfe23a885c8.webp",
+      "sha256": "8bfe23a885c81dcdee9d4f79412cce15d9f7fdcb87cfd7ee78040a2158d4ed1d",
+      "gemini": "not-run"
+    },
+    {
+      "id": "78f7908a-720f-4158-a512-4fa084413320",
+      "name": "Quake Vanilla Thrilla Chocolate Cake With Vanilla Filling",
+      "pack": null,
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRqU0yhIgQ44wFQYJwhnK6uqykUJFL6-MyIoCXoqzVSzQ&s=10",
+      "legacyLock": false,
+      "status": "candidate-review-required",
+      "issues": [
+        "low-resolution-original"
+      ],
+      "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRqU0yhIgQ44wFQYJwhnK6uqykUJFL6-MyIoCXoqzVSzQ&s=10",
+      "originalDimensions": [
+        447,
+        447
+      ],
+      "originalSha256": "779c7dec8720dbaf715be9b3cc9b9c557e685ec806f7f7fefd585e0936473cc7",
+      "file": "78f7908a-720f-4158-a512-4fa084413320-fdbba975b412.webp",
+      "sha256": "fdbba975b41247c59b3f22963dcfea02d3047b480f4bfeb74cb4b293e9ac28fb",
+      "gemini": "not-run"
+    },
+    {
+      "id": "b401f5c8-20b3-4c9a-8399-a4373fa9b56d",
+      "name": "Quickchow instant noodles Beef Flavor",
+      "pack": "55g",
+      "source": "https://images.openfoodfacts.org/images/products/480/488/888/9025/front_en.6.400.jpg",
+      "legacyLock": false,
+      "status": "candidate-review-required",
+      "issues": [
+        "low-resolution-original"
+      ],
+      "actualSource": "https://images.openfoodfacts.org/images/products/480/488/888/9025/front_en.6.400.jpg",
+      "originalDimensions": [
+        400,
+        283
+      ],
+      "originalSha256": "48325be8b5e7c9d58414659f514abdd980acc3d79e1f358d294f2fdb1610a1ae",
+      "file": "b401f5c8-20b3-4c9a-8399-a4373fa9b56d-3ca49d171eb7.webp",
+      "sha256": "3ca49d171eb7394fa358eddbd2c6db763e12e00ebc42e3275e46e8b5d2c176a9",
+      "gemini": "not-run"
+    },
+    {
+      "id": "b5376cc1-4d9a-4f0f-9eea-f85a831dd7bd",
+      "name": "Roger's Tru-Mayo All Purpose Dressing",
+      "pack": "1.8 liters",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT1UcuRvZuzlQdUOfA37NZPDj7eIXYE6SzmFTCgds0OZw&s",
+      "legacyLock": false,
+      "status": "candidate-review-required",
+      "issues": [
+        "low-resolution-original"
+      ],
+      "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT1UcuRvZuzlQdUOfA37NZPDj7eIXYE6SzmFTCgds0OZw&s",
+      "originalDimensions": [
+        225,
+        225
+      ],
+      "originalSha256": "812a52fb9b06075da3e0501ff17160559a148df1faabdd8849b6aa74030a5d42",
+      "file": "b5376cc1-4d9a-4f0f-9eea-f85a831dd7bd-8bc5db799d95.webp",
+      "sha256": "8bc5db799d953366b71090d609476fcdffbbd7605e16de7a480c32eaeaa8969e",
+      "gemini": "not-run"
+    },
+    {
+      "id": "f013c794-6d4a-4f7e-bd59-7ab4ec16a7a1",
+      "name": "Royal Orange Mini In Can 180mL",
+      "pack": "180mL",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTeJTnBaOQ0XOcidfJXH51fEdAR9M94YblravTsQ2CeuA&s=10",
+      "legacyLock": false,
+      "status": "candidate-review-required",
+      "issues": [
+        "low-resolution-original"
+      ],
+      "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTeJTnBaOQ0XOcidfJXH51fEdAR9M94YblravTsQ2CeuA&s=10",
+      "originalDimensions": [
+        447,
+        447
+      ],
+      "originalSha256": "5a951a9a34157e2a81e470de99f0b634cd30a1f3b2bc0da49953a00443503b38",
+      "file": "f013c794-6d4a-4f7e-bd59-7ab4ec16a7a1-826b6be56386.webp",
+      "sha256": "826b6be56386409ebc23969fb49a745f77441ca26a4026fbe877436edbbe2985",
+      "gemini": "not-run"
+    },
+    {
+      "id": "5c148bd6-854f-4588-ba95-086dfd145c7c",
+      "name": "San mig super coffee",
+      "pack": "140g",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQA-NeDNJv5gwa5jearbOVLLFyh0JxpUdgyZt3hAUFpeQ&s=10",
+      "legacyLock": false,
+      "status": "candidate-review-required",
+      "issues": [],
+      "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQA-NeDNJv5gwa5jearbOVLLFyh0JxpUdgyZt3hAUFpeQ&s=10",
+      "originalDimensions": [
+        387,
+        516
+      ],
+      "originalSha256": "c581a9faf98f1d47f39a286bbbf24cc91125b273c18aaaf8971485dea33f1662",
+      "file": "5c148bd6-854f-4588-ba95-086dfd145c7c-0925969ceba2.webp",
+      "sha256": "0925969ceba2e58339209ad9b41fd9978f6ea2ce3a0123bc1c8fce41705ed3d4",
+      "gemini": "not-run"
+    },
+    {
+      "id": "16ea123f-94ed-4433-b4b4-f13fd7795353",
+      "name": "Selecta Birthday Espesyal Choco Berry Fudge Ice Cream",
+      "pack": "1.25l",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS6utvHJQY-IU2N8rMhfSK_aAO1coCFY010VqjfhGk2sw&s=10",
+      "legacyLock": false,
+      "status": "needs-source-or-manual-mask",
+      "issues": [
+        "ambiguous-silhouette-or-background"
+      ]
+    },
+    {
+      "id": "7291e505-2c91-46ed-99d6-5471237c6e0c",
+      "name": "Sprite Mini In Can 180mL",
+      "pack": "180mL",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQaHvcGhzqHIU4doIQpZOnOZDbT2P6RjX80-bDeu6qsgA&s=10",
+      "legacyLock": false,
+      "status": "candidate-review-required",
+      "issues": [
+        "low-resolution-original"
+      ],
+      "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQaHvcGhzqHIU4doIQpZOnOZDbT2P6RjX80-bDeu6qsgA&s=10",
+      "originalDimensions": [
+        447,
+        447
+      ],
+      "originalSha256": "f099e2d8d620a0eefedc274edaff8161a6a9e33b184829fd14f0eb9291f698ac",
+      "file": "7291e505-2c91-46ed-99d6-5471237c6e0c-a2031905f58b.webp",
+      "sha256": "a2031905f58b877cd37c38a660382fb563b7b4f572d7c38fc16634caae1b3987",
+      "gemini": "not-run"
+    },
+    {
+      "id": "370fb33c-cebb-424a-8453-220df11e570d",
+      "name": "ss Soy Sauce",
+      "pack": "100ml",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTl84dUvlLgmcY8v49YB2Rw9UJFGPSYNUIKA_dkWhnccw&s=10",
+      "legacyLock": true,
+      "status": "needs-source-or-manual-mask",
+      "issues": [
+        "ambiguous-silhouette-or-background"
+      ]
+    },
+    {
+      "id": "a549ffbf-d586-42e9-895d-1ec26006b266",
+      "name": "SURF BAR BLOSSOM FRESH 360G",
+      "pack": "360g",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRVvGdj482Bq_vSNjbJS0UVlJf3LYQHBfmi33BqcF2bhg&s=10",
+      "legacyLock": false,
+      "status": "candidate-review-required",
+      "issues": [],
+      "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRVvGdj482Bq_vSNjbJS0UVlJf3LYQHBfmi33BqcF2bhg&s=10",
+      "originalDimensions": [
+        554,
+        554
+      ],
+      "originalSha256": "f17de6a79f9fba710cb74c31454729c8d79656c7016b29c29de55d4c28e5aa46",
+      "file": "a549ffbf-d586-42e9-895d-1ec26006b266-47908aba99c0.webp",
+      "sha256": "47908aba99c0b886ca8428390f623e3d5c3a156d8082b95c762279f771fc8452",
+      "gemini": "not-run"
+    },
+    {
+      "id": "dda97531-4d72-41b8-9750-636a19e5f2c9",
+      "name": "Vanillah bery Sundae",
+      "pack": "110ml",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRPYpzf_kV6losHwI4lDGe2ooNuvmPLYUmhEJ0BM39oZw&s=10",
+      "legacyLock": false,
+      "status": "candidate-review-required",
+      "issues": [],
+      "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRPYpzf_kV6losHwI4lDGe2ooNuvmPLYUmhEJ0BM39oZw&s=10",
+      "originalDimensions": [
+        381,
+        524
+      ],
+      "originalSha256": "01ccd5bd1379462ae88266aa53d5fb5dc7ba09370a082118d65cbe126b6dcd69",
+      "file": "dda97531-4d72-41b8-9750-636a19e5f2c9-43829284351c.webp",
+      "sha256": "43829284351c6c695704aa4f1c6487efcb535d527af917fe65e9938dbc876b7d",
+      "gemini": "not-run"
+    },
+    {
+      "id": "40398a9b-39e1-4070-b88e-84442bc4e157",
+      "name": "Vitamilk Soy Milk To Go Formula Original Size 300 ML.",
+      "pack": "300 ml",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSbZ2dvXKf6RnoNRKdIhjB-WxHPXP0AlVNg6i0ym7f4TA&s",
+      "legacyLock": false,
+      "status": "candidate-review-required",
+      "issues": [
+        "low-resolution-original",
+        "pale-package-check"
+      ],
+      "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSbZ2dvXKf6RnoNRKdIhjB-WxHPXP0AlVNg6i0ym7f4TA&s",
+      "originalDimensions": [
+        225,
+        225
+      ],
+      "originalSha256": "bc655cd3885da07127bbd8042ad337c685715d83071dceeba5c142c23a39d999",
+      "file": "40398a9b-39e1-4070-b88e-84442bc4e157-1ac573183b3a.webp",
+      "sha256": "1ac573183b3ace9d95d72ce743ec8e74eff7481f294620ffc43f51cb12dc2dec",
+      "gemini": "not-run"
+    },
+    {
+      "id": "956cbe3f-bb5f-4a84-b102-226419b89f5a",
+      "name": "Wilkins Distilled Water 7L",
+      "pack": "7 liters",
+      "source": "https://cdn.store-assets.com/s/377840/i/17110324.jpeg",
+      "legacyLock": false,
+      "status": "candidate-review-required",
+      "issues": [
+        "pale-package-check"
+      ],
+      "actualSource": "https://cdn.store-assets.com/s/377840/i/17110324.jpeg",
+      "originalDimensions": [
+        1000,
+        1000
+      ],
+      "originalSha256": "c45fcc87adf96c2ece272c0517f5b976b14c9734712f0a4b7ea1c4e7c72495ea",
+      "file": "956cbe3f-bb5f-4a84-b102-226419b89f5a-3268f9df8de7.webp",
+      "sha256": "3268f9df8de74caa1e00aa1deaecc531a100b5c1cd730f31a779b80440b461d3",
+      "gemini": "not-run"
+    },
+    {
+      "id": "5d2cdb4e-0a37-4b16-ac44-9ce34e44337b",
+      "name": "Angel Evaporada Evaporated Liquid Creamer 410mL",
+      "pack": "410ML",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSqqe5GlTCIs_yRXii2PxMWCazF2a474Qvhbnj8OkqcxA&s=10",
+      "legacyLock": true,
+      "status": "candidate-review-required",
+      "issues": [],
+      "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSqqe5GlTCIs_yRXii2PxMWCazF2a474Qvhbnj8OkqcxA&s=10",
+      "originalDimensions": [
+        400,
+        500
+      ],
+      "originalSha256": "9ab5f1a351e6520f5534c4784c28b76129deaf96d31fc76e3762a603109053df",
+      "file": "5d2cdb4e-0a37-4b16-ac44-9ce34e44337b-1843f803829e.webp",
+      "sha256": "1843f803829edc62220da8e9743285a1dcdbe36b7ef364ea21f759225ff69e11",
+      "gemini": "not-run"
+    },
+    {
+      "id": "dac90abd-59eb-4cdf-8e36-9c169fcebebe",
+      "name": "ANGEL EVAPORADA LIQUID CREAMER 360ML",
+      "pack": "360ML",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT2sMtXaGvdetgPTswg_ZuX5KyIYh7vZD7fZq6M-O_h9w&s=10",
+      "legacyLock": true,
+      "status": "candidate-review-required",
+      "issues": [
+        "low-resolution-original"
+      ],
+      "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT2sMtXaGvdetgPTswg_ZuX5KyIYh7vZD7fZq6M-O_h9w&s=10",
+      "originalDimensions": [
+        447,
+        447
+      ],
+      "originalSha256": "677fac63b60bf9be7deaa7202651cc90e6cbd7b3552223bbb40e8e4e0974da9b",
+      "file": "dac90abd-59eb-4cdf-8e36-9c169fcebebe-7b24fb0665bc.webp",
+      "sha256": "7b24fb0665bcf814dc764d236631822ae0764429fe903fea842f101231d5c54b",
+      "gemini": "not-run"
+    },
+    {
+      "id": "7d5f2469-0cc7-4b29-85fb-38a0eb940eaf",
+      "name": "Apa mini cones",
+      "pack": "40ml",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRaIZ-Qq1CH7dZJGCBImAzxORcaC3FiQeQA6P4o-gUmoQ&s=10",
+      "legacyLock": false,
+      "status": "needs-source-or-manual-mask",
+      "issues": [
+        "ambiguous-silhouette-or-background"
+      ]
+    },
+    {
+      "id": "69394451-88c7-4833-a7a6-def248a3be2b",
+      "name": "Ariel Laundry Powder Floral Passion 64g",
+      "pack": "64g",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSNtMwd3OXqTtwhaKjyEk8Sofkbhzqu6jA0wczt5z-1EQ&s=10",
+      "legacyLock": true,
+      "status": "candidate-review-required",
+      "issues": [],
+      "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSNtMwd3OXqTtwhaKjyEk8Sofkbhzqu6jA0wczt5z-1EQ&s=10",
+      "originalDimensions": [
+        512,
+        512
+      ],
+      "originalSha256": "1c7ca85567b097f5a403e9ff14d0c28284c59683ba03db8f4594d82cfa5f9431",
+      "file": "69394451-88c7-4833-a7a6-def248a3be2b-166c294cf8b3.webp",
+      "sha256": "166c294cf8b3b734cb2cebdee9e6b06f05b0700d874e9384839654c03966cea1",
+      "gemini": "not-run"
+    },
+    {
+      "id": "7d56cb11-bcaa-4cdc-9fb0-fd1b1baed3dc",
+      "name": "bear brand (w) milk 33g",
+      "pack": "33g",
+      "source": "https://images.openfoodfacts.org/images/products/480/036/141/0816/front_en.98.400.jpg",
+      "legacyLock": false,
+      "status": "candidate-review-required",
+      "issues": [
+        "package-touches-frame-review",
+        "low-resolution-original",
+        "pale-package-check"
+      ],
+      "actualSource": "https://images.openfoodfacts.org/images/products/480/036/141/0816/front_en.98.400.jpg",
+      "originalDimensions": [
+        318,
+        400
+      ],
+      "originalSha256": "66b1781c6ff8dac56ae3c36038a61c9ff6e086ed84b0df2ea89023310b8355d1",
+      "file": "7d56cb11-bcaa-4cdc-9fb0-fd1b1baed3dc-d42b9f4e35ae.webp",
+      "sha256": "d42b9f4e35ae79f0930d0fb219486a8a590a9176e590e63113c4ca705cf3d581",
+      "gemini": "not-run"
+    },
+    {
+      "id": "56a1cbbe-49d0-47c3-89aa-3f86e3b9be8f",
+      "name": "Bear Brand Fortifird",
+      "pack": "1 tie",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS6pdw7L6mXRXuzAQopLuVf2dWOB9zAat6XDVVONgeRvQ&s",
+      "legacyLock": true,
+      "status": "candidate-review-required",
+      "issues": [
+        "detached-components-excluded-review",
+        "low-resolution-original"
+      ],
+      "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS6pdw7L6mXRXuzAQopLuVf2dWOB9zAat6XDVVONgeRvQ&s",
+      "originalDimensions": [
+        225,
+        224
+      ],
+      "originalSha256": "76ab2f765862ad1becdb580a3373ca4efcf6989a93b780f29784ef98776d0fde",
+      "file": "56a1cbbe-49d0-47c3-89aa-3f86e3b9be8f-01eb229db77a.webp",
+      "sha256": "01eb229db77a3605bcd624608a0b3776dff94330e28eeca6058a4f9da498b23e",
+      "gemini": "not-run"
+    },
+    {
+      "id": "ff913044-c977-4fd3-8c68-adb32add69c1",
+      "name": "Calumet Double-Acting Baking Powder 50g",
+      "pack": "50g",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQj3HYJAAqRJZ4pKlC0wXZYqQ97yZ9G-w2mCsxRfiTH1Q&s=10",
+      "legacyLock": true,
+      "status": "candidate-review-required",
+      "issues": [],
+      "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQj3HYJAAqRJZ4pKlC0wXZYqQ97yZ9G-w2mCsxRfiTH1Q&s=10",
+      "originalDimensions": [
+        487,
+        629
+      ],
+      "originalSha256": "c53a58da0eb16ad3d69279d4d1a34e3b4e6373272b2f0210b87f415ed8e73833",
+      "file": "ff913044-c977-4fd3-8c68-adb32add69c1-1c4b55ada0aa.webp",
+      "sha256": "1c4b55ada0aa43cccdb856ae30821144ca65a74fcba5bf28a3ef480557849621",
+      "gemini": "not-run"
+    },
+    {
+      "id": "ccc9ac0c-f0cc-4985-bb9a-eb5d1e6b540a",
+      "name": "Cannon menthol",
+      "pack": "20s",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSWz_yVR8xMdDs-L_qp9L1r_Wd5bUnCVoCNGt-yeS9bzw&s=10",
+      "legacyLock": false,
+      "status": "needs-source-or-manual-mask",
+      "issues": [
+        "ambiguous-silhouette-or-background"
+      ]
+    },
+    {
+      "id": "5371d516-f1ce-4860-91b0-636e542ab135",
+      "name": "clover (o) chili cheese 24g",
+      "pack": "22g",
+      "source": "https://images.openfoodfacts.org/images/products/480/021/612/2215/front_en.45.400.jpg",
+      "legacyLock": false,
+      "status": "candidate-review-required",
+      "issues": [
+        "package-touches-frame-review",
+        "low-resolution-original"
+      ],
+      "actualSource": "https://images.openfoodfacts.org/images/products/480/021/612/2215/front_en.45.400.jpg",
+      "originalDimensions": [
+        303,
+        400
+      ],
+      "originalSha256": "d70b7d3ec81adaa69f7c4a64832a2b4dbf633ad9112b989155ccb31e5ab35f69",
+      "file": "5371d516-f1ce-4860-91b0-636e542ab135-31803987b284.webp",
+      "sha256": "31803987b284fd8c25452f068b37798170be5d16afe69e2ce51de1c3d46ebc93",
+      "gemini": "not-run"
+    },
+    {
+      "id": "ed892ba1-c18d-4564-91f8-a5ece69bb71c",
+      "name": "Cobra Rise Energy Drink Lemon Blast 290ml",
+      "pack": "290ml",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQCbAZz3jsv4ijwxLje-YKf758L4Vq__niyBwhCZCBAnA&s=10",
+      "legacyLock": true,
+      "status": "candidate-review-required",
+      "issues": [
+        "package-touches-frame-review"
+      ],
+      "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQCbAZz3jsv4ijwxLje-YKf758L4Vq__niyBwhCZCBAnA&s=10",
+      "originalDimensions": [
+        512,
+        512
+      ],
+      "originalSha256": "a2a371fd082e723c2ab0da494f9bec71da183dd2a2ab10671adb5da6577f25be",
+      "file": "ed892ba1-c18d-4564-91f8-a5ece69bb71c-cf7aaddf71b1.webp",
+      "sha256": "cf7aaddf71b12db5e48f879830abdf3c36e6a76fedaacb2791af57d3be20a5dc",
+      "gemini": "not-run"
+    },
+    {
+      "id": "1c9ca4a5-bb1c-4d63-b0b5-38c034a11271",
+      "name": "Coca-Cola",
+      "pack": "330 ml",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTGDa5rU8d3ocMQI93aPHalkZT71ewYy_nySFGc2v9exg&s=10",
+      "legacyLock": true,
+      "status": "candidate-review-required",
+      "issues": [],
+      "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTGDa5rU8d3ocMQI93aPHalkZT71ewYy_nySFGc2v9exg&s=10",
+      "originalDimensions": [
+        554,
+        554
+      ],
+      "originalSha256": "e7d5ee8deaa1101fc788afe0a08e2004b6af09728176270a26da733600c2e849",
+      "file": "1c9ca4a5-bb1c-4d63-b0b5-38c034a11271-46723f4ff019.webp",
+      "sha256": "46723f4ff019517ea5bb2a1efa6b3df85fd38c9fe181c63b125992e1c4165cd3",
+      "gemini": "not-run"
+    },
+    {
+      "id": "1136c237-7872-4f73-86dd-b1cd033c13cd",
+      "name": "Coca-Cola Zero Sugar",
+      "pack": "1.5 L",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSKZ9dQcmFjRZMmxCy97ffr_jmt9zg3C74N4E5Mdc3NLg&s=10",
+      "legacyLock": false,
+      "status": "candidate-review-required",
+      "issues": [
+        "low-resolution-original"
+      ],
+      "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSKZ9dQcmFjRZMmxCy97ffr_jmt9zg3C74N4E5Mdc3NLg&s=10",
+      "originalDimensions": [
+        447,
+        447
+      ],
+      "originalSha256": "12ba252656cbfc7c7656f3b0eda6c2718e72b9f5b14713cb82a6959e0ec9dde6",
+      "file": "1136c237-7872-4f73-86dd-b1cd033c13cd-f8db8d02a047.webp",
+      "sha256": "f8db8d02a047252f40eca307bac4fe7df75dfc1e7a87fb9fb9592d57e2920101",
+      "gemini": "not-run"
+    },
+    {
+      "id": "cd7224a2-0484-4276-aa30-e66237a22c48",
+      "name": "Coffee Mate",
+      "pack": "24 sachets",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSJbV3wJIPE12JB04ATGEin4cXVepZwCiYxgniNy8ei1Q&s=10",
+      "legacyLock": true,
+      "status": "candidate-review-required",
+      "issues": [
+        "low-resolution-original"
+      ],
+      "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSJbV3wJIPE12JB04ATGEin4cXVepZwCiYxgniNy8ei1Q&s=10",
+      "originalDimensions": [
+        447,
+        447
+      ],
+      "originalSha256": "9dec9a10e611f6dffd4e32dd2e29aa458909cc73481ccf71db57d943000eeca5",
+      "file": "cd7224a2-0484-4276-aa30-e66237a22c48-656272e1fd77.webp",
+      "sha256": "656272e1fd77c33f5078ea05a88511ce9402d684c70889ad2fbbb69b4fc73954",
+      "gemini": "not-run"
+    },
+    {
+      "id": "d9470193-328d-4073-80e3-359bab69b2e1",
+      "name": "coffee mate 5g",
+      "pack": "5 g",
+      "source": "https://down-ph.img.susercontent.com/file/sg-11134201-8259c-mqn9lwyus8i5f0",
+      "legacyLock": true,
+      "status": "candidate-review-required",
+      "issues": [
+        "detached-components-excluded-review"
+      ],
+      "actualSource": "https://down-ph.img.susercontent.com/file/sg-11134201-8259c-mqn9lwyus8i5f0",
+      "originalDimensions": [
+        800,
+        800
+      ],
+      "originalSha256": "ae465c0a32bd038b93aa1ffab825af0ab1c3b0111e3f8fb77057ebecaa984e55",
+      "file": "d9470193-328d-4073-80e3-359bab69b2e1-bdabc30c3b82.webp",
+      "sha256": "bdabc30c3b82bd758e53a5f6834a5ff5bbeb12abaa7153c2284c075fd24b60c9",
+      "gemini": "not-run"
+    },
+    {
+      "id": "18e35169-0663-42a3-835d-a305db065069",
+      "name": "Colgate Great Regular Twin Pack",
+      "pack": "24",
+      "source": "https://www.rosepharmacy.com/ph1/wp-content/uploads/2020/01/36802-800x931.jpg",
+      "legacyLock": false,
+      "status": "candidate-review-required",
+      "issues": [],
+      "actualSource": "https://www.rosepharmacy.com/ph1/wp-content/uploads/2020/01/36802-800x931.jpg",
+      "originalDimensions": [
+        800,
+        931
+      ],
+      "originalSha256": "2a0159de71456872663607569d0e864a453f5602a43374c439d457e0a68aa500",
+      "file": "18e35169-0663-42a3-835d-a305db065069-a708bc723c18.webp",
+      "sha256": "a708bc723c182b5e055d3952d313781380381fbb2793e7c10d5121008b309337",
+      "gemini": "not-run"
+    },
+    {
+      "id": "3afbfd93-01ec-425b-a9c4-be59a8ef8658",
+      "name": "Cornetto MAX Peanut & Chocolate",
+      "pack": "110ml",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRfRI5dxtZ79RWIe9uGHxQOct-uPEFT0Yv7EcaCdkA94A&s=10",
+      "legacyLock": false,
+      "status": "candidate-review-required",
+      "issues": [
+        "low-resolution-original"
+      ],
+      "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRfRI5dxtZ79RWIe9uGHxQOct-uPEFT0Yv7EcaCdkA94A&s=10",
+      "originalDimensions": [
+        447,
+        447
+      ],
+      "originalSha256": "1299a4dd273030de6976d9d8d189ad210992f1e0802522bb526879accac1626e",
+      "file": "3afbfd93-01ec-425b-a9c4-be59a8ef8658-3621e48fb54a.webp",
+      "sha256": "3621e48fb54a9e9e68db313478c60061ea61230807ee4b7fcc67f6c1530e6c55",
+      "gemini": "not-run"
+    },
+    {
+      "id": "ca6a8187-ecb8-4138-ab9c-237697aa5071",
+      "name": "Crispy coating mix",
+      "pack": "200g",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT9BB7y47MzYQ56MrP7w3mbRIRda6nnGKW6S4i4rHc_Re4HvN-GNdzf25M&s=10",
+      "legacyLock": false,
+      "status": "needs-source-or-manual-mask",
+      "issues": [
+        "ambiguous-silhouette-or-background"
+      ]
+    },
+    {
+      "id": "5fdc32c6-89b3-4a28-8848-93264d40543a",
+      "name": "Del Monte pineapple slices 227g",
+      "pack": "227 g",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTa4ASdsAjl46T5VRRQZHmirj6_fAz9qNgJxKTMz-56Aw&s=10",
+      "legacyLock": true,
+      "status": "candidate-review-required",
+      "issues": [
+        "package-touches-frame-review"
+      ],
+      "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTa4ASdsAjl46T5VRRQZHmirj6_fAz9qNgJxKTMz-56Aw&s=10",
+      "originalDimensions": [
+        512,
+        512
+      ],
+      "originalSha256": "fd7e9e7058f6d43608d254037f0d253fb5bcda7a5f5d3636085349de68173ac5",
+      "file": "5fdc32c6-89b3-4a28-8848-93264d40543a-12b3125c44e2.webp",
+      "sha256": "12b3125c44e2106ccb9fd930421616b579103f3394e4a7006ca9c1b52ca26b74",
+      "gemini": "not-run"
+    },
+    {
+      "id": "b0862483-dd30-43fe-99ef-eed14b12578c",
+      "name": "doowee donut (p) 42g",
+      "pack": "42g",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRSVu2RwDRVtygVjJ9jxM2DP0iqbCDKGwpU9JDevXWmqg&s=10",
+      "legacyLock": true,
+      "status": "candidate-review-required",
+      "issues": [],
+      "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRSVu2RwDRVtygVjJ9jxM2DP0iqbCDKGwpU9JDevXWmqg&s=10",
+      "originalDimensions": [
+        576,
+        347
+      ],
+      "originalSha256": "450aff4c764f93a13bae756697105dfe3018a0700cfbbee0b353d9a4c6617e55",
+      "file": "b0862483-dd30-43fe-99ef-eed14b12578c-d7a559f4f7ec.webp",
+      "sha256": "d7a559f4f7ec00819876ad05dcbe943925a78d7a4fb9a61911252559aa10559e",
+      "gemini": "not-run"
+    },
+    {
+      "id": "5c62a9a8-1ea8-4e41-9e9c-8545aa7a8094",
+      "name": "Eggy Burger Dressing",
+      "pack": "250grqms",
+      "source": null,
+      "legacyLock": false,
+      "status": "needs-source",
+      "issues": [
+        "missing-original"
+      ]
+    },
+    {
+      "id": "3bdb888b-5607-40b0-b49e-1a684dc3bcc3",
+      "name": "Extra Big xtra hot 128g",
+      "pack": "130 g",
+      "source": "https://images.openfoodfacts.org/images/products/480/001/655/6807/front_en.12.400.jpg",
+      "legacyLock": false,
+      "status": "candidate-review-required",
+      "issues": [
+        "package-touches-frame-review",
+        "low-resolution-original"
+      ],
+      "actualSource": "https://images.openfoodfacts.org/images/products/480/001/655/6807/front_en.12.400.jpg",
+      "originalDimensions": [
+        400,
+        290
+      ],
+      "originalSha256": "9c09e08ec57259930b160b78d80d0f4e29118b185581bb4522ca7ec375a67443",
+      "file": "3bdb888b-5607-40b0-b49e-1a684dc3bcc3-4568b40dc45b.webp",
+      "sha256": "4568b40dc45b9a5bce36d2fa691b6f56abbc093e37637824e812dfa360ee0b44",
+      "gemini": "not-run"
+    },
+    {
+      "id": "188462f7-6554-484d-bf30-aab6d8888199",
+      "name": "Fort Menthol",
+      "pack": "20s",
+      "source": null,
+      "legacyLock": false,
+      "status": "needs-source",
+      "issues": [
+        "missing-original"
+      ]
+    },
+    {
+      "id": "d54da44f-630d-4c0a-b008-a0d7fb9f8b01",
+      "name": "Great Taste Choco Coffee Mix Twin Pack",
+      "pack": "50g",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRkZYT2S8BpRTfqdKSBHuq5DTPyDsX23lIk7fBAcd-0eA&s=10",
+      "legacyLock": true,
+      "status": "candidate-review-required",
+      "issues": [
+        "package-touches-frame-review"
+      ],
+      "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRkZYT2S8BpRTfqdKSBHuq5DTPyDsX23lIk7fBAcd-0eA&s=10",
+      "originalDimensions": [
+        512,
+        512
+      ],
+      "originalSha256": "6a9acf82e124642ba30deb003ca896de8a37c6a811a21e47f7851020b5cb7023",
+      "file": "d54da44f-630d-4c0a-b008-a0d7fb9f8b01-044e19cf15bb.webp",
+      "sha256": "044e19cf15bb6359f57fe0d126b8088fc236d18505aaaaafc09cb81de4f68aac",
+      "gemini": "not-run"
+    },
+    {
+      "id": "dad6d747-75ac-4e33-80ee-d9d6a8af5c10",
+      "name": "great taste twin (w) white 40g",
+      "pack": "50g",
+      "source": "https://images.openfoodfacts.org/images/products/480/001/602/2265/front_en.36.400.jpg",
+      "legacyLock": false,
+      "status": "needs-source-or-manual-mask",
+      "issues": [
+        "ambiguous-silhouette-or-background"
+      ]
+    },
+    {
+      "id": "34ffddec-1829-4dcf-856e-a31b08115271",
+      "name": "Great Taste White Crema",
+      "pack": "50g",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTA2WPu76cjIshDxDbXki52WQxZpRI7Z8hqGELYBozjRw&s=10",
+      "legacyLock": true,
+      "status": "candidate-review-required",
+      "issues": [
+        "detached-components-excluded-review",
+        "low-resolution-original",
+        "pale-package-check"
+      ],
+      "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTA2WPu76cjIshDxDbXki52WQxZpRI7Z8hqGELYBozjRw&s=10",
+      "originalDimensions": [
+        447,
+        447
+      ],
+      "originalSha256": "22ebb410be6a44271eb07d157835e9e5bb77644cf6c6cdd06b5aaa10ff941ecf",
+      "file": "34ffddec-1829-4dcf-856e-a31b08115271-7639a4b48844.webp",
+      "sha256": "7639a4b48844a8a7cf7cf693c24844d9219775a025cf2847dea9a3683e8cff88",
+      "gemini": "not-run"
+    },
+    {
+      "id": "6b40c9b5-7db4-4324-91a2-0bce18f975de",
+      "name": "kopiko twin (bwn) 40g brown",
+      "pack": "20 g",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT2h_D0997K0HL5FdC8TGe__EO3juJ6rpZeh-E_Q5gzEg&s=10",
+      "legacyLock": true,
+      "status": "candidate-review-required",
+      "issues": [
+        "package-touches-frame-review"
+      ],
+      "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT2h_D0997K0HL5FdC8TGe__EO3juJ6rpZeh-E_Q5gzEg&s=10",
+      "originalDimensions": [
+        512,
+        512
+      ],
+      "originalSha256": "f485100023f9762d819f134886d854cdae0267cb5b4bc512ac2b5f93c86757d5",
+      "file": "6b40c9b5-7db4-4324-91a2-0bce18f975de-50f0c9d4cf0e.webp",
+      "sha256": "50f0c9d4cf0e4365552a4717ad2a46ae8521c450db24b2d890a44f2a67b69f08",
+      "gemini": "not-run"
+    },
+    {
+      "id": "37bfc101-08f1-47df-ba67-2ed7d5ddf886",
+      "name": "kopiko twin (w) 40g blanca",
+      "pack": "52g",
+      "source": "https://images.openfoodfacts.org/images/products/899/866/600/1726/front_en.69.400.jpg",
+      "legacyLock": false,
+      "status": "needs-source-or-manual-mask",
+      "issues": [
+        "ambiguous-silhouette-or-background"
+      ]
+    },
+    {
+      "id": "2286796f-aae6-494e-9013-46b6c1c0bc60",
+      "name": "Lady's Choice Real Mayonnaise 80mL",
+      "pack": "80ml",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSnGKPptQcdAr74VVPTf3JtZ_exiYAxVp0hjYvRQpOz3Q&s=10",
+      "legacyLock": true,
+      "status": "candidate-review-required",
+      "issues": [],
+      "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSnGKPptQcdAr74VVPTf3JtZ_exiYAxVp0hjYvRQpOz3Q&s=10",
+      "originalDimensions": [
+        480,
+        480
+      ],
+      "originalSha256": "83df4725545e9e49805b0268d9af058e3a6ba46efae61fd4efe08b3375e26ce2",
+      "file": "2286796f-aae6-494e-9013-46b6c1c0bc60-88c0a0a02d24.webp",
+      "sha256": "88c0a0a02d244eb823e691e4acda0a04d0b1a09a7cdae23052b9b0d4f2d996a6",
+      "gemini": "not-run"
+    },
+    {
+      "id": "271cdc2b-b96c-4d09-ae72-eb7bc11f952b",
+      "name": "Lady's Choice Sandwich Spread 220mL",
+      "pack": "220ml",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS-3scBrYc7-x5TCypZV55dzpFRtOcG11MRwNtDMkKttw&s=10",
+      "legacyLock": true,
+      "status": "candidate-review-required",
+      "issues": [
+        "detached-components-excluded-review",
+        "low-resolution-original"
+      ],
+      "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS-3scBrYc7-x5TCypZV55dzpFRtOcG11MRwNtDMkKttw&s=10",
+      "originalDimensions": [
+        447,
+        447
+      ],
+      "originalSha256": "8f88df5613ca43f2d3ad2497d9b7ecf12a651d6641009cd4b300597d015cc445",
+      "file": "271cdc2b-b96c-4d09-ae72-eb7bc11f952b-b060480e657b.webp",
+      "sha256": "b060480e657b6d3625ea9deaaeb70bfc907ccbeae165748c6d4a5933007b1311",
+      "gemini": "not-run"
+    },
+    {
+      "id": "e482d9fa-38e7-4c1f-b7ba-4c37d722a00c",
+      "name": "Lady's Choice Sandwich Spread 80mL",
+      "pack": "80ML",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR5aSluuKZyjTzhs-VFQTGzZggXVrAVBon2Jz4HDbqOGg&s=10",
+      "legacyLock": true,
+      "status": "candidate-review-required",
+      "issues": [
+        "package-touches-frame-review"
+      ],
+      "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR5aSluuKZyjTzhs-VFQTGzZggXVrAVBon2Jz4HDbqOGg&s=10",
+      "originalDimensions": [
+        512,
+        512
+      ],
+      "originalSha256": "79753e7b26f89e3feb0f2880ad81a1cc0c42b753e1d87a175b209ae255a2c941",
+      "file": "e482d9fa-38e7-4c1f-b7ba-4c37d722a00c-47659d01a8b2.webp",
+      "sha256": "47659d01a8b244c8b19bbd4492806296dd897c3c284e7a1b614d30e8e9e78349",
+      "gemini": "not-run"
+    },
+    {
+      "id": "240b8712-dd4a-4d3d-b0d9-d31e39ca2e99",
+      "name": "Ladys Choice Chicken Spread",
+      "pack": "80ml",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS_zmZLA94NVLiBqsnR9fe75NccRPCd6i-ZXcJZHKy3Og&s=10",
+      "legacyLock": true,
+      "status": "candidate-review-required",
+      "issues": [
+        "low-resolution-original"
+      ],
+      "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS_zmZLA94NVLiBqsnR9fe75NccRPCd6i-ZXcJZHKy3Og&s=10",
+      "originalDimensions": [
+        447,
+        447
+      ],
+      "originalSha256": "3be2a66ed267986dce575a184441abed0b803ba8787afcd41b0f1eca23d604b5",
+      "file": "240b8712-dd4a-4d3d-b0d9-d31e39ca2e99-e9a54094087e.webp",
+      "sha256": "e9a54094087efc1579f02812c669c7be8fa2081689d62654b7eabc4dc50011be",
+      "gemini": "not-run"
+    },
+    {
+      "id": "ece1914b-5866-40b1-a466-5f10d3007d79",
+      "name": "Lucky Me! Itnok Chicken with Egg Instant Mami 50g",
+      "pack": "50g",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcStXy1PRX9P0SdeJYAPbFdzhV_z5AdpNvjknkSIMAcGZg&s=10",
+      "legacyLock": true,
+      "status": "candidate-review-required",
+      "issues": [],
+      "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcStXy1PRX9P0SdeJYAPbFdzhV_z5AdpNvjknkSIMAcGZg&s=10",
+      "originalDimensions": [
+        551,
+        362
+      ],
+      "originalSha256": "aeb1990e293b54650861ad00866bd60f1d3367826c3b9737538ab221d53fd787",
+      "file": "ece1914b-5866-40b1-a466-5f10d3007d79-b632c265f379.webp",
+      "sha256": "b632c265f3793ab30c841193ed2b107cbd790a659a19a67d0c094c4631cfded8",
+      "gemini": "not-run"
+    },
+    {
+      "id": "a4fc3079-40e5-42b8-9af3-b1e3ea92e28c",
+      "name": "Mi Sedaap",
+      "pack": "90g",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ3eLREkBdGdYoIQSpbY2y1tJc3lkoe30qQbnaYM1Qi1w&s=10",
+      "legacyLock": true,
+      "status": "candidate-review-required",
+      "issues": [
+        "detached-components-excluded-review",
+        "low-resolution-original"
+      ],
+      "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ3eLREkBdGdYoIQSpbY2y1tJc3lkoe30qQbnaYM1Qi1w&s=10",
+      "originalDimensions": [
+        447,
+        447
+      ],
+      "originalSha256": "5db0cb079fff2174362591854acf3444a91229cab084f58d1a326e87d6f35b1e",
+      "file": "a4fc3079-40e5-42b8-9af3-b1e3ea92e28c-68da30f06bce.webp",
+      "sha256": "68da30f06bce3bf5751cdef0f7c6e950ade41f999701cb74e06e52be1c1a10d5",
+      "gemini": "not-run"
+    },
+    {
+      "id": "f18145e1-b6b2-4136-835e-5e627e95a7ec",
+      "name": "Mi Sedaap Pack",
+      "pack": "90g x 5",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTvMBrKK6Gf6uCVeIO8IpMRbncGbCOug9_MWDztILSNmw&s=10",
+      "legacyLock": true,
+      "status": "candidate-review-required",
+      "issues": [
+        "package-touches-frame-review"
+      ],
+      "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTvMBrKK6Gf6uCVeIO8IpMRbncGbCOug9_MWDztILSNmw&s=10",
+      "originalDimensions": [
+        512,
+        512
+      ],
+      "originalSha256": "3e3609470e5fcbdd88213ff25ae34c7a87a7155d84c6bc73a1fdb4f40e7b688d",
+      "file": "f18145e1-b6b2-4136-835e-5e627e95a7ec-72d8f41c08fb.webp",
+      "sha256": "72d8f41c08fb4129fef239728e32f4a1bec737550b1bf3976ec430f24ac1c227",
+      "gemini": "not-run"
+    },
+    {
+      "id": "63e00fc9-b9cf-42f7-9e66-ff8f0924831d",
+      "name": "Modern",
+      "pack": "20s",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTb2Uzmz3kb68GINDHAqDk8olzEuJ7IRK3OzoXbayhMKQ&s=10",
+      "legacyLock": false,
+      "status": "candidate-review-required",
+      "issues": [
+        "package-touches-frame-review"
+      ],
+      "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTb2Uzmz3kb68GINDHAqDk8olzEuJ7IRK3OzoXbayhMKQ&s=10",
+      "originalDimensions": [
+        554,
+        554
+      ],
+      "originalSha256": "e5daa57147c917e160610ea027ce2d752c7d2e3c5d6ef47398a67f8e7eac63bb",
+      "file": "63e00fc9-b9cf-42f7-9e66-ff8f0924831d-70a98cd655b1.webp",
+      "sha256": "70a98cd655b1291617d32a542bd87521796ffb6b3a0c289ed3e718524859793f",
+      "gemini": "not-run"
+    },
+    {
+      "id": "90c4c044-b7af-4be2-9d2e-5fd7a8048a19",
+      "name": "Mountain dew",
+      "pack": "290ml",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTNmC_GffaGIjbnivIRc09zUUwnPLIO6DnViM0ykINsAg&s=10",
+      "legacyLock": true,
+      "status": "candidate-review-required",
+      "issues": [],
+      "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTNmC_GffaGIjbnivIRc09zUUwnPLIO6DnViM0ykINsAg&s=10",
+      "originalDimensions": [
+        554,
+        554
+      ],
+      "originalSha256": "96e995c3dee28357164972eb78f098c1048d09cc820dd650eae78678e2e4e417",
+      "file": "90c4c044-b7af-4be2-9d2e-5fd7a8048a19-198b3a02e4ff.webp",
+      "sha256": "198b3a02e4ff6489b4c0f12ca317c3ce6b6bf3c5cc14912179b7481abd9a234d",
+      "gemini": "not-run"
+    },
+    {
+      "id": "a527f2fb-7518-4a91-b3ca-2fdf1120c134",
+      "name": "Nature Spring Distilled Drinking Water 10Liters",
+      "pack": "10L",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSe995lKeN_pZu9UVRuVJGp8v2Ljj4AuZsvkhj0aJ97oA&s=10",
+      "legacyLock": true,
+      "status": "candidate-review-required",
+      "issues": [
+        "low-resolution-original",
+        "pale-package-check"
+      ],
+      "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSe995lKeN_pZu9UVRuVJGp8v2Ljj4AuZsvkhj0aJ97oA&s=10",
+      "originalDimensions": [
+        447,
+        447
+      ],
+      "originalSha256": "a8512bf0c3a26d7d9581c7969a772a166dc7a34d244c31ed267841596d7f235e",
+      "file": "a527f2fb-7518-4a91-b3ca-2fdf1120c134-de1002b11b27.webp",
+      "sha256": "de1002b11b27b13a5abf175f6fba60ff27772dd4131b6969b385014059619030",
+      "gemini": "not-run"
+    },
+    {
+      "id": "fde99841-4ac3-4296-afb2-5923f23f8f05",
+      "name": "Neneng Durian",
+      "pack": "260g",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQC8tG0x1P0mTugDwmZKkQcAqFThUIuB42ukf-d1WpQ1A&s=10",
+      "legacyLock": true,
+      "status": "needs-source-or-manual-mask",
+      "issues": [
+        "ambiguous-silhouette-or-background"
+      ]
+    },
+    {
+      "id": "0dc94676-a523-4900-9c5f-7863824f4327",
+      "name": "Nescafe Classic",
+      "pack": "80g",
+      "source": "https://cdn.store-assets.com/s/377840/i/56660551.jpeg",
+      "legacyLock": false,
+      "status": "candidate-review-required",
+      "issues": [],
+      "actualSource": "https://cdn.store-assets.com/s/377840/i/56660551.jpeg",
+      "originalDimensions": [
+        850,
+        850
+      ],
+      "originalSha256": "4185c67df33c640c1f95acd25c36835cf07645cf2c5dbc753e153fa8263e321e",
+      "file": "0dc94676-a523-4900-9c5f-7863824f4327-4733d626a702.webp",
+      "sha256": "4733d626a702b9888e3197da8d127fc7fd9bdca86d1b717c13811af775d06ebe",
+      "gemini": "not-run"
+    },
+    {
+      "id": "ee3c0f0c-710b-48f6-b4ca-bfd2b44cc8a9",
+      "name": "Nescafe stick pack",
+      "pack": "91.2g",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTcjTLb2zZzkVGmD81Ua6pY4xdB3sxE2Ya9U6UZYnhSDA&s=10",
+      "legacyLock": true,
+      "status": "candidate-review-required",
+      "issues": [],
+      "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTcjTLb2zZzkVGmD81Ua6pY4xdB3sxE2Ya9U6UZYnhSDA&s=10",
+      "originalDimensions": [
+        554,
+        554
+      ],
+      "originalSha256": "cdb8e8b7bb3e5b5420c683dc8686a0b199a6d5a3568cb1335c202ca3f6ddbfa3",
+      "file": "ee3c0f0c-710b-48f6-b4ca-bfd2b44cc8a9-07b9f1bc6784.webp",
+      "sha256": "07b9f1bc67844f3982b45ad1027ea757ad67fcafb2accbc6e4cc84a80553cf62",
+      "gemini": "not-run"
+    },
+    {
+      "id": "c52df30e-b00f-4239-bf98-77962a5aea67",
+      "name": "nescafe twin (b) creamy white 40g",
+      "pack": "25g",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSFJYCDQPCZO9nkeypoCcQUQr_uK64FnmGI8EoQPNFVNg&s=10",
+      "legacyLock": true,
+      "status": "candidate-review-required",
+      "issues": [
+        "package-touches-frame-review",
+        "pale-package-check"
+      ],
+      "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSFJYCDQPCZO9nkeypoCcQUQr_uK64FnmGI8EoQPNFVNg&s=10",
+      "originalDimensions": [
+        512,
+        512
+      ],
+      "originalSha256": "afa2b00eca73f7dbd4f9d798a7be89654577ed41b91e7707f77ce7985e412d6d",
+      "file": "c52df30e-b00f-4239-bf98-77962a5aea67-18ab23b6738f.webp",
+      "sha256": "18ab23b6738f9aa34b663a1c9e3c7a3ac9909cb41a34b5eab99d9457a3c86705",
+      "gemini": "not-run"
+    },
+    {
+      "id": "908e9240-56cc-4964-b28c-0f517b674322",
+      "name": "nescafe twin (r) 40g original",
+      "pack": "220 g",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRuRrCknYN6q4p1yRaZV-PTGLTQpngxZlcbYjY-QShnTw&s=10",
+      "legacyLock": true,
+      "status": "candidate-review-required",
+      "issues": [
+        "package-touches-frame-review"
+      ],
+      "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRuRrCknYN6q4p1yRaZV-PTGLTQpngxZlcbYjY-QShnTw&s=10",
+      "originalDimensions": [
+        512,
+        512
+      ],
+      "originalSha256": "8f321e0027f84f3787cb43254c2d8c06e2bf8e3050c28876ff9b96571159e821",
+      "file": "908e9240-56cc-4964-b28c-0f517b674322-c1ccdffb3bf0.webp",
+      "sha256": "c1ccdffb3bf0f0f5fc3d339174723da182b273890093ca27b6b112bcf594f482",
+      "gemini": "not-run"
+    },
+    {
+      "id": "a870775e-7b9c-485d-a936-a924eb403d87",
+      "name": "Nestlé CERELAC Rice and Soya",
+      "pack": "120 g",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQaANJW1xR3aiNJy2rTx2hdzCM9o2KMef8aMvNQYy3MRw&s=10",
+      "legacyLock": false,
+      "status": "candidate-review-required",
+      "issues": [
+        "pale-package-check"
+      ],
+      "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQaANJW1xR3aiNJy2rTx2hdzCM9o2KMef8aMvNQYy3MRw&s=10",
+      "originalDimensions": [
+        554,
+        554
+      ],
+      "originalSha256": "11dd29919331cadc3fd2210b13a38417803ddebb300c47b9e6b72c41d23cf18e",
+      "file": "a870775e-7b9c-485d-a936-a924eb403d87-c166e56d16e5.webp",
+      "sha256": "c166e56d16e5925386f61f30c87ce0f3ef98e1e67e9817348a4148169547a8fe",
+      "gemini": "not-run"
+    },
+    {
+      "id": "5fad954a-d3a0-4d4f-b855-c4ef3019871a",
+      "name": "nova (r) 38g cheddar",
+      "pack": "40 g",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSVrIZt5jgbUpOFsMfbMhw0j7j0h2MZOyIfWKxCWnIjRw&s=10",
+      "legacyLock": false,
+      "status": "candidate-review-required",
+      "issues": [
+        "low-resolution-original"
+      ],
+      "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSVrIZt5jgbUpOFsMfbMhw0j7j0h2MZOyIfWKxCWnIjRw&s=10",
+      "originalDimensions": [
+        447,
+        447
+      ],
+      "originalSha256": "0fbdfa0a49bd1faa6196844fc6d738035484712318dabdc72e9eab76143571ab",
+      "file": "5fad954a-d3a0-4d4f-b855-c4ef3019871a-0b983560cec6.webp",
+      "sha256": "0b983560cec63d639b5d61d1c380206170da9ca3831bc5c0b1be21da35f016fc",
+      "gemini": "not-run"
+    },
+    {
+      "id": "821e3b47-8533-4d88-9c8c-a0e51924791e",
+      "name": "Platinum Red",
+      "pack": "20s",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRs0SRqNMdYhNB1qX45ybc2uO5DF_2ZRTO_0bSt_rs91A&s=10",
+      "legacyLock": false,
+      "status": "candidate-review-required",
+      "issues": [],
+      "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRs0SRqNMdYhNB1qX45ybc2uO5DF_2ZRTO_0bSt_rs91A&s=10",
+      "originalDimensions": [
+        500,
+        500
+      ],
+      "originalSha256": "a70c25b76d61de389c82eab43e4f50b61ccb765af3bac3a08aeecc1f2ea5720c",
+      "file": "821e3b47-8533-4d88-9c8c-a0e51924791e-bce221a986bb.webp",
+      "sha256": "bce221a986bbfb1a108e39ec6ca82d888c7c908138277ed23b92061351b18998",
+      "gemini": "not-run"
+    },
+    {
+      "id": "0417f69d-60e8-4fb9-a678-abff3a965b74",
+      "name": "Raisind",
+      "pack": "6pcs",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQd37luVQ3DgFh91DDvt06JFrCAv5jh94tHauoMTHQ--g&s",
+      "legacyLock": false,
+      "status": "candidate-review-required",
+      "issues": [
+        "low-resolution-original"
+      ],
+      "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQd37luVQ3DgFh91DDvt06JFrCAv5jh94tHauoMTHQ--g&s",
+      "originalDimensions": [
+        225,
+        225
+      ],
+      "originalSha256": "58a7938a327daa34bbbfd51f41058d6346c2ec4c036987b1af9de93ef09873c7",
+      "file": "0417f69d-60e8-4fb9-a678-abff3a965b74-d1b03effea1a.webp",
+      "sha256": "d1b03effea1a23bd3de61c17b3ea7fb3f3d0b836cb9f4157b6b70966ea815bf6",
+      "gemini": "not-run"
+    },
+    {
+      "id": "46c5f156-7e97-47b2-a6e6-8fac3f7bafa7",
+      "name": "REBISCO CRACKERS PLAIN",
+      "pack": "330 g",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT4jq7EXuYdLlLZeRHC_6H6Ux8YcurS6BjUOJ3ZaoK3Jg&s=10",
+      "legacyLock": true,
+      "status": "candidate-review-required",
+      "issues": [
+        "detached-components-excluded-review"
+      ],
+      "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT4jq7EXuYdLlLZeRHC_6H6Ux8YcurS6BjUOJ3ZaoK3Jg&s=10",
+      "originalDimensions": [
+        554,
+        554
+      ],
+      "originalSha256": "522179c8649ac4835457d483a7c9299dfec0bd6620467630e0cb53b17d97abfd",
+      "file": "46c5f156-7e97-47b2-a6e6-8fac3f7bafa7-976698aa9335.webp",
+      "sha256": "976698aa9335a541a2ba194c6057a691a7acfa0c76cd5f31077486cc9345225d",
+      "gemini": "not-run"
+    },
+    {
+      "id": "d229bdc8-cb61-43c9-8827-f297c5b2ac96",
+      "name": "Roger's Tru-Mayo All Purpose Dressing 3.5L",
+      "pack": "3.5 L",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTjNsqTKuOx0GBoNXjp7Tzo7FlkZ7gNYqchH7ISZtXc8Q&s=10",
+      "legacyLock": true,
+      "status": "candidate-review-required",
+      "issues": [
+        "low-resolution-original"
+      ],
+      "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTjNsqTKuOx0GBoNXjp7Tzo7FlkZ7gNYqchH7ISZtXc8Q&s=10",
+      "originalDimensions": [
+        447,
+        447
+      ],
+      "originalSha256": "b05aeb2816ee5208c038ea185de6360fc639f8e5c08148b9840c4b0905e9b2bb",
+      "file": "d229bdc8-cb61-43c9-8827-f297c5b2ac96-eb0a07e20925.webp",
+      "sha256": "eb0a07e20925360bb154965e86151d850b81a3789b5240a5fdcd6849a1b606c8",
+      "gemini": "not-run"
+    },
+    {
+      "id": "5099711b-f029-4353-bfa1-91e49ebc6994",
+      "name": "Royal Swakto",
+      "pack": "190ml",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSL6gbggw1GMVL4Z8CTbzo1vU3feOa4UmvahUhSNU1agQ&s=10",
+      "legacyLock": true,
+      "status": "candidate-review-required",
+      "issues": [
+        "low-resolution-original"
+      ],
+      "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSL6gbggw1GMVL4Z8CTbzo1vU3feOa4UmvahUhSNU1agQ&s=10",
+      "originalDimensions": [
+        447,
+        447
+      ],
+      "originalSha256": "ba979594ebe705bc35e317b5842d4c9c79368a3a2b8800181f4b31dd4bbe7ca8",
+      "file": "5099711b-f029-4353-bfa1-91e49ebc6994-11645e697cc1.webp",
+      "sha256": "11645e697cc114d8a7683a2bee71dfa15305d2c5036a0e3a2f8a91ad6cd7982f",
+      "gemini": "not-run"
+    },
+    {
+      "id": "420d94c0-e9cb-49ad-85b3-ecb2d0da9d91",
+      "name": "Royal Tru Orange Mismo",
+      "pack": "290ml",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRU6BWtNeUE0DcsIxlPtoJkHzJsIykcnLT4pI8lfEqZmg&s=10",
+      "legacyLock": true,
+      "status": "candidate-review-required",
+      "issues": [],
+      "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRU6BWtNeUE0DcsIxlPtoJkHzJsIykcnLT4pI8lfEqZmg&s=10",
+      "originalDimensions": [
+        554,
+        554
+      ],
+      "originalSha256": "830875ef252a7d9c5cfaebbb6ddb53a053217cb3243a8a400ce7293be8401b15",
+      "file": "420d94c0-e9cb-49ad-85b3-ecb2d0da9d91-6e688fc6e9e9.webp",
+      "sha256": "6e688fc6e9e9d27445e7e71fd4e9ce72430e61839ac965048dbaab6d227f907d",
+      "gemini": "not-run"
+    },
+    {
+      "id": "a35e98b1-3f05-4e42-aca6-2a8fde94c5ec",
+      "name": "San Marino Original",
+      "pack": "20s",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSjfrUq7SzjjtCfHVtEIUWxR_jfAKpbZccbwkKw8I9nSg&s=10",
+      "legacyLock": false,
+      "status": "needs-source-or-manual-mask",
+      "issues": [
+        "ambiguous-silhouette-or-background"
+      ]
+    },
+    {
+      "id": "87fc72d5-8b8f-4f18-88aa-5d072d9780ab",
+      "name": "San Mig Coffee Sugar Free Original 3 in 1 Coffee Mix",
+      "pack": "7 g",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRG_UbI-9V2i9SQC7u3TnqlAT-jp3VF2M8vLj6eX5anaw&s=10",
+      "legacyLock": true,
+      "status": "candidate-review-required",
+      "issues": [
+        "package-touches-frame-review"
+      ],
+      "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRG_UbI-9V2i9SQC7u3TnqlAT-jp3VF2M8vLj6eX5anaw&s=10",
+      "originalDimensions": [
+        322,
+        480
+      ],
+      "originalSha256": "d4e0697f323ba348ded29739790fb3c80d407534ab9279f72c538fac6c5d99a8",
+      "file": "87fc72d5-8b8f-4f18-88aa-5d072d9780ab-6055c6f0938f.webp",
+      "sha256": "6055c6f0938fd0b04b4e1856f2882526a03e121666ca251dc11c7c89396ea173",
+      "gemini": "not-run"
+    },
+    {
+      "id": "8a6fa6ba-675e-4444-9442-6a1289ffb62a",
+      "name": "Selecta Birthday 3-in-1 Ice Cream",
+      "pack": "1L",
+      "source": "https://assets.unileversolutions.com/v1/131338783.png",
+      "legacyLock": false,
+      "status": "candidate-review-required",
+      "issues": [
+        "pale-package-check"
+      ],
+      "actualSource": "https://assets.unileversolutions.com/v1/131338783.png",
+      "originalDimensions": [
+        2880,
+        2880
+      ],
+      "originalSha256": "ab59eb41c5b65f905a028cc1422f5fcd99abb049b4fb5733c3391976b00a8c7d",
+      "file": "8a6fa6ba-675e-4444-9442-6a1289ffb62a-d3da005e9aa0.webp",
+      "sha256": "d3da005e9aa040f89e6aa87fa8887208d9b1867b2289a96cdc8b1998973e0381",
+      "gemini": "not-run"
+    },
+    {
+      "id": "546dbcfd-e01a-4903-9403-af9d62dc1b71",
+      "name": "Selecta Creamdae Hapi Pack Chocolate Flavored Ice Cream 400mL",
+      "pack": "400ml",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQYHKzPkfYKVoKvahSIvfTiTblQI14CNMdUdKemFb7Yxw&s=10",
+      "legacyLock": true,
+      "status": "candidate-review-required",
+      "issues": [
+        "low-resolution-original",
+        "pale-package-check"
+      ],
+      "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQYHKzPkfYKVoKvahSIvfTiTblQI14CNMdUdKemFb7Yxw&s=10",
+      "originalDimensions": [
+        447,
+        447
+      ],
+      "originalSha256": "694a3f4eaf7cc3759e74941fcbb0f0520ad147208ad88b5e0ef1d3757c6e5b83",
+      "file": "546dbcfd-e01a-4903-9403-af9d62dc1b71-15a9bc2ea489.webp",
+      "sha256": "15a9bc2ea4898cb29ea4da244b505ad7afd557a418375c00ec2cccbbdf5464b4",
+      "gemini": "not-run"
+    },
+    {
+      "id": "fd91f849-66e5-4c7f-9e8b-c5d0be69e633",
+      "name": "Silver Swan Sukang Puti Budget Pack Refill 100mL",
+      "pack": "100mL",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ6e7EKVFSUdyR3SqyIzX1Mqnx7U1JI_7vRRHcVSgJhXg&s",
+      "legacyLock": true,
+      "status": "candidate-review-required",
+      "issues": [
+        "low-resolution-original"
+      ],
+      "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ6e7EKVFSUdyR3SqyIzX1Mqnx7U1JI_7vRRHcVSgJhXg&s",
+      "originalDimensions": [
+        225,
+        225
+      ],
+      "originalSha256": "52daefce4b365f32187e7d94cf3c53717571dea147fbc35f336eb8b4363aafd8",
+      "file": "fd91f849-66e5-4c7f-9e8b-c5d0be69e633-d86bbb279eb5.webp",
+      "sha256": "d86bbb279eb5a9d02ba95319250e27a5a02a669540a5d905d03dea31e2ad4f64",
+      "gemini": "not-run"
+    },
+    {
+      "id": "bbf335a8-1316-48fe-a6c1-b4fc93074a24",
+      "name": "Sister Panty Liner Violet (155mn) Pack of 20+2",
+      "pack": "20+1",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSnD7mSea8LBSt9IHatv0bcJdckc5NNBSYxm3QmKMZmug&s=10",
+      "legacyLock": false,
+      "status": "candidate-review-required",
+      "issues": [],
+      "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSnD7mSea8LBSt9IHatv0bcJdckc5NNBSYxm3QmKMZmug&s=10",
+      "originalDimensions": [
+        554,
+        554
+      ],
+      "originalSha256": "12f143e625b084816e8747b3b35cd165e7bfba79c3dfeedb68f410763520fad4",
+      "file": "bbf335a8-1316-48fe-a6c1-b4fc93074a24-b97c9db7522d.webp",
+      "sha256": "b97c9db7522db7954c4eef8a2c4b82e4060895e86060e7e5b276f1fb1c9f5e86",
+      "gemini": "not-run"
+    },
+    {
+      "id": "e0176f6c-c616-42bd-9ae5-037e4c203acb",
+      "name": "Smart Dishwashing Paste Kalamansi 200g",
+      "pack": "200g",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR5ThRRxavbdiNikAt77aBs9QKI9zitbpaah2kZEk6f5Q&s=10",
+      "legacyLock": true,
+      "status": "candidate-review-required",
+      "issues": [
+        "low-resolution-original"
+      ],
+      "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR5ThRRxavbdiNikAt77aBs9QKI9zitbpaah2kZEk6f5Q&s=10",
+      "originalDimensions": [
+        308,
+        308
+      ],
+      "originalSha256": "a304d1b48d8a84260a6e6e3e1fcd1042232b7d2facd475a175daaa71fbd9e6eb",
+      "file": "e0176f6c-c616-42bd-9ae5-037e4c203acb-ce3b0d9c4b8f.webp",
+      "sha256": "ce3b0d9c4b8f969745da3e8bbf6af8bc9fa9db700e68c5bd6638351525442998",
+      "gemini": "not-run"
+    },
+    {
+      "id": "97dec1ba-3d2b-48b7-a1d3-2f97913311c2",
+      "name": "Smart Dishwashing Paste Kalamansi 400g",
+      "pack": "400g",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT87nsIB9YdiA3FLb2yKqhvHMAMHy1dXSE74ndxwM7yXA&s=10",
+      "legacyLock": true,
+      "status": "candidate-review-required",
+      "issues": [],
+      "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT87nsIB9YdiA3FLb2yKqhvHMAMHy1dXSE74ndxwM7yXA&s=10",
+      "originalDimensions": [
+        554,
+        554
+      ],
+      "originalSha256": "8fe41aee93479d73d7bce96e1ea364bff1c3821ce0d4ab9560619c863d9c05c5",
+      "file": "97dec1ba-3d2b-48b7-a1d3-2f97913311c2-2bf4aebcbd03.webp",
+      "sha256": "2bf4aebcbd038678cf705d2c39442d9e413263c84725767bbe1f65579a35678a",
+      "gemini": "not-run"
+    },
+    {
+      "id": "34b6212a-7573-4165-9baa-9fbd428b100e",
+      "name": "Smart Dishwashing Paste Lemon 200g",
+      "pack": "200g",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQEYf2rRgRTphcwaudaQMd_RrRsvXIOjQsI2ixjrVkJ3Q&s=10",
+      "legacyLock": true,
+      "status": "candidate-review-required",
+      "issues": [],
+      "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQEYf2rRgRTphcwaudaQMd_RrRsvXIOjQsI2ixjrVkJ3Q&s=10",
+      "originalDimensions": [
+        554,
+        554
+      ],
+      "originalSha256": "446fa4ecf72be1c67e16330432ed4a68bf2b35a7725b737ee8d1141b27893810",
+      "file": "34b6212a-7573-4165-9baa-9fbd428b100e-9d709836d94c.webp",
+      "sha256": "9d709836d94c8a149af4338c742ca3d378c2e3bbb141b09451d87c999118b8df",
+      "gemini": "not-run"
+    },
+    {
+      "id": "76f1defd-172b-46fa-bfed-d9ad48a31ae4",
+      "name": "Sorbetes Choco time ice cream",
+      "pack": "100ml",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQe5xroNbz3s7LDNVOsC-r1qPBa5k6ha8JG1KFzTtG2uQ&s=10",
+      "legacyLock": false,
+      "status": "needs-source-or-manual-mask",
+      "issues": [
+        "ambiguous-silhouette-or-background"
+      ]
+    },
+    {
+      "id": "4705ef35-4b8a-4ebc-9712-0186adf79006",
+      "name": "Sprite Swakto",
+      "pack": "195ml",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQFM57_IFOUCMaJgJZCty-ekudChkUAuwHMoyBkKH4CLw&s=10",
+      "legacyLock": false,
+      "status": "candidate-review-required",
+      "issues": [],
+      "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQFM57_IFOUCMaJgJZCty-ekudChkUAuwHMoyBkKH4CLw&s=10",
+      "originalDimensions": [
+        318,
+        514
+      ],
+      "originalSha256": "3e14284c8bde247f68c5ffd4d4f069a61a0bb791efb38e79f4e348a5ff66a632",
+      "file": "4705ef35-4b8a-4ebc-9712-0186adf79006-c4d74331b3ef.webp",
+      "sha256": "c4d74331b3efabb946986544aa9e67840c9a8e62a9b9a7d23bc112b8a1a1d409",
+      "gemini": "not-run"
+    },
+    {
+      "id": "690b7d17-5b79-4fb8-8440-2bb009af1d17",
+      "name": "Squid Balls",
+      "pack": "500g",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTcE62bqvnJz-XBQO1Qelzyc41IfPMkBEFVcRGxJzI1TQ&s=10",
+      "legacyLock": false,
+      "status": "candidate-review-required",
+      "issues": [
+        "low-resolution-original"
+      ],
+      "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTcE62bqvnJz-XBQO1Qelzyc41IfPMkBEFVcRGxJzI1TQ&s=10",
+      "originalDimensions": [
+        447,
+        447
+      ],
+      "originalSha256": "ba78282e79d1e30f2592afe3a63d6d79517b6656a658ddcf6dd85301f1f1ba59",
+      "file": "690b7d17-5b79-4fb8-8440-2bb009af1d17-7892c3bb91a0.webp",
+      "sha256": "7892c3bb91a07f9df1d85cc8f0154dd26e1be791b16f3adb4268527d362a561b",
+      "gemini": "not-run"
+    },
+    {
+      "id": "95fab13a-b309-41ec-a159-b3027ee2da2a",
+      "name": "ss sukang puti 200ml",
+      "pack": "200ml",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRxAtC4QmSrQXJDvA_q37gTgVgmiT9AI_OtuQyR_J3DHw&s=10",
+      "legacyLock": true,
+      "status": "candidate-review-required",
+      "issues": [],
+      "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRxAtC4QmSrQXJDvA_q37gTgVgmiT9AI_OtuQyR_J3DHw&s=10",
+      "originalDimensions": [
+        347,
+        546
+      ],
+      "originalSha256": "768a15fc041067b34bd15261c2d3d2a2eba8e8f7579d1824a5be39b8a10f7e95",
+      "file": "95fab13a-b309-41ec-a159-b3027ee2da2a-449a7e687d21.webp",
+      "sha256": "449a7e687d2136040eaba400cbe94dc6d714c655c93a3c9e28172f6bf5d38e9f",
+      "gemini": "not-run"
+    },
+    {
+      "id": "3ba7042b-760c-42fc-a79d-9ac6123b5f52",
+      "name": "Vanilla Nut Chunky Cup",
+      "pack": null,
+      "source": "https://down-vn.img.susercontent.com/file/vn-11134207-820l4-mhgj42bvwrurdf",
+      "legacyLock": false,
+      "status": "needs-source-or-manual-mask",
+      "issues": [
+        "ambiguous-silhouette-or-background"
+      ]
+    },
+    {
+      "id": "e06836ae-d7c5-421b-8512-717e92d454db",
+      "name": "Vitamilk Double Choco Shake Soy Milk Drink",
+      "pack": "1.02 - 1.79",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR1slZHskYtQY3D0PbC6RqOaojLE3mClVrb2rV0IbBGMA&s=10",
+      "legacyLock": false,
+      "status": "candidate-review-required",
+      "issues": [
+        "low-resolution-original",
+        "pale-package-check"
+      ],
+      "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR1slZHskYtQY3D0PbC6RqOaojLE3mClVrb2rV0IbBGMA&s=10",
+      "originalDimensions": [
+        447,
+        447
+      ],
+      "originalSha256": "a07079dacc84c66cadac4aceeea5016b09d65d74bb6892ced5a93e6763380256",
+      "file": "e06836ae-d7c5-421b-8512-717e92d454db-96fffe90ba61.webp",
+      "sha256": "96fffe90ba619319a5faae13dbbd8e43f4c7c0f712d7f3b218889ae3474a7b0c",
+      "gemini": "not-run"
+    },
+    {
+      "id": "d947916a-1715-413a-b31f-b1df0382ddfe",
+      "name": "Yakult",
+      "pack": "5 x 80 ml",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQV5RxIfa4c5CyQbvFNsBIRK8VkwOoNV1tloLq-bFHvjw&s=10",
+      "legacyLock": true,
+      "status": "candidate-review-required",
+      "issues": [],
+      "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQV5RxIfa4c5CyQbvFNsBIRK8VkwOoNV1tloLq-bFHvjw&s=10",
+      "originalDimensions": [
+        588,
+        393
+      ],
+      "originalSha256": "8e1422872014c28bec174abd8a43eb666f3ccde08fd1f5b1f9d81025bfcfbe90",
+      "file": "d947916a-1715-413a-b31f-b1df0382ddfe-04a757173d1e.webp",
+      "sha256": "04a757173d1ee84cf47fa08403e1abf1e730308d2276c509674c0fab9c829bdf",
+      "gemini": "not-run"
+    },
+    {
+      "id": "56130c18-1d4d-4428-89f3-9bc3fb78306b",
+      "name": "Young Master",
+      "pack": "5Kg",
+      "source": "https://png.pngtree.com/png-clipart/20250216/original/pngtree-cartoon-rice-sack-with-wooden-scoop-and-spilled-png-image_20455308.png",
+      "legacyLock": true,
+      "status": "needs-source",
+      "issues": [
+        "generic-stock-art-not-exact-product"
+      ]
+    },
+    {
+      "id": "e66dad2e-ddfa-44dc-bff4-2c697d2f9fd8",
+      "name": "Young Master",
+      "pack": "10kg",
+      "source": "https://png.pngtree.com/png-clipart/20250216/original/pngtree-cartoon-rice-sack-with-wooden-scoop-and-spilled-png-image_20455308.png",
+      "legacyLock": true,
+      "status": "needs-source",
+      "issues": [
+        "generic-stock-art-not-exact-product"
+      ]
+    },
+    {
+      "id": "a68a3f3f-6372-4751-91d7-feb715f2926e",
+      "name": "Young Master",
+      "pack": "25kg",
+      "source": "https://png.pngtree.com/png-clipart/20250216/original/pngtree-cartoon-rice-sack-with-wooden-scoop-and-spilled-png-image_20455308.png",
+      "legacyLock": true,
+      "status": "needs-source",
+      "issues": [
+        "generic-stock-art-not-exact-product"
+      ]
+    },
+    {
+      "id": "dfa8e464-6588-461d-93d9-dd8993e24fec",
+      "name": "ZONROX BLEACH ORIGINAL 100ML",
+      "pack": "100ml",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTUci7YFAgLbdvs5P5LC-Qi_xMexjcR7VkddoBBcYpECw&s=10",
+      "legacyLock": true,
+      "status": "candidate-review-required",
+      "issues": [
+        "pale-package-check"
+      ],
+      "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTUci7YFAgLbdvs5P5LC-Qi_xMexjcR7VkddoBBcYpECw&s=10",
+      "originalDimensions": [
+        554,
+        554
+      ],
+      "originalSha256": "6781e6c8a660446b6e6ae617a4c5729b1d27f5cf7244dc2fad82709944be79cb",
+      "file": "dfa8e464-6588-461d-93d9-dd8993e24fec-81e63549db3a.webp",
+      "sha256": "81e63549db3a6cf131f0becc15444d011e750ddd551cc7e6211632f48594c179",
+      "gemini": "not-run"
+    }
+  ]
+}
