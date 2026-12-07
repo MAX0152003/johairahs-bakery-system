@@ -1,7 +1,7 @@
 import {createLegacySync,BACKUP_BUCKET} from './legacy-asset-sync-v381.mjs?v=382';
 import {loadVerifiedModel,verifiedAsset} from './verified-product-assets-v368.mjs?v=370';
 import {parseGLB,mountTexturedGLB} from './glb-product-v368.mjs?v=372';
-import {mountGeneratedPackage} from './package-preview-v364.mjs?v=372';
+import {mountGeneratedPackage} from './package-preview-v364.mjs?v=45003';
 // Private owner backup of previously saved product assets; no catalog mutation.
 const LIMIT=32*1024*1024, DB='jhb-local-product-assets-v363';
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));

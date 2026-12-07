@@ -2,7 +2,9 @@ import {bindViewerGestures,boundedZoom} from './viewer-gestures-v372.mjs';
 // V364: approximate packaging geometry. No fabricated labels or back photos.
 export function packageKind(name=''){
  const s=String(name).toLowerCase();
- if(/\b(bottle|bottled|can|canned|tin|soda|cola|juice drink|sardines|corned beef|evaporated milk|condensed milk)\b/.test(s))return 'cylinder';
+ if(/\b(bottle|bottled)\b/.test(s))return 'bottle';
+ if(/\bjar\b/.test(s))return 'jar';
+ if(/\b(can|canned|tin|soda|cola|juice drink|sardines|corned beef|evaporated milk|condensed milk)\b/.test(s))return 'cylinder';
  if(/\b(sachet|pouch|chips|crackers|noodles|snack|bag|instant coffee|powdered milk)\b/.test(s))return 'pouch';
  return 'box';
 }
@@ -10,7 +12,12 @@ export function packageMesh(kind='box',aspect=.7){
  const w=Math.max(.42,Math.min(1.65,Number(aspect)||.7)),h=1.6;
  const faces=[];
  const quad=(p,uv=null)=>faces.push({p,uv});
- if(kind==='cylinder'){
+ if(kind==='bottle'||kind==='jar'){
+  const profile=kind==='bottle'?[[0,.89],[.04,1],[.70,1],[.83,.54],[.91,.50],[1,.50]]:[[0,.9],[.05,1],[.83,1],[.90,.92],[1,.92]];
+  const n=24,r=w*.5,point=(a,t,rr)=>[Math.sin(a)*r*rr,(t-.5)*h,Math.cos(a)*r*rr];
+  for(let j=0;j<profile.length-1;j++){const [t0,r0]=profile[j],[t1,r1]=profile[j+1];for(let i=0;i<n;i++){const a=-Math.PI+i*2*Math.PI/n,b=a+2*Math.PI/n,u=(a+Math.PI/2)/Math.PI,v=(b+Math.PI/2)/Math.PI;quad([point(a,t0,r0),point(b,t0,r0),point(b,t1,r1),point(a,t1,r1)],u>=-1e-8&&v<=1+1e-8?[[u,1-t0],[v,1-t0],[v,1-t1],[u,1-t1]]:null)}}
+  for(let i=0;i<n;i++){const a=-Math.PI+i*2*Math.PI/n,b=a+2*Math.PI/n;quad([[0,h/2,0],point(a,1,profile.at(-1)[1]),point(b,1,profile.at(-1)[1]),[0,h/2,0]]);quad([[0,-h/2,0],point(b,0,profile[0][1]),point(a,0,profile[0][1]),[0,-h/2,0]])}
+ }else if(kind==='cylinder'){
   const n=24,r=w*.5;
   for(let i=0;i<n;i++){
    const a=-Math.PI+i*2*Math.PI/n,b=a+2*Math.PI/n;
@@ -38,7 +45,7 @@ function textureTriangle(ctx,img,p,uv){
 export function mountGeneratedPackage(host,{name,source}){
  const doc=host.ownerDocument,canvas=doc.createElement('canvas'),controls=doc.createElement('div'),kind=doc.createElement('select'),reset=doc.createElement('button'),note=doc.createElement('p');
  canvas.width=640;canvas.height=460;canvas.tabIndex=0;canvas.setAttribute('aria-label','Approximate 3D package. Drag or use arrow keys to rotate; pinch or use plus and minus to zoom.');
- controls.className='j363-controls';kind.setAttribute('aria-label','Approximate package shape');for(const k of ['box','pouch','cylinder']){const o=doc.createElement('option');o.value=k;o.textContent=k[0].toUpperCase()+k.slice(1);kind.append(o)}kind.value=packageKind(name);
+ controls.className='j363-controls';kind.setAttribute('aria-label','Approximate package shape');for(const k of ['box','pouch','cylinder','bottle','jar']){const o=doc.createElement('option');o.value=k;o.textContent=k[0].toUpperCase()+k.slice(1);kind.append(o)}kind.value=packageKind(name);
  reset.type='button';reset.textContent='Reset view';controls.append(reset);
  note.textContent='Generated shape estimate · existing front photo only · blank sides are not verified packaging.';
  host.replaceChildren(canvas,controls,note);

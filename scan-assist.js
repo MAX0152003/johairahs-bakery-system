@@ -84,8 +84,8 @@ async function readNativeOrZXingPhoto(image) {
  }catch{return '';}finally{clearTimeout(timer);URL.revokeObjectURL(url);}
 }
 
-export async function readBarcodeFromPhoto(image){
- const primary=await readNativeOrZXingPhoto(image);if(primary)return primary;
+export async function readBarcodeFromPhoto(image,{skipWasm=false}={}){
+ const primary=await readNativeOrZXingPhoto(image);if(primary||skipWasm)return primary;
  const code=await wasmBarcodePhoto(image);return validGtin(code)?code:'';
 }
 

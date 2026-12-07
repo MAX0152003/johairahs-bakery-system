@@ -107,3 +107,10 @@ export async function wasmBarcodePhoto(file,{timeoutMs=6500}={}){
   try{worker=new Worker('/barcode-worker-v210.mjs',{type:'module'});worker.onmessage=e=>finish(e.data?.code);worker.onerror=()=>finish('');timer=setTimeout(()=>finish(''),Math.max(1000,Math.min(30000,Number(timeoutMs)||6500)));worker.postMessage(file);}catch{finish('')}
  });
 }
+
+export async function wasmBarcodeCandidates(file,{timeoutMs=3800}={}){
+ if(!file?.type?.startsWith('image/')||file.size>10000000||typeof Worker==='undefined'||globalThis.navigator?.connection?.saveData)return [];
+ return new Promise(resolve=>{let worker,timer,done=false;const finish=value=>{if(done)return;done=true;clearTimeout(timer);worker?.terminate();resolve(Array.isArray(value)?[...new Set(value.filter(x=>typeof x==='string'&&/^\d{8,14}$/.test(x)))].slice(0,5):[])};
+ try{worker=new Worker('/barcode-worker-v210.mjs?v=45003',{type:'module'});worker.onmessage=e=>finish(e.data?.codes);worker.onerror=()=>finish([]);timer=setTimeout(()=>finish([]),Math.max(1000,Math.min(5000,Number(timeoutMs)||3800)));worker.postMessage(file)}catch{finish([])}
+ })
+}
