@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {packageKind,packageMesh,straightenBounds} from '../package-preview-v364.mjs';
+test('package type inference is conservative',()=>{assert.equal(packageKind('MILO sachet'),'pouch');assert.equal(packageKind('Canned sardines'),'cylinder');assert.equal(packageKind('Soap'),'box')});
+test('generated geometry contains front texture only',()=>{for(const k of ['box','pouch','cylinder']){const mesh=packageMesh(k,.8);assert.ok(mesh.length>=6);assert.ok(mesh.some(f=>f.uv));assert.ok(mesh.some(f=>!f.uv));for(const f of mesh){assert.equal(f.p.length,4);assert.ok(f.p.flat().every(Number.isFinite))}}});
+test('straighten bounds preserve rotated image',()=>{assert.deepEqual(straightenBounds(100,200,0),[100,200]);assert.ok(straightenBounds(100,200,15)[0]>100);assert.deepEqual(straightenBounds(100,200,15),straightenBounds(100,200,-15))});
