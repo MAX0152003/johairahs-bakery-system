@@ -48,3 +48,18 @@
 @media(orientation:landscape) and (max-height:520px){#editExistingProduct .j360-studio-intro{grid-template-columns:80px minmax(0,1fr)!important;text-align:left;justify-items:start!important}#editExistingProduct .j360-studio-photo{height:76px;width:76px}}
 @keyframes j360-bar-in{from{transform:scaleY(.05)}to{transform:scaleY(1)}}
 @media(prefers-reduced-motion:no-preference){:root:not([data-j27-motion=off]) .j360-bar-space>span{animation:j360-bar-in 350ms ease-out both}:root:not([data-j27-motion=off]) .j360-camera .j311-shutter{transition:scale 100ms ease}:root:not([data-j27-motion=off]) .j360-camera #readLabelNow:active .j311-shutter{scale:.9}:root:not([data-j27-motion=off]) .j360-brief-rows button:active{scale:.98}}
+
+/* Review / inventory / supplier workspaces share compact actionable rows. */
+.j330-shell .j330-review-workspace .staff-estimate-row{background:#fff!important;border:0!important;border-bottom:1px solid #eef0f1!important;border-radius:16px!important;margin-bottom:6px!important}
+.j330-shell .j330-review-workspace .staff-estimate-expanded{padding:12px!important;background:#fff!important;border:0!important}
+.j330-shell .j330-review-workspace .staff-estimate-edit-form input,.j330-shell .j330-review-workspace .staff-estimate-edit-form textarea{background:#f5f6f7!important;border-color:#e9ebed!important}
+.j330-shell .j330-supplier-workspace{gap:14px!important;align-items:start}
+.j330-shell .j330-supplier-workspace>.panel,.j330-shell[data-screen=inventory] .j27-page-body>.panel{border:0!important;border-radius:22px!important}
+.j330-shell .j330-supplier-workspace .cartline{padding:11px 0!important;border-bottom:1px solid #eceef0!important;gap:8px!important}
+.j330-shell .j330-supplier-workspace .cartline .actions{flex-wrap:wrap}
+.j330-shell .j330-supplier-workspace .jhb-receipt-capture{background:#f3f5f6!important;border:0!important;border-radius:18px!important}
+.j330-shell[data-screen=inventory] .table-wrap tbody tr:nth-child(even){background:#f9fafb}
+.j330-shell[data-screen=inventory] .table-wrap td{padding:12px 8px!important}
+.j330-shell[data-screen=inventory] .table-wrap th{position:sticky;top:0;z-index:1}
+.j330-shell .j360-dock-pill{will-change:auto}
+@media(max-width:820px){.j330-shell .j330-supplier-workspace{grid-template-columns:minmax(0,1fr)!important}}
