@@ -948,7 +948,7 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
   for(const key of fields){verify.elements[key].value='';verify.elements[key].removeAttribute('data-ocr-filled');verify.elements[key].removeAttribute('data-ocr-manual');verify.elements[key].removeAttribute('aria-invalid')}
   verify.elements.time.required=true;
   get('gcResult').replaceChildren();closeResult();get('gcReceiptDetails').open=false;
-  const reader=boundedReceiptReader(receiptReader(),{maxPasses:6,timeoutMs:24000});activeReader=reader;submit.disabled=true;let images,originalChecked=false,scanComplete=false;const watch=new MutationObserver(()=>{if(!root.isConnected){reader.stop();watch.disconnect()}});watch.observe(document.body,{childList:true,subtree:true});
+  const reader=boundedReceiptReader(receiptReader(),{maxPasses:7,timeoutMs:24000});activeReader=reader;submit.disabled=true;let images,originalChecked=false,scanComplete=false;const watch=new MutationObserver(()=>{if(!root.isConnected){reader.stop();watch.disconnect()}});watch.observe(document.body,{childList:true,subtree:true});
   try{
    status('Preparing receipt…');
    images=await receiptCanvases(file);
@@ -971,6 +971,8 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
    const upperBankRef=detailFirst&&rawReadings.some(t=>/\b(?:Insta\s*Pay|transaction\s+reference\s+number)\b/i.test(t));
    if(upperBankRef&&!initial.ref&&reader.canRead()&&reader.passes()<3){const crop=images.focusReference([.08,.19,.93,.53],true);try{await collect(crop,'6',['ref'])}catch{}finally{crop.width=crop.height=1;images.allocated.delete(crop)}initial=mergeReceiptReadings(readings,fields);}
    // First use OCR's actual line coordinates; fixed crop regions are fallback only.
+   // Prioritize the reference and date row in photographed GCash cards, including cards with advertising below it.
+   if(!initial.ref&&!upperBankRef&&reader.canRead()&&reader.passes()<3){const crop=images.focusReference(images.photo?expressFieldRegions(images.photo,'ref')[0]:[.18,.48,.86,.74],true);try{await collect(crop,'6',['ref','time'])}catch{}finally{crop.width=crop.height=1;images.allocated.delete(crop)}initial=mergeReceiptReadings(readings,fields);}
    const needed=['ref','amount','time'].filter(k=>!initial[k]||(k==='ref'&&!initial.bank&&initial.ref.length<13));
    for(const plan of labelRegions(ocrBlocks,images.adjusted.width,images.adjusted.height,needed)){
     if(!current())return;if(!reader.canRead()||reader.passes()>=3)break;if(initial[plan.field]&&!(plan.field==='ref'&&!initial.bank&&initial.ref.length<13))continue;
@@ -984,7 +986,7 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
    if(images.adjusted!==images.raw&&(images.cropped||!initial.ref||!initial.amount||!initial.time)&&reader.canRead())try{const full=await collect(images.raw,'11');originalChecked=!images.cropped||Boolean(full.ref&&full.amount&&full.time)}catch{}
    if(!current())return;
    initial=mergeReceiptReadings(readings,fields);
-   if((!initial.ref||!initial.amount||!initial.time)&&reader.remaining()>5500&&reader.passes()<4){const raw=await automaticReceiptOCR(file,{timeoutMs:Math.min(3500,Math.floor(reader.remaining()/3))});if(!current())return;if(raw){rawReadings.push(raw);readings.push(receiptScanFields(raw,images.dots||[],initial.bank));initial=mergeReceiptReadings(readings,fields)}}
+   if((!initial.ref||!initial.amount||!initial.time)&&reader.remaining()>5500&&reader.passes()<4){const raw=await automaticReceiptOCR(file,{timeoutMs:Math.min(6500,Math.floor(reader.remaining()/2))});if(!current())return;if(raw){rawReadings.push(raw);readings.push(receiptScanFields(raw,images.dots||[],initial.bank));initial=mergeReceiptReadings(readings,fields)}}
    const detailLayout=rawReadings.some(t=>/\btransaction\s+details\b/i.test(t));
    // Recover the missing field first, rather than exhausting the budget on whole-image retries.
    for(const plan of prioritizeReceiptRecovery(initial,detailLayout,{ref:images.refStrip,time:images.timeStrip,main:images.first,broad:images.fallback})){
