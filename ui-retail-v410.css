@@ -67,3 +67,18 @@
 :root[data-jhb-text=large] .j410-retail :is(.quick-nav-label,.category-chip,.j410-staff-actions b){font-size:14px!important}
 :root[data-jhb-text=large] .j410-retail .j332-gallery [data-v366-grid] :is(.j311-product-copy,.staff-product-copy)>strong{font-size:17px!important}
 @media(prefers-reduced-motion:reduce){.j410-retail *, .j410-scanner *, .j410-product-detail *{animation-duration:.001ms!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
+
+/* V410.3 context actions, real loading states, and missing-field assistance. */
+.j410-retail .j332-gallery .j332-tools{position:sticky;top:0;z-index:4;background:white!important;border-radius:14px;padding:6px 0}
+.j410-retail .staff-catalog-page .category-chip-list{position:sticky;top:0;z-index:4;background:#fff;padding:5px 0}
+.j410-retail .j332-gallery .j311-product-open,.j410-retail .j332-gallery .staff-product-tile{-webkit-touch-callout:none}
+.j410-product-context{width:min(340px,calc(100vw - 24px));max-height:calc(100dvh - 24px);border:0;border-radius:20px;background:#fff;color:#202624;padding:18px;box-shadow:0 16px 60px #14281c35}
+.j410-product-context::backdrop{background:#14281c50}.j410-product-context h2{font:700 18px/1.3 system-ui;margin:0 0 12px;overflow-wrap:anywhere}
+.j410-product-context button{display:block;width:100%;min-height:44px;margin:7px 0;border:1px solid #e3e9e5;border-radius:12px;color:#176b53;background:#f3f5f4;font:600 14px system-ui}
+.j410-product-context p{min-height:1em;font-size:12px;color:#59645f;margin:5px 0}
+.j410-retail [data-retail-invalid="1"]{border-color:#ad6338!important;outline:2px solid #ad6338!important;outline-offset:1px}
+.j410-search-skeleton{display:grid;gap:8px;margin:10px 0}
+.j410-search-skeleton span{display:block;height:48px;border-radius:12px;background:#edf1ee;position:relative;overflow:hidden}
+.j410-search-skeleton span::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,#ffffff85,transparent);transform:translateX(-100%);animation:j410-skeleton 1.4s ease-in-out infinite}
+@keyframes j410-skeleton{to{transform:translateX(100%)}}
+@media(prefers-reduced-motion:reduce){.j410-search-skeleton span::after{animation:none}}

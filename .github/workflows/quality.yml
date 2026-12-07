@@ -28,5 +28,7 @@ jobs:
         run: node scripts/browser-smoke-v195.cjs
       - name: Operations layout browser test (actual page renderers)
         run: node scripts/operations-layout-v382.cjs
+      - name: Retail UI and interaction browser test
+        run: node scripts/retail-layout-v410.cjs
       - name: Isolated PostgreSQL preorder access and restore drill
         run: bash scripts/preorder-restore-drill-v260.sh

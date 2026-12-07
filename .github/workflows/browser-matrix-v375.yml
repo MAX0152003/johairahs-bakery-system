@@ -4,6 +4,9 @@ on:
     branches: [main]
     paths:
       - 'scripts/browser-matrix-v375.cjs'
+      - 'scripts/retail-layout-v410.cjs'
+      - 'app.js'
+      - 'gcash-v103.js'
       - 'ui-retail-v410.css'
       - 'retail-style-sources-v410.json'
       - 'scripts/build-retail-css-v410.cjs'
@@ -36,3 +39,5 @@ jobs:
       - run: npx playwright install --with-deps ${{ matrix.engine }}
       - run: node scripts/browser-matrix-v375.cjs ${{ matrix.engine }}
       - run: node scripts/browser-matrix-v375.cjs ${{ matrix.engine }} operations
+
+      - run: node scripts/browser-matrix-v375.cjs ${{ matrix.engine }} retail
