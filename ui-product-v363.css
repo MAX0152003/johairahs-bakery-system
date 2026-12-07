@@ -73,3 +73,18 @@
 .j361-shell .j332-gallery .jhb-catalog-list [data-v366-grid] .j311-product-copy>b{font-size:17px!important}
 :root[data-jhb-text=large] .j361-shell .j332-gallery .jhb-catalog-list [data-v366-grid][data-catalog-full]>.j363-chunk{grid-template-columns:minmax(0,1fr)!important;grid-auto-rows:122px}
 :root[data-jhb-text=large] .j361-shell .j332-gallery .jhb-catalog-list [data-v366-grid] .j311-product-copy>strong{font-size:17px!important}
+
+/* A virtualized article has no legacy price/action grid of its own. */
+.j361-shell .j332-gallery [data-v366-grid][data-catalog-full]>.j363-chunk>.owner-product-tile.j311-product{
+ display:block!important;grid-template-columns:none!important;grid-template-rows:none!important;grid-auto-columns:auto!important;
+ align-items:stretch!important;justify-items:stretch!important;position:relative!important;
+}
+.j361-shell .j332-gallery [data-v366-grid][data-catalog-full]>.j363-chunk>.owner-product-tile.j311-product>.j311-product-open{
+ width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;
+}
+.j361-shell .j332-gallery .jhb-catalog-list [data-v366-grid][data-catalog-full]>.j363-chunk>.owner-product-tile.j311-product>.j311-product-open{
+ display:grid!important;grid-template-columns:84px minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important;
+}
+.j361-shell .j332-gallery .jhb-catalog-list [data-v366-grid][data-catalog-full]>.j363-chunk .j311-product-copy{
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;width:100%!important;max-width:100%!important;min-width:0!important;justify-self:stretch!important;
+}
