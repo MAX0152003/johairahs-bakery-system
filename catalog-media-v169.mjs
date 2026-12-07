@@ -1,3 +1,4 @@
+import {inspectCutout} from './cutout-integrity-v170.mjs';
 // Read-only media checks: never change product identity, selling price, or owner-locked sources.
 export function imageHealth(quality){
  if(!quality||!quality.width||!quality.height)return 'unavailable';
@@ -187,7 +188,7 @@ export async function prepareProtectedCatalogPhoto(blob,options={}){
   const scale=Math.min(1,800/Math.max(iw,ih)),w=Math.max(1,Math.round(iw*scale)),h=Math.max(1,Math.round(ih*scale));
   canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;const ctx=canvas.getContext('2d',{willReadFrequently:true});if(!ctx)return null;ctx.drawImage(image,0,0,w,h);
   const input=ctx.getImageData(0,0,w,h).data;let result=protectedCatalogPixels(input,w,h,options);if(!result)return null;
-  const accepted=verifyProtectedPixels(input,w,h,result);if(!accepted)result={pixels:input,width:w,height:h,x:0,y:0,kind:'preserved'};
+  const accepted=verifyProtectedPixels(input,w,h,result)&&(result.kind!=='isolated'||inspectCutout(input,w,h,{...result,ok:true}).ok);if(!accepted)result={pixels:input,width:w,height:h,x:0,y:0,kind:'preserved'};
   const quality=iw<120||ih<120||Math.max(iw,ih)<300?'low-resolution':result.kind==='preserved'?'owner-review':'ok';
   canvas.width=result.width;canvas.height=result.height;canvas.getContext('2d').putImageData(new ImageData(result.pixels,result.width,result.height),0,0);
   const output=await new Promise(ok=>canvas.toBlob(ok,'image/png'));if(output)protectedReports.set(output,{issue:quality,kind:result.kind,width:iw,height:ih,integrity:accepted?'source-pixels-checked':'original-preserved',reason:!accepted?'candidate rejected':result.kind==='preserved'?'background ambiguous; source retained':'pixel comparison passed'});return output;
