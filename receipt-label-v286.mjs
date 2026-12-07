@@ -13,7 +13,7 @@ export function labelCrop(source,region,factory=()=>document.createElement('canv
 // Do not normalize letters into digits, use unlabeled numbers, or include date/phone values.
 export function labeledReferenceCandidates(raw){
  const s=normalize(raw).replace(/\r/g,'');const lines=s.split('\n');const values=new Set();
- for(let i=0;i<lines.length;i++){const line=lines[i],match=line.match(patterns.ref);if(!match)continue;let rest=line.slice(match.index+match[0].length).replace(/^[\s.:#-]+/,'').trim();if(!rest&&i+1<lines.length)rest=lines[i+1].trim();if(/^[0-9][0-9 \t-]*$/.test(rest)&&i+1<lines.length){const next=lines[i+1].trim();if(rest.replace(/\D/g,'').length<13&&/^[0-9][0-9 \t-]*$/.test(next)&&rest.replace(/\D/g,'').length+next.replace(/\D/g,'').length===13)rest+=' '+next;}
+ for(let i=0;i<lines.length;i++){const line=lines[i],match=line.match(patterns.ref);if(!match)continue;let rest=line.slice(match.index+match[0].length).replace(/^[\s.:#-]+/,'').trim();let nextIndex=i+1;if(!rest&&nextIndex<lines.length)rest=lines[nextIndex++].trim();if(/^[0-9][0-9 \t-]*$/.test(rest)&&nextIndex<lines.length){const next=lines[nextIndex].trim();if(rest.replace(/\D/g,'').length<13&&/^[0-9][0-9 \t-]*$/.test(next)&&rest.replace(/\D/g,'').length+next.replace(/\D/g,'').length===13)rest+=' '+next;}
  const candidate=rest.match(/^((?:\d[ \t-]*){12}\d)(?![ \t-]*\d|[a-z0-9])/i);if(candidate)values.add(candidate[1].replace(/\D/g,''))}
  return [...values];
 }
