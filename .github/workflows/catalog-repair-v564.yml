@@ -1,0 +1,26 @@
+name: V564 one-time image repair candidates
+on:
+  push:
+    branches: [v564-image-repair-batch]
+    paths: ['.github/workflows/catalog-repair-v564.yml']
+permissions:
+  contents: write
+jobs:
+  repair:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Install existing pinned dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Process 104 original public product photographs
+        run: node scripts/repair-catalog-v564.cjs
+      - name: Save candidate images and individual reports on review branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add catalog-repair-v564/
+          if ! git diff --cached --quiet; then
+            git commit -m "V564: store actual cutout candidates and per-product repair results"
+            git push origin HEAD:refs/heads/v564-image-repair-batch
+          fi
