@@ -585,7 +585,7 @@ function catalogDisplayPixelsCore(input,w,h,profile='',allowArtwork=true){
  return adaptiveStudioCrop(input,w,h)||gradientMarginCrop(input,w,h)||normalizeCatalogPhotoBounds(input,w,h)||safeMarginCrop(input,w,h)||result;
 }
 export async function prepareOnlineCatalogPhoto(blob,profile=''){
- let bitmap,objectUrl;
+ let bitmap,objectUrl,canvas;
  try{
   if(typeof createImageBitmap==='function')try{bitmap=await createImageBitmap(blob)}catch{}
   if(!bitmap){
@@ -595,7 +595,7 @@ export async function prepareOnlineCatalogPhoto(blob,profile=''){
   const iw=bitmap.width||bitmap.naturalWidth,ih=bitmap.height||bitmap.naturalHeight;
   if(!iw||!ih||iw*ih>20000000)return null;
   const scale=Math.min(1,720/Math.max(iw,ih)),w=Math.max(1,Math.round(iw*scale)),h=Math.max(1,Math.round(ih*scale));
-  const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+  canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
   const ctx=canvas.getContext('2d',{willReadFrequently:true});if(!ctx)return null;
   ctx.drawImage(bitmap,0,0,w,h);
   const result=catalogDisplayPixels(ctx.getImageData(0,0,w,h).data,w,h,profile);
@@ -603,5 +603,5 @@ export async function prepareOnlineCatalogPhoto(blob,profile=''){
   canvas.width=result.width;canvas.height=result.height;
   canvas.getContext('2d').putImageData(new ImageData(result.pixels,result.width,result.height),0,0);
   return await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
- }finally{bitmap?.close?.();if(objectUrl)URL.revokeObjectURL(objectUrl)}
+ }finally{if(canvas)canvas.width=canvas.height=1;bitmap?.close?.();if(objectUrl)URL.revokeObjectURL(objectUrl)}
 }
