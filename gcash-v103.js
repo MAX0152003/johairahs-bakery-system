@@ -1,12 +1,13 @@
 import {applyReceiptSuggestions,prioritizeReceiptRecovery} from './receipt-progress-v284.mjs';
+import {labelRegions,labelCrop,labeledReferenceCandidates,reconcileLabeledReference} from './receipt-label-v286.mjs';
 import {cropReceiptCard,receiptRecoveryPlan} from './receipt-crop-v285.mjs';
 import {claimUiGuard} from './gcash-claim-guard-v254.mjs';
-import {prepareReceiptOCRCanvas,boundedReceiptReader} from './receipt-fast-v282.mjs?v=283';
+import {prepareReceiptOCRCanvas,boundedReceiptReader} from './receipt-fast-v282.mjs?v=286';
 import {automaticReceiptOCR} from './advanced-ai-ui-v205.mjs?v=211';
 import {saveReceiptSnapshot,readReceiptSnapshot} from './offline-resilience-v184.mjs';
 import {uiIcon} from './ui-icons-v182.mjs';
 import {receiptVisualSignature} from './business-intelligence-v168.mjs';
-import {captureReceipt, receiptImage, receiptReader} from './receipt-media-v126.mjs?v=285';
+import {captureReceipt, receiptImage, receiptReader} from './receipt-media-v126.mjs?v=286';
 import {saveGCashDraft,listGCashDrafts,removeGCashDraft,minimalGCashDraft} from './offline-gcash-v134.mjs';
 
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -133,7 +134,7 @@ export function referenceRecoveryRegions(photo,bounds){
 }
 export function receiptFields(text){
  const s=String(text||'').normalize('NFKC').replace(/\r/g,'').replace(/[–—]/g,'-').replace(/\bRef\s*\.?\s*N[0o]\.?/gi,'Ref No.');
- const refs=new Set(focusedGCashReferences(s));
+ const refs=new Set([...focusedGCashReferences(s),...labeledReferenceCandidates(s)]);
  for(const m of s.matchAll(/(?:\bref(?:erence)?\.?\s*(?:no\.?|number|#)?|\btransaction\s*(?:id|reference))[\s.:#-]*([0-9]+(?:[ \t-]+[0-9]+){0,7})/gi)){
   const value=m[1].replace(/\D/g,'');if(/^\d{8,24}$/.test(value))refs.add(value);
  }
@@ -898,20 +899,26 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
    if(!current())return;
    const scale=Math.min(1,560/Math.max(images.adjusted.width,images.adjusted.height));previewCanvas.width=Math.max(1,Math.round(images.adjusted.width*scale));previewCanvas.height=Math.max(1,Math.round(images.adjusted.height*scale));previewCanvas.getContext('2d').drawImage(images.adjusted,0,0,previewCanvas.width,previewCanvas.height);preview.hidden=false;
    try{if(globalThis.crypto?.subtle&&original?.size<=24*1024*1024){const hash=await crypto.subtle.digest('SHA-256',await original.arrayBuffer());if(!current())return;const thumb=document.createElement('canvas');thumb.width=9;thumb.height=8;const ctx=thumb.getContext('2d',{willReadFrequently:true});let originalCanvas;try{originalCanvas=original===file?images.originalRaw:await receiptImage(original);ctx.drawImage(originalCanvas,0,0,9,8);}finally{if(originalCanvas&&originalCanvas!==images.originalRaw)originalCanvas.width=originalCanvas.height=1;}receiptFingerprint={p_image_hash:Array.from(new Uint8Array(hash),v=>v.toString(16).padStart(2,'0')).join(''),p_image_signature:receiptVisualSignature(ctx.getImageData(0,0,9,8).data)};thumb.width=thumb.height=1;}}catch{}
-   const readings=[],rawReadings=[];let prefixReview=false;
+   const readings=[],rawReadings=[];let prefixReview=false,ocrBlocks=[];
    const publish=()=>{if(!current())return;const merged=mergeReceiptReadings(readings,fields);applyReceiptSuggestions(verify,merged,fields,{final:true});const n=['ref','amount','time'].filter(k=>Boolean(merged[k])).length;status('Reading receipt · '+n+'/3 fields');};
-   const collect=async(image,mode,keys)=>{
-    const raw=await reader.read(image,mode);rawReadings.push(raw);
+   const collect=async(image,mode,keys,layout=false)=>{
+    const result=await reader.read(image,mode,{layout});const raw=typeof result==='string'?result:result.text;if(layout)ocrBlocks=result.blocks||[];rawReadings.push(raw);
     const hint=mergeReceiptReadings(readings,['bank']).bank;
     const found=receiptScanFields(raw,images.dots||[],hint);
     readings.push(keys?{...(found.bank?{bank:found.bank}:{}),...Object.fromEntries(keys.map(key=>[key,found[key]]))}:found);publish();return found;
    };
    // Read the automatically straightened and zoomed image first. For cropped documents, reconcile with the uncropped original before automatic verification.
    status('Reading receipt…');
-   try{await collect(images.adjusted,'6')}catch(error){if(!current())throw error}
+   try{await collect(images.adjusted,'6',undefined,true)}catch(error){if(!current())throw error}
    if(!current())return;
    let initial=mergeReceiptReadings(readings,fields);originalChecked=!images.cropped;
    const detailFirst=rawReadings.some(t=>/\btransaction\s+details\b/i.test(t));
+   // First use OCR's actual line coordinates; fixed crop regions are fallback only.
+   const needed=['ref','amount','time'].filter(k=>!initial[k]||(k==='ref'&&!initial.bank&&initial.ref.length<13));
+   for(const plan of labelRegions(ocrBlocks,images.adjusted.width,images.adjusted.height,needed)){
+    if(!current())return;if(!reader.canRead()||reader.passes()>=3)break;if(initial[plan.field]&&!(plan.field==='ref'&&!initial.bank&&initial.ref.length<13))continue;
+    const crop=labelCrop(images.adjusted,plan.region);try{await collect(crop,plan.mode,[plan.field]);}catch{}finally{crop.width=crop.height=1}initial=mergeReceiptReadings(readings,fields);
+   }ocrBlocks=[];
    // Spend early retries on enlarged reference/amount/date areas before broad fallbacks.
    for(const plan of receiptRecoveryPlan(['ref','amount','time'].filter(k=>!initial[k]),{detail:detailFirst,photo:images.photo,card:images.card})){
     if(!current())return;if(!reader.canRead()||reader.passes()>=3||plan.keys.every(k=>initial[k]))continue;
@@ -1012,6 +1019,7 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
    // Wider passes can expose conflicts. Reconcile targeted readings again,
    // so an incomplete reference does not erase a compatible full reading.
    if(!f.bank&&focusedRef)f.ref=reconcileFocusedReference([focusedRef],readings.filter(x=>!x.bank).map(x=>x.ref));
+   if(!f.bank){const exact=reconcileLabeledReference(readings.map(x=>x.ref),rawReadings);if(exact)f.ref=exact;}
    if(!f.bank&&focusedAmount){const values=new Set([focusedAmount,...readings.map(x=>x.amount).filter(Boolean)]);f.amount=values.size===1?focusedAmount:'';}
    if(reader.canRead()&&!mergeReceiptTimestamp(times)){
     // Sparse text and single-line OCR on the enlarged timestamp band; no guessed dates.

@@ -76,8 +76,8 @@ export function receiptReader(){
  let lease=null,pending=null,stopped=false,busy=false,healthy=true,rejectStopped;
  const interrupted=new Promise((_,reject)=>{rejectStopped=reject});interrupted.catch(()=>{});
  function stop(){if(stopped)return;stopped=true;rejectStopped(Error('Receipt reading stopped'));if(lease){lease.release(healthy&&!busy);lease=null}}
- async function read(image,mode='6'){if(stopped||busy)throw Error('Receipt reader unavailable');busy=true;let timer;
- try{return await Promise.race([interrupted,(async()=>{if(!lease){pending=receiptPool.acquire();const next=await pending;if(stopped){next.release(false);throw Error('Receipt reading stopped')}lease=next}const w=lease.worker;await w.setParameters({tessedit_pageseg_mode:String(mode)});return (await w.recognize(image)).data.text})(),new Promise((_,reject)=>{timer=setTimeout(()=>{healthy=false;stop();reject(Error('Receipt reader timed out'))},45000)})])}
+ async function read(image,mode='6',options={}){if(stopped||busy)throw Error('Receipt reader unavailable');busy=true;let timer;
+ try{return await Promise.race([interrupted,(async()=>{if(!lease){pending=receiptPool.acquire();const next=await pending;if(stopped){next.release(false);throw Error('Receipt reading stopped')}lease=next}const w=lease.worker;await w.setParameters({tessedit_pageseg_mode:String(mode)});const result=await w.recognize(image,{},options.layout?{text:true,blocks:true}:{text:true});return options.layout?{text:result.data.text,blocks:result.data.blocks||[]}:result.data.text})(),new Promise((_,reject)=>{timer=setTimeout(()=>{healthy=false;stop();reject(Error('Receipt reader timed out'))},45000)})])}
  catch(e){healthy=false;throw e}finally{busy=false;clearTimeout(timer)}}
  return {read,stop};
 }
