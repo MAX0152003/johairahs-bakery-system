@@ -886,7 +886,7 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
   for(const key of fields){verify.elements[key].value='';verify.elements[key].removeAttribute('data-ocr-filled');verify.elements[key].removeAttribute('data-ocr-manual');verify.elements[key].removeAttribute('aria-invalid')}
   verify.elements.time.required=true;
   get('gcResult').replaceChildren();closeResult();get('gcReceiptDetails').open=false;
-  const reader=boundedReceiptReader(receiptReader(),{maxPasses:5,timeoutMs:20000});activeReader=reader;submit.disabled=true;let images,originalChecked=false;const watch=new MutationObserver(()=>{if(!root.isConnected){reader.stop();watch.disconnect()}});watch.observe(document.body,{childList:true,subtree:true});
+  const reader=boundedReceiptReader(receiptReader(),{maxPasses:5,timeoutMs:20000});activeReader=reader;submit.disabled=true;let images,originalChecked=false,scanComplete=false;const watch=new MutationObserver(()=>{if(!root.isConnected){reader.stop();watch.disconnect()}});watch.observe(document.body,{childList:true,subtree:true});
   try{
    status('Preparing receipt…');
    images=await receiptCanvases(file);
@@ -1022,9 +1022,10 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
    get('gcReceiptDetails').open=Boolean(f.bank);
    for(const k of ['ref','amount','time']){const el=verify.elements[k];if(!el.value)el.setAttribute('aria-invalid','true');else el.removeAttribute('aria-invalid');}
    const missing=['ref','amount','time'].filter(k=>!verify.elements[k].value).map(k=>k==='ref'?'reference number':k==='time'?'receipt date/time':'amount');
+   scanComplete=!missing.length&&!prefixReview;
    status(missing.length?'Check '+missing.join(', ')+'. Recognized details retained.':prefixReview?'GoTyme reference suggested from repeated OCR. Compare the ITO prefix with the original before verification.':!verify.elements.time.value?'Reference and amount ready. Date/time unreadable or conflicting; check the receipt and enter it.':offline?'Reference, amount and date/time ready. Save an unverified draft.':'Receipt details ready. Checking duplicate claim…');
-  }catch(error){if(current())status((error.message||'Unable to read image.')+' Retry the scan or enter the details manually.')}
-  finally{watch.disconnect();reader.stop();if(images){images.originalRaw.width=images.originalRaw.height=1;images.raw.width=images.raw.height=1;for(const canvas of images.allocated)canvas.width=canvas.height=1}if(current()){activeReader=null;submit.disabled=Boolean(verify.dataset.busy);get('gcRetry').hidden=false;if(originalChecked&&verify.checkValidity()&&verify.elements.ref.value&&verify.elements.amount.value&&verify.elements.time.value&&!fields.some(k=>verify.elements[k].dataset.ocrManual==='1')&&verify.elements.ref.dataset.ocrFilled==='1')verify.requestSubmit();else if(!originalChecked&&verify.checkValidity())status('Review the original receipt, then verify.');}}
+  }catch(error){if(current()){applyReceiptSuggestions(verify,{},fields,{final:true});status((error.message||'Unable to read image.')+' Retry or enter details.')}}
+  finally{watch.disconnect();reader.stop();if(images){images.originalRaw.width=images.originalRaw.height=1;images.raw.width=images.raw.height=1;for(const canvas of images.allocated)canvas.width=canvas.height=1}if(current()){activeReader=null;submit.disabled=Boolean(verify.dataset.busy);get('gcRetry').hidden=false;if(originalChecked&&scanComplete&&verify.checkValidity()&&verify.elements.ref.value&&verify.elements.amount.value&&verify.elements.time.value&&!fields.some(k=>verify.elements[k].dataset.ocrManual==='1')&&verify.elements.ref.dataset.ocrFilled==='1')verify.requestSubmit();else if(!originalChecked&&verify.checkValidity())status('Review the original receipt, then verify.');}}
  }
 
  function renderStatus(){
