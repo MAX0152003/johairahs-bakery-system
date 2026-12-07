@@ -107,3 +107,71 @@ export function summarizeCatalogImageAudit(products,sourceFor,checkFor,kindFor){
  }
  return out;
 }
+
+/* V523 source-first photo policy. Preserve all source alpha and RGB. Only
+   isolate confidently uniform, contrasting studio backgrounds. An ambiguous
+   pale package gets a source-preserving crop, not an invented silhouette. */
+export function recordedPackConflict(product,canonical){
+ const name=canonical(product?.name||''),stored=canonical(product?.pack_size||'');
+ return Boolean(name&&stored&&name!==stored);
+}
+export function protectedCatalogPixels(input,w,h,{sensitive=false}={}){
+ if(!Number.isInteger(w)||!Number.isInteger(h)||w<16||h<16||w*h>800000||input?.length!==w*h*4)return null;
+ const n=w*h;let transparent=0,visible=0;
+ for(let i=3;i<input.length;i+=4){if(input[i]<=16)transparent++;if(input[i]>0)visible++}
+ if(visible<Math.ceil(n*.012))return null;
+ // Exact visible bounds only. Do not drop detached product pieces or trim
+ // away the pale rim of a transparent source.
+ function copy(l,t,r,b,kind){
+  const width=r-l+1,height=b-t+1,pixels=new Uint8ClampedArray(width*height*4);
+  for(let y=t;y<=b;y++)pixels.set(input.subarray((y*w+l)*4,(y*w+r+1)*4),(y-t)*width*4);
+  return {pixels,width,height,kind};
+ }
+ if(transparent>=Math.ceil(n*.015)){
+  let l=w,t=h,r=-1,b=-1;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(input[(y*w+x)*4+3]>0){l=Math.min(l,x);t=Math.min(t,y);r=Math.max(r,x);b=Math.max(b,y)}
+  const pad=Math.max(2,Math.round(Math.max(r-l+1,b-t+1)*.035));
+  return copy(Math.max(0,l-pad),Math.max(0,t-pad),Math.min(w-1,r+pad),Math.min(h-1,b+pad),'transparent-source');
+ }
+ const neutral=i=>{const k=i*4,lo=Math.min(input[k],input[k+1],input[k+2]),hi=Math.max(input[k],input[k+1],input[k+2]);return input[k+3]>=250&&lo>=245&&hi-lo<=10};
+ // Do not attempt another mask on light packaging or a complex background.
+ // For colored products, only the original-pixel, exterior-white method is used.
+ if(!sensitive){
+  const cut=studioWhitePixels(input,w,h);
+  if(cut){
+   // Require a stable silhouette. Reject a deep white notch or missing
+   // package shoulder; fall back to the original photo instead.
+   const {pixels,width,height}=cut,top=new Int32Array(width).fill(height),bottom=new Int32Array(width).fill(-1);
+   let left=width,right=-1,t=height,b=-1,count=0;
+   for(let y=0;y<height;y++)for(let x=0;x<width;x++)if(pixels[(y*width+x)*4+3]>16){left=Math.min(left,x);right=Math.max(right,x);t=Math.min(t,y);b=Math.max(b,y);top[x]=Math.min(top[x],y);bottom[x]=Math.max(bottom[x],y);count++}
+   const pw=right-left+1,ph=b-t+1,band=Math.max(2,Math.floor(pw*.18));
+   const median=arr=>{arr.sort((a,b)=>a-b);return arr[Math.floor(arr.length/2)]};
+   const midTop=median(Array.from(top.slice(left+band,right-band+1))),edgeTop=Math.max(median(Array.from(top.slice(left,left+band))),median(Array.from(top.slice(right-band+1,right+1))));
+   const midBottom=median(Array.from(bottom.slice(left+band,right-band+1))),edgeBottom=Math.min(median(Array.from(bottom.slice(left,left+band))),median(Array.from(bottom.slice(right-band+1,right+1))));
+   if(pw>=12&&ph>=12&&count>=pw*ph*.55&&!(midTop-edgeTop>ph*.13)&&!(edgeBottom-midBottom>ph*.13))return {...cut,kind:'isolated'};
+  }
+ }
+ // Crop only completely neutral outer rows and columns. Keep a generous
+ // safety border for ambiguous white-on-white or reflective packaging.
+ let l=0,t=0,r=w-1,b=h-1;
+ const row=y=>{for(let x=0;x<w;x++)if(!neutral(y*w+x))return false;return true};
+ const col=x=>{for(let y=0;y<h;y++)if(!neutral(y*w+x))return false;return true};
+ while(t<b&&row(t))t++;while(b>t&&row(b))b--;while(l<r&&col(l))l++;while(r>l&&col(r))r--;
+ if(r-l+1<12||b-t+1<12)return copy(0,0,w-1,h-1,'preserved');
+ const pad=Math.max(6,Math.round(Math.max(w,h)*(sensitive?.09:.055)));
+ return copy(Math.max(0,l-pad),Math.max(0,t-pad),Math.min(w-1,r+pad),Math.min(h-1,b+pad),'preserved');
+}
+export async function prepareProtectedCatalogPhoto(blob,options={}){
+ if(!blob?.size||blob.size>3800000)return null;
+ let image,url,canvas;
+ try{
+  if(typeof createImageBitmap==='function')try{image=await createImageBitmap(blob)}catch{}
+  if(!image){url=URL.createObjectURL(blob);image=await new Promise((ok,fail)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=fail;im.src=url})}
+  const iw=image.width||image.naturalWidth,ih=image.height||image.naturalHeight;
+  if(iw<16||ih<16||iw*ih>20000000)return null;
+  const scale=Math.min(1,800/Math.max(iw,ih)),w=Math.max(1,Math.round(iw*scale)),h=Math.max(1,Math.round(ih*scale));
+  canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;const ctx=canvas.getContext('2d',{willReadFrequently:true});if(!ctx)return null;ctx.drawImage(image,0,0,w,h);
+  const result=protectedCatalogPixels(ctx.getImageData(0,0,w,h).data,w,h,options);if(!result)return null;
+  canvas.width=result.width;canvas.height=result.height;canvas.getContext('2d').putImageData(new ImageData(result.pixels,result.width,result.height),0,0);
+  return await new Promise(ok=>canvas.toBlob(ok,'image/png'));
+ }catch{return null}finally{image?.close?.();if(url)URL.revokeObjectURL(url);if(canvas)canvas.width=canvas.height=1}
+}

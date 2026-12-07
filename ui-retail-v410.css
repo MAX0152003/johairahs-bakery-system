@@ -902,3 +902,63 @@
 :root[data-j450-theme] .j410-retail.j361-shell .j410-checkout .qtyrow button{min-width:44px;min-height:44px}
 :root[data-j450-theme] .j410-retail.j361-shell .j361-workspace{gap:var(--j498-gap)!important}}
 @media(prefers-reduced-motion:reduce){:root[data-j450-theme] .j410-retail *,:root[data-j450-theme] body :is(.modalcover,dialog){scroll-behavior:auto!important}}
+
+/* V523: fix legacy specificity at the actual product-management boundary.
+   One shared color contract, not white light-mode islands in dark dialogs. */
+:root[data-j450-theme] body #editExistingProduct.j362-manager .product-manager-modal,
+:root[data-j450-theme] body #editExistingProduct.j362-manager .product-manager-head,
+:root[data-j450-theme] body #editExistingProduct.j362-manager .product-manager-scroll,
+:root[data-j450-theme] body #editExistingProduct.j362-manager .product-manager-form,
+:root[data-j450-theme] body #editExistingProduct.j362-manager .product-manager-section,
+:root[data-j450-theme] body #editExistingProduct.j362-manager .product-manager-save{background:var(--j454-surface)!important;color:var(--j454-ink)!important;border-color:var(--retail-line)!important}
+:root[data-j450-theme] body #editExistingProduct.j362-manager .product-manager-intro.j361-studio,
+:root[data-j450-theme] body #editExistingProduct.j362-manager :is(.product-manager-cost,.manager-photo-summary,.j360-margin,.j313-danger,.j313-danger-body){background:var(--j454-field)!important;color:var(--j454-ink)!important;border:1px solid var(--retail-line)!important;box-shadow:none!important}
+:root[data-j450-theme] body #editExistingProduct.j362-manager :is(h2,h3,h4,label,strong,summary,.j362-product-identity,.manager-photo-help){color:var(--j454-ink)!important}
+:root[data-j450-theme] body #editExistingProduct.j362-manager :is(small,.hints,.manager-photo-source,#productImageUrlHint,#productManagerSaveStatus){color:var(--j454-muted)!important}
+:root[data-j450-theme] body #editExistingProduct.j362-manager .j361-manager-price,
+:root[data-j450-theme] body #editExistingProduct.j362-manager .j360-margin:not([data-loss=true]){color:var(--j454-price)!important}
+:root[data-j450-theme] body #editExistingProduct.j362-manager .j360-margin[data-loss=true]{color:var(--j454-ink)!important}
+:root[data-j450-theme] body #editExistingProduct.j362-manager :is(input:not([type=file]):not([type=checkbox]):not([type=radio]),select,textarea){background:var(--j454-field)!important;color:var(--j454-ink)!important;-webkit-text-fill-color:var(--j454-ink)!important;border:1px solid var(--retail-line)!important;box-shadow:none!important;font-size:16px!important;color-scheme:inherit!important}
+:root[data-j450-theme] body #editExistingProduct.j362-manager input::placeholder{color:var(--j454-muted)!important;-webkit-text-fill-color:var(--j454-muted)!important}
+:root[data-j450-theme] body #editExistingProduct.j362-manager .product-manager-close,
+:root[data-j450-theme] body dialog.j410-product-detail.j361-product-detail .close-detail{background:var(--j454-field)!important;color:var(--j454-ink)!important;border:1px solid var(--retail-line)!important;border-radius:50%!important;min-width:44px!important;min-height:44px!important;width:44px!important;height:44px!important;padding:0!important;display:grid!important;place-items:center!important;box-shadow:none!important}
+:root[data-j450-theme] body #editExistingProduct.j362-manager .product-manager-save{position:relative!important;bottom:auto!important;flex:0 0 auto!important;padding:10px 14px max(10px,env(safe-area-inset-bottom,0px))!important;border-top:1px solid var(--retail-line)!important;min-width:0!important}
+:root[data-j450-theme] body #editExistingProduct.j362-manager #saveProductManager{background:var(--j454-primary)!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border:0!important;border-radius:12px!important;width:100%!important;min-height:46px!important}
+:root[data-j450-theme] body #editExistingProduct.j362-manager .j330-manager-nav{position:relative!important;top:auto!important;flex:0 0 auto!important;background:var(--j454-surface)!important;z-index:1!important;padding:7px 12px!important;border-bottom:1px solid var(--retail-line)!important;gap:5px!important}
+:root[data-j450-theme] body #editExistingProduct.j362-manager .j330-manager-nav button{background:var(--j454-field)!important;color:var(--j454-ink)!important;min-width:0!important;padding:8px 5px!important}
+:root[data-j450-theme] body #editExistingProduct.j362-manager .j330-manager-nav button[aria-current=true]{background:var(--j454-active)!important;color:var(--j454-active-ink)!important}
+:root[data-j450-theme] body #editExistingProduct.j362-manager .product-manager-scroll{padding:10px 12px 14px!important;scroll-padding-top:10px!important;min-height:0!important}
+:root[data-j450-theme] body #editExistingProduct.j362-manager .product-manager-section{border-color:var(--retail-line)!important;scroll-margin-top:8px!important}
+:root[data-j450-theme] body #editExistingProduct.j362-manager .manager-photo-preview{background:transparent!important;box-shadow:none!important;border:0!important}
+:root[data-j450-theme] body dialog.j410-product-detail.j361-product-detail,
+:root[data-j450-theme] body dialog.j410-product-detail.j361-product-detail :is(.price-panel,.detail-dialog-header,.current-product){background:var(--j454-surface)!important;color:var(--j454-ink)!important;border-color:var(--retail-line)!important}
+:root[data-j450-theme] body dialog.j410-product-detail.j361-product-detail .detail-dialog-header>span{color:var(--j454-muted)!important;letter-spacing:0!important;font-size:13px!important;font-weight:650!important;text-transform:none!important}
+:root[data-j450-theme] body dialog.j410-product-detail.j361-product-detail .detail-dialog-header>span:focus{outline:none}
+:root[data-j450-theme] body dialog.j410-product-detail.j361-product-detail :is(h2,h3,summary,.reference-short-description){color:var(--j454-ink)!important}
+:root[data-j450-theme] body dialog.j410-product-detail.j361-product-detail :is(.reference-size,.approved-caption,.j361-price-block small,.j361-product-more p){color:var(--j454-muted)!important}
+:root[data-j450-theme] body dialog.j410-product-detail.j361-product-detail .j361-price-block{background:var(--j454-field)!important;color:var(--j454-ink)!important;border:1px solid var(--retail-line)!important;border-radius:14px!important;box-shadow:none!important}
+:root[data-j450-theme] body dialog.j410-product-detail.j361-product-detail :is(.j361-price-block .approved-price,.j361-approved-tag){color:var(--j454-price)!important}
+:root[data-j450-theme] body dialog.j410-product-detail.j361-product-detail .j361-product-more{border-color:var(--retail-line)!important;background:transparent!important}
+:root[data-j450-theme] body dialog.j410-product-detail.j361-product-detail :is(.catalog-photo-compare-launch,.j361-showcase-zoom,.j410-product-nav button,.btn.outline,.btn.light){background:var(--j454-field)!important;color:var(--j454-ink)!important;border:1px solid var(--retail-line)!important;box-shadow:none!important}
+:root[data-j450-theme] body dialog.j410-product-detail.j361-product-detail :is(input,select,textarea){background:var(--j454-field)!important;color:var(--j454-ink)!important;border-color:var(--retail-line)!important;font-size:16px!important}
+:root[data-j450-theme] body dialog.j410-product-detail.j361-product-detail .j361-showcase{min-height:0!important;max-height:min(40dvh,340px)!important;background:transparent!important}
+:root[data-j450-theme] body .j523-pack-warning{font-size:12px!important;line-height:1.35!important;color:var(--j454-muted)!important;padding:8px 10px!important;border-left:2px solid var(--j454-price)!important;margin:5px 0 10px!important;text-align:left!important}
+/* Keep uncertain source imagery intact. Round the photo itself rather than
+   applying a destructive blend, a fake shadow, or a white card around the tile. */
+:root[data-j450-theme] body .j410-retail.j361-shell .j332-gallery [data-v366-grid] .j332-depth img.item-photo:is(.photo-crop-only,:not(.photo-cutout-applied)),
+:root[data-j450-theme] body dialog.j410-product-detail.j361-product-detail .product-display-stage img:is(.photo-crop-only,:not(.photo-cutout-applied)),
+:root[data-j450-theme] body #editExistingProduct.j362-manager img.item-photo:is(.photo-crop-only,:not(.photo-cutout-applied)){border-radius:12px!important;filter:none!important;mix-blend-mode:normal!important;object-fit:contain!important}
+:root[data-j450-theme] body .j410-retail.j361-shell .j332-gallery [data-v366-grid] .j332-depth img.item-photo.photo-cutout-applied:not(.photo-crop-only),
+:root[data-j450-theme] body dialog.j410-product-detail.j361-product-detail .product-display-stage img.photo-cutout-applied:not(.photo-crop-only){filter:drop-shadow(0 3px 5px #0002)!important;mix-blend-mode:normal!important}
+:root[data-j450-theme] body .j410-retail.j361-shell .j332-gallery [data-v366-grid] :is(.j311-product-copy,.staff-product-copy){min-width:0!important;align-content:start!important}
+@media(max-width:600px){
+ :root[data-j450-theme] body #editExistingProduct.j362-manager .product-manager-intro.j361-studio{grid-template-columns:96px minmax(0,1fr)!important;margin:0 12px 5px!important;padding:7px!important;gap:10px!important}
+ :root[data-j450-theme] body #editExistingProduct.j362-manager #j360ZoomPhoto{width:96px!important;height:96px!important;min-width:96px!important;max-width:96px!important;min-height:96px!important;max-height:96px!important}
+ :root[data-j450-theme] body #editExistingProduct.j362-manager .product-manager-head{padding:8px 14px!important}
+ :root[data-j450-theme] body #editExistingProduct.j362-manager .product-manager-head h2{font-size:19px!important}
+}
+@media(orientation:landscape) and (max-height:520px){
+ :root[data-j450-theme] body #editExistingProduct.j362-manager .product-manager-intro.j361-studio{grid-template-columns:64px minmax(0,1fr)!important;padding:4px 8px!important}
+ :root[data-j450-theme] body #editExistingProduct.j362-manager #j360ZoomPhoto{width:64px!important;height:64px!important;min-width:64px!important;max-width:64px!important;min-height:64px!important;max-height:64px!important}
+ :root[data-j450-theme] body #editExistingProduct.j362-manager .product-manager-head{padding:4px 12px!important}
+}

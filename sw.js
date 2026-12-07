@@ -1,6 +1,6 @@
-const APP_BUILD='522';
-const CACHE='johairahs-shell-v522-integrity52200';
-const PRODUCT_CUTOUTS='johairahs-verified-product-cutouts-v181';
+const APP_BUILD='523';
+const CACHE='johairahs-shell-v523-photo52300';
+const PRODUCT_CUTOUTS='johairahs-verified-product-cutouts-v523';
 const SCRIPTS='johairahs-scripts-v81';
 const PRODUCT_PHOTOS='johairahs-product-images-v81';
 const imageOrigins=new Set([
@@ -61,6 +61,7 @@ self.addEventListener('message',event=>{
 });
 
 const STATIC=[
+ '/app.js?v=52300','/retail-bundle-v410.css?v=52300','/catalog-media-v169.mjs?v=52300',
  '/app.js?v=52200','/retail-bundle-v410.css?v=52200','/retail-evidence-v450.mjs?v=52200','/workspace-v245.mjs?v=52200','/offline-store-v127.mjs?v=52200',
  '/app.js?v=50600','/retail-bundle-v410.css?v=50600','/recognition-v240.mjs?v=50600','/premium-workspace-v450.mjs?v=50600','/live-ai-check-v260.mjs?v=50600','/smart-packaging-v63.mjs?v=50600','/gcash-v103.js?v=50600',
  '/app.js?v=49800','/retail-bundle-v410.css?v=49800','/ui-motion-v310.mjs?v=49800',
