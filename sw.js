@@ -1,5 +1,5 @@
-const APP_BUILD='523';
-const CACHE='johairahs-shell-v523-photo52300';
+const APP_BUILD='540';
+const CACHE='johairahs-shell-v540-lifecycle54000';
 const PRODUCT_CUTOUTS='johairahs-verified-product-cutouts-v523';
 const SCRIPTS='johairahs-scripts-v81';
 const PRODUCT_PHOTOS='johairahs-product-images-v81';
@@ -48,6 +48,7 @@ async function cacheProductPhotoOnce(url){
  }catch{}
 }
 self.addEventListener('message',event=>{
+ if(event.data?.type==='JHB_PHOTO_ROUTE_CAPABILITY'){event.ports?.[0]?.postMessage({photoLocalRoute:true});return;}
  if(event.data?.type==='JHB_WARM_PUBLIC_MODULES_V184'){event.waitUntil(warmPublicModules());return;}
  if(event.data?.type==='JHB_INVALIDATE_CATALOG_PHOTO_V177'&&Array.isArray(event.data.urls)){
   event.waitUntil((async()=>{const cache=await caches.open(PRODUCT_PHOTOS);for(const raw of event.data.urls.slice(0,4)){try{const url=new URL(raw);if(approvedImage(url))await cache.delete(url.href,{ignoreVary:true});}catch{}}})());return;
@@ -61,6 +62,7 @@ self.addEventListener('message',event=>{
 });
 
 const STATIC=[
+ '/app.js?v=54000','/retail-bundle-v410.css?v=54000','/photo-lifecycle.mjs','/catalog-media-v169.mjs?v=54000','/catalog-photo-revision-v177.mjs?v=54000','/catalog-runtime-v370.mjs?v=54000',
  '/app.js?v=52300','/retail-bundle-v410.css?v=52300','/catalog-media-v169.mjs?v=52300',
  '/app.js?v=52200','/retail-bundle-v410.css?v=52200','/retail-evidence-v450.mjs?v=52200','/workspace-v245.mjs?v=52200','/offline-store-v127.mjs?v=52200',
  '/app.js?v=50600','/retail-bundle-v410.css?v=50600','/recognition-v240.mjs?v=50600','/premium-workspace-v450.mjs?v=50600','/live-ai-check-v260.mjs?v=50600','/smart-packaging-v63.mjs?v=50600','/gcash-v103.js?v=50600',
@@ -144,6 +146,7 @@ self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=
 self.addEventListener('fetch',event=>{
  const req=event.request,url=new URL(req.url);
  if(req.method!=='GET'||req.headers?.has('Authorization'))return;
+ if(url.origin===self.location.origin&&url.pathname.startsWith('/__integrity_product_cutout_v523__/')&&!url.search){event.respondWith((async()=>{const cache=await caches.open(PRODUCT_CUTOUTS);const saved=await cache.match(req,{ignoreVary:true});return saved&&saved.headers.get('X-JHB-Photo-Integrity')==='v523-source-preserved'?saved:new Response('',{status:404,headers:{'Cache-Control':'no-store'}})})());return;}
  // Only the PUBLIC, static app shell can be served before Render wakes.
  // Never cache authentication, account data, price approvals or /api/*.
  // On subsequent visits this bypasses Render's free-tier wake-up splash.

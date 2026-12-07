@@ -7,8 +7,9 @@ export function revisedPhotoUrl(url,product){
  if(!source||!product?.image_url_locked)return source;
  const saved=String(product.photo_revision||'').replace(/-/g,'');
  if(/^[a-f0-9]{32}$/i.test(saved))return source.split('#')[0]+'#jhb-photo-rev='+saved;
- const stamp=Date.parse(product.updated_at);if(!Number.isFinite(stamp))return source;
- return source.split('#')[0]+'#jhb-photo-rev='+stamp.toString(36);
+ // Legacy locks without an explicit revision retain their source identity.
+ // Price edits and metadata updates must not invalidate photo storage.
+ return source;
 }
 export function approvedPhotoChoice(product,uploaded='',recovered=''){
  const manual=String(product?.image_url||'');

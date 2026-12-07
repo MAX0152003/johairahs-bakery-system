@@ -60,7 +60,7 @@ export function studioWhitePixels(input,w,h){
  const pad=Math.max(2,Math.round(Math.max(pw,ph)*.035)),x0=Math.max(0,l-pad),y0=Math.max(0,t-pad),width=Math.min(w,r+pad+1)-x0,height=Math.min(h,b+pad+1)-y0;
  const pixels=new Uint8ClampedArray(width*height*4);
  for(let y=t;y<=b;y++)for(let x=left[y];x<=right[y];x++){const i=(y*w+x)*4,j=((y-y0)*width+x-x0)*4;pixels.set(input.subarray(i,i+4),j)}
- return {pixels,width,height};
+ return {pixels,width,height,x:x0,y:y0};
 }
 export async function prepareStudioCutout(blob){
  if(!blob||blob.size>3800000||typeof createImageBitmap!=='function')return null;
@@ -125,7 +125,7 @@ export function protectedCatalogPixels(input,w,h,{sensitive=false}={}){
  function copy(l,t,r,b,kind){
   const width=r-l+1,height=b-t+1,pixels=new Uint8ClampedArray(width*height*4);
   for(let y=t;y<=b;y++)pixels.set(input.subarray((y*w+l)*4,(y*w+r+1)*4),(y-t)*width*4);
-  return {pixels,width,height,kind};
+  return {pixels,width,height,kind,x:l,y:t};
  }
  if(transparent>=Math.ceil(n*.015)){
   let l=w,t=h,r=-1,b=-1;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(input[(y*w+x)*4+3]>0){l=Math.min(l,x);t=Math.min(t,y);r=Math.max(r,x);b=Math.max(b,y)}
@@ -133,6 +133,8 @@ export function protectedCatalogPixels(input,w,h,{sensitive=false}={}){
   return copy(Math.max(0,l-pad),Math.max(0,t-pad),Math.min(w-1,r+pad),Math.min(h-1,b+pad),'transparent-source');
  }
  const neutral=i=>{const k=i*4,lo=Math.min(input[k],input[k+1],input[k+2]),hi=Math.max(input[k],input[k+1],input[k+2]);return input[k+3]>=250&&lo>=245&&hi-lo<=10};
+ // White-on-white cannot be safely distinguished by color alone. Keep every pixel.
+ if(sensitive)return copy(0,0,w-1,h-1,'preserved');
  // Do not attempt another mask on light packaging or a complex background.
  // For colored products, only the original-pixel, exterior-white method is used.
  if(!sensitive){
@@ -160,6 +162,20 @@ export function protectedCatalogPixels(input,w,h,{sensitive=false}={}){
  const pad=Math.max(6,Math.round(Math.max(w,h)*(sensitive?.09:.055)));
  return copy(Math.max(0,l-pad),Math.max(0,t-pad),Math.min(w-1,r+pad),Math.min(h-1,b+pad),'preserved');
 }
+// Independent source-coordinate verification: never accept altered retained colors,
+ // erased existing alpha or removal of non-neutral source pixels.
+export function verifyProtectedPixels(input,w,h,result){
+ if(!result||!Number.isInteger(result.x)||!Number.isInteger(result.y)||result.x<0||result.y<0||result.x+result.width>w||result.y+result.height>h||result.pixels.length!==result.width*result.height*4)return false;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const i=(y*w+x)*4,k=((y-result.y)*result.width+x-result.x)*4,inside=x>=result.x&&x<result.x+result.width&&y>=result.y&&y<result.y+result.height;
+  const a=input[i+3],b=inside?result.pixels[k+3]:0;
+  if(b>0){if(a!==b||input[i]!==result.pixels[k]||input[i+1]!==result.pixels[k+1]||input[i+2]!==result.pixels[k+2])return false;}
+  else if(a>0){if(result.kind==='transparent-source'||a<250)return false;const lo=Math.min(input[i],input[i+1],input[i+2]),hi=Math.max(input[i],input[i+1],input[i+2]);if(lo<245||hi-lo>10)return false;}
+ }
+ return true;
+}
+const protectedReports=new WeakMap();
+export const protectedPhotoReport=blob=>protectedReports.get(blob)||null;
 export async function prepareProtectedCatalogPhoto(blob,options={}){
  if(!blob?.size||blob.size>3800000)return null;
  let image,url,canvas;
@@ -170,8 +186,10 @@ export async function prepareProtectedCatalogPhoto(blob,options={}){
   if(iw<16||ih<16||iw*ih>20000000)return null;
   const scale=Math.min(1,800/Math.max(iw,ih)),w=Math.max(1,Math.round(iw*scale)),h=Math.max(1,Math.round(ih*scale));
   canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;const ctx=canvas.getContext('2d',{willReadFrequently:true});if(!ctx)return null;ctx.drawImage(image,0,0,w,h);
-  const result=protectedCatalogPixels(ctx.getImageData(0,0,w,h).data,w,h,options);if(!result)return null;
+  const input=ctx.getImageData(0,0,w,h).data;let result=protectedCatalogPixels(input,w,h,options);if(!result)return null;
+  const accepted=verifyProtectedPixels(input,w,h,result);if(!accepted)result={pixels:input,width:w,height:h,x:0,y:0,kind:'preserved'};
+  const quality=iw<120||ih<120||Math.max(iw,ih)<300?'low-resolution':result.kind==='preserved'?'owner-review':'ok';
   canvas.width=result.width;canvas.height=result.height;canvas.getContext('2d').putImageData(new ImageData(result.pixels,result.width,result.height),0,0);
-  return await new Promise(ok=>canvas.toBlob(ok,'image/png'));
+  const output=await new Promise(ok=>canvas.toBlob(ok,'image/png'));if(output)protectedReports.set(output,{issue:quality,kind:result.kind,width:iw,height:ih,integrity:accepted?'source-pixels-checked':'original-preserved',reason:!accepted?'candidate rejected':result.kind==='preserved'?'background ambiguous; source retained':'pixel comparison passed'});return output;
  }catch{return null}finally{image?.close?.();if(url)URL.revokeObjectURL(url);if(canvas)canvas.width=canvas.height=1}
 }

@@ -1,0 +1,3 @@
+# V524–V540 image lifecycle checkpoint
+
+Stable source-revision keys; IndexedDB inspection records and original bytes; existing persistent processed Cache Storage with IndexedDB fallback; local-only service worker route; source pixel comparison and safe original fallback; persistent bounded failure attempts; whole-catalog bounded maintenance; no recurring forced quality downloads; avoid unchanged catalog renders and patch nonstructural realtime updates. Existing accepted V523 previews are reused as prior previews, not claimed as independently verified. No database, prices or transaction writes. Cloud processed backup, physical device performance and actual catalog-wide visual validation still outstanding.
