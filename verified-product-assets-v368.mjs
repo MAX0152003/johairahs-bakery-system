@@ -9,12 +9,18 @@ export function verifiedAsset(product,entries=VERIFIED_MODELS){
 }
 export async function loadVerifiedModel(product,{signal,fetcher=fetch,entries=VERIFIED_MODELS}={}){
  const entry=verifiedAsset(product,entries);if(!entry)return null;
+ const key='/__verified-model-cache/'+entry.sha256.toLowerCase();let cache;try{if(typeof caches!=='undefined')cache=await caches.open('jhb-verified-models-v370')}catch{}
+ const digest=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),v=>v.toString(16).padStart(2,'0')).join('');
+ if(signal?.aborted)throw new Error('Model load canceled');
+ try{const saved=await cache?.match(key);if(saved){const bytes=new Uint8Array(await saved.arrayBuffer());if(bytes.length<=8*1024*1024&&await digest(bytes)===entry.sha256.toLowerCase())return {bytes,entry};await cache.delete(key)}}catch{}
  const r=await fetcher(entry.model,{signal,credentials:'same-origin',redirect:'error'});
  if(!r.ok||Number(r.headers.get('content-length')||0)>8*1024*1024)throw Error('Model unavailable');
  const reader=r.body?.getReader();if(!reader)throw Error('Model stream unavailable');
  const chunks=[];let total=0;try{while(true){const {done,value}=await reader.read();if(done)break;total+=value.length;if(total>8*1024*1024)throw Error('Model too large');chunks.push(value)}}finally{await reader.cancel().catch(()=>{});reader.releaseLock()}
  const bytes=new Uint8Array(total);let offset=0;for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.length}
- const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),v=>v.toString(16).padStart(2,'0')).join('');
+ const hash=await digest(bytes);
  if(hash!==entry.sha256.toLowerCase())throw Error('Model integrity mismatch');
+ if(signal?.aborted)throw Error('Model load canceled');
+ try{if(cache){const keys=await cache.keys();for(const old of keys.slice(0,Math.max(0,keys.length-3)))await cache.delete(old);await cache.put(key,new Response(bytes,{headers:{'Content-Type':'model/gltf-binary'}}))}}catch{}
  return {bytes,entry};
 }

@@ -1,4 +1,4 @@
-import {loadVerifiedModel,verifiedAsset} from './verified-product-assets-v368.mjs';
+import {loadVerifiedModel,verifiedAsset} from './verified-product-assets-v368.mjs?v=370';
 import {parseGLB,mountTexturedGLB} from './glb-product-v368.mjs';
 import {mountGeneratedPackage} from './package-preview-v364.mjs?v=365';
 // Local-only product asset tools. No uploaded files leave the device.

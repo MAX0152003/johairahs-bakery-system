@@ -9,7 +9,7 @@ const sourceHealth=require('./api/source-health.js');
 const priceTrends=require('./api/price-trends.js');
 const chatgptReadiness=require('./api/chatgpt-readiness.js');
 const root=__dirname;
-const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.ico':'image/x-icon','.webmanifest':'application/manifest+json'};
+const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.glb':'model/gltf-binary','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.ico':'image/x-icon','.webmanifest':'application/manifest+json'};
 http.createServer(async(req,res)=>{
  try{
   const url=new URL(req.url,'http://localhost');
@@ -44,7 +44,8 @@ http.createServer(async(req,res)=>{
   if(req.method!=='GET'&&req.method!=='HEAD'){res.writeHead(405);return res.end();}
   const asset=decodeURIComponent(url.pathname==='/'?'/index.html':url.pathname);
   // Only the app's root-level public assets are part of the preview site.
-  if(!/^\/[a-zA-Z0-9][a-zA-Z0-9_.-]*$/.test(asset)||!mime[path.extname(asset)]){
+  const model=/^\/assets\/verified-models\/[a-zA-Z0-9_-]+\.glb$/.test(asset);
+  if((!model&&!/^\/[a-zA-Z0-9][a-zA-Z0-9_.-]*$/.test(asset))||(!model&&path.extname(asset)==='.glb')||!mime[path.extname(asset)]){
    res.writeHead(404);return res.end('Not found');
   }
   const file=path.join(root,asset);
