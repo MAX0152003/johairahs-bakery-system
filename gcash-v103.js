@@ -1,3 +1,4 @@
+import {receiptEvidenceAlerts,receiptLightingCanvas} from './retail-evidence-v450.mjs';
 import {bindReceiptLogFilters,markRequiredFields} from './retail-interactions-v410.mjs';
 import {applyReceiptSuggestions,prioritizeReceiptRecovery} from './receipt-progress-v284.mjs';
 import {labelRegions,labelCrop,labeledReferenceCandidates,reconcileLabeledReference} from './receipt-label-v286.mjs';
@@ -1028,7 +1029,8 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
     await collect(images.first(),'6').catch(error=>{if(!readings.length)throw error});
    }
    if(!current())return;
-   const second=mergeReceiptReadings(readings,fields);
+   let second=mergeReceiptReadings(readings,fields);
+   if(reader.canRead()&&reader.remaining()>2000&&(!second.ref||!second.amount||!second.time)){const corrected=receiptLightingCanvas(images.raw);if(corrected){try{await collect(corrected,'11');second=mergeReceiptReadings(readings,fields)}catch{}finally{corrected.width=corrected.height=1}}}
    if(reader.canRead()&&(!second.ref||!second.amount))await collect(images.fallback(),'11').catch(error=>{if(!readings.length)throw error});
    if(!current())return;
    const f=mergeReceiptReadings(readings,fields),times=readings.map(reading=>reading.time);
@@ -1164,9 +1166,9 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
  async function refreshReceiptLog(){
   if(!isOwner||!root.isConnected||!navigator.onLine)return;
   const log=await rpc('gcash_receipt_log_summary',{});if(!root.isConnected)return;saveReceiptSnapshot(userId,log);
-  const entries=log.records||[];
+  const entries=log.records||[],signals=receiptEvidenceAlerts(entries);
   try{const security=await rpc('gcash_security_summary_v168',{});if(!root.isConnected)return;get('gcSecurityLog').innerHTML='<details class="gc-owner"><summary>Suspicious activity ('+esc(security.count)+')</summary><p class="muted">Duplicate attempts: '+esc(security.duplicate_attempts)+' · Conflicts: '+esc(security.suspicious)+' · Similar-image warnings: '+esc(security.visual_warnings)+'</p><div class="gc-receipt-log">'+(security.incidents||[]).map(r=>'<div class="gc-row"><div><b>'+esc(r.reference)+'</b><small>'+esc(r.reason)+'</small><small>'+esc(receiptDate(r.happened_at))+' · '+esc(r.actor_name)+'</small></div><strong>'+peso(r.amount_cents)+'</strong></div>').join('')+'</div></details>';}catch{get('gcSecurityLog').textContent='Security activity unavailable. Refresh to retry.';}
-  get('gcReceiptStats').innerHTML='<div class="gc-metrics"><div class="gc-metric"><small>Scanned receipts</small><strong>'+esc(log.scanned)+'</strong></div><div class="gc-metric"><small>Not yet claimed</small><strong>'+esc(log.unclaimed)+'</strong></div><div class="gc-metric"><small>Recorded claims</small><strong>'+esc(log.claimed)+'</strong></div><div class="gc-metric"><small>Recorded claim amount</small><strong>'+peso(log.claim_amount)+'</strong></div></div><p class="muted">Receipt-only claims are not verified incoming money.</p>';
+  get('gcReceiptStats').innerHTML='<div class="gc-metrics"><div class="gc-metric"><small>Scanned receipts</small><strong>'+esc(log.scanned)+'</strong></div><div class="gc-metric"><small>Not yet claimed</small><strong>'+esc(log.unclaimed)+'</strong></div><div class="gc-metric"><small>Recorded claims</small><strong>'+esc(log.claimed)+'</strong></div><div class="gc-metric"><small>Recorded claim amount</small><strong>'+peso(log.claim_amount)+'</strong></div></div><p class="muted">Receipt-only claims are not verified incoming money.</p>'+((signals.unverifiedClaims||signals.verifiedUnclaimed||signals.conflicts.length)?'<section class="j450-gcash-attention"><h3>Review attention</h3><div><span>Recorded claims without verified funds</span><b>'+signals.unverifiedClaims+'</b></div><div><span>Verified receipts without recorded claim</span><b>'+signals.verifiedUnclaimed+'</b></div><div><span>Reference amount conflicts in loaded history</span><b>'+signals.conflicts.length+'</b></div><small>Advisory only · recheck server verification before releasing cash.</small></section>':'');
   get('gcReceiptLog').innerHTML='<h3>Receipt &amp; claim history</h3><div class="gc-receipt-log">'+(entries.length?entries.map(r=>'<article class="gc-history-row" data-gc410-status="'+(r.claim_at?'claimed':'unclaimed')+'" data-gc410-verified="'+String(r.verified_payment===true)+'"><div><b>'+esc(r.reference)+'</b><small>Receipt: '+esc(receiptDate(r.receipt_at))+'</small><small>Saved: '+esc(receiptDate(r.first_scan_at))+'</small><small>Claimed: '+esc(receiptDate(r.claim_at))+'</small><small>'+esc([r.contact_name,r.contact_number,r.bank,r.wallet,r.backup_ref,r.trace_id].filter(Boolean).join(' · '))+'</small><span class="gc-state" data-state="'+(r.claim_at?'claimed':'pending')+'">'+(r.claim_at?'Claim recorded':'Not yet claimed')+'</span><small>'+ (r.verified_payment?'Matched verified payment':'Receipt only · funds not verified')+'</small></div><strong>'+peso(r.amount_cents)+'</strong></article>').join(''):'<p class="muted">No new scanned receipts yet.</p>')+'</div>';
  }
  function renderCachedReceiptLog(){

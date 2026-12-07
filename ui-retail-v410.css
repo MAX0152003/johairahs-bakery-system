@@ -128,3 +128,14 @@
 :root[data-j450-theme=dark] .j410-retail .j311-finance-hero{background:#155740!important;color:#fff!important}
 :root[data-j450-theme=dark] :is(.j410-product-detail,.j410-product-context,.gc-result-dialog) ,:root[data-j450-theme=dark] .j410-product-detail :is(.panel,.detail-dialog-header){background:var(--j450-paper)!important;color:var(--j450-text)!important;border-color:var(--j450-edge)!important}
 :root[data-j450-effects=reduced] :is(.j410-retail,.j410-scanner,.j410-product-detail,.j450-command-dialog) *{animation-duration:.001ms!important;transition-duration:.001ms!important;backdrop-filter:none!important;scroll-behavior:auto!important}
+
+/* V450.2 local review signals. */
+.j450-gcash-attention{display:grid;gap:8px;border:1px solid var(--j450-edge);padding:12px;border-radius:16px;background:var(--j450-base);color:var(--j450-text)}
+.j450-gcash-attention h3{font-size:15px;margin:0}
+.j450-gcash-attention>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;font-size:12px}
+.j450-gcash-attention b{font-variant-numeric:tabular-nums;font-size:18px}
+.j450-gcash-attention small,#j450LocalHealth{font-size:11px;color:var(--j450-sub)}
+.j450-evidence .smart-row{min-width:0;overflow-wrap:anywhere}
+:root[data-j450-theme=dark] .j410-retail :is(.gc-metric,.j410-money-grid>div,.j410-cart-total,.smart-kpis>div,.smart-row,.pricing-mobile-card,.gc-owner,.offline-hint,.j450-evidence){background:var(--j450-paper)!important;color:var(--j450-text)!important;border-color:var(--j450-edge)!important}
+:root[data-j450-theme=dark] .j410-retail :is(.gc-metric strong,.j410-money-grid strong,.j410-cart-total span,.smart-kpis b,.smart-row b){color:var(--j450-accent)!important}
+:root[data-j450-theme=dark] .j410-retail :is(.gc-metric small,.j410-money-grid small,.smart-kpis span,.smart-row small,.gc-owner p,.nav-text,.j450-gcash-attention small){color:var(--j450-sub)!important}

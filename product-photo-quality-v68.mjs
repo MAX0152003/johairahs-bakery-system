@@ -1,3 +1,4 @@
+import {imageDetailSignal} from './retail-evidence-v450.mjs';
 import {analyzePhotoBounds,photoPresentationIssue} from './photo-analyzer-v196.mjs';
 /* V68: conservative image presentation quality for store catalog photos.
  * White/near-white background is preferred; never infer package identity from pixels.
@@ -22,7 +23,7 @@ export async function assessProductImage(url,{timeout=4800,refresh=false}={}){
   image.onload=()=>{
    const width=image.naturalWidth,height=image.naturalHeight;
    if(!width||!height)return finish(null);
-   let whiteness=null,isolated=false,blank=null,presentationIssue=null;
+   let whiteness=null,isolated=false,blank=null,presentationIssue=null,detailSignal=null;
    try{
     const canvas=document.createElement('canvas');
     canvas.width=48;canvas.height=48;
@@ -40,9 +41,9 @@ export async function assessProductImage(url,{timeout=4800,refresh=false}={}){
     }
     whiteness=count?white/count:0;blank=visible===0||(hi-lo<6&&whiteness>.95);
     isolated=whiteness>=.82 && centerNonwhite/Math.max(centerCount,1)>=.12;
-    const scale=Math.min(1,256/Math.max(width,height));canvas.width=Math.max(1,Math.round(width*scale));canvas.height=Math.max(1,Math.round(height*scale));context.drawImage(image,0,0,canvas.width,canvas.height);presentationIssue=photoPresentationIssue(analyzePhotoBounds(context.getImageData(0,0,canvas.width,canvas.height).data,canvas.width,canvas.height));canvas.width=canvas.height=1;
+    const scale=Math.min(1,256/Math.max(width,height));canvas.width=Math.max(1,Math.round(width*scale));canvas.height=Math.max(1,Math.round(height*scale));context.drawImage(image,0,0,canvas.width,canvas.height);const detailPixels=context.getImageData(0,0,canvas.width,canvas.height).data;presentationIssue=photoPresentationIssue(analyzePhotoBounds(detailPixels,canvas.width,canvas.height));detailSignal=imageDetailSignal(detailPixels,canvas.width,canvas.height);canvas.width=canvas.height=1;
    }catch{/* Cross-origin image cannot safely be inspected; do not guess white. */}
-   finish({width,height,whiteness,whiteBackground:isolated,inspected:whiteness!==null,blank,presentationIssue});
+   finish({width,height,whiteness,whiteBackground:isolated,inspected:whiteness!==null,blank,presentationIssue,detailSignal});
   };
   image.onerror=()=>{
    // Some retailers disallow CORS, but still display images in an <img>.
