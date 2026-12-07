@@ -6,7 +6,7 @@ test('Owner catalog offers only Manage and Delete, not three separate product ac
  const source=read('app.js');
  const table=source.slice(source.indexOf('function productTable(){'),source.indexOf('function catalogPage(){'));
  assert.match(table,/data-editproduct=/);
- assert.match(table,/data-archiveproduct=/);
+ assert.match(table,/virtualChunks\(g.shown/);assert.match(source,/id="archiveFromManager"/);assert.match(source,/setCatalogProductActive\(p,false,close\)/);
  assert.ok(!table.includes('data-editprice='));
  assert.ok(!table.includes('data-editmedia='));
  assert.match(source,/function openEditProductDialog/);

@@ -59,10 +59,10 @@ test('Review rows include owner-only individual Delete, with safe audit-preservi
 });
 test('Archived Delete leaves sales, receipts and price audit data and excludes removed rows',()=>{
  const app=read('app.js'),sql=read('supabase/v60_archive_and_review_list_cleanup.sql');
- assert.match(app,/data-deletearchived=/);
+ assert.match(app,/id="deleteFromManager"/);assert.match(app,/removeArchivedProductFromList\(p,close\)/);
  assert.match(app,/archive_hidden_at/);
  assert.match(app,/db\.rpc\('remove_archived_product_from_list'/);
- assert.match(app,/data-restoreproduct=/);
+ assert.match(app,/id="restoreFromManager"/);
  assert.match(sql,/SECURITY INVOKER/);
  assert.match(sql,/UPDATE public\.products/);
  assert.match(sql,/archive_hidden_at=now\(\)/);

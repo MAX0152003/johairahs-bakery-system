@@ -31,8 +31,8 @@ test('v95 layout removes image boards and keeps uniform image dimensions',()=>{
 });
 test('v95 maintains approved product name, price and existing management actions',()=>{
  const source=load('app.js');
- for(const fragment of ['owner-product-price', 'peso(p.selling_price)',
-  'data-editproduct', 'data-archiveproduct', 'staff-product-tile',
+ for(const fragment of ['j311-product-copy', 'peso(p.selling_price)',
+  'data-editproduct', 'archiveFromManager', 'staff-product-tile',
   'store-price-tag', 'queueCatalogCutout', 'tryRemoteProductCutout',
   'staffCategoryPicker']) assert.ok(source.includes(fragment),fragment);
 });

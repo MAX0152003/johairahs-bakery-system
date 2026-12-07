@@ -50,7 +50,7 @@ test('Visual duplicate collapse never merges different price, pack, brand or bar
  assert.equal(bestCatalogDisplay([a,{...b,barcode:'4801234567891'}]).length,2);
  assert.equal(bestCatalogDisplay([a,{...b,brand:'Other Brand'}]).length,2);
  const app=read('app.js');
- assert.ok(app.includes('smartSearch(state.search,bestCatalogDisplay(state.products),9)'));
+ assert.match(app,/const products=bestCatalogDisplay\(state.products\),intent=/);assert.match(app,/smartSearch\(state.search,products,9\)/);
  assert.ok(app.includes('bestCatalogDisplay(exactStoreMatches(state.search))'));
  assert.ok(app.includes('const shown=bestCatalogDisplay(state.products)'));
 });

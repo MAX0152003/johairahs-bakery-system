@@ -14,7 +14,7 @@ assert.match(app,/readBarcodeFromPhoto\(image\)/,'camera scan first checks the b
 assert.match(app,/readProductLabel\(image\)/,'camera scan reads the label on-device');
 assert.doesNotMatch(app,/db\.rpc\('save_discovered_products'/,'public search does not create unsolicited Owner review entries');
 assert.match(read('staff-product-drafts.js'),/submission_action:'explicit_staff_estimate'/,'only explicit Staff submission reaches Owner');
-assert.match(app,/OWNER-APPROVED PRICE/,'catalog prices remain separate');
+assert.match(app,/Owner-approved catalog/,'catalog prices remain separate');
 assert.match(app,/Staff estimate · not approved/,'estimated prices cannot be approved');
 assert.match(app,/id="cameraImageInput"/,'photo upload is available from the scanner');
 assert.match(lens,/compressImage\(imageFile\)/,'photos compressed');
@@ -24,7 +24,7 @@ assert.doesNotMatch(lens,/No verifiable Google Search links returned/,'repeated 
 const appVersion=html.match(/\/app\.js\?v=(\d+)/)?.[1];
 assert.ok(appVersion,'app asset is versioned');
 assert.ok(sw.includes('/app.js?v='+appVersion),'same app version in the offline shell');
-assert.ok(sw.includes('johairahs-shell-v'+appVersion),'service worker shell cache updated');
+const build=html.match(/app-build" content="(\d+)"/)[1];assert.ok(sw.includes('johairahs-shell-v'+build),'service worker shell cache updated');
 assert.match(read('gemini-lookup.css'),/combined-results/,'responsive unified results styling');
 console.log('Unified Price Lookup contract tests passed.');
 
