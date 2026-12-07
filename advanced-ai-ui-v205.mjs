@@ -1,6 +1,6 @@
 import {evidenceDecision,contextualQuery} from './recognition-v240.mjs';
 import {sharedCorrectionMatches} from './shared-knowledge-v226.mjs';
-import {ENGINES,validImage,catalogCandidates,normalizeSuggestions,textQuery,canRunEngine} from './advanced-ai-core-v205.mjs?v=211';
+import {ENGINES,validImage,catalogCandidates,normalizeSuggestions,textQuery,canRunEngine} from './advanced-ai-core-v205.mjs?v=290';
 import {findCachedPhotoMatches,clearPhotoFingerprints} from './photo-finder-v210.mjs';
 import {lexicalSuggestions} from './lexical-ai-v209.mjs';
 import {catalogDisplayPixels} from './product-tools.js?v=196';

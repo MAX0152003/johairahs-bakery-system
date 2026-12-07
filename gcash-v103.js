@@ -952,7 +952,7 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
   dialog.querySelector('[data-cancel]').onclick=close;
   dialog.querySelector('[data-original]').onclick=()=>{close();if(root.isConnected)void scan(file,file)};
   dialog.querySelectorAll('[data-turn]').forEach(b=>b.onclick=()=>{turn=(turn+Number(b.dataset.turn))%360;box=[0,0,1,1];autoCrop()});
-  dialog.querySelector('[data-reset]').onclick=()=>{cropRevision++;dialog.querySelector('[data-auto]').textContent='Auto crop';turn=0;box=[0,0,1,1];render()};
+  dialog.querySelector('[data-reset]').onclick=()=>{previewReader?.stop();cropRevision++;dialog.querySelector('[data-auto]').textContent='Auto crop';turn=0;box=[0,0,1,1];render()};
   dialog.querySelector('[data-auto]').onclick=autoCrop;
   dialog.querySelector('[data-apply]').onclick=()=>{cropRevision++;previewReader?.stop();dialog.querySelectorAll('button,input').forEach(x=>x.disabled=true);try{const g=geometry();draw(work,Math.min(1,3200/Math.max(g.w,g.h)));const [x,y,w,h]=crop(work.width,work.height),out=document.createElement('canvas');out.width=w;out.height=h;out.getContext('2d').drawImage(work,x,y,w,h,0,0,w,h);out.toBlob(blob=>{out.width=out.height=1;close();if(root.isConnected&&seq===editSequence)void scan(blob||file,file)},'image/png');}catch{close();if(root.isConnected)void scan(file,file)}};
   root.append(dialog);autoCrop();dialog.showModal();
@@ -985,7 +985,7 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
    status('Reading receipt…');
    try{await collect(images.raw,'6',undefined,true)}catch(error){if(!current())throw error}
    if(!current())return;
-   let initial=mergeReceiptReadings(readings,fields);originalChecked=Boolean(initial.ref&&initial.amount&&initial.time)||!images.cropped;if((!initial.ref||!initial.amount||!initial.time)&&images.adjusted!==images.raw&&reader.canRead()){try{await collect(images.adjusted,'11',undefined,true)}catch{}initial=mergeReceiptReadings(readings,fields);}else if(images.raw!==images.adjusted)ocrBlocks=[];
+   let initial=mergeReceiptReadings(readings,fields);originalChecked=original===file&&(Boolean(initial.ref&&initial.amount&&initial.time)||!images.cropped);if((!initial.ref||!initial.amount||!initial.time)&&images.adjusted!==images.raw&&reader.canRead()){try{await collect(images.adjusted,'11',undefined,true)}catch{}initial=mergeReceiptReadings(readings,fields);}else if(images.raw!==images.adjusted)ocrBlocks=[];
    const detailFirst=rawReadings.some(t=>/\btransaction\s+details\b/i.test(t));
    const upperBankRef=detailFirst&&rawReadings.some(t=>/\b(?:Insta\s*Pay|transaction\s+reference\s+number)\b/i.test(t));
    if(upperBankRef&&!initial.ref&&reader.canRead()&&reader.passes()<3){const crop=images.focusReference([.08,.19,.93,.53],true);try{await collect(crop,'6',['ref'])}catch{}finally{crop.width=crop.height=1;images.allocated.delete(crop)}initial=mergeReceiptReadings(readings,fields);}
@@ -1003,10 +1003,11 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
     if(!current())return;if(!reader.canRead()||reader.passes()>=3||plan.keys.every(k=>initial[k]))continue;
     const crop=images.focusReference(plan.region,true);try{await collect(crop,plan.mode,plan.keys)}catch{}finally{crop.width=crop.height=1;images.allocated.delete(crop)}initial=mergeReceiptReadings(readings,fields);
    }
-   if(images.adjusted!==images.raw&&(images.cropped||!initial.ref||!initial.amount||!initial.time)&&reader.canRead())try{const full=await collect(images.raw,'11');originalChecked=!images.cropped||Boolean(full.ref&&full.amount&&full.time)}catch{}
+   if(images.adjusted!==images.raw&&(images.cropped||!initial.ref||!initial.amount||!initial.time)&&reader.canRead())try{const full=await collect(images.raw,'11');originalChecked=original===file&&(!images.cropped||Boolean(full.ref&&full.amount&&full.time))}catch{}
    if(!current())return;
    initial=mergeReceiptReadings(readings,fields);
    if((!initial.ref||!initial.amount||!initial.time)&&reader.remaining()>3500&&reader.passes()<6){const raw=await automaticReceiptOCR(file,{timeoutMs:Math.min(6500,Math.floor(reader.remaining()/2))});if(!current())return;if(raw){rawReadings.push(raw);readings.push(receiptScanFields(raw,images.dots||[],initial.bank));initial=mergeReceiptReadings(readings,fields)}}
+   if(original!==file&&reader.canRead()&&reader.remaining()>2500){let fullOriginal;try{fullOriginal=await receiptImage(original,{maxSide:2200,maxPixels:2800000});const full=await collect(fullOriginal,'6');originalChecked=Boolean(full.ref&&full.amount&&full.time);initial=mergeReceiptReadings(readings,fields);}catch{}finally{if(fullOriginal)fullOriginal.width=fullOriginal.height=1;}}
    const detailLayout=rawReadings.some(t=>/\btransaction\s+details\b/i.test(t));
    // Recover the missing field first, rather than exhausting the budget on whole-image retries.
    for(const plan of prioritizeReceiptRecovery(initial,detailLayout,{ref:images.refStrip,time:images.timeStrip,main:images.first,broad:images.fallback})){
