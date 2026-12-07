@@ -175,11 +175,14 @@ export function verifyProtectedPixels(input,w,h,result){
  }
  return true;
 }
+// Preview enlargement happens only AFTER the source-resolution mask passes.
+export function previewDimensions(w,h){if(!Number.isFinite(w)||!Number.isFinite(h)||w<1||h<1)return null;const long=Math.max(w,h),scale=long<600?Math.min(3,900/long):1;return {width:Math.max(1,Math.round(w*scale)),height:Math.max(1,Math.round(h*scale)),upscaled:scale>1}}
+export function imageRepairNeeded(record){return Boolean(record?.issue&&record.issue!=='ok')}
 const protectedReports=new WeakMap();
 export const protectedPhotoReport=blob=>protectedReports.get(blob)||null;
 export async function prepareProtectedCatalogPhoto(blob,options={}){
  if(!blob?.size||blob.size>3800000)return null;
- let image,url,canvas;
+ let image,url,canvas,enhanced;
  try{
   if(typeof createImageBitmap==='function')try{image=await createImageBitmap(blob)}catch{}
   if(!image){url=URL.createObjectURL(blob);image=await new Promise((ok,fail)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=fail;im.src=url})}
@@ -191,6 +194,9 @@ export async function prepareProtectedCatalogPhoto(blob,options={}){
   const accepted=verifyProtectedPixels(input,w,h,result)&&(result.kind!=='isolated'||inspectCutout(input,w,h,{...result,ok:true}).ok);if(!accepted)result={pixels:input,width:w,height:h,x:0,y:0,kind:'preserved'};
   const quality=iw<120||ih<120||Math.max(iw,ih)<300?'low-resolution':result.kind==='preserved'?'owner-review':'ok';
   canvas.width=result.width;canvas.height=result.height;canvas.getContext('2d').putImageData(new ImageData(result.pixels,result.width,result.height),0,0);
-  const output=await new Promise(ok=>canvas.toBlob(ok,'image/png'));if(output)protectedReports.set(output,{issue:quality,kind:result.kind,width:iw,height:ih,integrity:accepted?'source-pixels-checked':'original-preserved',reason:!accepted?'candidate rejected':result.kind==='preserved'?'background ambiguous; source retained':'pixel comparison passed'});return output;
- }catch{return null}finally{image?.close?.();if(url)URL.revokeObjectURL(url);if(canvas)canvas.width=canvas.height=1}
+  const dims=previewDimensions(result.width,result.height);
+  let output=await new Promise(ok=>canvas.toBlob(ok,'image/png')),previewWidth=result.width,previewHeight=result.height,upscaled=false;
+  if(dims?.upscaled){enhanced=document.createElement('canvas');enhanced.width=dims.width;enhanced.height=dims.height;const ec=enhanced.getContext('2d');if(ec){ec.imageSmoothingEnabled=true;ec.imageSmoothingQuality='high';ec.drawImage(canvas,0,0,dims.width,dims.height);const candidate=await new Promise(ok=>enhanced.toBlob(ok,'image/png'));if(candidate?.size&&candidate.size<=3000000&&await validCutoutBlob(candidate)){output=candidate;previewWidth=dims.width;previewHeight=dims.height;upscaled=true}}}
+  if(output)protectedReports.set(output,{issue:quality,kind:result.kind,width:iw,height:ih,previewWidth,previewHeight,upscaled,pipeline:555,integrity:accepted?'source-pixels-checked':'original-preserved',reason:(!accepted?'candidate rejected; original retained':result.kind==='preserved'?'background ambiguous; source retained':'pixel comparison passed')+(upscaled?' · enlarged preview, original detail unchanged':'')});return output;
+ }catch{return null}finally{image?.close?.();if(url)URL.revokeObjectURL(url);if(canvas)canvas.width=canvas.height=1;if(enhanced)enhanced.width=enhanced.height=1}
 }

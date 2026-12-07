@@ -1172,3 +1172,15 @@
 @media(max-width:600px){
  :root[data-j450-theme] body .j410-retail.j361-shell .j458-dashboard :is(.ops-cards,.j311-launch-grid){grid-template-columns:repeat(2,minmax(0,1fr))!important}
 }
+
+/* V555 repair queue: readable on both themes, compact and owner-controlled. */
+:root[data-j450-theme] body .j555-media-issue{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--retail-line);color:var(--j454-ink)!important}
+:root[data-j450-theme] body .j555-media-issue small{display:block;color:var(--j454-muted)!important;line-height:1.45}
+:root[data-j450-theme] body .j555-media-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+:root[data-j450-theme] body .j555-media-actions :is(button,a){display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:8px 12px;border:1px solid var(--retail-line)!important;border-radius:10px;background:var(--j454-field)!important;color:var(--j454-ink)!important;text-decoration:none;box-sizing:border-box;font:inherit}
+:root[data-j450-theme] body dialog.j555-photo-repair{background:var(--j454-surface)!important;color:var(--j454-ink)!important;border:1px solid var(--retail-line);border-radius:16px;width:min(520px,calc(100% - 32px));max-height:calc(100dvh - 32px);overflow:auto;padding:20px;box-sizing:border-box}
+:root[data-j450-theme] body dialog.j555-photo-repair::backdrop{background:#0009}
+:root[data-j450-theme] body dialog.j555-photo-repair :is(h2,p,small){color:var(--j454-ink)!important;line-height:1.45}
+:root[data-j450-theme] body dialog.j555-photo-repair textarea{display:block;width:100%;min-height:124px;box-sizing:border-box;margin:12px 0;background:var(--j454-field)!important;color:var(--j454-ink)!important;border:1px solid var(--retail-line);padding:12px;border-radius:10px;font:inherit}
+:root[data-j450-theme] body .j410-retail .j332-depth{min-width:0;overflow:hidden}
+:root[data-j450-theme] body .j410-retail .j332-depth img:is(.photo-crop-only,:not(.photo-cutout-applied)){object-fit:contain!important;mix-blend-mode:normal!important;filter:none!important;max-width:100%;max-height:100%}
