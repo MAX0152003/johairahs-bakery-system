@@ -101,7 +101,8 @@ export function createSavedBarcodeScans({db, account, openProduct, useReference,
      },3500);
   }
   const resolvedKeys = new Set();
-  const approved = row => row?.status==='catalog'||isApprovedBarcode(row?.barcode)||Boolean(approvedScanMatch(row,catalogProducts()));
+  // Do not discard a name match until its barcode is actually linked in the catalog.
+  const approved = row => row?.status==='catalog'||isApprovedBarcode(row?.barcode);
   const prefix = id => 'jhb-saved-barcode:' + id + ':';
   const setAccount = () => {
     const id = account()?.id || '';
@@ -321,7 +322,11 @@ export function createSavedBarcodeScans({db, account, openProduct, useReference,
       }
       const clicked = event.target.closest('[data-scan-option]');
       const candidate = clicked && scan.candidates?.[Number(clicked.dataset.scanOption)];
-      if (candidate && approvedCatalogCandidate(candidate)) return;
+      if (candidate && approvedCatalogCandidate(candidate)) {
+        const product=approvedScanMatch({barcode:scan.barcode,candidates:[candidate]},catalogProducts());
+        if(product){current.close();openProduct(product.id,opener);}
+        return;
+      }
       if (candidate) useReference(scan.status === 'reference' ? candidate : {...candidate, code: ''}, clicked);
     });
     current.addEventListener('submit', event => {
