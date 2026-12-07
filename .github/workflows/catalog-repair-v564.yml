@@ -1,4 +1,4 @@
-name: V564 one-time image repair candidates
+name: V564 second-pass photo quality review
 on:
   push:
     branches: [v564-image-repair-batch]
@@ -11,16 +11,18 @@ jobs:
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-      - name: Install existing pinned dependencies
-        run: npm install --prefix "$RUNNER_TEMP/jhb-repair" --no-save --ignore-scripts --no-audit --no-fund sharp@0.34.5
-      - name: Process 104 original public product photographs
-        run: NODE_PATH="$RUNNER_TEMP/jhb-repair/node_modules" node scripts/repair-catalog-v564.cjs
-      - name: Save candidate images and individual reports on review branch
+      - name: Install pinned free CPU background removal model
+        run: |
+          python3 -m venv "$RUNNER_TEMP/jhb-neural"
+          "$RUNNER_TEMP/jhb-neural/bin/pip" install --disable-pip-version-check --no-cache-dir "rembg[cpu]==2.0.67"
+      - name: Segment original photographs and generate comparison sheets
+        run: "$RUNNER_TEMP/jhb-neural/bin/python" scripts/repair-catalog-v564-neural.py
+      - name: Save review candidates only
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add catalog-repair-v564/
+          git add catalog-repair-v564/second-pass/
           if ! git diff --cached --quiet; then
-            git commit -m "V564: store actual cutout candidates and per-product repair results"
+            git commit -m "V564: store neural cutout candidates and visual review sheets"
             git push origin HEAD:refs/heads/v564-image-repair-batch
           fi
