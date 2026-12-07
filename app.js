@@ -869,45 +869,21 @@ function smartOperationsPage(){
  }).filter(Boolean).sort((a,b)=>Math.abs(b.change)-Math.abs(a.change)).slice(0,10);
  const row=(name,small,right)=>`<div class="smart-row"><div><strong>${html(name)}</strong><small>${html(small)}</small></div><b>${right}</b></div>`;
  return `<div class="smart-hub j458-smart" id="smartOperationsHub">
- <header class="smart-hub-header j458-ai-header"><div class="j458-ai-title"><span class="j458-ai-symbol">${uiIcon('smart')}</span><div><h2>Store intelligence</h2><small>Local tools · Owner-approved decisions</small></div></div><span id="geminiConnectionState" class="j458-ai-state" role="status">Not tested</span><div class="j458-ai-controls"><button type="button" id="geminiCheck">Test Gemini</button><button type="button" id="aiStatusCheck">Engine status</button><button type="button" id="geminiPhotoReset">Photo permission</button></div><div id="aiStatusDetails" aria-live="polite"></div></header>
+ <header class="smart-hub-header j458-ai-header"><div class="j458-ai-title"><span class="j458-ai-symbol">${uiIcon('smart')}</span><div><h2>Store intelligence</h2><small>Local tools · Owner-approved decisions</small></div></div><span id="geminiConnectionState" class="j458-ai-state" role="status">Not tested</span><details class="j553-ai-diagnostics"><summary>AI tools &amp; diagnostics</summary><div class="j458-ai-controls"><button type="button" id="geminiCheck">Test Gemini</button><button type="button" id="aiStatusCheck">Engine status</button><button type="button" id="geminiPhotoReset">Photo permission</button></div><div id="aiStatusDetails" aria-live="polite"></div></details></header>
  <div class="smart-kpis">
  <div><span>30-day revenue</span><b>${peso(insights.revenue)}</b></div>
  <div><span>Units sold</span><b>${insights.sold}</b></div>
  <div><span>Restock attention</span><b>${restock.length}</b></div>
  <div><span>Possible duplicates</span><b>${duplicates.length}</b></div></div>
  <div class="smart-filter-bar" role="group" aria-label="Filter smart operations"><button type="button" data-smart-filter="all" aria-pressed="true">All</button><button type="button" data-smart-filter="catalog" aria-pressed="false">Catalog</button><button type="button" data-smart-filter="inventory" aria-pressed="false">Inventory</button><button type="button" data-smart-filter="pricing" aria-pressed="false">Pricing</button><button type="button" data-smart-filter="insights" aria-pressed="false">Insights</button><button type="button" data-smart-filter="tools" aria-pressed="false">Tools</button></div>
- <div class="smart-grid">
- <section class="panel" data-smart-category="insights"><div class="sectiontop"><h3>Demand forecast check</h3><span class="tag">${backtest.status==='diagnostic'?'Holdout test':'Insufficient history'}</span></div><p class="smart-note">${backtest.status==='diagnostic'?`${backtest.products} products · ${backtest.days} recorded sales days · mean absolute error ${backtest.mae} units · ${backtest.wape===null?'percentage unavailable':backtest.wape+'% weighted error'}`:'At least 14 observed sales days and three selling days per product are needed.'} Diagnostic of a simple historical mean, not production forecast accuracy; missing sales days are excluded.</p></section>
- <section class="panel j450-evidence" data-smart-category="catalog"><div class="sectiontop"><h3>Catalog review queue</h3><span class="tag">${evidence.issues.length+evidence.barcodeConflicts.length}</span></div><div class="smart-rows">${evidence.barcodeConflicts.slice(0,8).map(x=>`<div class="smart-row"><div><strong>Shared barcode ${html(x.code)}</strong><small>${html(x.rows.map(p=>p.name+' '+p.pack).join(' / '))}</small></div><button class="btn outline small" data-smart-edit="${html(x.rows[0].id)}">Inspect</button></div>`).join('')}${evidence.issues.slice(0,8).map(x=>`<div class="smart-row"><div><strong>${html(x.name||'Unnamed product')}</strong><small>${html(x.flags.join(' · '))}</small></div><button class="btn outline small" data-smart-edit="${html(x.id)}">Inspect</button></div>`).join('')||(!evidence.barcodeConflicts.length?'<p class="smart-note">No missing fields or shared barcodes detected.</p>':'')}</div><small class="smart-note">Review only. No automatic changes to approved product identity or price.</small></section>
- <section class="panel" data-smart-category="catalog"><div class="sectiontop"><h3>Catalog consistency</h3><span class="tag">${consistency.affected} affected</span></div><div class="smart-rows">${consistency.issues.map(x=>`<div class="smart-row"><div><strong>${html(x.name)}</strong><small>${html(x.reason)}</small></div><button type="button" class="btn outline small" data-smart-edit="${html(x.id)}">Inspect</button></div>`).join('')||'<p class="smart-note">No catalog consistency warnings in loaded records.</p>'}</div><p class="smart-note">${consistency.stockIssues} stock-record warnings · read-only checks; no automatic merging or price changes.</p></section>
- <section class="panel" data-smart-category="catalog"><div class="sectiontop"><h3>Catalog knowledge</h3><span class="tag">${knowledge.total} active</span></div>
- <div class="smart-rows">${['image','source','category','brand','pack','barcode_missing','barcode_unverified','metadata'].map(k=>row(knowledgeIssueLabel[k],k==='barcode_missing'?'Optional for bakery or bulk goods':'Fields to review',String(knowledge.counts[k]))).join('')}</div>
- <div id="geminiCatalogReview" aria-live="polite"></div>${reconciliationMarkup()}<h4>Priority checks (${knowledge.priorityCount})</h4><div class="smart-rows">${knowledge.priority.map(r=>`<div class="smart-row"><div><strong>${html(r.name)}</strong><small>${html(r.issues.map(i=>knowledgeIssueLabel[i]).join(' · '))}</small></div><button type="button" class="btn outline small" data-smart-edit="${html(r.id)}">Inspect</button></div>`).join('')||'<p class="smart-note">No priority field gaps found in the loaded catalog.</p>'}</div><small class="smart-note">Presence checks only, not independent verification. Owner photos and internal barcodes may be valid without public evidence. Prices are unchanged.</small></section>
- <section class="panel" data-smart-category="catalog"><div class="sectiontop"><h3>Duplicate audit</h3><span class="tag">${duplicates.length}</span></div>
+ <div class="j553-smart-groups"><section class="j553-smart-group" data-smart-group="review" aria-label="Catalog review"><h3 class="j553-group-title">Catalog review</h3><div class="smart-grid"><section class="panel j450-evidence" data-smart-category="catalog"><div class="sectiontop"><h3>Catalog review queue</h3><span class="tag">${evidence.issues.length+evidence.barcodeConflicts.length}</span></div><div class="smart-rows">${evidence.barcodeConflicts.slice(0,8).map(x=>`<div class="smart-row"><div><strong>Shared barcode ${html(x.code)}</strong><small>${html(x.rows.map(p=>p.name+' '+p.pack).join(' / '))}</small></div><button class="btn outline small" data-smart-edit="${html(x.rows[0].id)}">Inspect</button></div>`).join('')}${evidence.issues.slice(0,8).map(x=>`<div class="smart-row"><div><strong>${html(x.name||'Unnamed product')}</strong><small>${html(x.flags.join(' · '))}</small></div><button class="btn outline small" data-smart-edit="${html(x.id)}">Inspect</button></div>`).join('')||(!evidence.barcodeConflicts.length?'<p class="smart-note">No missing fields or shared barcodes detected.</p>':'')}</div><small class="smart-note">Review only. No automatic changes to approved product identity or price.</small></section>
+<section class="panel" data-smart-category="catalog"><div class="sectiontop"><h3>Catalog consistency</h3><span class="tag">${consistency.affected} affected</span></div><div class="smart-rows">${consistency.issues.map(x=>`<div class="smart-row"><div><strong>${html(x.name)}</strong><small>${html(x.reason)}</small></div><button type="button" class="btn outline small" data-smart-edit="${html(x.id)}">Inspect</button></div>`).join('')||'<p class="smart-note">No catalog consistency warnings in loaded records.</p>'}</div><p class="smart-note">${consistency.stockIssues} stock-record warnings · read-only checks; no automatic merging or price changes.</p></section>
+<section class="panel" data-smart-category="catalog"><div class="sectiontop"><h3>Duplicate audit</h3><span class="tag">${duplicates.length}</span></div>
  ${duplicates.length?`<div class="smart-rows">${duplicates.slice(0,20).map(({a,b,priceConflict,needReview,reason})=>
  `<div class="smart-row"><div><strong>${html(a.name)}</strong><small>${html(a.name)} / ${html(b.name)} · ${html(reason)} · ${html(a.sku)} / ${html(b.sku)}</small></div><div class="smart-actions"><button class="btn outline small" data-smart-edit="${html(a.id)}">Inspect</button><button class="btn outline small" data-smart-edit="${html(b.id)}">Other record</button>${!needReview?`<button class="btn light small" data-merge-exact="${html(a.id)}" data-merge-from="${html(b.id)}">Merge exact</button>`:''}</div></div>`).join('')}</div>`:
  '<p class="smart-note">No reliable duplicates detected.</p>'}
- <small class="smart-note">Different barcodes, pack sizes and approved prices are not automatically merged. Review exact matches before merging.</small></section>
- <section class="panel" data-smart-category="inventory"><div class="sectiontop"><h3>Predictive restocking</h3><span class="tag">30-day history · 7-day lead</span></div>
- ${restock.length?`<div class="smart-rows">${budget.rows.map(x=>
- row(x.product.name,`Stock ${x.available} · ${x.sold} net units · ${x.span} days · ${x.confidence} evidence`,'+'+x.reorder+' est.'+(x.budget===null?'':' · '+peso(x.budget)))).join('')}</div><p class="smart-note">Estimated purchase budget: ${peso(budget.total)}${budget.missing?' · '+budget.missing+' items without verified receipt costs':''}</p>`:
- '<p class="smart-note">No supported reorder estimate yet. Check stock and record at least seven selling days.</p>'}
- <small class="smart-note">Forecast uses recorded net units and observed history, skips untracked stock and sparse records. Stockouts may suppress demand. No order is created.</small></section>
- <section class="panel" data-smart-category="pricing"><div class="sectiontop"><h3>Supplier price tracker</h3><button class="btn outline small" data-smart-go="compare">Full comparison</button></div>
- ${alerts.length?`<div class="smart-rows">${alerts.map(x=>
- row(x.p.name,`${x.e.latest.supplier} · Latest ${peso(x.e.latest.unitCost)}/unit${x.anomaly?.flag?' · Unusual cost vs history':''}`,
- `<span class="${x.change>0?'smart-warning':'smart-positive'}">${x.change>0?'+':''}${x.change.toFixed(1)}%</span>`)).join('')}</div>`:
- '<p class="smart-note">Need at least two posted receipts per product to compare costs.</p>'}
- <small class="smart-note">Recorded supplier prices only, not invented online quotes.</small></section>
- <section class="panel" data-smart-category="pricing"><div class="sectiontop"><h3>Profit margin assistant</h3><button class="btn outline small" data-smart-go="pricing">Manage prices</button></div>
- <label class="smart-target">Target gross margin <input id="targetSmartMargin" type="number" min="5" max="80" step="5" value="25">%</label>
- <div id="smartMarginResults">${marginMarkup(.25)}</div></section>
- <section class="panel" data-smart-category="insights"><div class="sectiontop"><h3>Sales intelligence</h3><span class="tag">Recorded history</span></div>
- <h4>Best sellers</h4><div class="smart-rows">${insights.top.filter(x=>x.sold>0).map(x=>
- row(x.product.name,`${x.available} remaining`,x.sold+' sold')).join('')||'<p class="smart-note">No recent sales.</p>'}</div>
- <h4>Slow movers</h4><p class="smart-note">${insights.slow.length} stocked products had no sales over the past 30 days.</p>
- <h4>Low margins</h4><p class="smart-note">${insights.lostMargin.length} products fall below 15% margin, based on recorded costs.</p></section>
- <section class="panel smart-expiry-panel" data-smart-category="inventory"><div class="sectiontop"><h3>Expiry monitoring</h3><span class="tag" id="smartExpiryCount">Checking…</span></div>
+ <small class="smart-note">Different barcodes, pack sizes and approved prices are not automatically merged. Review exact matches before merging.</small></section></div></section>
+<section class="j553-smart-group" data-smart-group="inventory" aria-label="Inventory &amp; expiry"><h3 class="j553-group-title">Inventory &amp; expiry</h3><div class="smart-grid"><section class="panel smart-expiry-panel" data-smart-category="inventory"><div class="sectiontop"><h3>Expiry monitoring</h3><span class="tag" id="smartExpiryCount">Checking…</span></div>
  <p class="smart-note">Record printed expiry dates; inventory remains unchanged.</p>
  <div id="smartExpiryResults" aria-live="polite"><p class="smart-note">Loading dated batches…</p></div>
  <form id="smartExpiryForm" class="smart-expiry-form">
@@ -917,26 +893,51 @@ function smartOperationsPage(){
  <label>Quantity<input name="quantity" type="number" min="1" max="1000000" step="1" placeholder="Lot quantity" required></label>
  <label>Lot code (optional)<input name="batch_code" maxlength="70"></label>
  <button class="btn small" type="submit">Record expiry</button></form></section>
- <section class="panel smart-correction-history" data-smart-category="catalog"><div class="sectiontop"><h3>Photo correction history</h3><span class="tag">Undo available</span></div>
- <div id="smartPhotoHistory" aria-live="polite"><p class="smart-note">Loading corrections…</p></div></section>
- <section class="panel" data-smart-category="catalog"><div class="sectiontop"><h3>Product photo quality</h3><button class="btn outline small" id="checkCatalogImages">Check images</button></div>
+<section class="panel" data-smart-category="inventory"><div class="sectiontop"><h3>Predictive restocking</h3><span class="tag">30-day history · 7-day lead</span></div>
+ ${restock.length?`<div class="smart-rows">${budget.rows.map(x=>
+ row(x.product.name,`Stock ${x.available} · ${x.sold} net units · ${x.span} days · ${x.confidence} evidence`,'+'+x.reorder+' est.'+(x.budget===null?'':' · '+peso(x.budget)))).join('')}</div><p class="smart-note">Estimated purchase budget: ${peso(budget.total)}${budget.missing?' · '+budget.missing+' items without verified receipt costs':''}</p>`:
+ '<p class="smart-note">No supported reorder estimate yet. Check stock and record at least seven selling days.</p>'}
+ <small class="smart-note">Forecast uses recorded net units and observed history, skips untracked stock and sparse records. Stockouts may suppress demand. No order is created.</small></section>
+<section class="panel" data-smart-category="inventory"><div class="sectiontop"><h3>Smart receipt converter</h3><button class="btn outline small" data-smart-go="receipts">Open receipts</button></div>
+ <p class="smart-note">Clarify cases → inner packs → sellable pieces and exactly what the receipt price refers to.</p>
+ <p class="smart-example">10 cases × 12 bottles = 120 bottles</p>
+ <p class="smart-example">1 box × 50 inner units × 20 packs = 1,000 packs</p></section></div></section>
+<section class="j553-smart-group" data-smart-group="pricing" aria-label="Pricing &amp; supplier costs"><h3 class="j553-group-title">Pricing &amp; supplier costs</h3><div class="smart-grid"><section class="panel" data-smart-category="pricing"><div class="sectiontop"><h3>Profit margin assistant</h3><button class="btn outline small" data-smart-go="pricing">Manage prices</button></div>
+ <label class="smart-target">Target gross margin <input id="targetSmartMargin" type="number" min="5" max="80" step="5" value="25">%</label>
+ <div id="smartMarginResults">${marginMarkup(.25)}</div></section>
+<section class="panel" data-smart-category="pricing"><div class="sectiontop"><h3>Supplier price tracker</h3><button class="btn outline small" data-smart-go="compare">Full comparison</button></div>
+ ${alerts.length?`<div class="smart-rows">${alerts.map(x=>
+ row(x.p.name,`${x.e.latest.supplier} · Latest ${peso(x.e.latest.unitCost)}/unit${x.anomaly?.flag?' · Unusual cost vs history':''}`,
+ `<span class="${x.change>0?'smart-warning':'smart-positive'}">${x.change>0?'+':''}${x.change.toFixed(1)}%</span>`)).join('')}</div>`:
+ '<p class="smart-note">Need at least two posted receipts per product to compare costs.</p>'}
+ <small class="smart-note">Recorded supplier prices only, not invented online quotes.</small></section></div></section>
+<section class="j553-smart-group" data-smart-group="insights" aria-label="Sales &amp; demand"><h3 class="j553-group-title">Sales &amp; demand</h3><div class="smart-grid"><section class="panel" data-smart-category="insights"><div class="sectiontop"><h3>Sales intelligence</h3><span class="tag">Recorded history</span></div>
+ <h4>Best sellers</h4><div class="smart-rows">${insights.top.filter(x=>x.sold>0).map(x=>
+ row(x.product.name,`${x.available} remaining`,x.sold+' sold')).join('')||'<p class="smart-note">No recent sales.</p>'}</div>
+ <h4>Slow movers</h4><p class="smart-note">${insights.slow.length} stocked products had no sales over the past 30 days.</p>
+ <h4>Low margins</h4><p class="smart-note">${insights.lostMargin.length} products fall below 15% margin, based on recorded costs.</p></section>
+<section class="panel" data-smart-category="insights"><div class="sectiontop"><h3>Demand forecast check</h3><span class="tag">${backtest.status==='diagnostic'?'Holdout test':'Insufficient history'}</span></div><p class="smart-note">${backtest.status==='diagnostic'?`${backtest.products} products · ${backtest.days} recorded sales days · mean absolute error ${backtest.mae} units · ${backtest.wape===null?'percentage unavailable':backtest.wape+'% weighted error'}`:'At least 14 observed sales days and three selling days per product are needed.'} Diagnostic of a simple historical mean, not production forecast accuracy; missing sales days are excluded.</p></section></div></section>
+<section class="j553-smart-group" data-smart-group="maintenance" aria-label="Catalog &amp; photo maintenance"><h3 class="j553-group-title">Catalog &amp; photo maintenance</h3><div class="smart-grid"><section class="panel" data-smart-category="catalog"><div class="sectiontop"><h3>Catalog knowledge</h3><span class="tag">${knowledge.total} active</span></div>
+ <div class="smart-rows">${['image','source','category','brand','pack','barcode_missing','barcode_unverified','metadata'].map(k=>row(knowledgeIssueLabel[k],k==='barcode_missing'?'Optional for bakery or bulk goods':'Fields to review',String(knowledge.counts[k]))).join('')}</div>
+ <div id="geminiCatalogReview" aria-live="polite"></div>${reconciliationMarkup()}<h4>Priority checks (${knowledge.priorityCount})</h4><div class="smart-rows">${knowledge.priority.map(r=>`<div class="smart-row"><div><strong>${html(r.name)}</strong><small>${html(r.issues.map(i=>knowledgeIssueLabel[i]).join(' · '))}</small></div><button type="button" class="btn outline small" data-smart-edit="${html(r.id)}">Inspect</button></div>`).join('')||'<p class="smart-note">No priority field gaps found in the loaded catalog.</p>'}</div><small class="smart-note">Presence checks only, not independent verification. Owner photos and internal barcodes may be valid without public evidence. Prices are unchanged.</small></section>
+<section class="panel" data-smart-category="catalog"><div class="sectiontop"><h3>Product photo quality</h3><button class="btn outline small" id="checkCatalogImages">Check images</button></div>
  <p class="smart-note">Checks up to 30 product images for broken links and low resolution. Never replaces photos without exact reference evidence.</p>
  <div id="smartImageResults" aria-live="polite"></div></section>
- <section class="panel" data-smart-category="catalog"><div class="sectiontop"><h3>Bulk catalog editor</h3><span class="tag">Owner review</span></div>
+<section class="panel smart-correction-history" data-smart-category="catalog"><div class="sectiontop"><h3>Photo correction history</h3><span class="tag">Undo available</span></div>
+ <div id="smartPhotoHistory" aria-live="polite"><p class="smart-note">Loading corrections…</p></div></section>
+<section class="panel" data-smart-category="catalog"><div class="sectiontop"><h3>Bulk catalog editor</h3><span class="tag">Owner review</span></div>
  <p class="smart-note">CSV: SKU or barcode, plus optional name, brand, pack_size, category, description or image_url. No price or inventory import.</p>
  <input id="smartBulkFile" type="file" accept=".csv,text/csv" aria-label="Bulk product corrections">
  <div class="smart-actions"><button class="btn outline small" id="downloadBulkTemplate">CSV template</button>
  <button class="btn small" id="applyBulkCorrections" disabled>Apply reviewed changes</button></div>
- <div id="smartBulkPreview" aria-live="polite"></div></section>
- <section class="panel" data-smart-category="tools"><div class="sectiontop"><h3>Shelf label printer</h3><span class="tag">Approved prices</span></div>
+ <div id="smartBulkPreview" aria-live="polite"></div></section></div></section>
+<section class="j553-smart-group" data-smart-group="tools" aria-label="Bakery &amp; store tools"><h3 class="j553-group-title">Bakery &amp; store tools</h3><div class="smart-grid">${bakeryPlannerMarkup()}
+${bakeryJournalMarkup()}
+${preorderMarkup()}
+<section class="panel" data-smart-category="tools"><div class="sectiontop"><h3>Shelf label printer</h3><span class="tag">Approved prices</span></div>
  <p class="smart-note">Print up to 100 clear price labels with approved name, SKU and barcode.</p>
- <button class="btn light small" id="printShelfLabels">Print labels</button></section>
- <section class="panel" data-smart-category="inventory"><div class="sectiontop"><h3>Smart receipt converter</h3><button class="btn outline small" data-smart-go="receipts">Open receipts</button></div>
- <p class="smart-note">Clarify cases → inner packs → sellable pieces and exactly what the receipt price refers to.</p>
- <p class="smart-example">10 cases × 12 bottles = 120 bottles</p>
- <p class="smart-example">1 box × 50 inner units × 20 packs = 1,000 packs</p></section>
- ${bakeryPlannerMarkup()} ${bakeryJournalMarkup()} ${preorderMarkup()}
- </div></div>`;
+ <button class="btn light small" id="printShelfLabels">Print labels</button></section></div></section></div>
+ </div>`;
 }
 // Stock is never deducted from an expiry reminder: this is a package-label register.
 function bindSmartExpiry(){
@@ -1007,6 +1008,14 @@ function bindPhotoCorrectionHistory(){
  });
  void refresh();
 }
+function applySmartOperationsFilter(root,selected){
+ if(!root)return;
+ for(const b of root.querySelectorAll('[data-smart-filter]'))b.setAttribute('aria-pressed',String(b.dataset.smartFilter===selected));
+ for(const group of root.querySelectorAll('[data-smart-group]')){
+  let visible=0;for(const panel of group.querySelectorAll('.smart-grid>.panel')){panel.hidden=selected!=='all'&&panel.dataset.smartCategory!==selected;if(!panel.hidden)visible++;}
+  group.hidden=visible===0;
+ }
+}
 function bindSmartOperations(){
  if(state.page!=='smart'||!owner())return;
  void geminiCatalogReview();
@@ -1014,10 +1023,7 @@ function bindSmartOperations(){
  picker?.addEventListener('click',event=>{
   const choice=event.target.closest('[data-smart-filter]');if(!choice)return;
   const selected=choice.dataset.smartFilter;
-  picker.querySelectorAll('[data-smart-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b===choice)));
-  document.querySelectorAll('.smart-grid>.panel').forEach(panel=>{
-   panel.hidden=selected!=='all'&&panel.dataset.smartCategory!==selected;
-  });
+  applySmartOperationsFilter(document.querySelector('#smartOperationsHub'),selected);
  });
  document.querySelectorAll('[data-smart-go]').forEach(b=>b.onclick=()=>{state.page=b.dataset.smartGo;render();});
  document.querySelectorAll('[data-smart-edit]').forEach(b=>b.onclick=()=>{const p=productBy(b.dataset.smartEdit);if(p)openEditProductDialog(p);});

@@ -1079,3 +1079,33 @@
  :root[data-j450-theme] body .j410-retail.j361-shell .j410-gcash :is(.gc-history-row,.gc-row){padding:10px!important;align-items:start!important}
  :root[data-j450-theme] body .modalcover .refund-modal{padding:16px!important}
 }
+
+/* V553: group Smart Operations by workflow, independent of legacy named grids. */
+:root[data-j450-theme] body .j410-retail.j361-shell #smartOperationsHub{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-areas:none!important;grid-auto-rows:max-content!important;gap:16px!important;min-width:0;max-width:100%;container-type:inline-size}
+:root[data-j450-theme] body .j410-retail.j361-shell #smartOperationsHub>*{grid-area:auto!important;min-width:0;max-width:100%;position:relative!important;inset:auto!important;transform:none!important}
+:root[data-j450-theme] body .j410-retail.j361-shell #smartOperationsHub .smart-kpis{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px!important}
+:root[data-j450-theme] body .j410-retail.j361-shell #smartOperationsHub .smart-kpis b{overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+:root[data-j450-theme] body .j410-retail.j361-shell #smartOperationsHub .j553-ai-diagnostics{grid-column:1/-1;min-width:0;color:var(--j454-muted);border-top:1px solid var(--retail-line);padding-top:8px}
+:root[data-j450-theme] body .j410-retail.j361-shell #smartOperationsHub .j553-ai-diagnostics summary{cursor:pointer;min-height:36px;font-size:13px;color:var(--j454-ink)}
+:root[data-j450-theme] body .j410-retail.j361-shell #smartOperationsHub .j458-ai-controls{padding-block:8px}
+:root[data-j450-theme] body .j410-retail.j361-shell #smartOperationsHub .j553-smart-groups{display:grid;gap:24px;min-width:0}
+:root[data-j450-theme] body .j410-retail.j361-shell #smartOperationsHub .j553-smart-group{display:grid;gap:10px;min-width:0;max-width:100%;margin:0;padding:0;background:transparent;border:0;box-shadow:none}
+:root[data-j450-theme] body .j410-retail.j361-shell #smartOperationsHub .j553-smart-group[hidden]{display:none!important}
+:root[data-j450-theme] body .j410-retail.j361-shell #smartOperationsHub .smart-grid>.panel[hidden]{display:none!important}
+:root[data-j450-theme] body .j410-retail.j361-shell #smartOperationsHub .j553-group-title{font-size:clamp(16px,1.35vw,20px)!important;line-height:1.3!important;color:var(--j454-ink)!important;font-weight:700;margin:0 0 2px;padding:0 1px}
+:root[data-j450-theme] body .j410-retail.j361-shell #smartOperationsHub .smart-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-areas:none!important;grid-template-rows:none!important;grid-auto-rows:max-content!important;gap:12px!important;align-items:start!important;min-width:0}
+:root[data-j450-theme] body .j410-retail.j361-shell #smartOperationsHub .smart-grid>.panel{grid-area:auto!important;order:0!important;position:relative!important;inset:auto!important;transform:none!important;min-width:0!important;max-width:100%;width:100%!important;min-height:0!important;height:auto!important;align-self:start!important;box-sizing:border-box;padding:14px!important}
+:root[data-j450-theme] body .j410-retail.j361-shell #smartOperationsHub .smart-grid>.panel:only-child{grid-column:1/-1!important}
+:root[data-j450-theme] body .j410-retail.j361-shell #smartOperationsHub .smart-grid .sectiontop{display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;min-width:0}
+:root[data-j450-theme] body .j410-retail.j361-shell #smartOperationsHub .smart-grid .sectiontop h3{font-size:15px!important;line-height:1.35!important;color:var(--j454-ink)!important;margin:0;min-width:0;overflow-wrap:anywhere}
+:root[data-j450-theme] body .j410-retail.j361-shell #smartOperationsHub .smart-grid .tag{max-width:100%;white-space:normal!important;overflow-wrap:anywhere}
+:root[data-j450-theme] body .j410-retail.j361-shell #smartOperationsHub .smart-grid .smart-row{border-bottom:1px solid var(--retail-line)!important;gap:10px!important;flex-wrap:wrap;min-width:0}
+:root[data-j450-theme] body .j410-retail.j361-shell #smartOperationsHub .smart-grid .smart-row:last-child{border-bottom:0!important}
+:root[data-j450-theme] body .j410-retail.j361-shell #smartOperationsHub .smart-grid .smart-row>b{white-space:normal;overflow-wrap:anywhere;max-width:100%;color:var(--j454-price)!important}
+:root[data-j450-theme] body .j410-retail.j361-shell #smartOperationsHub .smart-grid :is(.smart-target,label,.smart-row strong,summary,h4){color:var(--j454-ink)!important}
+:root[data-j450-theme] body .j410-retail.j361-shell #smartOperationsHub .smart-grid :is(.smart-note,.smart-row small,.muted){color:var(--j454-muted)!important}
+:root[data-j450-theme] body .j410-retail.j361-shell #smartOperationsHub .smart-grid :is(.smart-actions,.bakery-form-grid,.smart-expiry-form){min-width:0;max-width:100%}
+:root[data-j450-theme] body .j410-retail.j361-shell #smartOperationsHub .smart-grid :is(button,select,input){max-width:100%;min-width:0}
+:root[data-j450-theme] body .j410-retail.j361-shell #smartOperationsHub .smart-grid .smart-actions button{min-height:40px!important}
+@container (max-width:760px){:root[data-j450-theme] body .j410-retail.j361-shell #smartOperationsHub .smart-grid{grid-template-columns:minmax(0,1fr)!important}:root[data-j450-theme] body .j410-retail.j361-shell #smartOperationsHub .smart-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:760px){:root[data-j450-theme] body .j410-retail.j361-shell #smartOperationsHub .smart-grid{grid-template-columns:minmax(0,1fr)!important}:root[data-j450-theme] body .j410-retail.j361-shell #smartOperationsHub .smart-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}:root[data-j450-theme] body .j410-retail.j361-shell #smartOperationsHub .j553-smart-groups{gap:18px}:root[data-j450-theme] body .j410-retail.j361-shell #smartOperationsHub .smart-grid>.panel{padding:12px!important}}
