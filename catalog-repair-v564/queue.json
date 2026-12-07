@@ -1,0 +1,1046 @@
+{
+  "version": 564,
+  "approvedCount": 110,
+  "rows": [
+    {
+      "id": "ccc797f2-982e-4ac4-9f06-4cf6319ef28c",
+      "name": "Aice Taro Crispy",
+      "barcode": "8885013131123",
+      "pack": "70ml",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTgk23ey3122c7ebSPToWm06FYuDXxUhhlcQ9RRyI3B_g&s=10",
+      "legacyLock": false,
+      "priority": true,
+      "alternate": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTgk23ey3122c7ebSPToWm06FYuDXxUhhlcQ9RRyI3B_g&s=10"
+    },
+    {
+      "id": "84209ebc-eba0-4386-bcfe-e2a22fdcb916",
+      "name": "Ajinomoto Ginisa 8g",
+      "barcode": "4801958846001",
+      "pack": "8g",
+      "source": "https://cdn.store-assets.com/s/377840/i/41010638.jpg",
+      "legacyLock": false,
+      "priority": true,
+      "alternate": null
+    },
+    {
+      "id": "5d2cdb4e-0a37-4b16-ac44-9ce34e44337b",
+      "name": "Angel Evaporada Evaporated Liquid Creamer 410mL",
+      "barcode": "748485400716",
+      "pack": "410ML",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSqqe5GlTCIs_yRXii2PxMWCazF2a474Qvhbnj8OkqcxA&s=10",
+      "legacyLock": true,
+      "priority": false,
+      "alternate": null
+    },
+    {
+      "id": "dac90abd-59eb-4cdf-8e36-9c169fcebebe",
+      "name": "ANGEL EVAPORADA LIQUID CREAMER 360ML",
+      "barcode": "748485400860",
+      "pack": "360ML",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT2sMtXaGvdetgPTswg_ZuX5KyIYh7vZD7fZq6M-O_h9w&s=10",
+      "legacyLock": true,
+      "priority": false,
+      "alternate": null
+    },
+    {
+      "id": "7d5f2469-0cc7-4b29-85fb-38a0eb940eaf",
+      "name": "Apa mini cones",
+      "barcode": "8885013132984",
+      "pack": "40ml",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRaIZ-Qq1CH7dZJGCBImAzxORcaC3FiQeQA6P4o-gUmoQ&s=10",
+      "legacyLock": false,
+      "priority": false,
+      "alternate": null
+    },
+    {
+      "id": "69394451-88c7-4833-a7a6-def248a3be2b",
+      "name": "Ariel Laundry Powder Floral Passion 64g",
+      "barcode": "4902430583183",
+      "pack": "64g",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSNtMwd3OXqTtwhaKjyEk8Sofkbhzqu6jA0wczt5z-1EQ&s=10",
+      "legacyLock": true,
+      "priority": false,
+      "alternate": null
+    },
+    {
+      "id": "7d56cb11-bcaa-4cdc-9fb0-fd1b1baed3dc",
+      "name": "bear brand (w) milk 33g",
+      "barcode": "4800361410816",
+      "pack": "33g",
+      "source": "https://images.openfoodfacts.org/images/products/480/036/141/0816/front_en.98.400.jpg",
+      "legacyLock": false,
+      "priority": false,
+      "alternate": null
+    },
+    {
+      "id": "56a1cbbe-49d0-47c3-89aa-3f86e3b9be8f",
+      "name": "Bear Brand Fortifird",
+      "barcode": "4800361429757",
+      "pack": "1 tie",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS6pdw7L6mXRXuzAQopLuVf2dWOB9zAat6XDVVONgeRvQ&s",
+      "legacyLock": true,
+      "priority": false,
+      "alternate": null
+    },
+    {
+      "id": "ff913044-c977-4fd3-8c68-adb32add69c1",
+      "name": "Calumet Double-Acting Baking Powder 50g",
+      "barcode": "4808647210099",
+      "pack": "50g",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQj3HYJAAqRJZ4pKlC0wXZYqQ97yZ9G-w2mCsxRfiTH1Q&s=10",
+      "legacyLock": true,
+      "priority": false,
+      "alternate": null
+    },
+    {
+      "id": "ccc9ac0c-f0cc-4985-bb9a-eb5d1e6b540a",
+      "name": "Cannon menthol",
+      "barcode": "8936187130020",
+      "pack": "20s",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSWz_yVR8xMdDs-L_qp9L1r_Wd5bUnCVoCNGt-yeS9bzw&s=10",
+      "legacyLock": false,
+      "priority": false,
+      "alternate": null
+    },
+    {
+      "id": "33c9e86c-a288-4d90-9d5c-049e106f1c89",
+      "name": "chippy (b) 25g",
+      "barcode": "4800016641008",
+      "pack": "1",
+      "source": "https://images.openfoodfacts.org/images/products/480/001/664/1008/front_en.12.400.jpg",
+      "legacyLock": false,
+      "priority": true,
+      "alternate": "https://images.openfoodfacts.org/images/products/480/001/664/1008/front_en.12.400.jpg"
+    },
+    {
+      "id": "5371d516-f1ce-4860-91b0-636e542ab135",
+      "name": "clover (o) chili cheese 24g",
+      "barcode": "4800216122215",
+      "pack": "22g",
+      "source": "https://images.openfoodfacts.org/images/products/480/021/612/2215/front_en.45.400.jpg",
+      "legacyLock": false,
+      "priority": false,
+      "alternate": null
+    },
+    {
+      "id": "ed892ba1-c18d-4564-91f8-a5ece69bb71c",
+      "name": "Cobra Rise Energy Drink Lemon Blast 290ml",
+      "barcode": null,
+      "pack": "290ml",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQCbAZz3jsv4ijwxLje-YKf758L4Vq__niyBwhCZCBAnA&s=10",
+      "legacyLock": true,
+      "priority": false,
+      "alternate": null
+    },
+    {
+      "id": "1c9ca4a5-bb1c-4d63-b0b5-38c034a11271",
+      "name": "Coca-Cola",
+      "barcode": "5449000000996",
+      "pack": "330 ml",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTGDa5rU8d3ocMQI93aPHalkZT71ewYy_nySFGc2v9exg&s=10",
+      "legacyLock": true,
+      "priority": false,
+      "alternate": null
+    },
+    {
+      "id": "1136c237-7872-4f73-86dd-b1cd033c13cd",
+      "name": "Coca-Cola Zero Sugar",
+      "barcode": "5449000133328",
+      "pack": "1.5 L",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSKZ9dQcmFjRZMmxCy97ffr_jmt9zg3C74N4E5Mdc3NLg&s=10",
+      "legacyLock": false,
+      "priority": false,
+      "alternate": null
+    },
+    {
+      "id": "cd7224a2-0484-4276-aa30-e66237a22c48",
+      "name": "Coffee Mate",
+      "barcode": "4800361424943",
+      "pack": "24 sachets",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSJbV3wJIPE12JB04ATGEin4cXVepZwCiYxgniNy8ei1Q&s=10",
+      "legacyLock": true,
+      "priority": false,
+      "alternate": null
+    },
+    {
+      "id": "d9470193-328d-4073-80e3-359bab69b2e1",
+      "name": "coffee mate 5g",
+      "barcode": "48025515",
+      "pack": "5 g",
+      "source": "https://down-ph.img.susercontent.com/file/sg-11134201-8259c-mqn9lwyus8i5f0",
+      "legacyLock": true,
+      "priority": false,
+      "alternate": null
+    },
+    {
+      "id": "18e35169-0663-42a3-835d-a305db065069",
+      "name": "Colgate Great Regular Twin Pack",
+      "barcode": null,
+      "pack": "24",
+      "source": "https://www.rosepharmacy.com/ph1/wp-content/uploads/2020/01/36802-800x931.jpg",
+      "legacyLock": false,
+      "priority": false,
+      "alternate": null
+    },
+    {
+      "id": "3afbfd93-01ec-425b-a9c4-be59a8ef8658",
+      "name": "Cornetto MAX Peanut & Chocolate",
+      "barcode": "8711327681125",
+      "pack": "110ml",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRfRI5dxtZ79RWIe9uGHxQOct-uPEFT0Yv7EcaCdkA94A&s=10",
+      "legacyLock": false,
+      "priority": false,
+      "alternate": null
+    },
+    {
+      "id": "ca6a8187-ecb8-4138-ab9c-237697aa5071",
+      "name": "Crispy coating mix",
+      "barcode": "4809011955127",
+      "pack": "200g",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT9BB7y47MzYQ56MrP7w3mbRIRda6nnGKW6S4i4rHc_Re4HvN-GNdzf25M&s=10",
+      "legacyLock": false,
+      "priority": false,
+      "alternate": null
+    },
+    {
+      "id": "fdd0498e-d1ee-4ac3-b833-6181cdb1e217",
+      "name": "DATU PUTI OYSTERRIFIC OYSTER SAUCE 30G",
+      "barcode": "4801668603659",
+      "pack": "30g",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTzr4tY2jUajPA6EUq9sFypQjjBslJbZs7eRjzBamWlUA&s=10",
+      "legacyLock": false,
+      "priority": true,
+      "alternate": "https://store.iloilosupermart.com/wp-content/uploads/2020/05/79874564.png"
+    },
+    {
+      "id": "5fdc32c6-89b3-4a28-8848-93264d40543a",
+      "name": "Del Monte pineapple slices 227g",
+      "barcode": "4800024012326",
+      "pack": "227 g",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTa4ASdsAjl46T5VRRQZHmirj6_fAz9qNgJxKTMz-56Aw&s=10",
+      "legacyLock": true,
+      "priority": false,
+      "alternate": null
+    },
+    {
+      "id": "b0862483-dd30-43fe-99ef-eed14b12578c",
+      "name": "doowee donut (p) 42g",
+      "barcode": "4800092553011",
+      "pack": "42g",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRSVu2RwDRVtygVjJ9jxM2DP0iqbCDKGwpU9JDevXWmqg&s=10",
+      "legacyLock": true,
+      "priority": false,
+      "alternate": null
+    },
+    {
+      "id": "5c62a9a8-1ea8-4e41-9e9c-8545aa7a8094",
+      "name": "Eggy Burger Dressing",
+      "barcode": "4806522840478",
+      "pack": "250grqms",
+      "source": null,
+      "legacyLock": false,
+      "priority": false,
+      "alternate": null
+    },
+    {
+      "id": "3bdb888b-5607-40b0-b49e-1a684dc3bcc3",
+      "name": "Extra Big xtra hot 128g",
+      "barcode": "4800016556807",
+      "pack": "130 g",
+      "source": "https://images.openfoodfacts.org/images/products/480/001/655/6807/front_en.12.400.jpg",
+      "legacyLock": false,
+      "priority": false,
+      "alternate": null
+    },
+    {
+      "id": "188462f7-6554-484d-bf30-aab6d8888199",
+      "name": "Fort Menthol",
+      "barcode": "793573248169",
+      "pack": "20s",
+      "source": null,
+      "legacyLock": false,
+      "priority": false,
+      "alternate": null
+    },
+    {
+      "id": "1e8a7920-984e-4411-a229-9e23d283c454",
+      "name": "GoodNom Fresh Gata (225mL)",
+      "barcode": "4807770500008",
+      "pack": "225mL",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQeUeojnExjx8222uDnKXBGJGC9QyKYaI8EUoQQiCZnHg&s",
+      "legacyLock": false,
+      "priority": true,
+      "alternate": "https://primomart.ph/cdn/shop/files/4807770500008_85539cf0-c7b7-4026-9d61-65fd0ecfa135_1200x1200.jpg?v=1754890097"
+    },
+    {
+      "id": "d54da44f-630d-4c0a-b008-a0d7fb9f8b01",
+      "name": "Great Taste Choco Coffee Mix Twin Pack",
+      "barcode": "4800016022258",
+      "pack": "50g",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRkZYT2S8BpRTfqdKSBHuq5DTPyDsX23lIk7fBAcd-0eA&s=10",
+      "legacyLock": true,
+      "priority": false,
+      "alternate": null
+    },
+    {
+      "id": "dad6d747-75ac-4e33-80ee-d9d6a8af5c10",
+      "name": "great taste twin (w) white 40g",
+      "barcode": "4800016022265",
+      "pack": "50g",
+      "source": "https://images.openfoodfacts.org/images/products/480/001/602/2265/front_en.36.400.jpg",
+      "legacyLock": false,
+      "priority": false,
+      "alternate": null
+    },
+    {
+      "id": "34ffddec-1829-4dcf-856e-a31b08115271",
+      "name": "Great Taste White Crema",
+      "barcode": "4800016022180",
+      "pack": "50g",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTA2WPu76cjIshDxDbXki52WQxZpRI7Z8hqGELYBozjRw&s=10",
+      "legacyLock": true,
+      "priority": false,
+      "alternate": null
+    },
+    {
+      "id": "53975f76-83aa-47cf-9aaa-6d416a0c2c9a",
+      "name": "honey graham 25g",
+      "barcode": "0750515021228",
+      "pack": "25 g",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQTc62JE09OEl8XY1wQPza1VUEtc-AOSh2nuyemY4YTUQ&s=10",
+      "legacyLock": false,
+      "priority": true,
+      "alternate": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQTc62JE09OEl8XY1wQPza1VUEtc-AOSh2nuyemY4YTUQ&s=10"
+    },
+    {
+      "id": "b322b564-fedc-4250-8b3e-a7facf4c6383",
+      "name": "Juicy Lemon Carbonated Flavored Drink 237mL",
+      "barcode": "4806527714163",
+      "pack": "237mL",
+      "source": "https://media.staluciagrocers.com/products/4806527714163-E7uKzLkpuXjqq7I8JT0z6JpJ2ZlEUg.jpg",
+      "legacyLock": false,
+      "priority": true,
+      "alternate": "https://media.staluciagrocers.com/products/4806527714163-E7uKzLkpuXjqq7I8JT0z6JpJ2ZlEUg.jpg"
+    },
+    {
+      "id": "56ecd89b-c25b-4f12-a5bd-4b1937195b58",
+      "name": "Kopiko Supreme 2g",
+      "barcode": "8998666004130",
+      "pack": "2g",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSL9BThl7co_rVchdyE2ux1xP56rmLzn0euWl03QQX_Ng&s=10",
+      "legacyLock": true,
+      "priority": true,
+      "alternate": null
+    },
+    {
+      "id": "46caaef6-0ba9-4992-a227-b4fa4929c608",
+      "name": "kopiko twin (b) black 40g",
+      "barcode": "8998666001702",
+      "pack": "40 g",
+      "source": "https://images.openfoodfacts.org/images/products/899/866/600/1702/front_en.30.400.jpg",
+      "legacyLock": false,
+      "priority": true,
+      "alternate": "https://images.openfoodfacts.org/images/products/899/866/600/1702/front_en.30.400.jpg"
+    },
+    {
+      "id": "6b40c9b5-7db4-4324-91a2-0bce18f975de",
+      "name": "kopiko twin (bwn) 40g brown",
+      "barcode": "8998666001719",
+      "pack": "20 g",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT2h_D0997K0HL5FdC8TGe__EO3juJ6rpZeh-E_Q5gzEg&s=10",
+      "legacyLock": true,
+      "priority": false,
+      "alternate": null
+    },
+    {
+      "id": "37bfc101-08f1-47df-ba67-2ed7d5ddf886",
+      "name": "kopiko twin (w) 40g blanca",
+      "barcode": "8998666001726",
+      "pack": "52g",
+      "source": "https://images.openfoodfacts.org/images/products/899/866/600/1726/front_en.69.400.jpg",
+      "legacyLock": false,
+      "priority": false,
+      "alternate": null
+    },
+    {
+      "id": "2286796f-aae6-494e-9013-46b6c1c0bc60",
+      "name": "Lady's Choice Real Mayonnaise 80mL",
+      "barcode": "4808680021355",
+      "pack": "80ml",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSnGKPptQcdAr74VVPTf3JtZ_exiYAxVp0hjYvRQpOz3Q&s=10",
+      "legacyLock": true,
+      "priority": false,
+      "alternate": null
+    },
+    {
+      "id": "271cdc2b-b96c-4d09-ae72-eb7bc11f952b",
+      "name": "Lady's Choice Sandwich Spread 220mL",
+      "barcode": "4800888602299",
+      "pack": "220ml",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS-3scBrYc7-x5TCypZV55dzpFRtOcG11MRwNtDMkKttw&s=10",
+      "legacyLock": true,
+      "priority": false,
+      "alternate": null
+    },
+    {
+      "id": "e482d9fa-38e7-4c1f-b7ba-4c37d722a00c",
+      "name": "Lady's Choice Sandwich Spread 80mL",
+      "barcode": "4808680020754",
+      "pack": "80ML",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR5aSluuKZyjTzhs-VFQTGzZggXVrAVBon2Jz4HDbqOGg&s=10",
+      "legacyLock": true,
+      "priority": false,
+      "alternate": null
+    },
+    {
+      "id": "240b8712-dd4a-4d3d-b0d9-d31e39ca2e99",
+      "name": "Ladys Choice Chicken Spread",
+      "barcode": "4808680022017",
+      "pack": "80ml",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS_zmZLA94NVLiBqsnR9fe75NccRPCd6i-ZXcJZHKy3Og&s=10",
+      "legacyLock": true,
+      "priority": false,
+      "alternate": null
+    },
+    {
+      "id": "606d2e22-2d08-4d45-bb9b-50d6c1e0d366",
+      "name": "lampein Baby Comfort Small",
+      "barcode": "4806506319549",
+      "pack": "15pcs",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTRTghGHpEfobkPqNfTBVyT7cVEdbPGB71WyU__XNLZUQ&s=10",
+      "legacyLock": true,
+      "priority": true,
+      "alternate": null
+    },
+    {
+      "id": "7069515e-c53f-4388-a27f-2b4f01ba5d9b",
+      "name": "Lampein Baby Diaper Large",
+      "barcode": "4806506319563",
+      "pack": "15pcs",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQFS4xrZiGJD41O8zSyf0bioMBri3G40cYyd2_8gcxqDA&s=10",
+      "legacyLock": true,
+      "priority": true,
+      "alternate": null
+    },
+    {
+      "id": "a857cdb9-9a07-4ca9-adef-e8666ced16d8",
+      "name": "Lipovitan 100ml",
+      "barcode": null,
+      "pack": "100ml",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ9ODhnePn78iA0bwvvYFXcsQz8DBxFsEmSBa01mGHEQg&s=10",
+      "legacyLock": false,
+      "priority": true,
+      "alternate": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ9ODhnePn78iA0bwvvYFXcsQz8DBxFsEmSBa01mGHEQg&s=10"
+    },
+    {
+      "id": "93bbc158-2aab-4e29-8f29-081f39e41b8f",
+      "name": "lm beef spicy labuyo 50g",
+      "barcode": "4807770272097",
+      "pack": "50g",
+      "source": "https://images.openfoodfacts.org/images/products/480/777/027/2097/front_en.22.400.jpg",
+      "legacyLock": false,
+      "priority": true,
+      "alternate": "https://images.openfoodfacts.org/images/products/480/777/027/2097/front_en.22.400.jpg"
+    },
+    {
+      "id": "db93a272-5ce8-4f69-9835-85b847d60878",
+      "name": "lm chicken 55g",
+      "barcode": "4807770270024",
+      "pack": "55 g",
+      "source": "https://images.openfoodfacts.org/images/products/480/777/027/0024/front_en.84.400.jpg",
+      "legacyLock": false,
+      "priority": true,
+      "alternate": "https://images.openfoodfacts.org/images/products/480/777/027/0024/front_en.84.400.jpg"
+    },
+    {
+      "id": "db09e717-27f6-4e8f-817e-a3a0ddb90b8b",
+      "name": "lm pc sweet & spicy 120g",
+      "barcode": "4807770274473",
+      "pack": "120 g",
+      "source": "https://images.openfoodfacts.org/images/products/480/777/027/4473/front_en.29.400.jpg",
+      "legacyLock": false,
+      "priority": true,
+      "alternate": "https://images.openfoodfacts.org/images/products/480/777/027/4473/front_en.29.400.jpg"
+    },
+    {
+      "id": "ece1914b-5866-40b1-a466-5f10d3007d79",
+      "name": "Lucky Me! Itnok Chicken with Egg Instant Mami 50g",
+      "barcode": "4807770270116",
+      "pack": "50g",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcStXy1PRX9P0SdeJYAPbFdzhV_z5AdpNvjknkSIMAcGZg&s=10",
+      "legacyLock": true,
+      "priority": false,
+      "alternate": null
+    },
+    {
+      "id": "9aa4321d-f28b-4168-8d90-f703632a94cf",
+      "name": "magic sarap 8g",
+      "barcode": "48025522",
+      "pack": "8g",
+      "source": "https://images.openfoodfacts.org/images/products/000/004/802/5522/front_en.56.400.jpg",
+      "legacyLock": false,
+      "priority": true,
+      "alternate": "https://images.openfoodfacts.org/images/products/000/004/802/5522/front_en.56.400.jpg"
+    },
+    {
+      "id": "9d07034e-6c8c-4af4-bec6-439d325adf86",
+      "name": "Master Chef Condensada",
+      "barcode": "4806510850199",
+      "pack": "390g",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQrW1v758BwiaPbVD23T41e3DR3VHy4RSsp1RjTTJjeuQ&s=10",
+      "legacyLock": false,
+      "priority": true,
+      "alternate": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQrW1v758BwiaPbVD23T41e3DR3VHy4RSsp1RjTTJjeuQ&s=10"
+    },
+    {
+      "id": "7e7c33d4-846a-4f7f-8a14-02109274fd58",
+      "name": "Mega Sardines",
+      "barcode": "4806504719617",
+      "pack": "Bundle 5pcs",
+      "source": "https://ever.ph/cdn/shop/files/100000074767-Mega-Sardines-in-Tomato-Sauce-5x155g-SAVE-210317.jpg?v=1616743581",
+      "legacyLock": false,
+      "priority": true,
+      "alternate": "https://ever.ph/cdn/shop/files/100000074767-Mega-Sardines-in-Tomato-Sauce-5x155g-SAVE-210317.jpg?v=1616743581"
+    },
+    {
+      "id": "a4fc3079-40e5-42b8-9af3-b1e3ea92e28c",
+      "name": "Mi Sedaap",
+      "barcode": "8998866200301",
+      "pack": "90g",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ3eLREkBdGdYoIQSpbY2y1tJc3lkoe30qQbnaYM1Qi1w&s=10",
+      "legacyLock": true,
+      "priority": false,
+      "alternate": null
+    },
+    {
+      "id": "f18145e1-b6b2-4136-835e-5e627e95a7ec",
+      "name": "Mi Sedaap Pack",
+      "barcode": "8998866606202",
+      "pack": "90g x 5",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTvMBrKK6Gf6uCVeIO8IpMRbncGbCOug9_MWDztILSNmw&s=10",
+      "legacyLock": true,
+      "priority": false,
+      "alternate": null
+    },
+    {
+      "id": "63e00fc9-b9cf-42f7-9e66-ff8f0924831d",
+      "name": "Modern",
+      "barcode": "8997218460158",
+      "pack": "20s",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTb2Uzmz3kb68GINDHAqDk8olzEuJ7IRK3OzoXbayhMKQ&s=10",
+      "legacyLock": false,
+      "priority": false,
+      "alternate": null
+    },
+    {
+      "id": "90c4c044-b7af-4be2-9d2e-5fd7a8048a19",
+      "name": "Mountain dew",
+      "barcode": "4803925130328",
+      "pack": "290ml",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTNmC_GffaGIjbnivIRc09zUUwnPLIO6DnViM0ykINsAg&s=10",
+      "legacyLock": true,
+      "priority": false,
+      "alternate": null
+    },
+    {
+      "id": "604a9b0f-de7b-4506-851a-b5f01622f694",
+      "name": "Nam Nam All in one Seasoning Granules",
+      "barcode": "4807770273247",
+      "pack": "4 g",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRLHqC64UzAx7EZPVR-qjdu1S9WPa2kmw0KsC69wpGaFA&s=10",
+      "legacyLock": false,
+      "priority": true,
+      "alternate": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRLHqC64UzAx7EZPVR-qjdu1S9WPa2kmw0KsC69wpGaFA&s=10"
+    },
+    {
+      "id": "a527f2fb-7518-4a91-b3ca-2fdf1120c134",
+      "name": "Nature Spring Distilled Drinking Water 10Liters",
+      "barcode": "4800049720244",
+      "pack": "10L",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSe995lKeN_pZu9UVRuVJGp8v2Ljj4AuZsvkhj0aJ97oA&s=10",
+      "legacyLock": true,
+      "priority": false,
+      "alternate": null
+    },
+    {
+      "id": "fde99841-4ac3-4296-afb2-5923f23f8f05",
+      "name": "Neneng Durian",
+      "barcode": "4809011573031",
+      "pack": "260g",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQC8tG0x1P0mTugDwmZKkQcAqFThUIuB42ukf-d1WpQ1A&s=10",
+      "legacyLock": true,
+      "priority": false,
+      "alternate": null
+    },
+    {
+      "id": "0dc94676-a523-4900-9c5f-7863824f4327",
+      "name": "Nescafe Classic",
+      "barcode": "4800361393683",
+      "pack": "80g",
+      "source": "https://cdn.store-assets.com/s/377840/i/56660551.jpeg",
+      "legacyLock": false,
+      "priority": false,
+      "alternate": null
+    },
+    {
+      "id": "ee3c0f0c-710b-48f6-b4ca-bfd2b44cc8a9",
+      "name": "Nescafe stick pack",
+      "barcode": "4800361388252",
+      "pack": "91.2g",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTcjTLb2zZzkVGmD81Ua6pY4xdB3sxE2Ya9U6UZYnhSDA&s=10",
+      "legacyLock": true,
+      "priority": false,
+      "alternate": null
+    },
+    {
+      "id": "c52df30e-b00f-4239-bf98-77962a5aea67",
+      "name": "nescafe twin (b) creamy white 40g",
+      "barcode": "4800361416726",
+      "pack": "25g",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSFJYCDQPCZO9nkeypoCcQUQr_uK64FnmGI8EoQPNFVNg&s=10",
+      "legacyLock": true,
+      "priority": false,
+      "alternate": null
+    },
+    {
+      "id": "908e9240-56cc-4964-b28c-0f517b674322",
+      "name": "nescafe twin (r) 40g original",
+      "barcode": "4800361415347",
+      "pack": "220 g",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRuRrCknYN6q4p1yRaZV-PTGLTQpngxZlcbYjY-QShnTw&s=10",
+      "legacyLock": true,
+      "priority": false,
+      "alternate": null
+    },
+    {
+      "id": "f0a246a0-df2f-4066-9f1e-76d6649a045f",
+      "name": "nestle all purpose cream 250ml",
+      "barcode": "4800361061322",
+      "pack": "250mL",
+      "source": "https://store.iloilosupermart.com/wp-content/uploads/2020/05/nestle-cream.jpg",
+      "legacyLock": false,
+      "priority": true,
+      "alternate": "https://store.iloilosupermart.com/wp-content/uploads/2020/05/nestle-cream.jpg"
+    },
+    {
+      "id": "a870775e-7b9c-485d-a936-a924eb403d87",
+      "name": "Nestlé CERELAC Rice and Soya",
+      "barcode": "9556001132499",
+      "pack": "120 g",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQaANJW1xR3aiNJy2rTx2hdzCM9o2KMef8aMvNQYy3MRw&s=10",
+      "legacyLock": false,
+      "priority": false,
+      "alternate": null
+    },
+    {
+      "id": "5fad954a-d3a0-4d4f-b855-c4ef3019871a",
+      "name": "nova (r) 38g cheddar",
+      "barcode": "4800016663802",
+      "pack": "40 g",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSVrIZt5jgbUpOFsMfbMhw0j7j0h2MZOyIfWKxCWnIjRw&s=10",
+      "legacyLock": false,
+      "priority": false,
+      "alternate": null
+    },
+    {
+      "id": "94dc2d4b-1434-4eca-b707-4a1316b817fb",
+      "name": "perla bar (w) white 110g",
+      "barcode": "4902430178259",
+      "pack": "110g",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS7Lot5D46CMkvRFkBZXjrKOARtGvuaVmHlTbwOKNBMuA&s=10",
+      "legacyLock": true,
+      "priority": true,
+      "alternate": null
+    },
+    {
+      "id": "454e3289-a214-42b5-bb1f-93aeeba17fa1",
+      "name": "piattos (b) 45g cheese",
+      "barcode": "4800016644801",
+      "pack": "45 g",
+      "source": "https://images.openfoodfacts.org/images/products/480/001/664/4801/front_en.56.400.jpg",
+      "legacyLock": false,
+      "priority": true,
+      "alternate": "https://images.openfoodfacts.org/images/products/480/001/664/4801/front_en.56.400.jpg"
+    },
+    {
+      "id": "821e3b47-8533-4d88-9c8c-a0e51924791e",
+      "name": "Platinum Red",
+      "barcode": "736832870312",
+      "pack": "20s",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRs0SRqNMdYhNB1qX45ybc2uO5DF_2ZRTO_0bSt_rs91A&s=10",
+      "legacyLock": false,
+      "priority": false,
+      "alternate": null
+    },
+    {
+      "id": "78f7908a-720f-4158-a512-4fa084413320",
+      "name": "Quake Vanilla Thrilla Chocolate Cake With Vanilla Filling",
+      "barcode": "4800016111051",
+      "pack": null,
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRqU0yhIgQ44wFQYJwhnK6uqykUJFL6-MyIoCXoqzVSzQ&s=10",
+      "legacyLock": false,
+      "priority": true,
+      "alternate": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRqU0yhIgQ44wFQYJwhnK6uqykUJFL6-MyIoCXoqzVSzQ&s=10"
+    },
+    {
+      "id": "b401f5c8-20b3-4c9a-8399-a4373fa9b56d",
+      "name": "Quickchow instant noodles Beef Flavor",
+      "barcode": "4804888889025",
+      "pack": "55g",
+      "source": "https://images.openfoodfacts.org/images/products/480/488/888/9025/front_en.6.400.jpg",
+      "legacyLock": false,
+      "priority": true,
+      "alternate": "https://images.openfoodfacts.org/images/products/480/488/888/9025/front_en.6.400.jpg"
+    },
+    {
+      "id": "0417f69d-60e8-4fb9-a678-abff3a965b74",
+      "name": "Raisind",
+      "barcode": "4800017917003",
+      "pack": "6pcs",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQd37luVQ3DgFh91DDvt06JFrCAv5jh94tHauoMTHQ--g&s",
+      "legacyLock": false,
+      "priority": false,
+      "alternate": null
+    },
+    {
+      "id": "46c5f156-7e97-47b2-a6e6-8fac3f7bafa7",
+      "name": "REBISCO CRACKERS PLAIN",
+      "barcode": "4800092111822",
+      "pack": "330 g",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT4jq7EXuYdLlLZeRHC_6H6Ux8YcurS6BjUOJ3ZaoK3Jg&s=10",
+      "legacyLock": true,
+      "priority": false,
+      "alternate": null
+    },
+    {
+      "id": "b5376cc1-4d9a-4f0f-9eea-f85a831dd7bd",
+      "name": "Roger's Tru-Mayo All Purpose Dressing",
+      "barcode": "4800473001124",
+      "pack": "1.8 liters",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT1UcuRvZuzlQdUOfA37NZPDj7eIXYE6SzmFTCgds0OZw&s",
+      "legacyLock": false,
+      "priority": true,
+      "alternate": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT1UcuRvZuzlQdUOfA37NZPDj7eIXYE6SzmFTCgds0OZw&s"
+    },
+    {
+      "id": "d229bdc8-cb61-43c9-8827-f297c5b2ac96",
+      "name": "Roger's Tru-Mayo All Purpose Dressing 3.5L",
+      "barcode": "4800473001117",
+      "pack": "3.5 L",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTjNsqTKuOx0GBoNXjp7Tzo7FlkZ7gNYqchH7ISZtXc8Q&s=10",
+      "legacyLock": true,
+      "priority": false,
+      "alternate": null
+    },
+    {
+      "id": "f013c794-6d4a-4f7e-bd59-7ab4ec16a7a1",
+      "name": "Royal Orange Mini In Can 180mL",
+      "barcode": null,
+      "pack": "180mL",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTeJTnBaOQ0XOcidfJXH51fEdAR9M94YblravTsQ2CeuA&s=10",
+      "legacyLock": false,
+      "priority": true,
+      "alternate": "https://sukigrocer.com/cdn/shop/files/S9ee6f39a45214b08a53e8721b034a8bbz.jpg?v=1726033462"
+    },
+    {
+      "id": "5099711b-f029-4353-bfa1-91e49ebc6994",
+      "name": "Royal Swakto",
+      "barcode": "4801981127207",
+      "pack": "190ml",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSL6gbggw1GMVL4Z8CTbzo1vU3feOa4UmvahUhSNU1agQ&s=10",
+      "legacyLock": true,
+      "priority": false,
+      "alternate": null
+    },
+    {
+      "id": "420d94c0-e9cb-49ad-85b3-ecb2d0da9d91",
+      "name": "Royal Tru Orange Mismo",
+      "barcode": "4801981118571",
+      "pack": "290ml",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRU6BWtNeUE0DcsIxlPtoJkHzJsIykcnLT4pI8lfEqZmg&s=10",
+      "legacyLock": true,
+      "priority": false,
+      "alternate": null
+    },
+    {
+      "id": "a35e98b1-3f05-4e42-aca6-2a8fde94c5ec",
+      "name": "San Marino Original",
+      "barcode": "78403178",
+      "pack": "20s",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSjfrUq7SzjjtCfHVtEIUWxR_jfAKpbZccbwkKw8I9nSg&s=10",
+      "legacyLock": false,
+      "priority": false,
+      "alternate": null
+    },
+    {
+      "id": "87fc72d5-8b8f-4f18-88aa-5d072d9780ab",
+      "name": "San Mig Coffee Sugar Free Original 3 in 1 Coffee Mix",
+      "barcode": "4806513740282",
+      "pack": "7 g",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRG_UbI-9V2i9SQC7u3TnqlAT-jp3VF2M8vLj6eX5anaw&s=10",
+      "legacyLock": true,
+      "priority": false,
+      "alternate": null
+    },
+    {
+      "id": "5c148bd6-854f-4588-ba95-086dfd145c7c",
+      "name": "San mig super coffee",
+      "barcode": "4806513740855",
+      "pack": "140g",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQA-NeDNJv5gwa5jearbOVLLFyh0JxpUdgyZt3hAUFpeQ&s=10",
+      "legacyLock": false,
+      "priority": true,
+      "alternate": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQA-NeDNJv5gwa5jearbOVLLFyh0JxpUdgyZt3hAUFpeQ&s=10"
+    },
+    {
+      "id": "8a6fa6ba-675e-4444-9442-6a1289ffb62a",
+      "name": "Selecta Birthday 3-in-1 Ice Cream",
+      "barcode": null,
+      "pack": "1L",
+      "source": "https://assets.unileversolutions.com/v1/131338783.png",
+      "legacyLock": false,
+      "priority": false,
+      "alternate": null
+    },
+    {
+      "id": "16ea123f-94ed-4433-b4b4-f13fd7795353",
+      "name": "Selecta Birthday Espesyal Choco Berry Fudge Ice Cream",
+      "barcode": "4800086050748",
+      "pack": "1.25l",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS6utvHJQY-IU2N8rMhfSK_aAO1coCFY010VqjfhGk2sw&s=10",
+      "legacyLock": false,
+      "priority": true,
+      "alternate": null
+    },
+    {
+      "id": "546dbcfd-e01a-4903-9403-af9d62dc1b71",
+      "name": "Selecta Creamdae Hapi Pack Chocolate Flavored Ice Cream 400mL",
+      "barcode": "4800086044372",
+      "pack": "400ml",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQYHKzPkfYKVoKvahSIvfTiTblQI14CNMdUdKemFb7Yxw&s=10",
+      "legacyLock": true,
+      "priority": false,
+      "alternate": null
+    },
+    {
+      "id": "fd91f849-66e5-4c7f-9e8b-c5d0be69e633",
+      "name": "Silver Swan Sukang Puti Budget Pack Refill 100mL",
+      "barcode": "4800344004964",
+      "pack": "100mL",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ6e7EKVFSUdyR3SqyIzX1Mqnx7U1JI_7vRRHcVSgJhXg&s",
+      "legacyLock": true,
+      "priority": false,
+      "alternate": null
+    },
+    {
+      "id": "bbf335a8-1316-48fe-a6c1-b4fc93074a24",
+      "name": "Sister Panty Liner Violet (155mn) Pack of 20+2",
+      "barcode": "4806506318917",
+      "pack": "20+1",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSnD7mSea8LBSt9IHatv0bcJdckc5NNBSYxm3QmKMZmug&s=10",
+      "legacyLock": false,
+      "priority": false,
+      "alternate": null
+    },
+    {
+      "id": "e0176f6c-c616-42bd-9ae5-037e4c203acb",
+      "name": "Smart Dishwashing Paste Kalamansi 200g",
+      "barcode": "4800045310241",
+      "pack": "200g",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR5ThRRxavbdiNikAt77aBs9QKI9zitbpaah2kZEk6f5Q&s=10",
+      "legacyLock": true,
+      "priority": false,
+      "alternate": null
+    },
+    {
+      "id": "97dec1ba-3d2b-48b7-a1d3-2f97913311c2",
+      "name": "Smart Dishwashing Paste Kalamansi 400g",
+      "barcode": "4800045310272",
+      "pack": "400g",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT87nsIB9YdiA3FLb2yKqhvHMAMHy1dXSE74ndxwM7yXA&s=10",
+      "legacyLock": true,
+      "priority": false,
+      "alternate": null
+    },
+    {
+      "id": "34b6212a-7573-4165-9baa-9fbd428b100e",
+      "name": "Smart Dishwashing Paste Lemon 200g",
+      "barcode": "4800045310173",
+      "pack": "200g",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQEYf2rRgRTphcwaudaQMd_RrRsvXIOjQsI2ixjrVkJ3Q&s=10",
+      "legacyLock": true,
+      "priority": false,
+      "alternate": null
+    },
+    {
+      "id": "76f1defd-172b-46fa-bfed-d9ad48a31ae4",
+      "name": "Sorbetes Choco time ice cream",
+      "barcode": "8885013132267",
+      "pack": "100ml",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQe5xroNbz3s7LDNVOsC-r1qPBa5k6ha8JG1KFzTtG2uQ&s=10",
+      "legacyLock": false,
+      "priority": false,
+      "alternate": null
+    },
+    {
+      "id": "7291e505-2c91-46ed-99d6-5471237c6e0c",
+      "name": "Sprite Mini In Can 180mL",
+      "barcode": null,
+      "pack": "180mL",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQaHvcGhzqHIU4doIQpZOnOZDbT2P6RjX80-bDeu6qsgA&s=10",
+      "legacyLock": false,
+      "priority": true,
+      "alternate": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQaHvcGhzqHIU4doIQpZOnOZDbT2P6RjX80-bDeu6qsgA&s=10"
+    },
+    {
+      "id": "4705ef35-4b8a-4ebc-9712-0186adf79006",
+      "name": "Sprite Swakto",
+      "barcode": "4801981127191",
+      "pack": "195ml",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQFM57_IFOUCMaJgJZCty-ekudChkUAuwHMoyBkKH4CLw&s=10",
+      "legacyLock": false,
+      "priority": false,
+      "alternate": null
+    },
+    {
+      "id": "690b7d17-5b79-4fb8-8440-2bb009af1d17",
+      "name": "Squid Balls",
+      "barcode": "4806518440101",
+      "pack": "500g",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTcE62bqvnJz-XBQO1Qelzyc41IfPMkBEFVcRGxJzI1TQ&s=10",
+      "legacyLock": false,
+      "priority": false,
+      "alternate": null
+    },
+    {
+      "id": "370fb33c-cebb-424a-8453-220df11e570d",
+      "name": "ss Soy Sauce",
+      "barcode": "4800344001963",
+      "pack": "100ml",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTl84dUvlLgmcY8v49YB2Rw9UJFGPSYNUIKA_dkWhnccw&s=10",
+      "legacyLock": true,
+      "priority": true,
+      "alternate": null
+    },
+    {
+      "id": "95fab13a-b309-41ec-a159-b3027ee2da2a",
+      "name": "ss sukang puti 200ml",
+      "barcode": "4800344004940",
+      "pack": "200ml",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRxAtC4QmSrQXJDvA_q37gTgVgmiT9AI_OtuQyR_J3DHw&s=10",
+      "legacyLock": true,
+      "priority": false,
+      "alternate": null
+    },
+    {
+      "id": "a549ffbf-d586-42e9-895d-1ec26006b266",
+      "name": "SURF BAR BLOSSOM FRESH 360G",
+      "barcode": "4800888136688",
+      "pack": "360g",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRVvGdj482Bq_vSNjbJS0UVlJf3LYQHBfmi33BqcF2bhg&s=10",
+      "legacyLock": false,
+      "priority": true,
+      "alternate": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRVvGdj482Bq_vSNjbJS0UVlJf3LYQHBfmi33BqcF2bhg&s=10"
+    },
+    {
+      "id": "3ba7042b-760c-42fc-a79d-9ac6123b5f52",
+      "name": "Vanilla Nut Chunky Cup",
+      "barcode": "8885013132458",
+      "pack": null,
+      "source": "https://down-vn.img.susercontent.com/file/vn-11134207-820l4-mhgj42bvwrurdf",
+      "legacyLock": false,
+      "priority": false,
+      "alternate": null
+    },
+    {
+      "id": "dda97531-4d72-41b8-9750-636a19e5f2c9",
+      "name": "Vanillah bery Sundae",
+      "barcode": "8885013132304",
+      "pack": "110ml",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRPYpzf_kV6losHwI4lDGe2ooNuvmPLYUmhEJ0BM39oZw&s=10",
+      "legacyLock": false,
+      "priority": true,
+      "alternate": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRPYpzf_kV6losHwI4lDGe2ooNuvmPLYUmhEJ0BM39oZw&s=10"
+    },
+    {
+      "id": "e06836ae-d7c5-421b-8512-717e92d454db",
+      "name": "Vitamilk Double Choco Shake Soy Milk Drink",
+      "barcode": "8851028002505",
+      "pack": "1.02 - 1.79",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR1slZHskYtQY3D0PbC6RqOaojLE3mClVrb2rV0IbBGMA&s=10",
+      "legacyLock": false,
+      "priority": false,
+      "alternate": null
+    },
+    {
+      "id": "40398a9b-39e1-4070-b88e-84442bc4e157",
+      "name": "Vitamilk Soy Milk To Go Formula Original Size 300 ML.",
+      "barcode": "8851028140047",
+      "pack": "300 ml",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSbZ2dvXKf6RnoNRKdIhjB-WxHPXP0AlVNg6i0ym7f4TA&s",
+      "legacyLock": false,
+      "priority": true,
+      "alternate": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSbZ2dvXKf6RnoNRKdIhjB-WxHPXP0AlVNg6i0ym7f4TA&s"
+    },
+    {
+      "id": "956cbe3f-bb5f-4a84-b102-226419b89f5a",
+      "name": "Wilkins Distilled Water 7L",
+      "barcode": "4801981164714",
+      "pack": "7 liters",
+      "source": "https://cdn.store-assets.com/s/377840/i/17110324.jpeg",
+      "legacyLock": false,
+      "priority": true,
+      "alternate": "https://cdn.store-assets.com/s/377840/i/17110324.jpeg"
+    },
+    {
+      "id": "d947916a-1715-413a-b31f-b1df0382ddfe",
+      "name": "Yakult",
+      "barcode": "0054028367911",
+      "pack": "5 x 80 ml",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQV5RxIfa4c5CyQbvFNsBIRK8VkwOoNV1tloLq-bFHvjw&s=10",
+      "legacyLock": true,
+      "priority": false,
+      "alternate": null
+    },
+    {
+      "id": "56130c18-1d4d-4428-89f3-9bc3fb78306b",
+      "name": "Young Master",
+      "barcode": "4806527670001",
+      "pack": "5Kg",
+      "source": "https://png.pngtree.com/png-clipart/20250216/original/pngtree-cartoon-rice-sack-with-wooden-scoop-and-spilled-png-image_20455308.png",
+      "legacyLock": true,
+      "priority": false,
+      "alternate": null
+    },
+    {
+      "id": "e66dad2e-ddfa-44dc-bff4-2c697d2f9fd8",
+      "name": "Young Master",
+      "barcode": "4806527670018",
+      "pack": "10kg",
+      "source": "https://png.pngtree.com/png-clipart/20250216/original/pngtree-cartoon-rice-sack-with-wooden-scoop-and-spilled-png-image_20455308.png",
+      "legacyLock": true,
+      "priority": false,
+      "alternate": null
+    },
+    {
+      "id": "a68a3f3f-6372-4751-91d7-feb715f2926e",
+      "name": "Young Master",
+      "barcode": "4806527670025",
+      "pack": "25kg",
+      "source": "https://png.pngtree.com/png-clipart/20250216/original/pngtree-cartoon-rice-sack-with-wooden-scoop-and-spilled-png-image_20455308.png",
+      "legacyLock": true,
+      "priority": false,
+      "alternate": null
+    },
+    {
+      "id": "dfa8e464-6588-461d-93d9-dd8993e24fec",
+      "name": "ZONROX BLEACH ORIGINAL 100ML",
+      "barcode": "4800047840043",
+      "pack": "100ml",
+      "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTUci7YFAgLbdvs5P5LC-Qi_xMexjcR7VkddoBBcYpECw&s=10",
+      "legacyLock": true,
+      "priority": false,
+      "alternate": null
+    }
+  ]
+}
