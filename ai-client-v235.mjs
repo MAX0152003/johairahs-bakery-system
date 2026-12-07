@@ -24,9 +24,9 @@ const queue=createClientQueue();
 export const clearAIClient=queue.clear,aiClientMetrics=queue.metrics;
 export async function requestAI(db,uid,payload,current=()=>true){
  if(!uid||!current()||typeof navigator==='undefined'||!navigator.onLine||navigator.connection?.saveData)return null;
- const task=payload.task||'query',group=task==='status'?'diagnostics':task==='query'?'query':'gemini',probe=['health','status'].includes(task),cacheable=!['health','status','photo'].includes(task);
+ const task=payload.task||'query',group=task==='status'?'diagnostics':task==='query'?'query':'gemini',probe=['health','status'].includes(task),cacheable=!['health','status','photo','image_quality'].includes(task);
  // No raw image in cache keys; each photo is deliberately distinct.
- const key=uid+':'+(task==='photo'?('photo:'+String(payload.nonce||crypto.randomUUID())):JSON.stringify(payload)),body={...payload};delete body.nonce;
+ const key=uid+':'+(['photo','image_quality'].includes(task)?(task+':'+String(payload.nonce||crypto.randomUUID())):JSON.stringify(payload)),body={...payload};delete body.nonce;
  return queue.run(key,async()=>{try{const session=(await db.auth.getSession()).data.session;if(!session?.access_token||session.user?.id!==uid||!current())return null;
  const response=await fetch('/api/free-product-ai',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify(body),signal:AbortSignal.timeout(15000)});return await response.json()
  }catch{return null}},{current,priority:probe?4:['photo','query'].includes(task)?3:task==='rank'?2:1,cacheable,group,probe,task});
