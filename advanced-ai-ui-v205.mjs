@@ -136,6 +136,18 @@ export async function automaticCatalogImage(file,identity){
  const advanced=await modelJob('birefnet|'+key,{engine:'birefnet',file,candidates:[],automatic:true});return advanced?.blob||null;
 }
 
+// Catalog repair is display-only. The source remains unchanged; callers must
+// independently validate the final pixels and the actual package identity.
+export async function repairCatalogNeural(file,identity,current=()=>true){
+ if(!validImage(file)||!current()||!deviceAllows('segment')||document.hidden)return null;
+ const key=String(identity||photoKey(file)).slice(0,1200);
+ const first=await modelJob('catalog-repair-u2net|'+key,{engine:'segment',file,candidates:[],automatic:true});
+ if(!current())return null;if(first?.blob)return {blob:first.blob,engine:'U2-Net'};
+ if((navigator.deviceMemory||0)<8||!navigator.onLine||/iPhone|iPad|Android/i.test(navigator.userAgent||''))return null;
+ try{const s=await navigator.storage?.estimate?.();if(!s||s.quota-s.usage<700000000)return null}catch{return null}
+ const second=await modelJob('catalog-repair-birefnet|'+key,{engine:'birefnet',file,candidates:[],automatic:true});
+ return current()&&second?.blob?{blob:second.blob,engine:'BiRefNet'}:null;
+}
 export function clearAIWork(){clearPhotoFingerprints();active?.cancel?.();attempted.clear();jobs.clear();}
 export function aiHealthMarkup(){
  let stats={};try{stats=JSON.parse(localStorage.getItem('jhb-ai-health-v206')||'{}')||{}}catch{}
