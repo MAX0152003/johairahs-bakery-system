@@ -25,7 +25,7 @@ test('Approved barcode scans are not submitted or displayed as pending',()=>{
  const app=read('app.js'),scans=read('saved-barcode-scans.js');
  assert.ok(app.includes('isApprovedBarcode:code=>state.products.some'));
  assert.ok(scans.includes('if (!id || !code || approvedKey(barcode)) return'));assert.match(scans,/const approvedKey=code=>isApprovedBarcode\(code\)\|\|resolvedKeys\.has/);
- assert.ok(scans.includes('approvedScanMatch(row,catalogProducts())'));
+ assert.match(scans,/const approved = row => row\?\.status==='catalog'\|\|isApprovedBarcode\(row\?\.barcode\)/);assert.match(scans,/approvedScanMatch\(\{barcode:candidate\?\.code,candidates:\[candidate\]\},catalogProducts\(\)\)/);
  assert.ok(scans.includes('rows=rows.filter(row=>!approved(row))'));
  assert.ok(scans.includes(".neq('status','catalog')"));
  assert.ok(scans.includes('function clearApproved()'));

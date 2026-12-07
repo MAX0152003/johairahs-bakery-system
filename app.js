@@ -62,7 +62,7 @@ import {saveEstimateDraft,listEstimateDrafts,syncEstimateDrafts} from './offline
 import {saveStockCount,listStockCounts,removeStockCount,syncStockCounts} from './stock-reconciliation-v130.mjs';
 import {bakeryJournalMarkup,bindBakeryJournal,syncBakeryRecords} from './bakery-journal-v132.mjs';
 import {postedUnitEvidence,receiptSuggestions,receiptArithmeticHints,costComparison} from './receipt-cost-assist.js?v=49';
-import {createSavedBarcodeScans, savedBarcodeKey} from './saved-barcode-scans.js?v=102';
+import {createSavedBarcodeScans, savedBarcodeKey} from './saved-barcode-scans.js?v=48400';
 import {rankBrandDirectory} from './brand-directory-v57.js';
 import {inferredCatalogPatch,needsCatalogAudit} from './catalog-smart-v61.mjs';
 import {packagingMath,interpretReceiptLine,duplicateAudit,dailyDemand,storeInsights,parseCSV,previewBulkRows,printLabelHtml} from './smart-operations-v62.mjs';

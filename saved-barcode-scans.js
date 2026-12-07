@@ -20,7 +20,7 @@ export function savedBarcodeKey(barcode) {
   return code.length === 8 ? code : code.padStart(14, '0');
 }
 
-function candidateCard(row, index) {
+function candidateCard(row, index, matched) {
   const url = safeReferenceUrl(row.source_url);
   const photo=locallySavedPhoto(row);
   const original=safeReferenceUrl(photo?.image_url||row.image_url);
@@ -33,10 +33,10 @@ function candidateCard(row, index) {
     '<small>' + escape([row.brands, row.quantity, row.code].filter(Boolean).join(' · ')) + '</small>' +
     (url ? '<a href="' + escape(url) + '" target="_blank" rel="noopener noreferrer">' + escape(row.source || 'Public source') + ' ↗</a>' : '') +
     ' <a class="saved-scan-google" href="' + escape(googleImageVerificationUrl(row)) + '" target="_blank" rel="noopener noreferrer" title="Verify with Google Images">Verify photo</a>' +
-    '</div><button type="button" class="btn light small" data-scan-option="' + index + '">Add estimate</button></li>';
+    '</div><button type="button" class="btn light small" data-scan-option="' + index + '">'+(matched?'Open approved product':'Add estimate')+'</button></li>';
 }
 
-function scanCard(scan) {
+function scanCard(scan, catalog) {
   const reviewable = ['no_match','possible','checking','queued'].includes(scan.status);
   const retryable = ['no_match','possible'].includes(scan.status);
   const candidates = Array.isArray(scan.candidates) ? scan.candidates : [];
@@ -45,7 +45,7 @@ function scanCard(scan) {
     escape(scan.status) + '">' + escape(statusLabels[scan.status] || statusLabels.queued) + '</span></div>' +
     (scan.hint ? '<small class="saved-scan-clue">' + escape(scan.hint) + '</small>' : '') +
     '<a class="saved-scan-google" href="'+escape(googleImageVerificationUrl({barcode:scan.barcode,name:scan.hint}))+'" target="_blank" rel="noopener noreferrer">Verify product on Google</a>' +
-    (candidates.length ? '<ul class="saved-candidates">' + candidates.map(candidateCard).join('') + '</ul>' : '') +
+    (candidates.length ? '<ul class="saved-candidates">' + candidates.map((candidate,index)=>candidateCard(candidate,index,Boolean(approvedScanMatch({barcode:scan.barcode,candidates:[candidate]},catalog)))).join('') + '</ul>' : '') +
     (scan.status === 'catalog' ? '<button type="button" class="btn light small" data-scan-product>Open product</button>' : '') +
     (reviewable ? '<div class="saved-scan-actions"><details><summary>Add label details</summary>' +
       '<form data-scan-hint><label>Brand, product name and size<input name="hint" maxlength="100" required placeholder="e.g. Lucky Me Pancit Canton 80 g" value="' +
@@ -170,7 +170,7 @@ export function createSavedBarcodeScans({db, account, openProduct, useReference,
     const signature = JSON.stringify(items);
     if (list.dataset.rendered === signature) return;
     list.dataset.rendered = signature;
-    list.innerHTML = items.length ? '<ol class="saved-scan-list">' + items.map(scanCard).join('') + '</ol>'
+    list.innerHTML = items.length ? '<ol class="saved-scan-list">' + items.map(scan=>scanCard(scan,catalogProducts())).join('') + '</ol>'
       : '<p class="saved-scans-empty">Scans without a catalog match will appear here.</p>';
     queueMicrotask(hydrateSavedImages);
   }
@@ -296,7 +296,7 @@ export function createSavedBarcodeScans({db, account, openProduct, useReference,
     current.className = 'saved-scans-dialog';
     current.setAttribute('aria-labelledby', 'savedScansTitle');
     current.innerHTML = '<header><div><h2 id="savedScansTitle">Saved scans</h2>' +
-      '<p>Background barcode checks for the bakery team</p></div>' +
+      '<p>Unlinked barcode scans</p></div>' +
       '<button type="button" class="btn outline small" data-close-scans autofocus>Close</button></header>' +
       '<div class="saved-scans-toolbar"><p role="status" data-saved-scan-status></p>' +
       '<button type="button" class="btn light small" data-refresh-scans>Refresh</button></div>' +

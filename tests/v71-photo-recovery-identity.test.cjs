@@ -13,7 +13,7 @@ test('Related short product names with identical sellable size are flagged for r
 });
 test('Approved scan references are excluded and no prior Photo Library is rendered',()=>{
  const scans=read('saved-barcode-scans.js'),app=read('app.js');
- assert.ok(scans.includes('approvedScanMatch(row,catalogProducts())'));
+ assert.match(scans,/const approved = row => row\?\.status==='catalog'\|\|isApprovedBarcode\(row\?\.barcode\)/);assert.match(scans,/approvedScanMatch\(\{barcode:candidate\?\.code,candidates:\[candidate\]\},catalogProducts\(\)\)/);
  assert.ok(scans.includes('function hydrateSavedImages()'));
  assert.ok(scans.includes('resolveProductPhoto('));
  assert.ok(scans.includes('googleImageVerificationUrl('));
