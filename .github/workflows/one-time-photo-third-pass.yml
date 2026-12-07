@@ -1,0 +1,24 @@
+name: One-time third-pass catalog photo recovery
+on:
+  push:
+    branches: [catalog-photo-assets-batch-20261208]
+    paths: ['scripts/one-time-catalog-third-pass.py', '.github/workflows/one-time-photo-third-pass.yml']
+permissions:
+  contents: write
+jobs:
+  repair:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install 'rembg[cpu]==2.0.67' 'Pillow==11.3.0' 'requests==2.32.4'
+      - run: python scripts/one-time-catalog-third-pass.py
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add catalog-third-pass
+          git commit -m 'Prepare third-pass product photos and visual review sheets'
+          git push origin HEAD:catalog-photo-assets-batch-20261208
