@@ -21,7 +21,7 @@ export async function supplierDraftId(user, values, file) {
   return [hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join('-');
 }
 
-export async function receiptImage(file) {
+export async function receiptImage(file,{maxSide=2400,maxPixels=3500000}={}) {
   checkReceiptSize(file);
   if (file.type === 'image/svg+xml' || !/^(?:image\/(?:jpeg|jpg|pjpeg|png|webp|avif|heic|heif|bmp|x-ms-bmp)|application\/octet-stream|)$/i.test(file.type))
     throw Error('Choose a JPEG, PNG or WebP image, or take a screenshot of the receipt.');
@@ -47,7 +47,7 @@ export async function receiptImage(file) {
     }
   }
   try {
-    const scale = Math.min(1, 2400 / Math.max(picture.width, picture.height), Math.sqrt(3500000/(picture.width*picture.height)));
+    const scale = Math.min(1, maxSide / Math.max(picture.width, picture.height), Math.sqrt(maxPixels/(picture.width*picture.height)));
     const canvas = document.createElement('canvas');
     canvas.width = Math.max(1, Math.round(picture.width * scale));
     canvas.height = Math.max(1, Math.round(picture.height * scale));
