@@ -32,7 +32,7 @@ import {imageHealth,validCutoutBlob,railProducts,bindCatalogRails,clearRailPosit
 import {catalogSearchScore,stockInsights} from './business-intelligence-v168.mjs';
 import {gcashOverviewMarkup,mountGCashOverview} from './gcash-overview-v106.mjs?v=150';
 import {workspaceFor,pagesFor,homeFor,operationCounts} from './workspace-v104.mjs?v=105';
-import {gcashPage,mountGCash,captureUnverifiedDraft,restoreUnverifiedDraft} from './gcash-v103.js?v=283';
+import {gcashPage,mountGCash,captureUnverifiedDraft,restoreUnverifiedDraft} from './gcash-v103.js?v=284';
 import {checkReceiptSize,receiptImage,receiptReader,supplierDraftId,enhancedReceiptText,warmReceiptReader,captureReceipt} from './receipt-media-v126.mjs?v=283';
 import {primeReceiptOCR,setReceiptScope} from './ocr-pool-v283.mjs';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.90.1';
@@ -487,7 +487,7 @@ function shell(body){
  const mobile=isOwner?(isAdmin?quick('admin','Admin')+quick('lookup','Lookup')+quick('products','Products')+quick('gcash','GCash')+more:quick('dashboard','Owner')+quick('sales','Sales')+quick('pricing','Prices')+quick('gcash','GCash')+more):
  quick('lookup','Lookup')+quick('catalog','Catalog')+quick('checkout','Cashier')+quick('gcash','GCash')+quick('profile','Profile');
  const desc={gcash:'Verify incoming transactions',smart:'Smart analyses and safe operational tools',catalog:'Browse all approved products',dashboard:'Your store at a glance',lookup:'Instant, Owner-approved selling prices',checkout:'Record purchases and payments',products:'Manage your product catalog',receipts:'Record and verify supplier purchases',pricing:'Review selling prices and margins',inventory:'Keep stock accurate',suppliers:'Your supplier directory',compare:'Compare historical item costs',sales:'Sales, costs, and gross profit',team:'Invite and manage Staff',transactions:'Your completed transactions',profile:'Update your photo, bio and personal details'};
- return `<div class="shell shell-v3 jhb-ui" data-workspace="${html(mode)}" data-screen="${html(state.page)}"><aside class="sidebar ${state.mobileNavOpen?'is-open':''}" id="mainSidebar"><div class="brand"><span class="brand-icon">${uiIcon('bakery')}</span><div><b>Johairah's</b><small>BAKERY & MINI STORE</small></div><button type="button" class="close-sidebar" id="closeMobileMenu" aria-label="Close menu">${uiIcon('close')}</button></div>${isOwner?`<div class="workspace-sidebar-switch">${workspaceSwitch()}</div>`:''}<nav class="nav" aria-label="Main navigation">${items}</nav><div class="sidefoot"><button type="button" data-page="profile" class="user-avatar account-avatar" aria-label="My profile">${avatarMarkup()}</button><div><b>${html(state.profile?.full_name||state.user?.email)}</b><span>${isOwner?(isAdmin?'Admin workspace':'Owner'):'Staff member'}</span></div><button type="button" class="logoutbtn" title="Sign out" aria-label="Sign out">${uiIcon('logout')}</button></div></aside><button class="sidebar-scrim ${state.mobileNavOpen?'visible':''}" id="closeMenuScrim" aria-label="Close menu"></button><main class="content" id="mainContent" tabindex="-1"><a class="jhb-skip-v260" href="#mainContent">Skip to main content</a><header class="topbar"><div class="top-title"><h1>${html(title[state.page]||'Johairah\'s')}</h1></div><div class="top-actions">${isOwner?workspaceSwitch():''}${state.offline?'<span class="role-pill offline-pill">Offline</span>':`<span class="role-pill">${isOwner?(isAdmin?'Admin':'Owner'):'Staff'}</span>`}<button type="button" data-page="profile" class="top-profile" title="Edit profile" aria-label="Open profile"><span class="top-profile-frame">${avatarMarkup()}</span></button></div></header>${offlineReadinessMarkup()}${body}<footer class="app-footer">${state.offline?'Offline · local data':"Johairah’s Bakery · V280.3"}</footer></main><nav class="bottom-nav" aria-label="Quick navigation">${mobile}</nav></div><div id="toast" role="status" aria-live="polite"></div>`;
+ return `<div class="shell shell-v3 jhb-ui" data-workspace="${html(mode)}" data-screen="${html(state.page)}"><aside class="sidebar ${state.mobileNavOpen?'is-open':''}" id="mainSidebar"><div class="brand"><span class="brand-icon">${uiIcon('bakery')}</span><div><b>Johairah's</b><small>BAKERY & MINI STORE</small></div><button type="button" class="close-sidebar" id="closeMobileMenu" aria-label="Close menu">${uiIcon('close')}</button></div>${isOwner?`<div class="workspace-sidebar-switch">${workspaceSwitch()}</div>`:''}<nav class="nav" aria-label="Main navigation">${items}</nav><div class="sidefoot"><button type="button" data-page="profile" class="user-avatar account-avatar" aria-label="My profile">${avatarMarkup()}</button><div><b>${html(state.profile?.full_name||state.user?.email)}</b><span>${isOwner?(isAdmin?'Admin workspace':'Owner'):'Staff member'}</span></div><button type="button" class="logoutbtn" title="Sign out" aria-label="Sign out">${uiIcon('logout')}</button></div></aside><button class="sidebar-scrim ${state.mobileNavOpen?'visible':''}" id="closeMenuScrim" aria-label="Close menu"></button><main class="content" id="mainContent" tabindex="-1"><a class="jhb-skip-v260" href="#mainContent">Skip to main content</a><header class="topbar"><div class="top-title"><h1>${html(title[state.page]||'Johairah\'s')}</h1></div><div class="top-actions">${isOwner?workspaceSwitch():''}${state.offline?'<span class="role-pill offline-pill">Offline</span>':`<span class="role-pill">${isOwner?(isAdmin?'Admin':'Owner'):'Staff'}</span>`}<button type="button" data-page="profile" class="top-profile" title="Edit profile" aria-label="Open profile"><span class="top-profile-frame">${avatarMarkup()}</span></button></div></header>${offlineReadinessMarkup()}${body}<footer class="app-footer">${state.offline?'Offline · local data':"Johairah’s Bakery · V280.4"}</footer></main><nav class="bottom-nav" aria-label="Quick navigation">${mobile}</nav></div><div id="toast" role="status" aria-live="polite"></div>`;
 }
 const empty=(heading,subtitle)=>`<div class="empty"><b>${html(heading)}</b>${html(subtitle)}</div>`;
 function productBy(id){return state.products.find(p=>p.id===id)}
@@ -546,7 +546,7 @@ function productTable(){
  const groups=groupCatalog(products,state.search,state.ownerCatalogCategory);
  if(!groups.length)return empty('No matching products','Choose a different category or search.');
  const shown=railProducts(groups);
- return `<div class="catalog-owner-groups compact-owner-catalog jhb-catalog-${ownerCatalogLayout}">${shown.map(g=>`<section class="catalog-owner-group"><div class="catalog-rail-heading"><h3>${html(g.category)} <small>${g.products.length} products</small></h3>${catalogRailControls()}</div><div class="owner-product-grid" tabindex="0" role="region" aria-label="${html(g.category)} products" data-catalog-rail="owner:${html(g.category)}">${g.shown.map(p=>`<article class="owner-product-tile"><div class="owner-product-photo">${photo(p,'small')}</div><div class="owner-product-info"><div class="owner-product-heading"><strong>${html(p.name)}</strong><b class="owner-product-price">${peso(p.selling_price)}</b></div><small>${html([p.brand&&p.brand.toLowerCase()!==p.name.toLowerCase()?p.brand:'',p.pack_size||p.unit].filter(Boolean).join(' · '))}</small><span class="owner-product-sku">${html(p.sku)}${p.barcode?' · '+html(p.barcode):''}</span></div><div class="owner-product-actions"><button type="button" class="btn outline small product-manage-btn" data-editproduct="${html(p.id)}" title="Manage product details" aria-label="Manage ${html(p.name)}">${uiIcon('edit')}<span>Manage</span></button><button type="button" class="btn light small product-delete-btn" data-archiveproduct="${html(p.id)}" title="Archive this product" aria-label="Archive ${html(p.name)}">${uiIcon('archive')}</button></div></article>`).join('')}</div></section>`).join('')}</div>`;
+ return `<div class="catalog-owner-groups compact-owner-catalog jhb-catalog-${ownerCatalogLayout}">${shown.map(g=>`<section class="catalog-owner-group"><div class="catalog-rail-heading"><h3>${html(g.category)} <small>${g.products.length} products</small></h3>${catalogRailControls()}</div><div class="owner-product-grid" tabindex="0" role="region" aria-label="${html(g.category)} products" data-catalog-rail="owner:${html(g.category)}">${g.shown.map(p=>`<article class="owner-product-tile jhb-owner-tile-v284"><div class="owner-product-photo">${photo(p,'small')}</div><div class="owner-product-info"><div class="owner-product-heading"><strong title="${html(p.name)}">${html(p.name)}</strong><b class="owner-product-price">${peso(p.selling_price)}</b></div><small>${html([p.brand&&p.brand.toLowerCase()!==p.name.toLowerCase()?p.brand:'',p.pack_size||p.unit].filter(Boolean).join(' · '))}</small><span class="owner-product-sku" title="${html([p.sku,p.barcode].filter(Boolean).join(' · '))}">${html(p.sku)}${p.barcode?' · '+html(p.barcode):''}</span></div><div class="owner-product-actions"><button type="button" class="btn outline small product-manage-btn" data-editproduct="${html(p.id)}" title="Manage product details" aria-label="Manage ${html(p.name)}">${uiIcon('edit')}<span>Manage</span></button><button type="button" class="btn light small product-delete-btn" data-archiveproduct="${html(p.id)}" title="Archive this product" aria-label="Archive ${html(p.name)}">${uiIcon('archive')}</button></div></article>`).join('')}</div></section>`).join('')}</div>`;
 }
 function catalogPage(){
  const all=bestCatalogDisplay(state.products).filter(p=>p.active!==false);
@@ -2828,12 +2828,12 @@ function scanCamera(event){
  if(state.scanning)return;
  const opener=event?.currentTarget||document.activeElement;
  const lookupMode=state.page==='lookup';
- const modal=document.createElement('div');modal.className='modalcover scan-cover scan-studio-v283';modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-labelledby','scannerTitle');
- modal.innerHTML=`<div class="modal camera-modal"><div class="sectiontop"><div class="scan-title-group"><h2 id="scannerTitle">Scan product</h2><span>Barcode & photo</span></div><button type="button" class="scan-icon-control" id="closeScan" aria-label="Close scanner">${uiIcon('close')}</button></div>
-  <div class="camera-stage"><video autoplay muted playsinline aria-label="Live camera preview"></video><span class="scan-camera-chip">${uiIcon('camera')} Camera</span></div>
+ const modal=document.createElement('div');modal.className='modalcover scan-cover scan-studio-v283 scan-studio-v284';modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-labelledby','scannerTitle');
+ modal.innerHTML=`<div class="modal camera-modal"><div class="sectiontop"><div class="scan-title-group"><h2 id="scannerTitle">Scan product</h2></div><button type="button" class="scan-icon-control" id="closeScan" aria-label="Close scanner">${uiIcon('close')}</button></div>
+  <div class="camera-stage"><video autoplay muted playsinline aria-label="Live camera preview"></video></div>
   <p class="camera-status" id="cameraStatus" role="status">Starting camera…</p>
-  <div class="scan-live-status"><span id="scanQualityTip" role="status" data-condition="checking">Checking camera…</span></div><div class="scan-preference">
-  ${lookupMode?`<label class="scan-auto-option"><input id="autoIdentifyLabel" type="checkbox" checked> Auto-read clear labels</label>`:''}
+  <div class="scan-live-status"><span id="scanQualityTip" data-condition="checking"></span></div><div class="scan-preference">
+  ${lookupMode?`<label class="scan-auto-option"><input id="autoIdentifyLabel" type="checkbox"> Auto photo</label>`:''}
   ${!lookupMode?`<label class="scan-auto-option"><input id="keepScanningProducts" type="checkbox" checked> Continuous scanning</label>`:''}</div>
   <div class="layout-actions scan-controls-modern"><label class="scan-icon-control scan-upload-button" title="Upload photo">${uiIcon('image')}<span>Upload</span><input type="file" id="cameraImageInput" accept="image/jpeg,image/png,image/webp" aria-label="Upload product photo"></label><button type="button" class="btn scan-shutter" id="readLabelNow" disabled aria-label="Identify product photo">${uiIcon('camera')}<span>Capture</span></button>
    <button type="button" class="scan-icon-control" id="switchCamera" disabled aria-label="Flip camera">${uiIcon('refresh')}<span>Flip</span></button><button type="button" class="scan-icon-control" id="toggleTorch" hidden aria-label="Flashlight">${uiIcon('smart')}<span>Flash</span></button></div>
@@ -2844,7 +2844,8 @@ function scanCamera(event){
  let stream,controls,decodeTimer,qualityTimer,run=0,closed=false,capturing=false,torchOn=false;
  let facing='environment',seen='',seenAt=0,reads=0,lastAccepted='',lastAcceptedAt=0;
  const updateTip=(message,condition)=>{
-  if(tip.textContent!==message)tip.textContent=message;
+  const short={dark:'Low light',glare:'Glare',moving:'',soft:'',ready:'',checking:''}[condition]??'';
+  if(tip.textContent!==short)tip.textContent=short;
   tip.dataset.condition=condition;
  };
  function stop(){
@@ -2924,7 +2925,7 @@ function scanCamera(event){
    if(!navigator.mediaDevices?.getUserMedia)throw Error('Camera not supported');
    const nextStream=await acquireCamera({mode:'product',facing,current:active});
    if(!nextStream||!active()){releaseCamera(nextStream);return;}
-   stream=nextStream;video.srcObject=stream;await video.play();
+   stream=nextStream;video.srcObject=stream;await video.play();if(video.videoWidth&&video.videoHeight)modal.querySelector('.camera-stage').style.setProperty('--camera-ratio',String(video.videoWidth/video.videoHeight));
    if(!active())return;
    torch.hidden=!stream.getVideoTracks()[0]?.getCapabilities?.().torch;
    flip.disabled=false;captureButton.disabled=false;
@@ -2932,7 +2933,7 @@ function scanCamera(event){
    if(active()){stop();status.textContent='Camera unavailable. Upload a photo or enter the barcode.';}
    return;
   }
-  status.textContent='Ready to scan';
+  status.textContent='Ready';
   updateTip('Checking camera clarity…','checking');
   const sample=scanQualitySampler(),startedAt=Date.now();
   let readyFrames=0;
