@@ -20,6 +20,8 @@ jobs:
       - name: Validate ES modules
         run: |
           for file in *.mjs; do node --check "$file" || exit 1; done
+      - name: Build consolidated retail stylesheet
+        run: npm run build
       - name: Run full regression suite
         run: node --test tests/*.test.cjs tests/*.test.mjs
       - name: Browser smoke test (synthetic receipt, responsive widths)

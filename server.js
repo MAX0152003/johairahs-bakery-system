@@ -9,6 +9,9 @@ const sourceHealth=require('./api/source-health.js');
 const priceTrends=require('./api/price-trends.js');
 const chatgptReadiness=require('./api/chatgpt-readiness.js');
 const root=__dirname;
+// Generate once before serving; all hosts running npm build receive the same cascade.
+const retailCss=require('./scripts/build-retail-css-v410.cjs').buildRetailCss();
+console.log('Retail CSS ready: '+retailCss.sources+' sources, '+retailCss.bytes+' bytes');
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.glb':'model/gltf-binary','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.ico':'image/x-icon','.webmanifest':'application/manifest+json'};
 http.createServer(async(req,res)=>{
  try{

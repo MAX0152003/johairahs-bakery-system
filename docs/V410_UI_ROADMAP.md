@@ -1,2 +1,4 @@
 # V410 UI release candidate
 New scoped design tokens, scanner styling and default automatic label reading during explicitly opened scanner, edge navigation, staff shortcuts, dashboard refinements, adjacent read-only product browsing, image zoom, GCash verified totals and receipt filters, checkout and receipt visual layout, profile diagnostics grouping and accessibility. No financial rules changed. Original photos preserved; genuine 3D assets absent. Full acceptance still requires UI tests and physical devices.
+
+V410.2: Consolidated 78 stylesheets into one active bundle, generated on npm build/install and Render startup. The static fallback preserves stylesheet order using imports; source manifest stays inert in HTML for traceability. Browser fixtures use the generated bundle. Old rules remain in source until individually audited; this is cascade consolidation, not deletion of all historical overrides.

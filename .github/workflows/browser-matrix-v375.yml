@@ -4,6 +4,10 @@ on:
     branches: [main]
     paths:
       - 'scripts/browser-matrix-v375.cjs'
+      - 'ui-retail-v410.css'
+      - 'retail-style-sources-v410.json'
+      - 'scripts/build-retail-css-v410.cjs'
+      - 'retail-interactions-v410.mjs'
       - 'scripts/operations-layout-v382.cjs'
       - 'operations-workspace-v382.mjs'
       - 'ui-operations-v382.css'
