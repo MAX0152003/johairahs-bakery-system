@@ -908,7 +908,36 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
   if(file)void chooseReceipt(file);
  };
  get('gcRetry').onclick=()=>{if(lastOriginal||lastFile)void chooseReceipt(lastOriginal||lastFile)};
- async function chooseReceipt(file){if(!root.isConnected)return;void scan(file,file);}
+ let editSequence=0;
+ async function chooseReceipt(file){
+  if(!root.isConnected)return;
+  const seq=++editSequence;
+  root.querySelector('.gc-manual-editor')?.remove();
+  let source;
+  try{source=await receiptImage(file,{maxSide:3200,maxPixels:4800000});}catch{if(seq===editSequence&&root.isConnected)void scan(file,file);return;}
+  if(seq!==editSequence||!root.isConnected){source.width=source.height=1;return;}
+  const dialog=document.createElement('dialog');dialog.className='gc-manual-editor';
+  dialog.setAttribute('aria-label','Adjust receipt');
+  dialog.style.cssText='width:min(94vw,540px);max-height:90dvh;overflow:auto;padding:16px;border:0;border-radius:18px;background:Canvas;color:CanvasText;box-sizing:border-box';
+  dialog.innerHTML='<h2 style="margin:0 0 10px">Adjust receipt</h2><div style="position:relative;background:#222;border-radius:10px;overflow:hidden"><canvas aria-label="Receipt crop preview" style="display:block;width:100%;height:auto;max-height:40dvh;object-fit:contain"></canvas></div><div style="display:flex;gap:8px;margin:10px 0"><button type="button" data-turn="-90" class="btn outline">↶ 90°</button><button type="button" data-turn="90" class="btn outline">↷ 90°</button><button type="button" data-reset class="btn outline">Reset</button></div><label style="display:block">Straighten <output>0°</output><input data-angle type="range" min="-30" max="30" step="0.5" value="0" style="width:100%"></label><div data-crops style="display:grid;grid-template-columns:1fr 1fr;gap:8px"></div><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px"><button type="button" data-cancel class="btn outline">Cancel</button><button type="button" data-original class="btn outline">Use original</button><button type="button" data-apply class="btn">Apply &amp; read</button></div>';
+  const preview=dialog.querySelector('canvas'),work=document.createElement('canvas'),ctx=work.getContext('2d');let turn=0,closed=false;
+  const edges=['Left','Top','Right','Bottom'];
+  for(const edge of edges){const label=document.createElement('label');label.textContent=edge+' crop';const input=document.createElement('input');input.type='range';input.min='0';input.max='45';input.value='0';input.style.width='100%';input.setAttribute('aria-label',edge+' crop');label.append(input);dialog.querySelector('[data-crops]').append(label);}
+  const sliders=[...dialog.querySelectorAll('[data-crops] input')],angle=dialog.querySelector('[data-angle]');
+  function geometry(){const a=(turn+Number(angle.value))*Math.PI/180,w=source.width,h=source.height;return {a,w:Math.ceil(Math.abs(w*Math.cos(a))+Math.abs(h*Math.sin(a))),h:Math.ceil(Math.abs(w*Math.sin(a))+Math.abs(h*Math.cos(a)))};}
+  function crop(w,h){const [l,t,r,b]=sliders.map(x=>Number(x.value)/100);return [Math.round(w*l),Math.round(h*t),Math.max(1,Math.round(w*(1-l-r))),Math.max(1,Math.round(h*(1-t-b)))];}
+  function draw(target,scale){const g=geometry();target.width=Math.max(1,Math.round(g.w*scale));target.height=Math.max(1,Math.round(g.h*scale));const p=target.getContext('2d');p.fillStyle='#fff';p.fillRect(0,0,target.width,target.height);p.translate(target.width/2,target.height/2);p.rotate(g.a);p.drawImage(source,-source.width*scale/2,-source.height*scale/2,source.width*scale,source.height*scale);p.setTransform(1,0,0,1,0,0);}
+  function render(){const g=geometry();draw(preview,Math.min(1,700/Math.max(g.w,g.h)));const p=preview.getContext('2d'),[x,y,w,h]=crop(preview.width,preview.height);p.fillStyle='rgba(0,0,0,.55)';p.fillRect(0,0,preview.width,y);p.fillRect(0,y,x,h);p.fillRect(x+w,y,preview.width-x-w,h);p.fillRect(0,y+h,preview.width,preview.height-y-h);p.strokeStyle='#22c55e';p.lineWidth=3;p.strokeRect(x,y,w,h);dialog.querySelector('output').textContent=angle.value+'°';}
+  function close(){if(closed)return;closed=true;dialog.close();dialog.remove();source.width=source.height=work.width=work.height=preview.width=preview.height=1;}
+  dialog.addEventListener('cancel',e=>{e.preventDefault();close()});
+  dialog.querySelector('[data-cancel]').onclick=close;
+  dialog.querySelector('[data-original]').onclick=()=>{close();if(root.isConnected)void scan(file,file)};
+  dialog.querySelectorAll('[data-turn]').forEach(b=>b.onclick=()=>{turn=(turn+Number(b.dataset.turn))%360;render()});
+  dialog.querySelector('[data-reset]').onclick=()=>{turn=0;angle.value='0';sliders.forEach(x=>x.value='0');render()};
+  [angle,...sliders].forEach(x=>x.oninput=render);
+  dialog.querySelector('[data-apply]').onclick=()=>{dialog.querySelectorAll('button,input').forEach(x=>x.disabled=true);try{const g=geometry();draw(work,Math.min(1,3200/Math.max(g.w,g.h)));const [x,y,w,h]=crop(work.width,work.height),out=document.createElement('canvas');out.width=w;out.height=h;out.getContext('2d').drawImage(work,x,y,w,h,0,0,w,h);out.toBlob(blob=>{out.width=out.height=1;close();if(root.isConnected&&seq===editSequence)void scan(blob||file,file)},'image/png');}catch{close();if(root.isConnected)void scan(file,file)}};
+  root.append(dialog);render();dialog.showModal();
+ }
  async function scan(file,original=file){
   activeReader?.stop();
   lastFile=file;lastOriginal=original;receiptFingerprint={p_image_hash:'',p_image_signature:''};
