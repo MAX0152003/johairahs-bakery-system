@@ -61,7 +61,9 @@ http.createServer(async(req,res)=>{
   const asset=decodeURIComponent(url.pathname==='/'?'/index.html':url.pathname);
   // Only the app's root-level public assets are part of the preview site.
   const model=/^\/assets\/verified-models\/[a-zA-Z0-9_-]+\.glb$/.test(asset);
-  if((!model&&!/^\/[a-zA-Z0-9][a-zA-Z0-9_.-]*$/.test(asset))||(!model&&path.extname(asset)==='.glb')||!mime[path.extname(asset)]){
+  // Serve only content-addressed catalog image binaries; the audit manifest remains private.
+  const catalogImage=/^\/catalog-repaired-assets\/[a-f0-9-]{36}-[a-f0-9]{12}\.webp$/.test(asset);
+  if((!model&&!catalogImage&&!/^\/[a-zA-Z0-9][a-zA-Z0-9_.-]*$/.test(asset))||(!model&&path.extname(asset)==='.glb')||!mime[path.extname(asset)]){
    res.writeHead(404);return res.end('Not found');
   }
   const file=path.join(root,asset);
