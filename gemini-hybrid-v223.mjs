@@ -7,14 +7,14 @@ export const geminiTask=requestAI;
 export function photoCloudConsent(uid){
  const key='jhb-public-product-photo-consent-v223:'+uid;
  try{if(localStorage.getItem(key)==='yes')return true;if(localStorage.getItem(key)==='no')return false;}catch{}
- const yes=globalThis.confirm('Allow Gemini to analyze unclear PUBLIC product-label photos? Google may use free-tier inputs to improve its products. Only photograph packaging: no faces, receipts, private documents or personal details. This is optional; local scanning stays available.');
+ const yes=globalThis.confirm('Allow Gemini to analyze PUBLIC product-label photos and catalog cutout quality? Google may use free-tier inputs to improve its products. Only photograph packaging: no faces, receipts, private documents or personal details. This is optional; local scanning stays available.');
  try{localStorage.setItem(key,yes?'yes':'no')}catch{}return yes;
 }
 export function resetPhotoCloudConsent(uid){try{localStorage.removeItem('jhb-public-product-photo-consent-v223:'+uid)}catch{}}
-export async function publicPhotoSample(file){
+export async function publicPhotoSample(file,{background='white'}={}){
  if(!file||!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>10000000||typeof createImageBitmap!=='function')return '';
  let b,c;try{b=await createImageBitmap(file);if(!b.width||!b.height||b.width*b.height>25000000)return '';
- const scale=Math.min(1,960/Math.max(b.width,b.height));c=document.createElement('canvas');c.width=Math.max(1,Math.round(b.width*scale));c.height=Math.max(1,Math.round(b.height*scale));const ctx=c.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(b,0,0,c.width,c.height);
+ const scale=Math.min(1,960/Math.max(b.width,b.height));c=document.createElement('canvas');c.width=Math.max(1,Math.round(b.width*scale));c.height=Math.max(1,Math.round(b.height*scale));const ctx=c.getContext('2d');ctx.fillStyle=background==='dark'?'#171c19':'white';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(b,0,0,c.width,c.height);
  const blob=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.78));if(!blob||blob.size>375000)return '';
  return await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=()=>ok('');r.readAsDataURL(blob)});
  }catch{return ''}finally{b?.close();if(c)c.width=c.height=1}
