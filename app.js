@@ -19,7 +19,7 @@ import {readPdfReceipt} from './supplier-pdf-v260.mjs';
 import {preorderMarkup,mountPreorders} from './bakery-preorders-v260.mjs';
 import {acquireCamera,releaseCamera} from './scanner-camera-v260.mjs';
 import {mountLiveAICheck,liveAICheckMarkup} from './live-ai-check-v260.mjs?v=36604';
-import {deviceCheckMarkup,mountDeviceCheck} from './device-check-v260.mjs?v=331';
+import {deviceCheckMarkup,mountDeviceCheck} from './device-check-v260.mjs?v=375';
 import {displayPreferenceMarkup,bindDisplayPreference,applyDisplayPreference} from './ui-preferences-v280.mjs';
 applyDisplayPreference();
 import {initAppearance,appearanceMarkup,bindAppearance,enterPage,animateProductDetail,createScrollMemory,navigateWithMotion,motionAllowed,installVisualFeedback,focusWithinDialog,bindReleaseUpdate,installGalleryMotion,observeGalleryMotion,bindSpatialDock,bindPhotoSwipe,animateSpatialEntry,primeNearbyPhotos} from './ui-motion-v310.mjs?v=363';

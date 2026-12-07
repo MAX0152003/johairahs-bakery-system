@@ -1,0 +1,30 @@
+name: Cross-browser catalog and 3D validation
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/browser-matrix-v375.cjs'
+      - 'scripts/catalog-layout-v366.cjs'
+      - 'product-studio-v363.mjs'
+      - 'glb-product-v368.mjs'
+      - 'package-preview-v364.mjs'
+      - 'viewer-gestures-v372.mjs'
+      - 'ui-product-v363.css'
+      - '.github/workflows/browser-matrix-v375.yml'
+  workflow_dispatch:
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.51.1
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - run: node scripts/browser-matrix-v375.cjs ${{ matrix.engine }}
