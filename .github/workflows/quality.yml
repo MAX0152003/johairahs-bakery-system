@@ -24,6 +24,8 @@ jobs:
         run: npm run build
       - name: Run full regression suite
         run: node --test tests/*.test.cjs tests/*.test.mjs
+      - name: Read-only actual catalog photo sample audit
+        run: node scripts/audit-real-catalog-photos-v550.mjs
       - name: Browser smoke test (synthetic receipt, responsive widths)
         run: node scripts/browser-smoke-v195.cjs
       - name: Operations layout browser test (actual page renderers)
