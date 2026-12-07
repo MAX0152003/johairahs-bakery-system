@@ -1,6 +1,6 @@
 (() => {
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('/sw.js', {updateViaCache: 'none'}).then(reg=>{if(navigator.onLine)void reg.update().catch(()=>{});return navigator.serviceWorker.ready}).then(reg=>{if(navigator.onLine)reg.active?.postMessage({type:'JHB_WARM_PUBLIC_MODULES_V184'});}).catch(() => {});
+    navigator.serviceWorker.register('/sw.js', {updateViaCache: 'none'}).then(reg=>{if(navigator.onLine)void reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&navigator.onLine)void reg.update().catch(()=>{})});return navigator.serviceWorker.ready}).then(reg=>{if(navigator.onLine)reg.active?.postMessage({type:'JHB_WARM_PUBLIC_MODULES_V184'});}).catch(() => {});
   }
   const notice = document.createElement('aside');
   notice.className = 'notice';
