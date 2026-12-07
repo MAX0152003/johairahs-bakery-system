@@ -1,5 +1,5 @@
-const APP_BUILD='557';
-const CACHE='johairahs-shell-v557-stable55700';
+const APP_BUILD='558';
+const CACHE='johairahs-shell-v558-stable55800';
 const PRODUCT_CUTOUTS='johairahs-verified-product-cutouts-v523';
 const SCRIPTS='johairahs-scripts-v81';
 const PRODUCT_PHOTOS='johairahs-product-images-v81';
@@ -11,6 +11,7 @@ const imageOrigins=new Set([
  'm.media-amazon.com','images-na.ssl-images-amazon.com','cdn.shopify.com','i5.walmartimages.com','i.ebayimg.com','down-vn.img.susercontent.com','www.rosepharmacy.com','images.freshop.ncrcloud.com','aice.co.id','cdn.buldak.com'
 ]);
 const approvedImage=(url)=>{
+ if(url.origin===self.location.origin&&/^\/catalog-repaired-assets\/[a-f0-9-]{36}\.webp$/.test(url.pathname)&&!url.search)return true;
  if(url.protocol!=='https:')return false;
  if(url.hostname==='ever.ph')return /^\/cdn\/shop\/files\/[A-Za-z0-9_-]+\.(?:jpe?g|png|webp)$/i.test(url.pathname);
  if(url.hostname==='png.pngtree.com')return /^\/png-clipart\/\d{8}\/original\/[A-Za-z0-9_-]+\.png$/i.test(url.pathname);
@@ -62,7 +63,7 @@ self.addEventListener('message',event=>{
 });
 
 const STATIC=[
- '/app.js?v=55700','/retail-bundle-v410.css?v=55700','/ui-motion-v310.mjs?v=55700','/premium-workspace-v450.mjs?v=55700','/catalog-media-v169.mjs?v=55700',
+ '/app.js?v=55800','/retail-bundle-v410.css?v=55800','/ui-motion-v310.mjs?v=55800','/premium-workspace-v450.mjs?v=55800','/catalog-media-v169.mjs?v=55800',
  '/app.js?v=55200','/retail-bundle-v410.css?v=55200',
  '/app.js?v=55100','/retail-bundle-v410.css?v=55100',
  '/app.js?v=55001','/retail-bundle-v410.css?v=55001','/catalog-auto-photo-v82.js?v=55001','/offline-evidence-v68.mjs?v=55001',
