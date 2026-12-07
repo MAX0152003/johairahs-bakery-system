@@ -31,7 +31,7 @@ import {rememberOfflineAccount,forgetOfflineAccount,offlineAccount,rememberOffli
 import {listGCashDrafts} from './offline-gcash-v134.mjs';
 import {uiIcon} from './ui-icons-v182.mjs';
 import {requiresOriginalPhoto} from './cutout-integrity-v170.mjs';
-import {openProductOrbit,mountVirtualCatalog,virtualChunks,bindStockFilter,bindManagementFilters} from './product-studio-v363.mjs?v=36605';
+import {openProductOrbit,mountVirtualCatalog,virtualChunks,bindStockFilter,bindManagementFilters} from './product-studio-v363.mjs?v=368';
 import {imageHealth,validCutoutBlob,railProducts,bindCatalogRails,clearRailPositions} from './catalog-media-v169.mjs?v=285';
 import {catalogSearchScore,stockInsights} from './business-intelligence-v168.mjs';
 import {gcashOverviewMarkup,mountGCashOverview} from './gcash-overview-v106.mjs?v=150';
