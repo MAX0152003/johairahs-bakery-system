@@ -16,7 +16,8 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/jhb-neural"
           "$RUNNER_TEMP/jhb-neural/bin/pip" install --disable-pip-version-check --no-cache-dir "rembg[cpu]==2.0.67"
       - name: Segment original photographs and generate comparison sheets
-        run: "$RUNNER_TEMP/jhb-neural/bin/python" scripts/repair-catalog-v564-neural.py
+        run: |
+          "$RUNNER_TEMP/jhb-neural/bin/python" scripts/repair-catalog-v564-neural.py
       - name: Save review candidates only
         run: |
           git config user.name "github-actions[bot]"
