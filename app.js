@@ -1321,7 +1321,7 @@ async function tryRemoteProductCutout(ref,panel){
   const matching=state.products.filter(p=>basePhotoUrl(p.image_url||'')===rawUrl);
   const named=matching.length===1?String(matching[0].name||''):'';
   const profile=catalogRepairProfile(rawUrl)||(/\b(?:water|bleach)\b/i.test(named)?'water':'');
-  const prepare=async original=>{if(!profile&&!/\b(?:white|clear|milk|water|bleach|perla|glass)\b/i.test(named)){const clean=await prepareStudioCutout(original);if(clean)return clean;}return prepareOnlineCatalogPhoto(profile==='water'?original:await prepareDisplayInput(original),profile);};
+  const prepare=async original=>{if(named&&!profile&&!/\b(?:white|clear|milk|water|bleach|perla|glass)\b/i.test(named)){const clean=await prepareStudioCutout(original);if(clean)return clean;}return prepareOnlineCatalogPhoto(profile==='water'?original:await prepareDisplayInput(original),profile);};
   let result=null;
   if(backup){
    const original=await load(backup);
@@ -1332,7 +1332,7 @@ async function tryRemoteProductCutout(ref,panel){
    const original=await load(proxy?proxyUrl:rawUrl)||(proxy?await load(rawUrl):null);
    if(original){result=await prepare(original);
     const locked=state.products.some(p=>p.image_url_locked&&p.image_url&&basePhotoUrl(p.image_url)===rawUrl);
-    if(!result&&profile!=='water'&&!locked&&state.user?.id===account&&authRefreshVersion===epoch&&state.page!=='gcash'&&document.visibilityState==='visible'){
+    if(!result&&!locked&&profile!=='water'&&state.user?.id===account&&authRefreshVersion===epoch&&state.page!=='gcash'&&document.visibilityState==='visible'){
      let preserve=false;
      if(owner()&&!state.offline&&state.user?.id===account&&proxy&&source.hostname!=='localhost'&&!source.hostname.endsWith('supabase.co')){let consent=false;try{consent=localStorage.getItem('jhb-public-product-photo-consent-v223:'+account)==='yes'}catch{}if(consent){const sample=await publicPhotoSample(original);if(sample){const current=()=>state.user?.id===account&&authRefreshVersion===epoch&&state.page!=='gcash';const advice=await geminiTask(db,account,{task:'image_quality',image:sample,consent:true,nonce:crypto.randomUUID()},current);preserve=advice?.result?.strategy==='preserve';}}}
      if(!preserve){result=await automaticCatalogImage(original,url);if(!result&&state.user?.id===account&&state.page==='products'){const enhanced=await neuralProductUpscale(original,url);if(enhanced&&state.user?.id===account&&authRefreshVersion===epoch)result=await prepareOnlineCatalogPhoto(enhanced,catalogRepairProfile(rawUrl));}}
