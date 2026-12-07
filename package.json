@@ -9,7 +9,7 @@
     "pdfjs-dist": "4.10.38"
   },
   "scripts": {
-    "build": "node scripts/build-retail-css-v410.cjs",
+    "build": "node scripts/build-public-v454.cjs",
     "postinstall": "node scripts/build-retail-css-v410.cjs"
   }
 }
