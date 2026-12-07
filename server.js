@@ -2,6 +2,7 @@
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
 const search=require('./api/public-search.js');
 const aiWorkforce=require('./api/ai-workforce.js');
+const freeProductAI=require('./api/free-product-ai.js');
 const publicImage=require('./api/public-image.js');
 const resolveImage=require('./api/resolve-image.js');
 const imageProxy=require('./api/image-proxy.js');
@@ -31,6 +32,18 @@ http.createServer(async(req,res)=>{
   if(url.pathname==='/api/public-image'){req.query=Object.fromEntries(url.searchParams);return await publicImage(req,res)}
   if(url.pathname==='/api/resolve-image'){req.query={url:url.searchParams.get('url')||''};return await resolveImage(req,res)}
   if(url.pathname==='/api/ai-workforce')return await aiWorkforce(req,res);
+  // Render must expose the same authenticated free-only AI endpoint as Vercel.
+  if(url.pathname==='/api/free-product-ai'){
+   if(req.method!=='POST')return await freeProductAI(req,res);
+   const max=560000;
+   const reply=(code,status)=>{res.writeHead(code,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify({status}));};
+   if(!/^application\/json(?:;|$)/i.test(req.headers['content-type']||'')){req.resume();return reply(415,'invalid_content_type')}
+   if(Number(req.headers['content-length']||0)>max){req.resume();return reply(413,'payload_too_large')}
+   const chunks=[];let size=0;
+   for await(const chunk of req){size+=chunk.length;if(size>max){reply(413,'payload_too_large');return;}chunks.push(chunk)}
+   try{req.body=JSON.parse(Buffer.concat(chunks).toString('utf8'))}catch{return reply(400,'invalid_json')}
+   return await freeProductAI(req,res);
+  }
   if(url.pathname==='/api/public-search'){
    req.query={q:url.searchParams.get('q')||''};
    return await search(req,res);

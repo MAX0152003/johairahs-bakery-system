@@ -33,3 +33,41 @@ export function bindCatalogRails(root=document){
   rail.addEventListener('keydown',e=>{if(e.target!==rail||!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();rail.scrollBy({left:(e.key==='ArrowLeft'?-1:1)*Math.max(140,rail.clientWidth*.8),behavior:'smooth'})});
  }
 }
+
+// V458 studio isolation: conservative near-white background removal for
+// ordinary, opaque, single-package photos. Never reconstruct or recolor a label.
+export function studioWhitePixels(input,w,h){
+ if(!Number.isInteger(w)||!Number.isInteger(h)||w<24||h<24||w*h>800000||input.length!==w*h*4)return null;
+ const n=w*h,white=i=>{const k=i*4;return input[k+3]>=250&&Math.min(input[k],input[k+1],input[k+2])>=245&&Math.max(input[k],input[k+1],input[k+2])-Math.min(input[k],input[k+1],input[k+2])<=10};
+ const edge=[];for(let x=0;x<w;x++)edge.push(x,(h-1)*w+x);for(let y=1;y<h-1;y++)edge.push(y*w,y*w+w-1);
+ if(edge.filter(white).length/edge.length<.97)return null;
+ const seen=new Uint8Array(n),q=new Int32Array(n);let head=0,tail=0;
+ const visit=i=>{if(!seen[i]&&white(i)){seen[i]=1;q[tail++]=i}};
+ for(const i of edge)visit(i);
+ while(head<tail){const i=q[head++],x=i%w,y=(i/w)|0;if(x)visit(i-1);if(x<w-1)visit(i+1);if(y)visit(i-w);if(y<h-1)visit(i+w)}
+ if(tail<n*.10||tail>n*.96)return null;
+ // Retain the original pixels inside each observed silhouette row. This
+ // protects enclosed white labels and avoids transparent holes in packaging.
+ const left=new Int32Array(h).fill(w),right=new Int32Array(h).fill(-1);
+ let l=w,r=-1,t=h,b=-1,visible=0;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x,k=i*4;if(!seen[i]&&input[k+3]>=240){left[y]=Math.min(left[y],x);right[y]=Math.max(right[y],x);l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y);visible++}}
+ const pw=r-l+1,ph=b-t+1;if(pw<12||ph<12||l<2||t<2||r>w-3||b>h-3||visible<pw*ph*.38)return null;
+ // Reject disconnected shapes, sparse text, and hard-to-isolate objects.
+ let gaps=0,weak=0;for(let y=t;y<=b;y++){if(right[y]<left[y])gaps++;else if(right[y]-left[y]+1<pw*.12)weak++}
+ if(gaps>0||weak>ph*.22)return null;
+ let colored=0;for(let y=t;y<=b;y++)for(let x=left[y];x<=right[y];x++){const i=(y*w+x)*4;if(Math.min(input[i],input[i+1],input[i+2])<215)colored++}
+ if(colored<visible*.28)return null;
+ const pad=Math.max(2,Math.round(Math.max(pw,ph)*.035)),x0=Math.max(0,l-pad),y0=Math.max(0,t-pad),width=Math.min(w,r+pad+1)-x0,height=Math.min(h,b+pad+1)-y0;
+ const pixels=new Uint8ClampedArray(width*height*4);
+ for(let y=t;y<=b;y++)for(let x=left[y];x<=right[y];x++){const i=(y*w+x)*4,j=((y-y0)*width+x-x0)*4;pixels.set(input.subarray(i,i+4),j)}
+ return {pixels,width,height};
+}
+export async function prepareStudioCutout(blob){
+ if(!blob||blob.size>3800000||typeof createImageBitmap!=='function')return null;
+ let image,canvas;try{image=await createImageBitmap(blob);if(!image.width||!image.height||image.width*image.height>20000000)return null;
+ const scale=Math.min(1,720/Math.max(image.width,image.height)),w=Math.round(image.width*scale),h=Math.round(image.height*scale);
+ canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(image,0,0,w,h);
+ const result=studioWhitePixels(ctx.getImageData(0,0,w,h).data,w,h);if(!result)return null;
+ canvas.width=result.width;canvas.height=result.height;canvas.getContext('2d').putImageData(new ImageData(result.pixels,result.width,result.height),0,0);return await new Promise(ok=>canvas.toBlob(ok,'image/png'));
+ }catch{return null}finally{image?.close?.();if(canvas)canvas.width=canvas.height=1}
+}
