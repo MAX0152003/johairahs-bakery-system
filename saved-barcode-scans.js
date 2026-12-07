@@ -54,7 +54,7 @@ function scanCard(scan, catalog) {
     '</li>';
 }
 
-export function createSavedBarcodeScans({db, account, openProduct, useReference, isApprovedBarcode=()=>false,catalogProducts=()=>[]}) {
+export function createSavedBarcodeScans({db, account, openProduct, useReference, isApprovedBarcode=()=>false,catalogProducts=()=>[],onCatalogLinked=async()=>{}}) {
   let ownerId = '', rows = [], loading = null, sync = null, lastRefresh = 0, dialog = null, issues = '';
   const memory = new Map(),photoRequested=new Map();
   async function recoverSavedImage(scan,index,candidate){
@@ -100,7 +100,7 @@ export function createSavedBarcodeScans({db, account, openProduct, useReference,
       scheduledHydrationTimer=null;hydrateSavedImages()
      },3500);
   }
-  const resolvedKeys = new Set();
+  const resolvedKeys = new Set(),reconcileAttemptAt=new Map();
   // Do not discard a name match until its barcode is actually linked in the catalog.
   const approved = row => row?.status==='catalog'||isApprovedBarcode(row?.barcode);
   const prefix = id => 'jhb-saved-barcode:' + id + ':';
@@ -109,7 +109,7 @@ export function createSavedBarcodeScans({db, account, openProduct, useReference,
     if (ownerId !== id) {
       ownerId = id;
       rows = [];
-      resolvedKeys.clear();
+      resolvedKeys.clear();reconcileAttemptAt.clear();
       lastRefresh = 0;
       loading = null;
       sync = null;
@@ -186,6 +186,19 @@ export function createSavedBarcodeScans({db, account, openProduct, useReference,
         if (error) throw error;
         rememberResolved(data);
         rows = (data ?? []).filter(row=>!approved(row));
+        // Resolve verified persisted references immediately instead of relying on the next cron tick.
+        const due=rows.filter(row=>row.status==='reference'&&row.candidates?.length===1&&(reconcileAttemptAt.get(row.barcode_key)||0)<=Date.now()).slice(0,4);
+        let linked=false;
+        for(const row of due){
+          if(setAccount()!==id)return;
+          reconcileAttemptAt.set(row.barcode_key,Date.now()+600000);
+          try{
+            const result=await db.rpc('reconcile_saved_scan_v487',{p_barcode:row.barcode});
+            if(setAccount()!==id)return;
+            if(!result.error&&result.data){resolvedKeys.add(row.barcode_key);row.status='catalog';row.product_id=result.data;linked=true;}
+          }catch{ /* Retain unresolved scan; scheduled reconciliation remains available. */ }
+        }
+        if(linked){await onCatalogLinked();if(setAccount()!==id)return;}
         // Local copies of previously resolved server scans must not reappear.
         const localKeys=localJobs(id).map(([,code])=>savedBarcodeKey(code));
         if(localKeys.length){

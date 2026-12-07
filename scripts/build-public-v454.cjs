@@ -119,6 +119,7 @@ const assets=[
   "public-compact-v90.css",
   "public-proposal-v28.css",
   "public-reference-v45.css",
+  "qa-v363.html",
   "receipt-boot-v126.js",
   "receipt-cost-assist.js",
   "receipt-crop-v285.mjs",

@@ -62,7 +62,7 @@ import {saveEstimateDraft,listEstimateDrafts,syncEstimateDrafts} from './offline
 import {saveStockCount,listStockCounts,removeStockCount,syncStockCounts} from './stock-reconciliation-v130.mjs';
 import {bakeryJournalMarkup,bindBakeryJournal,syncBakeryRecords} from './bakery-journal-v132.mjs';
 import {postedUnitEvidence,receiptSuggestions,receiptArithmeticHints,costComparison} from './receipt-cost-assist.js?v=49';
-import {createSavedBarcodeScans, savedBarcodeKey} from './saved-barcode-scans.js?v=48600';
+import {createSavedBarcodeScans, savedBarcodeKey} from './saved-barcode-scans.js?v=48700';
 import {rankBrandDirectory} from './brand-directory-v57.js';
 import {inferredCatalogPatch,needsCatalogAudit} from './catalog-smart-v61.mjs';
 import {packagingMath,interpretReceiptLine,duplicateAudit,dailyDemand,storeInsights,parseCSV,previewBulkRows,printLabelHtml} from './smart-operations-v62.mjs';
@@ -104,6 +104,7 @@ const savedBarcodeScans=createSavedBarcodeScans({
  db, account:()=>state.profile?state.user:null,
  isApprovedBarcode:code=>state.products.some(p=>p.active!==false&&!p.merged_into&&validGtin(p.barcode)&&barcodeEquivalent(p.barcode,code)),
  catalogProducts:()=>state.products,
+ onCatalogLinked:refreshCatalogLight,
  openProduct(id,opener){
   const product=productBy(id);
   if(!product||product.active===false)return warn('That catalog product is unavailable. Scan the item again to recheck it.');
