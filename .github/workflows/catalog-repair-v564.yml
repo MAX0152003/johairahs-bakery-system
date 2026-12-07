@@ -12,9 +12,9 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - name: Install existing pinned dependencies
-        run: npm ci --ignore-scripts --no-audit --no-fund
+        run: npm install --prefix "$RUNNER_TEMP/jhb-repair" --no-save --ignore-scripts --no-audit --no-fund sharp@0.34.5
       - name: Process 104 original public product photographs
-        run: node scripts/repair-catalog-v564.cjs
+        run: NODE_PATH="$RUNNER_TEMP/jhb-repair/node_modules" node scripts/repair-catalog-v564.cjs
       - name: Save candidate images and individual reports on review branch
         run: |
           git config user.name "github-actions[bot]"
