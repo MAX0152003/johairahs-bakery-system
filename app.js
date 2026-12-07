@@ -1211,17 +1211,18 @@ async function findPersistedCatalogCutout(url){
   const candidates=[current];
   // Reuse older exact-revision transparent previews for ordinary packaged
   // products only. Never reuse potentially damaged pale-package masks online.
-  if(!sensitivePhotoName(catalogPhotoName(url))&&!catalogRepairProfile(basePhotoUrl(url)))candidates.push(new Request(location.origin+'/__integrity_product_cutout_v196__/'+encodeURIComponent(url)));
+  if(!sensitivePhotoName(catalogPhotoName(url))&&!catalogRepairProfile(basePhotoUrl(url))&&!state.products.some(p=>p.image_url_locked&&basePhotoUrl(p.image_url||'')===basePhotoUrl(url)))candidates.push(new Request(location.origin+'/__integrity_product_cutout_v196__/'+encodeURIComponent(url)));
   if(offline)candidates.push(new Request(location.origin+'/__integrity_product_cutout_v458__/'+encodeURIComponent(url)),new Request(location.origin+'/__integrity_product_cutout_v456__/'+encodeURIComponent(url)),productCutoutCacheKey(url,true));
+  let offlineCrop=null;
   for(const key of candidates){
    const cached=await storage.match(key);if(!cached||cached.headers.get('content-type')!=='image/png')continue;
    const blob=await cached.blob(),kind=await photoBlobAlphaKind(blob);
    if(kind==='transparent')return URL.createObjectURL(blob);
-   // Only the current safe crop (or an offline copy) may be displayed as a crop.
-   if(kind==='opaque'&&(offline||key.url===current.url))return URL.createObjectURL(blob);
+   // An opaque crop must not suppress a future online background-removal attempt.
+   if(kind==='opaque'&&offline&&!offlineCrop)offlineCrop=blob;
    if(kind==='invalid'&&key.url===current.url)await storage.delete(key);
   }
-  return '';
+  return offlineCrop?URL.createObjectURL(offlineCrop):'';
  }catch{return ''}
 }
 window.JohairahCachedPhoto=async url=>{const uid=state.user?.id,epoch=authRefreshVersion;if(!uid)return '';const visual=state.cutoutCache.get(url)||await findPersistedCatalogCutout(url);if(!visual)return '';if(uid!==state.user?.id||epoch!==authRefreshVersion){if(!state.cutoutCache.has(url))URL.revokeObjectURL(visual);return '';}state.cutoutCache.set(url,visual);return visual;};
