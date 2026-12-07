@@ -136,3 +136,19 @@ html{scroll-behavior:auto;overflow-x:clip}body{background:var(--j27-bg);color:va
 @media(hover:hover){.jhb-ui :is(.nav-link,.ops-link,.quick-nav-item):hover{background:var(--j27-soft)!important}}
 @media(prefers-reduced-motion:reduce){:root *,:root *::before,:root *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 :root[data-j27-motion=off] *,:root[data-j27-motion=off] *::before,:root[data-j27-motion=off] *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+
+/* Compatibility fixes for legacy high-specificity navigation styles. */
+.jhb-ui .sidebar .brand b,.jhb-ui .sidefoot b{color:var(--j27-ink)!important}
+.jhb-ui .sidebar .brand small,.jhb-ui .sidefoot span:not(.user-avatar),.jhb-ui .nav-caption{color:var(--j27-muted)!important}
+.jhb-ui .sidefoot{border-color:var(--j27-line)}.jhb-ui .sidefoot .logoutbtn,.jhb-ui .close-sidebar{background:var(--j27-soft)!important;color:var(--j27-brand)!important;border-color:var(--j27-line)!important}
+.jhb-ui .nav-link:hover:not(.selected){color:var(--j27-brand)!important}
+.jhb-ui .sidebar.is-open{z-index:62!important}.jhb-ui .sidebar-scrim.visible{z-index:61!important}
+.jhb-ui .role-pill:not(.offline-pill){background:var(--j27-warm);color:var(--j27-warm-ink);border-color:var(--j27-line)}
+.jhb-ui .btn:is(.danger,.red,.destructive){background:var(--j27-danger);color:var(--j27-brand-ink)}
+@media(max-width:640px){.jhb-ui .bottom-nav .quick-nav-item{padding-inline:2px!important}.jhb-ui .bottom-nav .quick-nav-label{white-space:nowrap}.jhb-ui .top-actions{flex-shrink:0}}
+@media(prefers-reduced-motion:no-preference){
+ :root:not([data-j27-motion=off]) .jhb-ui .top-title{view-transition-name:j27-title}
+ ::view-transition-group(j27-title){animation-duration:180ms;animation-timing-function:var(--j27-ease)}
+ ::view-transition-old(root){animation: none;opacity:0}
+ ::view-transition-new(root){animation:j27-page-in 180ms var(--j27-ease) both}
+}
