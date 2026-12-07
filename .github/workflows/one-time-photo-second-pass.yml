@@ -1,0 +1,25 @@
+name: One-time catalog second-pass image preparation
+on:
+  push:
+    branches: [catalog-photo-assets-batch-20261208]
+    paths: ['scripts/one-time-catalog-second-pass.py', '.github/workflows/one-time-photo-second-pass.yml']
+permissions:
+  contents: write
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install 'rembg[cpu]==2.0.67' 'Pillow==11.3.0' 'requests==2.32.4'
+      - run: python scripts/one-time-catalog-second-pass.py
+      - name: Commit actual prepared image files for inspection
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add catalog-second-pass
+          git commit -m 'Prepare second-pass transparent product assets and visual QA sheets'
+          git push origin HEAD:catalog-photo-assets-batch-20261208
