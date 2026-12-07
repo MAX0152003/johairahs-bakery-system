@@ -71,3 +71,24 @@ export async function prepareStudioCutout(blob){
  canvas.width=result.width;canvas.height=result.height;canvas.getContext('2d').putImageData(new ImageData(result.pixels,result.width,result.height),0,0);return await new Promise(ok=>canvas.toBlob(ok,'image/png'));
  }catch{return null}finally{image?.close?.();if(canvas)canvas.width=canvas.height=1}
 }
+
+// V483: distinguish real transparency from an opaque normalized preview.
+// A white/opaque PNG is not a successful background removal.
+export function photoAlphaKind(p,w,h){
+ if(!w||!h||p?.length!==w*h*4)return 'invalid';
+ let visible=0,clear=0,edge=0,clearEdge=0;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const a=p[(y*w+x)*4+3],e=x===0||y===0||x===w-1||y===h-1;if(a>32)visible++;if(a<=16)clear++;if(e){edge++;if(a<=16)clearEdge++}}
+ if(visible<Math.max(1,Math.ceil(w*h*.012)))return 'invalid';
+ return clear>=Math.max(2,Math.ceil(w*h*.015))&&clearEdge>=Math.max(2,Math.ceil(edge*.12))?'transparent':'opaque'
+}
+export async function photoBlobAlphaKind(blob){
+ if(!blob?.size||blob.size>3800000)return 'invalid';
+ let image,url,c;
+ try{
+  if(typeof createImageBitmap==='function')try{image=await createImageBitmap(blob)}catch{}
+  if(!image){url=URL.createObjectURL(blob);image=await new Promise((ok,fail)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=fail;im.src=url})}
+  const w=image.width||image.naturalWidth,h=image.height||image.naturalHeight;if(w<16||h<16)return 'invalid';
+  c=document.createElement('canvas');c.width=c.height=64;const ctx=c.getContext('2d',{willReadFrequently:true});if(!ctx)return 'invalid';ctx.drawImage(image,0,0,64,64);return photoAlphaKind(ctx.getImageData(0,0,64,64).data,64,64)
+ }catch{return 'invalid'}finally{image?.close?.();if(url)URL.revokeObjectURL(url);if(c)c.width=c.height=1}
+}
+export function sensitivePhotoName(name){return !String(name||'').trim()||/\b(?:white|clear|milk|water|bleach|perla|glass|flour|rice|salt|sugar|cream|yogurt|mayonnaise|diaper|tissue)\b/i.test(String(name))}
