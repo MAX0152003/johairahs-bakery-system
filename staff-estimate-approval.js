@@ -182,11 +182,11 @@
        '<label>Pack / weight<input name="pack_size" maxlength="50" value="'+esc(selected.pack_size)+'"></label>'+
        '<label>Barcode<input name="barcode" inputmode="numeric" maxlength="14" value="'+esc(selected.barcode)+'"></label>'+
        '<label>Category<input name="category" maxlength="80" value="'+esc(selected.category||'General')+'"></label>'+
-       '<label class="wide">Description<textarea name="description" maxlength="400" rows="2">'+esc(selected.description)+'</textarea></label>'+
-       '<label class="wide">Product image URL (optional)<input name="image_url" type="url" maxlength="700" value="'+esc(trustedStaffPhoto(selected.image_url)||trustedStaffPhoto(selected.draft_photo_url))+'" placeholder="https://..."></label>'+
+       '<details class="j27-extra-fields"><summary>Additional details</summary><label class="wide">Description<textarea name="description" maxlength="400" rows="2">'+esc(selected.description)+'</textarea></label>'+
+       '<label class="wide">Product image URL (optional)<input name="image_url" type="url" maxlength="700" value="'+esc(trustedStaffPhoto(selected.image_url)||trustedStaffPhoto(selected.draft_photo_url))+'" placeholder="https://..."></label></details>'+
       '</div>'+
       '<div class="staff-estimate-price-grid">'+
-       '<div class="staff-estimate-staff-price"><small>Staff suggested selling price</small><strong data-staff-original>'+money(selected.estimated_price)+'</strong><small>Original suggestion is preserved</small></div>'+
+       '<div class="staff-estimate-staff-price"><small>Staff suggested selling price</small><strong data-staff-original>'+money(selected.estimated_price)+'</strong></div>'+
        '<label class="staff-estimate-owner-price">Owner selling price (₱)<input name="owner_price" type="number" step="0.01" min="0.01" max="200000" inputmode="decimal" required value="'+esc(selected.owner_draft_price??selected.estimated_price)+'"></label>'+
       '</div>'+
       '<div class="staff-estimate-price-reference">'+
@@ -201,7 +201,7 @@
        '<span class="staff-estimate-editor-status" data-owner-save-status role="status"></span>'+
        '<div class="staff-estimate-actions">'+
         '<button type="submit" class="estimate-save">Save edits</button>'+
-        '<button type="button" class="estimate-approve">Approve at Owner price</button>'+
+        '<button type="button" class="estimate-approve">Approve at owner price</button>'+
         '<button type="button" class="estimate-reject">Reject</button>'+
        '</div></div>'+
     '</form></div>';
