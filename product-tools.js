@@ -549,6 +549,8 @@ export function checkedCatalogPixels(input,w,h,profile=''){
   const r=repairCatalogPixels(layout.pixels,layout.width,layout.height);
   if(r.ok&&inspectCutout(layout.pixels,layout.width,layout.height,r).ok)return {...r,x:r.x+layout.x,y:r.y+layout.y};
  }
+ const pale=preservePaleCatalogPixels(input,w,h);
+ if(pale.ok&&inspectCutout(input,w,h,pale).ok)return pale;
  const result=repairCatalogPixels(input,w,h);
  const check=result.ok?inspectCutout(input,w,h,result):result;
  if(check.ok)return result;
