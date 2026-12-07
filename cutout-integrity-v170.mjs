@@ -1,6 +1,9 @@
 // Post-processing safety check only: original segmentation algorithm is unchanged.
+export function isImmutableCatalogAsset(url){
+ return /^https:\/\/johairahs-bakery-system\.vercel\.app\/catalog-repaired-assets\/[a-f0-9-]{36}-[a-f0-9]{12}\.webp(?:#jhb-photo-rev=[a-f0-9]{32})?$/i.test(String(url||''));
+}
 export function requiresOriginalPhoto(url){
- return /^https:\/\/media\.staluciagrocers\.com\/products\/748485150079-Yu3KfwVxz15D2ikY3NHFhgqxbv1y3v\.jpg(?:\?|$)/i.test(String(url||''));
+ return isImmutableCatalogAsset(url)||/^https:\/\/media\.staluciagrocers\.com\/products\/748485150079-Yu3KfwVxz15D2ikY3NHFhgqxbv1y3v\.jpg(?:\?|$)/i.test(String(url||''));
 }
 export function inspectCutout(input,w,h,result){
  if(!result?.ok)return {ok:false,reason:result?.reason||'uncertain-cutout'};
