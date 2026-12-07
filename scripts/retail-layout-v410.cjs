@@ -4,7 +4,7 @@ const root=resolve(__dirname,'..'),mime={'.js':'text/javascript','.mjs':'text/ja
 require('./build-retail-css-v410.cjs').buildRetailCss();
 const index=readFileSync(resolve(root,'index.html'),'utf8').replace(/<template id="retail-style-source-manifest">[\s\S]*?<\/template>/,'');
 const links=index.match(/<link rel="stylesheet"[^>]*>/g).join(''),source=readFileSync(resolve(root,'app.js'),'utf8');
-function extract(name){const start=source.indexOf('function '+name+'('),next=source.slice(start+1).search(/\n(?:async )?function\s/);if(start<0||next<0)throw Error('Missing renderer '+name);return source.slice(start,start+next+1)}
+function extract(name){const start=source.indexOf('function '+name+'('),next=source.slice(start+1).search(/\n[ \t]*(?:async )?function\s/);if(start<0||next<0)throw Error('Missing renderer '+name);return source.slice(start,start+next+1)}
 const scanStart=source.indexOf('function scanCamera(event)'),markupStart=source.indexOf('modal.innerHTML=',scanStart),markupEnd=source.indexOf('document.body.append(modal)',markupStart);if(scanStart<0||markupStart<0||markupEnd<0)throw Error('Scanner markup missing');
 const managerStart=source.indexOf('cover.innerHTML=',source.indexOf('function openEditProductDialog(')),managerEnd=source.indexOf('document.body.append(cover)',managerStart);if(managerStart<0||managerEnd<0)throw Error('Manager markup missing');
 const refundStart=source.indexOf('modal.innerHTML=',source.indexOf('function refundDialog(')),refundEnd=source.indexOf('document.body.append(modal)',refundStart);if(refundStart<0||refundEnd<0)throw Error('Refund markup missing');
@@ -121,8 +121,8 @@ try{
  result.textContent='PASS'
 }catch(e){result.textContent='FAIL '+e.message}
 `;
-const script=logic.replace('const state=',pages+'\nconst state=');
-const fixture='<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">'+links+'<div class="shell shell-v3 jhb-ui j311-shell j313-shell j330-shell j361-shell j410-retail" data-screen="lookup"><aside class="sidebar" id="mainSidebar"><div class="brand">Johairah</div></aside><button class="sidebar-scrim" hidden></button><main class="content"><div class="j27-page-body j361-workspace" id="fixture"></div></main></div><pre id="result">PENDING</pre><script type="module">'+script+'</script>';
+const script=logic.replace('const state=',()=>pages+'\nconst state=');
+const fixture='<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">'+links+'<script>window.addEventListener("error",e=>{const r=document.querySelector("#result");if(r)r.textContent="FAIL "+e.message});window.addEventListener("unhandledrejection",e=>{const r=document.querySelector("#result");if(r)r.textContent="FAIL "+String(e.reason)})</script><div class="shell shell-v3 jhb-ui j311-shell j313-shell j330-shell j361-shell j410-retail" data-screen="lookup"><aside class="sidebar" id="mainSidebar"><div class="brand">Johairah</div></aside><button class="sidebar-scrim" hidden></button><main class="content"><div class="j27-page-body j361-workspace" id="fixture"></div></main></div><pre id="result">PENDING</pre><script type="module">'+script+'</script>';
 const server=createServer((req,res)=>{try{const p=new URL(req.url,'http://localhost').pathname;if(p==='/__browser_smoke'){res.setHeader('Content-Type','text/html');return res.end(fixture);}const file=resolve(root,'.'+p);if(!file.startsWith(root+'/')||!statSync(file).isFile())throw Error('not found');res.setHeader('Content-Type',mime[extname(file)]||'application/octet-stream');res.end(readFileSync(file));}catch{res.statusCode=404;res.end('not found')}});
 const {mkdtempSync,rmSync}=require('node:fs'),{tmpdir}=require('node:os');
 const delay=ms=>new Promise(ok=>setTimeout(ok,ms));
