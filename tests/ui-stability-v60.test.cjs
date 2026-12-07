@@ -82,7 +82,7 @@ test('Alphabetical catalog and partitioned sidebar are responsive',async()=>{
  assert.deepEqual(result[1].products.map(x=>x.name),['Angel Milk 370ml','Zest-O Juice 200ml']);
  const app=read('app.js'),css=read('ui-stability-v60.css');
  assert.match(app,/nav-section-label/);
- assert.match(app,/previousSection/);
+ assert.match(app,/const groups=\[/);assert.match(app,/keys\.filter\(key=>allowed\.includes\(key\)\)/);
  assert.match(css,/@media\(max-width:640px\)/);
  assert.match(css,/#editExistingProduct\.product-manager-cover/);
 });
