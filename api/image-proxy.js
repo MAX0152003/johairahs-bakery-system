@@ -11,7 +11,7 @@ const allow=new Set([
  'cdn.store-assets.com','store.iloilosupermart.com','media.staluciagrocers.com',
  'ph-live-01.slatic.net','assets.unileversolutions.com','www.milo.com.ph',
  'ddmmw-assets.s3.ap-southeast-1.amazonaws.com',
- 'www.rosepharmacy.com','images.freshop.ncrcloud.com','aice.co.id','cdn.buldak.com','primomart.ph','ever.ph','png.pngtree.com'
+ 'www.rosepharmacy.com','images.freshop.ncrcloud.com','aice.co.id','cdn.buldak.com','primomart.ph','ever.ph','png.pngtree.com','sukigrocer.com','shopsuki.ph','admin.merrymartwholesale.com'
 ]);
 function trustedProductPhoto(url){
  if(!url||url.protocol!=='https:'||!allow.has(url.hostname)||url.username||url.password||url.port)return false;
@@ -33,7 +33,8 @@ function trustedProductPhoto(url){
  // Only catalog media paths; no arbitrary proxy or private address support.
  if(h==='ever.ph')return /^\/cdn\/shop\/files\/[A-Za-z0-9_-]+\.(?:jpe?g|png|webp)$/i.test(p);
  if(h==='png.pngtree.com')return /^\/png-clipart\/\d{8}\/original\/[A-Za-z0-9_-]+\.png$/i.test(p);
- if(h==='primomart.ph')return /^\/cdn\/shop\/files\/\d{8,14}(?:_\d+x\d+)?\.(?:jpe?g|png|webp)$/i.test(p);
+ if(['primomart.ph','sukigrocer.com','shopsuki.ph'].includes(h))return /^\/cdn\/shop\/files\/[A-Za-z0-9_-]{1,180}\.(?:jpe?g|png|webp)$/i.test(p);
+ if(h==='admin.merrymartwholesale.com')return /^\/(?:uploads|storage|images|products)\/[A-Za-z0-9_\/-]{1,220}\.(?:jpe?g|png|webp)$/i.test(p)&&!p.includes('//');
  return false;
 }
 const MAX=3_800_000;
