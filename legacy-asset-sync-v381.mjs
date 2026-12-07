@@ -3,7 +3,7 @@ export const BACKUP_BUCKET='catalog-asset-backups-v381';
 const MAX=32*1024*1024,uuid=/^[a-f0-9-]{36}$/i,types=['image/png','image/jpeg','image/webp'];
 export function backupPath(uid,id,kind,hash=''){return uuid.test(uid||'')&&uuid.test(id||'')&&['edit','mesh','spin'].includes(kind)&&(!hash||/^[a-f0-9]{64}$/.test(hash))?uid+'/'+id+'/'+kind+(hash?'-'+hash:'')+'.bin':null}
 export async function assetDigest(blob){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await blob.arrayBuffer())),v=>v.toString(16).padStart(2,'0')).join('')}
-export function backupCandidates(entries,kind){const valid=new RegExp('^'+kind+'(?:-[a-f0-9]{64})?\\.bin
+export function backupCandidates(entries,kind){const valid=new RegExp('^'+kind+'(?:-[a-f0-9]{64})?[.]bin$');return entries.filter(x=>typeof x.name==='string'&&valid.test(x.name)).sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||''))||a.name.localeCompare(b.name)).map(x=>x.name)}
 const validImage=b=>b instanceof Blob&&types.includes(b.type)&&b.size>0&&b.size<=5*1024*1024;
 function validMesh(m){return Array.isArray(m?.vertices)&&m.vertices.length>=3&&m.vertices.length<=30000&&m.vertices.every(v=>Array.isArray(v)&&v.length===3&&v.every(x=>Number.isFinite(x)&&Math.abs(x)<=2))&&Array.isArray(m.faces)&&m.faces.length>0&&m.faces.length<=45000&&m.faces.every(f=>Array.isArray(f)&&f.length===3&&f.every(i=>Number.isInteger(i)&&i>=0&&i<m.vertices.length))}
 export async function packLegacy(kind,value){
@@ -53,7 +53,7 @@ export function createLegacySync({bucket,read,write,current,uid,allowed}){
     for(const name of names.slice(0,5)){
      if(!current()||!allowed(id))return undefined;
      const {data,error}=await bucket.download(uid+'/'+id+'/'+name);if(error||!data||!current()||!allowed(id))continue;
-     try{const hash=name.match(/-([a-f0-9]{64})\\.bin$/)?.[1];if(hash&&await assetDigest(data)!==hash)continue;const value=await unpackLegacy(kind,data);
+     try{const hash=name.match(/-([a-f0-9]{64})[.]bin$/)?.[1];if(hash&&await assetDigest(data)!==hash)continue;const value=await unpackLegacy(kind,data);
       if(!current()||!allowed(id))return undefined;const existing=await read(id,kind);if(existing!=null)return existing;if(current()&&allowed(id)){await write(id,kind,value);return current()?value:undefined}
      }catch{}
     }
