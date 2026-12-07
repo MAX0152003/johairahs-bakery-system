@@ -1,0 +1,24 @@
+name: One-time detailed catalog fringe and side-artifact repair
+on:
+  push:
+    branches: [catalog-photo-assets-batch-20261208]
+    paths: ['scripts/one-time-catalog-fourth-pass.py', '.github/workflows/one-time-photo-fourth-pass.yml']
+permissions:
+  contents: write
+jobs:
+  repair:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install 'rembg[cpu]==2.0.67' 'Pillow==11.3.0' 'requests==2.32.4'
+      - run: python scripts/one-time-catalog-fourth-pass.py
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add catalog-fourth-pass
+          git commit -m 'Prepare detailed fringe and source corrections for visual review'
+          git push origin HEAD:catalog-photo-assets-batch-20261208
