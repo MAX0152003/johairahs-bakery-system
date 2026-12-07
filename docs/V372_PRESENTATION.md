@@ -1,0 +1,2 @@
+# V371–V372 UI and gestures
+Refines secondary stock, supplier, sales and receipt panels without changing financial rules. Interactive preview supports single-finger rotation, pinch zoom, mouse/keyboard zoom and Home reset; rendering is event-driven. Generated geometry remains approximate, front photo is preferred when explicitly recorded, and recorded photos remain accessible. Viewer cleans up canvas resources and listeners when closed. No photo studio restored.

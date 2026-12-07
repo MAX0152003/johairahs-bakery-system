@@ -1,3 +1,4 @@
+import {bindViewerGestures,boundedZoom} from './viewer-gestures-v372.mjs';
 // V364: approximate packaging geometry. No fabricated labels or back photos.
 export function packageKind(name=''){
  const s=String(name).toLowerCase();
@@ -36,13 +37,13 @@ function textureTriangle(ctx,img,p,uv){
 }
 export function mountGeneratedPackage(host,{name,source}){
  const doc=host.ownerDocument,canvas=doc.createElement('canvas'),controls=doc.createElement('div'),kind=doc.createElement('select'),reset=doc.createElement('button'),note=doc.createElement('p');
- canvas.width=640;canvas.height=460;canvas.tabIndex=0;canvas.setAttribute('aria-label','Approximate 3D package. Drag or use arrow keys to rotate.');
+ canvas.width=640;canvas.height=460;canvas.tabIndex=0;canvas.setAttribute('aria-label','Approximate 3D package. Drag or use arrow keys to rotate; pinch or use plus and minus to zoom.');
  controls.className='j363-controls';kind.setAttribute('aria-label','Approximate package shape');for(const k of ['box','pouch','cylinder']){const o=doc.createElement('option');o.value=k;o.textContent=k[0].toUpperCase()+k.slice(1);kind.append(o)}kind.value=packageKind(name);
  reset.type='button';reset.textContent='Reset view';controls.append(reset);
  note.textContent='Generated shape estimate · existing front photo only · blank sides are not verified packaging.';
  host.replaceChildren(canvas,controls,note);
  const ctx=canvas.getContext('2d');if(!ctx){note.textContent='3D preview unavailable on this device.';return}
- let yaw=.32,pitch=.12,drag=null,raf=0,img=null,scale=1;
+ let yaw=.32,pitch=.12,raf=0,img=null,scale=1,photo=null;
  function draw(){raf=0;if(!canvas.isConnected)return;const w=canvas.width,h=canvas.height,cs=Math.cos(yaw),sn=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch),unit=170*scale;
   ctx.clearRect(0,0,w,h);
   const project=([x,y,z])=>{const X=x*cs+z*sn,Z=-x*sn+z*cs,Y=y*cp-Z*sp,D=y*sp+Z*cp;return [w/2+X*unit,h/2-Y*unit,D]};
@@ -55,11 +56,9 @@ export function mountGeneratedPackage(host,{name,source}){
  }
  function schedule(){if(!raf)raf=requestAnimationFrame(draw)}
  kind.onchange=schedule;reset.onclick=()=>{yaw=.32;pitch=.12;scale=1;schedule()};
- canvas.onpointerdown=e=>{drag=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)};
- canvas.onpointermove=e=>{if(!drag)return;yaw+=(e.clientX-drag[0])*.017;pitch=Math.max(-1.3,Math.min(1.3,pitch+(e.clientY-drag[1])*.014));drag=[e.clientX,e.clientY];schedule()};
- canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=()=>drag=null;
- canvas.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','-'].includes(e.key))return;e.preventDefault();if(e.key==='ArrowLeft')yaw-=.18;if(e.key==='ArrowRight')yaw+=.18;if(e.key==='ArrowUp')pitch=Math.max(-1.3,pitch-.12);if(e.key==='ArrowDown')pitch=Math.min(1.3,pitch+.12);if(e.key==='+')scale=Math.min(1.25,scale+.1);if(e.key==='-')scale=Math.max(.55,scale-.1);schedule()};
- if(source){const photo=new Image();photo.onload=()=>{img=photo;schedule()};photo.onerror=()=>{note.textContent='Generated shape estimate · front image unavailable · no verified packaging.'};photo.src=source}
+ const unbind=bindViewerGestures(canvas,{rotate:(dx,dy)=>{yaw+=dx*.017;pitch=Math.max(-1.3,Math.min(1.3,pitch+dy*.014));schedule()},zoom:ratio=>{scale=boundedZoom(scale,ratio);schedule()},reset:reset.onclick});
+ if(source){photo=new Image();photo.onload=()=>{if(!canvas.isConnected)return;img=photo;schedule()};photo.onerror=()=>{note.textContent='Generated shape estimate · front image unavailable · no verified packaging.'};photo.src=source}
+ const observer=new MutationObserver(()=>{if(canvas.isConnected)return;observer.disconnect();unbind();cancelAnimationFrame(raf);if(photo){photo.onload=photo.onerror=null;photo.src='';photo=null}img=null;canvas.width=canvas.height=1});observer.observe(doc.body,{childList:true,subtree:true});
  schedule();
 }
 export function straightenBounds(w,h,degrees){const a=degrees*Math.PI/180;return [Math.ceil(Math.abs(w*Math.cos(a))+Math.abs(h*Math.sin(a))),Math.ceil(Math.abs(w*Math.sin(a))+Math.abs(h*Math.cos(a)))]}

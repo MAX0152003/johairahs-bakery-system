@@ -38,7 +38,7 @@ test('the worker installs unique, existing assets and covers the first-visit she
  install({waitUntil:promise=>{completion=promise}});await completion;
  assert.equal(assets.length,new Set(assets).size);
  for(const asset of assets)assert.ok(existsSync(new URL('..'+asset.split('?')[0],import.meta.url)),asset);
- assert.ok(assets.includes('/package-preview-v364.mjs?v=365'),'transitive product preview cached');
+ const activePreview=assets.find(x=>/^\/package-preview-v364\.mjs\?v=\d+$/.test(x));assert.ok(activePreview,'transitive product preview cached');assert.ok(assets.includes('/viewer-gestures-v372.mjs'),'gesture dependency cached');
  const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
  for(const [,url] of html.matchAll(/(?:src|href)="(\/[^"]+)"/g))assert.ok(assets.includes(url),url);
 });

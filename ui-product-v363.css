@@ -114,3 +114,18 @@
 :root[data-jhb-text=large] .j361-shell .j332-gallery .jhb-catalog-list [data-v366-grid][data-catalog-full]>.j363-chunk{grid-template-columns:minmax(0,1fr)!important}
 @media(min-width:821px){.j361-shell[data-screen=products]>.content,.j361-shell[data-screen=catalog]>.content{grid-column:2;min-width:0!important;width:100%!important;box-sizing:border-box!important}}
 
+
+/* V371 secondary workspace refinement, no payment or form workflow changes. */
+.j361-shell .j363-stock-controls,.j361-shell .j363-sale-controls{grid-template-columns:minmax(0,1fr) minmax(100px,140px);align-items:center}
+.j361-shell .j363-directory-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+.j361-shell .j363-supplier-card{min-height:64px;padding:10px;border-radius:14px}
+.j361-shell[data-screen=sales] .cards,.j361-shell[data-screen=inventory] .cards{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))!important;gap:10px!important}
+.j361-shell[data-screen=sales] .kpi{min-width:0;padding:13px!important}
+.j361-shell[data-screen=sales] .kpi strong{font-variant-numeric:tabular-nums;overflow-wrap:anywhere;font-size:clamp(20px,3vw,30px)!important}
+.j361-shell .j363-receipts>.panel{min-width:0;max-width:100%;box-sizing:border-box}
+.j361-shell .j363-receipts .j363-step{font-weight:650;letter-spacing:0;color:#43524d}
+.j361-shell .j363-receipts .j363-step span{flex:none}
+.j361-shell :is(.j363-stock-controls,.j363-sale-controls,.j363-supplier-directory) input{min-height:44px;border-radius:12px}
+.j368-model-host{min-width:0;width:100%;display:grid;place-items:center}
+@media(max-width:480px){.j361-shell .j363-directory-grid{grid-template-columns:minmax(0,1fr)}.j361-shell[data-screen=sales] .cards{grid-template-columns:repeat(2,minmax(0,1fr))!important}.j361-shell .j363-stock-controls{grid-template-columns:minmax(0,1fr) 105px}}
+@media(max-width:340px){.j361-shell[data-screen=sales] .cards{grid-template-columns:minmax(0,1fr)!important}}
