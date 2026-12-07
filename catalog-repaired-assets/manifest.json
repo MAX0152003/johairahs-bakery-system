@@ -73,10 +73,16 @@
     "originalWidth": 420,
     "originalHeight": 388,
     "originalSha256": "7b45969e64d9482491291530a6de94b945b14497ce3db76d4844839674db11e2",
-    "status": "not-replaced",
-    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "method": "Third-pass source-preserving segmentation; enlarged display derivative",
     "foregroundCoverage": 0.311,
-    "reason": "Visual review: retain original pending better packaging or silhouette evidence"
+    "mode": "edge",
+    "path": "6bedea7a-4338-4984-b992-53b65b8d4d95-aa2d38de6c25.webp",
+    "sha256": "aa2d38de6c25c6a74a86139bd464c08de5565f1b3aeb7033e0c92cc8a3e1bd1b",
+    "width": 433,
+    "height": 992,
+    "bytes": 87090,
+    "status": "asset-created",
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
   },
   {
     "id": "ccc797f2-982e-4ac4-9f06-4cf6319ef28c",
@@ -89,10 +95,16 @@
     "originalWidth": 447,
     "originalHeight": 447,
     "originalSha256": "b211aaf150c1c3004fa0a8d2a231dd3ad2040afdd6802d4678e20d68685578a9",
-    "status": "not-replaced",
-    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "method": "Third-pass source-preserving segmentation; enlarged display derivative",
     "foregroundCoverage": 0.1622,
-    "reason": "Visual review: retain original pending better packaging or silhouette evidence"
+    "mode": "full",
+    "path": "ccc797f2-982e-4ac4-9f06-4cf6319ef28c-ddb69712d4f4.webp",
+    "sha256": "ddb69712d4f45d769f1326ba5e8605cd1c4a6a99e849903faca817877bbbf6ee",
+    "width": 992,
+    "height": 426,
+    "bytes": 80740,
+    "status": "asset-created",
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
   },
   {
     "id": "5065ab2f-1569-4644-bf3c-6a6408947482",
@@ -129,7 +141,7 @@
     "status": "not-replaced",
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.7296,
-    "reason": "Visual review: retain original pending better packaging or silhouette evidence"
+    "reason": "Third-pass visual review: retained current original; variant, packaging, or clean silhouette not sufficiently reliable"
   },
   {
     "id": "277b5d7d-aa1d-4b2b-b76a-7d1d45c08294",
@@ -205,10 +217,16 @@
     "originalWidth": 447,
     "originalHeight": 447,
     "originalSha256": "b5267ff070f7728a73a8ef64d10d6116e1fc8efd1ee10d26e41d9e821dd47c42",
-    "status": "not-replaced",
-    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "method": "Third-pass source-preserving segmentation; enlarged display derivative",
     "foregroundCoverage": 0.2087,
-    "reason": "Visual review: retain original pending better packaging or silhouette evidence"
+    "mode": "edge",
+    "path": "66dab855-0fd3-49ab-b3f3-62328b781b11-52ece6a9398f.webp",
+    "sha256": "52ece6a9398f4a569b9a8834b0cf1a1e428dbfe63c007ec87561e1a4fadd5983",
+    "width": 992,
+    "height": 809,
+    "bytes": 162162,
+    "status": "asset-created",
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
   },
   {
     "id": "83cc52e6-50c2-4f42-b3e9-5ff5c0e6e720",
@@ -224,7 +242,7 @@
     "status": "not-replaced",
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.3638,
-    "reason": "Visual review: retain original pending better packaging or silhouette evidence"
+    "reason": "Third-pass visual review: retained current original; variant, packaging, or clean silhouette not sufficiently reliable"
   },
   {
     "id": "ccc9ac0c-f0cc-4985-bb9a-eb5d1e6b540a",
@@ -240,7 +258,7 @@
     "status": "not-replaced",
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.7704,
-    "reason": "Visual review: retain original pending better packaging or silhouette evidence"
+    "reason": "Third-pass visual review: retained current original; variant, packaging, or clean silhouette not sufficiently reliable"
   },
   {
     "id": "1136c237-7872-4f73-86dd-b1cd033c13cd",
@@ -256,7 +274,7 @@
     "status": "not-replaced",
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.1879,
-    "reason": "Visual review: retain original pending better packaging or silhouette evidence"
+    "reason": "Third-pass visual review: retained current original; variant, packaging, or clean silhouette not sufficiently reliable"
   },
   {
     "id": "d87a1021-8d01-4891-ba0c-4eecbef044e2",
@@ -335,7 +353,7 @@
     "status": "not-replaced",
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.1481,
-    "reason": "Visual review: retain original pending better packaging or silhouette evidence"
+    "reason": "Third-pass visual review: retained current original; variant, packaging, or clean silhouette not sufficiently reliable"
   },
   {
     "id": "ca6a8187-ecb8-4138-ab9c-237697aa5071",
@@ -351,7 +369,7 @@
     "status": "not-replaced",
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.6661,
-    "reason": "Visual review: retain original pending better packaging or silhouette evidence"
+    "reason": "Third-pass visual review: retained current original; variant, packaging, or clean silhouette not sufficiently reliable"
   },
   {
     "id": "fdd0498e-d1ee-4ac3-b833-6181cdb1e217",
@@ -359,15 +377,21 @@
     "packSize": "30g",
     "barcode": "4801668603659",
     "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTzr4tY2jUajPA6EUq9sFypQjjBslJbZs7eRjzBamWlUA&s=10",
-    "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTzr4tY2jUajPA6EUq9sFypQjjBslJbZs7eRjzBamWlUA&s=10",
-    "sourceEvidence": "",
-    "originalWidth": 447,
-    "originalHeight": 447,
-    "originalSha256": "3e7010a23449ca59fb2ac67438e5e26226df920eae21807c3fbdbdc4a3061d2a",
-    "status": "not-replaced",
-    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "actualSource": "https://store.iloilosupermart.com/wp-content/uploads/2020/05/79874564.png",
+    "sourceEvidence": "https://store.iloilosupermart.com/product/datu-puti-oysterrific-oyster-sauce-30g/",
+    "originalWidth": 920,
+    "originalHeight": 686,
+    "originalSha256": "696f29104d6b9dbb388c1734fbb80c84f223344e2c5a1186282295705d6d5b81",
+    "method": "Third-pass source-preserving segmentation; enlarged display derivative",
     "foregroundCoverage": 0.4897,
-    "reason": "Visual review: retain original pending better packaging or silhouette evidence"
+    "mode": "full",
+    "path": "fdd0498e-d1ee-4ac3-b833-6181cdb1e217-5b9c39e0f70a.webp",
+    "sha256": "5b9c39e0f70aa567e9926f27b1f4da0abdf1e56c2c82946b2f743ec4f640fc1e",
+    "width": 992,
+    "height": 641,
+    "bytes": 123952,
+    "status": "asset-created",
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
   },
   {
     "id": "9168121b-6292-4a30-accc-2234d6055a98",
@@ -464,10 +488,16 @@
     "originalWidth": 554,
     "originalHeight": 554,
     "originalSha256": "e713044dcffaf6ba0362a78b9ebd7e20a037583d4357dfec7767db8e0aaf1d36",
-    "status": "not-replaced",
-    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "method": "Third-pass source-preserving segmentation; enlarged display derivative",
     "foregroundCoverage": 0.2872,
-    "reason": "Visual review: retain original pending better packaging or silhouette evidence"
+    "mode": "full",
+    "path": "757850bf-406e-4172-af0a-e46a8580c377-671ce6863c93.webp",
+    "sha256": "671ce6863c93d16c8d22d3c28426a6245ccfbd19835580f9f91cd2f48b4f8746",
+    "width": 992,
+    "height": 668,
+    "bytes": 107432,
+    "status": "asset-created",
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
   },
   {
     "id": "1e8a7920-984e-4411-a229-9e23d283c454",
@@ -483,7 +513,7 @@
     "status": "not-replaced",
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.257,
-    "reason": "Visual review: retain original pending better packaging or silhouette evidence"
+    "reason": "Third-pass visual review: retained current original; variant, packaging, or clean silhouette not sufficiently reliable"
   },
   {
     "id": "53975f76-83aa-47cf-9aaa-6d416a0c2c9a",
@@ -496,10 +526,16 @@
     "originalWidth": 447,
     "originalHeight": 447,
     "originalSha256": "32e131bf17bf259dc6e486b2386ce7f079290966c321da8840279854036d1720",
-    "status": "not-replaced",
-    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "method": "Third-pass source-preserving segmentation; enlarged display derivative",
     "foregroundCoverage": 0.1098,
-    "reason": "Visual review: retain original pending better packaging or silhouette evidence"
+    "mode": "full",
+    "path": "53975f76-83aa-47cf-9aaa-6d416a0c2c9a-7e4995906ebb.webp",
+    "sha256": "7e4995906ebb88a0b46f44bd5964f8a7d0c22465e48712999030b689e6ccef94",
+    "width": 545,
+    "height": 992,
+    "bytes": 105980,
+    "status": "asset-created",
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
   },
   {
     "id": "f76c125f-ed3b-4f66-9d31-49ecd3c107b8",
@@ -554,10 +590,16 @@
     "originalWidth": 447,
     "originalHeight": 447,
     "originalSha256": "9186f7b22eaa7e558ff6a9ccb059fe24b8c55f38480c4a6296c6b2eb61785a49",
-    "status": "not-replaced",
-    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "method": "Third-pass source-preserving segmentation; enlarged display derivative",
     "foregroundCoverage": 0.1658,
-    "reason": "Visual review: retain original pending better packaging or silhouette evidence"
+    "mode": "full",
+    "path": "a857cdb9-9a07-4ca9-adef-e8666ced16d8-35fe462cf028.webp",
+    "sha256": "35fe462cf028a3a712bacdae294478445a5803470e2396dff6694a9154e0a3e0",
+    "width": 386,
+    "height": 992,
+    "bytes": 77004,
+    "status": "asset-created",
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
   },
   {
     "id": "b5ee2d2a-eb2a-435c-9a73-9d530b98ba07",
@@ -586,15 +628,21 @@
     "packSize": "60g",
     "barcode": "4807770270123",
     "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQb-NHfbmYY-hK9cMx7ulvtO11Ws6oJwCI78bjgDnr9FQ&s=10",
-    "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQb-NHfbmYY-hK9cMx7ulvtO11Ws6oJwCI78bjgDnr9FQ&s=10",
-    "sourceEvidence": "",
-    "originalWidth": 551,
-    "originalHeight": 362,
-    "originalSha256": "31c7b6bb4485ec69fce6027355a01b84b33894f736b49bc4fc94f696eed17947",
-    "status": "not-replaced",
-    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "actualSource": "https://shopgaisano.com/cdn/shop/products/14gkRlVcvj15UjTWsCewRIjO2B1hJlers_w868-h1010_675b0620-f536-4be8-986e-5f873cffadae_grande.jpg?v=1603777572",
+    "sourceEvidence": "https://shopgaisano.com/products/lucky-me-pancit-canton-kalamansi-60g",
+    "originalWidth": 600,
+    "originalHeight": 600,
+    "originalSha256": "ab57a0ea5547c2af2993612b2cccd67c54033134f1a7ecaf95f707915a514eff",
+    "method": "Third-pass source-preserving segmentation; enlarged display derivative",
     "foregroundCoverage": 0.4727,
-    "reason": "Visual review: retain original pending better packaging or silhouette evidence"
+    "mode": "edge",
+    "path": "5920fe6f-111f-44c0-9036-549add8be2c8-c938c1614f5f.webp",
+    "sha256": "c938c1614f5ff9dae483dea742c519636591fe70d36632460ff6509a4c2b7a65",
+    "width": 992,
+    "height": 737,
+    "bytes": 218750,
+    "status": "asset-created",
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
   },
   {
     "id": "788bb225-7261-4238-906d-eb40961e2ef6",
@@ -670,10 +718,16 @@
     "originalWidth": 506,
     "originalHeight": 395,
     "originalSha256": "bae843745863105761fa5ed0439af2eb3a7761f10f47ccbabe2275f740152d5c",
-    "status": "not-replaced",
-    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "method": "Third-pass source-preserving segmentation; enlarged display derivative",
     "foregroundCoverage": 0.1779,
-    "reason": "Visual review: retain original pending better packaging or silhouette evidence"
+    "mode": "full",
+    "path": "9d07034e-6c8c-4af4-bec6-439d325adf86-bb371c974a12.webp",
+    "sha256": "bb371c974a12395b8eba14c583578905e7029e1f4bbf4b7ac6b84faa993839de",
+    "width": 881,
+    "height": 992,
+    "bytes": 146308,
+    "status": "asset-created",
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
   },
   {
     "id": "63e00fc9-b9cf-42f7-9e66-ff8f0924831d",
@@ -689,7 +743,7 @@
     "status": "not-replaced",
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.4699,
-    "reason": "Visual review: retain original pending better packaging or silhouette evidence"
+    "reason": "Third-pass visual review: retained current original; variant, packaging, or clean silhouette not sufficiently reliable"
   },
   {
     "id": "50d9de11-78b8-4fca-886f-7116a9dc6edf",
@@ -702,10 +756,16 @@
     "originalWidth": 447,
     "originalHeight": 447,
     "originalSha256": "70e505dc64215fada1c86cc959e0463795a53ad8705d83b7d1a9a6cd7a3cf7d4",
-    "status": "not-replaced",
-    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "method": "Third-pass source-preserving segmentation; enlarged display derivative",
     "foregroundCoverage": 0.5229,
-    "reason": "Visual review: retain original pending better packaging or silhouette evidence"
+    "mode": "edge",
+    "path": "50d9de11-78b8-4fca-886f-7116a9dc6edf-a9990ce47b27.webp",
+    "sha256": "a9990ce47b271aa6c1c9997685ea985f7a8e4a00775ad4cecf2855e5c40ffcfa",
+    "width": 876,
+    "height": 992,
+    "bytes": 205342,
+    "status": "asset-created",
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
   },
   {
     "id": "604a9b0f-de7b-4506-851a-b5f01622f694",
@@ -718,10 +778,16 @@
     "originalWidth": 365,
     "originalHeight": 547,
     "originalSha256": "f8af02ee943fca80cfc78699357025a7a704cff6233b17343b020e869737f979",
-    "status": "not-replaced",
-    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "method": "Third-pass source-preserving segmentation; enlarged display derivative",
     "foregroundCoverage": 0.3149,
-    "reason": "Visual review: retain original pending better packaging or silhouette evidence"
+    "mode": "full",
+    "path": "604a9b0f-de7b-4506-851a-b5f01622f694-ab8f0260f800.webp",
+    "sha256": "ab8f0260f80092da64f4a7a63f89db88f217a597dd12cfa069f9d0d9c379f2d2",
+    "width": 764,
+    "height": 992,
+    "bytes": 163138,
+    "status": "asset-created",
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
   },
   {
     "id": "8511a3b3-4318-45ac-b247-b75684e4a3b6",
@@ -734,10 +800,16 @@
     "originalWidth": 554,
     "originalHeight": 554,
     "originalSha256": "ade915d48a19644b2d0c5f4beb70bf0c57af776d4b4ee29f59a237fcbedbeae6",
-    "status": "not-replaced",
-    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "method": "Third-pass source-preserving segmentation; enlarged display derivative",
     "foregroundCoverage": 0.4703,
-    "reason": "Visual review: retain original pending better packaging or silhouette evidence"
+    "mode": "edge",
+    "path": "8511a3b3-4318-45ac-b247-b75684e4a3b6-7371cbfd8f00.webp",
+    "sha256": "7371cbfd8f00b53bea8f43b2e7b6d1049c73e4675e87cd16c075422b979515fb",
+    "width": 804,
+    "height": 992,
+    "bytes": 138664,
+    "status": "asset-created",
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
   },
   {
     "id": "a870775e-7b9c-485d-a936-a924eb403d87",
@@ -753,7 +825,7 @@
     "status": "not-replaced",
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.4143,
-    "reason": "Visual review: retain original pending better packaging or silhouette evidence"
+    "reason": "Third-pass visual review: retained current original; variant, packaging, or clean silhouette not sufficiently reliable"
   },
   {
     "id": "5fad954a-d3a0-4d4f-b855-c4ef3019871a",
@@ -769,7 +841,7 @@
     "status": "not-replaced",
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.5823,
-    "reason": "Visual review: retain original pending better packaging or silhouette evidence"
+    "reason": "Third-pass visual review: retained current original; variant, packaging, or clean silhouette not sufficiently reliable"
   },
   {
     "id": "3ff1c12b-cbf2-4d49-b390-2da1bd2b200f",
@@ -827,7 +899,7 @@
     "status": "not-replaced",
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.3575,
-    "reason": "Visual review: retain original pending better packaging or silhouette evidence"
+    "reason": "Third-pass visual review: retained current original; variant, packaging, or clean silhouette not sufficiently reliable"
   },
   {
     "id": "78f7908a-720f-4158-a512-4fa084413320",
@@ -840,10 +912,16 @@
     "originalWidth": 447,
     "originalHeight": 447,
     "originalSha256": "779c7dec8720dbaf715be9b3cc9b9c557e685ec806f7f7fefd585e0936473cc7",
-    "status": "not-replaced",
-    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "method": "Third-pass source-preserving segmentation; enlarged display derivative",
     "foregroundCoverage": 0.2955,
-    "reason": "Visual review: retain original pending better packaging or silhouette evidence"
+    "mode": "shape",
+    "path": "78f7908a-720f-4158-a512-4fa084413320-59447cd81fc0.webp",
+    "sha256": "59447cd81fc00d08ccc5f52779eb309368b7c6655cc30d4ababba936b96fc410",
+    "width": 992,
+    "height": 584,
+    "bytes": 127986,
+    "status": "asset-created",
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
   },
   {
     "id": "0417f69d-60e8-4fb9-a678-abff3a965b74",
@@ -859,7 +937,7 @@
     "status": "not-replaced",
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.3795,
-    "reason": "Visual review: retain original pending better packaging or silhouette evidence"
+    "reason": "Third-pass visual review: retained current original; variant, packaging, or clean silhouette not sufficiently reliable"
   },
   {
     "id": "1f64a12f-b2fc-4a25-b575-a78437354646",
@@ -914,10 +992,16 @@
     "originalWidth": 447,
     "originalHeight": 447,
     "originalSha256": "550a7e627773d2726e72a63170905a14320ae8d12d22299cf9b5d83fb20a5d21",
-    "status": "not-replaced",
-    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "method": "Third-pass source-preserving segmentation; enlarged display derivative",
     "foregroundCoverage": 0.4159,
-    "reason": "Visual review: retain original pending better packaging or silhouette evidence"
+    "mode": "edge",
+    "path": "8d494fd7-9673-43ca-a49f-5308551160a0-40328b448373.webp",
+    "sha256": "40328b4483735ea64f2be4d901e07a9d559626d04a27c24aad262ca6e4066e97",
+    "width": 677,
+    "height": 992,
+    "bytes": 166898,
+    "status": "asset-created",
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
   },
   {
     "id": "f013c794-6d4a-4f7e-bd59-7ab4ec16a7a1",
@@ -925,15 +1009,21 @@
     "packSize": "180mL",
     "barcode": null,
     "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTeJTnBaOQ0XOcidfJXH51fEdAR9M94YblravTsQ2CeuA&s=10",
-    "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTeJTnBaOQ0XOcidfJXH51fEdAR9M94YblravTsQ2CeuA&s=10",
-    "sourceEvidence": "",
-    "originalWidth": 447,
-    "originalHeight": 447,
-    "originalSha256": "5a951a9a34157e2a81e470de99f0b634cd30a1f3b2bc0da49953a00443503b38",
-    "status": "not-replaced",
-    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "actualSource": "https://sukigrocer.com/cdn/shop/files/S9ee6f39a45214b08a53e8721b034a8bbz.jpg?v=1726033462",
+    "sourceEvidence": "https://sukigrocer.com/products/royal-tru-orange-mini-180ml",
+    "originalWidth": 600,
+    "originalHeight": 600,
+    "originalSha256": "609b53af3e8de0eeb98d7809fa261e2164c04083c91047064ec7ce8e96da0f13",
+    "method": "Third-pass source-preserving segmentation; enlarged display derivative",
     "foregroundCoverage": 0.4616,
-    "reason": "Visual review: retain original pending better packaging or silhouette evidence"
+    "mode": "full",
+    "path": "f013c794-6d4a-4f7e-bd59-7ab4ec16a7a1-fda4e09bc46f.webp",
+    "sha256": "fda4e09bc46fde70bf7c12665c95e5a0667f102032432ac902e35887b134ddf1",
+    "width": 535,
+    "height": 992,
+    "bytes": 70904,
+    "status": "asset-created",
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
   },
   {
     "id": "a35e98b1-3f05-4e42-aca6-2a8fde94c5ec",
@@ -949,7 +1039,7 @@
     "status": "not-replaced",
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.4672,
-    "reason": "Visual review: retain original pending better packaging or silhouette evidence"
+    "reason": "Third-pass visual review: retained current original; variant, packaging, or clean silhouette not sufficiently reliable"
   },
   {
     "id": "5211afbe-65df-4bb8-bf13-2b5f12f25c95",
@@ -962,10 +1052,16 @@
     "originalWidth": 512,
     "originalHeight": 512,
     "originalSha256": "e89744d7b1f697248c45277ec5378d6039d589d9cc7d82251cd3c5de599043c2",
-    "status": "not-replaced",
-    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "method": "Third-pass source-preserving segmentation; enlarged display derivative",
     "foregroundCoverage": 0.4486,
-    "reason": "Visual review: retain original pending better packaging or silhouette evidence"
+    "mode": "shape",
+    "path": "5211afbe-65df-4bb8-bf13-2b5f12f25c95-7d9dc4bfe6c4.webp",
+    "sha256": "7d9dc4bfe6c45b0c5b0ee0e498fafc629ecf29ae142911e5ef6e2e19af5db8ca",
+    "width": 992,
+    "height": 550,
+    "bytes": 105878,
+    "status": "asset-created",
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
   },
   {
     "id": "5c148bd6-854f-4588-ba95-086dfd145c7c",
@@ -978,10 +1074,16 @@
     "originalWidth": 387,
     "originalHeight": 516,
     "originalSha256": "c581a9faf98f1d47f39a286bbbf24cc91125b273c18aaaf8971485dea33f1662",
-    "status": "not-replaced",
-    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "method": "Third-pass source-preserving segmentation; enlarged display derivative",
     "foregroundCoverage": 0.3064,
-    "reason": "Visual review: retain original pending better packaging or silhouette evidence"
+    "mode": "full",
+    "path": "5c148bd6-854f-4588-ba95-086dfd145c7c-10687be05b5b.webp",
+    "sha256": "10687be05b5b00f8595c512d79fd562d9a82db76864650e457f109f766e45f30",
+    "width": 890,
+    "height": 992,
+    "bytes": 155082,
+    "status": "asset-created",
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
   },
   {
     "id": "16ea123f-94ed-4433-b4b4-f13fd7795353",
@@ -995,7 +1097,7 @@
     "originalHeight": 447,
     "originalSha256": "75ce7ae87b5647399392fb48931b5962be65e72a250389f8626cab463c6c5017",
     "status": "not-replaced",
-    "reason": "uncertain foreground"
+    "reason": "Third-pass visual review: retained current original; variant, packaging, or clean silhouette not sufficiently reliable"
   },
   {
     "id": "3b09780d-4a4f-444d-bb6e-510b768d7731",
@@ -1032,7 +1134,7 @@
     "status": "not-replaced",
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.3909,
-    "reason": "Visual review: retain original pending better packaging or silhouette evidence"
+    "reason": "Third-pass visual review: retained current original; variant, packaging, or clean silhouette not sufficiently reliable"
   },
   {
     "id": "93f676d4-b883-42bb-9444-ff72f794cacd",
@@ -1040,15 +1142,21 @@
     "packSize": "8 pads",
     "barcode": "4806506318832",
     "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS7x8JEepQ2qz-dRN19_O1VmfacJXxXEEQ5GGXH-9-pmQ&s=10",
-    "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS7x8JEepQ2qz-dRN19_O1VmfacJXxXEEQ5GGXH-9-pmQ&s=10",
-    "sourceEvidence": "",
-    "originalWidth": 414,
-    "originalHeight": 483,
-    "originalSha256": "209119bef68e43c4eeb02dbd071e2586a5140ea958ea8a9df99db7fa42665df0",
-    "status": "not-replaced",
-    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "actualSource": "https://primomart.ph/cdn/shop/files/4806506318832_0e691b46-39ae-4720-badb-3630d0ccd17b_1200x1200.jpg?v=1754894092",
+    "sourceEvidence": "https://primomart.ph/products/4806506318832",
+    "originalWidth": 980,
+    "originalHeight": 980,
+    "originalSha256": "26bc26149860381a2c4843d30e5b8ed7cd6c5b4cd461c3c95f22fe3d3769eaf2",
+    "method": "Third-pass source-preserving segmentation; enlarged display derivative",
     "foregroundCoverage": 0.3553,
-    "reason": "Visual review: retain original pending better packaging or silhouette evidence"
+    "mode": "full",
+    "path": "93f676d4-b883-42bb-9444-ff72f794cacd-937cc2cc48fb.webp",
+    "sha256": "937cc2cc48fb4e296815e612b3e407396ae563806e179fea0749182bef2d979e",
+    "width": 992,
+    "height": 871,
+    "bytes": 152908,
+    "status": "asset-created",
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
   },
   {
     "id": "4e8c4626-1f98-4422-bc80-96f0f16f346a",
@@ -1061,8 +1169,15 @@
     "originalWidth": 341,
     "originalHeight": 586,
     "originalSha256": "6311b1445f7d49e7bf51eec0f8d388ce132b1a6eff077c38ca1ce823e3783159",
-    "status": "not-replaced",
-    "reason": "uncertain corners"
+    "mode": "edge",
+    "path": "4e8c4626-1f98-4422-bc80-96f0f16f346a-4744cec0fa99.webp",
+    "sha256": "4744cec0fa99c5b0c1ee0eb2627e57ac117c84f0dd5ab87918994a504f208b50",
+    "width": 591,
+    "height": 992,
+    "bytes": 171520,
+    "status": "asset-created",
+    "method": "Third-pass source-preserving segmentation; enlarged display derivative",
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
   },
   {
     "id": "76f1defd-172b-46fa-bfed-d9ad48a31ae4",
@@ -1078,7 +1193,7 @@
     "status": "not-replaced",
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.2882,
-    "reason": "Visual review: retain original pending better packaging or silhouette evidence"
+    "reason": "Third-pass visual review: retained current original; variant, packaging, or clean silhouette not sufficiently reliable"
   },
   {
     "id": "7291e505-2c91-46ed-99d6-5471237c6e0c",
@@ -1115,7 +1230,7 @@
     "status": "not-replaced",
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.4933,
-    "reason": "Visual review: retain original pending better packaging or silhouette evidence"
+    "reason": "Third-pass visual review: retained current original; variant, packaging, or clean silhouette not sufficiently reliable"
   },
   {
     "id": "690b7d17-5b79-4fb8-8440-2bb009af1d17",
@@ -1131,7 +1246,7 @@
     "status": "not-replaced",
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.4302,
-    "reason": "Visual review: retain original pending better packaging or silhouette evidence"
+    "reason": "Third-pass visual review: retained current original; variant, packaging, or clean silhouette not sufficiently reliable"
   },
   {
     "id": "870d4a07-705d-4bcc-bcf5-152410b211e3",
@@ -1139,15 +1254,21 @@
     "packSize": "200ml",
     "barcode": "4800344001949",
     "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT4PbLMwgwKBWIGpNcYXVO2IuXFVqiipDrjGRL6P59Jeg&s=10",
-    "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT4PbLMwgwKBWIGpNcYXVO2IuXFVqiipDrjGRL6P59Jeg&s=10",
-    "sourceEvidence": "",
-    "originalWidth": 512,
-    "originalHeight": 512,
-    "originalSha256": "a649ae6d396498c76cb81aad6098366a6f0c6e157b17a8f38a9126fa4d8f0f7c",
-    "status": "not-replaced",
-    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "actualSource": "https://shopgaisano.com/cdn/shop/products/1IWFVx_tJN7-J3D-ZuFuwH7aO1OcXhqV0_w868-h1010_grande.jpg?v=1603777300",
+    "sourceEvidence": "https://shopgaisano.com/products/silver-swan-soy-sauce-200ml",
+    "originalWidth": 600,
+    "originalHeight": 600,
+    "originalSha256": "b5fa6f86677264f49d59af8e0c4c787e104d65a16ae270bdfc0c6fbd5625b741",
+    "method": "Third-pass source-preserving segmentation; enlarged display derivative",
     "foregroundCoverage": 0.4456,
-    "reason": "Visual review: retain original pending better packaging or silhouette evidence"
+    "mode": "full",
+    "path": "870d4a07-705d-4bcc-bcf5-152410b211e3-1fe4eab716e9.webp",
+    "sha256": "1fe4eab716e9c36bec9d65984c0ee8fe1100a5cd3bc90f76b27c471097fff8e1",
+    "width": 624,
+    "height": 992,
+    "bytes": 100454,
+    "status": "asset-created",
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
   },
   {
     "id": "4c05e690-d837-42f6-a2e7-8a4a304cd22a",
@@ -1247,7 +1368,7 @@
     "status": "not-replaced",
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.1587,
-    "reason": "Visual review: retain original pending better packaging or silhouette evidence"
+    "reason": "Third-pass visual review: retained current original; variant, packaging, or clean silhouette not sufficiently reliable"
   },
   {
     "id": "40398a9b-39e1-4070-b88e-84442bc4e157",
@@ -1276,15 +1397,21 @@
     "packSize": "410g",
     "barcode": "4800017999801",
     "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTvn4O_4KYxInoISziwTo-TZ7Nxtb2BzsQHB_1aH1_Mjg&s=10",
-    "actualSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTvn4O_4KYxInoISziwTo-TZ7Nxtb2BzsQHB_1aH1_Mjg&s=10",
-    "sourceEvidence": "",
-    "originalWidth": 554,
-    "originalHeight": 554,
-    "originalSha256": "2eeb3291e0072966b21d9a12f9d86f4f7ac06ce2140779341162572fa76ced6d",
-    "status": "not-replaced",
-    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "actualSource": "https://media.staluciagrocers.com/products/4800017999801-LUehSFrKH0ZHABNqvyQ5USDimV6o1Y.jpg",
+    "sourceEvidence": "https://staluciagrocers.com/products/ram-golden-sweet-whole-kernel-corn-15oz-410g",
+    "originalWidth": 912,
+    "originalHeight": 751,
+    "originalSha256": "b43ff66f739f296ae6bc8f981277a732acef0fb2e72eb05f736e541c3de9f8ac",
+    "method": "Third-pass source-preserving segmentation; enlarged display derivative",
     "foregroundCoverage": 0.4012,
-    "reason": "Visual review: retain original pending better packaging or silhouette evidence"
+    "mode": "full",
+    "path": "a5c2b069-d506-47f3-b3b3-07eed7334558-b177dd2d13e8.webp",
+    "sha256": "b177dd2d13e8db82174c4742bc72a2348676ea4691b8a5538b19372faf621625",
+    "width": 627,
+    "height": 992,
+    "bytes": 149532,
+    "status": "asset-created",
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
   },
   {
     "id": "1438e298-6e7f-4983-91ab-7c18c0cca98f",
@@ -1357,10 +1484,16 @@
     "originalWidth": 700,
     "originalHeight": 850,
     "originalSha256": "a2007beac161141744f58195cc341bdb5332f72a832cd603f4585482bdc6c872",
-    "status": "not-replaced",
-    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "method": "Third-pass source-preserving segmentation; enlarged display derivative",
     "foregroundCoverage": 0.511,
-    "reason": "Visual review: retain original pending better packaging or silhouette evidence"
+    "mode": "edge",
+    "path": "162d2d70-fed0-4593-b311-6ba67cac5d76-43fbbfe9120f.webp",
+    "sha256": "43fbbfe9120f1f4551126c72a15e5f154de96700b8401e60a14976bbed492362",
+    "width": 823,
+    "height": 992,
+    "bytes": 249466,
+    "status": "asset-created",
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
   },
   {
     "id": "84209ebc-eba0-4386-bcfe-e2a22fdcb916",
@@ -1374,7 +1507,7 @@
     "originalHeight": 850,
     "originalSha256": "07997a83d3b1ad6e6fff9cebe3b0c39bfabd2f4d3db555e382ecf2550cf19e52",
     "status": "not-replaced",
-    "reason": "uncertain corners"
+    "reason": "Third-pass visual review: retained current original; variant, packaging, or clean silhouette not sufficiently reliable"
   },
   {
     "id": "36c9ebe9-7dcf-4f65-bdc3-126cc3145e27",
@@ -1474,7 +1607,7 @@
     "status": "not-replaced",
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.4456,
-    "reason": "Visual review: retain original pending better packaging or silhouette evidence"
+    "reason": "Third-pass visual review: retained current original; variant, packaging, or clean silhouette not sufficiently reliable"
   },
   {
     "id": "3a7657ce-11eb-4d3e-b827-1d60202e70ac",
@@ -1571,10 +1704,16 @@
     "originalWidth": 263,
     "originalHeight": 400,
     "originalSha256": "7b8be93a1dbf179bc006252cfb858b5c6463bd7a885c880d7228b0a5b30397bb",
-    "status": "not-replaced",
-    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "method": "Third-pass source-preserving segmentation; enlarged display derivative",
     "foregroundCoverage": 0.8635,
-    "reason": "Visual review: retain original pending better packaging or silhouette evidence"
+    "mode": "shape",
+    "path": "7b56ab9a-bc99-41cd-994b-b5604bfffe13-1a3d8ab01ca7.webp",
+    "sha256": "1a3d8ab01ca70e203117df01fe74fb54b62f04225fee216c74bb61d569915e2f",
+    "width": 660,
+    "height": 992,
+    "bytes": 132894,
+    "status": "asset-created",
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
   },
   {
     "id": "d850cf64-cc00-4fb8-8c25-99a30fe1c45f",
@@ -1650,10 +1789,16 @@
     "originalWidth": 330,
     "originalHeight": 400,
     "originalSha256": "694f5f3e951d659b5c547363cc02ee818aad52b8c0b97085cd81ecef1c406270",
-    "status": "not-replaced",
-    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "method": "Third-pass source-preserving segmentation; enlarged display derivative",
     "foregroundCoverage": 0.596,
-    "reason": "Visual review: retain original pending better packaging or silhouette evidence"
+    "mode": "edge",
+    "path": "33c9e86c-a288-4d90-9d5c-049e106f1c89-76f2998724ac.webp",
+    "sha256": "76f2998724ac9f795c9d90dd7a7653a8ce73f6c191c6cafea2c26c0cb77b178d",
+    "width": 814,
+    "height": 992,
+    "bytes": 171014,
+    "status": "asset-created",
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
   },
   {
     "id": "5371d516-f1ce-4860-91b0-636e542ab135",
@@ -1669,7 +1814,7 @@
     "status": "not-replaced",
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.2153,
-    "reason": "Visual review: retain original pending better packaging or silhouette evidence"
+    "reason": "Third-pass visual review: retained current original; variant, packaging, or clean silhouette not sufficiently reliable"
   },
   {
     "id": "5f279034-5b21-454a-9f47-484078e4fc36",
@@ -1706,7 +1851,7 @@
     "status": "not-replaced",
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.9161,
-    "reason": "Visual review: retain original pending better packaging or silhouette evidence"
+    "reason": "Third-pass visual review: retained current original; variant, packaging, or clean silhouette not sufficiently reliable"
   },
   {
     "id": "22b3d24e-6fdf-4475-8938-b59e5ed7f06d",
@@ -1719,10 +1864,16 @@
     "originalWidth": 912,
     "originalHeight": 750,
     "originalSha256": "36707f628fd22fea92df1b6ba5ebaf62dc6ca0436b65adea3d09ee40730f017d",
-    "status": "not-replaced",
-    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "method": "Third-pass source-preserving segmentation; enlarged display derivative",
     "foregroundCoverage": 0.2054,
-    "reason": "Visual review: retain original pending better packaging or silhouette evidence"
+    "mode": "shape",
+    "path": "22b3d24e-6fdf-4475-8938-b59e5ed7f06d-49a4d6a01477.webp",
+    "sha256": "49a4d6a01477ba7a4fee720cf3e027cdef9794c8e9c00eacd0ffc85646032899",
+    "width": 561,
+    "height": 992,
+    "bytes": 124726,
+    "status": "asset-created",
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
   },
   {
     "id": "c79bafbf-76c5-4e16-8c18-03d7e8702bc3",
@@ -1759,7 +1910,7 @@
     "status": "not-replaced",
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.4303,
-    "reason": "Visual review: retain original pending better packaging or silhouette evidence"
+    "reason": "Third-pass visual review: retained current original; variant, packaging, or clean silhouette not sufficiently reliable"
   },
   {
     "id": "6a7e5111-e4ad-4cbd-b01f-23a937e20635",
@@ -1859,7 +2010,7 @@
     "status": "not-replaced",
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.2955,
-    "reason": "Visual review: retain original pending better packaging or silhouette evidence"
+    "reason": "Third-pass visual review: retained current original; variant, packaging, or clean silhouette not sufficiently reliable"
   },
   {
     "id": "c5f25298-379c-4850-9640-27f54d48f244",
@@ -1917,7 +2068,7 @@
     "status": "not-replaced",
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.4455,
-    "reason": "Visual review: retain original pending better packaging or silhouette evidence"
+    "reason": "Third-pass visual review: retained current original; variant, packaging, or clean silhouette not sufficiently reliable"
   },
   {
     "id": "95a7c2cd-d133-4783-97be-911f8bb597b0",
@@ -1951,10 +2102,16 @@
     "originalWidth": 912,
     "originalHeight": 751,
     "originalSha256": "cef1cbb1d9d3f4860818eac85825b44f1f679d30d7349b61d9bfb8a64dae4349",
-    "status": "not-replaced",
-    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "method": "Third-pass source-preserving segmentation; enlarged display derivative",
     "foregroundCoverage": 0.1197,
-    "reason": "Visual review: retain original pending better packaging or silhouette evidence"
+    "mode": "full",
+    "path": "b322b564-fedc-4250-8b3e-a7facf4c6383-64785f4fc94a.webp",
+    "sha256": "64785f4fc94a744ef874d14bfa5cbbf7f304a66dcba7bdb3a01f1e216c9d70d6",
+    "width": 326,
+    "height": 992,
+    "bytes": 56678,
+    "status": "asset-created",
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
   },
   {
     "id": "3c99cab2-12a6-42ef-a784-03a777fcd30d",
@@ -1967,10 +2124,16 @@
     "originalWidth": 850,
     "originalHeight": 850,
     "originalSha256": "94224a011331ad92987e71c5e0758d1f11e7951e4ad0c50ec2195bb5994ab145",
-    "status": "not-replaced",
-    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "method": "Third-pass source-preserving segmentation; enlarged display derivative",
     "foregroundCoverage": 0.7212,
-    "reason": "Visual review: retain original pending better packaging or silhouette evidence"
+    "mode": "edge",
+    "path": "3c99cab2-12a6-42ef-a784-03a777fcd30d-9445d29ef813.webp",
+    "sha256": "9445d29ef813d9902a58918649116c0938bbce8476d1b3508dbb5614c64aae79",
+    "width": 861,
+    "height": 992,
+    "bytes": 160260,
+    "status": "asset-created",
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
   },
   {
     "id": "b299de2a-2ada-4125-9f8c-ab911fcf3492",
@@ -2004,8 +2167,15 @@
     "originalWidth": 400,
     "originalHeight": 286,
     "originalSha256": "a99eb847b5c4e6a0a5ca40c3d3895a17f049f1484ebe32071123fd5e6b042633",
-    "status": "not-replaced",
-    "reason": "uncertain foreground"
+    "mode": "edge",
+    "path": "46caaef6-0ba9-4992-a227-b4fa4929c608-4f2216eefdfd.webp",
+    "sha256": "4f2216eefdfd580f550aa386d7185045ef48fc12a6d610d03ac7945ed4eadec6",
+    "width": 992,
+    "height": 718,
+    "bytes": 121648,
+    "status": "asset-created",
+    "method": "Third-pass source-preserving segmentation; enlarged display derivative",
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
   },
   {
     "id": "37bfc101-08f1-47df-ba67-2ed7d5ddf886",
@@ -2019,7 +2189,7 @@
     "originalHeight": 305,
     "originalSha256": "3697c42fc31c9bfe610cade7432f6e2312c09493429838e35da69479978a9221",
     "status": "not-replaced",
-    "reason": "uncertain foreground"
+    "reason": "Third-pass visual review: retained current original; variant, packaging, or clean silhouette not sufficiently reliable"
   },
   {
     "id": "2b506f65-266f-4e0c-a46b-bbfa6efea118",
@@ -2053,8 +2223,15 @@
     "originalWidth": 700,
     "originalHeight": 700,
     "originalSha256": "93841d229eb4df340798699244c008ab37f978b4cedf8c93dbb1ed7569cf84ab",
-    "status": "not-replaced",
-    "reason": "uncertain corners"
+    "mode": "shape",
+    "path": "137e686f-3b54-4bc5-9ba0-5f79dada7961-7cf992f45b4d.webp",
+    "sha256": "7cf992f45b4d706d3ad8770a7807128e0618bb8b7476c78cad790254eac887b9",
+    "width": 992,
+    "height": 564,
+    "bytes": 98604,
+    "status": "asset-created",
+    "method": "Third-pass source-preserving segmentation; enlarged display derivative",
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
   },
   {
     "id": "93bbc158-2aab-4e29-8f29-081f39e41b8f",
@@ -2067,10 +2244,16 @@
     "originalWidth": 400,
     "originalHeight": 262,
     "originalSha256": "dd7e0f151579ec2f59eb5ccc3b5f03855d7e824d3e15dc258075b87b96d994dc",
-    "status": "not-replaced",
-    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "method": "Third-pass source-preserving segmentation; enlarged display derivative",
     "foregroundCoverage": 0.5883,
-    "reason": "Visual review: retain original pending better packaging or silhouette evidence"
+    "mode": "edge",
+    "path": "93bbc158-2aab-4e29-8f29-081f39e41b8f-d97db89b1d07.webp",
+    "sha256": "d97db89b1d0768e6aa3e3ad6489548b1a040e7a8bcbb41a1b2cd57bcd14a5941",
+    "width": 992,
+    "height": 661,
+    "bytes": 150162,
+    "status": "asset-created",
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
   },
   {
     "id": "db93a272-5ce8-4f69-9835-85b847d60878",
@@ -2083,10 +2266,16 @@
     "originalWidth": 400,
     "originalHeight": 243,
     "originalSha256": "d50a5d2e5b95de24d0dcdd6a780f86ce898d5277e7b961233b8379b9c71293d4",
-    "status": "not-replaced",
-    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "method": "Third-pass source-preserving segmentation; enlarged display derivative",
     "foregroundCoverage": 0.3023,
-    "reason": "Visual review: retain original pending better packaging or silhouette evidence"
+    "mode": "edge",
+    "path": "db93a272-5ce8-4f69-9835-85b847d60878-6484bd5aaba4.webp",
+    "sha256": "6484bd5aaba476b99dcf3720464e66e6ef0ba1adb8e82856cb90cdd1c10dc79e",
+    "width": 992,
+    "height": 615,
+    "bytes": 111148,
+    "status": "asset-created",
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
   },
   {
     "id": "db09e717-27f6-4e8f-817e-a3a0ddb90b8b",
@@ -2099,10 +2288,16 @@
     "originalWidth": 400,
     "originalHeight": 284,
     "originalSha256": "4c986fe53e90d3021ba0f34a54e3532dfa525264297024d30452890ecf3c2103",
-    "status": "not-replaced",
-    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "method": "Third-pass source-preserving segmentation; enlarged display derivative",
     "foregroundCoverage": 0.2981,
-    "reason": "Visual review: retain original pending better packaging or silhouette evidence"
+    "mode": "edge",
+    "path": "db09e717-27f6-4e8f-817e-a3a0ddb90b8b-642004c99dfd.webp",
+    "sha256": "642004c99dfdc8de5e64ba29cfcfbf1442d2663fa00203650e051acec5301b51",
+    "width": 992,
+    "height": 714,
+    "bytes": 135454,
+    "status": "asset-created",
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
   },
   {
     "id": "12662c74-a8f9-4eb4-9cd8-6b0607018158",
@@ -2115,10 +2310,16 @@
     "originalWidth": 1184,
     "originalHeight": 944,
     "originalSha256": "54566c31b81fc4cab25298434cbcd1c2a3923d471e9869f43793762396c3f98f",
-    "status": "not-replaced",
-    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "method": "Third-pass source-preserving segmentation; enlarged display derivative",
     "foregroundCoverage": 0.225,
-    "reason": "Visual review: retain original pending better packaging or silhouette evidence"
+    "mode": "edge",
+    "path": "12662c74-a8f9-4eb4-9cd8-6b0607018158-3db29fee74d7.webp",
+    "sha256": "3db29fee74d7e71060dbd0ca2d0db3881e16cff5d74428f5e633a7deafc6463a",
+    "width": 992,
+    "height": 634,
+    "bytes": 178124,
+    "status": "asset-created",
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
   },
   {
     "id": "8d318e07-844a-4af9-83a5-3bb9e91d1b35",
@@ -2152,10 +2353,16 @@
     "originalWidth": 982,
     "originalHeight": 770,
     "originalSha256": "7fde9d07d9367da29744e560455475219eee15490a7820f6225e1e45cd195483",
-    "status": "not-replaced",
-    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "method": "Third-pass source-preserving segmentation; enlarged display derivative",
     "foregroundCoverage": 0.4649,
-    "reason": "Visual review: retain original pending better packaging or silhouette evidence"
+    "mode": "edge",
+    "path": "accf6f29-ada4-4f5c-ab2d-7fa94f3bb03e-321d2dd4010c.webp",
+    "sha256": "321d2dd4010cbf8a3050bf1c3e887e9c53ee96e85670e01ed0a70c21e237df9d",
+    "width": 992,
+    "height": 633,
+    "bytes": 179624,
+    "status": "asset-created",
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
   },
   {
     "id": "c4dd69c3-2493-4797-aeed-2e160f2dc14c",
@@ -2189,8 +2396,15 @@
     "originalWidth": 339,
     "originalHeight": 400,
     "originalSha256": "c84050093d1449474551fb7b53484b3298f8fee093b0ab87317ad2a09e577208",
-    "status": "not-replaced",
-    "reason": "uncertain foreground"
+    "mode": "edge",
+    "path": "9aa4321d-f28b-4168-8d90-f703632a94cf-245ab282f94b.webp",
+    "sha256": "245ab282f94b1f91361688642020b4a3ab23d983ab68c3754d5f06b74f2751bc",
+    "width": 846,
+    "height": 992,
+    "bytes": 120906,
+    "status": "asset-created",
+    "method": "Third-pass source-preserving segmentation; enlarged display derivative",
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
   },
   {
     "id": "20e0b53a-8a86-4118-9e77-5e0d2d68cefa",
@@ -2224,8 +2438,15 @@
     "originalWidth": 400,
     "originalHeight": 400,
     "originalSha256": "52ff184ad92458c6ea0483610e19b53095782c0c3b3eec70eddf49f716e85f1e",
-    "status": "not-replaced",
-    "reason": "uncertain foreground"
+    "mode": "edge",
+    "path": "b4054d27-74d5-40b7-adb4-e47df24c7f9a-06939bb0b380.webp",
+    "sha256": "06939bb0b380315ebe12fb4552e8c6df83a3e60b310030f9a604f0012aecc129",
+    "width": 992,
+    "height": 985,
+    "bytes": 232506,
+    "status": "asset-created",
+    "method": "Third-pass source-preserving segmentation; enlarged display derivative",
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
   },
   {
     "id": "aed1306c-1a2c-407f-8811-a359335b70ab",
@@ -2238,8 +2459,15 @@
     "originalWidth": 279,
     "originalHeight": 400,
     "originalSha256": "21aba921d159956b2f656e759ca0d962538d558af69f2bc849e17657dda9e209",
-    "status": "not-replaced",
-    "reason": "uncertain foreground"
+    "mode": "edge",
+    "path": "aed1306c-1a2c-407f-8811-a359335b70ab-393569d3f068.webp",
+    "sha256": "393569d3f068bada6bfce964f20c1c6043e05b84773c065211d6c3c8efcdbeaf",
+    "width": 702,
+    "height": 992,
+    "bytes": 176370,
+    "status": "asset-created",
+    "method": "Third-pass source-preserving segmentation; enlarged display derivative",
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
   },
   {
     "id": "9f0608c4-1164-465d-84ee-023765372ba9",
@@ -2294,10 +2522,16 @@
     "originalWidth": 1250,
     "originalHeight": 1250,
     "originalSha256": "ad58c91620c438e9ec8b21afb0731848cf81915de7f15232c1c8fcd99019709b",
-    "status": "not-replaced",
-    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "method": "Third-pass source-preserving segmentation; enlarged display derivative",
     "foregroundCoverage": 0.3634,
-    "reason": "Visual review: retain original pending better packaging or silhouette evidence"
+    "mode": "shape",
+    "path": "7e7c33d4-846a-4f7f-8a14-02109274fd58-e3496a4d5859.webp",
+    "sha256": "e3496a4d585973fa2bbb60940dec3780e4843600f4c50a0dfadfadf7c9f8ba53",
+    "width": 992,
+    "height": 491,
+    "bytes": 154686,
+    "status": "asset-created",
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
   },
   {
     "id": "0c42de44-5c6a-4b68-b828-d739895bd507",
@@ -2436,10 +2670,16 @@
     "originalWidth": 317,
     "originalHeight": 400,
     "originalSha256": "6f4c435e8d6517999a55187d18c4a74c74226b6c974cbc60f08d5332c49e336e",
-    "status": "not-replaced",
-    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "method": "Third-pass source-preserving segmentation; enlarged display derivative",
     "foregroundCoverage": 0.1811,
-    "reason": "Visual review: retain original pending better packaging or silhouette evidence"
+    "mode": "edge",
+    "path": "5903ab54-dc5e-4b2c-81cc-39b9d087be7c-f7f76e9b05ed.webp",
+    "sha256": "f7f76e9b05ed1b33ac01f62f7f97d730525338aff3855acad9d164fea3364eab",
+    "width": 802,
+    "height": 992,
+    "bytes": 129772,
+    "status": "asset-created",
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
   },
   {
     "id": "0dc94676-a523-4900-9c5f-7863824f4327",
@@ -2455,7 +2695,7 @@
     "status": "not-replaced",
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.3226,
-    "reason": "Visual review: retain original pending better packaging or silhouette evidence"
+    "reason": "Third-pass visual review: retained current original; variant, packaging, or clean silhouette not sufficiently reliable"
   },
   {
     "id": "1ac8b2b9-88de-47f3-9d8a-1831473fceaa",
@@ -2489,10 +2729,16 @@
     "originalWidth": 400,
     "originalHeight": 369,
     "originalSha256": "6418eeab5592f6769161371e7e4078616a2b6e996b3dd7d55a9a19bdcf0767f5",
-    "status": "not-replaced",
-    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "method": "Third-pass source-preserving segmentation; enlarged display derivative",
     "foregroundCoverage": 0.2553,
-    "reason": "Visual review: retain original pending better packaging or silhouette evidence"
+    "mode": "full",
+    "path": "7af26b05-6c5e-47aa-b048-7023e7b281ad-33e76f36f03b.webp",
+    "sha256": "33e76f36f03b64bdbc812ba00ec6199497f359eaa85e4aa3ea9a0d699e359669",
+    "width": 992,
+    "height": 918,
+    "bytes": 108994,
+    "status": "asset-created",
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
   },
   {
     "id": "d387b0c8-98a4-4150-b6ea-a41863128109",
@@ -2610,8 +2856,15 @@
     "originalWidth": 398,
     "originalHeight": 400,
     "originalSha256": "c9d2e4e4662898e50b6e0bae7327070ad52a282503a7e08cc660a834a1e817e7",
-    "status": "not-replaced",
-    "reason": "uncertain corners"
+    "mode": "edge",
+    "path": "454e3289-a214-42b5-bb1f-93aeeba17fa1-99cb162efd2b.webp",
+    "sha256": "99cb162efd2b551ae1857cbea4746c09ebf282e3a25adb5eae9e6bdd6ab6a2dd",
+    "width": 990,
+    "height": 992,
+    "bytes": 188392,
+    "status": "asset-created",
+    "method": "Third-pass source-preserving segmentation; enlarged display derivative",
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
   },
   {
     "id": "ea51aa77-aee7-4262-9083-a2117cb42dbb",
@@ -2640,15 +2893,21 @@
     "packSize": "24g",
     "barcode": "4800194104951",
     "source": "https://images.openfoodfacts.org/images/products/480/019/410/4951/front_en.9.400.jpg",
-    "actualSource": "https://images.openfoodfacts.org/images/products/480/019/410/4951/front_en.9.400.jpg",
-    "sourceEvidence": "",
-    "originalWidth": 339,
-    "originalHeight": 400,
-    "originalSha256": "cce80c9881c572131da1d5fc4b1a8b0047fb32f98fd831447ecc50323e47cb20",
-    "status": "not-replaced",
-    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "actualSource": "https://media.staluciagrocers.com/products/4800194104951-86LGpw7ZGnWBHq7xJSJbWSqG92Z0Z7.jpg",
+    "sourceEvidence": "https://staluciagrocers.com/products/oishi-prawn-crackers-sweet--extra-hot-flavor-24g",
+    "originalWidth": 912,
+    "originalHeight": 750,
+    "originalSha256": "b4124b1f468e92b5bbbdfd221edc420bc4f4dfb6ceb501582d85da89f84bc544",
+    "method": "Third-pass source-preserving segmentation; enlarged display derivative",
     "foregroundCoverage": 0.6433,
-    "reason": "Visual review: retain original pending better packaging or silhouette evidence"
+    "mode": "full",
+    "path": "27f01ca9-4c14-4b2c-99f1-28290edeea70-8acc49ed211f.webp",
+    "sha256": "8acc49ed211f339a411784fecca42b18248d44f4d8a8bcfb160597ca34c6aeb2",
+    "width": 858,
+    "height": 992,
+    "bytes": 218588,
+    "status": "asset-created",
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
   },
   {
     "id": "c5649ab3-de56-4815-abba-7772b04fe10f",
@@ -2682,10 +2941,16 @@
     "originalWidth": 400,
     "originalHeight": 283,
     "originalSha256": "48325be8b5e7c9d58414659f514abdd980acc3d79e1f358d294f2fdb1610a1ae",
-    "status": "not-replaced",
-    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "method": "Third-pass source-preserving segmentation; enlarged display derivative",
     "foregroundCoverage": 0.6667,
-    "reason": "Visual review: retain original pending better packaging or silhouette evidence"
+    "mode": "edge",
+    "path": "b401f5c8-20b3-4c9a-8399-a4373fa9b56d-cd5b192b6220.webp",
+    "sha256": "cd5b192b622073c7b01014f2dddbd79a9140afb7420a46d74c531bd60f7c4112",
+    "width": 992,
+    "height": 689,
+    "bytes": 158704,
+    "status": "asset-created",
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
   },
   {
     "id": "f29ec1ed-0701-42b1-9834-6d5e9e2606b0",
@@ -2782,8 +3047,15 @@
     "originalWidth": 1080,
     "originalHeight": 845,
     "originalSha256": "aecd3f4c65895aff88a2a74b243358a7da0e4a6b9514cea91cd9afc6ca2303b2",
-    "status": "not-replaced",
-    "reason": "model disagrees with source transparency"
+    "mode": "edge",
+    "path": "a2034327-037f-42ac-9de0-bd35ba50d3f2-9c91ce424ade.webp",
+    "sha256": "9c91ce424ade3355263daee11947403f080a34a5c38ff0b2ae4c7d020648718a",
+    "width": 992,
+    "height": 783,
+    "bytes": 196578,
+    "status": "asset-created",
+    "method": "Third-pass source-preserving segmentation; enlarged display derivative",
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
   },
   {
     "id": "8a6fa6ba-675e-4444-9442-6a1289ffb62a",
@@ -2799,7 +3071,7 @@
     "status": "not-replaced",
     "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
     "foregroundCoverage": 0.4176,
-    "reason": "Visual review: retain original pending better packaging or silhouette evidence"
+    "reason": "Third-pass visual review: retained current original; variant, packaging, or clean silhouette not sufficiently reliable"
   },
   {
     "id": "98f55980-4f43-4261-a2b5-f0ab580825ca",
@@ -2854,10 +3126,16 @@
     "originalWidth": 1244,
     "originalHeight": 1551,
     "originalSha256": "584aef65a5df3b5b6e28c9de6257cddd0ef93c7079c620255fcc5d64b504e144",
-    "status": "not-replaced",
-    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "method": "Third-pass source-preserving segmentation; enlarged display derivative",
     "foregroundCoverage": 0.2354,
-    "reason": "Visual review: retain original pending better packaging or silhouette evidence"
+    "mode": "edge",
+    "path": "7040d38e-c2f6-47fa-ac3c-ffe254bf641d-73fadf725884.webp",
+    "sha256": "73fadf725884ad9bb07d5b7056418aee3f97f66af159f4944bf28574a17acad8",
+    "width": 377,
+    "height": 992,
+    "bytes": 89790,
+    "status": "asset-created",
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
   },
   {
     "id": "9a1bd646-42a5-4e3f-a485-11d8b21360d4",
@@ -2975,10 +3253,16 @@
     "originalWidth": 1024,
     "originalHeight": 1024,
     "originalSha256": "4bcb12318d4375721b016fc76250e5320cb492896272b43334d4248fa00f05ed",
-    "status": "not-replaced",
-    "method": "u2netp mask, source RGB retained, restricted fringe cleanup, Lanczos scaling",
+    "method": "Third-pass source-preserving segmentation; enlarged display derivative",
     "foregroundCoverage": 0.5332,
-    "reason": "Visual review: retain original pending better packaging or silhouette evidence"
+    "mode": "full",
+    "path": "b1451eb9-16bc-4576-819e-2bbbb3c16524-eded5f1b25dd.webp",
+    "sha256": "eded5f1b25dd106a7e198c8e26149a55b7eb5760c9e2b27fe46d8ced13174833",
+    "width": 992,
+    "height": 934,
+    "bytes": 184858,
+    "status": "asset-created",
+    "review": "Compared original and three candidate masks on dark background; retained recognizable packaging. No independent barcode confirmation for every source."
   },
   {
     "id": "a89ecff8-2f33-410a-a69a-4aa9eda6712b",
