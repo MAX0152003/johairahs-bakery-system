@@ -219,5 +219,5 @@ fs.mkdirSync(out,{recursive:true});
 for(const asset of assets){const from=path.join(root,asset),to=path.join(out,asset);fs.mkdirSync(path.dirname(to),{recursive:true});fs.copyFileSync(from,to);}
 // Publish only the processed image binaries, never the private audit manifest.
 const repairedDir=path.join(root,'catalog-repaired-assets');
-if(fs.existsSync(repairedDir)){const target=path.join(out,'catalog-repaired-assets');fs.mkdirSync(target,{recursive:true});for(const file of fs.readdirSync(repairedDir)){if(/^[a-f0-9-]{36}\.webp$/.test(file))fs.copyFileSync(path.join(repairedDir,file),path.join(target,file));}}
+if(fs.existsSync(repairedDir)){const target=path.join(out,'catalog-repaired-assets');fs.mkdirSync(target,{recursive:true});for(const file of fs.readdirSync(repairedDir)){if(/^[a-f0-9-]{36}-[a-f0-9]{12}\.webp$/.test(file))fs.copyFileSync(path.join(repairedDir,file),path.join(target,file));}}
 console.log('Public client output: '+assets.length+' assets');
