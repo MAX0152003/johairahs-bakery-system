@@ -16,7 +16,7 @@ export function catalogSearchScore(p,q){
  let best=0;for(const label of [p.name,[p.brand,p.name].filter(Boolean).join(' '),...(p.aliases||[])]){const terms=words(stripProductPack(label));if(!terms.length)continue;if(wanted.join(' ')===terms.join(' ')){best=Math.max(best,900);continue;}if(!wanted.every(w=>terms.some(t=>close(w,t))))continue;best=Math.max(best,260+Math.round(300*wanted.filter(w=>terms.includes(w)).length/wanted.length));}return best;
 }
 export function stockInsights({products=[],stock=[],sales=[],lines=[],now=Date.now(),days=14}={}){
- const dates=new Set(sales.filter(s=>{const d=Date.parse(s.created_at);return Number.isFinite(d)&&d<=now&&d>=now-days*86400000}).map(s=>s.id)),sold=new Map(),balances=new Map(stock.map(r=>[r.product_id,Number(r.on_hand)]));
+ const dates=new Set(sales.filter(s=>{const d=Date.parse(s.created_at);return Number.isFinite(d)&&d<=now&&d>=now-days*86400000}).map(s=>s.id)),sold=new Map(),balances=new Map(stock.filter(r=>r.on_hand!==null&&r.on_hand!==undefined&&r.on_hand!==''&&Number.isFinite(Number(r.on_hand))&&Number(r.on_hand)>=0).map(r=>[r.product_id,Number(r.on_hand)]));
  for(const l of lines){if(!dates.has(l.sale_id))continue;const n=Number(l.quantity);if(Number.isFinite(n)&&n>0)sold.set(l.product_id,(sold.get(l.product_id)||0)+n);}
  return products.filter(p=>p.active!==false&&!p.merged_into&&balances.has(p.id)&&Number.isFinite(balances.get(p.id))).map(p=>{const onHand=balances.get(p.id),units=sold.get(p.id)||0,target=Math.max(5,Math.ceil(units/days*7));return {id:p.id,name:p.name,onHand,units,suggested:Math.max(0,target-onHand)};}).sort((a,b)=>b.units-a.units||a.name.localeCompare(b.name));
 }
