@@ -32,8 +32,9 @@ test('retrying a supplier photo after reopening the form addresses the same draf
 test('the worker installs unique, existing assets and covers the first-visit shell',async()=>{
  let install,completion,assets;
  const self={addEventListener:(kind,handler)=>{if(kind==='install')install=handler},skipWaiting:()=>{}};
- const caches={open:async()=>({addAll:async paths=>{assets=[...paths]}})};
- vm.runInNewContext(readFileSync(new URL('../sw.js',import.meta.url),'utf8'),{self,caches});
+ const caches={open:async()=>({addAll:async paths=>{assert.ok(paths.every(p=>p.cache==='reload'));assets=paths.map(p=>p.url)}})};
+ const Request=class {constructor(url,options){this.url=url;this.cache=options.cache}};
+ vm.runInNewContext(readFileSync(new URL('../sw.js',import.meta.url),'utf8'),{self,caches,Request});
  install({waitUntil:promise=>{completion=promise}});await completion;
  assert.equal(assets.length,new Set(assets).size);
  for(const asset of assets)assert.ok(existsSync(new URL('..'+asset.split('?')[0],import.meta.url)),asset);

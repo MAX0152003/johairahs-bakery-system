@@ -1,5 +1,5 @@
 import {acquireCamera,releaseCamera} from './scanner-camera-v260.mjs';
-import {prepareReceiptOCRCanvas,boundedReceiptReader} from './receipt-fast-v282.mjs';
+import {prepareReceiptOCRCanvas,boundedReceiptReader} from './receipt-fast-v282.mjs?v=283';
 import {receiptPool} from './ocr-pool-v283.mjs';
 import {receiptTextScore} from './operations-reliability-v128.mjs';
 const inputLimit = 24 * 1024 * 1024;

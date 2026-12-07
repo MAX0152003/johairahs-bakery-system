@@ -1,5 +1,5 @@
 import {claimUiGuard} from './gcash-claim-guard-v254.mjs';
-import {prepareReceiptOCRCanvas,boundedReceiptReader} from './receipt-fast-v282.mjs';
+import {prepareReceiptOCRCanvas,boundedReceiptReader} from './receipt-fast-v282.mjs?v=283';
 import {automaticReceiptOCR} from './advanced-ai-ui-v205.mjs?v=211';
 import {saveReceiptSnapshot,readReceiptSnapshot} from './offline-resilience-v184.mjs';
 import {uiIcon} from './ui-icons-v182.mjs';
@@ -896,13 +896,13 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
     const raw=await reader.read(image,mode);rawReadings.push(raw);
     const hint=mergeReceiptReadings(readings,['bank']).bank;
     const found=receiptScanFields(raw,images.dots||[],hint);
-    readings.push(keys?{...(found.bank?{bank:found.bank}:{}),...Object.fromEntries(keys.map(key=>[key,found[key]]))}:found);
+    readings.push(keys?{...(found.bank?{bank:found.bank}:{}),...Object.fromEntries(keys.map(key=>[key,found[key]]))}:found);return found;
    };
    // Read the automatically straightened and zoomed image first. For cropped documents, reconcile with the uncropped original before automatic verification.
    status('Reading receipt…');
    try{await collect(images.adjusted,'11')}catch(error){if(!current())throw error}
    if(!current())return;
-   const first=mergeReceiptReadings(readings,fields);originalChecked=!images.cropped;if(images.adjusted!==images.raw&&(images.cropped||!first.ref||!first.amount||!first.time)&&reader.canRead())try{await collect(images.raw,'11');originalChecked=true}catch{}
+   const first=mergeReceiptReadings(readings,fields);originalChecked=!images.cropped;if(images.adjusted!==images.raw&&(images.cropped||!first.ref||!first.amount||!first.time)&&reader.canRead())try{const full=await collect(images.raw,'11');originalChecked=!images.cropped||Boolean(full.ref&&full.amount&&full.time)}catch{}
    if(!current())return;
    let initial=mergeReceiptReadings(readings,fields);
    if((!initial.ref||!initial.amount||!initial.time)&&reader.remaining()>2500&&reader.passes()<3){const raw=await automaticReceiptOCR(file,{timeoutMs:Math.min(3500,Math.floor(reader.remaining()/3))});if(!current())return;if(raw){rawReadings.push(raw);readings.push(receiptScanFields(raw,images.dots||[],initial.bank));initial=mergeReceiptReadings(readings,fields)}}
