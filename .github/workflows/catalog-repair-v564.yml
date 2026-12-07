@@ -14,7 +14,7 @@ jobs:
       - name: Install pinned free CPU background removal model
         run: |
           python3 -m venv "$RUNNER_TEMP/jhb-neural"
-          "$RUNNER_TEMP/jhb-neural/bin/pip" install --disable-pip-version-check --no-cache-dir "rembg[cpu]==2.0.67"
+          "$RUNNER_TEMP/jhb-neural/bin/pip" install --disable-pip-version-check --no-cache-dir "rembg[cpu]==2.0.89"
       - name: Segment original photographs and generate comparison sheets
         run: |
           "$RUNNER_TEMP/jhb-neural/bin/python" scripts/repair-catalog-v564-neural.py
