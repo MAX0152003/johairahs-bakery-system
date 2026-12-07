@@ -21,6 +21,8 @@ on:
       - 'viewer-gestures-v372.mjs'
       - 'ui-product-v363.css'
       - '.github/workflows/browser-matrix-v375.yml'
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 jobs:
   browser:
