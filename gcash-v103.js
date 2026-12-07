@@ -91,12 +91,13 @@ export function focusedExpressAmounts(raw){
  return [...out];
 }
 export function reconcileFocusedReference(focused,earlier){
- const exact=[...new Set(focused.filter(v=>/^\d{13}$/.test(v)))];
+ const normalize=v=>String(v??'').trim().replace(/[ \t-]/g,'');
+ const exact=[...new Set((Array.isArray(focused)?focused:[]).map(normalize).filter(v=>/^\d{13}$/.test(v)))];
  if(exact.length!==1)return '';
  const value=exact[0];
  // Incomplete OCR fragments may corroborate but never override a full
  // reading. Keep any conflicting full or unrelated shorter value unresolved.
- return earlier.filter(Boolean).every(v=>v===value||v.length<13&&(value.startsWith(v)||value.endsWith(v)))?value:'';
+ return (Array.isArray(earlier)?earlier:[]).filter(Boolean).map(normalize).every(v=>/^\d+$/.test(v)&&(v===value||v.length<13&&(value.startsWith(v)||value.endsWith(v))))?value:'';
 }
 export function sharpenReceiptPixels(data,w,h){
  const src=new Uint8ClampedArray(w*h),tmp=new Float32Array(w*h);

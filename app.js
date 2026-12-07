@@ -1,5 +1,5 @@
 import {computeFinancials,catalogEvidenceAlerts,localReadiness,probeRetailHost} from './retail-evidence-v450.mjs?v=49000';
-import {installPremiumAppearance,bindPremiumAppearance,themeControls,dailyBrief,recentPages,rememberPage,openCommandCenter,detectPhotoBarcodes,exactMultiMatches,configureCameraFocus,resourceProfile,canResumeSync,priceAtMargin} from './premium-workspace-v450.mjs?v=49000';
+import {installPremiumAppearance,bindPremiumAppearance,themeControls,dailyBrief,recentPages,rememberPage,openCommandCenter,detectPhotoBarcodes,exactMultiMatches,configureCameraFocus,resourceProfile,canResumeSync,priceAtMargin} from './premium-workspace-v450.mjs?v=50600';
 import {adjacentProduct,bindSwipe,bindEdgeNavigation,bindPhotoZoom,bindRetailValidation,bindProductContext} from './retail-interactions-v410.mjs?v=48201';
 import {stockSummary,receiptSummary,supplierSummary,bindOperationsWorkspace} from './operations-workspace-v382.mjs';
 import {trimVisualCache,canWarmMedia} from './catalog-runtime-v370.mjs';
@@ -8,7 +8,7 @@ import {openBackupDialog} from './catalog-backup-v255.mjs';
 import {duplicateInvoices,purchaseBudget,expirySummary} from './business-operations-v250.mjs';
 import {checkoutBalance,scannerOutcome} from './workspace-v245.mjs';
 import {syncVisualKnowledge,publishVisualKnowledge,clearVisualSync} from './shared-visual-v238.mjs';
-import {contextualQuery} from './recognition-v240.mjs';
+import {contextualQuery,evidenceDecision,exactLookupCandidates} from './recognition-v240.mjs?v=50600';
 import {geminiTask,publicLabel,clearGeminiHybrid,photoCloudConsent,resetPhotoCloudConsent,publicPhotoSample,rankPublicRows,publicReceiptCandidates} from './gemini-hybrid-v223.mjs';
 import {prepareDisplayInput} from './image-intelligence-v217.mjs?v=281';
 import {allowSyncAttempt,recordSyncFailure,clearSyncRetry,clearSyncGuards} from './sync-guard-v220.mjs';
@@ -22,7 +22,7 @@ import {croppedLabelPhoto,warmVisualMemory,wasmBarcodeCandidates} from './photo-
 import {readPdfReceipt} from './supplier-pdf-v260.mjs';
 import {preorderMarkup,mountPreorders} from './bakery-preorders-v260.mjs';
 import {acquireCamera,releaseCamera} from './scanner-camera-v260.mjs';
-import {mountLiveAICheck,liveAICheckMarkup} from './live-ai-check-v260.mjs?v=36604';
+import {mountLiveAICheck,liveAICheckMarkup} from './live-ai-check-v260.mjs?v=50600';
 import {deviceCheckMarkup,mountDeviceCheck} from './device-check-v260.mjs?v=375';
 import {displayPreferenceMarkup,bindDisplayPreference,applyDisplayPreference} from './ui-preferences-v280.mjs';
 applyDisplayPreference();
@@ -41,7 +41,7 @@ import {imageHealth,validCutoutBlob,railProducts,bindCatalogRails,clearRailPosit
 import {catalogSearchScore,stockInsights} from './business-intelligence-v168.mjs';
 import {gcashOverviewMarkup,mountGCashOverview} from './gcash-overview-v106.mjs?v=150';
 import {workspaceFor,pagesFor,homeFor,operationCounts} from './workspace-v104.mjs?v=105';
-import {gcashPage,mountGCash,captureUnverifiedDraft,restoreUnverifiedDraft} from './gcash-v103.js?v=48600';
+import {gcashPage,mountGCash,captureUnverifiedDraft,restoreUnverifiedDraft} from './gcash-v103.js?v=50600';
 import {checkReceiptSize,receiptImage,receiptReader,supplierDraftId,enhancedReceiptText,warmReceiptReader,captureReceipt} from './receipt-media-v126.mjs?v=283';
 import {primeReceiptOCR,setReceiptScope} from './ocr-pool-v283.mjs';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.90.1';
@@ -66,7 +66,7 @@ import {createSavedBarcodeScans, savedBarcodeKey} from './saved-barcode-scans.js
 import {rankBrandDirectory} from './brand-directory-v57.js';
 import {inferredCatalogPatch,needsCatalogAudit} from './catalog-smart-v61.mjs';
 import {packagingMath,interpretReceiptLine,duplicateAudit,dailyDemand,storeInsights,parseCSV,previewBulkRows,printLabelHtml} from './smart-operations-v62.mjs';
-import {packagingEvidence,findMatchingReceiptLine,detectReceiptPrice} from './smart-packaging-v63.mjs';
+import {packagingEvidence,findMatchingReceiptLine,detectReceiptPrice} from './smart-packaging-v63.mjs?v=50600';
 import {approvedCatalogMatch,approvedScanMatch} from './catalog-identity-v65.mjs';
 const config=window.JOHAIRAH_CONFIG||{};
 const configured=config.url?.startsWith('https://') && config.publishableKey && !config.publishableKey.startsWith('REPLACE_');
@@ -2755,12 +2755,7 @@ async function runSmartCatalogAudit(){
 }
 window.JohairahCatalogEnrichment={enrichApprovedProduct,runSmartCatalogAudit};
 setInterval(()=>{if(document.visibilityState==='visible'&&owner()&&!state.offline)scheduleSmartCatalogAudit()},60*1000);
-function exactStoreMatches(code){
- const query=String(code||'').trim().toLowerCase();
- code=String(code||'').trim();
- return state.products.filter(product=>product.active!==false&&!product.merged_into&&!barcodePackConflict(product)&&
-  (barcodeEquivalent(product.barcode,code)||[product.sku,...(product.merged_skus||[])].some(sku=>String(sku||'').toLowerCase()===query)));
-}
+function exactStoreMatches(code){return exactLookupCandidates(code,state.products)}
 function lookupCode(code){
  clearTimeout(onlineTimer);onlineController?.abort();
  state.search=String(code||'').trim();
@@ -2769,8 +2764,8 @@ function lookupCode(code){
  state.ocrText='';state.externalResults=[];state.externalError='';state.externalQuery='';state.externalLoading=false;
  state.referenceIndex=null;state.staffEstimate=null;state.activeProductPhoto=null;state.aiReference=null;externalStatus='';
  scanSavedMessage='';
- const expected=knownPackBarcode(state.search);if(expected&&!exactStoreMatches(state.search).some(p=>!barcodePackConflict(p)&&p.barcode)){state.lookup=null;render();return warn('This is a verified multipack barcode (5 × 80 ml), not an individual bottle. Select the single bottle by name, or ask the Owner to set a pack price.');}
- const matches=bestCatalogDisplay(exactStoreMatches(state.search));
+ const expected=knownPackBarcode(state.search);if(expected&&!exactStoreMatches(state.search).some(p=>!barcodePackConflict(p)&&p.barcode)){state.lookup=null;render();return warn('This barcode identifies a '+expected.replace('x',' × ')+' multipack. Select an individual item by name, or ask the Owner to approve the exact pack price.');}
+ const matches=exactStoreMatches(state.search);
  const product=matches.length===1?matches[0]:null;
  state.lookup=product;
  if(product){
@@ -2812,8 +2807,10 @@ async function recognizeLabel(image){
  state.search=term;state.lookup=null;
  state.aiSuggestions=alternatives.slice(0,3).map(name=>({label:[name,label.pack].filter(Boolean).join(' ').slice(0,90)}));
  state.scanFeedback='Label read. Check the matching brand and pack size.';
- const matched=state.products.filter(p=>p.active!==false&&verifyCandidate({name:label.name,size:label.pack},p).match);
- if(matched.length===1)void enrichApprovedProduct(matched[0]);
+ const matched=state.products.filter(p=>p.active!==false&&!p.merged_into&&!barcodePackConflict(p)&&verifyCandidate({name:label.name,size:label.pack},p).match);
+ const decision=evidenceDecision({labelPack:label.pack,signals:matched.map(p=>({id:p.id,kind:'ocr',score:Math.min(1,Math.max(0,Number(label.confidence)/100))}))},matched);
+ if(decision.ids.length===1){const p=matched.find(x=>String(x.id)===decision.ids[0]);if(p){const suggestion=[p.name,p.pack_size&&!p.name.toLowerCase().includes(p.pack_size.toLowerCase())?p.pack_size:''].filter(Boolean).join(' ');state.aiSuggestions=[{label:suggestion},...state.aiSuggestions.filter(x=>x.label!==suggestion)].slice(0,3)}}
+ // Label-only recognition is advisory; never initiate a catalog mutation.
  return '';
 }
 async function recognizeWithCloud(image){
@@ -2882,7 +2879,8 @@ async function identifyVisualProduct(image){
   const useWasm=!multiple.length&&typeof BarcodeDetector==='undefined'&&!navigator.connection?.saveData;
   if(useWasm&&current())multiple=(await wasmBarcodeCandidates(image)).filter(validGtin);
   if(!current())return;
-  if(multiple.length>1){const rows=exactMultiMatches(multiple,state.products,barcodeEquivalent);state.scanFeedback='Multiple barcodes detected · select one to review';state.scanPreviewPending=false;render();const d=document.createElement('dialog');d.className='j450-command-dialog';d.setAttribute('aria-label','Detected products');const h=document.createElement('h2');h.textContent='Detected barcodes';d.append(h);const hint=document.createElement('p');hint.textContent='Review each result. No items were added automatically.';d.append(hint);for(const row of rows){const btn=document.createElement('button');btn.type='button';btn.textContent=(row.product?.name||(row.ambiguous?'Ambiguous match':'No unique match'))+' · '+row.code;btn.disabled=!row.product;btn.onclick=()=>{if(!current())return;d.close();state.lookup=row.product;state.referenceIndex=null;state.activeProductPhoto=null;state.aiReference=null;state.staffEstimate=null;showPriceDialog()};d.append(btn)}const close=document.createElement('button');close.type='button';close.textContent='Close';close.onclick=()=>d.close();d.append(close);d.addEventListener('close',()=>d.remove(),{once:true});document.body.append(d);d.showModal();return}
+  multiple=multiple.filter((code,i,all)=>!all.slice(0,i).some(previous=>previous===code||barcodeEquivalent(previous,code)));
+  if(multiple.length>1){const rows=exactMultiMatches(multiple,state.products.filter(p=>!barcodePackConflict(p)),barcodeEquivalent);state.scanFeedback='Multiple barcodes detected · select one to review';state.scanPreviewPending=false;render();const d=document.createElement('dialog');d.className='j450-command-dialog';d.setAttribute('aria-label','Detected products');const h=document.createElement('h2');h.textContent='Detected barcodes';d.append(h);const hint=document.createElement('p');hint.textContent='Review each result. No items were added automatically.';d.append(hint);for(const row of rows){const btn=document.createElement('button');btn.type='button';btn.textContent=(row.product?.name||(row.ambiguous?'Ambiguous match':'Save unmatched barcode'))+' · '+row.code;btn.disabled=row.ambiguous||(!row.product&&!validGtin(row.code));btn.onclick=()=>{if(!current())return;if(!row.product){const feedback=savedBarcodeScans.remember(row.code);btn.textContent=feedback?'Saved for barcode check · '+row.code:'Could not save · '+row.code;btn.disabled=Boolean(feedback);return;}d.close();state.lookup=row.product;state.referenceIndex=null;state.activeProductPhoto=null;state.aiReference=null;state.staffEstimate=null;showPriceDialog()};d.append(btn)}const close=document.createElement('button');close.type='button';close.textContent='Close';close.onclick=()=>d.close();d.append(close);d.addEventListener('close',()=>d.remove(),{once:true});document.body.append(d);d.showModal();return}
   code=multiple[0]||await readBarcodeFromPhoto(image,{skipWasm:useWasm});
   if(!current())return;
   if(!code)code=await recognizeLabel(image);

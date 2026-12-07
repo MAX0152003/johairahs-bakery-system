@@ -15,11 +15,12 @@ export function findMatchingReceiptLine(ocr='',product={}){
  const ranked=lines.map((line,i)=>{
   const t=tidy(line);
   const hits=keys.filter(k=>t.split(' ').includes(k)).length;
-  const bar=barcode.length>=8&&line.replace(/\D/g,'').includes(barcode);
+  const bar=/^\d{8,14}$/.test(barcode)&&new RegExp('(?:^|[^0-9])'+barcode+'(?:[^0-9]|$)').test(line);
   return {i,hits,confidence:bar?1:hits/Math.max(1,keys.length)};
  }).sort((a,b)=>b.confidence-a.confidence);
  const match=ranked[0];
  if(!match||(match.confidence<.6&&match.hits<2))return '';
+ if(ranked[1]&&ranked[1].confidence===match.confidence&&ranked[1].hits===match.hits&&lines[ranked[1].i]!==lines[match.i])return '';
  return [lines[match.i],lines[match.i+1]||''].join(' ').slice(0,350);
 }
 export function extractPackageMultipliers(text,outerName){
@@ -38,6 +39,8 @@ export function extractPackageMultipliers(text,outerName){
   unitName:second?.inner||first.inner,
   source:'Explicit receipt packaging text'};
 }
+const validConversion=(a,b,inner,unit)=>Number.isSafeInteger(Number(a))&&Number(a)>0&&Number(a)<=10000&&Number.isSafeInteger(Number(b))&&Number(b)>0&&Number(b)<=10000&&Number(a)*Number(b)<=1000000&&Boolean(String(inner||'').trim()&&String(unit||'').trim());
+const invalidConversion=source=>({perOuter:null,innerName:null,perInner:null,unitName:null,strength:'unknown',source});
 export function packagingEvidence({product={},outerName='',rules=[],ocrText='',previous=[]}={}){
  const outer=canonical(outerName);
  const matching=rules.filter(x=>x.product_id===product.id&&
@@ -45,6 +48,7 @@ export function packagingEvidence({product={},outerName='',rules=[],ocrText='',p
  if(matching.length>1||rules.some(x=>x.product_id===product.id&&canonical(x.outer_name)===outer&&x.conflict))return {perOuter:null,innerName:null,perInner:null,unitName:null,strength:'unknown',source:'Conflicting owner packaging records; review required'};
  if(matching.length===1){
   const r=matching[0];
+  if(!validConversion(r.per_outer,r.per_inner,r.inner_name,r.unit_name))return invalidConversion('Invalid owner packaging record; review required');
   return {perOuter:Number(r.per_outer),innerName:r.inner_name,
    perInner:Number(r.per_inner),unitName:r.unit_name,
    strength:'verified',source:r.source||'Verified packaging history'};
@@ -57,6 +61,7 @@ export function packagingEvidence({product={},outerName='',rules=[],ocrText='',p
  if(signatures.size>1)return {perOuter:null,innerName:null,perInner:null,unitName:null,strength:'unknown',source:'Conflicting posted packaging records; review required'};
  if(signatures.size===1&&older.length){
   const r=older[0].packaging_detail;
+  if(!validConversion(r.perOuter,r.perInner,r.innerName,r.unitName))return invalidConversion('Invalid posted packaging record; review required');
   return {perOuter:Number(r.perOuter),innerName:r.innerName,
    perInner:Number(r.perInner),unitName:r.unitName,
    strength:'verified',source:'Previously posted verified receipt'};
