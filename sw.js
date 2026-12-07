@@ -1,5 +1,5 @@
-const APP_BUILD='485';
-const CACHE='johairahs-shell-v485-stability48500';
+const APP_BUILD='486';
+const CACHE='johairahs-shell-v486-stability48600';
 const PRODUCT_CUTOUTS='johairahs-verified-product-cutouts-v181';
 const SCRIPTS='johairahs-scripts-v81';
 const PRODUCT_PHOTOS='johairahs-product-images-v81';
@@ -61,6 +61,7 @@ self.addEventListener('message',event=>{
 });
 
 const STATIC=[
+ '/app.js?v=48600','/retail-bundle-v410.css?v=48600','/saved-barcode-scans.js?v=48600','/gcash-v103.js?v=48600',
  '/app.js?v=48500','/retail-bundle-v410.css?v=48500','/saved-barcode-scans.js?v=48400',
  '/sync-guard-v220.mjs','/local-reasoning-v221.mjs','/local-reasoning-worker-v221.mjs','/image-intelligence-v217.mjs','/image-intelligence-v217.mjs?v=281','/document-worker-v216.mjs','/receipt-reconcile-v216.mjs','/business-forecast-v218.mjs','/knowledge-memory-v215.mjs','/catalog-knowledge-v212.mjs','/photo-finder-v210.mjs','/barcode-worker-v210.mjs','/lexical-ai-v209.mjs','/advanced-ai-core-v205.mjs','/advanced-ai-core-v205.mjs?v=205','/advanced-ai-core-v205.mjs?v=207','/advanced-ai-core-v205.mjs?v=208','/advanced-ai-core-v205.mjs?v=209','/advanced-ai-core-v205.mjs?v=210','/advanced-ai-core-v205.mjs?v=211','/advanced-ai-core-v205.mjs?v=290','/advanced-ai-worker-v205.mjs','/advanced-ai-worker-v205.mjs?v=205','/advanced-ai-worker-v205.mjs?v=207','/advanced-ai-worker-v205.mjs?v=208','/advanced-ai-worker-v205.mjs?v=209','/advanced-ai-worker-v205.mjs?v=210','/advanced-ai-worker-v205.mjs?v=211','/advanced-ai-worker-v205.mjs?v=290','/advanced-ai-ui-v205.mjs','/advanced-ai-ui-v205.mjs?v=205','/advanced-ai-ui-v205.mjs?v=206','/advanced-ai-ui-v205.mjs?v=207','/advanced-ai-ui-v205.mjs?v=208','/advanced-ai-ui-v205.mjs?v=209','/advanced-ai-ui-v205.mjs?v=210','/advanced-ai-ui-v205.mjs?v=211','/advanced-ai-ui-v205.mjs?v=290','/receipt-media-v126.mjs?v=206','/receipt-media-v126.mjs?v=207','/receipt-media-v126.mjs?v=208','/receipt-media-v126.mjs?v=209','/receipt-media-v126.mjs?v=210','/receipt-media-v126.mjs?v=211','/advanced-ai-v205.css?v=205',
  '/receipt-editor-v185.mjs','/receipt-editor-v185.mjs?v=195','/receipt-intelligence-v186.mjs','/roadmap-operations-v195.mjs','/roadmap-ui-v195.css?v=195','/ui-receipt-editor-v185.css?v=185','/offline-resilience-v184.mjs','/ui-icons-v182.mjs','/ui-icons-v182.css?v=182','/ui-alignment-v183.css?v=183',

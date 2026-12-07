@@ -9,7 +9,7 @@ export function costAnomaly(latest,history){
 export function demandForecast({products=[],stock=[],sales=[],lines=[],refundItems=[],now=Date.now(),lead=7}={}){
  const today=localDay(now),oldest=today-30,days=new Map();for(const s of sales){const t=Date.parse(s.created_at);if(!Number.isFinite(t)||t>now)continue;const d=localDay(t);if(d>=oldest&&d<today)days.set(s.id,d)}
  const coverage=new Set(days.values()).size,span=days.size?today-Math.min(...days.values()):0;
- const balances=new Map(stock.filter(s=>numeric(s.on_hand)).map(s=>[s.product_id,Number(s.on_hand)]));
+ const balances=new Map(stock.filter(s=>numeric(s.on_hand)&&Number(s.on_hand)>=0).map(s=>[s.product_id,Number(s.on_hand)]));
  const refunds=new Map();for(const r of refundItems){const q=Number(r.quantity);if(r.sale_item_id&&Number.isFinite(q)&&q>0)refunds.set(r.sale_item_id,(refunds.get(r.sale_item_id)||0)+q)}
  const series=new Map();for(const l of lines){const d=days.get(l.sale_id),q=Number(l.quantity);if(d===undefined||!Number.isFinite(q)||q<=0)continue;const m=series.get(l.product_id)||new Map();m.set(d,(m.get(d)||0)+Math.max(0,q-(refunds.get(l.id)||0)));series.set(l.product_id,m)}
  return products.filter(p=>p.active!==false&&!p.merged_into&&balances.has(p.id)).map(product=>{

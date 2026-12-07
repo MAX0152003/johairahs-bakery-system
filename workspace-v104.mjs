@@ -10,6 +10,6 @@ export function operationCounts(state){
  const ids=new Set(active.map(p=>p.id));
  return {products:active.length,reviews:(state.staffEstimateRecords||[]).filter(p=>p.status==='pending'&&(!p.submission_action||p.submission_action==='explicit_staff_estimate')).length,
  receipts:(state.purchases||[]).filter(p=>p.status==='draft').length,
- low:(state.stock||[]).filter(p=>ids.has(p.product_id)&&Number(p.on_hand)<5).length,
+ low:(state.stock||[]).filter(p=>ids.has(p.product_id)&&p.on_hand!==null&&p.on_hand!==undefined&&p.on_hand!==''&&Number.isFinite(Number(p.on_hand))&&Number(p.on_hand)>=0&&Number(p.on_hand)<5).length,
  staff:(state.team||[]).filter(p=>p.active&&p.role==='staff').length};
 }
