@@ -8,7 +8,7 @@ test('Windows sidebar scroll is restored after page changes and body never stays
  assert.match(app,/newNav\.scrollTop=lastNavScrollTop/);
  assert.match(app,/lastSidebarScrollTop=oldSidebar\.scrollTop/);
  assert.match(app,/newSidebar\.scrollTop=lastSidebarScrollTop/);
- assert.match(app,/const newY=samePage\?oldY:0/);
+ assert.match(app,/const restoreY=samePage\?oldY:uiScroll\.get\(state\.page\)/);
  assert.match(app,/lastRenderedPage=state\.page/);
  assert.match(app,/catch\(error\)\{\s*console\.error\('Johairahs page render'/);
  assert.match(css,/html\{scroll-behavior:auto!important\}/);
@@ -22,7 +22,7 @@ test('Product manager removes photo-view/upload friction, preserving approved pr
  const part=app.slice(app.indexOf('function openEditProductDialog('),app.indexOf('function setCatalogProductActive('));
  assert.match(part,/manager-photo-summary/);
  assert.match(part,/manager-photo-preview/);
- assert.match(part,/Matching photos are checked automatically/);
+ assert.match(part,/Automatic image enhancement/);
  assert.match(part,/product-manager-image-link/);
  assert.doesNotMatch(part,/productUploadForm|Photo view|data-primaryphoto|data-removephoto|angle/);
  assert.match(part,/selling_price:Math.round\(price\*100\)\/100/);

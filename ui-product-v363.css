@@ -113,4 +113,4 @@
 :root[data-jhb-text=large] .j361-shell .j332-gallery [data-v366-grid][data-catalog-full]>.j363-chunk{grid-template-columns:repeat(auto-fill,minmax(min(100%,145px),1fr))!important}
 :root[data-jhb-text=large] .j361-shell .j332-gallery .jhb-catalog-list [data-v366-grid][data-catalog-full]>.j363-chunk{grid-template-columns:minmax(0,1fr)!important}
 @media(min-width:821px){.j361-shell[data-screen=products]>.content,.j361-shell[data-screen=catalog]>.content{grid-column:2;min-width:0!important;width:100%!important;box-sizing:border-box!important}}
-@media(max-height:520px) and (orientation:landscape){.j361-shell[data-screen=products].shell,.j361-shell[data-screen=catalog].shell{grid-template-columns:minmax(0,1fr)!important}.j361-shell[data-screen=products]>.content,.j361-shell[data-screen=catalog]>.content{grid-column:1!important}.j361-shell[data-screen=products]>.sidebar:not(.is-open),.j361-shell[data-screen=catalog]>.sidebar:not(.is-open){display:none!important}}
+

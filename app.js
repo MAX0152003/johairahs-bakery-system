@@ -17,7 +17,7 @@ import {croppedLabelPhoto,warmVisualMemory} from './photo-finder-v210.mjs';
 import {readPdfReceipt} from './supplier-pdf-v260.mjs';
 import {preorderMarkup,mountPreorders} from './bakery-preorders-v260.mjs';
 import {acquireCamera,releaseCamera} from './scanner-camera-v260.mjs';
-import {mountLiveAICheck,liveAICheckMarkup} from './live-ai-check-v260.mjs';
+import {mountLiveAICheck,liveAICheckMarkup} from './live-ai-check-v260.mjs?v=36604';
 import {deviceCheckMarkup,mountDeviceCheck} from './device-check-v260.mjs?v=331';
 import {displayPreferenceMarkup,bindDisplayPreference,applyDisplayPreference} from './ui-preferences-v280.mjs';
 applyDisplayPreference();
