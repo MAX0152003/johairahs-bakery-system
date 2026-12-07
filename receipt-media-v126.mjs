@@ -1,5 +1,6 @@
 import {acquireCamera,releaseCamera} from './scanner-camera-v260.mjs';
-import {automaticReceiptCanvas,boundedReceiptReader} from './receipt-fast-v282.mjs';
+import {prepareReceiptOCRCanvas,boundedReceiptReader} from './receipt-fast-v282.mjs?v=283';
+import {receiptPool} from './ocr-pool-v283.mjs';
 import {receiptTextScore} from './operations-reliability-v128.mjs';
 const inputLimit = 24 * 1024 * 1024;
 
@@ -61,7 +62,7 @@ export async function receiptImage(file) {
 }
 
 export async function enhancedReceiptText(reader,canvas){
- let best='',adjusted=automaticReceiptCanvas(canvas);
+ let best='',prepared=prepareReceiptOCRCanvas(canvas),adjusted=prepared.canvas===canvas?null:prepared.canvas;
  const limited=boundedReceiptReader(reader,{maxPasses:3,timeoutMs:24000});
  const tryRead=async(img,mode)=>{if(!limited.canRead())return;try{const raw=await limited.read(img,mode);if(receiptTextScore(raw)>receiptTextScore(best))best=raw;}catch{}};
  try{await tryRead(adjusted||canvas,'6');
@@ -71,41 +72,21 @@ export async function enhancedReceiptText(reader,canvas){
  return best;}finally{if(adjusted)adjusted.width=adjusted.height=1}
 }
 export async function warmReceiptReader(){const canvas=document.createElement('canvas');canvas.width=240;canvas.height=70;const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,240,70);ctx.fillStyle='black';ctx.font='24px sans-serif';ctx.fillText('Receipt 12.00',8,40);const reader=receiptReader();try{return /12/.test(await reader.read(canvas,'7'))}catch{return false}finally{reader.stop();canvas.width=canvas.height=1}}
-export function receiptReader() {
-  let worker, stopped = false, rejectStopped;
-  const interrupted = new Promise((resolve, reject) => { rejectStopped = reject; });
-  interrupted.catch(() => {});
-  function stop() {
-    stopped = true;
-    rejectStopped(Error('Receipt reading stopped. Retry or enter the details manually.'));
-    if (worker) { void worker.terminate().catch(() => {}); worker = null; }
-  }
-  async function read(image, mode = '6') {
-    if (stopped) throw Error('Receipt reader stopped. Choose the receipt again.');
-    const timer = setTimeout(stop, worker ? 45000 : 90000);
-    try {
-      return await Promise.race([interrupted, (async () => {
-        if (!worker) {
-          const mod = await import('https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.esm.min.js').catch(()=>import('https://esm.sh/tesseract.js@6.0.1'));
-          const engine=mod.default?.createWorker?mod.default:mod;
-          if (stopped) throw Error('Receipt reading stopped.');
-          const created = await engine.createWorker('eng', 1, {errorHandler: stop,workerPath:'https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/worker.min.js',corePath:'https://cdn.jsdelivr.net/npm/tesseract.js-core@6.0.0',langPath:'https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng@1.0.0/4.0.0_best_int'});
-          if (stopped) { await created.terminate(); throw Error('Receipt reading stopped.'); }
-          worker = created;
-        }
-        await worker.setParameters({tessedit_pageseg_mode: String(mode)});
-        return (await worker.recognize(image)).data.text;
-      })()]);
-    } finally { clearTimeout(timer); }
-  }
-  return {read, stop};
+export function receiptReader(){
+ let lease=null,pending=null,stopped=false,busy=false,healthy=true,rejectStopped;
+ const interrupted=new Promise((_,reject)=>{rejectStopped=reject});interrupted.catch(()=>{});
+ function stop(){if(stopped)return;stopped=true;rejectStopped(Error('Receipt reading stopped'));if(lease){lease.release(healthy&&!busy);lease=null}}
+ async function read(image,mode='6'){if(stopped||busy)throw Error('Receipt reader unavailable');busy=true;let timer;
+ try{return await Promise.race([interrupted,(async()=>{if(!lease){pending=receiptPool.acquire();const next=await pending;if(stopped){next.release(false);throw Error('Receipt reading stopped')}lease=next}const w=lease.worker;await w.setParameters({tessedit_pageseg_mode:String(mode)});return (await w.recognize(image)).data.text})(),new Promise((_,reject)=>{timer=setTimeout(()=>{healthy=false;stop();reject(Error('Receipt reader timed out'))},45000)})])}
+ catch(e){healthy=false;throw e}finally{busy=false;clearTimeout(timer)}}
+ return {read,stop};
 }
 
 export async function captureReceipt(root, upload, onCapture, status) {
   const dialog = document.createElement('dialog');
-  dialog.className = 'gc-result-dialog';
+  dialog.className = 'gc-result-dialog jhb-receipt-camera';
   dialog.setAttribute('aria-label', 'Scan receipt');
-  dialog.innerHTML = '<video autoplay playsinline muted aria-label="Receipt camera preview" style="width:100%;max-height:60vh;object-fit:contain"></video><p role="status">Allow camera access and position the full receipt in view.</p><div class="gc-actions"><button type="button" class="btn" data-capture disabled>Take photo</button><button type="button" class="btn outline" data-upload>Choose image</button><button type="button" class="btn outline" data-close>Cancel</button></div>';
+  dialog.innerHTML = '<header class="jhb-capture-head"><strong>Scan receipt</strong><button type="button" class="btn outline" data-close aria-label="Close camera">×</button></header><video autoplay playsinline muted aria-label="Receipt camera preview" style="width:100%;max-height:60vh;object-fit:contain"></video><p role="status">Starting camera…</p><div class="gc-actions"><button type="button" class="btn outline" data-upload>Upload</button><button type="button" class="btn" data-capture disabled>Capture</button></div>';
   root.append(dialog);
   const video = dialog.querySelector('video');
   const shutter = dialog.querySelector('[data-capture]');
@@ -145,7 +126,7 @@ export async function captureReceipt(root, upload, onCapture, status) {
     if (!stream || closed || !root.isConnected) { close(); return; }
     video.srcObject = stream;
     await video.play();
-    shutter.disabled = !video.videoWidth;
+    shutter.disabled = !video.videoWidth;dialog.querySelector('p').textContent='Auto crop · Auto straighten · Auto zoom';
   } catch {
     if (closed) return;
     releaseCamera(stream,video);
