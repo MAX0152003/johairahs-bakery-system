@@ -31,7 +31,7 @@ import {rememberOfflineAccount,forgetOfflineAccount,offlineAccount,rememberOffli
 import {listGCashDrafts} from './offline-gcash-v134.mjs';
 import {uiIcon} from './ui-icons-v182.mjs';
 import {requiresOriginalPhoto} from './cutout-integrity-v170.mjs';
-import {openProductOrbit,mountVirtualCatalog,virtualChunks,bindStockFilter,bindManagementFilters} from './product-studio-v363.mjs?v=365';
+import {openProductOrbit,mountVirtualCatalog,virtualChunks,bindStockFilter,bindManagementFilters} from './product-studio-v363.mjs?v=366';
 import {imageHealth,validCutoutBlob,railProducts,bindCatalogRails,clearRailPositions} from './catalog-media-v169.mjs?v=285';
 import {catalogSearchScore,stockInsights} from './business-intelligence-v168.mjs';
 import {gcashOverviewMarkup,mountGCashOverview} from './gcash-overview-v106.mjs?v=150';
@@ -564,7 +564,7 @@ function productTable(){
  const groups=groupCatalog(products,state.search,state.ownerCatalogCategory);
  if(!groups.length)return empty('No matching products','Choose a different category or search.');
  const shown=railProducts(groups);
- return `<div class="catalog-owner-groups compact-owner-catalog jhb-catalog-${ownerCatalogLayout}">${shown.map(g=>`<section class="catalog-owner-group"><div class="catalog-rail-heading"><h3>${html(g.category)} <small>${g.products.length} products</small></h3></div><div class="owner-product-grid catalog-rail-expanded" data-catalog-full="1" role="region" aria-label="${html(g.category)} products" data-catalog-rail="owner:${html(g.category)}">${virtualChunks(g.shown,"owner",html)}</div></section>`).join('')}</div>`;
+ return `<div class="catalog-owner-groups compact-owner-catalog jhb-catalog-${ownerCatalogLayout}">${shown.map(g=>`<section class="catalog-owner-group"><div class="catalog-rail-heading"><h3>${html(g.category)} <small>${g.products.length} products</small></h3></div><div class="owner-product-grid catalog-rail-expanded" data-catalog-full="1" data-v366-grid role="region" aria-label="${html(g.category)} products" data-catalog-rail="owner:${html(g.category)}">${virtualChunks(g.shown,"owner",html)}</div></section>`).join('')}</div>`;
 }
 function catalogPage(){
  const all=bestCatalogDisplay(state.products).filter(p=>p.active!==false);
@@ -580,7 +580,7 @@ function staffCatalogResults(groups=groupCatalog(state.products,state.staffCatal
  if(!groups.length)return empty('No matching products','Try a different product name or category.');
  
  const showing=railProducts(groups);
- const results=showing.map(g=>`<section class="staff-category-group"><div class="staff-category-heading catalog-rail-heading"><h3>${html(g.category)} <small>${g.products.length} items</small></h3></div><div class="staff-product-grid catalog-rail-expanded" data-catalog-full="1" role="region" aria-label="${html(g.category)} products" data-catalog-rail="staff:${html(g.category)}">${virtualChunks(g.visible,"staff",html)}</div></section>`).join('');
+ const results=showing.map(g=>`<section class="staff-category-group"><div class="staff-category-heading catalog-rail-heading"><h3>${html(g.category)} <small>${g.products.length} items</small></h3></div><div class="staff-product-grid catalog-rail-expanded" data-catalog-full="1" data-v366-grid role="region" aria-label="${html(g.category)} products" data-catalog-rail="staff:${html(g.category)}">${virtualChunks(g.visible,"staff",html)}</div></section>`).join('');
  return results;
 }
 
