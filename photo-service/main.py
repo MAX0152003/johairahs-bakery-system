@@ -1,5 +1,7 @@
 """CPU-only local photo service. No inference API, model download or paid dependency at runtime."""
-import os, io, hashlib, json, time, threading
+import os, io, hashlib, json, time, threading, urllib.request, urllib.parse
+from photo_extras import material, halo_score, external_artwork
+from fastapi.middleware.cors import CORSMiddleware
 from pathlib import Path
 import cv2
 import numpy as np
@@ -12,6 +14,7 @@ MAX_BYTES = 6 * 1024 * 1024
 Image.MAX_IMAGE_PIXELS = 20_000_000
 cv2.setNumThreads(1)
 app = FastAPI(title="Johairah local photo processor")
+app.add_middleware(CORSMiddleware,allow_origins=["https://johairahs-bakery-system.vercel.app"],allow_methods=["POST","GET"],allow_headers=["authorization","content-type","x-supabase-key"],expose_headers=["X-Photo-Engine","X-Elapsed-Ms"],allow_credentials=False)
 gate = threading.BoundedSemaphore(1)
 sessions = {}
 ROOT = Path(os.environ.get("JHB_MODEL_DIR", "models")).resolve()
@@ -29,7 +32,9 @@ def session(name):
         if hashlib.file_digest(f, "sha256").hexdigest() != spec["sha256"]:
             raise ValueError("Model checksum mismatch")
     opts = ort.SessionOptions()
-    opts.intra_op_num_threads = min(2, os.cpu_count() or 1)
+    opts.intra_op_num_threads = 1
+    opts.enable_cpu_mem_arena = False
+    opts.enable_mem_pattern = False
     opts.inter_op_num_threads = 1
     opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
     s = ort.InferenceSession(str(path), opts, providers=["CPUExecutionProvider"])
@@ -41,7 +46,7 @@ def decode(raw):
         if im.format not in ("JPEG", "PNG", "WEBP") or im.width*im.height > 20_000_000:
             raise ValueError("Invalid image")
         im = ImageOps.exif_transpose(im).convert("RGBA")
-        im.thumbnail((1600,1600), Image.Resampling.LANCZOS)
+        im.thumbnail((960,960), Image.Resampling.LANCZOS)
         return np.array(im)
 
 def analyze(rgba):
@@ -133,15 +138,35 @@ def process(raw):
     for name,a in masks.items():
         ref=next((v for k,v in masks.items() if k!=name),None)
         if meta["pale"]>.32 and ref is None:reason="pale-source-needs-second-model";continue
+        a,removed=external_artwork(rgb,a)
+        kind=material(rgb,a)
         ok,reason=qc(rgb,a,meta,ref)
         if not ok:continue
-        result=decontaminate(rgb,a,meta["background"],sensitive=meta["clutter"] or meta["pale"]>.32)
-        return crop(result,a),name
+        sensitive=meta["clutter"] or kind in ("pale-or-white","possibly-translucent") or meta["pale"]>.32
+        result=decontaminate(rgb,a,meta["background"],sensitive=sensitive)
+        if not sensitive and halo_score(result,a,meta["background"])>.45:
+            reason="possible-background-halo";continue
+        return crop(result,a),name+("-ocr" if removed else "")
     raise ValueError(reason)
+
+def authorized(request):
+    if os.environ.get("JHB_PUBLIC_HOST")!="1":return True
+    token=request.headers.get("authorization","");key=request.headers.get("x-supabase-key","")
+    if not token.startswith("Bearer ") or len(token)>8192 or not key or len(key)>2048:return False
+    base="https://zeofwszebbvfiemrafjp.supabase.co";headers={"Authorization":token,"apikey":key}
+    try:
+        with urllib.request.urlopen(urllib.request.Request(base+"/auth/v1/user",headers=headers),timeout=4) as f:u=json.load(f)
+        uid=str(u.get("id",""))
+        if len(uid)!=36:return False
+        url=base+"/rest/v1/profiles?select=role,active&user_id=eq."+urllib.parse.quote(uid,safe="")
+        with urllib.request.urlopen(urllib.request.Request(url,headers=headers),timeout=4) as f:rows=json.load(f)
+        return any(x.get("active") is True and x.get("role") in ("owner","staff") for x in rows)
+    except Exception:return False
 
 @app.post("/v1/product-photo")
 async def product_photo(request:Request):
-    # Raw JPEG/PNG/WebP body, local-only binding; bounded streaming input.
+    from starlette.concurrency import run_in_threadpool
+    if not await run_in_threadpool(authorized,request):raise HTTPException(401,"Active store membership required")
     if request.headers.get("content-type","").split(";")[0] not in ("image/jpeg","image/png","image/webp"):
         raise HTTPException(415,"Unsupported image")
     if not gate.acquire(blocking=False):raise HTTPException(429,"Processor busy")
@@ -158,4 +183,6 @@ async def product_photo(request:Request):
     finally:gate.release()
 
 @app.get("/health")
-def health():return {"status":"ok","provider":"CPUExecutionProvider","model_manifest":(ROOT/"manifest.json").is_file()}
+def health():
+    report=ROOT/"benchmark.json"
+    return {"status":"ok" if (ROOT/"manifest.json").is_file() else "not-ready","provider":"CPUExecutionProvider","model_manifest":(ROOT/"manifest.json").is_file(),"benchmark":json.loads(report.read_text()) if report.is_file() else None,"ocr_enabled":os.environ.get("JHB_OCR","1")=="1","lama_enabled":False}

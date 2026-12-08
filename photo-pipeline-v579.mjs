@@ -3,6 +3,17 @@ import {packagingContext} from './catalog-subject-v574.mjs?v=57400';
 import {prepareProtectedCatalogPhoto,prepareCatalogSubject,compareCatalogCutout,inspectCatalogCandidate,photoBlobAlphaKind,validCutoutBlob} from './catalog-media-v169.mjs?v=57900';
 import {repairCatalogNeural} from './advanced-ai-ui-v205.mjs?v=57400';
 const clamp=(n,l=0,h=255)=>Math.max(l,Math.min(h,n));
+let cpuAuth=null,cpuRetryAt=0;
+export function configurePhotoCPU(auth){cpuAuth=auth;}
+async function cpuCandidate(blob,current){
+ if(!cpuAuth||!current()||!navigator.onLine||navigator.connection?.saveData||Date.now()<cpuRetryAt)return null;
+ try{const auth=await cpuAuth();if(!auth?.token||!auth?.key||!current())return null;
+ const r=await fetch('https://johairahs-photo-cpu.onrender.com/v1/product-photo',{method:'POST',body:blob,headers:{'Content-Type':blob.type,'Authorization':'Bearer '+auth.token,'X-Supabase-Key':auth.key},signal:AbortSignal.timeout(18000),cache:'no-store',credentials:'omit'});
+ if(!r.ok){if(r.status!==422)cpuRetryAt=Date.now()+120000;return null;}
+ if(r.headers.get('content-type')?.split(';')[0]!=='image/png')return null;
+ const output=await r.blob();return output.size<=3800000?output:null;
+ }catch{cpuRetryAt=Date.now()+120000;return null;}
+}
 export function analyzePixels(p,w,h){
  if(!p||p.length!==w*h*4||w<16||h<16)throw Error('Invalid photo');
  const edge=[],luma=i=>.2126*p[i]+.7152*p[i+1]+.0722*p[i+2];let sum=0,sq=0,n=0,grad=0,pale=0,bright=0,shadow=0,transparent=0,edges=0;
@@ -36,6 +47,7 @@ async function pipeline(original,product,current){
  const accept=async b=>{if(!current()||!await quality(b))return false;const final=await finish(b,analysis,context);if(!final||!await quality(final))return false;accepted=final;return true;};
  // Existing subject detector separates detached promotional graphics only. Never inpaint genuine packaging.
  if(!analysis.clutter){const local=await prepareProtectedCatalogPhoto(original,{sensitive:context.pale,allowArtwork:true,productName:context.name,packGroup:context.grouped});if(await accept(local))engine='studio-source-checked';}
+ if(!accepted&&current()){const candidate=await cpuCandidate(original,current);if(await accept(candidate))engine='self-hosted-cpu-checked';}
  if(!accepted&&current()){const subject=await prepareCatalogSubject(original,context);const r=await repairCatalogNeural(subject||original,'upload-v579-'+(product.name||'')+'-'+original.size+'-'+(original.lastModified||0),current,{solid:context.solid&&!context.grouped,context,accept});if(r&&accepted)engine=r.engine;}
  return accepted?{blob:accepted,transparent:true,reason:engine,analysis}:{blob:original,transparent:false,reason:'unverified-original-retained',analysis};
 }
