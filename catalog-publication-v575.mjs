@@ -1,3 +1,51 @@
+// V596: source-based white studio isolation. No RGB replacement or global white key.
+// Require a near-uniform light border and one supported, closed product silhouette.
+// A low-contrast package edge is evidence, not automatically background.
+export function whiteStudioEvidence(p,w,h,context={}){
+ const n=w*h;if(!p||p.length!==n*4||!Number.isInteger(w)||!Number.isInteger(h)||Math.min(w,h)<24||n>1048576)return null;
+ const edges=[];for(let x=0;x<w;x++)edges.push(x,(h-1)*w+x);for(let y=1;y<h-1;y++)edges.push(y*w,y*w+w-1);
+ for(let i=3;i<p.length;i+=4)if(p[i]<250)return null; // retain genuine existing alpha
+ const median=a=>{a.sort((x,y)=>x-y);return a[a.length>>1]};
+ const bg=[0,1,2].map(c=>median(edges.map(i=>p[i*4+c])));
+ if(Math.min(...bg)<238||Math.max(...bg)-Math.min(...bg)>12)return null;
+ const delta=new Uint8Array(n);for(let i=0;i<n;i++){const k=i*4;delta[i]=Math.max(Math.abs(p[k]-bg[0]),Math.abs(p[k+1]-bg[1]),Math.abs(p[k+2]-bg[2]));}
+ const noise=edges.map(i=>delta[i]).sort((a,b)=>a-b),q95=noise[Math.floor(noise.length*.95)],q99=noise[Math.floor(noise.length*.99)];
+ if(q95>5||q99>10)return null;
+ const weak=Math.max(4,q95+3),strong=Math.max(20,weak*3),seen=new Uint8Array(n),queue=new Int32Array(n);
+ let best=null,others=0,allStrong=0;
+ for(let i=0;i<n;i++){if(delta[i]>=strong)allStrong++;if(seen[i]||delta[i]<weak)continue;let a=0,b=1,count=0,l=w,t=h,r=-1,bot=-1;queue[0]=i;seen[i]=1;
+  while(a<b){const j=queue[a++],x=j%w,y=(j/w)|0;l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);bot=Math.max(bot,y);if(delta[j]>=strong)count++;
+   for(let yy=Math.max(0,y-1);yy<=Math.min(h-1,y+1);yy++)for(let xx=Math.max(0,x-1);xx<=Math.min(w-1,x+1);xx++){const k=yy*w+xx;if(!seen[k]&&delta[k]>=weak){seen[k]=1;queue[b++]=k;}}
+  }
+  if(!best||count>best.count){if(best)others=Math.max(others,best.area);best={count,area:b,l,r,t,b:bot,indices:queue.slice(0,b)};}else others=Math.max(others,b);
+ }
+ if(!best||best.count<Math.max(24,n*.002)||best.count<allStrong*.985||best.area<n*.012||best.area>n*.86||others>Math.max(8,best.area*.012))return null;
+ const {l,r,t,b}=best,bw=r-l+1,bh=b-t+1;
+ if(Math.min(bw,bh)<10||l<2||t<2||r>w-3||b>h-3||best.area/(bw*bh)<.32||best.count<best.area*.035)return null;
+ const mask=new Uint8Array(n);for(const i of best.indices)mask[i]=1;
+ // A flat white label fully enclosed by a solid pack remains part of the object.
+ // Never fill genuine openings in multipacks, handles, bags, transparent items.
+ const exterior=new Uint8Array(n);let head=0,tail=0;
+ const add=i=>{if(!mask[i]&&!exterior[i]){exterior[i]=1;queue[tail++]=i;}};
+ for(const i of edges)add(i);
+ while(head<tail){const i=queue[head++],x=i%w,y=(i/w)|0;if(x)add(i-1);if(x+1<w)add(i+1);if(y)add(i-w);if(y+1<h)add(i+w);}
+ let enclosed=0;for(let i=0;i<n;i++)if(!mask[i]&&!exterior[i])enclosed++;
+ const fill=context.solid!==false&&!context.grouped&&!/\b(?:bag|handle|mesh|ring|basket|transparent|clear|glass|water)\b/i.test(context.name||'');
+ if(!fill&&enclosed>Math.max(12,best.area*.015))return null;
+ if(fill)for(let i=0;i<n;i++)if(!exterior[i])mask[i]=1;
+ // Reject weak-only long fringe; the primary silhouette must be substantial.
+ let support=0,weakOuter=0;for(let y=t;y<=b;y++)for(let x=l;x<=r;x++){const i=y*w+x;if(!mask[i])continue;support++;if(delta[i]<strong&&[i-1,i+1,i-w,i+w].some(j=>!mask[j]))weakOuter++;}
+ if(support>n*.88||weakOuter>Math.max(30,support*.18))return null;
+ return {mask,l,r,t,b,bg,delta,weak,strong,support};
+}
+export function whiteStudioCutout(p,w,h,context={}){
+ const e=whiteStudioEvidence(p,w,h,context);if(!e)return null;
+ const bw=e.r-e.l+1,bh=e.b-e.t+1,pad=Math.max(4,Math.ceil(Math.max(bw,bh)*.075)),width=bw+2*pad,height=bh+2*pad;
+ const pixels=new Uint8ClampedArray(width*height*4);
+ for(let y=e.t;y<=e.b;y++)for(let x=e.l;x<=e.r;x++){const i=y*w+x;if(!e.mask[i])continue;const j=((y-e.t+pad)*width+x-e.l+pad)*4;pixels.set(p.subarray(i*4,i*4+4),j);}
+ return {pixels,width,height,x:e.l-pad,y:e.t-pad};
+}
+
 // V575 independent source-to-output gate.
 export function sourceCutoutQA(src,sw,sh,dst,dw,dh,context={},subject=null){
  const fail=reason=>({ok:false,reason});
@@ -5,7 +53,8 @@ export function sourceCutoutQA(src,sw,sh,dst,dw,dh,context={},subject=null){
  const ink=(p,i)=>{const k=i*4;return p[k+3]>=224&&(Math.min(p[k],p[k+1],p[k+2])<220||Math.max(p[k],p[k+1],p[k+2])-Math.min(p[k],p[k+1],p[k+2])>24)};
  const full=(w,h)=>({l:0,t:0,r:w-1,b:h-1});
  const bounds=(p,w,h,region)=>{let l=w,t=h,r=-1,b=-1,n=0;for(let y=region.t;y<=region.b;y++)for(let x=region.l;x<=region.r;x++)if(ink(p,y*w+x)){l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y);n++;}return {l,t,r,b,n,width:r-l+1,height:b-t+1}};
- const sb=bounds(src,sw,sh,subject?.core||full(sw,sh)),db=bounds(dst,dw,dh,full(dw,dh));
+ const white=whiteStudioEvidence(src,sw,sh,context);
+ const sb=bounds(src,sw,sh,white?full(sw,sh):subject?.core||full(sw,sh)),db=bounds(dst,dw,dh,full(dw,dh));
  if(sb.n<50||db.n<40||Math.min(sb.width,sb.height,db.width,db.height)<10)return fail('missing-product-detail');
  let edge=0,neutral=0;for(let y=0;y<sh;y++)for(let x=0;x<sw;x++)if(x===0||y===0||x===sw-1||y===sh-1){edge++;const k=(y*sw+x)*4;if(src[k+3]<24||Math.min(src[k],src[k+1],src[k+2])>=230&&Math.max(src[k],src[k+1],src[k+2])-Math.min(src[k],src[k+1],src[k+2])<=20)neutral++;}
  if(!subject&&neutral/edge<.65)return fail('ambiguous-source-boundary');
@@ -24,10 +73,25 @@ export function sourceCutoutQA(src,sw,sh,dst,dw,dh,context={},subject=null){
  }
  if(strong<35||lost/strong>.035||changed/strong>.10)return fail('missing-or-faded-package-print');
  if(pale>=15&&paleLost/pale>.045)return fail('white-package-erased');
+ // Independent low-contrast silhouette check. Colored print alone cannot certify a white lid.
+ if(white){
+  let paleCount=0,paleMissing=0;
+  for(let y=white.t+1;y<white.b;y++)for(let x=white.l+1;x<white.r;x++){
+   const i=y*sw+x,k=i*4;if(!white.mask[i]||white.delta[i]>=white.strong||![i-1,i+1,i-sw,i+sw].every(j=>white.mask[j]))continue;
+   paleCount++;const dx=Math.round(db.l+(x-sb.l+.5)*sx-.5),dy=Math.round(db.t+(y-sb.t+.5)*sy-.5);
+   let matched=false;
+   for(let yy=Math.max(0,dy-1);yy<=Math.min(dh-1,dy+1);yy++)for(let xx=Math.max(0,dx-1);xx<=Math.min(dw-1,dx+1);xx++){const j=(yy*dw+xx)*4;if(dst[j+3]>=220&&Math.max(Math.abs(src[k]-dst[j]),Math.abs(src[k+1]-dst[j+1]),Math.abs(src[k+2]-dst[j+2]))<=30)matched=true;}
+   if(!matched)paleMissing++;
+  }
+  if(paleCount>=12&&paleMissing/paleCount>.035)return fail('pale-outline-or-lid-erased');
+ }
  let clear=0,opaque=0,visible=0,residue=0,semi=0;
  const tolerance=Math.max(1,Math.round(Math.min(sb.width,sb.height)*.02));
  for(let y=0;y<dh;y++)for(let x=0;x<dw;x++){const a=dst[(y*dw+x)*4+3];if(a<=16){clear++;continue;}visible++;if(a>=224)opaque++;else semi++;const xx=Math.round(sb.l+(x-db.l+.5)/sx-.5),yy=Math.round(sb.t+(y-db.t+.5)/sy-.5);let supported=false;
   if(xx>=sb.l-tolerance&&xx<=sb.r+tolerance&&yy>=sb.t-tolerance&&yy<=sb.b+tolerance){for(let y2=Math.max(sb.t,yy-tolerance);y2<=Math.min(sb.b,yy+tolerance);y2++){if(rowR[y2]>=0&&xx>=rowL[y2]-tolerance&&xx<=rowR[y2]+tolerance){supported=true;break;}}}
+  if(white){
+   supported=false;for(let y2=Math.max(0,yy-tolerance);y2<=Math.min(sh-1,yy+tolerance)&&!supported;y2++)for(let x2=Math.max(0,xx-tolerance);x2<=Math.min(sw-1,xx+tolerance);x2++)if(white.mask[y2*sw+x2]){supported=true;break;}
+  }
   if(!supported)residue++;
  }
  if(clear<dw*dh*.02||opaque<dw*dh*.025)return fail('opaque-background-or-empty-product');

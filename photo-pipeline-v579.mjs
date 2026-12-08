@@ -1,6 +1,6 @@
 // Local-first upload and catalog pipeline with optional authenticated CPU fallback. Original bytes are never edited.
 import {packagingContext} from './catalog-subject-v574.mjs?v=57400';
-import {prepareProtectedCatalogPhoto,prepareCatalogSubject,compareCatalogCutout,inspectCatalogCandidate,photoBlobAlphaKind,validCutoutBlob} from './catalog-media-v169.mjs?v=58400';
+import {prepareProtectedCatalogPhoto,prepareCatalogSubject,compareCatalogCutout,inspectCatalogCandidate,photoBlobAlphaKind,validCutoutBlob,prepareWhiteStudioPhoto} from './catalog-media-v169.mjs?v=59600';
 import {repairCatalogNeural} from './advanced-ai-ui-v205.mjs?v=57400';
 const clamp=(n,l=0,h=255)=>Math.max(l,Math.min(h,n));
 let cpuAuth=null;const cpuRetryAt=new Map();
@@ -60,6 +60,7 @@ async function pipeline(original,product,current,{manual=false,stage=()=>{},iden
  if(!current())return {blob:original,transparent:false,reason:'cancelled',analysis};
  let accepted=null;
  const accept=async (b,finalized=false)=>{if(!current()||!await quality(b))return false;stage('Checking edges, padding and package integrity');const final=finalized?b:await finish(b,analysis,context);if(!final||!await quality(final))return false;accepted=final;return true;};
+ const white={label:'Adaptive white-background isolation',run:async()=>{const b=await prepareWhiteStudioPhoto(original,context);return await accept(b,true)?{blob:accepted,reason:'adaptive-white-source-checked'}:null;}};
  const cpu={label:'Vercel CPU analyzer · background removal',run:async()=>{
   let input=original;if(original.type==='image/avif'){const {p,w,h}=await pixels(original,1200),c=document.createElement('canvas');try{c.width=w;c.height=h;c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(p),w,h),0,0);input=await new Promise(ok=>c.toBlob(ok,'image/png'));}finally{c.width=c.height=1;}}
   const candidate=input&&input.size<=5242880?await cpuCandidate(input,current,{manual,stage}):null;
@@ -73,6 +74,6 @@ async function pipeline(original,product,current,{manual=false,stage=()=>{},iden
  }};
  const local={label:'Local OpenCV-style source repair',run:async()=>{if(analysis.clutter)return null;const b=await prepareProtectedCatalogPhoto(original,{sensitive:context.pale,allowArtwork:true,productName:context.name,packGroup:context.grouped});return await accept(b)?{blob:accepted,reason:'studio-source-checked'}:null;}};
  const neural={label:'U²-Net / OpenCV / BiRefNet fallback',run:async()=>{const subject=await prepareCatalogSubject(original,context);const r=await repairCatalogNeural(subject||original,identity||('upload-v584-'+(product.id||product.name||'')+'-'+original.size+'-'+(original.lastModified||0)),current,{solid:context.solid&&!context.grouped,context,accept});return r&&accepted?{blob:accepted,reason:r.engine}:null;}};
- const {result,attempts}=await runPhotoRepairStages(manual?[cpu,local,neural,advanced]:[local,cpu,neural],{current,stage});
+ const {result,attempts}=await runPhotoRepairStages(manual?[white,cpu,local,neural,advanced]:[white,local,cpu,neural],{current,stage});
  return result?{...result,transparent:true,analysis,attempts}:{blob:original,transparent:false,reason:'unverified-original-retained',analysis,attempts};
 }

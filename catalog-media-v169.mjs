@@ -1,4 +1,4 @@
-import {sourceCutoutQA,studioRescue} from './catalog-publication-v575.mjs?v=57500';
+import {sourceCutoutQA,studioRescue,whiteStudioCutout} from './catalog-publication-v575.mjs?v=59600';
 import {studioSubject} from './catalog-subject-v574.mjs?v=57400';
 import {checkedCatalogPixels,catalogDisplayPixels} from './product-tools.js?v=380';
 import {inspectCutout} from './cutout-integrity-v170.mjs';
@@ -324,3 +324,14 @@ export async function inspectCatalogCandidate(blob,options={}){
  let image,c;try{image=await createImageBitmap(blob);const s=Math.min(1,320/Math.max(image.width,image.height));c=document.createElement('canvas');c.width=Math.max(8,Math.round(image.width*s));c.height=Math.max(8,Math.round(image.height*s));const ctx=c.getContext('2d',{willReadFrequently:true});if(!ctx)return ['inspection-unavailable'];ctx.drawImage(image,0,0,c.width,c.height);return catalogAlphaIssues(ctx.getImageData(0,0,c.width,c.height).data,c.width,c.height,options);}catch{return ['inspection-unavailable']}finally{image?.close?.();if(c)c.width=c.height=1}
 }
 export function catalogGeminiPass(r){return r?.ready===true&&Array.isArray(r.issues)&&r.issues.length===0&&Number(r.confidence)>=.9}
+
+// V596: fast offline candidate with complete original-pixel protection.
+export async function prepareWhiteStudioPhoto(blob,context={}){
+ let im,c;try{if(!blob?.size||blob.size>5242880)return null;im=await createImageBitmap(blob);if(im.width*im.height>20000000)return null;
+ const scale=Math.min(1,960/Math.max(im.width,im.height)),w=Math.round(im.width*scale),h=Math.round(im.height*scale);
+ c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(im,0,0,w,h);
+ const result=whiteStudioCutout(ctx.getImageData(0,0,w,h).data,w,h,context);if(!result)return null;
+ c.width=result.width;c.height=result.height;c.getContext('2d').putImageData(new ImageData(result.pixels,result.width,result.height),0,0);
+ return await new Promise(ok=>c.toBlob(ok,'image/png'));
+ }catch{return null}finally{im?.close?.();if(c)c.width=c.height=1;}
+}
