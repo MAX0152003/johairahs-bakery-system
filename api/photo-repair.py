@@ -22,6 +22,22 @@ _test_results={}
 
 MAX_INPUT = 4_000_000
 MAX_OUTPUT = 3_800_000
+# Fixed public-source diagnostic, preview only, removed before release.
+def inspect_lampein597():
+    import base64,io
+    from PIL import Image,ImageOps
+    class NoRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self,*args,**kw):return None
+    req=urllib.request.Request("https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT6i3bYfX3ZDbZmP5wY2sTOP_rYIpAqNbytYTS0AMuKmg&s=10",headers={"User-Agent":"Mozilla/5.0","Accept":"image/*"})
+    with urllib.request.build_opener(NoRedirect).open(req,timeout=12) as r:raw=r.read(3800001)
+    if len(raw)>3800000:raise ValueError("source too large")
+    with Image.open(io.BytesIO(raw)) as im:
+        if im.width*im.height>20000000:raise ValueError("source dimensions")
+        im=ImageOps.exif_transpose(im).convert("RGB")
+        im.thumbnail((800,800))
+        b=io.BytesIO();im.save(b,format="PNG")
+        return {"width":im.width,"height":im.height,"sha":hashlib.sha256(raw).hexdigest(),"png":base64.b64encode(b.getvalue()).decode()}
+
 class handler(BaseHTTPRequestHandler):
     def respond(self, status, data, mime="application/json", engine=None):
         self.send_response(status)
@@ -38,6 +54,12 @@ class handler(BaseHTTPRequestHandler):
         self.respond(status, json.dumps({"status":"retain-original", "reason":reason}).encode())
 
     def do_GET(self):
+        if parse_qs(urlsplit(self.path).query).get("inspect597",[""])[0]=="lampein":
+            if os.environ.get("VERCEL_ENV")!="preview":return self.error(404,"not-found")
+            if not base.gate.acquire(blocking=False):return self.error(429,"processor-busy")
+            try:return self.respond(200,json.dumps(inspect_lampein597()).encode())
+            except Exception as e:return self.respond(200,json.dumps({"error":str(e)[:180]}).encode())
+            finally:base.gate.release()
         name=parse_qs(urlsplit(self.path).query).get("selftest",[""])[0]
         if name:
             # Fixed synthetic inputs, preview only; no image or URL supplied by callers.
