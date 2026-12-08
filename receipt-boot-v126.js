@@ -1,6 +1,17 @@
 (() => {
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('/sw.js', {updateViaCache: 'none'}).then(reg=>{if(navigator.onLine)void reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&navigator.onLine)void reg.update().catch(()=>{})});return navigator.serviceWorker.ready}).then(reg=>{if(navigator.onLine)reg.active?.postMessage({type:'JHB_WARM_PUBLIC_MODULES_V184'});}).catch(() => {});
+    navigator.serviceWorker.register('/sw.js', {updateViaCache: 'none'}).then(reg=>{
+      let lastUpdate=Date.now(); // registration already checks for an update
+      document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&navigator.onLine&&Date.now()-lastUpdate>60000){lastUpdate=Date.now();void reg.update().catch(()=>{})}});
+      return navigator.serviceWorker.ready;
+    }).then(reg=>{
+      // Keep scanner/model/offline warmups away from startup and active inputs.
+      const warm=()=>{if(!navigator.onLine||navigator.connection?.saveData)return;
+        if(document.hidden||document.querySelector('dialog[open],.modalcover')||document.activeElement?.matches('input,textarea,select')){setTimeout(warm,15000);return;}
+        reg.active?.postMessage({type:'JHB_WARM_PUBLIC_MODULES_V184'});
+      };
+      setTimeout(warm,25000);
+    }).catch(() => {});
   }
   const notice = document.createElement('aside');
   notice.className = 'notice';

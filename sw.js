@@ -1,5 +1,5 @@
-const APP_BUILD='597';
-const CACHE='johairahs-shell-v597-edge59700';
+const APP_BUILD='598';
+const CACHE='johairahs-shell-v598-fast59800';
 const PRODUCT_CUTOUTS='johairahs-verified-product-cutouts-v575';
 const SCRIPTS='johairahs-scripts-v81';
 const PRODUCT_PHOTOS='johairahs-product-images-v81';
@@ -23,13 +23,17 @@ const approvedImage=(url)=>{
  if(/^encrypted-tbn\d+\.gstatic\.com$/.test(url.hostname))return true;
  return url.hostname.endsWith('.supabase.co')&&url.pathname.startsWith('/storage/v1/object/public/catalog-product-photos/');
 };
+// Avoid scanning the entire persistent image cache for each photograph.
+let imageWrites=0,imageTrim=Promise.resolve();
 async function imageCachePut(cache,req,response){
  if(!response || !(response.ok||response.type==='opaque'))return;
  if(response.type!=='opaque'&&!/^image\//i.test(response.headers.get('Content-Type')||''))return;
  try{
-  const keys=await cache.keys();
-  if(keys.length>=600&&!await cache.match(req))await cache.delete(keys[0]);
   await cache.put(req,response.clone());
+  if(++imageWrites===1||imageWrites%16===0){
+   imageTrim=imageTrim.catch(()=>{}).then(async()=>{const keys=await cache.keys();if(keys.length>600)for(const key of keys.slice(0,keys.length-584))await cache.delete(key);});
+   await imageTrim;
+  }
  }catch{ /* Storage pressure must not interrupt image loading. */ }
 }
 const photoWarmInFlight=new Map();
@@ -51,7 +55,7 @@ async function cacheProductPhotoOnce(url){
 }
 self.addEventListener('message',event=>{
  if(event.data?.type==='JHB_PHOTO_ROUTE_CAPABILITY'){event.ports?.[0]?.postMessage({photoLocalRoute:true});return;}
- if(event.data?.type==='JHB_WARM_PUBLIC_MODULES_V184'){event.waitUntil(warmPublicModules());return;}
+ if(event.data?.type==='JHB_WARM_PUBLIC_MODULES_V184'){event.waitUntil(warmOptionalResources598());return;}
  if(event.data?.type==='JHB_INVALIDATE_CATALOG_PHOTO_V177'&&Array.isArray(event.data.urls)){
   event.waitUntil((async()=>{const cache=await caches.open(PRODUCT_PHOTOS);for(const raw of event.data.urls.slice(0,4)){try{const url=new URL(raw);if(approvedImage(url))await cache.delete(url.href,{ignoreVary:true});}catch{}}})());return;
  }
@@ -66,7 +70,7 @@ self.addEventListener('message',event=>{
 const STATIC=[
  '/catalog-publication-v575.mjs?v=57500','/catalog-publication-v575.mjs?v=59600','/catalog-publication-v575.mjs?v=59700','/catalog-publication-v575.mjs?v=58500','/catalog-subject-v574.mjs?v=57400','/advanced-ai-core-v205.mjs?v=57400','/advanced-ai-worker-v205.mjs?v=57400','/advanced-ai-ui-v205.mjs?v=57400','/catalog-subject-v574.mjs?v=57400','/catalog-subject-v574.mjs?v=58500','/advanced-ai-core-v205.mjs?v=58500','/advanced-ai-worker-v205.mjs?v=58500','/advanced-ai-ui-v205.mjs?v=58500','/catalog-trimap-v567.mjs?v=56700','/advanced-ai-worker-v205.mjs?v=56700','/advanced-ai-ui-v205.mjs?v=56700','/photo-lifecycle.mjs?v=56600',
  '/photo-lifecycle.mjs?v=57500','/photo-lifecycle.mjs?v=58500','/catalog-auto-photo-v82.js?v=58500',
- '/app.js?v=58500','/app.js?v=58600','/app.js?v=58700','/app.js?v=59400','/app.js?v=59500','/app.js?v=59600','/app.js?v=59700','/retail-bundle-v410.css?v=58500','/retail-bundle-v410.css?v=58700','/retail-bundle-v410.css?v=59500','/ui-motion-v310.mjs?v=58500','/premium-workspace-v450.mjs?v=58500','/catalog-media-v169.mjs?v=58500','/catalog-media-v169.mjs?v=59600','/catalog-media-v169.mjs?v=59700',
+ '/app.js?v=58500','/app.js?v=58600','/app.js?v=58700','/app.js?v=59400','/app.js?v=59500','/app.js?v=59600','/app.js?v=59700','/app.js?v=59800','/receipt-boot-v126.js?v=59800','/catalog-runtime-v370.mjs?v=59800','/retail-bundle-v410.css?v=58500','/retail-bundle-v410.css?v=58700','/retail-bundle-v410.css?v=59500','/ui-motion-v310.mjs?v=58500','/premium-workspace-v450.mjs?v=58500','/catalog-media-v169.mjs?v=58500','/catalog-media-v169.mjs?v=59600','/catalog-media-v169.mjs?v=59700',
  '/app.js?v=55200','/retail-bundle-v410.css?v=55200',
  '/app.js?v=55100','/retail-bundle-v410.css?v=55100',
  '/app.js?v=55001','/retail-bundle-v410.css?v=55001','/catalog-auto-photo-v82.js?v=55001','/offline-evidence-v68.mjs?v=55001',
@@ -146,8 +150,24 @@ async function installShell(){
    await cache.put(path,r);
   }));
  }
- const optional=[...new Map(STATIC.filter(p=>!critical.has(p)).map(p=>[p.split('?')[0],p])).values()].filter(p=>![...critical].some(k=>k.split('?')[0]===p.split('?')[0]));
- for(let i=0;i<optional.length;i+=12)await Promise.allSettled(optional.slice(i,i+12).map(async p=>{const r=await fetch(p,{cache:'reload',signal:AbortSignal.timeout(5000)});if(r.ok)await cache.put(p,r)}));
+ // Critical HTML and dependency graph are now fully cached.
+ // Optional legacy files are warmed only after activation, not on the install path.
+}
+let optionalWarm598=null;
+function warmOptionalResources598(){
+ if(optionalWarm598)return optionalWarm598;
+ optionalWarm598=(async()=>{
+  const cache=await caches.open(CACHE),marker='/__jhb_optional_ready_598__';
+  if(await cache.match(marker))return;
+  // Pinned public scanner/AI modules first; optional shell files never block opening.
+  await warmPublicModules();
+  const keys=new Set((await cache.keys()).map(r=>new URL(r.url).pathname));
+  const optional=[...new Map(STATIC.map(p=>[p.split('?')[0],p])).values()].filter(p=>!keys.has(p.split('?')[0]));
+  let all=true;
+  for(let i=0;i<optional.length;i+=3)await Promise.all(optional.slice(i,i+3).map(async p=>{try{const r=await fetch(p,{signal:AbortSignal.timeout(5000)});if(r.ok)await cache.put(p,r);else all=false;}catch{all=false;}}));
+  if(all)await cache.put(marker,new Response('ready'));
+ })().catch(()=>{}).finally(()=>{optionalWarm598=null});
+ return optionalWarm598;
 }
 self.addEventListener('install',event=>event.waitUntil(installShell().then(()=>self.skipWaiting()).catch(async error=>{await caches.delete(CACHE);throw error})));
 
@@ -161,32 +181,24 @@ self.addEventListener('fetch',event=>{
  // On subsequent visits this bypasses Render's free-tier wake-up splash.
  if(url.origin===self.location.origin&&req.mode==='navigate'&&
     (url.pathname==='/'||url.pathname==='/index.html')){
-  event.respondWith((async()=>{
-   const cache=await caches.open(CACHE);
-   const saved=(await cache.match('/index.html'))||(await cache.match('/'));
-   const revalidate=async()=>{
-    try{
-     const response=await fetch(req,{cache:'no-store',signal:AbortSignal.timeout(2500)});
-     if(response.ok&&/text\/html/i.test(response.headers.get('content-type')||'')){
-      const content=await response.clone().text();
-      // Render serves its OWN HTML loading splash during a cold start.
-      // Do not replace a working app shell with that temporary splash.
-      if(content.includes('name="app-build" content="'+APP_BUILD+'"')&&content.includes('id="app"'))
-       await cache.put('/index.html',response.clone());
-     }
-     return response;
-    }catch{return null;}
-   };
-   // Prefer the current application online, but retain offline startup.
-   const live=await revalidate();
-   if(live?.ok&&/text\/html/i.test(live.headers.get('content-type')||'')){
-    const content=await live.clone().text();
-    if(content.includes('name="app-build" content="'+APP_BUILD+'"')&&content.includes('id="app"'))return live;
+  // A verified cached shell must not wait on network latency. Account data is
+  // still checked by the application; this route caches only static HTML.
+  const cachePromise=caches.open(CACHE);
+  const savedPromise=cachePromise.then(async cache=>(await cache.match('/index.html'))||(await cache.match('/'))).catch(()=>null);
+  const livePromise=(async()=>{try{
+   const response=await fetch(req,{cache:'no-store',signal:AbortSignal.timeout(2500)});
+   if(response.ok&&/text\/html/i.test(response.headers.get('content-type')||'')){
+    const content=await response.clone().text();
+    if(content.includes('name="app-build" content="'+APP_BUILD+'"')&&content.includes('id="app"')){
+     const cache=await cachePromise;await cache.put('/index.html',response.clone());return response;
+    }
    }
-   return saved||live||new Response('The application is temporarily unavailable. Reconnect and reload.',{
-    status:503,headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'}
-   });
-  })());return;
+   // A different build must be installed atomically by its service worker.
+   return null;
+  }catch{return null;}})();
+  event.waitUntil(livePromise.then(()=>undefined));
+  event.respondWith(savedPromise.then(async saved=>saved||await livePromise||new Response('The application is temporarily unavailable. Reconnect and reload.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'}})));
+  return;
  }
  // Cache only approved product-photo assets, never auth/API responses.
  if(req.destination==='image'&&approvedImage(url)){

@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import {spawnSync} from 'node:child_process';
+import {trimVisualCache} from '../catalog-runtime-v370.mjs';
+const read=name=>fs.readFileSync(new URL('../'+name,import.meta.url),'utf8');
+const handlers={};
+let fetches=0,finishNetwork;
+const shell='<html><meta name="app-build" content="598"><div id="app"></div></html>';
+const cache={match:async key=>key==='/index.html'?new Response(shell,{headers:{'Content-Type':'text/html'}}):undefined,put:async()=>{},keys:async()=>[]};
+const context={self:{location:{origin:'https://example.test'},addEventListener:(n,fn)=>handlers[n]=fn},caches:{open:async()=>cache},fetch:()=>{fetches++;return new Promise(ok=>{finishNetwork=ok})},Request,Response,URL,AbortSignal,AbortController,setTimeout,clearTimeout,console};
+vm.runInNewContext(read('sw.js'),context);
+let response,background;
+const req={method:'GET',mode:'navigate',url:'https://example.test/',headers:new Headers(),destination:'document'};
+handlers.fetch({request:req,respondWith:p=>response=p,waitUntil:p=>background=p});
+const result=await Promise.race([response,new Promise((_,fail)=>setTimeout(()=>fail(Error('Cached startup blocked by network')),100))]);
+assert.equal(await result.text(),shell);assert.equal(fetches,1);finishNetwork(new Response(shell,{headers:{'Content-Type':'text/html'}}));await background;
+let blocked=false;handlers.fetch({request:{...req,url:'https://example.test/api/private',headers:new Headers({'Authorization':'Bearer test'})},respondWith:()=>blocked=true,waitUntil:()=>{}});assert.equal(blocked,false);
+const map=new Map([['a','blob:x'],['b','blob:x'],['c','blob:y'],['d','blob:z'],['e','https://example.test/image']]);const removed=[];
+assert.equal(trimVisualCache(map,['blob:y'],1,x=>removed.push(x)),2);assert.deepEqual(removed,['blob:x','blob:z']);assert.ok(map.has('c')&&map.has('e'));
+for(const name of ['app.js','catalog-runtime-v370.mjs','receipt-boot-v126.js','sw.js']){const check=spawnSync(process.execPath,['--input-type=module','--check'],{input:read(name),encoding:'utf8'});assert.equal(check.status,0,name+' syntax: '+check.stderr);}
+console.log('V598 performance checks: cached navigation resolves while network is pending; auth bypass; shared blob reference-safe eviction; four source syntax checks passed');
