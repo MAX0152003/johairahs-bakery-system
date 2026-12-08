@@ -14,7 +14,7 @@ os.environ["JHB_PUBLIC_HOST"] = "1"
 os.environ["JHB_MODEL_DIR"] = str(Path(tempfile.gettempdir()) / "jhb-v586-models")
 # LaMa needs a separately measured memory budget; never enable automatically here.
 os.environ["JHB_ENABLE_LAMA"] = "0"
-import main as worker
+import vercel_light as worker
 
 MAX_INPUT = 4_000_000
 MAX_OUTPUT = 3_800_000
@@ -59,7 +59,7 @@ class handler(BaseHTTPRequestHandler):
         self.respond(200, json.dumps({"status":"endpoint-available",
           "model_loaded_in_this_instance":"u2netp" in worker.sessions,
           "provider":"CPUExecutionProvider", "lama_enabled":False,
-          "model":"u2netp", "ocr":"optional RapidOCR"}).encode())
+          "model":"u2netp", "ocr":"browser fallback only"}).encode())
 
     def do_POST(self):
         # Force existing Supabase membership checks before model loading or image reads.
