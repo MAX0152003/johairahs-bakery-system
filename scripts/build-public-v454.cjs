@@ -104,6 +104,7 @@ const assets=[
   "operations-workspace-v382.mjs",
   "package-preview-v364.mjs",
   "photo-analyzer-v196.mjs",
+  "photo-pipeline-v579.mjs",
   "photo-lifecycle.mjs",
   "photo-cloud-backup.mjs",
   "photo-finder-v210.mjs",

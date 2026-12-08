@@ -1,4 +1,5 @@
-import {barcodeEquivalent, prepareProductPhoto, validGtin} from './product-tools.js';
+import {processUploadedProductPhoto} from './photo-pipeline-v579.mjs?v=57900';
+import {barcodeEquivalent, validGtin} from './product-tools.js';
 import {addReferenceEvidence, draftLocalHints, draftMatches, draftQuery, fetchReferenceDetails, proposalValues,
  referencePrice, referencePriceDate, safeReferenceUrl, safeRetailProductImage, searchPublicProducts} from './product-assist.js';
 import {photoQuality, readBarcodeFromPhoto, readProductLabel} from './scan-assist.js';
@@ -29,7 +30,7 @@ export function openProductProposal({db,user,catalog,notify,seed,term,opener,off
       <div class="staff-guide-chips"><span>✓ Good light</span><span>✓ No glare</span><span>✓ Full label</span></div>
       <p>For unclear scans, hold still, improve focus, or upload another photo.</p>
     </details>
-    <label class="staff-draft-wide staff-background-choice" hidden><input type="checkbox" id="staffRemoveBackground"> Remove plain photo background</label>
+    <label class="staff-draft-wide staff-background-choice" hidden><input type="checkbox" id="staffRemoveBackground" checked disabled> Automatic photo cleanup</label>
    </div>
    <div class="staff-autofill-bar">
     <small class="staff-autofill-status" role="status">Enter a name, barcode or photo.</small>
@@ -306,12 +307,12 @@ export function openProductProposal({db,user,catalog,notify,seed,term,opener,off
   if(!file||!imageTypes.includes(file.type))return;
   let shown=file,removed=false;
   try{
-   if(backgroundChoice.checked){
-    const result=await prepareProductPhoto(file,{removeBackground:true,maxDimension:950});
+   {
+    const v=inputs();const result=await processUploadedProductPhoto(file,{name:v.product_name||'',pack_size:v.pack_size||''},()=>dialog.open&&uploaded.files?.[0]===file);
     shown=result.blob;removed=result.transparent;
    }
    uploadTitle.textContent=removed?'Background removed':'Original product photo';
-   uploadHelp.textContent=removed?'Review before submitting.':'Full package shown.';
+   uploadHelp.textContent=removed?'Automatically checked. Original preserved.':'Original preserved; uncertain cutouts are not published.';
   }catch{uploadTitle.textContent='Original photo retained';uploadHelp.textContent='The whole package is preserved.';}
   if(version!==previewRevision||!dialog.open)return;
   uploadUrl=URL.createObjectURL(shown);uploadImage.src=uploadUrl;uploadPreview.hidden=false;refreshHero();
@@ -366,10 +367,7 @@ export function openProductProposal({db,user,catalog,notify,seed,term,opener,off
    if(file instanceof File&&file.size){
     if(!imageTypes.includes(file.type)||file.size>5*1024*1024)throw Error('Choose a JPG, PNG or WebP photo under 5 MB.');
     let prepared=file,ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[file.type],type=file.type;
-    if(backgroundChoice.checked)try{
-     const result=await prepareProductPhoto(file,{removeBackground:true,maxDimension:1200});
-     if(result.transparent){prepared=result.blob;ext='png';type='image/png';}
-    }catch{}
+    // Preserve the raw upload for future catalog repair. The automatically checked preview is display-only.
     if(offline()){localPhoto={blob:prepared,ext,type};}else{const path=user.id+'/'+crypto.randomUUID()+'.'+ext;
     const bucket=db.storage.from('product-review-photos');
     const {error}=await bucket.upload(path,prepared,{upsert:false,contentType:type});

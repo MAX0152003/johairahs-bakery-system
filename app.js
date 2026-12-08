@@ -1,3 +1,4 @@
+import {processUploadedProductPhoto} from './photo-pipeline-v579.mjs?v=57900';
 import {packagingContext} from './catalog-subject-v574.mjs?v=57400';
 import {restoreCloudPreview,saveCloudPreview} from './photo-cloud-backup.mjs';
 import {photoDB,photoKey,photoLocalUrl,localPhotoRouteAvailable,repairDue,failedPhotoRecord,catalogSignature,canPatchCatalogProduct,readLocalPreview} from './photo-lifecycle.mjs?v=57500';
@@ -40,7 +41,7 @@ import {listGCashDrafts} from './offline-gcash-v134.mjs';
 import {uiIcon} from './ui-icons-v182.mjs';
 import {requiresOriginalPhoto,isImmutableCatalogAsset} from './cutout-integrity-v170.mjs?v=56200';
 import {openProductOrbit,mountVirtualCatalog,virtualChunks,bindStockFilter,bindManagementFilters,configureLegacyAssets,warmLegacyAssets} from './product-studio-v363.mjs?v=45003';
-import {imageHealth,validCutoutBlob,railProducts,bindCatalogRails,clearRailPositions,prepareStudioCutout,photoAlphaKind,photoBlobAlphaKind,sensitivePhotoName,summarizeCatalogImageAudit,prepareProtectedCatalogPhoto,prepareCatalogSubject,prepareMarkedCatalogSubject,compareCatalogCutout,recoverStudioCatalogPhoto,protectedPhotoReport,recordedPackConflict,cropCatalogRegion,inspectCatalogCandidate,catalogGeminiPass} from './catalog-media-v169.mjs?v=57800';
+import {imageHealth,validCutoutBlob,railProducts,bindCatalogRails,clearRailPositions,prepareStudioCutout,photoAlphaKind,photoBlobAlphaKind,sensitivePhotoName,summarizeCatalogImageAudit,prepareProtectedCatalogPhoto,prepareCatalogSubject,prepareMarkedCatalogSubject,compareCatalogCutout,recoverStudioCatalogPhoto,protectedPhotoReport,recordedPackConflict,cropCatalogRegion,inspectCatalogCandidate,catalogGeminiPass} from './catalog-media-v169.mjs?v=57900';
 import {catalogSearchScore,stockInsights} from './business-intelligence-v168.mjs';
 import {gcashOverviewMarkup,mountGCashOverview} from './gcash-overview-v106.mjs?v=150';
 import {workspaceFor,pagesFor,homeFor,operationCounts} from './workspace-v104.mjs?v=105';
@@ -60,7 +61,7 @@ import {readinessCounts,catalogHealth,batchPlan,withAccountLock,keepPendingSales
 import {resolveProductPhoto,locallySavedPhoto,googleImageVerificationUrl} from './product-photo-recovery-v70.mjs';
 import {assessProductImage,photoQualityScore,approvedFactsImage,auditFactsImage,factsImage} from './product-photo-quality-v68.mjs?v=45002';
 import {captureProductFrame, photoQuality, readBarcodeFromPhoto, readProductLabel, parseProductLabel, scanQualitySampler,warmOfflineBarcodeReader} from './scan-assist.js?v=45003';
-import {openProductProposal} from './staff-product-drafts.js?v=129';
+import {openProductProposal} from './staff-product-drafts.js?v=57900';
 import {saveEstimateDraft,listEstimateDrafts,syncEstimateDrafts} from './offline-estimates-v129.mjs';
 import {saveStockCount,listStockCounts,removeStockCount,syncStockCounts} from './stock-reconciliation-v130.mjs';
 import {bakeryJournalMarkup,bindBakeryJournal,syncBakeryRecords} from './bakery-journal-v132.mjs';
@@ -1495,6 +1496,7 @@ async function tryRemoteProductCutout(ref,panel,{revalidate=false,force=false}={
    const repaired=await repairCatalogNeural(subject||approvedRegion||region||original,url+'|'+expectedLabel+'|v576',qcActive,{solid,context,accept:async blob=>Boolean(await validCutoutBlob(blob)&&await photoBlobAlphaKind(blob)==='transparent'&&!(await inspectCatalogCandidate(blob,{allowGrouped:context.grouped})).length&&(await compareCatalogCutout(comparisonSource,blob,context)).ok)});
    if(repaired?.blob&&qcActive()){result=repaired.blob;engine=repaired.engine;reusedReport=null;sourceQA=await compareCatalogCutout(comparisonSource,result,context);}
   }
+  if(isCatalog&&original&&qcActive()&&(!result||!await matchesSource(result))){const upgraded=await processUploadedProductPhoto(original,catalogProduct,qcActive);if(upgraded.transparent&&qcActive()&&await matchesSource(upgraded.blob)){result=upgraded.blob;engine='V579 '+upgraded.reason;reusedReport=null;sourceQA=await compareCatalogCutout(comparisonSource,result,context);}}
   if(state.user?.id!==account||authRefreshVersion!==epoch)return;
   if(result&&await validCutoutBlob(result)){
    const kind=await photoBlobAlphaKind(result);if(kind==='invalid')throw Error('Invalid photo preview');
@@ -2396,7 +2398,10 @@ async function uploadDiscoveryPhoto(file){
  const url=db.storage.from('product-review-photos').getPublicUrl(name).data.publicUrl;
  const field=$('#discoveryEditForm [name=image_url]');if(field)field.value=url;
  const stage=$('#reviewPhotoPreview');if(stage)stage.innerHTML=`<img class="discovery-photo large" alt="Owner uploaded product photo" src="${html(url)}"/>`;
- warn('Photo uploaded. Save the draft or publish to use it.',true);
+ const product={name:$('#discoveryEditForm [name=product_name]')?.value||'',pack_size:$('#discoveryEditForm [name=pack_size]')?.value||''};
+ const preview=await processUploadedProductPhoto(file,product,()=>Boolean(stage?.isConnected&&field?.value===url));
+ if(preview.transparent&&stage?.isConnected&&field?.value===url){const visual=URL.createObjectURL(preview.blob),img=stage.querySelector('img');if(img){img.addEventListener('load',()=>URL.revokeObjectURL(visual),{once:true});img.addEventListener('error',()=>URL.revokeObjectURL(visual),{once:true});img.src=visual;}}
+ warn(preview.transparent?'Photo uploaded and checked. Save the draft or publish to use it.':'Original uploaded safely. Automatic catalog repair will retry after approval.',true);
 }
 function openDiscoveryMatch(kind,id){
  const current=activeDiscovery();const target=kind==='catalog'?state.products.find(x=>x.id===id):state.discoveries.find(x=>x.id===id);
