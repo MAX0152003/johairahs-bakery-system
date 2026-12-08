@@ -7,9 +7,10 @@ let cpuAuth=null,cpuRetryAt=0;
 export function configurePhotoCPU(auth){cpuAuth=auth;}
 export function resetPhotoCPUBackoff(){cpuRetryAt=0;}
 async function cpuCandidate(blob,current,{manual=false,stage=()=>{}}={}){
+ if(blob.size>4000000){stage('CPU upload exceeds size limit — local fallback');return null;}
  if(!cpuAuth||!current()||!navigator.onLine||(!manual&&navigator.connection?.saveData)||Date.now()<cpuRetryAt){stage('CPU unavailable — local fallback');return null;}
  try{const auth=await cpuAuth();if(!auth?.token||!auth?.key||!current())return null;
- const r=await fetch('https://johairahs-photo-cpu.onrender.com/v1/product-photo',{method:'POST',body:blob,headers:{'Content-Type':blob.type,'Authorization':'Bearer '+auth.token,'X-Supabase-Key':auth.key},signal:AbortSignal.timeout(35000),cache:'no-store',credentials:'omit'});
+ const r=await fetch('/api/photo-repair',{method:'POST',body:blob,headers:{'Content-Type':blob.type,'Authorization':'Bearer '+auth.token,'X-Supabase-Key':auth.key},signal:AbortSignal.timeout(55000),cache:'no-store',credentials:'omit'});
  if(!r.ok){if(r.status!==422)cpuRetryAt=Date.now()+120000;stage(r.status===422?'CPU candidate rejected — trying alternate':'CPU unavailable — local fallback');return null;}
  if(r.headers.get('content-type')?.split(';')[0]!=='image/png')return null;
  const output=await r.blob();return output.size<=3800000?output:null;
@@ -58,7 +59,7 @@ async function pipeline(original,product,current,{manual=false,stage=()=>{},iden
  if(!current())return {blob:original,transparent:false,reason:'cancelled',analysis};
  let accepted=null;
  const accept=async (b,finalized=false)=>{if(!current()||!await quality(b))return false;stage('Checking edges, padding and package integrity');const final=finalized?b:await finish(b,analysis,context);if(!final||!await quality(final))return false;accepted=final;return true;};
- const cpu={label:'CPU analyzer · OCR · background removal',run:async()=>{
+ const cpu={label:'Vercel CPU analyzer · background removal',run:async()=>{
   let input=original;if(original.type==='image/avif'){const {p,w,h}=await pixels(original,1200),c=document.createElement('canvas');try{c.width=w;c.height=h;c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(p),w,h),0,0);input=await new Promise(ok=>c.toBlob(ok,'image/png'));}finally{c.width=c.height=1;}}
   const candidate=input&&input.size<=5242880?await cpuCandidate(input,current,{manual,stage}):null;
   return await accept(candidate,true)?{blob:accepted,reason:'self-hosted-cpu-checked'}:null;
