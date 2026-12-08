@@ -371,5 +371,148 @@ export function exactCollageRepair(p,source){
  if(!r||p.active===false||p.merged_into||p.image_url!==r.source||source!==r.source||String(p.pack_size||'')!==r.pack||String(p.barcode||'')!==r.barcode||String(p.photo_revision||'')!==r.revision||Boolean(p.image_url_locked)!==r.locked)return null;
  return r;
 }
-export function markedRepair(p,source){return exactCollageRepair(p,source)||previousRepair(p,source);}
-export function markedRevision(p,source){return exactCollageRepair(p,source)?'585'+String(p.id).replace(/-/g,''):previousRevision(p,source);}
+export const reviewedV595=Object.freeze({
+  "606d2e22-2d08-4d45-bb9b-50d6c1e0d366": {
+    "name": "lampein Baby Comfort Small",
+    "source": "https://ph-test-11.slatic.net/p/mdc/a154355b27ceeb0c7fde5087415f720d.jpg",
+    "pack": "15pcs",
+    "barcode": "4806506319549",
+    "revision": "684a47f8-7170-450e-9c9a-8c261911d8f5",
+    "locked": true,
+    "asset": "606d2e22-2d08-4d45-bb9b-50d6c1e0d366.png",
+    "assetDir": "catalog-reviewed-v595",
+    "assetSource": "https://ph-test-11.slatic.net/p/mdc/a154355b27ceeb0c7fde5087415f720d.jpg",
+    "sourceSHA256": "764f22a3ddd92d8e41b529a6ed63bf6666bd2dff2ea779b258e6a589ba18fd47",
+    "issue": "source-preserving-background-repair",
+    "status": "reviewed-preview",
+    "reviewed595": true
+  },
+  "7e7c33d4-846a-4f7f-8a14-02109274fd58": {
+    "name": "Mega Sardines",
+    "source": "https://ever.ph/cdn/shop/files/100000074767-Mega-Sardines-in-Tomato-Sauce-5x155g-SAVE-210317.jpg?v=1616743581",
+    "pack": "Bundle 5pcs",
+    "barcode": "4806504719617",
+    "revision": "",
+    "locked": false,
+    "asset": "7e7c33d4-846a-4f7f-8a14-02109274fd58.png",
+    "assetDir": "catalog-reviewed-v595",
+    "assetSource": "https://ever.ph/cdn/shop/files/100000074767-Mega-Sardines-in-Tomato-Sauce-5x155g-SAVE-210317.jpg?v=1616743581",
+    "sourceSHA256": "ad58c91620c438e9ec8b21afb0731848cf81915de7f15232c1c8fcd99019709b",
+    "issue": "source-preserving-background-repair",
+    "status": "reviewed-preview",
+    "reviewed595": true
+  },
+  "a6bcf91a-8980-4ef4-b3a1-02cd5d019dac": {
+    "name": "Nutella Chocolate",
+    "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQVs_D31puk-YELqDNIduqJODWrjuhEySMbWWQK1vRY_w&s=10",
+    "pack": "",
+    "barcode": "",
+    "revision": "b71c283f-ec8c-4866-9207-36912acdeacd",
+    "locked": true,
+    "asset": "a6bcf91a-8980-4ef4-b3a1-02cd5d019dac.png",
+    "assetDir": "catalog-reviewed-v595",
+    "assetSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQVs_D31puk-YELqDNIduqJODWrjuhEySMbWWQK1vRY_w&s=10",
+    "sourceSHA256": "b345413cbd577ac1d59d97d13ab8415dd33220895c84abb545ac86056b939645",
+    "issue": "source-preserving-background-repair",
+    "status": "reviewed-preview",
+    "reviewed595": true
+  },
+  "76f1defd-172b-46fa-bfed-d9ad48a31ae4": {
+    "name": "Sorbetes Choco time ice cream",
+    "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQe5xroNbz3s7LDNVOsC-r1qPBa5k6ha8JG1KFzTtG2uQ&s=10",
+    "pack": "100ml",
+    "barcode": "8885013132267",
+    "revision": "",
+    "locked": false,
+    "asset": "76f1defd-172b-46fa-bfed-d9ad48a31ae4.png",
+    "assetDir": "catalog-reviewed-v595",
+    "assetSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQe5xroNbz3s7LDNVOsC-r1qPBa5k6ha8JG1KFzTtG2uQ&s=10",
+    "sourceSHA256": "1e130612f7f802b58f1877bc1e1f360c52849adcfa0fec7710576c21404cfec2",
+    "issue": "source-preserving-background-repair",
+    "status": "reviewed-preview",
+    "reviewed595": true
+  },
+  "3ba7042b-760c-42fc-a79d-9ac6123b5f52": {
+    "name": "Vanilla Nut Chunky Cup",
+    "source": "https://down-vn.img.susercontent.com/file/vn-11134207-820l4-mhgj42bvwrurdf",
+    "pack": "",
+    "barcode": "8885013132458",
+    "revision": "",
+    "locked": false,
+    "asset": "3ba7042b-760c-42fc-a79d-9ac6123b5f52.png",
+    "assetDir": "catalog-reviewed-v595",
+    "assetSource": "https://down-vn.img.susercontent.com/file/vn-11134207-820l4-mhgj42bvwrurdf",
+    "sourceSHA256": "8626a8cdd0948ba4e973991d3b3348debc2e29565d12577a96a76a544c9d6eed",
+    "issue": "Source packaging text needs identity review",
+    "status": "source-mismatch",
+    "reviewed595": true
+  },
+  "40398a9b-39e1-4070-b88e-84442bc4e157": {
+    "name": "Vitamilk Soy Milk To Go Formula Original Size 300 ML.",
+    "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSbZ2dvXKf6RnoNRKdIhjB-WxHPXP0AlVNg6i0ym7f4TA&s",
+    "pack": "300 ml",
+    "barcode": "8851028140047",
+    "revision": "",
+    "locked": false,
+    "asset": "40398a9b-39e1-4070-b88e-84442bc4e157.png",
+    "assetDir": "catalog-reviewed-v595",
+    "assetSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSbZ2dvXKf6RnoNRKdIhjB-WxHPXP0AlVNg6i0ym7f4TA&s",
+    "sourceSHA256": "bc655cd3885da07127bbd8042ad337c685715d83071dceeba5c142c23a39d999",
+    "issue": "source-preserving-background-repair",
+    "status": "reviewed-preview",
+    "reviewed595": true
+  },
+  "dda97531-4d72-41b8-9750-636a19e5f2c9": {
+    "name": "Vanillah bery Sundae",
+    "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRPYpzf_kV6losHwI4lDGe2ooNuvmPLYUmhEJ0BM39oZw&s=10",
+    "pack": "110ml",
+    "barcode": "8885013132304",
+    "revision": "",
+    "locked": false,
+    "asset": "dda97531-4d72-41b8-9750-636a19e5f2c9.png",
+    "assetDir": "catalog-reviewed-v595",
+    "assetSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRPYpzf_kV6losHwI4lDGe2ooNuvmPLYUmhEJ0BM39oZw&s=10",
+    "sourceSHA256": "01ccd5bd1379462ae88266aa53d5fb5dc7ba09370a082118d65cbe126b6dcd69",
+    "issue": "source-preserving-background-repair",
+    "status": "reviewed-preview",
+    "reviewed595": true
+  },
+  "f18145e1-b6b2-4136-835e-5e627e95a7ec": {
+    "name": "Mi Sedaap Pack",
+    "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTvMBrKK6Gf6uCVeIO8IpMRbncGbCOug9_MWDztILSNmw&s=10",
+    "pack": "90g x 5",
+    "barcode": "8998866606202",
+    "revision": "234264b8-794a-4920-816f-529f35e37ab6",
+    "locked": true,
+    "asset": "f18145e1-b6b2-4136-835e-5e627e95a7ec.png",
+    "assetDir": "catalog-reviewed-v595",
+    "assetSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTvMBrKK6Gf6uCVeIO8IpMRbncGbCOug9_MWDztILSNmw&s=10",
+    "sourceSHA256": "3e3609470e5fcbdd88213ff25ae34c7a87a7155d84c6bc73a1fdb4f40e7b688d",
+    "issue": "Source print appears to read 5 x 91g; check recorded 90g x 5",
+    "status": "source-mismatch",
+    "reviewed595": true
+  },
+  "c52df30e-b00f-4239-bf98-77962a5aea67": {
+    "name": "nescafe twin (b) creamy white 40g",
+    "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSFJYCDQPCZO9nkeypoCcQUQr_uK64FnmGI8EoQPNFVNg&s=10",
+    "pack": "25g",
+    "barcode": "4800361416726",
+    "revision": "185ae261-b7b3-4497-a237-81de06d1e2da",
+    "locked": true,
+    "asset": "c52df30e-b00f-4239-bf98-77962a5aea67.png",
+    "assetDir": "catalog-reviewed-v595",
+    "assetSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSFJYCDQPCZO9nkeypoCcQUQr_uK64FnmGI8EoQPNFVNg&s=10",
+    "sourceSHA256": "afa2b00eca73f7dbd4f9d798a7be89654577ed41b91e7707f77ce7985e412d6d",
+    "issue": "40g name conflicts with recorded 25g",
+    "status": "source-mismatch",
+    "reviewed595": true
+  }
+});
+export function exactReviewedV595(p,source){
+ if(!p||!source)return null;
+ const r=reviewedV595[p.id];
+ if(!r||p.active===false||p.merged_into||p.image_url!==r.source||source!==r.source||String(p.pack_size||'')!==r.pack||String(p.barcode||'')!==r.barcode||String(p.photo_revision||'')!==r.revision||Boolean(p.image_url_locked)!==r.locked)return null;
+ return r;
+}
+export function markedRepair(p,source){return exactReviewedV595(p,source)||exactCollageRepair(p,source)||previousRepair(p,source);}
+export function markedRevision(p,source){return exactReviewedV595(p,source)?'595'+String(p.id).replace(/-/g,''):exactCollageRepair(p,source)?'585'+String(p.id).replace(/-/g,''):previousRevision(p,source);}
