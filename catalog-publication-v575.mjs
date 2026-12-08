@@ -11,7 +11,7 @@ export function whiteStudioEvidence(p,w,h,context={}){
  const delta=new Uint8Array(n);for(let i=0;i<n;i++){const k=i*4;delta[i]=Math.max(Math.abs(p[k]-bg[0]),Math.abs(p[k+1]-bg[1]),Math.abs(p[k+2]-bg[2]));}
  const noise=edges.map(i=>delta[i]).sort((a,b)=>a-b),q95=noise[Math.floor(noise.length*.95)],q99=noise[Math.floor(noise.length*.99)];
  if(q95>5||q99>10)return null;
- const weak=Math.max(4,q95+3),strong=Math.max(20,weak*3),seen=new Uint8Array(n),queue=new Int32Array(n);
+ const weak=q99<=1?2:Math.max(4,q95+3),strong=Math.max(20,weak*3),seen=new Uint8Array(n),queue=new Int32Array(n);
  let best=null,others=0,allStrong=0;
  for(let i=0;i<n;i++){if(delta[i]>=strong)allStrong++;if(seen[i]||delta[i]<weak)continue;let a=0,b=1,count=0,l=w,t=h,r=-1,bot=-1;queue[0]=i;seen[i]=1;
   while(a<b){const j=queue[a++],x=j%w,y=(j/w)|0;l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);bot=Math.max(bot,y);if(delta[j]>=strong)count++;
