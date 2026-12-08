@@ -18,8 +18,8 @@
    profile.dataset.editPopup='true';
    const dialog=document.createElement('dialog');dialog.className='compact-workflow-dialog profile-edit-dialog';dialog.setAttribute('aria-label','Edit profile');
    const head=document.createElement('div');head.className='workflow-dialog-header';head.innerHTML='<strong>Edit profile</strong><button type="button" aria-label="Close">✕</button>';
-   const btn=document.createElement('button');btn.type='button';btn.className='btn outline small';btn.textContent='Edit details';btn.onclick=()=>dialog.showModal();
-   const hero=profile.querySelector('.profile-hero');hero?.after(btn);
+   const btn=document.createElement('button');btn.type='button';btn.className='btn outline small';btn.textContent='Edit profile';btn.classList.add('j572-inline-profile-edit');btn.onclick=()=>dialog.showModal();
+   const hero=profile.querySelector('.profile-hero');if(hero)hero.append(btn);else profile.prepend(btn);
    profile.append(dialog);dialog.append(head,form);head.querySelector('button').onclick=()=>dialog.close();
    dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
    form.addEventListener('submit',()=>{setTimeout(()=>{if(dialog.open)dialog.close()},1000)});

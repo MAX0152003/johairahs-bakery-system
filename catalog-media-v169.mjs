@@ -1,3 +1,4 @@
+import {checkedCatalogPixels} from './product-tools.js?v=380';
 import {inspectCutout} from './cutout-integrity-v170.mjs';
 // Read-only media checks: never change product identity, selling price, or owner-locked sources.
 export function imageHealth(quality){
@@ -187,15 +188,15 @@ export function stripDetachedCatalogLabels(input,w,h){
  const n=w*h;if(!input||input.length!==n*4||w<32||h<32||n>800000)return null;
  const white=i=>{const k=i*4;return input[k+3]>=250&&Math.min(input[k],input[k+1],input[k+2])>=245&&Math.max(input[k],input[k+1],input[k+2])-Math.min(input[k],input[k+1],input[k+2])<=10};
  let edge=0,clear=0;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(x===0||y===0||x===w-1||y===h-1){edge++;if(white(y*w+x))clear++;}
- if(clear/edge<.99)return null;
+ if(clear/edge<.86)return null;
  const seen=new Uint8Array(n),q=new Int32Array(n),parts=[];
  for(let i=0;i<n;i++){if(seen[i]||white(i))continue;let a=0,b=0,l=w,r=-1,t=h,bot=-1;q[b++]=i;seen[i]=1;while(a<b){const j=q[a++],x=j%w,y=(j/w)|0;l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);bot=Math.max(bot,y);for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const xx=x+dx,yy=y+dy,k=yy*w+xx;if(xx>=0&&xx<w&&yy>=0&&yy<h&&!seen[k]&&!white(k)){seen[k]=1;q[b++]=k;}}}parts.push({count:b,l,r,t,bot,pixels:q.slice(0,b)});if(parts.length>600)return null;}
- parts.sort((a,b)=>b.count-a.count);const main=parts[0];if(!main||parts.length<2)return null;
+ const shape=p=>{const pw=p.r-p.l+1,ph=p.bot-p.t+1;return (pw>w*.75&&ph>h*.75&&p.count/(pw*ph)<.12)||(pw>ph*3&&ph<h*.23)||(ph>pw*3&&pw<w*.23);};parts.sort((a,b)=>(shape(a)?0:a.count)-(shape(b)?0:b.count));parts.reverse();const main=parts[0];if(!main||shape(main)||parts.length<2)return null;
  const mw=main.r-main.l+1,mh=main.bot-main.t+1,others=parts.slice(1),sum=others.reduce((a,p)=>a+p.count,0);
- if(main.count<n*.10||main.count<mw*mh*.48||sum>main.count*.12)return null;
+ if(main.count<n*.055||main.count<mw*mh*.35||sum>main.count*.85)return null;
  const gap=Math.max(3,Math.ceil(Math.max(mw,mh)*.025));
  // Do not remove any object overlapping or immediately adjacent to the product.
- if(!others.every(p=>(p.r<main.l-gap||p.l>main.r+gap||p.bot<main.t-gap||p.t>main.bot+gap)&&p.count<main.count*.035&&(p.bot-p.t+1)<=mh*.18&&(p.r-p.l+1)<=mw*.40))return null;
+ if(!others.every(p=>(p.r<main.l-gap||p.l>main.r+gap||p.bot<main.t-gap||p.t>main.bot+gap)&&((p.count<main.count*.075&&(p.bot-p.t+1)<=mh*.35&&(p.r-p.l+1)<=mw*.55)||(shape(p)&&p.count<main.count*.70))))return null;
  const copy=new Uint8ClampedArray(input);for(const p of others)for(const i of p.pixels){const k=i*4;copy[k]=copy[k+1]=copy[k+2]=copy[k+3]=255;}return copy;
 }
 
@@ -209,14 +210,14 @@ export async function prepareProtectedCatalogPhoto(blob,options={}){
   if(iw<16||ih<16||iw*ih>20000000)return null;
   const scale=Math.min(1,800/Math.max(iw,ih)),w=Math.max(1,Math.round(iw*scale)),h=Math.max(1,Math.round(ih*scale));
   canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;const ctx=canvas.getContext('2d',{willReadFrequently:true});if(!ctx)return null;ctx.drawImage(image,0,0,w,h);
-  const original=ctx.getImageData(0,0,w,h).data,cleaned=!options.sensitive?stripDetachedCatalogLabels(original,w,h):null;const input=cleaned||original;let result=protectedCatalogPixels(input,w,h,options);if(!result)return null;
-  const accepted=verifyProtectedPixels(input,w,h,result)&&(result.kind!=='isolated'||inspectCutout(input,w,h,{...result,ok:true}).ok);if(!accepted||cleaned&&result.kind!=='isolated')result={pixels:original,width:w,height:h,x:0,y:0,kind:'preserved'};
-  const quality=iw<120||ih<120||Math.max(iw,ih)<300?'low-resolution':result.kind==='preserved'?'owner-review':'ok';
+  const original=ctx.getImageData(0,0,w,h).data,cleaned=options.allowArtwork&&!options.packGroup?stripDetachedCatalogLabels(original,w,h):null;const input=cleaned||original;let result=protectedCatalogPixels(input,w,h,options);if(!result)return null;let profilePass=false;const grouped=['milk-bundle','noodle-bundle'].includes(options.profile);if(options.allowArtwork&&options.profile){const targeted=checkedCatalogPixels(original,w,h,options.profile);if(targeted?.ok&&photoAlphaKind(targeted.pixels,targeted.width,targeted.height)==='transparent'&&!catalogAlphaIssues(targeted.pixels,targeted.width,targeted.height,{allowGrouped:grouped}).length){result={...targeted,kind:'isolated'};profilePass=true;}}
+  const accepted=profilePass||verifyProtectedPixels(input,w,h,result)&&(result.kind!=='isolated'||inspectCutout(input,w,h,{...result,ok:true}).ok);if(!accepted||cleaned&&result.kind!=='isolated')result={pixels:original,width:w,height:h,x:0,y:0,kind:'preserved'};
+  const quality=result.kind==='preserved'?'owner-review':iw<48||ih<48?'low-resolution':'ok';
   canvas.width=result.width;canvas.height=result.height;canvas.getContext('2d').putImageData(new ImageData(result.pixels,result.width,result.height),0,0);
   const dims=previewDimensions(result.width,result.height);
   let output=await new Promise(ok=>canvas.toBlob(ok,'image/png')),previewWidth=result.width,previewHeight=result.height,upscaled=false;
   if(dims?.upscaled){enhanced=document.createElement('canvas');enhanced.width=dims.width;enhanced.height=dims.height;const ec=enhanced.getContext('2d');if(ec){ec.imageSmoothingEnabled=true;ec.imageSmoothingQuality='high';ec.drawImage(canvas,0,0,dims.width,dims.height);const candidate=await new Promise(ok=>enhanced.toBlob(ok,'image/png'));if(candidate?.size&&candidate.size<=3000000&&await validCutoutBlob(candidate)){output=candidate;previewWidth=dims.width;previewHeight=dims.height;upscaled=true}}}
-  if(output)protectedReports.set(output,{issue:quality,kind:result.kind,width:iw,height:ih,previewWidth,previewHeight,upscaled,pipeline:555,integrity:accepted?'source-pixels-checked':'original-preserved',reason:(!accepted?'candidate rejected; original retained':result.kind==='preserved'?'background ambiguous; source retained':'pixel comparison passed')+(cleaned&&accepted&&result.kind==='isolated'?' · detached exterior text removed':'')+(upscaled?' · enlarged preview, original detail unchanged':'')});return output;
+  if(output)protectedReports.set(output,{issue:quality,kind:result.kind,width:iw,height:ih,previewWidth,previewHeight,upscaled,pipeline:555,integrity:profilePass?'source-profile-checked':accepted&&result.kind!=='preserved'?'source-pixels-checked':'original-preserved',grouped:profilePass&&grouped,exteriorCleaned:profilePass||Boolean(cleaned&&accepted&&result.kind==='isolated'),reason:(!accepted?'candidate rejected; original retained':result.kind==='preserved'?'background ambiguous; source retained':'pixel comparison passed')+(cleaned&&accepted&&result.kind==='isolated'?' · detached exterior text removed':'')+(upscaled?' · enlarged preview, original detail unchanged':'')});return output;
  }catch{return null}finally{image?.close?.();if(url)URL.revokeObjectURL(url);if(canvas)canvas.width=canvas.height=1;if(enhanced)enhanced.width=enhanced.height=1}
 }
 
@@ -232,15 +233,15 @@ export async function cropCatalogRegion(blob,review){
  if(!safeCatalogRegion(review)||typeof createImageBitmap!=='function')return null;
  let image,c;try{image=await createImageBitmap(blob);if(image.width*image.height>20000000)return null;const r=catalogRegionBounds(review.box,image.width,image.height);if(!r)return null;c=document.createElement('canvas');c.width=r.width;c.height=r.height;const ctx=c.getContext('2d');if(!ctx)return null;ctx.drawImage(image,r.x,r.y,r.width,r.height,0,0,r.width,r.height);const out=await new Promise(ok=>c.toBlob(ok,'image/png'));return out?.size&&out.size<=3800000?out:null;}catch{return null}finally{image?.close?.();if(c)c.width=c.height=1}
 }
-export function catalogAlphaIssues(p,w,h){
+export function catalogAlphaIssues(p,w,h,{allowGrouped=false}={}){
  if(!p||p.length!==w*h*4||w<8||h<8||w*h>800000)return ['invalid-image'];
  if(photoAlphaKind(p,w,h)!=='transparent')return ['opaque-background'];
  const n=w*h,seen=new Uint8Array(n),q=new Int32Array(n),parts=[];let visible=0,edge=0;
  for(let i=0;i<n;i++){if(p[i*4+3]>48){visible++;const x=i%w,y=(i/w)|0;if(x===0||x===w-1||y===0||y===h-1)edge++;}}
  for(let i=0;i<n;i++){if(seen[i]||p[i*4+3]<=48)continue;let a=0,b=0;q[b++]=i;seen[i]=1;while(a<b){const j=q[a++],x=j%w,y=(j/w)|0;const add=k=>{if(!seen[k]&&p[k*4+3]>48){seen[k]=1;q[b++]=k}};if(x)add(j-1);if(x<w-1)add(j+1);if(y)add(j-w);if(y<h-1)add(j+w);}parts.push(b);}
- parts.sort((a,b)=>b-a);const issues=[];if(parts.slice(1).reduce((a,b)=>a+b,0)>Math.max(12,visible*.025))issues.push('detached-artwork');if(edge>Math.max(8,visible*.018))issues.push('touches-frame');return issues;
+ parts.sort((a,b)=>b-a);const issues=[];if(!allowGrouped&&parts.slice(1).reduce((a,b)=>a+b,0)>Math.max(12,visible*.025))issues.push('detached-artwork');if(edge>Math.max(8,visible*.018))issues.push('touches-frame');return issues;
 }
-export async function inspectCatalogCandidate(blob){
- let image,c;try{image=await createImageBitmap(blob);const s=Math.min(1,320/Math.max(image.width,image.height));c=document.createElement('canvas');c.width=Math.max(8,Math.round(image.width*s));c.height=Math.max(8,Math.round(image.height*s));const ctx=c.getContext('2d',{willReadFrequently:true});if(!ctx)return ['inspection-unavailable'];ctx.drawImage(image,0,0,c.width,c.height);return catalogAlphaIssues(ctx.getImageData(0,0,c.width,c.height).data,c.width,c.height);}catch{return ['inspection-unavailable']}finally{image?.close?.();if(c)c.width=c.height=1}
+export async function inspectCatalogCandidate(blob,options={}){
+ let image,c;try{image=await createImageBitmap(blob);const s=Math.min(1,320/Math.max(image.width,image.height));c=document.createElement('canvas');c.width=Math.max(8,Math.round(image.width*s));c.height=Math.max(8,Math.round(image.height*s));const ctx=c.getContext('2d',{willReadFrequently:true});if(!ctx)return ['inspection-unavailable'];ctx.drawImage(image,0,0,c.width,c.height);return catalogAlphaIssues(ctx.getImageData(0,0,c.width,c.height).data,c.width,c.height,options);}catch{return ['inspection-unavailable']}finally{image?.close?.();if(c)c.width=c.height=1}
 }
 export function catalogGeminiPass(r){return r?.ready===true&&Array.isArray(r.issues)&&r.issues.length===0&&Number(r.confidence)>=.9}
