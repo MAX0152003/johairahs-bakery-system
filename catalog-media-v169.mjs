@@ -1,4 +1,4 @@
-import {checkedCatalogPixels} from './product-tools.js?v=380';
+import {checkedCatalogPixels,catalogDisplayPixels} from './product-tools.js?v=380';
 import {inspectCutout} from './cutout-integrity-v170.mjs';
 // Read-only media checks: never change product identity, selling price, or owner-locked sources.
 export function imageHealth(quality){
@@ -200,6 +200,48 @@ export function stripDetachedCatalogLabels(input,w,h){
  const copy=new Uint8ClampedArray(input);for(const p of others)for(const i of p.pixels){const k=i*4;copy[k]=copy[k+1]=copy[k+2]=copy[k+3]=255;}return copy;
 }
 
+
+/* Recover the pre-V523 display engine on original pixels. The original URL is
+   unchanged. For retailer posters, use visible whitespace gutters around the
+   marked product region; only crop if the proposed boundary is separated. */
+export function markedPosterRegion(p,w,h,name){
+ const n=String(name||'').toLowerCase(),box=
+ /ajinomoto.*ginisa/.test(n)?[0,0,.72,1]:
+ /mi\s*sedaap(?!.*pack)/.test(n)?[.12,.20,.90,.88]:
+ /choco berry fudge/.test(n)?[0,0,1,.80]:
+ /(?:silver swan|ss).*soy sauce.*100/.test(n)?[.15,.19,.85,.84]:
+ /lady.s choice.*sandwich spread.*220/.test(n)?[0,0,.64,1]:
+ /perla.*white/.test(n)?[.15,.17,.85,.83]:
+ /lampein.*small/.test(n)?[0,.19,1,1]:
+ /kopiko.*suprem/.test(n)?[.19,.19,.85,.91]:null;
+ if(!box||w<40||h<40)return null;
+ // A region is a hint, never a blind crop. Each cut needs a mostly neutral
+ // whitespace gutter around the proposed boundary; find the nearest one.
+ const neutral=i=>{const k=i*4;return p[k+3]<24||(Math.min(p[k],p[k+1],p[k+2])>=232&&Math.max(p[k],p[k+1],p[k+2])-Math.min(p[k],p[k+1],p[k+2])<=20)};
+ const gutter=(v,target)=>{const len=v?w:h,cross=v?h:w,at=Math.round(target*len);let best=null;for(let k=Math.max(2,at-Math.round(len*.075));k<Math.min(len-2,at+Math.round(len*.075)+1);k++){let white=0;for(let j=0;j<cross;j++)if(neutral(v?j*w+k:k*w+j))white++;const ratio=white/cross;if(ratio>=.97&&(!best||Math.abs(k-at)<Math.abs(best-at)))best=k;}return best};
+ const cuts=box.map((x,i)=>x===0?0:x===1?(i%2?h:w):gutter(i%2===0,x));
+ if(cuts.some(x=>x==null))return null;
+ const [l,t,r,b]=cuts,width=r-l,height=b-t;
+ if(width<24||height<24||width*height<w*h*.22)return null;
+ let removed=0,inside=0;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(!neutral(y*w+x)){if(x>=l&&x<r&&y>=t&&y<b)inside++;else removed++;}
+ if(inside<w*h*.025||removed<Math.max(10,w*h*.002))return null;
+ const pixels=new Uint8ClampedArray(width*height*4);
+ for(let y=0;y<height;y++)pixels.set(p.subarray(((y+t)*w+l)*4,((y+t)*w+r)*4),y*width*4);
+ return {pixels,width,height};
+}
+function legacyAlphaCandidate(original,w,h,options){
+ const grouped=Boolean(options.packGroup)||['milk-bundle','noodle-bundle','ginisa-poster'].includes(options.profile);
+ const valid=(r)=>r?.ok&&photoAlphaKind(r.pixels,r.width,r.height)==='transparent'&&!catalogAlphaIssues(r.pixels,r.width,r.height,{allowGrouped:grouped}).length;
+ // Known poster sources and explicit marked layout: crop to separated product,
+ // then rerun the original remover so a crop alone cannot pass as transparent.
+ const region=options.allowArtwork?markedPosterRegion(original,w,h,options.productName):null;
+ if(region){const candidate=catalogDisplayPixels(region.pixels,region.width,region.height,'',false);if(valid(candidate))return {result:candidate,grouped,exteriorCleaned:true};}
+ let r=catalogDisplayPixels(original,w,h,options.profile||'',Boolean(options.allowArtwork));
+ if(valid(r))return {result:r,grouped,exteriorCleaned:Boolean(options.profile&&options.allowArtwork)};
+ if(r?.ok&&r.cropOnly&&r.width*r.height<w*h*.96){const retry=checkedCatalogPixels(r.pixels,r.width,r.height);if(valid(retry))return {result:retry,grouped,exteriorCleaned:Boolean(options.allowArtwork)};}
+ return null;
+}
+
 export async function prepareProtectedCatalogPhoto(blob,options={}){
  if(!blob?.size||blob.size>3800000)return null;
  let image,url,canvas,enhanced;
@@ -211,13 +253,13 @@ export async function prepareProtectedCatalogPhoto(blob,options={}){
   const scale=Math.min(1,800/Math.max(iw,ih)),w=Math.max(1,Math.round(iw*scale)),h=Math.max(1,Math.round(ih*scale));
   canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;const ctx=canvas.getContext('2d',{willReadFrequently:true});if(!ctx)return null;ctx.drawImage(image,0,0,w,h);
   const original=ctx.getImageData(0,0,w,h).data,cleaned=options.allowArtwork&&!options.packGroup?stripDetachedCatalogLabels(original,w,h):null;const input=cleaned||original;let result=protectedCatalogPixels(input,w,h,options);if(!result)return null;let profilePass=false;const grouped=['milk-bundle','noodle-bundle'].includes(options.profile);if(options.allowArtwork&&options.profile){const targeted=checkedCatalogPixels(original,w,h,options.profile);if(targeted?.ok&&photoAlphaKind(targeted.pixels,targeted.width,targeted.height)==='transparent'&&!catalogAlphaIssues(targeted.pixels,targeted.width,targeted.height,{allowGrouped:grouped}).length){result={...targeted,kind:'isolated'};profilePass=true;}}
-  const accepted=profilePass||verifyProtectedPixels(input,w,h,result)&&(result.kind!=='isolated'||inspectCutout(input,w,h,{...result,ok:true}).ok);if(!accepted||cleaned&&result.kind!=='isolated')result={pixels:original,width:w,height:h,x:0,y:0,kind:'preserved'};
+  let accepted=profilePass||verifyProtectedPixels(input,w,h,result)&&(result.kind!=='isolated'||inspectCutout(input,w,h,{...result,ok:true}).ok);if(!accepted||cleaned&&result.kind!=='isolated')result={pixels:original,width:w,height:h,x:0,y:0,kind:'preserved'};let legacy=null; if(options.allowArtwork){legacy=legacyAlphaCandidate(original,w,h,options);if(legacy&&(result.kind==='preserved'||legacy.exteriorCleaned||catalogAlphaIssues(result.pixels,result.width,result.height,{allowGrouped:grouped}).length)){result={...legacy.result,kind:'isolated'};accepted=true;profilePass=false;}else legacy=null;}
   const quality=result.kind==='preserved'?'owner-review':iw<48||ih<48?'low-resolution':'ok';
   canvas.width=result.width;canvas.height=result.height;canvas.getContext('2d').putImageData(new ImageData(result.pixels,result.width,result.height),0,0);
   const dims=previewDimensions(result.width,result.height);
   let output=await new Promise(ok=>canvas.toBlob(ok,'image/png')),previewWidth=result.width,previewHeight=result.height,upscaled=false;
   if(dims?.upscaled){enhanced=document.createElement('canvas');enhanced.width=dims.width;enhanced.height=dims.height;const ec=enhanced.getContext('2d');if(ec){ec.imageSmoothingEnabled=true;ec.imageSmoothingQuality='high';ec.drawImage(canvas,0,0,dims.width,dims.height);const candidate=await new Promise(ok=>enhanced.toBlob(ok,'image/png'));if(candidate?.size&&candidate.size<=3000000&&await validCutoutBlob(candidate)){output=candidate;previewWidth=dims.width;previewHeight=dims.height;upscaled=true}}}
-  if(output)protectedReports.set(output,{issue:quality,kind:result.kind,width:iw,height:ih,previewWidth,previewHeight,upscaled,pipeline:555,integrity:profilePass?'source-profile-checked':accepted&&result.kind!=='preserved'?'source-pixels-checked':'original-preserved',grouped:profilePass&&grouped,exteriorCleaned:profilePass||Boolean(cleaned&&accepted&&result.kind==='isolated'),reason:(!accepted?'candidate rejected; original retained':result.kind==='preserved'?'background ambiguous; source retained':'pixel comparison passed')+(cleaned&&accepted&&result.kind==='isolated'?' · detached exterior text removed':'')+(upscaled?' · enlarged preview, original detail unchanged':'')});return output;
+  if(output)protectedReports.set(output,{issue:quality,kind:result.kind,width:iw,height:ih,previewWidth,previewHeight,upscaled,pipeline:555,integrity:legacy?'legacy-alpha-checked':profilePass?'source-profile-checked':accepted&&result.kind!=='preserved'?'source-pixels-checked':'original-preserved',grouped:legacy?.grouped||profilePass&&grouped,exteriorCleaned:legacy?.exteriorCleaned||profilePass||Boolean(cleaned&&accepted&&result.kind==='isolated'),reason:(!accepted?'candidate rejected; original retained':result.kind==='preserved'?'background ambiguous; source retained':'pixel comparison passed')+(cleaned&&accepted&&result.kind==='isolated'?' · detached exterior text removed':'')+(upscaled?' · enlarged preview, original detail unchanged':'')});return output;
  }catch{return null}finally{image?.close?.();if(url)URL.revokeObjectURL(url);if(canvas)canvas.width=canvas.height=1;if(enhanced)enhanced.width=enhanced.height=1}
 }
 

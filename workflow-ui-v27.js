@@ -18,7 +18,7 @@
    profile.dataset.editPopup='true';
    const dialog=document.createElement('dialog');dialog.className='compact-workflow-dialog profile-edit-dialog';dialog.setAttribute('aria-label','Edit profile');
    const head=document.createElement('div');head.className='workflow-dialog-header';head.innerHTML='<strong>Edit profile</strong><button type="button" aria-label="Close">✕</button>';
-   const btn=document.createElement('button');btn.type='button';btn.className='btn outline small';btn.textContent='Edit profile';btn.classList.add('j572-inline-profile-edit');btn.onclick=()=>dialog.showModal();
+   const btn=document.createElement('button');btn.type='button';btn.className='btn outline small';btn.setAttribute('aria-label','Edit profile');btn.title='Edit profile';btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5 4 4M4 20l4.5-1 11-11a2.8 2.8 0 0 0-4-4l-11 11L4 20z"/></svg>';btn.classList.add('j572-inline-profile-edit');btn.onclick=()=>dialog.showModal();
    const hero=profile.querySelector('.profile-hero');if(hero)hero.append(btn);else profile.prepend(btn);
    profile.append(dialog);dialog.append(head,form);head.querySelector('button').onclick=()=>dialog.close();
    dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
