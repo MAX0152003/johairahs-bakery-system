@@ -220,7 +220,7 @@ export function markedPosterRegion(p,w,h,name){
  // A region is a hint, never a blind crop. Each cut needs a mostly neutral
  // whitespace gutter around the proposed boundary; find the nearest one.
  const neutral=i=>{const k=i*4;return p[k+3]<24||(Math.min(p[k],p[k+1],p[k+2])>=232&&Math.max(p[k],p[k+1],p[k+2])-Math.min(p[k],p[k+1],p[k+2])<=20)};
- const gutter=(v,target)=>{const len=v?w:h,cross=v?h:w,at=Math.round(target*len);let best=null;for(let k=Math.max(2,at-Math.round(len*.075));k<Math.min(len-2,at+Math.round(len*.075)+1);k++){let white=0;for(let j=0;j<cross;j++)if(neutral(v?j*w+k:k*w+j))white++;const ratio=white/cross;if(ratio>=.97&&(!best||Math.abs(k-at)<Math.abs(best-at)))best=k;}return best};
+ const gutter=(v,target)=>{const len=v?w:h,cross=v?h:w,at=Math.round(target*len),start=Math.floor(cross*(v?box[1]:box[0])),end=Math.ceil(cross*(v?box[3]:box[2]));let best=null;for(let k=Math.max(2,at-Math.round(len*.09));k<Math.min(len-2,at+Math.round(len*.09)+1);k++){let white=0;for(let j=start;j<end;j++)if(neutral(v?j*w+k:k*w+j))white++;const ratio=white/Math.max(1,end-start);if(ratio>=.97&&(best===null||Math.abs(k-at)<Math.abs(best-at)))best=k;}return best};
  const cuts=box.map((x,i)=>x===0?0:x===1?(i%2?h:w):gutter(i%2===0,x));
  if(cuts.some(x=>x==null))return null;
  const [l,t,r,b]=cuts,width=r-l,height=b-t;
@@ -258,6 +258,16 @@ export async function compareCatalogCutout(original,candidate,context={}){
  if(!original||!candidate)return {ok:false,reason:'missing-source-or-result'};
  try{const s=await qaSource(original,context),d=await qaPixels(candidate);return sourceCutoutQA(s.p,s.w,s.h,d.p,d.w,d.h,context,s.subject);}catch{return {ok:false,reason:'source-comparison-unavailable'};}
 }
+
+// Screenshot-confirmed retailer layouts are only used for matching original source
+// revisions. The candidate is always compared with the separated product region,
+// not with external graphics the owner explicitly asked to remove.
+export async function prepareMarkedCatalogSubject(original,context={}){
+ let c;try{const s=await qaPixels(original,800),r=markedPosterRegion(s.p,s.w,s.h,context.name);if(!r)return null;
+ c=document.createElement('canvas');c.width=r.width;c.height=r.height;c.getContext('2d').putImageData(new ImageData(r.pixels,r.width,r.height),0,0);const blob=await new Promise(ok=>c.toBlob(ok,'image/png'));return blob?.size&&blob.size<=3800000?blob:null;
+ }catch{return null}finally{if(c)c.width=c.height=1}
+}
+
 export async function recoverStudioCatalogPhoto(original,context={}){
  let c;try{const s=await qaPixels(original,800),subject=studioSubject(s.p,s.w,s.h,context),r=studioRescue(s.p,s.w,s.h,subject,context);if(!r)return null;c=document.createElement('canvas');c.width=r.width;c.height=r.height;c.getContext('2d').putImageData(new ImageData(r.pixels,r.width,r.height),0,0);const blob=await new Promise(ok=>c.toBlob(ok,'image/png'));return blob&&(await compareCatalogCutout(original,blob,context)).ok?blob:null;}catch{return null}finally{if(c)c.width=c.height=1;}
 }
