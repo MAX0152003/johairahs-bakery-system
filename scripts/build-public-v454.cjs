@@ -235,3 +235,5 @@ const ownerRepairDir=path.join(root,'catalog-owner-repair-v580');if(fs.existsSyn
 const collageDir=path.join(root,'catalog-collage-v585');if(fs.existsSync(collageDir)){const target=path.join(out,'catalog-collage-v585');fs.mkdirSync(target,{recursive:true});for(const file of fs.readdirSync(collageDir)){if(/^[a-f0-9-]{36}\.png$/.test(file))fs.copyFileSync(path.join(collageDir,file),path.join(target,file));}}
 
 const reviewedDir595=path.join(root,'catalog-reviewed-v595');if(fs.existsSync(reviewedDir595)){const target=path.join(out,'catalog-reviewed-v595');fs.mkdirSync(target,{recursive:true});for(const file of fs.readdirSync(reviewedDir595)){if(/^[a-f0-9-]{36}\.png$/.test(file))fs.copyFileSync(path.join(reviewedDir595,file),path.join(target,file));}}
+
+const reviewedDir597=path.join(root,'catalog-reviewed-v597');if(fs.existsSync(reviewedDir597)){const target=path.join(out,'catalog-reviewed-v597');fs.mkdirSync(target,{recursive:true});for(const file of fs.readdirSync(reviewedDir597)){if(/^[a-f0-9-]{36}\.png$/.test(file))fs.copyFileSync(path.join(reviewedDir597,file),path.join(target,file));}}

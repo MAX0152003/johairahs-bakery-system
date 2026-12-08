@@ -1,4 +1,4 @@
-import {sourceCutoutQA,studioRescue,whiteStudioCutout} from './catalog-publication-v575.mjs?v=59600';
+import {sourceCutoutQA,studioRescue,whiteStudioCutout,cleanWhiteHalo597} from './catalog-publication-v575.mjs?v=59700';
 import {studioSubject} from './catalog-subject-v574.mjs?v=57400';
 import {checkedCatalogPixels,catalogDisplayPixels} from './product-tools.js?v=380';
 import {inspectCutout} from './cutout-integrity-v170.mjs';
@@ -334,4 +334,15 @@ export async function prepareWhiteStudioPhoto(blob,context={}){
  c.width=result.width;c.height=result.height;c.getContext('2d').putImageData(new ImageData(result.pixels,result.width,result.height),0,0);
  return await new Promise(ok=>c.toBlob(ok,'image/png'));
  }catch{return null}finally{im?.close?.();if(c)c.width=c.height=1;}
+}
+
+// V597 source-confirmed fringe repair. Existing opaque packaging is never recolored.
+export async function prepareHaloCorrectedPhoto(original,candidate,context={}){
+ let c;try{
+  if(!original||!candidate||original.size>5242880||candidate.size>3800000)return null;
+  const s=await qaPixels(original,960),d=await qaPixels(candidate,960);
+  const r=cleanWhiteHalo597(s.p,s.w,s.h,d.p,d.w,d.h);if(!r)return null;
+  c=document.createElement('canvas');c.width=r.width;c.height=r.height;c.getContext('2d').putImageData(new ImageData(r.pixels,r.width,r.height),0,0);
+  const out=await new Promise(ok=>c.toBlob(ok,'image/png'));return out&&(await compareCatalogCutout(original,out,context)).ok?out:null;
+ }catch{return null}finally{if(c)c.width=c.height=1;}
 }

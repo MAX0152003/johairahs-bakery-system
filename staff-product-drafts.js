@@ -1,4 +1,4 @@
-import {processUploadedProductPhoto} from './photo-pipeline-v579.mjs?v=59600';
+import {processUploadedProductPhoto} from './photo-pipeline-v579.mjs?v=59700';
 import {barcodeEquivalent, validGtin} from './product-tools.js';
 import {addReferenceEvidence, draftLocalHints, draftMatches, draftQuery, fetchReferenceDetails, proposalValues,
  referencePrice, referencePriceDate, safeReferenceUrl, safeRetailProductImage, searchPublicProducts} from './product-assist.js';

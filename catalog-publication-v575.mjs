@@ -1,3 +1,72 @@
+// V597: distinguish opaque white fringe from genuine pale packaging using the original.
+// Source-connected flat background evidence, never a global white key.
+function studioWhiteExterior597(p,w,h){
+ const n=w*h;if(!p||p.length!==n*4||Math.min(w,h)<24||n>1048576)return null;
+ const edge=[];for(let x=0;x<w;x++)edge.push(x,(h-1)*w+x);for(let y=1;y<h-1;y++)edge.push(y*w,y*w+w-1);
+ if(edge.some(i=>p[i*4+3]<250))return null;
+ const median=a=>{a.sort((a,b)=>a-b);return a[a.length>>1]};
+ const bg=[0,1,2].map(c=>median(edge.map(i=>p[i*4+c])));
+ if(Math.min(...bg)<238||Math.max(...bg)-Math.min(...bg)>12)return null;
+ const delta=new Uint8Array(n);for(let i=0;i<n;i++){const k=i*4;delta[i]=Math.max(Math.abs(p[k]-bg[0]),Math.abs(p[k+1]-bg[1]),Math.abs(p[k+2]-bg[2]));}
+ const noise=edge.map(i=>delta[i]).sort((a,b)=>a-b),q95=noise[Math.floor(noise.length*.95)],q99=noise[Math.floor(noise.length*.99)];
+ if(q95>6||q99>12)return null;
+ const threshold=Math.min(5,Math.max(2,q95+1)),outside=new Uint8Array(n),queue=new Int32Array(n);let head=0,tail=0;
+ const add=i=>{if(!outside[i]&&p[i*4+3]>=250&&delta[i]<=threshold){outside[i]=1;queue[tail++]=i;}};
+ for(const i of edge)add(i);
+ while(head<tail){const i=queue[head++],x=i%w,y=(i/w)|0;if(x)add(i-1);if(x+1<w)add(i+1);if(y)add(i-w);if(y+1<h)add(i+w);}
+ if(tail<n*.08||tail>n*.97)return null;return {outside,delta,bg,threshold};
+}
+function inkBounds597(p,w,h){
+ let l=w,r=-1,t=h,b=-1,count=0;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const k=(y*w+x)*4;if(p[k+3]<224)continue;const lo=Math.min(p[k],p[k+1],p[k+2]),hi=Math.max(p[k],p[k+1],p[k+2]);if(lo>=220&&hi-lo<=24)continue;l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y);count++;}
+ return {l,r,t,b,width:r-l+1,height:b-t+1,count};
+}
+export function inspectWhiteHalo597(src,sw,sh,dst,dw,dh){
+ if(!src||!dst||src.length!==sw*sh*4||dst.length!==dw*dh*4||dw*dh>1048576)return null;
+ const background=studioWhiteExterior597(src,sw,sh);if(!background)return null;
+ const sb=inkBounds597(src,sw,sh),db=inkBounds597(dst,dw,dh);
+ if(sb.count<50||db.count<40||Math.min(sb.width,sb.height,db.width,db.height)<10)return null;
+ const sx=db.width/sb.width,sy=db.height/sb.height;if(Math.abs(Math.log(sx/sy))>.06)return null;
+ // Confirm that colored source anchors align before reasoning about white boundaries.
+ let anchor=0,matched=0;const step=Math.max(1,Math.floor(Math.min(sb.width,sb.height)/80));
+ for(let y=sb.t;y<=sb.b;y+=step)for(let x=sb.l;x<=sb.r;x+=step){const k=(y*sw+x)*4;if(src[k+3]<224||Math.min(src[k],src[k+1],src[k+2])>=205)continue;anchor++;
+  const dx=Math.round(db.l+(x-sb.l+.5)*sx-.5),dy=Math.round(db.t+(y-sb.t+.5)*sy-.5);let ok=false;
+  for(let yy=Math.max(0,dy-1);yy<=Math.min(dh-1,dy+1)&&!ok;yy++)for(let xx=Math.max(0,dx-1);xx<=Math.min(dw-1,dx+1);xx++){const j=(yy*dw+xx)*4;if(dst[j+3]>=224&&Math.max(Math.abs(src[k]-dst[j]),Math.abs(src[k+1]-dst[j+1]),Math.abs(src[k+2]-dst[j+2]))<=45){ok=true;break;}}
+  if(ok)matched++;
+ }
+ if(anchor<35||matched/anchor<.94)return null;
+ // Exterior-connected transparent regions in the cutout. Never consider enclosed
+ // white print or a pale lid just because it is white.
+ const outside=new Uint8Array(dw*dh),q=new Int32Array(dw*dh);let head=0,tail=0;
+ const add=i=>{if(!outside[i]&&dst[i*4+3]<=32){outside[i]=1;q[tail++]=i;}};
+ for(let x=0;x<dw;x++){add(x);add((dh-1)*dw+x);}for(let y=1;y<dh-1;y++){add(y*dw);add(y*dw+dw-1);}
+ while(head<tail){const i=q[head++],x=i%dw,y=(i/dw)|0;if(x)add(i-1);if(x+1<dw)add(i+1);if(y)add(i-dw);if(y+1<dh)add(i+dw);}
+ if(tail<dw*dh*.015)return null;
+ const eligible=new Uint8Array(dw*dh);let visible=0;
+ for(let y=0;y<dh;y++)for(let x=0;x<dw;x++){
+  const i=y*dw+x,k=i*4;if(dst[k+3]<96)continue;visible++;
+  const lo=Math.min(dst[k],dst[k+1],dst[k+2]),hi=Math.max(dst[k],dst[k+1],dst[k+2]);if(lo<235||hi-lo>15)continue;
+  const xx=Math.round(sb.l+(x-db.l+.5)/sx-.5),yy=Math.round(sb.t+(y-db.t+.5)/sy-.5);
+  if(xx<1||yy<1||xx>=sw-1||yy>=sh-1)continue;
+  let clear=true;for(let dy=-1;dy<=1&&clear;dy++)for(let dx=-1;dx<=1;dx++)if(!background.outside[(yy+dy)*sw+xx+dx]){clear=false;break;}
+  if(clear)eligible[i]=1;
+ }
+ // Only reachable fringe attached to outside alpha, not isolated white product art.
+ const fringe=new Uint8Array(dw*dh);head=tail=0;
+ const push=i=>{if(!fringe[i]&&eligible[i]){fringe[i]=1;q[tail++]=i;}};
+ for(let y=1;y<dh-1;y++)for(let x=1;x<dw-1;x++){const i=y*dw+x;if(eligible[i]&&[i-1,i+1,i-dw,i+dw].some(j=>outside[j]))push(i);}
+ while(head<tail){const i=q[head++],x=i%dw,y=(i/dw)|0;if(x)push(i-1);if(x+1<dw)push(i+1);if(y)push(i-dw);if(y+1<dh)push(i+dw);}
+ const fraction=tail/Math.max(1,visible);return {fringe,count:tail,fraction,detected:tail>=Math.max(10,Math.ceil(visible*.0025))};
+}
+export function cleanWhiteHalo597(src,sw,sh,dst,dw,dh){
+ const result=inspectWhiteHalo597(src,sw,sh,dst,dw,dh);if(!result?.detected)return null;
+ // Refuse wholesale erasure; only small, source-confirmed exterior bands.
+ if(result.fraction>.14)return null;
+ const pixels=new Uint8ClampedArray(dst);
+ for(let i=0;i<result.fringe.length;i++)if(result.fringe[i])pixels.fill(0,i*4,i*4+4);
+ return {pixels,width:dw,height:dh,removed:result.count};
+}
+
 // V596: source-based white studio isolation. No RGB replacement or global white key.
 // Require a near-uniform light border and one supported, closed product silhouette.
 // A low-contrast package edge is evidence, not automatically background.
@@ -42,7 +111,12 @@ export function whiteStudioCutout(p,w,h,context={}){
  const e=whiteStudioEvidence(p,w,h,context);if(!e)return null;
  const bw=e.r-e.l+1,bh=e.b-e.t+1,pad=Math.max(4,Math.ceil(Math.max(bw,bh)*.075)),width=bw+2*pad,height=bh+2*pad;
  const pixels=new Uint8ClampedArray(width*height*4);
- for(let y=e.t;y<=e.b;y++)for(let x=e.l;x<=e.r;x++){const i=y*w+x;if(!e.mask[i])continue;const j=((y-e.t+pad)*width+x-e.l+pad)*4;pixels.set(p.subarray(i*4,i*4+4),j);}
+ const backdrop=studioWhiteExterior597(p,w,h);
+ for(let y=e.t;y<=e.b;y++)for(let x=e.l;x<=e.r;x++){const i=y*w+x;if(!e.mask[i])continue;
+  // Clear only a flat, exterior-connected background pixel where its immediate
+  // neighborhood independently confirms the exterior. No blanket erosion.
+  if(backdrop?.outside[i]&&[i-1,i+1,i-w,i+w].filter(k=>backdrop.outside[k]).length>=3)continue;
+  const j=((y-e.t+pad)*width+x-e.l+pad)*4;pixels.set(p.subarray(i*4,i*4+4),j);}
  return {pixels,width,height,x:e.l-pad,y:e.t-pad};
 }
 
@@ -53,6 +127,7 @@ export function sourceCutoutQA(src,sw,sh,dst,dw,dh,context={},subject=null){
  const ink=(p,i)=>{const k=i*4;return p[k+3]>=224&&(Math.min(p[k],p[k+1],p[k+2])<220||Math.max(p[k],p[k+1],p[k+2])-Math.min(p[k],p[k+1],p[k+2])>24)};
  const full=(w,h)=>({l:0,t:0,r:w-1,b:h-1});
  const bounds=(p,w,h,region)=>{let l=w,t=h,r=-1,b=-1,n=0;for(let y=region.t;y<=region.b;y++)for(let x=region.l;x<=region.r;x++)if(ink(p,y*w+x)){l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y);n++;}return {l,t,r,b,n,width:r-l+1,height:b-t+1}};
+ const halo=inspectWhiteHalo597(src,sw,sh,dst,dw,dh);if(halo?.detected)return fail('white-background-halo');
  const white=whiteStudioEvidence(src,sw,sh,context);
  const sb=bounds(src,sw,sh,white?full(sw,sh):subject?.core||full(sw,sh)),db=bounds(dst,dw,dh,full(dw,dh));
  if(sb.n<50||db.n<40||Math.min(sb.width,sb.height,db.width,db.height)<10)return fail('missing-product-detail');
