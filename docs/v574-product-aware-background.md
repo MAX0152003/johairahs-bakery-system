@@ -1,0 +1,6 @@
+# V574 product-aware background removal
+- Catalog packaging context uses approved product name, brand, category and pack size. Optional native barcode recognition rejects a detected mismatched GTIN; absence of a readable code is not identity verification.
+- Local subject geometry finds distinct foreground and separated retailer artwork, preserves groups, and supplies source crop only for separated graphics. Original source is retained. Worker guards verify RGB unchanged, reject loss of strong interior detail and recover enclosed label holes in solid packages.
+- Existing rembg-style U2-Net-p and OpenCV GrabCut retained; pinned BiRefNet Lite ONNX added as a desktop fallback (224 MB fp32; requires available storage and memory). Full BiRefNet remains optional. No paid inference.
+- Upstream: https://github.com/danielgatis/rembg (MIT), https://github.com/xuebinqin/U-2-Net (Apache-2.0), https://github.com/opencv/opencv (Apache-2.0), https://github.com/ZhengPeng7/BiRefNet (MIT), https://huggingface.co/onnx-community/BiRefNet_lite-ONNX/tree/de15b22ba131738a16dff04aab8bdf8dc32e3ac1 (MIT). No upstream source files copied. 
+- Four synthetic geometry/integrity fixtures exercised in JS; run node tests/catalog-subject-v574.mjs. Actual authenticated catalog and model inference require device verification. Never claim complete repair based on fixtures.

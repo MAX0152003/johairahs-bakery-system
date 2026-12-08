@@ -3,6 +3,7 @@ export const ENGINES=Object.freeze({
  upscale:{label:'Swin2SR',purpose:'Local 2x product image super-resolution',heavy:true},
  cv:{label:'OpenCV.js',purpose:'Image sharpness and foreground edges',heavy:false},
  segment:{label:'U²-Net-p',purpose:'Background-removal preview',heavy:false},
+ 'birefnet-lite':{label:'BiRefNet Lite',purpose:'Local high-detail product segmentation',heavy:true},
  birefnet:{label:'BiRefNet',purpose:'High-detail local segmentation',heavy:true},
  ocr:{label:'PaddleOCR',purpose:'Read packaging or receipt text',heavy:false},
  vision:{label:'CLIP',purpose:'Rank catalog product descriptions against a photo',heavy:true},

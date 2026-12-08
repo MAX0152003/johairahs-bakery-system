@@ -1,6 +1,6 @@
 import {evidenceDecision,contextualQuery} from './recognition-v240.mjs';
 import {sharedCorrectionMatches} from './shared-knowledge-v226.mjs';
-import {ENGINES,validImage,catalogCandidates,normalizeSuggestions,textQuery,canRunEngine} from './advanced-ai-core-v205.mjs?v=290';
+import {ENGINES,validImage,catalogCandidates,normalizeSuggestions,textQuery,canRunEngine} from './advanced-ai-core-v205.mjs?v=57400';
 import {findCachedPhotoMatches,clearPhotoFingerprints} from './photo-finder-v210.mjs';
 import {lexicalSuggestions} from './lexical-ai-v209.mjs';
 import {catalogDisplayPixels} from './product-tools.js?v=196';
@@ -10,7 +10,7 @@ export function stopAdvancedAI(){active?.cancel?.()}
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e};
 const button=(text,handler)=>{const b=el('button',text,'btn outline small');b.type='button';b.onclick=handler;return b};
 function workerJob(payload,progress,signal){
- return new Promise((resolve,reject)=>{const w=new Worker('/advanced-ai-worker-v205.mjs?v=56700',{type:'module'});let done=false;
+ return new Promise((resolve,reject)=>{const w=new Worker('/advanced-ai-worker-v205.mjs?v=57400',{type:'module'});let done=false;
   const finish=(error,value)=>{if(done)return;done=true;clearTimeout(timer);signal.removeEventListener('abort',cancel);w.terminate();error?reject(error):resolve(value)};
   const cancel=()=>finish(Error('Analysis canceled'));const timer=setTimeout(()=>finish(Error('Model download or analysis timed out')),150000);
   signal.addEventListener('abort',cancel,{once:true});if(signal.aborted){cancel();return}
@@ -62,7 +62,7 @@ function modelJob(key,payload){
  const previous=attempted.get(key);if(previous&&Date.now()-previous.at<(previous.result?300000:30000))return Promise.resolve(previous.result);
  if(active||ocrBusy||!deviceAllows(payload.engine))return Promise.resolve(null);
  const controller=new AbortController();active={cancel:()=>controller.abort()};
- const timeout=setTimeout(()=>controller.abort(),payload.engine==='vision'?90000:60000);
+ const timeout=setTimeout(()=>controller.abort(),['birefnet','birefnet-lite'].includes(payload.engine)?140000:payload.engine==='vision'?90000:85000);
  const run=workerJob({...payload,cache:true},()=>{},controller.signal)
  .then(result=>{countResult(payload.engine,true);try{localStorage.setItem('jhb-ai-ready-'+payload.engine,'1')}catch{}return result})
  .catch(()=>{countResult(payload.engine,false);return null})
@@ -138,19 +138,20 @@ export async function automaticCatalogImage(file,identity){
 
 // Catalog repair is display-only. The source remains unchanged; callers must
 // independently validate the final pixels and the actual package identity.
-export async function repairCatalogNeural(file,identity,current=()=>true,{solid=false,accept=async()=>true}={}){
+export async function repairCatalogNeural(file,identity,current=()=>true,{solid=false,context={},accept=async()=>true}={}){
  if(!validImage(file)||!current()||!deviceAllows('segment')||document.hidden)return null;
  const key=String(identity||photoKey(file)).slice(0,1200);
- const attempt=async(engine,label)=>{if(!current()||!deviceAllows(engine))return null;const r=await modelJob('catalog-repair-v567|'+engine+'|'+key,{engine,file,candidates:[],automatic:true,solid});if(!current()||!r?.blob||!await accept(r.blob))return null;return {blob:r.blob,engine:r.engine||label}};
+ const attempt=async(engine,label)=>{if(!current()||!deviceAllows(engine))return null;const r=await modelJob('catalog-repair-v567|'+engine+'|'+key,{engine,file,candidates:[],automatic:true,solid,context});if(!current()||!r?.blob||!await accept(r.blob))return null;return {blob:r.blob,engine:r.engine||label}};
  const refined=await attempt('catalog-refine','U2-Net + trimap');if(refined)return refined;
  const plain=await attempt('segment','U2-Net');if(plain)return plain;
- if((navigator.deviceMemory||0)<8||!navigator.onLine||/iPhone|iPad|Android/i.test(navigator.userAgent||''))return null;
- try{const s=await navigator.storage?.estimate?.();if(!s||s.quota-s.usage<700000000)return null}catch{return null}
- return attempt('birefnet','BiRefNet');
+ if((navigator.deviceMemory||0)<4||!navigator.onLine||/iPhone|iPad|Android/i.test(navigator.userAgent||''))return null;
+ try{const s=await navigator.storage?.estimate?.();if(!s||s.quota-s.usage<350000000)return null}catch{return null}
+ const lite=await attempt('birefnet-lite','BiRefNet Lite');if(lite)return lite;
+ if((navigator.deviceMemory||0)<8)return null;try{const s=await navigator.storage?.estimate?.();if(!s||s.quota-s.usage<700000000)return null}catch{return null}return attempt('birefnet','BiRefNet');
 }
 export function clearAIWork(){clearPhotoFingerprints();active?.cancel?.();attempted.clear();jobs.clear();}
 export function aiHealthMarkup(){
  let stats={};try{stats=JSON.parse(localStorage.getItem('jhb-ai-health-v206')||'{}')||{}}catch{}
- const labels={upscale:'Swin2SR',ocr:'PaddleOCR',cv:'OpenCV',segment:'U²-Net','catalog-refine':'U²-Net + OpenCV refinement',birefnet:'BiRefNet',text:'MiniLM',vision:'CLIP',mobilenet:'MobileNet V4',lexical:'Local fuzzy search',photoMatch:'Cached photo matching'};
+ const labels={upscale:'Swin2SR',ocr:'PaddleOCR',cv:'OpenCV',segment:'U²-Net','catalog-refine':'U²-Net + OpenCV refinement',birefnet:'BiRefNet','birefnet-lite':'BiRefNet Lite',text:'MiniLM',vision:'CLIP',mobilenet:'MobileNet V4',lexical:'Local fuzzy search',photoMatch:'Cached photo matching'};
  return '<section class="panel"><div class="sectiontop"><h2>AI engine health</h2><span class="tag">This device</span></div><div class="stack">'+Object.entries(labels).map(([k,label])=>{const x=stats[k]||{},ok=Math.max(0,Math.floor(Number(x.ok)||0)),failed=Math.max(0,Math.floor(Number(x.failed)||0));return '<div class="subtle"><b>'+label+'</b> · '+ok+' completed · '+failed+' fallback/errors'+(!ok&&!failed?' · Not used yet':'')+'</div>'}).join('')+'</div><small class="muted">Automatic local processing. Cloud suggestions require separately configured no-billing provider accounts.</small></section>';
 }

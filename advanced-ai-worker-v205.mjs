@@ -1,7 +1,8 @@
+import {guardCatalogMask} from './catalog-subject-v574.mjs?v=57400';
 import {catalogTrimap,catalogAlphaFromTrimap} from './catalog-trimap-v567.mjs?v=56700';
 import {readKnowledge,mergeKnowledge,vectorValid} from './knowledge-memory-v215.mjs';
 import {finishPhotoCrop} from './photo-analyzer-v196.mjs';
-import {rankEmbeddings,normalizeSuggestions,validateCutout,safeAutomaticMask,rankMobileClasses} from './advanced-ai-core-v205.mjs?v=290';
+import {rankEmbeddings,normalizeSuggestions,validateCutout,safeAutomaticMask,rankMobileClasses} from './advanced-ai-core-v205.mjs?v=57400';
 const tfUrl='https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/transformers.min.js';
 const cvUrl='https://esm.sh/@techstark/opencv-js@4.10.0-release.1?bundle';
 const progress=p=>{if(p?.status==='progress'&&Number.isFinite(p.progress))self.postMessage({progress:Math.round(p.progress)});};
@@ -50,7 +51,7 @@ async function checkedWeights(useCache){
  if(storage)try{await storage.put(u2netUrl,new Response(bytes,{headers:{'Content-Type':'application/octet-stream'}}))}catch{}
  return bytes;
 }
-async function segment(file,useCache,automatic=false,refine=false,solid=false){
+async function segment(file,useCache,automatic=false,refine=false,solid=false,context={}){
  const ort=await import('https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort.min.mjs');
  ort.env.wasm.numThreads=1;ort.env.wasm.proxy=false;ort.env.wasm.wasmPaths='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/';
  const im=await pixels(file,refine?640:960),c=new OffscreenCanvas(320,320),ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(im.canvas,0,0,320,320);
@@ -72,7 +73,7 @@ async function segment(file,useCache,automatic=false,refine=false,solid=false){
   let data=new Uint8ClampedArray(im.data.data);let removed=0;for(let i=0;i<data.length;i+=4){const old=data[i+3];data[i+3]=Math.min(old,alpha[i]);if(old>127&&data[i+3]<128)removed++;}
   let refinement='U2-Net';
   if(refine){const a=new Uint8Array(im.w*im.h);for(let i=0;i<a.length;i++)a[i]=alpha[i*4];const refined=await refineCatalogMask(im,a,solid);if(refined?.data){data=refined.data;refinement=refined.engine;}else throw Error('Ambiguous trimap');}
-  if(!removed||!validateCutout(im.data.data,data)||automatic&&!refine&&!safeAutomaticMask(im.data.data,data,im.w,im.h))throw Error('Unsafe or ineffective mask. Keep the original.');
+  if(!removed||!validateCutout(im.data.data,data)||automatic&&!refine&&!safeAutomaticMask(im.data.data,data,im.w,im.h))throw Error('Unsafe or ineffective mask. Keep the original.');if(automatic){data=guardCatalogMask(im.data.data,data,im.w,im.h,{...context,solid});if(!data)throw Error('Product integrity check failed');}
   const cropped=finishPhotoCrop({ok:true,pixels:data,width:im.w,height:im.h});im.canvas.width=cropped.width;im.canvas.height=cropped.height;im.canvas.getContext('2d').putImageData(new ImageData(cropped.pixels,cropped.width,cropped.height),0,0);return {blob:await im.canvas.convertToBlob({type:'image/png'}),engine:refinement};
  }finally{await session.release()}
 }
@@ -92,11 +93,11 @@ async function refineCatalogMask(im,alpha,solid){
  const data=catalogAlphaFromTrimap(im.data.data,trimap,trimap.labels,im.w,im.h);
  return data&&validateCutout(im.data.data,data)?{data,engine:'U2-Net + local trimap'}:null;
 }
-async function birefnet(tf,file,automatic){
- const id='onnx-community/BiRefNet-ONNX',revision='534d3c82d3bb8b2f0867db6dfbc3a525b8e42f67';
+async function birefnet(tf,file,automatic,lite=false,context={}){
+ const id=lite?'onnx-community/BiRefNet_lite-ONNX':'onnx-community/BiRefNet-ONNX',revision=lite?'de15b22ba131738a16dff04aab8bdf8dc32e3ac1':'534d3c82d3bb8b2f0867db6dfbc3a525b8e42f67';
  let model,processor;
  try{
-  model=await tf.AutoModel.from_pretrained(id,{...opts,revision});
+  model=await tf.AutoModel.from_pretrained(id,{...opts,revision,...(lite?{dtype:'fp32'}:{})});
   processor=await tf.AutoProcessor.from_pretrained(id,{revision});
   const im=await pixels(file,960),image=new tf.RawImage(im.data.data,im.w,im.h,4);
   const {pixel_values}=await processor(image);
@@ -104,12 +105,12 @@ async function birefnet(tf,file,automatic){
   if(!output_image)throw Error('Missing segmentation mask');
   const mask=await tf.RawImage.fromTensor(output_image[0].sigmoid().mul(255).to('uint8')).resize(im.w,im.h);
   if(mask.data.length!==im.w*im.h)throw Error('Unexpected segmentation mask');
-  const data=new Uint8ClampedArray(im.data.data);
+  let data=new Uint8ClampedArray(im.data.data);
   for(let i=0;i<mask.data.length;i++)data[i*4+3]=Math.min(data[i*4+3],mask.data[i]);
-  if(!validateCutout(im.data.data,data)||automatic&&!safeAutomaticMask(im.data.data,data,im.w,im.h))throw Error('Unsafe mask. Keep original.');
+  if(!validateCutout(im.data.data,data))throw Error('Unsafe mask. Keep original.');if(automatic){const checked=guardCatalogMask(im.data.data,data,im.w,im.h,context);if(!checked||!safeAutomaticMask(im.data.data,checked,im.w,im.h))throw Error('Product integrity check failed');data=checked;}
   const cropped=finishPhotoCrop({ok:true,pixels:data,width:im.w,height:im.h});
   im.canvas.width=cropped.width;im.canvas.height=cropped.height;im.canvas.getContext('2d').putImageData(new ImageData(cropped.pixels,cropped.width,cropped.height),0,0);
-  return {blob:await im.canvas.convertToBlob({type:'image/png'})};
+  return {blob:await im.canvas.convertToBlob({type:'image/png'}),engine:lite?'BiRefNet Lite':'BiRefNet'};
  }finally{await model?.dispose?.();await processor?.dispose?.()}
 }
 async function upscale(tf,file){
@@ -122,9 +123,9 @@ async function mobileNet(tf,file,candidates){
 self.onmessage=async({data})=>{
  try{let result;
   if(data.engine==='cv')result=await cvAnalysis(data.file);
-  else if(data.engine==='segment')result=await segment(data.file,data.cache,data.automatic===true);
-  else if(data.engine==='catalog-refine')result=await segment(data.file,data.cache,true,true,data.solid===true);
-  else{const tf=await transformers(data.cache);if(data.engine==='upscale')result=await upscale(tf,data.file);else if(data.engine==='text')result=await semantic(tf,data.query,data.candidates,data.scope);else if(data.engine==='vision')result=await visual(tf,data.file,data.candidates);else if(data.engine==='mobilenet')result=await mobileNet(tf,data.file,data.candidates);else if(data.engine==='birefnet')result=await birefnet(tf,data.file,data.automatic===true);else throw Error('Unknown model');}
+  else if(data.engine==='segment')result=await segment(data.file,data.cache,data.automatic===true,false,data.solid===true,data.context||{});
+  else if(data.engine==='catalog-refine')result=await segment(data.file,data.cache,true,true,data.solid===true,data.context||{});
+  else{const tf=await transformers(data.cache);if(data.engine==='upscale')result=await upscale(tf,data.file);else if(data.engine==='text')result=await semantic(tf,data.query,data.candidates,data.scope);else if(data.engine==='vision')result=await visual(tf,data.file,data.candidates);else if(data.engine==='mobilenet')result=await mobileNet(tf,data.file,data.candidates);else if(data.engine==='birefnet'||data.engine==='birefnet-lite')result=await birefnet(tf,data.file,data.automatic===true,data.engine==='birefnet-lite',data.context||{});else throw Error('Unknown model');}
   self.postMessage({result});
  }catch(e){self.postMessage({error:String(e?.message||e).slice(0,250)})}
 };

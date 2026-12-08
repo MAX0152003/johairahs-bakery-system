@@ -1,3 +1,4 @@
+import {studioSubject} from './catalog-subject-v574.mjs?v=57400';
 import {checkedCatalogPixels,catalogDisplayPixels} from './product-tools.js?v=380';
 import {inspectCutout} from './cutout-integrity-v170.mjs';
 // Read-only media checks: never change product identity, selling price, or owner-locked sources.
@@ -234,12 +235,20 @@ function legacyAlphaCandidate(original,w,h,options){
  const valid=(r)=>r?.ok&&photoAlphaKind(r.pixels,r.width,r.height)==='transparent'&&!catalogAlphaIssues(r.pixels,r.width,r.height,{allowGrouped:grouped}).length;
  // Known poster sources and explicit marked layout: crop to separated product,
  // then rerun the original remover so a crop alone cannot pass as transparent.
- const region=options.allowArtwork?markedPosterRegion(original,w,h,options.productName):null;
+ const detected=options.allowArtwork?studioSubject(original,w,h,{grouped,pale:options.sensitive}):null;let region=null;if(detected?.artwork&&!detected.ambiguous){const {l,t,r,b}=detected,width=r-l,height=b-t,pixels=new Uint8ClampedArray(width*height*4);for(let y=0;y<height;y++)pixels.set(original.subarray(((y+t)*w+l)*4,((y+t)*w+r)*4),y*width*4);region={pixels,width,height};}if(!region&&options.allowArtwork)region=markedPosterRegion(original,w,h,options.productName);
  if(region){const candidate=catalogDisplayPixels(region.pixels,region.width,region.height,'',false);if(valid(candidate))return {result:candidate,grouped,exteriorCleaned:true};}
  let r=catalogDisplayPixels(original,w,h,options.profile||'',Boolean(options.allowArtwork));
  if(valid(r))return {result:r,grouped,exteriorCleaned:Boolean(options.profile&&options.allowArtwork)};
  if(r?.ok&&r.cropOnly&&r.width*r.height<w*h*.96){const retry=checkedCatalogPixels(r.pixels,r.width,r.height);if(valid(retry))return {result:retry,grouped,exteriorCleaned:Boolean(options.allowArtwork)};}
  return null;
+}
+
+
+export async function prepareCatalogSubject(blob,context={}){
+ let im,c;try{im=await createImageBitmap(blob);const s=Math.min(1,960/Math.max(im.width,im.height)),w=Math.round(im.width*s),h=Math.round(im.height*s);c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(im,0,0,w,h);const p=ctx.getImageData(0,0,w,h).data;
+ const region=studioSubject(p,w,h,context);if(!region?.artwork||region.ambiguous)return null;
+ const scaleX=im.width/w,scaleY=im.height/h,l=Math.floor(region.l*scaleX),t=Math.floor(region.t*scaleY),r=Math.min(im.width,Math.ceil(region.r*scaleX)),b=Math.min(im.height,Math.ceil(region.b*scaleY));const z=Math.min(1,960/Math.max(r-l,b-t));c.width=Math.round((r-l)*z);c.height=Math.round((b-t)*z);c.getContext('2d').drawImage(im,l,t,r-l,b-t,0,0,c.width,c.height);const out=await new Promise(ok=>c.toBlob(ok,'image/png'));return out?.size&&out.size<=3800000?out:null;
+ }catch{return null}finally{im?.close?.();if(c)c.width=c.height=1}
 }
 
 export async function prepareProtectedCatalogPhoto(blob,options={}){
