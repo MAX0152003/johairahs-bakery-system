@@ -9,7 +9,7 @@
     "pdfjs-dist": "4.10.38"
   },
   "scripts": {
-    "build": "node scripts/test-white-studio-v596.mjs && node scripts/test-white-halo-v597.mjs && node scripts/test-performance-v598.mjs && node scripts/build-public-v454.cjs",
+    "build": "node scripts/test-white-studio-v596.mjs && node scripts/test-white-halo-v597.mjs && node scripts/test-performance-v598.mjs && node scripts/test-product-discovery-v599.mjs && node scripts/build-public-v454.cjs",
     "postinstall": "node scripts/build-retail-css-v410.cjs"
   }
 }

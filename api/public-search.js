@@ -10,6 +10,7 @@ const {manufacturerReferences}=require('../lib/manufacturer-references.js');
 const {freePhilippineRetailerSearch}=require('../lib/ph-retailer-search.js');
 
 const {mergeCooperativeEvidence}=require('../lib/cooperative-product-evidence.js');
+const discovery599=require('../lib/product-discovery-v599.js');
 // Third-party references only. No result from this endpoint is an approved store price.
 const cache = new Map();
 const pending = new Map();
@@ -200,7 +201,8 @@ async function foodFacts(q, original){
   {source:'Open Pet Food Facts',host:'https://world.openpetfoodfacts.org'},
   {source:'Open Products Facts',host:'https://world.openproductsfacts.org'}
  ];
- const forms=numeric?(await barcodeTools).barcodeForms(q):[];
+ const forms=numeric?discovery599.forms(q):[];
+ if(numeric&&!forms.length)return {items:[],checked:0};
  const applicable=exclusions?sources.slice(0,1):sources;
  const results=await Promise.allSettled(applicable.map(async source=>{
   let data;
@@ -452,7 +454,7 @@ function canonicalSearch(q){
   [/\btinapay\b/gi,'bread'],
   [/\bkape\b/gi,'coffee'],[/\btoyo\b/gi,'soy sauce'],[/\bsuka\b/gi,'vinegar'],
   [/\bkamatis\b/gi,'tomato'],[/\bcoke\b/gi,'coca cola'],
-  [/\b(?:allpurpose|all-purpose)\b/gi,'all purpose']
+  [/\b(?:allpurpose|all-purpose)\b/gi,'all purpose'],[/\bsardinas\b/gi,'sardines'],[/\bbiskwit\b/gi,'biscuit'],[/\bpatis\b/gi,'fish sauce'],[/\bsabon\b/gi,'soap'],[/\btubig\b/gi,'water'],[/\bkendi\b/gi,'candy'],[/\btsaa\b/gi,'tea'],[/\bkeso\b/gi,'cheese'],[/\bgata\b/gi,'coconut milk'],[/\basin\b/gi,'salt'],[/\bpaminta\b/gi,'pepper'],[/\bmais\b/gi,'corn']
  ])s=s.replace(pattern,replacement);
  return s.replace(/\s+/g,' ').trim().slice(0,90);
 }
@@ -466,7 +468,7 @@ let upcTrialDay='',upcTrialCalls=0,upcKeywordCalls=0;
 async function freeUpcitemdbFallback(q){
  const numeric=codePattern.test(q);
  if(numeric&&!gtinValid(q))return [];
- const term=numeric?q:stripSize(q).replace(/[^\\p{L}\\p{N} .-]/gu,' ').trim();
+ const term=numeric?q:stripSize(q).replace(/[^\p{L}\p{N} .-]/gu,' ').trim();
  if(!numeric&&(term.length<4||term.length>70))return [];
  const key=(numeric?'barcode:':'keyword:')+term.toLowerCase();
  const day=new Date().toISOString().slice(0,10);
@@ -500,24 +502,34 @@ async function freeUpcitemdbFallback(q){
 // retailers. Searching a barcode directly on name-only retailer sites was the
 // regression: it skipped nearly every source able to supply a PHP price.
 async function collectBarcodeProducts(q){
+ if(!discovery599.forms(q).length)return {products:[],sources:[],source_status:'no_match',evidence_status:'invalid_gtin_checksum',checked_sources:0,provider_checks:{},search_mode:'invalid_barcode'};
  const cacheHTML=(key,loader)=>remember(retailerPages,key,loader,{ttl:12*60*1000});
- const [factsResult,upcResult,priceResult,citimartBarcode,iloiloBarcode,staLuciaBarcode]=await Promise.allSettled([
+ const [factsResult,upcResult,priceResult,citimartBarcode,iloiloBarcode,staLuciaBarcode,universalResult,wikiResult]=await Promise.allSettled([
   deadline(foodFacts(q,q),6100,{items:[],checked:0}),
   deadline(freeUpcitemdbFallback(q),3200,[]),
   deadline(openPrice(q),3600,null),
   deadline(citimartSearch(q,{getHTML,remember:cacheHTML}),5400,[]),
   deadline(iloiloSearch(q),5400,[]),
-  deadline(staLuciaSearch(q,{getHTML,remember:cacheHTML}),5400,[])
+  deadline(staLuciaSearch(q,{getHTML,remember:cacheHTML}),5400,[]),
+  deadline(discovery599.universalFacts(q),3000,[]),
+  deadline(discovery599.wikidataReferences(q),3500,[])
  ]);
  const facts=factsResult.status==='fulfilled'?factsResult.value?.items||[]:[];
  const upc=upcResult.status==='fulfilled'?upcResult.value||[]:[];
  const barcodeRetail=[citimartBarcode,iloiloBarcode,staLuciaBarcode].flatMap(outcome=>
   outcome.status==='fulfilled'&&Array.isArray(outcome.value)?outcome.value:[]);
- let identified=mergeCooperativeEvidence([...barcodeRetail,...facts,...upc]
-  .filter(item=>sameBarcode(item.code,q)),{query:q,onlyBarcode:q});
+ const universal=universalResult.status==='fulfilled'?universalResult.value||[]:[];
+ const wiki=wikiResult.status==='fulfilled'?wikiResult.value||[]:[];
+ const exactRows=[...barcodeRetail,...facts,...universal,...upc].filter(item=>discovery599.same(q,String(item.code||'')));
+ const conflict=discovery599.identityConflict(exactRows);
+ // Identity-only Wikidata evidence never enriches or changes an existing rich record.
+ let identified=conflict?discovery599.markReview(exactRows):mergeCooperativeEvidence(exactRows,{query:q,onlyBarcode:q});
+ if(!identified.length)identified=wiki.map(p=>({...p,match_basis:'barcode_identity_only',catalog_approved:false}));
  const observed=priceResult.status==='fulfilled'?priceResult.value:null;
  const provider_checks={
   'Open Facts':facts.length?'matched':factsResult.status==='rejected'?'unavailable':'no_match',
+  'Open Facts universal v3':universal.length?'matched':universalResult.status==='rejected'?'unavailable':'no_match_or_unavailable',
+  'Wikidata GTIN':wiki.length?'matched':wikiResult.status==='rejected'?'unavailable':'no_match_or_unavailable',
   'UPCitemdb barcode':upc.length?'matched':upcResult.status==='rejected'?'unavailable':'no_match_or_quota',
   'Open Prices PHP':observed?'matched':'no_matching_PHP_observation',
   'Citimart barcode':barcodeRetail.some(p=>p.source==='Citimart Delivery'&&sameBarcode(p.code,q))?'matched':'no_match_or_unavailable',
@@ -526,8 +538,9 @@ async function collectBarcodeProducts(q){
  };
  if(!identified.length)return {
   products:[],sources:[],source_status:'no_match',evidence_status:'no_products_found',
-  checked_sources:6,provider_checks,search_mode:'barcode_identity_not_found'
+  checked_sources:8,provider_checks,search_mode:'barcode_identity_not_found'
  };
+ if(conflict||identified.every(p=>p.identity_only))return {products:identified.slice(0,12),sources:[...new Set(identified.map(p=>p.source))],source_status:'ok',evidence_status:conflict?'barcode_source_conflict':'barcode_identity_only',checked_sources:8,provider_checks,search_mode:conflict?'barcode_conflict_review':'barcode_identity_reference'};
  const best=[...identified].sort((a,b)=>
   Number(Boolean(productSize(b)))-Number(Boolean(productSize(a)))||
   (b.product_name?.length||0)-(a.product_name?.length||0))[0];
@@ -590,7 +603,7 @@ async function collectBarcodeProducts(q){
  const evidence_status=identified.some(p=>publicImageUrl(p.image_url||p.image_front_small_url))?
   'products_with_photos':'products_without_photos';
  return {products:identified,sources,source_status:'ok',evidence_status,
-  checked_sources:6+(keyword.length>=4?8:0),provider_checks:{...provider_checks,...phRetail.checks},
+  checked_sources:8+(keyword.length>=4?8:0),provider_checks:{...provider_checks,...phRetail.checks},
   search_mode:'barcode_to_verified_product_retail_enrichment'};
 }
 async function collectPublicProducts(q,req){
@@ -806,4 +819,4 @@ module.exports=async(req,res)=>{
  }catch{return reply(res,502,{error:'Public product sources are temporarily unavailable.'});}
 };
 module.exports.lookupReferenceDetails=lookupReferenceDetails;
-module.exports._test={parsePinoyPriceList,score,merge,firstSize,parseSnippetPrice,sameBarcode,parseDailyProduct,dailySearchLinks,iloiloLinks,iloiloProduct,iloiloCategoryPaths,canonicalSearch,deadline};
+module.exports._test={collectBarcodeProducts,parsePinoyPriceList,score,merge,firstSize,parseSnippetPrice,sameBarcode,parseDailyProduct,dailySearchLinks,iloiloLinks,iloiloProduct,iloiloCategoryPaths,canonicalSearch,deadline};

@@ -1695,6 +1695,7 @@ function displayReadyPublicReference(ref){
  // Incomplete evidence still helps internal catalog matching, but the
  // visible staff list only shows complete or substantially complete SKUs.
  if(name.length<4||!safeReferenceUrl(source))return false;
+ if(ref.identity_only||ref.identity_conflict)return Boolean(barcode&&validGtin(publicSearchTerm())&&barcodeEquivalent(ref.code,publicSearchTerm()));
  // A scanned GTIN plus a real public photograph is sufficient to display
  // the product even when no public PHP price has been published.
  if(!pack)return Boolean(barcode&&(photo||price));
@@ -1867,6 +1868,7 @@ document.addEventListener('click',event=>{
 // Verified public references improve an existing approved SKU rather than creating a duplicate.
 // A public listing can improve an approved item, but must not create a duplicate SKU.
 function approvedProductForPublicReference(ref){
+ if(ref?.identity_only||ref?.identity_conflict)return null;
  return approvedCatalogMatch(ref,state.products);
 }
 const retailPhotoCheckAt=new Map();
@@ -2114,7 +2116,7 @@ function publicReferenceRow(product,index){
  const online=referencePrice(product);
  return '<button type="button" class="external-card reference-row public-reference-card compact-public-reference" data-reference="'+index+
   '" aria-label="View public reference for '+html(display)+'"><span class="reference-row-copy"><strong>'+html(display)+'</strong></span>'+
-  '<span class="reference-row-price">'+(online?'<span class="public-unit-price">'+peso(online.price)+'</span>':'<span class="public-price-missing">Price unavailable</span>')+'</span></button>';
+  '<span class="reference-row-price">'+(product.identity_conflict?'<span class="public-price-missing">Check variant</span>':product.identity_only?'<span class="public-price-missing">Identity only</span>':online?'<span class="public-unit-price">'+peso(online.price)+'</span>':'<span class="public-price-missing">Price unavailable</span>')+'</span></button>';
 }
 const publicSearchTerm=()=>String(state.page==='catalog'?state.staffCatalogSearch:state.search).trim();
 const referenceSearchPage=()=>state.page==='lookup'||state.page==='catalog';

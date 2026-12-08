@@ -6,7 +6,7 @@ import {trimVisualCache} from '../catalog-runtime-v370.mjs';
 const read=name=>fs.readFileSync(new URL('../'+name,import.meta.url),'utf8');
 const handlers={};
 let fetches=0,finishNetwork;
-const shell='<html><meta name="app-build" content="598"><div id="app"></div></html>';
+const shell='<html><meta name="app-build" content="599"><div id="app"></div></html>';
 const cache={match:async key=>key==='/index.html'?new Response(shell,{headers:{'Content-Type':'text/html'}}):undefined,put:async()=>{},keys:async()=>[]};
 const context={self:{location:{origin:'https://example.test'},addEventListener:(n,fn)=>handlers[n]=fn},caches:{open:async()=>cache},fetch:()=>{fetches++;return new Promise(ok=>{finishNetwork=ok})},Request,Response,URL,AbortSignal,AbortController,setTimeout,clearTimeout,console};
 vm.runInNewContext(read('sw.js'),context);
