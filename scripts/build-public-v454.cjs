@@ -105,6 +105,7 @@ const assets=[
   "package-preview-v364.mjs",
   "photo-analyzer-v196.mjs",
   "photo-pipeline-v579.mjs",
+  "owner-photo-review-v580.mjs",
   "photo-lifecycle.mjs",
   "photo-cloud-backup.mjs",
   "photo-finder-v210.mjs",
@@ -227,3 +228,5 @@ if(fs.existsSync(repairedDir)){const target=path.join(out,'catalog-repaired-asse
 console.log('Public client output: '+assets.length+' assets');
 
 const verifiedDir=path.join(root,'catalog-verified-v566');if(fs.existsSync(verifiedDir)){const target=path.join(out,'catalog-verified-v566');fs.mkdirSync(target,{recursive:true});for(const file of fs.readdirSync(verifiedDir)){if(/^[a-f0-9-]{36}-[a-f0-9]{12}\.webp$/.test(file))fs.copyFileSync(path.join(verifiedDir,file),path.join(target,file));}}
+
+const ownerRepairDir=path.join(root,'catalog-owner-repair-v580');if(fs.existsSync(ownerRepairDir)){const target=path.join(out,'catalog-owner-repair-v580');fs.mkdirSync(target,{recursive:true});for(const file of fs.readdirSync(ownerRepairDir)){if(/^[a-f0-9-]{36}\.png$/.test(file))fs.copyFileSync(path.join(ownerRepairDir,file),path.join(target,file));}}
