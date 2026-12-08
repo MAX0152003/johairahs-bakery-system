@@ -54,8 +54,16 @@ def inspect_public_source(key,cut=False):
             im=im.convert("RGBA");im.putalpha(a);im=im.crop(box)
             pad=max(4,round(max(im.size)*.065))
             canvas=Image.new("RGBA",(im.width+pad*2,im.height+pad*2));canvas.paste(im,(pad,pad))
-            b=io.BytesIO();canvas.save(b,format="WEBP",lossless=True,method=4)
-            return {"width":canvas.width,"height":canvas.height,"source_sha256":sha,"webp":base64.b64encode(b.getvalue()).decode()}
+            # Zero hidden RGB and verify exact alpha roundtrip. Render a separate dark proof.
+            import numpy as np
+            arr=np.array(canvas);arr[arr[:,:,3]==0,:3]=0
+            canvas=Image.fromarray(arr,"RGBA")
+            b=io.BytesIO();canvas.save(b,format="PNG",compress_level=6)
+            roundtrip=np.array(Image.open(io.BytesIO(b.getvalue())).convert("RGBA"))
+            if not np.array_equal(roundtrip,arr):raise ValueError("PNG roundtrip mismatch")
+            proof=Image.new("RGBA",canvas.size,(23,27,25,255));proof.alpha_composite(canvas)
+            j=io.BytesIO();proof.convert("RGB").save(j,format="JPEG",quality=90)
+            return {"width":canvas.width,"height":canvas.height,"source_sha256":sha,"transparent_fraction":round(float(np.mean(arr[:,:,3]==0)),4),"all_borders_clear":bool(np.all(arr[0,:,3]==0) and np.all(arr[-1,:,3]==0) and np.all(arr[:,0,3]==0) and np.all(arr[:,-1,3]==0)),"png":base64.b64encode(b.getvalue()).decode(),"proof":base64.b64encode(j.getvalue()).decode()}
         b=io.BytesIO();im.save(b,format="JPEG",quality=88)
         return {"width":im.width,"height":im.height,"source_sha256":hashlib.sha256(raw).hexdigest(),"jpeg":base64.b64encode(b.getvalue()).decode()}
 
