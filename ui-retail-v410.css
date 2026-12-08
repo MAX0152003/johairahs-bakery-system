@@ -1366,3 +1366,23 @@
 :root[data-j450-theme] body .j410-retail.j361-shell .j332-gallery:not(:has(.jhb-catalog-list)) [data-v366-grid] .j332-depth img.item-photo{object-position:center center!important;object-fit:contain!important;max-width:100%!important;max-height:100%!important;transform:none!important;scale:1!important}
 :root[data-j450-theme] body .j410-retail.j361-shell .j332-gallery [data-v366-grid] :is(.j311-product-copy,.staff-product-copy)>small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--j454-muted)!important}
 :root[data-j450-theme] body .j410-retail.j361-shell .j332-gallery [data-v366-grid] :is(.j311-product-copy,.staff-product-copy)>strong{overflow-wrap:anywhere!important}
+
+/* V600 shared theme tokens for lookup suggestions and estimate dialog. */
+:root[data-j450-theme] body .smart-search-suggestions{background:var(--j454-surface)!important;color:var(--j454-ink)!important;border:1px solid var(--retail-line)!important;box-shadow:0 8px 24px #0002!important;border-radius:12px!important;max-width:100%;z-index:20}
+:root[data-j450-theme] body .smart-search-suggestions button{background:transparent!important;color:var(--j454-ink)!important;-webkit-text-fill-color:currentColor!important;opacity:1!important;min-height:44px!important;text-align:start!important;white-space:normal!important}
+:root[data-j450-theme] body .smart-search-suggestions button:is(:hover,:focus-visible){background:var(--j454-active)!important;color:var(--j454-active-ink)!important}
+:root[data-j450-theme] body dialog.staff-draft-dialog[open],:root[data-j450-theme] body dialog.staff-draft-dialog .staff-draft-dialog-head{background:var(--j454-surface)!important;color:var(--j454-ink)!important;border-color:var(--retail-line)!important}
+:root[data-j450-theme] body dialog.staff-draft-dialog[open]{width:min(600px,calc(100vw - 24px))!important;max-height:calc(100dvh - 28px)!important;box-sizing:border-box!important;overflow-y:auto!important;overscroll-behavior:contain}
+:root[data-j450-theme=dark] dialog.staff-draft-dialog{color-scheme:dark}
+:root[data-j450-theme] body dialog.staff-draft-dialog :is(.staff-draft-form,.staff-draft-fields,.staff-smart-details,.staff-smart-hero,.staff-matched-photo,.staff-upload-preview,.staff-smart-photo-placeholder,.staff-autofill-bar,.staff-draft-fields>label,.staff-draft-duplicate,.staff-product-choice,.staff-scan-guide){background:var(--j454-field)!important;color:var(--j454-ink)!important;border-color:var(--retail-line)!important;box-shadow:none!important}
+:root[data-j450-theme] body dialog.staff-draft-dialog :is(h3,label,strong,button:not(.staff-draft-submit),input,textarea,select){color:var(--j454-ink)!important;-webkit-text-fill-color:currentColor!important}
+:root[data-j450-theme] body dialog.staff-draft-dialog :is(input:not([type=checkbox]),textarea,select,.staff-draft-close){background:var(--j454-surface)!important;border:1px solid var(--retail-line)!important;box-shadow:none!important;min-width:0!important;max-width:100%!important}
+:root[data-j450-theme] body dialog.staff-draft-dialog :is(small,.staff-local-autofill,.staff-autofill-status,#proposalPriceSource){color:var(--j454-muted)!important}
+:root[data-j450-theme] body dialog.staff-draft-dialog :is(a,.staff-smart-filled-badge,input[name=estimated_price]){color:var(--j454-price)!important}
+:root[data-j450-theme] body dialog.staff-draft-dialog .staff-smart-filled-badge{background:var(--j454-active)!important}
+:root[data-j450-theme] body dialog.staff-draft-dialog .staff-draft-submit{background:var(--j454-primary)!important;color:#fff!important;min-height:48px!important}
+:root[data-j450-theme] body dialog.staff-draft-dialog :is(.staff-matched-photo img,.staff-upload-preview img){object-fit:contain!important;background:transparent!important;border:0!important;box-shadow:none!important;max-width:100%!important}
+:root[data-j450-theme] body dialog.staff-draft-dialog input::file-selector-button{background:var(--j454-active)!important;color:var(--j454-active-ink)!important;border:0;border-radius:8px;padding:9px}
+:root[data-j450-theme] body dialog.j360-photo-viewer[open]:has(.j600-preview-note:not([hidden])){grid-template-rows:48px minmax(0,1fr) auto!important}
+.j600-preview-note{margin:0;text-align:center;font-size:14px;line-height:1.4;color:#f4e7bd;background:#29332d;padding:10px;border-radius:10px}
+@media(max-width:600px){:root[data-j450-theme] body dialog.staff-draft-dialog .staff-smart-details>label{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:5px!important;padding:9px!important}:root[data-j450-theme] body dialog.staff-draft-dialog .staff-smart-details>label :is(input,select,textarea){width:100%!important;font-size:16px!important}}

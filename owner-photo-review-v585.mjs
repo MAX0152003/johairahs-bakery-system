@@ -514,7 +514,88 @@ export function exactReviewedV595(p,source){
  if(!r||p.active===false||p.merged_into||p.image_url!==r.source||source!==r.source||String(p.pack_size||'')!==r.pack||String(p.barcode||'')!==r.barcode||String(p.photo_revision||'')!==r.revision||Boolean(p.image_url_locked)!==r.locked)return null;
  return r;
 }
-const reviewed597=Object.freeze({"name":"Lampein Medium","source":"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT6i3bYfX3ZDbZmP5wY2sTOP_rYIpAqNbytYTS0AMuKmg&s=10","pack":"15pc","barcode":"4806506319556","revision":"6eec3aa6-6170-4100-867d-7362874ced32","locked":true,"asset":"d5b3fbc6-5879-4e74-b0ae-16f5667cf3fa.png","assetDir":"catalog-reviewed-v597","assetSource":"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT6i3bYfX3ZDbZmP5wY2sTOP_rYIpAqNbytYTS0AMuKmg&s=10","sourceSHA256":"3bee79c423ecbcc3b67c15ec439133743939a9e18d53d02241d8031d9ca222a7","issue":"source-preserving-fringe-repair","status":"reviewed-preview","reviewed595":true});
+const reviewed597=Object.freeze({"name":"Lampein Medium","source":"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT6i3bYfX3ZDbZmP5wY2sTOP_rYIpAqNbytYTS0AMuKmg&s=10","pack":"15pc","barcode":"4806506319556","revision":"e43ea9b0-e97f-46d1-8320-222ae2f2ec74","locked":true,"asset":"d5b3fbc6-5879-4e74-b0ae-16f5667cf3fa.png","assetDir":"catalog-reviewed-v597","assetSource":"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT6i3bYfX3ZDbZmP5wY2sTOP_rYIpAqNbytYTS0AMuKmg&s=10","sourceSHA256":"3bee79c423ecbcc3b67c15ec439133743939a9e18d53d02241d8031d9ca222a7","issue":"source-preserving-fringe-repair","status":"reviewed-preview","reviewed595":true});
 function exactReviewed597(p,source){const r=reviewed597;return p?.id==='d5b3fbc6-5879-4e74-b0ae-16f5667cf3fa'&&p.active!==false&&!p.merged_into&&p.image_url===r.source&&source===r.source&&String(p.pack_size||'')===r.pack&&String(p.barcode||'')===r.barcode&&String(p.photo_revision||'')===r.revision&&Boolean(p.image_url_locked)===r.locked?r:null;}
-export function markedRepair(p,source){return exactReviewed597(p,source)||exactReviewedV595(p,source)||exactCollageRepair(p,source)||previousRepair(p,source);}
-export function markedRevision(p,source){return exactReviewed597(p,source)?'597'+String(p.id).replace(/-/g,''):exactReviewedV595(p,source)?'595'+String(p.id).replace(/-/g,''):exactCollageRepair(p,source)?'585'+String(p.id).replace(/-/g,''):previousRevision(p,source);}
+export const reviewed600=Object.freeze({
+  "956cbe3f-bb5f-4a84-b102-226419b89f5a": {
+    "name": "Wilkins Distilled Water 7L",
+    "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT5I5DKf9RdOi1D5Q7GvtqyCH6L0NhyEj_7n_rkHCqNEg&s=10",
+    "pack": "7 liters",
+    "barcode": "4801981164714",
+    "revision": "c1c3988d-f9e2-459d-8dfc-145ff5aa4130",
+    "locked": true,
+    "asset": "956cbe3f-bb5f-4a84-b102-226419b89f5a.png",
+    "assetDir": "catalog-reviewed-v600",
+    "assetSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT5I5DKf9RdOi1D5Q7GvtqyCH6L0NhyEj_7n_rkHCqNEg&s=10",
+    "sourceSHA256": "d08c4adfbaac6806286a04fa9ff289283a67892f7df6ee892af917395234303b",
+    "issue": "source-preserving-edge-repair",
+    "status": "reviewed-preview",
+    "reviewed595": true
+  },
+  "d947916a-1715-413a-b31f-b1df0382ddfe": {
+    "name": "Yakult",
+    "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSVrfoSb92gUiVKebxBcRckLlhx4x8e2vjzyLEdZrDeLA&s=10",
+    "pack": "5 x 80 ml",
+    "barcode": "0054028367911",
+    "revision": "82ef50fb-f6e8-4600-8bbc-bfcf021c340c",
+    "locked": true,
+    "asset": "d947916a-1715-413a-b31f-b1df0382ddfe.png",
+    "assetDir": "catalog-reviewed-v600",
+    "assetSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSVrfoSb92gUiVKebxBcRckLlhx4x8e2vjzyLEdZrDeLA&s=10",
+    "sourceSHA256": "0f8bfe1e495e701f7d65b49e3f9519b8c9b14b8d1925ca0465c88bda4e083b7c",
+    "issue": "source-preserving-edge-repair",
+    "status": "reviewed-preview",
+    "reviewed595": true
+  },
+  "91201219-156b-4019-a059-91c668f8e768": {
+    "name": "SELECTA COFFEE CRUMBLE1.25L",
+    "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQSRiSWOuNl46Sm_13fXBtqHaVFmxn7ooBMFgO4EuOz7Q&s=10",
+    "pack": "25L",
+    "barcode": "4800086035943",
+    "revision": "2362a8c3-9c85-4dcb-aa66-fce76de62246",
+    "locked": true,
+    "asset": "91201219-156b-4019-a059-91c668f8e768.png",
+    "assetDir": "catalog-reviewed-v600",
+    "assetSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQSRiSWOuNl46Sm_13fXBtqHaVFmxn7ooBMFgO4EuOz7Q&s=10",
+    "sourceSHA256": "9ea7ca8178583d48c66935b887ed9d446966abbf7e779e4d719c955393717b9f",
+    "issue": "Recorded 25L conflicts with product name 1.25L; verify size",
+    "status": "source-mismatch",
+    "reviewed595": true
+  },
+  "3c463001-4298-44e7-97f5-ebf827ad2a8a": {
+    "name": "SELECTA DOUBLE DUTCH 1.25L",
+    "source": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcShKjSnlbIurlabKHrOTdlc3AS16YSZABlS8pHA6ak-fQ&s=10",
+    "pack": "1.25L",
+    "barcode": "4800086035967",
+    "revision": "059ba174-d986-4f84-a28c-5a4d7c3ab3af",
+    "locked": true,
+    "asset": "3c463001-4298-44e7-97f5-ebf827ad2a8a.png",
+    "assetDir": "catalog-reviewed-v600",
+    "assetSource": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcShKjSnlbIurlabKHrOTdlc3AS16YSZABlS8pHA6ak-fQ&s=10",
+    "sourceSHA256": "463b26b846c2734aad5a420a69ec7bce1339403edddd982580d22a3622592a01",
+    "issue": "source-preserving-edge-repair",
+    "status": "reviewed-preview",
+    "reviewed595": true
+  },
+  "1e8a7920-984e-4411-a229-9e23d283c454": {
+    "name": "GoodNom Fresh Gata (225mL)",
+    "source": "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/2b737b4bfe484f88a56814e39a8ae926~tplv-aphluv4xwc-resize-webp:800:800.webp?dr=15582&t=555f072d&ps=933b5bde&shp=c940a200&shcp=9b759fb9&idc=my&from=3376456192",
+    "pack": "225mL",
+    "barcode": "4807770500008",
+    "revision": "b4faca2c-6a56-4f9e-b005-da146a1a5fa1",
+    "locked": true,
+    "asset": "1e8a7920-984e-4411-a229-9e23d283c454.png",
+    "assetDir": "catalog-reviewed-v600",
+    "assetSource": "https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/2b737b4bfe484f88a56814e39a8ae926~tplv-aphluv4xwc-resize-webp:800:800.webp?dr=15582&t=555f072d&ps=933b5bde&shp=c940a200&shcp=9b759fb9&idc=my&from=3376456192",
+    "sourceSHA256": "52316157a058fd0d445fd7e7ac6970294a9bd54623cd13684dc345d211dcfbec",
+    "issue": "source-preserving-edge-repair",
+    "status": "reviewed-preview",
+    "reviewed595": true
+  }
+});
+const mismatched600=Object.freeze({"5a1f8e23-3661-435b-9e69-f38b069a019d":{"source":"https://johairahs-bakery-system.vercel.app/catalog-repaired-assets/5a1f8e23-3661-435b-9e69-f38b069a019d-7533ec5bec0e.webp","pack":"150 g","barcode":"0748485800431","revision":"","issue":"Photograph shows three 175 g cans; recorded pack is 150 g."},"ca898f6c-6be9-4601-8fbe-def8df636f00":{"source":"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQEWJkz_joGwsVeZ5Uz4dpACyHtUPqAnH3tKTQAxOCrTg&s=10","pack":"165 g","barcode":"4805358373037","revision":"63a00eb8-e379-41ff-814e-8a7b37251b26","issue":"Photograph shows 430 g; recorded pack is 165 g."}});
+function match600(p,r,source){return Boolean(p&&r&&p.active!==false&&!p.merged_into&&p.image_url===r.source&&source===r.source&&String(p.pack_size||'')===r.pack&&String(p.barcode||'')===r.barcode&&String(p.photo_revision||'')===r.revision);}
+export function photoMismatch600(p,source){const r=mismatched600[p?.id];return match600(p,r,source)?r.issue:'';}
+export function exactReviewed600(p,source){const r=reviewed600[p?.id];return match600(p,r,source)&&Boolean(p.image_url_locked)===r.locked?r:null;}
+export function markedRepair(p,source){return exactReviewed600(p,source)||exactReviewed597(p,source)||exactReviewedV595(p,source)||exactCollageRepair(p,source)||previousRepair(p,source);}
+export function markedRevision(p,source){return exactReviewed600(p,source)?'600'+String(p.id).replace(/-/g,''):exactReviewed597(p,source)?'600'+String(p.id).replace(/-/g,''):exactReviewedV595(p,source)?'595'+String(p.id).replace(/-/g,''):exactCollageRepair(p,source)?'585'+String(p.id).replace(/-/g,''):previousRevision(p,source);}

@@ -1,3 +1,4 @@
+import {prepareWhiteStudioPhoto,compareCatalogCutout,photoBlobAlphaKind} from './catalog-media-v169.mjs?v=59700';
 import {processUploadedProductPhoto} from './photo-pipeline-v579.mjs?v=59700';
 import {barcodeEquivalent, validGtin} from './product-tools.js';
 import {addReferenceEvidence, draftLocalHints, draftMatches, draftQuery, fetchReferenceDetails, proposalValues,
@@ -147,6 +148,18 @@ export function openProductProposal({db,user,catalog,notify,seed,term,opener,off
  let revision=0,previewRevision=0,timer,controller,uploadUrl='',submitting=false;
  refreshDuplicate();
  let matched=null,photoHint='',removedPhoto=false;
+ const referencePreviews=new Map(),referencePending=new Set();
+ const cleanReferencePreview=async src=>{
+  if(!dialog.open||offline()||referencePending.has(src)||referencePreviews.has(src))return;
+  let host;try{host=new URL(src).hostname}catch{return}
+  if(!['media.staluciagrocers.com','store.iloilosupermart.com','cdn.store-assets.com','encrypted-tbn0.gstatic.com','images.openfoodfacts.org','ph-live-01.slatic.net'].includes(host))return;
+  referencePending.add(src);const context={name:String(matched?.product_name||''),solid:true,grouped:/\b(?:bundle|multipack|[2-9]\s*x)\b/i.test(String(matched?.quantity||''))};
+  try{const response=await fetch('/api/image-proxy?url='+encodeURIComponent(src),{signal:AbortSignal.timeout(6000),credentials:'omit'});if(!response.ok||!/^image\//i.test(response.headers.get('content-type')||''))return;
+   const original=await response.blob();if(!original.size||original.size>3800000)return;
+   const cut=await prepareWhiteStudioPhoto(original,context);if(!cut||await photoBlobAlphaKind(cut)!=='transparent'||!(await compareCatalogCutout(original,cut,context)).ok||!dialog.open)return;
+   const url=URL.createObjectURL(cut);referencePreviews.set(src,url);if(!photoPreview.hidden&&photoImg.dataset.originalSource===src)photoImg.src=url;
+  }catch{}finally{referencePending.delete(src)}
+ };
 
  function stopLookup(){
   clearTimeout(timer);controller?.abort();revision++;
@@ -192,7 +205,7 @@ export function openProductProposal({db,user,catalog,notify,seed,term,opener,off
   const show=Boolean(src&&!removedPhoto&&!brokenPhotos.has(src)&&!uploaded.files?.length);
   photoPreview.hidden=!show;
   if(!show){photoImg.removeAttribute('src');refreshHero();return;}
-  if(photoImg.getAttribute('src')!==src)photoImg.src=src;
+  photoImg.dataset.originalSource=src;const shown=referencePreviews.get(src)||src;if(photoImg.getAttribute('src')!==shown)photoImg.src=shown;void cleanReferencePreview(src);
   const link=safeReferenceUrl(matched.image_source_url||matched.source_url);
   if(link)photoSource.href=link;else photoSource.removeAttribute('href');
   photoSource.textContent=matched.image_source||matched.source||'Photo source';
@@ -287,7 +300,8 @@ export function openProductProposal({db,user,catalog,notify,seed,term,opener,off
 
  photoImg.addEventListener('error',()=>{
   const item=matched,version=revision;
-  const brokenPhoto=photoImg.getAttribute('src')||'';
+  const brokenPhoto=photoImg.dataset.originalSource||photoImg.getAttribute('src')||'';
+  if(photoImg.src.startsWith('blob:')&&referencePreviews.has(brokenPhoto)){URL.revokeObjectURL(referencePreviews.get(brokenPhoto));referencePreviews.delete(brokenPhoto);photoImg.src=brokenPhoto;return;}
   if(brokenPhoto)brokenPhotos.add(brokenPhoto);
   updateEvidence();
   if(!item||!brokenPhoto)return;
@@ -401,7 +415,7 @@ export function openProductProposal({db,user,catalog,notify,seed,term,opener,off
  dialog.addEventListener('click',event=>{if(event.target===dialog)close();});
  dialog.addEventListener('cancel',event=>{if(submitting)event.preventDefault();});
  dialog.addEventListener('close',()=>{
-  stopLookup();previewRevision++;if(uploadUrl)URL.revokeObjectURL(uploadUrl);
+  stopLookup();previewRevision++;if(uploadUrl)URL.revokeObjectURL(uploadUrl);for(const url of referencePreviews.values())URL.revokeObjectURL(url);referencePreviews.clear();
   dialog.remove();if(!submitted&&opener?.isConnected)opener.focus({preventScroll:true});
  },{once:true});
  dialog.showModal();
