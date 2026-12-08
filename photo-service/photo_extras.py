@@ -37,3 +37,48 @@ def external_artwork(rgb,alpha):
             a,b,c,d,_=stats[i]
             if a>=x0 and b>=y0 and a+c<=x1 and b+d<=y1:out[labels==i]=0;removed+=1
     return out,removed
+
+def inpaint_detached(rgb,mask,root):
+    """Optional second segmentation aid. Source RGB is never published with invented texture."""
+    import json,subprocess,sys,tempfile
+    from pathlib import Path
+    if not np.any(mask) or np.mean(mask)>.04:return None
+    try:
+        info=json.loads((root/"lama.json").read_text())
+        if not info.get("enabled") or not info.get("outside_mask_unchanged"):return None
+        # Do not use heavyweight inpainting unless the actual cgroup has safe headroom.
+        # A separate process releases all model memory immediately afterward.
+        needed=(float(info["peak_rss_mib"])+80)*1024*1024
+        limit=Path("/sys/fs/cgroup/memory.max");used=Path("/sys/fs/cgroup/memory.current")
+        if limit.is_file() and used.is_file():
+            val=limit.read_text().strip()
+            if val!="max" and int(val)-int(used.read_text())<needed:return None
+        elif os.environ.get("JHB_PUBLIC_HOST")=="1":return None
+        elif os.environ.get("JHB_ENABLE_LAMA")!="1":return None
+        model=root/info["file"]
+        import hashlib
+        with model.open("rb") as f:
+            if hashlib.file_digest(f,"sha256").hexdigest()!=info["sha256"]:return None
+        with tempfile.TemporaryDirectory(prefix="jhb-lama-") as d:
+            source=Path(d)/"input.npz";target=Path(d)/"output.npy"
+            np.savez(source,rgb=rgb,mask=mask.astype(np.uint8))
+            subprocess.run([sys.executable,str(Path(__file__).with_name("lama_runner.py")),str(model),str(source),str(target)],timeout=15,check=True,capture_output=True)
+            out=np.load(target,allow_pickle=False)
+            if out.shape!=rgb.shape or out.dtype!=np.uint8 or not np.array_equal(out[~mask],rgb[~mask]):return None
+            return out
+    except Exception:return None
+
+def studio_reference(rgb,alpha,analysis):
+    """Independent GrabCut trimap for clean studio backgrounds, no geometry-only fill."""
+    if analysis["clutter"]:return None
+    delta=np.max(np.abs(rgb.astype(np.float32)-np.asarray(analysis["background"])),axis=2)
+    # Source color and model agree on seeds; never whiten product interior.
+    mask=np.full(alpha.shape,cv2.GC_PR_BGD,np.uint8)
+    mask[alpha>.20]=cv2.GC_PR_FGD
+    mask[(alpha<.03)&(delta<max(12,analysis["noise"]+8))]=cv2.GC_BGD
+    mask[(alpha>.94)&(delta>24)]=cv2.GC_FGD
+    if np.count_nonzero(mask==cv2.GC_FGD)<50 or np.count_nonzero(mask==cv2.GC_BGD)<50:return None
+    try:
+        cv2.grabCut(cv2.cvtColor(rgb,cv2.COLOR_RGB2BGR),mask,None,np.zeros((1,65),np.float64),np.zeros((1,65),np.float64),2,cv2.GC_INIT_WITH_MASK)
+        return np.where((mask==cv2.GC_FGD)|(mask==cv2.GC_PR_FGD),1.,0.).astype(np.float32)
+    except cv2.error:return None

@@ -1,6 +1,6 @@
 """CPU-only local photo service. No inference API, model download or paid dependency at runtime."""
 import os, io, hashlib, json, time, threading, urllib.request, urllib.parse
-from photo_extras import material, halo_score, external_artwork
+from photo_extras import material, halo_score, external_artwork, inpaint_detached, studio_reference
 from fastapi.middleware.cors import CORSMiddleware
 from pathlib import Path
 import cv2
@@ -137,16 +137,34 @@ def process(raw):
         except (OSError,ValueError,RuntimeError,KeyError):continue
     for name,a in masks.items():
         ref=next((v for k,v in masks.items() if k!=name),None)
-        if meta["pale"]>.32 and ref is None:reason="pale-source-needs-second-model";continue
+        before=a.copy()
         a,removed=external_artwork(rgb,a)
+        removed_mask=(before>.35)&(a<.01)
+        used_lama=False
+        if removed:
+            # Detached graphic reconstruction is a mask aid, not a new product photo.
+            restored=inpaint_detached(rgb,removed_mask,ROOT)
+            if restored is not None:
+                try:
+                    retry=predict(restored,name);retry[removed_mask]=0
+                    stable=(a>.90)
+                    if stable.sum()>50 and np.mean(retry[stable]<.65)<.025:
+                        a=retry;used_lama=True
+                except (OSError,ValueError,RuntimeError):pass
+            if ref is not None:ref=ref.copy();ref[removed_mask]=0
         kind=material(rgb,a)
+        if ref is None and kind=="pale-or-white":
+            ref=studio_reference(rgb,a,meta)
+            if ref is None:reason="pale-source-needs-independent-reference";continue
+        if ref is None and kind=="possibly-translucent":
+            reason="translucent-source-needs-second-model";continue
         ok,reason=qc(rgb,a,meta,ref)
         if not ok:continue
         sensitive=meta["clutter"] or kind in ("pale-or-white","possibly-translucent") or meta["pale"]>.32
         result=decontaminate(rgb,a,meta["background"],sensitive=sensitive)
         if not sensitive and halo_score(result,a,meta["background"])>.45:
             reason="possible-background-halo";continue
-        return crop(result,a),name+("-ocr" if removed else "")
+        return crop(result,a),name+("-ocr" if removed else "")+("-lama-aided" if used_lama else "")
     raise ValueError(reason)
 
 def authorized(request):
@@ -182,7 +200,8 @@ async def product_photo(request:Request):
         return Response(out,media_type="image/png",headers={"X-Photo-Engine":engine,"X-Elapsed-Ms":str(round((time.monotonic()-start)*1000)),"Cache-Control":"no-store"})
     finally:gate.release()
 
+@app.get("/")
 @app.get("/health")
 def health():
-    report=ROOT/"benchmark.json"
-    return {"status":"ok" if (ROOT/"manifest.json").is_file() else "not-ready","provider":"CPUExecutionProvider","model_manifest":(ROOT/"manifest.json").is_file(),"benchmark":json.loads(report.read_text()) if report.is_file() else None,"ocr_enabled":os.environ.get("JHB_OCR","1")=="1","lama_enabled":False}
+    report=ROOT/"benchmark.json";lama=ROOT/"lama.json"
+    return {"status":"ok" if (ROOT/"manifest.json").is_file() else "not-ready","provider":"CPUExecutionProvider","model_manifest":(ROOT/"manifest.json").is_file(),"benchmark":json.loads(report.read_text()) if report.is_file() else None,"ocr_enabled":os.environ.get("JHB_OCR","1")=="1","lama":json.loads(lama.read_text()) if lama.is_file() else None}

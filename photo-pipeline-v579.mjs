@@ -1,4 +1,4 @@
-// V579: local-only upload and catalog pipeline. Original bytes are never edited.
+// Local-first upload and catalog pipeline with optional authenticated CPU fallback. Original bytes are never edited.
 import {packagingContext} from './catalog-subject-v574.mjs?v=57400';
 import {prepareProtectedCatalogPhoto,prepareCatalogSubject,compareCatalogCutout,inspectCatalogCandidate,photoBlobAlphaKind,validCutoutBlob} from './catalog-media-v169.mjs?v=57900';
 import {repairCatalogNeural} from './advanced-ai-ui-v205.mjs?v=57400';
@@ -8,7 +8,7 @@ export function configurePhotoCPU(auth){cpuAuth=auth;}
 async function cpuCandidate(blob,current){
  if(!cpuAuth||!current()||!navigator.onLine||navigator.connection?.saveData||Date.now()<cpuRetryAt)return null;
  try{const auth=await cpuAuth();if(!auth?.token||!auth?.key||!current())return null;
- const r=await fetch('https://johairahs-photo-cpu.onrender.com/v1/product-photo',{method:'POST',body:blob,headers:{'Content-Type':blob.type,'Authorization':'Bearer '+auth.token,'X-Supabase-Key':auth.key},signal:AbortSignal.timeout(18000),cache:'no-store',credentials:'omit'});
+ const r=await fetch('https://johairahs-photo-cpu.onrender.com/v1/product-photo',{method:'POST',body:blob,headers:{'Content-Type':blob.type,'Authorization':'Bearer '+auth.token,'X-Supabase-Key':auth.key},signal:AbortSignal.timeout(35000),cache:'no-store',credentials:'omit'});
  if(!r.ok){if(r.status!==422)cpuRetryAt=Date.now()+120000;return null;}
  if(r.headers.get('content-type')?.split(';')[0]!=='image/png')return null;
  const output=await r.blob();return output.size<=3800000?output:null;

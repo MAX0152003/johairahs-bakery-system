@@ -55,3 +55,29 @@ except Exception as e:report["quantization_error"]=str(e)[:240]
 report["selected"]=selected.name
 (root/"manifest.json").write_text(json.dumps({"u2netp":{"file":selected.name,"sha256":digest(selected),"license":"Apache-2.0","size":320,"output":"minmax"}},indent=2))
 (root/"benchmark.json").write_text(json.dumps(report,indent=2));print(json.dumps(report),flush=True)
+
+# Install the 62 MB weight-only INT8 LaMa export by exact revision and LFS hash.
+# Keep deployment available even if the optional model or smoke benchmark fails.
+import subprocess,sys
+lama={"enabled":False,"installed":False,"scope":"detached external labels only"}
+try:
+    rev="0985db06d44780af925c1d81857a3ef5f025bedd";repo="g-ronimo/lama";name="lama_512_int8.onnx"
+    with urllib.request.urlopen("https://huggingface.co/api/models/"+repo+"/revision/"+rev+"?blobs=true",timeout=25) as response:meta=json.load(response)
+    if meta.get("cardData",{}).get("license")!="apache-2.0" and "license:apache-2.0" not in meta.get("tags",[]):raise ValueError("LaMa checkpoint license unverified")
+    item=next(x for x in meta["siblings"] if x["rfilename"]==name)
+    checksum=item["lfs"]["sha256"];size=int(item["size"])
+    if not 10000000<size<90000000 or len(checksum)!=64:raise ValueError("Unexpected LaMa checkpoint metadata")
+    model=root/name
+    if not model.exists() or digest(model)!=checksum:
+        with urllib.request.urlopen("https://huggingface.co/"+repo+"/resolve/"+rev+"/"+name,timeout=60) as response:blob=response.read(90000001)
+        if len(blob)!=size or hashlib.sha256(blob).hexdigest()!=checksum:raise ValueError("LaMa checkpoint checksum mismatch")
+        model.write_bytes(blob)
+    lama.update(installed=True,file=name,sha256=checksum,license="Apache-2.0",bytes=size)
+    result=subprocess.run([sys.executable,str(Path(__file__).with_name("lama_runner.py")),"--benchmark",str(model)],capture_output=True,text=True,timeout=90,check=True)
+    lama.update(json.loads(result.stdout.strip().splitlines()[-1]))
+    # Model is available for local CPU hosts, but runtime checks real memory headroom.
+    lama["enabled"]=True
+except Exception as e:lama["error"]=str(e)[:240]
+(root/"lama.json").write_text(json.dumps(lama,indent=2));print("LaMa: "+json.dumps(lama),flush=True)
+
+subprocess.run([sys.executable,str(Path(__file__).with_name("test_photo_extras.py"))],check=True,timeout=20)
