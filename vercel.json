@@ -1,3 +1,9 @@
 {
-  "outputDirectory": "public"
+  "outputDirectory": "public",
+  "functions": {
+    "api/photo-repair.py": {
+      "maxDuration": 60,
+      "includeFiles": "photo-service/**"
+    }
+  }
 }
