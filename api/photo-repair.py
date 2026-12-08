@@ -22,6 +22,20 @@ _test_results={}
 
 MAX_INPUT = 4_000_000
 MAX_OUTPUT = 3_800_000
+V600_SOURCES={"wilkins":"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT5I5DKf9RdOi1D5Q7GvtqyCH6L0NhyEj_7n_rkHCqNEg&s=10","yakult":"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSVrfoSb92gUiVKebxBcRckLlhx4x8e2vjzyLEdZrDeLA&s=10","coffee":"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQSRiSWOuNl46Sm_13fXBtqHaVFmxn7ooBMFgO4EuOz7Q&s=10","double":"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcShKjSnlbIurlabKHrOTdlc3AS16YSZABlS8pHA6ak-fQ&s=10","gata":"https://p16-oec-sg.ibyteimg.com/tos-alisg-i-aphluv4xwc-sg/2b737b4bfe484f88a56814e39a8ae926~tplv-aphluv4xwc-resize-webp:800:800.webp?dr=15582&t=555f072d&ps=933b5bde&shp=c940a200&shcp=9b759fb9&idc=my&from=3376456192"}
+def inspect600(key):
+    import io,base64
+    from PIL import Image,ImageOps
+    class NoRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self,*args,**kw):return None
+    req=urllib.request.Request(V600_SOURCES[key],headers={"User-Agent":"Mozilla/5.0","Accept":"image/*"})
+    with urllib.request.build_opener(NoRedirect).open(req,timeout=10) as r:raw=r.read(3800001)
+    if len(raw)>3800000:raise ValueError("source too large")
+    with Image.open(io.BytesIO(raw)) as im:
+        if im.width*im.height>20000000:raise ValueError("large image")
+        im=ImageOps.exif_transpose(im).convert("RGB");im.thumbnail((600,600))
+        b=io.BytesIO();im.save(b,format="JPEG",quality=90)
+        return {"w":im.width,"h":im.height,"sha":hashlib.sha256(raw).hexdigest(),"jpeg":base64.b64encode(b.getvalue()).decode()}
 class handler(BaseHTTPRequestHandler):
     def respond(self, status, data, mime="application/json", engine=None):
         self.send_response(status)
@@ -38,6 +52,13 @@ class handler(BaseHTTPRequestHandler):
         self.respond(status, json.dumps({"status":"retain-original", "reason":reason}).encode())
 
     def do_GET(self):
+        key=parse_qs(urlsplit(self.path).query).get("inspect600",[""])[0]
+        if key:
+            if os.environ.get("VERCEL_ENV")!="preview" or key not in V600_SOURCES:return self.error(404,"not-found")
+            if not base.gate.acquire(blocking=False):return self.error(429,"processor-busy")
+            try:return self.respond(200,json.dumps(inspect600(key)).encode())
+            except Exception as e:return self.respond(200,json.dumps({"error":str(e)[:160]}).encode())
+            finally:base.gate.release()
         name=parse_qs(urlsplit(self.path).query).get("selftest",[""])[0]
         if name:
             # Fixed synthetic inputs, preview only; no image or URL supplied by callers.
