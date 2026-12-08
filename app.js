@@ -1,5 +1,5 @@
-import {markedRepair,markedRevision} from './owner-photo-review-v580.mjs?v=58200';
-import {processUploadedProductPhoto,configurePhotoCPU} from './photo-pipeline-v579.mjs?v=58200';
+import {markedRepair,markedRevision} from './owner-photo-review-v580.mjs?v=58300';
+import {processUploadedProductPhoto,configurePhotoCPU} from './photo-pipeline-v579.mjs?v=58300';
 import {packagingContext} from './catalog-subject-v574.mjs?v=57400';
 import {restoreCloudPreview,saveCloudPreview} from './photo-cloud-backup.mjs';
 import {photoDB,photoKey,photoLocalUrl,localPhotoRouteAvailable,repairDue,failedPhotoRecord,catalogSignature,canPatchCatalogProduct,readLocalPreview} from './photo-lifecycle.mjs?v=57500';
@@ -42,7 +42,7 @@ import {listGCashDrafts} from './offline-gcash-v134.mjs';
 import {uiIcon} from './ui-icons-v182.mjs';
 import {requiresOriginalPhoto,isImmutableCatalogAsset} from './cutout-integrity-v170.mjs?v=56200';
 import {openProductOrbit,mountVirtualCatalog,virtualChunks,bindStockFilter,bindManagementFilters,configureLegacyAssets,warmLegacyAssets} from './product-studio-v363.mjs?v=45003';
-import {imageHealth,validCutoutBlob,railProducts,bindCatalogRails,clearRailPositions,prepareStudioCutout,photoAlphaKind,photoBlobAlphaKind,sensitivePhotoName,summarizeCatalogImageAudit,prepareProtectedCatalogPhoto,prepareCatalogSubject,prepareMarkedCatalogSubject,compareCatalogCutout,recoverStudioCatalogPhoto,protectedPhotoReport,recordedPackConflict,cropCatalogRegion,inspectCatalogCandidate,catalogGeminiPass} from './catalog-media-v169.mjs?v=58200';
+import {imageHealth,validCutoutBlob,railProducts,bindCatalogRails,clearRailPositions,prepareStudioCutout,photoAlphaKind,photoBlobAlphaKind,sensitivePhotoName,summarizeCatalogImageAudit,prepareProtectedCatalogPhoto,prepareCatalogSubject,prepareMarkedCatalogSubject,compareCatalogCutout,recoverStudioCatalogPhoto,protectedPhotoReport,recordedPackConflict,cropCatalogRegion,inspectCatalogCandidate,catalogGeminiPass} from './catalog-media-v169.mjs?v=58300';
 import {catalogSearchScore,stockInsights} from './business-intelligence-v168.mjs';
 import {gcashOverviewMarkup,mountGCashOverview} from './gcash-overview-v106.mjs?v=150';
 import {workspaceFor,pagesFor,homeFor,operationCounts} from './workspace-v104.mjs?v=105';
@@ -62,7 +62,7 @@ import {readinessCounts,catalogHealth,batchPlan,withAccountLock,keepPendingSales
 import {resolveProductPhoto,locallySavedPhoto,googleImageVerificationUrl} from './product-photo-recovery-v70.mjs';
 import {assessProductImage,photoQualityScore,approvedFactsImage,auditFactsImage,factsImage} from './product-photo-quality-v68.mjs?v=45002';
 import {captureProductFrame, photoQuality, readBarcodeFromPhoto, readProductLabel, parseProductLabel, scanQualitySampler,warmOfflineBarcodeReader} from './scan-assist.js?v=45003';
-import {openProductProposal} from './staff-product-drafts.js?v=58200';
+import {openProductProposal} from './staff-product-drafts.js?v=58300';
 import {saveEstimateDraft,listEstimateDrafts,syncEstimateDrafts} from './offline-estimates-v129.mjs';
 import {saveStockCount,listStockCounts,removeStockCount,syncStockCounts} from './stock-reconciliation-v130.mjs';
 import {bakeryJournalMarkup,bindBakeryJournal,syncBakeryRecords} from './bakery-journal-v132.mjs';

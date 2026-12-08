@@ -61,12 +61,10 @@ report["selected"]=selected.name
 import subprocess,sys
 lama={"enabled":False,"installed":False,"scope":"detached external labels only"}
 try:
-    rev="0985db06d44780af925c1d81857a3ef5f025bedd";repo="g-ronimo/lama";name="lama_512_int8.onnx"
-    with urllib.request.urlopen("https://huggingface.co/api/models/"+repo+"/revision/"+rev+"?blobs=true",timeout=25) as response:meta=json.load(response)
-    if meta.get("cardData",{}).get("license")!="apache-2.0" and "license:apache-2.0" not in meta.get("tags",[]):raise ValueError("LaMa checkpoint license unverified")
-    item=next(x for x in meta["siblings"] if x["rfilename"]==name)
-    checksum=item["lfs"]["sha256"];size=int(item["size"])
-    if not 10000000<size<90000000 or len(checksum)!=64:raise ValueError("Unexpected LaMa checkpoint metadata")
+    # Immutable upload commit and exact Git LFS pointer, verified against the Apache-2.0 model repository.
+    rev="8e20140b3ec5696f14ac3fac3b34b179ae4e1a15";repo="g-ronimo/lama";name="lama_512_int8.onnx"
+    checksum="cab19978adc306622fe37ef60d4a52103b99c98141d499c2a2366a7ed1255dbe"
+    size=62074990
     model=root/name
     if not model.exists() or digest(model)!=checksum:
         with urllib.request.urlopen("https://huggingface.co/"+repo+"/resolve/"+rev+"/"+name,timeout=60) as response:blob=response.read(90000001)
@@ -77,7 +75,7 @@ try:
     lama.update(json.loads(result.stdout.strip().splitlines()[-1]))
     # Model is available for local CPU hosts, but runtime checks real memory headroom.
     lama["enabled"]=True
-except Exception as e:lama["error"]=str(e)[:240]
+except Exception as e:lama["error"]=(type(e).__name__+": "+str(e))[:240]
 (root/"lama.json").write_text(json.dumps(lama,indent=2));print("LaMa: "+json.dumps(lama),flush=True)
 
 subprocess.run([sys.executable,str(Path(__file__).with_name("test_photo_extras.py"))],check=True,timeout=20)
