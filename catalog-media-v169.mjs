@@ -1,3 +1,4 @@
+import {sourceCutoutQA,studioRescue} from './catalog-publication-v575.mjs?v=57500';
 import {studioSubject} from './catalog-subject-v574.mjs?v=57400';
 import {checkedCatalogPixels,catalogDisplayPixels} from './product-tools.js?v=380';
 import {inspectCutout} from './cutout-integrity-v170.mjs';
@@ -243,6 +244,23 @@ function legacyAlphaCandidate(original,w,h,options){
  return null;
 }
 
+
+
+const sourceQAImages=new WeakMap();
+async function qaPixels(blob,max=440){
+ let im,c;try{im=await createImageBitmap(blob);const scale=Math.min(1,max/Math.max(im.width,im.height)),w=Math.max(1,Math.round(im.width*scale)),h=Math.max(1,Math.round(im.height*scale));c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(im,0,0,w,h);return {p:ctx.getImageData(0,0,w,h).data,w,h};}finally{im?.close?.();if(c)c.width=c.height=1;}
+}
+async function qaSource(blob,context){
+ let entry=sourceQAImages.get(blob);if(!entry){entry=qaPixels(blob);sourceQAImages.set(blob,entry);}
+ const s=await entry;return {...s,subject:studioSubject(s.p,s.w,s.h,context)};
+}
+export async function compareCatalogCutout(original,candidate,context={}){
+ if(!original||!candidate)return {ok:false,reason:'missing-source-or-result'};
+ try{const s=await qaSource(original,context),d=await qaPixels(candidate);return sourceCutoutQA(s.p,s.w,s.h,d.p,d.w,d.h,context,s.subject);}catch{return {ok:false,reason:'source-comparison-unavailable'};}
+}
+export async function recoverStudioCatalogPhoto(original,context={}){
+ let c;try{const s=await qaPixels(original,800),subject=studioSubject(s.p,s.w,s.h,context),r=studioRescue(s.p,s.w,s.h,subject,context);if(!r)return null;c=document.createElement('canvas');c.width=r.width;c.height=r.height;c.getContext('2d').putImageData(new ImageData(r.pixels,r.width,r.height),0,0);const blob=await new Promise(ok=>c.toBlob(ok,'image/png'));return blob&&(await compareCatalogCutout(original,blob,context)).ok?blob:null;}catch{return null}finally{if(c)c.width=c.height=1;}
+}
 
 export async function prepareCatalogSubject(blob,context={}){
  let im,c;try{im=await createImageBitmap(blob);const s=Math.min(1,960/Math.max(im.width,im.height)),w=Math.round(im.width*s),h=Math.round(im.height*s);c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(im,0,0,w,h);const p=ctx.getImageData(0,0,w,h).data;

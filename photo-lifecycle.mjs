@@ -1,7 +1,7 @@
 // Stable storage schema: application releases never change these names.
 const DB='johairah-photo-integrity',VERSION=1,MAX_FAILURES=3;
-export const PHOTO_CACHE='johairahs-verified-product-cutouts-v566';
-export const PHOTO_PATH='/__integrity_product_cutout_v566__/';
+export const PHOTO_CACHE='johairahs-verified-product-cutouts-v575';
+export const PHOTO_PATH='/__integrity_product_cutout_v575__/';
 export function photoKey(account,source){return JSON.stringify([String(account||''),String(source||'')])}
 export function photoLocalUrl(source,origin=globalThis.location?.origin){return origin+PHOTO_PATH+encodeURIComponent(source)}
 export function repairDue(record,now=Date.now()){return !record||record.status==='pending'||(record.status==='failed'&&record.attempts<MAX_FAILURES&&record.nextAttempt<=now)}
@@ -32,4 +32,4 @@ export async function localPhotoRouteAvailable(controller=globalThis.navigator?.
  if(!controller||typeof MessageChannel==='undefined')return false;
  return new Promise(ok=>{const c=new MessageChannel();let settled=false;const finish=v=>{if(settled)return;settled=true;clearTimeout(timer);c.port1.close();ok(v)};const timer=setTimeout(()=>finish(false),220);c.port1.onmessage=e=>finish(e.data?.photoLocalRoute===true);try{controller.postMessage({type:'JHB_PHOTO_ROUTE_CAPABILITY'},[c.port2])}catch{finish(false)}});
 }
-export async function readLocalPreview(cache,source,origin=globalThis.location?.origin){const response=await cache.match(photoLocalUrl(source,origin));if(!response||response.headers.get('X-JHB-Photo-Integrity')!=='v566-source-preserved'||response.headers.get('content-type')!=='image/png')return null;return response}
+export async function readLocalPreview(cache,source,origin=globalThis.location?.origin){const response=await cache.match(photoLocalUrl(source,origin));if(!response||response.headers.get('X-JHB-Photo-Integrity')!=='v575-source-compared'||response.headers.get('content-type')!=='image/png')return null;return response}
