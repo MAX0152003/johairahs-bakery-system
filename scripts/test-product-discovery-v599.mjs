@@ -23,3 +23,12 @@ const api=require('../api/public-search.js');
 assert.equal(api._test.canonicalSearch('sardinas 155g'),'sardines 155g');
 assert.equal((await api._test.collectBarcodeProducts('3017620422004')).evidence_status,'invalid_gtin_checksum');
 console.log('V599 discovery: universal facts mapping, Wikidata exact identity, invalid GTIN rejection, UPC/EAN normalization, conflict protection and Filipino aliases passed');
+
+// Offline evidence must not silently lose a source-conflict flag or expose old prices.
+const {rememberPublicResults,offlinePublicResults}=await import('../offline-evidence-v68.mjs');
+const mem=new Map();globalThis.localStorage={getItem:k=>mem.get(k)||null,setItem:(k,v)=>mem.set(k,v)};
+const uid='11111111-2222-3333-4444-555555555555';
+rememberPublicResults(code,uid,{products:d.markReview([row,{...row,quantity:'750 g'}])});
+const saved=offlinePublicResults(code,uid).products;
+assert.equal(saved.length,2);assert.ok(saved.every(r=>r.identity_conflict&&r.public_price===null));
+console.log('V599 offline conflict preservation passed');

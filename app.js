@@ -54,8 +54,8 @@ import {basePhotoUrl,photoRevision,revisedPhotoUrl as originalRevisedPhotoUrl,ap
 import {validGtin, barcodeEquivalent, canonicalPack, verifyCandidate, prepareProductPhoto, prepareOnlineCatalogPhoto, catalogRepairProfile} from './product-tools.js?v=380';
 import {CATEGORY_ORDER,categoryOf,groupCatalog,suggestCategory,bestCatalogDisplay} from './catalog-tools.js?v=168';
 import {cropAvatar} from './avatar-crop.js';
-import {addReferenceEvidence, extractPack, fetchReferenceDetails, referencePrice, referencePriceDate, resolveImageLink, safeReferenceUrl, safeRetailProductImage, searchPublicProducts,cachedPublicResults} from './product-assist.js?v=89';
-import {precacheProductImages} from './offline-evidence-v68.mjs?v=55001';
+import {addReferenceEvidence, extractPack, fetchReferenceDetails, referencePrice, referencePriceDate, resolveImageLink, safeReferenceUrl, safeRetailProductImage, searchPublicProducts,cachedPublicResults} from './product-assist.js?v=59900';
+import {precacheProductImages} from './offline-evidence-v68.mjs?v=59900';
 import {saveCatalogSnapshot,readCatalogSnapshot,removeCatalogSnapshot,chooseCatalogSnapshot,prepareLocalEngines} from './offline-catalog-v134.mjs';
 import {queueReceipt,readReceipts,deleteReceipt,ownerSnapshot,offlineStock,allowedOfflinePage,markReceiptError,saveReceiptOcr} from './offline-store-v127.mjs?v=52200';
 import {readinessCounts,catalogHealth,batchPlan,withAccountLock,keepPendingSales} from './operations-reliability-v128.mjs?v=131';

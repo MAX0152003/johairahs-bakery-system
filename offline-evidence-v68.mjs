@@ -25,8 +25,10 @@ const publicRow=r=>({
  source:String(r.source||'').slice(0,60),source_url:String(r.source_url||'').slice(0,700),
  image_url:String(r.image_url||'').slice(0,700),image_front_small_url:String(r.image_front_small_url||'').slice(0,700),
  image_source:String(r.image_source||'').slice(0,60),image_source_url:String(r.image_source_url||'').slice(0,700),
- public_price:safePrice(r.public_price),
- price_references:Array.isArray(r.price_references)?r.price_references.slice(0,6).map(safePrice).filter(Boolean):[],
+ identity_only:r.identity_only===true,identity_conflict:r.identity_conflict===true,
+ match_basis:String(r.match_basis||'').slice(0,48),match_confidence:String(r.match_confidence||'').slice(0,180),
+ public_price:r.identity_only||r.identity_conflict?null:safePrice(r.public_price),
+ price_references:!r.identity_only&&!r.identity_conflict&&Array.isArray(r.price_references)?r.price_references.slice(0,6).map(safePrice).filter(Boolean):[],
  retrieved_at:r.retrieved_at||'',
  photo_candidates:Array.isArray(r.photo_candidates)?r.photo_candidates.slice(0,4).map(p=>({
   image_url:String(p.image_url||'').slice(0,700),image_source:String(p.image_source||'').slice(0,60),
@@ -44,7 +46,7 @@ function records(id){
 const titleWords=value=>new Set(clean(value).replace(/[^a-z0-9]+/g,' ').split(' ').filter(x=>x.length>=2));
 const looksLike=(row,q)=>{
  const term=clean(q),code=String(row.code||'');
- if(/^\d{8,14}$/.test(term))return code===term||code.padStart(14,'0')===term.padStart(14,'0');
+ if(/^\d{8,14}$/.test(term))return code===term||code.length!==8&&term.length!==8&&/^\d{12,14}$/.test(code)&&/^\d{12,14}$/.test(term)&&code.padStart(14,'0')===term.padStart(14,'0');
  const words=titleWords(term),name=titleWords([row.brands,row.product_name,row.quantity].join(' '));
  return words.size>0&&[...words].every(w=>name.has(w)||[...name].some(x=>x.startsWith(w)&&w.length>=4));
 };
@@ -52,6 +54,12 @@ export function offlinePublicResults(query,id){
  if(!safeAccount(id))return {products:[],sources:[],source_status:'offline_saved',offline:true};
  const term=clean(query),entries=records(id).sort((a,b)=>b.at-a.at);
  const selected=new Map();
+ // A conflict recorded in the latest exact scan takes precedence over older
+ // apparently complete cached results for the same barcode.
+ const latest=entries.find(x=>x.query===term);
+ if(latest?.products?.some(r=>r.identity_conflict||r.identity_only)){
+  return {products:latest.products.filter(r=>looksLike(r,term)).map(r=>({...r,offline_reference:true})),sources:[{name:'Saved public references',status:'offline'}],source_status:'offline_saved',offline:true,cached_at:latest.at,note:'Saved identity evidence · check the original package.'};
+ }
  // Exact cached query first; broader cached related products only after that.
  for(const record of entries.sort((a,b)=>Number(b.query===term)-Number(a.query===term)||b.at-a.at))
   for(const row of record.products||[]){

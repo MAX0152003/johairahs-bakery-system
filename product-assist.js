@@ -1,6 +1,6 @@
 import {barcodeEquivalent, canonicalPack, validGtin} from './product-tools.js';
 import {suggestCategory} from './catalog-tools.js';
-import {offlinePublicResults,rememberPublicResults} from './offline-evidence-v68.mjs';
+import {offlinePublicResults,rememberPublicResults} from './offline-evidence-v68.mjs?v=59900';
 
 const searchCache = new Map();
 const evidenceCache = new Map();
