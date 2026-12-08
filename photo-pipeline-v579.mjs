@@ -14,7 +14,7 @@ async function cpuCandidate(blob,current,{manual=false,stage=()=>{},advanced=fal
  const r=await fetch(endpoint,{method:'POST',body:blob,headers:{'Content-Type':blob.type,'Authorization':'Bearer '+auth.token,'X-Supabase-Key':auth.key},signal:AbortSignal.timeout(advanced?80000:35000),cache:'no-store',credentials:'omit'});
  if(!r.ok){if(r.status!==422)cpuRetryAt.set(endpoint,Date.now()+120000);stage(r.status===422?'CPU candidate rejected — trying alternate':'CPU unavailable — local fallback');return null;}
  if(r.headers.get('content-type')?.split(';')[0]!=='image/png')return null;
- const output=await r.blob();return output.size<=3800000?output:null;
+ const output=await r.blob();return output.size<=3800000?{blob:output,engine:r.headers.get('X-Photo-Engine')||''}:null;
  }catch{cpuRetryAt.set(endpoint,Date.now()+120000);stage('CPU timed out — local fallback');return null;}
 }
 export function analyzePixels(p,w,h){
@@ -63,13 +63,13 @@ async function pipeline(original,product,current,{manual=false,stage=()=>{},iden
  const cpu={label:'Vercel CPU analyzer · background removal',run:async()=>{
   let input=original;if(original.type==='image/avif'){const {p,w,h}=await pixels(original,1200),c=document.createElement('canvas');try{c.width=w;c.height=h;c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(p),w,h),0,0);input=await new Promise(ok=>c.toBlob(ok,'image/png'));}finally{c.width=c.height=1;}}
   const candidate=input&&input.size<=5242880?await cpuCandidate(input,current,{manual,stage}):null;
-  return await accept(candidate,true)?{blob:accepted,reason:'self-hosted-cpu-checked'}:null;
+  return await accept(candidate?.blob,true)?{blob:accepted,reason:'self-hosted-cpu-checked'}:null;
  }};
  const advanced={label:'Detached label OCR / LaMa mask repair',run:async()=>{
   // Expensive reconstruction is attempted only for manual repair of ordinary solid packs.
   if(!manual||analysis.clutter||context.pale||!context.solid||context.grouped||original.type==='image/avif')return null;
   const candidate=await cpuCandidate(original,current,{manual,stage,advanced:true});
-  return await accept(candidate,true)?{blob:accepted,reason:'ppocr-lama-candidate-checked'}:null;
+  return await accept(candidate?.blob,true)?{blob:accepted,reason:candidate.engine==='ppocr-lama-u2netp-checked'?'ppocr-lama-candidate-checked':'ppocr-candidate-checked'}:null;
  }};
  const local={label:'Local OpenCV-style source repair',run:async()=>{if(analysis.clutter)return null;const b=await prepareProtectedCatalogPhoto(original,{sensitive:context.pale,allowArtwork:true,productName:context.name,packGroup:context.grouped});return await accept(b)?{blob:accepted,reason:'studio-source-checked'}:null;}};
  const neural={label:'U²-Net / OpenCV / BiRefNet fallback',run:async()=>{const subject=await prepareCatalogSubject(original,context);const r=await repairCatalogNeural(subject||original,identity||('upload-v584-'+(product.id||product.name||'')+'-'+original.size+'-'+(original.lastModified||0)),current,{solid:context.solid&&!context.grouped,context,accept});return r&&accepted?{blob:accepted,reason:r.engine}:null;}};
