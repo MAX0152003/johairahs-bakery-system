@@ -3,7 +3,8 @@
   "functions": {
     "api/photo-repair.py": {
       "maxDuration": 60,
-      "includeFiles": "photo-service/**"
+      "includeFiles": "photo-service/{main.py,photo_extras.py,lama_runner.py}",
+      "excludeFiles": "{public/**,node_modules/**,catalog-repaired-assets/**,catalog-verified-v566/**,catalog-owner-repair-v580/**,catalog-collage-v585/**,tests/**,docs/**,scripts/**,supabase/**,data/**,photo-service/models/**,photo-service/test_*.py,photo-service/install_models.py,*.js,*.mjs,*.css,*.html,*.png,*.svg,*.webp,*.jpg}"
     }
   }
 }
