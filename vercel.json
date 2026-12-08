@@ -3,7 +3,7 @@
   "functions": {
     "api/photo-repair.py": {
       "maxDuration": 60,
-      "includeFiles": "photo-service/{main.py,photo_extras.py,lama_runner.py}",
+      "includeFiles": "photo-service/vercel_light.py",
       "excludeFiles": "{public/**,node_modules/**,catalog-*/**,tests/**,docs/**,scripts/**,supabase/**,data/**,photo-service/models/**,*.js,*.mjs,*.css,*.html,*.png,*.svg,*.webp,*.jpg}"
     }
   }
