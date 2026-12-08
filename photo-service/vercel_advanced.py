@@ -110,7 +110,7 @@ def detached_banner(rgb,a,reader=recognize):
     Y0=max(0,int(y0*h/sh)-2);Y1=min(h,int(np.ceil(y1*h/sh))+2)
     text,score=reader(rgb[Y0:Y1,X0:X1])
     # No generic "sale"/"promo" alone: retailer watermark or explicit currency + price.
-    if score<.93 or not re.search(r"\b(?:sukigrocer|retailer|www\.[a-z0-9]+|shop now)\b|(?:PHP|₱|P\s*)\s*\d{1,4}(?:\.\d{2})?",text,re.I):return None
+    if score<.93 or not re.search(r"\b(?:sukigrocer|retailer|www\.[a-z0-9]+|shop now)\b|(?:PHP|₱)\s*\d{1,4}(?:\.\d{2})?",text,re.I):return None
     mask=np.zeros((h,w),bool);mask[Y0:Y1,X0:X1]=True
     if mask.mean()>.04:return None
     return mask
@@ -151,7 +151,15 @@ def process(raw):
     core=(a>.90)&~mask
     if core.sum()<100:raise ValueError("No stable subject")
     # Inpaint only an analysis copy. Never publish generated RGB.
-    restored=reconstruct(rgb,mask);retry=segment(restored);retry[mask]=0
+    # OCR-confirmed removal can still be evaluated when LaMa is unavailable.
+    # Reconstructed pixels never enter the returned candidate.
+    used_lama=False
+    retry=a.copy()
+    if memory_ok():
+        try:
+            restored=reconstruct(rgb,mask);retry=segment(restored);used_lama=True
+        except Exception:retry=a.copy()
+    retry[mask]=0
     if np.mean(retry[core]<.65)>.015:raise ValueError("Product detail changed")
     # Do not accept expansion outside initial segmentation.
     if np.mean((retry>.5)&(a<.15))>.002:raise ValueError("Unexpected mask expansion")
@@ -168,7 +176,7 @@ def process(raw):
     rgba=np.dstack([rgb,np.rint(alpha*255).astype(np.uint8)]);cut=rgba[t:b,l:r].copy();cut[cut[:,:,3]==0,:3]=0
     canvas=Image.new("RGBA",(r-l+2*pad,b-t+2*pad));canvas.paste(Image.fromarray(cut),(pad,pad))
     out=io.BytesIO();canvas.save(out,format="PNG",compress_level=5)
-    return out.getvalue(),"ppocr-lama-u2netp-checked"
+    return out.getvalue(),("ppocr-lama-u2netp-checked" if used_lama else "ppocr-u2netp-checked")
 
 def selftest(name):
     start=time.monotonic()
