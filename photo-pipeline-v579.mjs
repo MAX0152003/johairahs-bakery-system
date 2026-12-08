@@ -3,18 +3,19 @@ import {packagingContext} from './catalog-subject-v574.mjs?v=57400';
 import {prepareProtectedCatalogPhoto,prepareCatalogSubject,compareCatalogCutout,inspectCatalogCandidate,photoBlobAlphaKind,validCutoutBlob} from './catalog-media-v169.mjs?v=58400';
 import {repairCatalogNeural} from './advanced-ai-ui-v205.mjs?v=57400';
 const clamp=(n,l=0,h=255)=>Math.max(l,Math.min(h,n));
-let cpuAuth=null,cpuRetryAt=0;
+let cpuAuth=null;const cpuRetryAt=new Map();
 export function configurePhotoCPU(auth){cpuAuth=auth;}
-export function resetPhotoCPUBackoff(){cpuRetryAt=0;}
-async function cpuCandidate(blob,current,{manual=false,stage=()=>{}}={}){
+export function resetPhotoCPUBackoff(){cpuRetryAt.clear();}
+async function cpuCandidate(blob,current,{manual=false,stage=()=>{},advanced=false}={}){
+ const endpoint=advanced?'/api/photo-advanced':'/api/photo-repair';
  if(blob.size>4000000){stage('CPU upload exceeds size limit — local fallback');return null;}
- if(!cpuAuth||!current()||!navigator.onLine||(!manual&&navigator.connection?.saveData)||Date.now()<cpuRetryAt){stage('CPU unavailable — local fallback');return null;}
+ if(!cpuAuth||!current()||!navigator.onLine||(!manual&&navigator.connection?.saveData)||Date.now()<(cpuRetryAt.get(endpoint)||0)){stage('CPU unavailable — local fallback');return null;}
  try{const auth=await cpuAuth();if(!auth?.token||!auth?.key||!current())return null;
- const r=await fetch('/api/photo-repair',{method:'POST',body:blob,headers:{'Content-Type':blob.type,'Authorization':'Bearer '+auth.token,'X-Supabase-Key':auth.key},signal:AbortSignal.timeout(55000),cache:'no-store',credentials:'omit'});
- if(!r.ok){if(r.status!==422)cpuRetryAt=Date.now()+120000;stage(r.status===422?'CPU candidate rejected — trying alternate':'CPU unavailable — local fallback');return null;}
+ const r=await fetch(endpoint,{method:'POST',body:blob,headers:{'Content-Type':blob.type,'Authorization':'Bearer '+auth.token,'X-Supabase-Key':auth.key},signal:AbortSignal.timeout(advanced?80000:35000),cache:'no-store',credentials:'omit'});
+ if(!r.ok){if(r.status!==422)cpuRetryAt.set(endpoint,Date.now()+120000);stage(r.status===422?'CPU candidate rejected — trying alternate':'CPU unavailable — local fallback');return null;}
  if(r.headers.get('content-type')?.split(';')[0]!=='image/png')return null;
  const output=await r.blob();return output.size<=3800000?output:null;
- }catch{cpuRetryAt=Date.now()+120000;stage('CPU timed out — local fallback');return null;}
+ }catch{cpuRetryAt.set(endpoint,Date.now()+120000);stage('CPU timed out — local fallback');return null;}
 }
 export function analyzePixels(p,w,h){
  if(!p||p.length!==w*h*4||w<16||h<16)throw Error('Invalid photo');
@@ -64,8 +65,14 @@ async function pipeline(original,product,current,{manual=false,stage=()=>{},iden
   const candidate=input&&input.size<=5242880?await cpuCandidate(input,current,{manual,stage}):null;
   return await accept(candidate,true)?{blob:accepted,reason:'self-hosted-cpu-checked'}:null;
  }};
+ const advanced={label:'Detached label OCR / LaMa mask repair',run:async()=>{
+  // Expensive reconstruction is attempted only for manual repair of ordinary solid packs.
+  if(!manual||analysis.clutter||context.pale||!context.solid||context.grouped||original.type==='image/avif')return null;
+  const candidate=await cpuCandidate(original,current,{manual,stage,advanced:true});
+  return await accept(candidate,true)?{blob:accepted,reason:'ppocr-lama-candidate-checked'}:null;
+ }};
  const local={label:'Local OpenCV-style source repair',run:async()=>{if(analysis.clutter)return null;const b=await prepareProtectedCatalogPhoto(original,{sensitive:context.pale,allowArtwork:true,productName:context.name,packGroup:context.grouped});return await accept(b)?{blob:accepted,reason:'studio-source-checked'}:null;}};
  const neural={label:'U²-Net / OpenCV / BiRefNet fallback',run:async()=>{const subject=await prepareCatalogSubject(original,context);const r=await repairCatalogNeural(subject||original,identity||('upload-v584-'+(product.id||product.name||'')+'-'+original.size+'-'+(original.lastModified||0)),current,{solid:context.solid&&!context.grouped,context,accept});return r&&accepted?{blob:accepted,reason:r.engine}:null;}};
- const {result,attempts}=await runPhotoRepairStages(manual?[cpu,local,neural]:[local,cpu,neural],{current,stage});
+ const {result,attempts}=await runPhotoRepairStages(manual?[cpu,local,neural,advanced]:[local,cpu,neural],{current,stage});
  return result?{...result,transparent:true,analysis,attempts}:{blob:original,transparent:false,reason:'unverified-original-retained',analysis,attempts};
 }
