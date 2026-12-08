@@ -1,5 +1,5 @@
-import {markedRepair,markedRevision} from './owner-photo-review-v580.mjs?v=58400';
-import {processUploadedProductPhoto,configurePhotoCPU,resetPhotoCPUBackoff} from './photo-pipeline-v579.mjs?v=58400';
+import {markedRepair,markedRevision} from './owner-photo-review-v585.mjs?v=58500';
+import {processUploadedProductPhoto,configurePhotoCPU,resetPhotoCPUBackoff} from './photo-pipeline-v579.mjs?v=58500';
 import {packagingContext} from './catalog-subject-v574.mjs?v=57400';
 import {restoreCloudPreview,saveCloudPreview} from './photo-cloud-backup.mjs';
 import {photoDB,photoKey,photoLocalUrl,localPhotoRouteAvailable,repairDue,failedPhotoRecord,catalogSignature,canPatchCatalogProduct,readLocalPreview} from './photo-lifecycle.mjs?v=57500';
@@ -42,7 +42,7 @@ import {listGCashDrafts} from './offline-gcash-v134.mjs';
 import {uiIcon} from './ui-icons-v182.mjs';
 import {requiresOriginalPhoto,isImmutableCatalogAsset} from './cutout-integrity-v170.mjs?v=56200';
 import {openProductOrbit,mountVirtualCatalog,virtualChunks,bindStockFilter,bindManagementFilters,configureLegacyAssets,warmLegacyAssets} from './product-studio-v363.mjs?v=45003';
-import {imageHealth,validCutoutBlob,railProducts,bindCatalogRails,clearRailPositions,prepareStudioCutout,photoAlphaKind,photoBlobAlphaKind,sensitivePhotoName,summarizeCatalogImageAudit,prepareProtectedCatalogPhoto,prepareCatalogSubject,prepareMarkedCatalogSubject,compareCatalogCutout,recoverStudioCatalogPhoto,protectedPhotoReport,recordedPackConflict,cropCatalogRegion,inspectCatalogCandidate,catalogGeminiPass} from './catalog-media-v169.mjs?v=58400';
+import {imageHealth,validCutoutBlob,railProducts,bindCatalogRails,clearRailPositions,prepareStudioCutout,photoAlphaKind,photoBlobAlphaKind,sensitivePhotoName,summarizeCatalogImageAudit,prepareProtectedCatalogPhoto,prepareCatalogSubject,prepareMarkedCatalogSubject,compareCatalogCutout,recoverStudioCatalogPhoto,protectedPhotoReport,recordedPackConflict,cropCatalogRegion,inspectCatalogCandidate,catalogGeminiPass} from './catalog-media-v169.mjs?v=58500';
 import {catalogSearchScore,stockInsights} from './business-intelligence-v168.mjs';
 import {gcashOverviewMarkup,mountGCashOverview} from './gcash-overview-v106.mjs?v=150';
 import {workspaceFor,pagesFor,homeFor,operationCounts} from './workspace-v104.mjs?v=105';
@@ -62,7 +62,7 @@ import {readinessCounts,catalogHealth,batchPlan,withAccountLock,keepPendingSales
 import {resolveProductPhoto,locallySavedPhoto,googleImageVerificationUrl} from './product-photo-recovery-v70.mjs';
 import {assessProductImage,photoQualityScore,approvedFactsImage,auditFactsImage,factsImage} from './product-photo-quality-v68.mjs?v=45002';
 import {captureProductFrame, photoQuality, readBarcodeFromPhoto, readProductLabel, parseProductLabel, scanQualitySampler,warmOfflineBarcodeReader} from './scan-assist.js?v=45003';
-import {openProductProposal} from './staff-product-drafts.js?v=58400';
+import {openProductProposal} from './staff-product-drafts.js?v=58500';
 import {saveEstimateDraft,listEstimateDrafts,syncEstimateDrafts} from './offline-estimates-v129.mjs';
 import {saveStockCount,listStockCounts,removeStockCount,syncStockCounts} from './stock-reconciliation-v130.mjs';
 import {bakeryJournalMarkup,bindBakeryJournal,syncBakeryRecords} from './bakery-journal-v132.mjs';
@@ -239,7 +239,7 @@ function revisedPhotoUrl(url,p){const raw=basePhotoUrl(url);const rev=markedRevi
 function markedForUrl(url){const p=catalogProductForSource(url);return markedRepair(p,basePhotoUrl(url));}
 function inspectedCatalogAsset(p,url){
  const marked=markedRepair(p,basePhotoUrl(url));
- if(marked){if(!marked.asset)return '';const visual=location.origin+'/catalog-owner-repair-v580/'+marked.asset;catalogPreviewKinds.set(visual,'transparent');return visual;}
+ if(marked){if(!marked.asset)return '';const visual=location.origin+'/'+(marked.assetDir||'catalog-owner-repair-v580')+'/'+marked.asset;catalogPreviewKinds.set(visual,'transparent');return visual;}
  if(!p||!url||p.photo_revision||p.image_url_locked&&!legacyRepairMatch(p)||basePhotoUrl(url)!==p.image_url)return '';
  const match=(pattern)=>pattern&&new RegExp(pattern,'i').test(p.name||'');
  const r=publishedRepairsV566.get(p.id);
@@ -303,7 +303,7 @@ function staticCatalogPreview(url){
  const visual=location.origin+'/catalog-repaired-assets/'+a.file;
  catalogPreviewKinds.set(visual,'transparent');return visual;
 }
-function usableCatalogPreview(url){if(catalogSourceLocked(url))return '';const p=catalogProductForSource(url);if(p)return qcReadyPreview(url)||inspectedCatalogAsset(p,url);const repaired=qcReadyPreview(url);if(repaired)return repaired;const visual=state.cutoutCache.get(url);return visual&&(catalogPreviewKinds.get(visual)==='transparent'||catalogPreviewKinds.get(visual)==='preserved'||state.offline||!navigator.onLine)?visual:''}
+function usableCatalogPreview(url){if(catalogSourceLocked(url))return '';const p=catalogProductForSource(url);if(p)return inspectedCatalogAsset(p,url)||qcReadyPreview(url);const repaired=qcReadyPreview(url);if(repaired)return repaired;const visual=state.cutoutCache.get(url);return visual&&(catalogPreviewKinds.get(visual)==='transparent'||catalogPreviewKinds.get(visual)==='preserved'||state.offline||!navigator.onLine)?visual:''}
 function rememberCatalogPreview(url,visual){const old=state.cutoutCache.get(url);state.cutoutCache.set(url,visual);applyCatalogCutout(url,visual);if(old&&old!==visual){catalogPreviewKinds.delete(old);if(String(old).startsWith('blob:'))URL.revokeObjectURL(old)}}
 
 const cutoutSelector='.staff-product-tile img.item-photo,.owner-product-tile img.item-photo,img.item-photo[data-catalog-photo],.product-detail-dialog .product-display-stage img[data-cutout-source],img.saved-scan-image,img.staff-estimate-photo,img.public-photo';
@@ -3465,17 +3465,20 @@ function bindStudioRepair(){
   studioRepairRunning=true;resetPhotoCPUBackoff();button.disabled=true;button.textContent='Repairing photos…';progress('Preparing original photos…');
   let checked=0,cleaned=0,retained=0,total=0,protectedCount=0,blocked=0,missing=0,interrupted=false;
   try{
-   await hydratePhotoJournal();if(!current())return;
-   while((catalogCutoutRunning||mediaWarmBusy)&&current())await new Promise(ok=>setTimeout(ok,200));
-   if(!current())return;
+   await hydratePhotoJournal();if(!current()){interrupted=true;return;}
+   const waitUntil=Date.now()+25000;
+   while((catalogCutoutRunning||mediaWarmBusy)&&current()&&Date.now()<waitUntil)await new Promise(ok=>setTimeout(ok,200));
+   if(!current()){interrupted=true;return;}
+   if(catalogCutoutRunning||mediaWarmBusy){interrupted=true;progress('Another repair is still active. Run again after it finishes.');return;}
    const products=state.products.filter(p=>p.active!==false&&!p.merged_into);
    missing=products.filter(p=>!selectedApprovedPhoto(p).url).length;
    const sources=photoSources(),urls=[];
    for(const url of sources){
     const product=catalogProductForSource(url);
     if(!product)continue;
+    if(markedForUrl(url)?.status==='source-mismatch'){blocked++;continue;}
     if(catalogSourceLocked(url)||inspectedCatalogAsset(product,url)||qcReadyPreview(url)){protectedCount++;continue;}
-    if(markedForUrl(url)?.status==='source-mismatch'||requiresOriginalPhoto(basePhotoUrl(url))){blocked++;continue;}
+    if(requiresOriginalPhoto(basePhotoUrl(url))){blocked++;continue;}
     urls.push(url);
    }
    urls.sort((a,b)=>Number(catalogRepairPriority(b))-Number(catalogRepairPriority(a))||Number(!qcVerifiedRecord(photoJournal.get(b)))-Number(!qcVerifiedRecord(photoJournal.get(a))));total=urls.length;
@@ -3489,14 +3492,14 @@ function bindStudioRepair(){
     const stage=value=>progress((checked+1)+' / '+total+' · '+name+' · '+value);
     stage('Preparing');
     await tryRemoteProductCutout({image_url:url},null,{revalidate:true,force:true,manual:true,stage});if(!current()){interrupted=true;break;}
-    const result=photoJournal.get(url);checked++;if(result?.at>=started&&result.lastForceResult==='cleaned'&&qcVerifiedRecord(result))cleaned++;else if(qcVerifiedRecord(result))retained++;
+    const result=photoJournal.get(url);if(!result||result.at<started&&!qcVerifiedRecord(result)){progress('No completed result for '+name+' — remains queued');continue;}checked++;if(result.at>=started&&result.lastForceResult==='cleaned'&&qcVerifiedRecord(result))cleaned++;else if(qcVerifiedRecord(result))retained++;
     progress(checked+' / '+total+' checked · '+cleaned+' cleaned · '+retained+' retained · '+(checked-cleaned-retained)+' need review');
     await new Promise(ok=>setTimeout(ok,100));
    }
   }catch(e){interrupted=true;progress('Repair stopped: '+String(e?.message||'Unexpected repair error').slice(0,120));
   }finally{
    studioRepairRunning=false;const b=$('#j458RepairPhotos');if(b){b.disabled=state.offline;b.innerHTML=uiIcon('refresh')+' Repair unfinished photos';}
-   progress(cleaned+' cleaned · '+retained+' retained · '+(checked-cleaned-retained)+' need review'+(protectedCount?' · '+protectedCount+' protected':'')+(blocked?' · '+blocked+' source checks required':'')+(missing?' · '+missing+' missing photos':'')+(checked<total?' · '+(total-checked)+' not processed':'')+(interrupted?' · Paused or interrupted — run again to resume':''));
+   progress((interrupted&&checked===0?'Repair paused before processing · ':'')+cleaned+' cleaned · '+retained+' retained · '+(checked-cleaned-retained)+' need review'+(protectedCount?' · '+protectedCount+' protected':'')+(blocked?' · '+blocked+' source checks required':'')+(missing?' · '+missing+' missing photos':'')+(checked<total?' · '+(total-checked)+' not processed':'')+(interrupted?' · Paused or interrupted — run again to resume':''));
    pumpCatalogCutouts();scheduleCatalogMediaWarm();
   }
  };
