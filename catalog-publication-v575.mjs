@@ -61,7 +61,7 @@ export function inspectWhiteHalo597(src,sw,sh,dst,dw,dh){
 export function cleanWhiteHalo597(src,sw,sh,dst,dw,dh){
  const result=inspectWhiteHalo597(src,sw,sh,dst,dw,dh);if(!result?.detected)return null;
  // Refuse wholesale erasure; only small, source-confirmed exterior bands.
- if(result.fraction>.14)return null;
+ if(result.fraction>.20)return null;
  const pixels=new Uint8ClampedArray(dst);
  for(let i=0;i<result.fringe.length;i++)if(result.fringe[i])pixels.fill(0,i*4,i*4+4);
  return {pixels,width:dw,height:dh,removed:result.count};
@@ -111,12 +111,7 @@ export function whiteStudioCutout(p,w,h,context={}){
  const e=whiteStudioEvidence(p,w,h,context);if(!e)return null;
  const bw=e.r-e.l+1,bh=e.b-e.t+1,pad=Math.max(4,Math.ceil(Math.max(bw,bh)*.075)),width=bw+2*pad,height=bh+2*pad;
  const pixels=new Uint8ClampedArray(width*height*4);
- const backdrop=studioWhiteExterior597(p,w,h);
- for(let y=e.t;y<=e.b;y++)for(let x=e.l;x<=e.r;x++){const i=y*w+x;if(!e.mask[i])continue;
-  // Clear only a flat, exterior-connected background pixel where its immediate
-  // neighborhood independently confirms the exterior. No blanket erosion.
-  if(backdrop?.outside[i]&&[i-1,i+1,i-w,i+w].filter(k=>backdrop.outside[k]).length>=3)continue;
-  const j=((y-e.t+pad)*width+x-e.l+pad)*4;pixels.set(p.subarray(i*4,i*4+4),j);}
+ for(let y=e.t;y<=e.b;y++)for(let x=e.l;x<=e.r;x++){const i=y*w+x;if(!e.mask[i])continue;const j=((y-e.t+pad)*width+x-e.l+pad)*4;pixels.set(p.subarray(i*4,i*4+4),j);}
  return {pixels,width,height,x:e.l-pad,y:e.t-pad};
 }
 
