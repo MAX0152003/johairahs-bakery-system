@@ -2,11 +2,6 @@
   "outputDirectory": "public",
   "functions": {
     "api/photo-repair.py": {
-      "maxDuration": 60,
-      "includeFiles": "photo-service/vercel_light.py",
-      "excludeFiles": "{public/**,node_modules/**,catalog-*/**,tests/**,docs/**,scripts/**,supabase/**,data/**,photo-service/models/**,*.js,*.mjs,*.css,*.html,*.png,*.svg,*.webp,*.jpg}"
-    },
-    "api/photo-advanced.py": {
       "maxDuration": 90,
       "includeFiles": "photo-service/{vercel_light.py,vercel_advanced.py}",
       "excludeFiles": "{public/**,node_modules/**,catalog-*/**,tests/**,docs/**,scripts/**,supabase/**,data/**,photo-service/models/**,*.js,*.mjs,*.css,*.html,*.png,*.svg,*.webp,*.jpg}"
