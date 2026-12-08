@@ -2144,6 +2144,17 @@ function showPriceDialog(opener){
  else prepareDetailCutout(panel);
 }
 function prepareDetailCutout(panel){const image=panel?.querySelector('.product-display-stage img[data-cutout-source]');const url=image?.dataset.cutoutSource;if(url)void tryRemoteProductCutout({image_url:url},panel);}
+// V587: one viewer for both owner and staff; do not clone catalog sizing or data attributes.
+function openFloatingProductPhoto(source,opener){
+ if(!source?.naturalWidth||document.querySelector('dialog.j360-photo-viewer[open]'))return;
+ const viewer=document.createElement('dialog');viewer.className='j360-photo-viewer';viewer.setAttribute('aria-label','Product photograph');
+ const close=document.createElement('button');close.type='button';close.setAttribute('aria-label','Close photo preview');close.textContent='×';
+ const image=document.createElement('img');image.src=source.currentSrc||source.src;image.alt=source.alt||'Product photograph';image.draggable=false;
+ image.dataset.transparent=String(source.classList.contains('photo-cutout-applied')&&!source.classList.contains('photo-crop-only'));
+ viewer.append(close,image);document.body.append(viewer);bindPhotoZoom(viewer,image);
+ close.onclick=()=>viewer.close();viewer.addEventListener('click',e=>{if(e.target===viewer)viewer.close()});
+ viewer.addEventListener('close',()=>{viewer.remove();opener?.focus({preventScroll:true})},{once:true});viewer.showModal();close.focus({preventScroll:true});
+}
 function bindApprovedPhotoChoices(panel=$('#pricePanel')){
  panel?.querySelectorAll('[data-productphoto]').forEach(b=>b.onclick=()=>{
   state.activeProductPhoto=b.dataset.productphoto;panel.innerHTML=priceDetailView();bindApprovedPhotoChoices(panel);prepareDetailCutout(panel);
@@ -2152,7 +2163,7 @@ function bindApprovedPhotoChoices(panel=$('#pricePanel')){
  bindPhotoSwipe(panel);
  const orbit=panel?.querySelector('.j363-orbit-open'),orbitProduct=state.lookup;if(orbit&&orbitProduct)orbit.onclick=()=>{if(owner()&&!state.offline&&navigator.onLine){const account=state.user?.id,authEpoch=authRefreshVersion;configureLegacyAssets({client:db,uid:account,current:()=>state.user?.id===account&&authRefreshVersion===authEpoch&&owner()&&!state.offline&&navigator.onLine,allowed:id=>state.products.some(p=>p.id===id&&p.active!==false&&!p.merged_into)})}void openProductOrbit({uid:state.user?.id,product:orbitProduct,photos:photoGallery(orbitProduct),source:panel.querySelector('.j361-showcase img')?.currentSrc||''})};
  const zoom=panel?.querySelector('.j361-showcase-zoom');
- if(zoom)zoom.onclick=()=>{const source=panel.querySelector('.j361-showcase img');if(!source?.naturalWidth)return;const viewer=document.createElement('dialog');viewer.className='j360-photo-viewer';viewer.setAttribute('aria-label','Product photograph');const close=document.createElement('button');close.type='button';close.textContent='Close';const image=document.createElement('img');image.src=source.currentSrc||source.src;image.alt=source.alt;viewer.append(close,image);document.body.append(viewer);bindPhotoZoom(viewer,image);close.onclick=()=>viewer.close();viewer.addEventListener('close',()=>{viewer.remove();zoom.focus({preventScroll:true})},{once:true});viewer.showModal();};
+ if(zoom)zoom.onclick=()=>openFloatingProductPhoto(panel.querySelector('.j361-showcase img'),zoom);
 }
 function bindReferenceChoices(){
  const retry=document.querySelector('#retryPublicSearch');
@@ -3294,7 +3305,7 @@ function openEditProductDialog(p){
  };
  let dirty=false;const requestClose=()=>{if(state.busy)return;if(!dirty||confirm('Discard unsaved product changes?'))close()};const escapeManager=e=>{if(e.key==='Escape'&&!state.busy&&!document.querySelector('dialog[open]')){e.preventDefault();requestClose();}};
  document.addEventListener('keydown',escapeManager);
- cover.querySelector('#closeExistingProduct').onclick=requestClose;cover.addEventListener('input',()=>{dirty=true});cover.addEventListener('change',()=>{dirty=true});const margin=cover.querySelector('#j360Margin'),priceInput=cover.querySelector('input[name="price"]');const updateMargin=()=>{const value=recordedCost>0?unitMargin(priceInput.value,recordedCost):null;margin.textContent=value?'Unit gross profit: '+peso(value.profit)+(value.margin===null?'':' · '+value.margin.toFixed(1)+'% margin'):'Margin unavailable · verified cost required';margin.dataset.loss=String(Boolean(value&&value.profit<0))};priceInput.addEventListener('input',updateMargin);updateMargin();cover.querySelector('#j360ZoomPhoto').onclick=()=>{const preview=cover.querySelector('.j360-studio-photo img');if(!preview)return;const d=document.createElement('dialog');d.className='j360-photo-viewer';d.setAttribute('aria-label','Product photograph');const closePhoto=document.createElement('button');closePhoto.type='button';closePhoto.textContent='Close';const img=preview.cloneNode();img.removeAttribute('data-catalog-photo');img.removeAttribute('data-cutout-source');d.append(closePhoto,img);document.body.append(d);closePhoto.onclick=()=>d.close();d.addEventListener('close',()=>{d.remove();cover.querySelector('#j360ZoomPhoto')?.focus()},{once:true});d.showModal()};animateSpatialEntry(document.querySelector('[data-editproduct="'+CSS.escape(p.id)+'"]'),cover.querySelector('.j360-studio-photo'));
+ cover.querySelector('#closeExistingProduct').onclick=requestClose;cover.addEventListener('input',()=>{dirty=true});cover.addEventListener('change',()=>{dirty=true});const margin=cover.querySelector('#j360Margin'),priceInput=cover.querySelector('input[name="price"]');const updateMargin=()=>{const value=recordedCost>0?unitMargin(priceInput.value,recordedCost):null;margin.textContent=value?'Unit gross profit: '+peso(value.profit)+(value.margin===null?'':' · '+value.margin.toFixed(1)+'% margin'):'Margin unavailable · verified cost required';margin.dataset.loss=String(Boolean(value&&value.profit<0))};priceInput.addEventListener('input',updateMargin);updateMargin();cover.querySelector('#j360ZoomPhoto').onclick=()=>openFloatingProductPhoto(cover.querySelector('.j360-studio-photo img'),cover.querySelector('#j360ZoomPhoto'));animateSpatialEntry(document.querySelector('[data-editproduct="'+CSS.escape(p.id)+'"]'),cover.querySelector('.j360-studio-photo'));
  const imageField=cover.querySelector('input[name="image_url"]');
  const imageHint=cover.querySelector('#productImageUrlHint');
  let photoEdited=false;
