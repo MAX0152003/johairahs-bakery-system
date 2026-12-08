@@ -1,0 +1,2 @@
+# V578 catalog visual review
+Owner-only read-only review of current approved catalog display. Review filters prioritize historical unresolved entries from repository audit, not a current diagnosis. Compare original, choose dark/light/checker background, mark exact product and issue, save locally scoped to account and source revision, copy or export. No catalog edits, no image repair or lock changes. Cannot establish live image accuracy without authenticated device review.
