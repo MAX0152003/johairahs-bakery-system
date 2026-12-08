@@ -7,7 +7,7 @@ let cpuAuth=null;const cpuRetryAt=new Map();
 export function configurePhotoCPU(auth){cpuAuth=auth;}
 export function resetPhotoCPUBackoff(){cpuRetryAt.clear();}
 async function cpuCandidate(blob,current,{manual=false,stage=()=>{},advanced=false}={}){
- const endpoint=advanced?'/api/photo-advanced':'/api/photo-repair';
+ const endpoint=advanced?'/api/photo-repair?engine=advanced':'/api/photo-repair';
  if(blob.size>4000000){stage('CPU upload exceeds size limit — local fallback');return null;}
  if(!cpuAuth||!current()||!navigator.onLine||(!manual&&navigator.connection?.saveData)||Date.now()<(cpuRetryAt.get(endpoint)||0)){stage('CPU unavailable — local fallback');return null;}
  try{const auth=await cpuAuth();if(!auth?.token||!auth?.key||!current())return null;
