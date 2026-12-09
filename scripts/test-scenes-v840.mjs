@@ -6,4 +6,5 @@ assert.ok(!a.includes('aria-label="List view"'));assert.ok(!a.includes('aria-lab
 assert.ok(read('product-studio-v363.mjs').includes("el.closest('[data-scene-shelf840]')"));assert.ok(read('retail-interactions-v410.mjs').includes('[data-scene-shelf840]'));
 for(const k of ['.op382-metrics .op382-metric:first-child','.j311-gc-capture','.flow-cashier700 .j410-cart-total','.flow-receipts700 .j363-step','.flow-profile700 .profile-security','scroll-snap-type:x proximity','--shelf-count840','prefers-reduced-motion:reduce'])assert.ok(c.includes(k),k);
 assert.ok(h.includes('content="840"'));assert.ok(sw.includes("APP_BUILD='840'"));for(const k of ['/app.js?v=84000','/scenes-v840.mjs?v=84000','/product-studio-v363.mjs?v=84000','/retail-bundle-v410.css?v=84000'])assert.ok(sw.includes(k));
+assert.ok(a.includes('basket-shelf840'));assert.ok(a.includes('basket-image840'));assert.ok(c.includes('.basket-choice840'));assert.ok(sw.includes('/app.js?v=84001'));
 console.log('V811–V840 scene plan coverage, editorial shelves, gesture isolation and release assertions passed');

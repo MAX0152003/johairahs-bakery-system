@@ -33,7 +33,7 @@ import {mountLiveAICheck,liveAICheckMarkup} from './live-ai-check-v260.mjs?v=506
 import {deviceCheckMarkup,mountDeviceCheck} from './device-check-v260.mjs?v=375';
 import {displayPreferenceMarkup,bindDisplayPreference,applyDisplayPreference} from './ui-preferences-v280.mjs';
 applyDisplayPreference();
-import {scenePlan840,mountScenes840,disposeScenes840,bindShelves840} from './scenes-v840.mjs?v=84000';
+import {scenePlan840,mountScenes840,disposeScenes840,bindShelves840} from './scenes-v840.mjs?v=84001';
 import {bindSwipeShowcase810} from './swipe-showcase-v810.mjs?v=81002';
 import {bindCinematicCatalog800,mountCinematic800,disposeCinematic800,pulse800} from './cinematic-v800.mjs?v=81000';
 import {workspaceTone780,mountWorkspace780,disposeWorkspace780,enterWorkspace780,animateAuth780} from './interactive-v780.mjs?v=78001';
@@ -2423,13 +2423,13 @@ async function syncOfflineSales(force=false){
   const info=$('.offline-sale-queue');if(info&&state.page==='checkout'&&!success)info.outerHTML=offlineSalesPanel();
  });}finally{offlineCheckoutBusy=false;}
 }
-function checkoutMatches623(){return searchProducts().map(p=>`<div class="cartline"><div><b>${html(p.name)}</b><br><span class="muted">${html(p.sku)}</span></div><div class="actions"><b>${peso(p.selling_price)}</b><button class="btn light small" data-addcart="${p.id}">+ Add</button></div></div>`).join('')||empty('No products','Create or search products first.');}
+function checkoutMatches623(){const products=searchProducts();return products.length?'<div class="basket-shelf840" tabindex="0" role="region" aria-label="Products to add to cart">'+products.map(p=>`<article class="basket-choice840" data-immersive-tone750="${immersiveTone750(categoryOf(p))}"><span class="basket-photo840">${photo(p,'basket-image840')}</span><b>${html(p.name)}</b><small>${html(p.sku)}</small><strong>${peso(p.selling_price)}</strong><button type="button" class="btn light small" data-addcart="${html(p.id)}" aria-label="Add ${html(p.name)} to cart">+ Add</button></article>`).join('')+'</div>':empty('No products','Create or search products first.');}
 function cartLines623(){return state.cart.map(x=>{let p=productBy(x.id);return p?`<div class="cartline immersive-cartline750"><div class="immersive-cart-identity750"><span class="immersive-cart-photo750">${photo(p,'small')}</span><div><b>${html(p.name)}</b><br><span class="muted">${peso(p.selling_price)} each</span></div></div><div class="qtyrow"><button type="button" data-cartminus="${x.id}" aria-label="Decrease ${html(p.name)} quantity">−</button><b>${x.qty}</b><button type="button" data-cartplus="${x.id}" aria-label="Increase ${html(p.name)} quantity">+</button></div></div>`:''}).join('')||empty('Cart is empty','Add products to start a checkout.');}
 function refreshCart623(){
  if(state.page!=='checkout')return false;const started630=performance.now();const list=$('#nativeCartLines623'),count=$('#nativeCartCount623'),totalNode=$('#nativeCartTotal623'),checkout=$('#checkoutForm'),summary=totalNode?.parentElement;
  if(!list||!count||!totalNode||!checkout||!summary)return false;
  const focused=document.activeElement,plus=focused?.dataset.cartplus,minus=focused?.dataset.cartminus,amount=checkout.elements.namedItem('received'),previous=Number(summary.dataset.cartTotal623),total=state.cart.reduce((s,x)=>s+Number(productBy(x.id)?.selling_price||0)*x.qty,0);
- list.innerHTML=cartLines623();count.textContent=state.cart.reduce((s,x)=>s+x.qty,0)+' pcs';totalNode.textContent=peso(total);summary.dataset.cartTotal623=String(total);if(total!==previous)pulse800(totalNode,motionAllowed);
+ list.innerHTML=cartLines623();count.textContent=state.cart.reduce((s,x)=>s+x.qty,0)+' pcs';totalNode.textContent=peso(total);summary.dataset.cartTotal623=String(total);if(total!==previous){pulse800(totalNode,motionAllowed);if(motionAllowed()&&total>previous)count.animate?.([{scale:1},{scale:1.15},{scale:1}],{duration:280,easing:'ease-out',fill:'none'})}
  if(amount)amount.value=updatedReceived623(amount.value,previous,total);checkout.querySelector('button[type=submit],button:not([type])').disabled=!state.cart.length;checkout.dispatchEvent(new Event('input'));bindDelegatedLookup();
  if(plus||minus){const target=[...list.querySelectorAll(plus?'[data-cartplus]':'[data-cartminus]')].find(b=>b.dataset[plus?'cartplus':'cartminus']===(plus||minus));target?.focus({preventScroll:true});}recordTiming630('cart',performance.now()-started630);return true;
 }
