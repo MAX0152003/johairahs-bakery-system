@@ -24,6 +24,8 @@ const assets=[
   "reference-v841.mjs",
   "commerce-v861.mjs",
   "editorial-v881.mjs",
+  "workspace-v884.mjs",
+  "cinematic-workspace-v884.css",
   "native-experience-v610.mjs",
   "native-device-v630.mjs",
   "apple-touch-icon.png",

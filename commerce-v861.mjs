@@ -1,3 +1,4 @@
+import {contrastInk884,productTone884} from './workspace-v884.mjs?v=88400';
 // V861–880: reference-inspired commerce scenes. All transaction operations use the host adapter.
 export function bundleCounts861(ids){const out=new Map();for(const id of ids){if(typeof id==='string'&&id)out.set(id,(out.get(id)||0)+1)}return [...out].map(([id,qty])=>({id,qty}))}
 export function shelfIndex861(scroll,step,count){return count>0&&step>0?Math.max(0,Math.min(count-1,Math.round(scroll/step))):0}
@@ -13,13 +14,14 @@ export function mountCommerce861(root,adapter,{canAnimate=()=>true}={}){
  if(!products.length)return ()=>{};
  const style=make('style');style.textContent=css;doc.head.append(style);
  const wrapper=make('div','j861-commerce');root.append(wrapper);
- const tones=['#c64641','#ce7528','#7357a4','#378b67','#e4b94b','#377faf','#8d5141','#a84b7b'];
+ const tone=p=>productTone884(p.id);const styleCard=(el,p)=>{const color=tone(p);el.style.setProperty('--card',color);el.style.setProperty('--ink861',contrastInk884(color))};
  function photo(p,cls=''){const box=make('span','j861-photo '+cls);if(p.image){const img=make('img');img.src=p.image;img.alt=p.name;img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';img.onerror=()=>{img.remove();box.textContent='Photo unavailable'};box.append(img)}else box.textContent='Photo under review';return box}
  const featured=products.filter(p=>p.image).slice(0,8);if(!featured.length)featured.push(...products.slice(0,8));
  const shop=make('section','j861-shop');shop.id='j861-shop';shop.append(make('small','','THE STORE / 05'),make('h2','','GRAB YOUR FAVORITES'),make('p','','Owner-approved products and current prices.'));
  const grid=make('div','j861-grid');shop.append(grid);
  const steppers=new Map(),status=make('p','j861-status');status.setAttribute('role','status');shop.append(status);
  const dock=make('aside','j861-dock'),thumbs=make('div','j861-thumbs'),count=make('strong'),subtotal=make('span');
+ const navCart=button('j861-nav-cart','Cart · 0',()=>adapter.checkout());navCart.hidden=!adapter.canShop();root.querySelector('.ref841-nav')?.append(navCart);
  const checkout=button('j861-checkout','Checkout →',()=>adapter.checkout());dock.append(thumbs,count,subtotal,checkout);dock.hidden=true;
  let statusTimer=0;const toast=make('div','j861-toast');toast.setAttribute('role','status');toast.hidden=true;wrapper.append(toast);function setStatus(s){status.textContent=s;toast.textContent=s;toast.hidden=false;win.clearTimeout(statusTimer);statusTimer=win.setTimeout(()=>toast.hidden=true,2600)}
  function add(lines,origin){if(!adapter.canShop()){setStatus('Checkout is not available in this workspace.');return false}
@@ -29,9 +31,9 @@ export function mountCommerce861(root,adapter,{canAnimate=()=>true}={}){
   return true
  }
  function refresh(){const rows=adapter.cart();const quantities=new Map(rows.map(r=>[r.id,r.qty]));for(const [id,step] of steppers){const q=quantities.get(id)||0;step.qty.textContent=String(q);step.minus.hidden=q===0;step.qty.hidden=q===0}
-  const n=rows.reduce((s,r)=>s+r.qty,0);dock.hidden=!n||!adapter.canShop();count.textContent=n+' item'+(n===1?'':'s');subtotal.textContent=money(total861(rows));thumbs.replaceChildren(...rows.slice(-3).map(r=>byId.get(r.id)).filter(Boolean).map(p=>photo(p,'j861-thumb')));
+  const n=rows.reduce((s,r)=>s+r.qty,0);dock.hidden=!n||!adapter.canShop();count.textContent=n+' item'+(n===1?'':'s');navCart.textContent='Cart · '+n;navCart.hidden=!adapter.canShop();subtotal.textContent=money(total861(rows));thumbs.replaceChildren(...rows.slice(-3).map(r=>byId.get(r.id)).filter(Boolean).map(p=>photo(p,'j861-thumb')));
  }
- function card(p,i){const c=make('article','j861-card');c.style.setProperty('--card',tones[i%tones.length]);const heading=make('h3','',p.name),tag=make('small','',p.pack||'Catalog product'),price=make('strong','',money(p.price)),pic=photo(p);c.append(heading,tag,pic,price);
+ function card(p,i){const c=make('article','j861-card');styleCard(c,p);const heading=make('h3','',p.name),tag=make('small','',p.pack||'Catalog product'),price=make('strong','',money(p.price)),pic=photo(p);c.append(heading,tag,pic,price);
   const step=make('div','j861-step'),qty=make('span','','0'),minus=button('','−',()=>add([{id:p.id,qty:-1}],minus)),plus=button('','+',()=>add([{id:p.id,qty:1}],plus));minus.setAttribute('aria-label','Remove one '+p.name);plus.setAttribute('aria-label','Add one '+p.name);step.append(minus,qty,plus);c.append(step);steppers.set(p.id,{qty,minus});if(!adapter.canShop())step.hidden=true;return c}
  featured.forEach((p,i)=>grid.append(card(p,i)));
  const bundle=make('section','j861-bundle');bundle.id='j861-bundle';bundle.append(make('small','','BUILD A BASKET / 06'),make('h2','','BUILD YOUR 3-PACK'),make('p','','Choose any three items. Current approved prices apply.'));
@@ -41,7 +43,7 @@ export function mountCommerce861(root,adapter,{canAnimate=()=>true}={}){
  function renderBundle(){slots.replaceChildren();for(let i=0;i<3;i++){const p=byId.get(picked[i]),b=button('j861-slot',p?'':'0'+(i+1),()=>{if(p){picked.splice(i,1);renderBundle()}});b.setAttribute('aria-label',p?'Remove '+p.name:'Empty slot '+(i+1));b.disabled=!p;if(p)b.append(photo(p));slots.append(b)}
   const price=total861(picked.map(id=>({price:byId.get(id)?.price,qty:1})));submit.textContent=picked.length===3?'Add to cart · '+money(price):'Pick '+(3-picked.length)+' more · '+money(price);submit.disabled=picked.length!==3||!adapter.canShop();bundleInfo.textContent=picked.length+' / 3 selected';}
  const chooser=make('select','j861-selector');chooser.setAttribute('aria-label','Select a catalog item');for(const p of products){const option=make('option','',p.name+' · '+money(p.price));option.value=p.id;chooser.append(option)}const pick=button('j861-pick','Add selection',()=>choose(chooser.value,pick));options.append(chooser,pick);
- featured.forEach((p,i)=>{const b=button('j861-option','',()=>choose(p.id,b));b.style.setProperty('--card',tones[i%tones.length]);b.append(photo(p),make('span','',p.name),make('b','','+'));options.append(b)});
+ featured.forEach((p,i)=>{const b=button('j861-option','',()=>choose(p.id,b));styleCard(b,p);b.append(photo(p),make('span','',p.name),make('b','','+'));options.append(b)});
  target.append(slots);radar.append(target,bundleInfo,submit);bench.append(options,radar);bundle.append(bench);renderBundle();
  const lineup=make('section','j861-lineup');lineup.id='j861-lineup';lineup.append(make('small','','THE LINEUP / 07'),make('h2','','FIND YOUR FAVORITE'));
  const watermark=make('div','j861-watermark'),rail=make('div','j861-rail'),ruler=make('input','j861-ruler');rail.tabIndex=0;rail.setAttribute('aria-label','Swipe through the product catalog');ruler.type='range';ruler.min='0';ruler.max=String(products.length-1);ruler.step='1';ruler.value='0';ruler.setAttribute('aria-label','Product lineup position');
@@ -62,5 +64,5 @@ export function mountCommerce861(root,adapter,{canAnimate=()=>true}={}){
  wrapper.append(shop,bundle,lineup,faq,finale,dock);
  const nav=root.querySelector('.ref841-nav');for(const [label,section] of [['Shop',shop],['Bundle',bundle],['Lineup',lineup],['FAQ',faq]]){const b=button('j861-nav-extra',label,()=>section.scrollIntoView({behavior:motion()?'smooth':'instant',block:'start'}));nav?.insertBefore(b,nav.querySelector('.ref841-exit'))}
  refresh();
- return ()=>{if(raf)win.cancelAnimationFrame(raf);win.clearTimeout(statusTimer);style.remove();wrapper.remove()};
+ return ()=>{if(raf)win.cancelAnimationFrame(raf);win.clearTimeout(statusTimer);navCart.remove();style.remove();wrapper.remove()};
 }
