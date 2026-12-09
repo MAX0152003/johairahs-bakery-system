@@ -1,0 +1,26 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {bundleCounts861,shelfIndex861,total861} from '../commerce-v861.mjs';
+import {editorialTheme881,currentChapter881} from '../editorial-v881.mjs';
+assert.deepEqual(bundleCounts861(['a','b','a']),[{id:'a',qty:2},{id:'b',qty:1}]);
+assert.deepEqual(bundleCounts861([]),[]);
+assert.equal(total861([{price:0.1,qty:3},{price:10.25,qty:2}]),20.8);
+assert.equal(shelfIndex861(0,100,7),0);
+assert.equal(shelfIndex861(360,100,7),4);
+assert.equal(shelfIndex861(1000,100,7),6);
+assert.equal(shelfIndex861(100,0,7),0);
+assert.equal(currentChapter881([-200,100,400],200),1);
+assert.equal(currentChapter881([250,400],200),0);
+for(const p of ['admin','dashboard','smart','lookup','products','catalog','inventory','checkout','gcash','pricing','discoveries','receipts','suppliers','compare','sales','transactions','team','profile'])assert.notEqual(editorialTheme881(p)[2],'WORKSPACE',p);
+const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
+const app=read('app.js'),scene=read('scenes-v840.mjs'),ref=read('reference-v841.mjs'),build=read('scripts/build-public-v454.cjs'),sw=read('sw.js'),commerce=read('commerce-v861.mjs');
+assert.ok(app.includes('commerce:cinematicCommerce861()'));
+assert.ok(app.includes('validateCheckoutItems(cart,state.products)'));
+assert.ok(app.includes("pagesFor(state.profile.role,selectedWorkspace()).includes('checkout')"));
+assert.ok(app.includes("db.rpc('checkout_sale_v62'"));
+assert.ok(ref.includes('mountCommerce861(root,commerce,{canAnimate})'));
+assert.ok(scene.includes('disposeEditorial881();'));
+for(const [file,version] of [['commerce-v861.mjs','86100'],['editorial-v881.mjs','88100']]){assert.ok(build.includes('"'+file+'"'));assert.ok(sw.includes('/'+file+'?v='+version));}
+assert.ok(!/\bdb\.rpc\(|\bfetch\(/.test(commerce));
+assert.ok(commerce.includes('Current approved prices apply.'));
+console.log('V861–V881 commerce, section navigation and cashier integration assertions passed');
