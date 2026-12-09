@@ -333,3 +333,36 @@ export function scanSignal870(root,motion=()=>false){
  if(!scannerSound870()||!soundCtx870||soundCtx870.state!=='running')return;
  try{const o=soundCtx870.createOscillator(),g=soundCtx870.createGain(),t=soundCtx870.currentTime;o.frequency.setValueAtTime(940,t);o.frequency.setValueAtTime(1250,t+.045);g.gain.setValueAtTime(.035,t);g.gain.exponentialRampToValueAtTime(.001,t+.12);o.connect(g);g.connect(soundCtx870.destination);o.start(t);o.stop(t+.13)}catch{}
 }
+
+const zones890=Object.freeze([
+ {id:'front',name:'Shop floor',rooms:['catalog','products','lookup','checkout','gcash']},
+ {id:'stock',name:'Stock & deliveries',rooms:['inventory','discoveries','receipts','suppliers','compare']},
+ {id:'office',name:'Back office',rooms:['admin','dashboard','sales','pricing','transactions','team']},
+ {id:'service',name:'Control room',rooms:['smart','profile']}
+]);
+export function roomGroups890(allowed){const a=new Set(allowed);return zones890.map(z=>({...z,rooms:z.rooms.filter(x=>a.has(x))})).filter(z=>z.rooms.length)}
+const art890=inside=>'<svg viewBox="0 0 120 90" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">'+inside+'</svg>';
+export function cartFrame890(){return art890('<path d="M10 15H21L30 62H99L108 26" fill="none" stroke="#6e8b83" stroke-width="3" stroke-linecap="round"/><path d="M25 25L105 25 96 58H33Z" fill="#c6e0d8" fill-opacity=".16" stroke="#58776d" stroke-width="2"/><path d="M28 36H102M31 47H99M43 25L46 58M57 25L59 58M71 25L71 58M85 25L84 58" stroke="#6f9589" stroke-width="1.3"/><path d="M10 15H25M33 64L29 72H98" stroke="#355b50" stroke-width="4" stroke-linecap="round" fill="none"/><circle cx="38" cy="78" r="7" fill="#344d44" stroke="#91a49a" stroke-width="2"/><circle cx="90" cy="78" r="7" fill="#344d44" stroke="#91a49a" stroke-width="2"/>')}
+export function roomArt890(key){
+ const shelf='<path d="M12 19H98L111 10H25Z" fill="#bc9a70"/><path d="M98 19L111 10V71L98 82Z" fill="#967953"/><rect x="12" y="19" width="86" height="63" rx="2" fill="#d6bc8e"/><path d="M15 48H95M15 73H95" stroke="#9e7b4f" stroke-width="5"/>';
+ const packs=Array.from({length:8},(_,i)=>'<rect x="'+(21+(i%4)*18)+'" y="'+(25+Math.floor(i/4)*25)+'" width="13" height="19" rx="2" fill="'+['#b55b48','#d0ad53','#689482','#7b9eaf'][i%4]+'"/><path d="M'+(23+(i%4)*18)+' '+(32+Math.floor(i/4)*25)+'h9v6h-9Z" fill="#fff1cb"/>').join('');
+ const screen='<path d="M15 67H98L113 77H29Z" fill="#c1a77a"/><path d="M22 13H94V59H22Z" fill="#4a6459"/><rect x="27" y="18" width="62" height="36" rx="2" fill="#244b3b"/><path d="M35 26H79M35 34H66M35 42H74" stroke="#a8d0ad" stroke-width="3"/><path d="M56 59V67H43H78" stroke="#566c5f" stroke-width="4" fill="none"/>';
+ if(key==='map')return art890('<path d="M10 24L40 12 77 24 110 12V68L77 80 40 68 10 80Z" fill="#e3d0a3" stroke="#54715c" stroke-width="4"/><path d="M40 12V68M77 24V80M10 50L40 39 77 51 110 39" stroke="#54715c" stroke-width="3" fill="none"/><circle cx="58" cy="39" r="7" fill="#bc8051"/>');
+ if(['catalog','products','inventory'].includes(key))return art890(shelf+packs);
+ if(key==='checkout')return cartFrame890();
+ if(key==='lookup')return art890('<ellipse cx="61" cy="79" rx="37" ry="6" fill="#294238" opacity=".18"/><path d="M38 45L49 72Q54 79 66 73L80 66 66 40Z" fill="#53695f"/><path d="M44 43L58 69 66 65 53 42Z" fill="#94a69a"/><path d="M17 19Q21 11 32 10L84 15 100 31 96 49 40 51 16 36Z" fill="#263e36"/><path d="M17 19L80 23 100 31 40 31Z" fill="#71877b"/><path d="M26 24L76 29 80 40 32 36Z" fill="#132b24" stroke="#9aaea2"/><path class="scanner-ray890" d="M33 29L72 33" stroke="#f98174" stroke-width="2"/><circle cx="89" cy="35" r="3" fill="#a0da92"/><path d="M65 72Q91 74 99 84" stroke="#304e40" stroke-width="3" fill="none"/>');
+ if(key==='suppliers')return art890('<path d="M6 77L99 77 118 65 30 65Z" fill="#b9b098"/><path d="M17 23H98V72H17Z" fill="#f6dfae"/><path d="M98 23L113 12V61L98 72Z" fill="#bd9c70"/><path d="M10 22L25 7H107L97 22Z" fill="#38654f"/><rect x="21" y="12" width="73" height="13" rx="2" fill="#365e4c"/><path d="M27 16H87" stroke="#e7dcb6" stroke-width="2"/><path d="M11 25H104L98 38H16Z" fill="#f0e4bf"/><path d="M12 25H26L27 38H16ZM40 25H54V38H41ZM68 25H82L80 38H68ZM96 25H104L98 38H94Z" fill="#a64f3b"/><rect x="25" y="43" width="30" height="23" fill="#94b9ad" stroke="#8c7654" stroke-width="2"/><path d="M40 43V66M25 54H55" stroke="#ede9d1" stroke-width="2"/><rect x="65" y="41" width="22" height="31" fill="#577b6a"/><rect x="69" y="45" width="14" height="19" fill="#a2c0b1"/><circle cx="81" cy="67" r="1.5" fill="#f5db9f"/>');
+ if(key==='discoveries'||key==='receipts')return art890('<path d="M20 38L57 22 100 38 63 56Z" fill="#d7b580"/><path d="M20 38L63 56V83L20 66Z" fill="#bc9056"/><path d="M63 56L100 38V66L63 83Z" fill="#9b7345"/><path d="M20 38L8 24 47 10 57 22ZM57 22L71 8 111 24 100 38Z" fill="#e6c99d"/><rect x="47" y="22" width="23" height="22" rx="3" fill="#6c9983"/><rect x="50" y="29" width="17" height="7" fill="#fff0cd"/>');
+ if(key==='team')return art890('<ellipse cx="61" cy="83" rx="29" ry="5" fill="#657469" opacity=".17"/><path d="M46 52L47 78 57 78 60 56 63 78 73 78 74 52Z" fill="#3e5049"/><path d="M45 77H57V84H42Q41 79 45 77M63 77H74Q79 80 77 84H63Z" fill="#293e35"/><path d="M37 34Q60 25 83 34L78 59 42 59Z" fill="#4b7966"/><path d="M37 35L29 53 37 56 47 40M83 35L90 54 82 57 74 40" fill="#c99a78"/><path d="M51 34L60 46 69 34" fill="#f2e5cb"/><rect x="54" y="24" width="12" height="12" rx="4" fill="#bd8b68"/><ellipse cx="60" cy="17" rx="15" ry="16" fill="#d1a17d"/><path d="M45 15Q44-2 60 1Q78 1 75 19L69 13Q57 16 49 9L47 19Z" fill="#42352e"/><circle cx="55" cy="18" r="1.4" fill="#49382d"/><circle cx="65" cy="18" r="1.4" fill="#49382d"/><path d="M56 25Q60 28 64 25" stroke="#8a5b48" stroke-width="1.4" fill="none"/>');
+ if(['sales','pricing','transactions','compare'].includes(key))return art890('<path d="M17 19L97 12 110 63 30 75Z" fill="#af9369"/><path d="M29 10L86 15 78 78 22 73Z" fill="#fff9e4"/><path d="M37 26L76 30M35 37L70 41M33 48L65 52M31 59L60 63" stroke="#8b9a86" stroke-width="3"/><circle cx="86" cy="57" r="11" fill="#d3ae56" stroke="#a48040" stroke-width="2"/>');
+ return art890(screen);
+}
+export function bindMap890(root,{navigate=()=>{}}={}){
+ const dialog=root?.querySelector('#storeMap890');if(!dialog)return;let opener=null;
+ for(const button of root.querySelectorAll('[data-map-open890]'))button.onclick=()=>{opener=button;if(!dialog.open){dialog.showModal();dialog.querySelector('[data-map-close890]')?.focus()}};
+ dialog.querySelector('[data-map-close890]').onclick=()=>dialog.close();
+ dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}});
+ dialog.addEventListener('close',()=>opener?.isConnected&&opener.focus({preventScroll:true}));
+ for(const button of dialog.querySelectorAll('[data-room890]'))button.onclick=()=>{const key=button.dataset.room890;dialog.close();navigate(key)};
+ for(const button of dialog.querySelectorAll('[data-workspace-switch]'))button.addEventListener('click',()=>dialog.close(),{capture:true});
+}

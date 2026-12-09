@@ -157,15 +157,15 @@
   let turn=0;
   const photo=trustedStaffPhoto(selected.draft_photo_url)||trustedStaffPhoto(selected.image_url)||photoFinder.locallySavedPhoto(selected)?.image_url||'';
   const article=document.createElement('article');
-  article.className='staff-estimate-row staff-estimate-v59 package-review860';
+  article.className='staff-estimate-row staff-estimate-v59 package-review860 unbox-room890';
   const details=document.createElement('details');
   details.className='staff-estimate-expand';
   details.dataset.estimateId=selected.id;
   details.innerHTML=
-   '<summary class="staff-estimate-line" aria-label="Expand estimate for '+esc(selected.product_name)+'">'+
+   '<summary class="staff-estimate-line" aria-label="Expand estimate for '+esc(selected.product_name)+'"><span class="package-object890">'+
     (photo?'<img class="staff-estimate-photo" src="'+esc(photo)+'" alt="" width="48" height="48" loading="lazy" referrerpolicy="no-referrer">':
      '<span class="staff-estimate-photo staff-estimate-placeholder" aria-hidden="true">▧</span>')+
-    '<span class="staff-estimate-info"><strong>'+esc(selected.product_name)+'</strong>'+
+    '</span><span class="staff-estimate-info"><strong>'+esc(selected.product_name)+'</strong>'+
       '<small>'+esc([selected.brand,selected.pack_size].filter(Boolean).join(' · ')||'Review package details')+'</small></span>'+
     '<span class="staff-estimate-head-prices"><span><small>Staff estimate</small><b data-staff-head-price>'+money(selected.estimated_price)+'</b></span>'+
       '<span><small>Online price</small><b data-online-head-price>Checking…</b></span></span>'+
