@@ -11,7 +11,7 @@ assert.ok(spin841(-900,16)>-900);
 assert.equal(spin841(1,16),0);
 const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const scene=read('scenes-v840.mjs'),ref=read('reference-v841.mjs');
-assert.ok(scene.includes('mountReference841(shell,{canAnimate})'));
+assert.ok(scene.includes('mountReference841(shell,{canAnimate,commerce})'));
 assert.ok(scene.includes('disposeReference841();'));
 assert.ok(read('scripts/build-public-v454.cjs').includes('"reference-v841.mjs"'));
 assert.ok(read('sw.js').includes('/reference-v841.mjs?v=84100'));
