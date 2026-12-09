@@ -13,14 +13,14 @@ export function keyboardRaised({height,viewport,offset=0,editing}){
 export function nativeHaptic(kind,nav=globalThis.navigator){
  try{if(!nav?.vibrate)return false;return nav.vibrate(kind==='scan'?35:kind==='success'?20:10)===true;}catch{return false;}
 }
-const interactive='button,a,input,textarea,select,[contenteditable],canvas,video,.category-chip-list,.jhb-owner-chips,.table-wrap,.product-angles,[data-native-dismiss]';
+const interactive='button,a,input,textarea,select,[contenteditable],canvas,video,.category-chip-list,.jhb-owner-chips,.table-wrap,.product-angles,[data-native-dismiss],.sidebar,.sidebar-scrim,.bottom-nav';
 const point=t=>({x:t.clientX,y:t.clientY,t:Date.now()});
 export function bindNativePullRefresh(root,{allowed,refresh,win=globalThis.window,doc=globalThis.document}){
  if(!root||root.dataset.nativePullBound)return;root.dataset.nativePullBound='1';let start=null,active=false,pending=false;
  const indicator=doc.createElement('div');indicator.className='native-pull-status';indicator.setAttribute('role','status');indicator.hidden=true;root.prepend(indicator);
  const atTop=()=>win.scrollY<=2&&(doc.getElementById('mainContent')?.scrollTop||0)<=2;
  const reset=()=>{start=null;active=false;if(!pending)indicator.hidden=true;};
- root.addEventListener('touchstart',e=>{reset();if(pending||e.touches.length!==1||!allowed()||!atTop()||e.target.closest(interactive)||!e.target.closest('#mainContent'))return;start=point(e.touches[0]);},{passive:true});
+ root.addEventListener('touchstart',e=>{reset();if(pending||e.touches.length!==1||e.touches[0].clientX<=44||!allowed()||!atTop()||e.target.closest(interactive)||!e.target.closest('#mainContent'))return;start=point(e.touches[0]);},{passive:true});
  root.addEventListener('touchmove',e=>{if(!start)return;if(e.touches.length!==1||!allowed()||!atTop()){reset();return;}const p=point(e.touches[0]),dx=p.x-start.x,dy=p.y-start.y;if(dy<-8||Math.abs(dx)>Math.max(18,dy/1.8)){reset();return;}if(dy>22){active=true;if(e.cancelable)e.preventDefault();indicator.hidden=false;indicator.textContent=dy>=85?'Release to refresh':'Pull to refresh';}},{passive:false});
  root.addEventListener('touchcancel',reset,{passive:true});
  root.addEventListener('touchend',e=>{const should=active&&e.changedTouches.length===1&&verticalGesture(start,point(e.changedTouches[0]),{distance:85,age:2000})&&allowed();reset();if(!should||pending)return;pending=true;indicator.hidden=false;indicator.textContent='Refreshing…';Promise.resolve().then(refresh).catch(()=>{}).finally(()=>{pending=false;indicator.hidden=true;});},{passive:true});

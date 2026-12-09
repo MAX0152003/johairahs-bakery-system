@@ -10,10 +10,10 @@ export function appearanceMarkup(){return '<section class="profile-security j27-
 export function bindAppearance(root=globalThis.document){if(!root)return;const motions=[...root.querySelectorAll('button[data-j27-motion]')];function update(){applyAppearance();motions.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.j27Motion===normalizeMotion(read('j27-motion','system')))))}motions.forEach(b=>b.onclick=()=>{write('j27-motion',normalizeMotion(b.dataset.j27Motion));update()});update()}
 export function motionAllowed(){return read('j27-motion','system')!=='off'&&globalThis.document?.documentElement?.dataset.j450Effects!=='reduced'&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches}
 // Generation motion: bounded and cancellable; no business-state changes.
-export const motionTokens=Object.freeze({tap:120,selection:180,page:160,sheet:260,photo:280,ease:'cubic-bezier(.2,.8,.2,1)'});
+export const motionTokens=Object.freeze({tap:90,selection:130,page:110,sheet:180,photo:200,ease:'cubic-bezier(.2,.8,.2,1)'});
 const animations=new WeakMap();
 export function visualMotion(node,frames,duration=motionTokens.selection){if(!node?.isConnected||!motionAllowed()||globalThis.document?.hidden||typeof node.animate!=='function')return null;animations.get(node)?.cancel();try{const a=node.animate(frames,{duration,easing:motionTokens.ease,fill:'none'});animations.set(node,a);a.finished.catch(()=>{}).finally(()=>{if(animations.get(node)===a)animations.delete(node)});return a}catch{return null}}
-export function enterPage(node,changed=false){if(changed&&node)visualMotion(node,[{transform:'translateY(5px)'},{transform:'none'}],motionTokens.page)}
+export function enterPage(node,changed=false){if(changed&&node)visualMotion(node,[{transform:'translateY(2px)'},{transform:'none'}],motionTokens.page)}
 export function nativePressFeedback(root=globalThis.document){
  if(!root||root.dataset?.nativePressBound)return;if(root.dataset)root.dataset.nativePressBound='1';let active=null;
  const reset=()=>{active?.classList.remove('native-pressed');active=null};
