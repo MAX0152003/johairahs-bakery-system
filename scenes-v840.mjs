@@ -302,9 +302,34 @@ export function bindStore860(root,{motion=()=>false,manage=()=>{}}={}){
  }
 }
 export function cartFlight860(source,target,motion=()=>false){
- if(!source?.isConnected||!target||!motion()||source.ownerDocument.hidden)return;
+ if(!source?.isConnected||!target||!motion()||source.ownerDocument.hidden)return;if(source.ownerDocument.querySelectorAll('[data-flight870]').length>=4)return;
  const img=source.querySelector('img');if(!img||!img.complete||!img.naturalWidth)return;
  const doc=source.ownerDocument,a=img.getBoundingClientRect(),b=target.getBoundingClientRect();if(!a.width||!b.width)return;
- const fly=img.cloneNode(false);fly.removeAttribute('id');fly.setAttribute('aria-hidden','true');fly.style.cssText='position:fixed;pointer-events:none;z-index:2147482000;object-fit:contain;left:'+a.left+'px;top:'+a.top+'px;width:'+a.width+'px;height:'+a.height+'px;max-width:none;max-height:none;background:transparent;';doc.body.append(fly);
- if(!fly.animate){fly.remove();return}fly.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:'translate('+(b.left+b.width/2-a.left-a.width/2)+'px,'+(b.top+b.height/2-a.top-a.height/2)+'px) scale(.22)',opacity:.3}],{duration:410,easing:'cubic-bezier(.3,.7,.25,1)'}).finished.catch(()=>{}).finally(()=>fly.remove());
+ const fly=img.cloneNode(false);fly.dataset.flight870='1';fly.removeAttribute('id');fly.setAttribute('aria-hidden','true');fly.style.cssText='position:fixed;pointer-events:none;z-index:2147482000;object-fit:contain;left:'+a.left+'px;top:'+a.top+'px;width:'+a.width+'px;height:'+a.height+'px;max-width:none;max-height:none;background:transparent;';doc.body.append(fly);
+ if(!fly.animate){fly.remove();return}fly.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:'translate('+(b.left+b.width/2-a.left-a.width/2)+'px,'+(b.top+b.height/2-a.top-a.height/2)+'px) scale(.22)',opacity:.3}],{duration:motionMs870('flight',isRush870(target.closest('.store-cashier860'))),easing:'cubic-bezier(.3,.7,.25,1)'}).finished.catch(()=>{}).finally(()=>fly.remove());
+}
+
+// V870: action-driven motion, independent of transaction or verification decisions.
+export function rushState870(times,now){
+ const recent=times.filter(t=>Number.isFinite(t)&&t<=now&&now-t<=5000);
+ return {recent,active:recent.length>=4};
+}
+export function motionMs870(kind,rush=false,reduced=false){
+ if(reduced)return 0;const durations={flight:280,cart:290,arrive:300,reel:290,scan:260,receipt:280,package:280};return rush?90:(durations[kind]||280);
+}
+let cashierTimes870=[],rushTimer870=0;
+export function recordCashier870(root,now=Date.now()){
+ if(!root)return false;const r=rushState870([...cashierTimes870,now],now);cashierTimes870=r.recent;root.dataset.rush870=String(r.active);
+ const status=root.querySelector('[data-rush-status870]');if(status)status.textContent=r.active?'Rush · fast motion':'Ready';
+ clearTimeout(rushTimer870);rushTimer870=setTimeout(()=>{cashierTimes870=[];if(root.isConnected){root.dataset.rush870='false';if(status)status.textContent='Ready'}},5100);
+ return r.active;
+}
+export function isRush870(root){return Boolean(root?.dataset.rush870==='true')}
+let soundCtx870=null;
+export function scannerSound870(){try{return localStorage.getItem('jhb-scan-sound870')==='on'}catch{return false}}
+export function setScannerSound870(value){try{localStorage.setItem('jhb-scan-sound870',value?'on':'off')}catch{}if(value)try{const Audio=globalThis.AudioContext||globalThis.webkitAudioContext;if(Audio){soundCtx870??=new Audio();void soundCtx870.resume().catch(()=>{})}}catch{}}
+export function scanSignal870(root,motion=()=>false){
+ if(root&&motion()&&root.animate&&!root.ownerDocument.hidden)root.animate([{outline:'3px solid #6fb884',filter:'brightness(1.07)'},{outline:'3px solid transparent',filter:'none'}],{duration:260,fill:'none'});
+ if(!scannerSound870()||!soundCtx870||soundCtx870.state!=='running')return;
+ try{const o=soundCtx870.createOscillator(),g=soundCtx870.createGain(),t=soundCtx870.currentTime;o.frequency.setValueAtTime(940,t);o.frequency.setValueAtTime(1250,t+.045);g.gain.setValueAtTime(.035,t);g.gain.exponentialRampToValueAtTime(.001,t+.12);o.connect(g);g.connect(soundCtx870.destination);o.start(t);o.stop(t+.13)}catch{}
 }

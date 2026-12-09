@@ -370,7 +370,7 @@
     const {error}=await db.rpc('review_staff_estimate_group',{p_id:selected.id,p_price:approvedPrice});
     if(error)throw error;
     notify('Approved at '+money(approvedPrice)+' · catalog updated.');
-    if(article.isConnected&&article.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&document.documentElement.dataset.j27Motion!=='off'){try{await article.animate([{transform:'translate(0,0)',opacity:1},{transform:'translate(36px,-12px) scale(.92)',opacity:0}],{duration:300,fill:'none'}).finished}catch{}}
+    if(article.isConnected&&article.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&document.documentElement.dataset.j27Motion!=='off'){const box=article.getBoundingClientRect(),fly=document.createElement('div');fly.className='package-to-shelf870';fly.setAttribute('aria-hidden','true');fly.style.cssText='left:'+box.left+'px;top:'+box.top+'px;width:'+Math.min(box.width,120)+'px;';fly.textContent='✓';document.body.append(fly);fly.animate([{translate:'0 0',opacity:1},{translate:'30vw -45px',opacity:0}],{duration:280,fill:'none'}).finished.catch(()=>{}).finally(()=>fly.remove())}
     await loadQueue();
     window.dispatchEvent(new CustomEvent('jhb:staff-estimates-reviewed'));
    }catch(err){status.textContent='Approval failed · '+err.message;notify('Approval failed: '+err.message)}
