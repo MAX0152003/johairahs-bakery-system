@@ -6,7 +6,7 @@ assert.deepEqual(Object.keys(chapters850).sort(),Object.keys(scenePlans840).sort
 assert.equal(new Set(Object.values(chapters850).map(x=>x[0])).size,18);
 for(const [page,row] of Object.entries(chapters850)){assert.equal(chapter850(page),row);assert.equal(row.length,6);assert.ok(row.slice(4).every(x=>Object.hasOwn(chapters850,x)))}
 assert.equal(reelIndex850(-1,3),0);assert.equal(reelIndex850(9,3),2);assert.equal(reelIndex850(1.4,3),1);assert.equal(reelIndex850(NaN,3),0);
-for(const t of ['chapter-hero850','mobile-brand850','data-reel850','basketVisual850','playOpening850(appRoot,motionAllowed)','premiere850'])assert.ok(a.includes(t),t);
+for(const t of ['store-stage860','mobile-brand850','data-reel850','basketVisual850','playOpening850(appRoot,motionAllowed)','premiere850'])assert.ok(a.includes(t),t);
 for(const t of ['.opening850','.chapter-hero850','.reel-control850','.basket-composition850','.premiere-auth850','prefers-reduced-motion:reduce'])assert.ok(c.includes(t),t);
 assert.ok(a.includes("db.rpc('checkout_sale_v62'"));assert.ok(a.includes('id="loginform"'));assert.ok(a.includes('id="checkoutForm"'));
 const build=Number(h.match(/name="app-build" content="(\d+)"/)?.[1]);assert.ok(build>=850);assert.ok(sw.includes("APP_BUILD='"+build+"'"));
