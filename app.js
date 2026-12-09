@@ -1,5 +1,5 @@
 import {shortcutIntent630,resolveShortcut630,installDeviceEvents630,deviceSettings630,bindInstall630,bindPush630,setNativeBadge630,unsubscribeNative630,recordTiming630,timingText630,clearTiming630} from './native-device-v630.mjs?v=63000';
-import {createNativeHistory,createTabMemory,bindNativePullRefresh,bindNativePreviewDismiss,installNativeKeyboard,nativeHaptic,createNativeDrafts,updatedReceived623,readyPhotoRows623,idleWarm623} from './native-experience-v610.mjs?v=62300';
+import {createTabMemory,bindNativePullRefresh,bindNativePreviewDismiss,installNativeKeyboard,nativeHaptic,createNativeDrafts,updatedReceived623,readyPhotoRows623,idleWarm623} from './native-experience-v610.mjs?v=63001';
 import {markedRepair,markedRevision,photoMismatch600} from './owner-photo-review-v585.mjs?v=60000';
 import {processUploadedProductPhoto,configurePhotoCPU,resetPhotoCPUBackoff} from './photo-pipeline-v579.mjs?v=60100';
 import {packagingContext} from './catalog-subject-v574.mjs?v=57400';
@@ -138,7 +138,7 @@ function persistApprovedCache({coreOnly=false}={}){
   precacheProductImages(state.products,state.productPhotos,db);scheduleCatalogMediaWarm();}catch{}
 }
 let authRefreshVersion=0;
-function clearAccountRecords(){clearTiming630();void setNativeBadge630(0);nativeDrafts623.clearScope(nativeScope610());backgroundPhotoRows602.clear();backgroundPhotoAccount602='';nativeCatalogLoading617=false;nativeTabs610.clear();nativeHistory610.clear();configureLegacyAssets({});uiScroll.clear();previousUiPage='';previousUiScope='';clearVisualSync();clearGeminiHybrid();stopLocalReasoning();clearSyncGuards();clearAIWork();freeCloudHints.clear();clearRailPositions();catalogImageChecks.clear();photoJournal.clear();photoJournalAccount='';photoJournalWork=null;photoLocalRoute=false;mediaWarmRecent.clear();offlineCutoutMisses.clear();for(const visual of state.cutoutCache.values())if(String(visual).startsWith('blob:'))URL.revokeObjectURL(visual);state.cutoutCache.clear();catalogPreviewKinds.clear();catalogCutoutJobs.length=0;catalogQueuedUrls.clear();cutoutRetryAt.clear();cutoutRetryCount.clear();for(const k of ['products','productPhotos','brandReferences','suppliers','stock','costs','packagingRules','purchases','purchaseItems','sales','saleItems','saleCosts','priceHistory','team','staffInvites','refunds','refundItems','discoveries','discoverySources','discoveryMatches','staffEstimateRecords'])state[k]=[];state.cart=[];state.lookup=null;state.search='';state.externalResults=[];state.externalQuery='';state.offlineReport=null;state.selectedPurchase=null;state.refundCodeConfigured=false;state.reviewLastRead='2000-01-01T00:00:00Z';state.cacheAsOf=null;}
+function clearAccountRecords(){clearTiming630();void setNativeBadge630(0);nativeDrafts623.clearScope(nativeScope610());backgroundPhotoRows602.clear();backgroundPhotoAccount602='';nativeCatalogLoading617=false;nativeTabs610.clear();configureLegacyAssets({});uiScroll.clear();previousUiPage='';previousUiScope='';clearVisualSync();clearGeminiHybrid();stopLocalReasoning();clearSyncGuards();clearAIWork();freeCloudHints.clear();clearRailPositions();catalogImageChecks.clear();photoJournal.clear();photoJournalAccount='';photoJournalWork=null;photoLocalRoute=false;mediaWarmRecent.clear();offlineCutoutMisses.clear();for(const visual of state.cutoutCache.values())if(String(visual).startsWith('blob:'))URL.revokeObjectURL(visual);state.cutoutCache.clear();catalogPreviewKinds.clear();catalogCutoutJobs.length=0;catalogQueuedUrls.clear();cutoutRetryAt.clear();cutoutRetryCount.clear();for(const k of ['products','productPhotos','brandReferences','suppliers','stock','costs','packagingRules','purchases','purchaseItems','sales','saleItems','saleCosts','priceHistory','team','staffInvites','refunds','refundItems','discoveries','discoverySources','discoveryMatches','staffEstimateRecords'])state[k]=[];state.cart=[];state.lookup=null;state.search='';state.externalResults=[];state.externalQuery='';state.offlineReport=null;state.selectedPurchase=null;state.refundCodeConfigured=false;state.reviewLastRead='2000-01-01T00:00:00Z';state.cacheAsOf=null;}
 async function clearCatalogSnapshot(uid){if(!uid)return;clearReceiptSnapshot(uid);if(offlineAccount()===uid)forgetOfflineAccount();try{localStorage.removeItem(cacheKey(uid))}catch{}await removeCatalogSnapshot(uid).catch(()=>{});}
 async function restoreOfflineCache(session,epoch=authRefreshVersion){
  if(!session?.user?.id)return false;
@@ -640,6 +640,7 @@ const sidebarGlyph=()=>'<svg viewBox="0 0 24 24" width="24" height="24" fill="no
 let j360SwipeStart=null;
  document.addEventListener('touchstart',e=>{if(e.touches.length!==1||!state.profile||!matchMedia('(max-width:820px)').matches||document.querySelector('dialog[open],.modalcover')||e.target.closest?.('input,textarea,select,button,canvas,.jhb-owner-chips,.category-chip-list,.product-angles')){j360SwipeStart=null;return}const t=e.touches[0];if(state.mobileNavOpen||t.clientX<=24)j360SwipeStart={x:t.clientX,y:t.clientY,open:state.mobileNavOpen};else j360SwipeStart=null},{passive:true});
  document.addEventListener('touchend',e=>{const s=j360SwipeStart;j360SwipeStart=null;if(!s||!e.changedTouches.length||s.open!==state.mobileNavOpen)return;const t=e.changedTouches[0],d=horizontalGesture(s,{x:t.clientX,y:t.clientY});if(!s.open&&d===1)syncJ313Menu(true);if(s.open&&d===-1)syncJ313Menu(false)},{passive:true});
+ document.addEventListener('touchmove',e=>{const s=j360SwipeStart;if(!s)return;if(e.touches.length!==1||s.open!==state.mobileNavOpen){j360SwipeStart=null;return;}const t=e.touches[0],dx=t.clientX-s.x,dy=t.clientY-s.y;if(Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)){j360SwipeStart=null;return;}if((s.open?dx< -12:dx>12)&&Math.abs(dx)>Math.abs(dy)*1.6&&e.cancelable)e.preventDefault();},{passive:false});
  document.addEventListener('touchcancel',()=>{j360SwipeStart=null},{passive:true});
  function syncJ313Menu(open){state.mobileNavOpen=open;document.querySelectorAll('[data-j313-menu]').forEach(b=>b.setAttribute('aria-expanded',String(open)));$('#mainSidebar')?.classList.toggle('is-open',open);$('#closeMenuScrim')?.classList.toggle('visible',open)}
 function toggleJ313Menu(){if(matchMedia('(max-width:820px)').matches){const open=!state.mobileNavOpen;syncJ313Menu(open);if(open)$('#closeMobileMenu')?.focus({preventScroll:true});else $('#j313TopMenu')?.focus({preventScroll:true});return}j313SidebarCollapsed=!j313SidebarCollapsed;try{localStorage.setItem('j313-sidebar',j313SidebarCollapsed?'collapsed':'expanded')}catch{}$('.j313-shell')?.classList.toggle('j313-collapsed',j313SidebarCollapsed);document.querySelectorAll('[data-j313-menu]').forEach(b=>b.setAttribute('aria-expanded',String(!j313SidebarCollapsed)));if(j313SidebarCollapsed){const input=$('#j361NavQuery');if(input){input.value='';input.dispatchEvent(new Event('input'))}}}
@@ -2582,7 +2583,7 @@ document.addEventListener('click',event=>{
 window.addEventListener('jhb:staff-estimates-reviewed',refreshStaffEstimateQueue);
 let lastRenderedPage=null,lastRenderedOffline=null,lastNavScrollTop=0,lastSidebarScrollTop=0;
 const uiScroll=createScrollMemory();let previousUiScope='',previousUiPage='',uiRenderGeneration=0;
-const nativeTabs610=createTabMemory(),nativeHistory610=createNativeHistory(window.history,crypto.randomUUID());
+const nativeTabs610=createTabMemory();
 let launchShortcut630=shortcutIntent630(location.href),launchScan630=false;
 installDeviceEvents630();
 function applyLaunchShortcut630(){if(!launchShortcut630||!state.profile)return;const intent=launchShortcut630;launchShortcut630='';const result=resolveShortcut630(intent,{role:state.profile.role,workspace:selectedWorkspace(),allowed:pagesFor,offlineAllowed:page=>!state.offline||allowedOfflinePage(page,owner())});if(result){state.workspace=result.workspace;state.page=result.page;launchScan630=result.scan;}try{const u=new URL(location.href);u.searchParams.delete('open');history.replaceState(history.state,'',u.pathname+u.search+u.hash);}catch{}}
@@ -2600,14 +2601,7 @@ function nativeNavigate610(destination){
  const change=()=>{if(state.user?.id!==account)return;nativeTabs610.save(scope,state.page,state);state.page=destination;state.search='';state.lookup=null;scanSavedMessage='';externalStatus='';state.externalLoading=false;state.externalError='';state.referenceIndex=null;state.staffEstimate=null;state.mobileNavOpen=false;state.newStaffCode=null;state.externalResults=[];state.externalQuery='';state.discoverySaveNotice='';onlineController?.abort();clearTimeout(onlineTimer);if(state.scanPreviewUrl){URL.revokeObjectURL(state.scanPreviewUrl);state.scanPreviewUrl=null;}state.scanPhotoFile=null;nativeTabs610.restore(scope,destination,state);render();if(state.page==='catalog')schedulePublicSearch(state.staffCatalogSearch);if(state.page==='lookup'&&state.search.trim())schedulePublicSearch(state.search);if(state.page==='lookup'&&state.products.length)void refreshCatalogLight();else if(['lookup','checkout','dashboard','discoveries'].includes(state.page))void load()};
  navigateWithMotion(change);return true;
 }
-window.addEventListener('popstate',e=>{
- const scope=nativeScope610();if(!scope)return;
- const dialogs=[...document.querySelectorAll('dialog[open]')],top=dialogs.at(-1);
- if(top?.dataset.nativeDismissBound==='1'){top.close();nativeHistory610.restore(scope,state.page);return;}
- if(state.mobileNavOpen){syncJ313Menu(false);nativeHistory610.restore(scope,state.page);return;}
- if(nativeBlocked610()||!nativeHistory610.accepts(e.state,scope,nativeAllowed610)){nativeHistory610.restore(scope,state.page);return;}
- if(e.state.page!==state.page&&!nativeNavigate610(e.state.page))nativeHistory610.restore(scope,state.page);
-});
+// In-app navigation stays on one browser history entry so iOS back-swipe does not compete with the sidebar.
 installNativeKeyboard();
 function render(){
  const appRoot=document.querySelector('#app');if(!appRoot)return;const started630=performance.now();applyLaunchShortcut630();
@@ -2627,7 +2621,7 @@ function render(){
   $('#recoverPage')?.addEventListener('click',()=>{state.page='lookup';lastRenderedPage=null;render()});
   return;
  }
- try{nativeHistory610.sync(nativeScope610(),state.page)}catch{}lastRenderedPage=state.page;lastRenderedOffline=state.offline;
+ lastRenderedPage=state.page;lastRenderedOffline=state.offline;
  enterPage(appRoot.querySelector('.j27-page-body'),!samePage);animateOverview(document,!samePage);
  const newNav=$('#mainSidebar .nav'),newSidebar=$('#mainSidebar');
  if(newNav)newNav.scrollTop=lastNavScrollTop;

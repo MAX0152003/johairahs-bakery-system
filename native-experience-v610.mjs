@@ -1,16 +1,4 @@
 // Native App Experience and System Refinement Upgrade — V604–V610.
-export function createNativeHistory(history,nonce){
- let scope='',page='';
- const entry=(s,p)=>({jhbNative:nonce,scope:s,page:p});
- const write=(method,value)=>{try{history[method](value,'');}catch{/* Restricted browser history must not block the UI. */}};
- const matches=(s,p)=>history.state?.jhbNative===nonce&&history.state.scope===s&&history.state.page===p;
- return {
-  sync(s,p){if(!s){scope='';page='';return;}if(s!==scope){write('replaceState',entry(s,p));scope=s;page=p;return;}if(p!==page){if(!matches(s,p))write('pushState',entry(s,p));page=p;}else if(!matches(s,p))write('replaceState',entry(s,p));},
-  accepts(e,s,allowed){return Boolean(s&&e?.jhbNative===nonce&&e.scope===s&&allowed(e.page));},
-  restore(s,p){if(s&&!matches(s,p))write('pushState',entry(s,p));scope=s;page=p;},
-  clear(){scope='';page='';}
- };
-}
 const filterKeys={products:['search','ownerCatalogCategory','ownerCatalogArchivedOnly','ownerCatalogVisible'],catalog:['staffCatalogSearch','staffCatalogCategory','staffCatalogVisible'],lookup:['search'],checkout:['search'],discoveries:['discoveryFilter'],pricing:['search'],inventory:['search'],suppliers:['search'],compare:['search'],sales:['search'],transactions:['search']};
 export function createTabMemory(){
  const rows=new Map();
