@@ -13,7 +13,7 @@ export function keyboardRaised({height,viewport,offset=0,editing}){
 export function nativeHaptic(kind,nav=globalThis.navigator){
  try{if(!nav?.vibrate)return false;return nav.vibrate(kind==='scan'?35:kind==='success'?20:10)===true;}catch{return false;}
 }
-const interactive='button,a,input,textarea,select,[contenteditable],canvas,video,.category-chip-list,.jhb-owner-chips,.table-wrap,.product-angles,[data-native-dismiss],.sidebar,.sidebar-scrim,.bottom-nav';
+const interactive='button,a,input,textarea,select,[contenteditable],.ref841,.j861-rail,.j881-rail,canvas,video,.category-chip-list,.jhb-owner-chips,.table-wrap,.product-angles,[data-native-dismiss],.sidebar,.sidebar-scrim,.bottom-nav';
 const point=t=>({x:t.clientX,y:t.clientY,t:Date.now()});
 export function bindNativePullRefresh(root,{allowed,refresh,win=globalThis.window,doc=globalThis.document}){
  if(!root||root.dataset.nativePullBound)return;root.dataset.nativePullBound='1';let start=null,active=false,pending=false;
