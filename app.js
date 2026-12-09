@@ -262,7 +262,7 @@ function backgroundVisual602(p,url){
  if(!p||p.image_url_locked||!url||markedRepair(p,basePhotoUrl(url))?.asset)return '';
  const r=backgroundPhotoRows602.get(p.id);
  if(!r||r.status!=='ready'||r.source!==basePhotoUrl(url)||r.source!==p.image_url||String(r.revision||'')!==String(p.photo_revision||'')||!r.storage_path)return '';
- if(!/^[a-f0-9-]{36}/[a-f0-9-]{36}/processed-[a-f0-9]{64}\.png$/i.test(r.storage_path))return '';
+ if(!/^[a-f0-9-]{36}\/[a-f0-9-]{36}\/processed-[a-f0-9]{64}\.png$/i.test(r.storage_path)||r.storage_path.split('/')[1]!==p.id)return '';
  const visual=db.storage.from('catalog-product-photos').getPublicUrl(r.storage_path).data.publicUrl;catalogPreviewKinds.set(visual,'transparent');return visual;
 }
 async function refreshBackgroundPhotos602(){
