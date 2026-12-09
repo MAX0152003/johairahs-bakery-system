@@ -5,7 +5,7 @@ for(const k of ['data-showcase-swipe810','data-spotlight-picker810','bindSwipeSh
 const markup=a.slice(a.indexOf('function immersiveCatalog750('),a.indexOf('function productTable()'));assert.ok(!markup.includes('data-immersive-step750='));assert.ok(!markup.includes('data-spotlight-step800='));
 assert.ok(read('retail-interactions-v410.mjs').includes('[data-immersive-stage750],.j363-chunk'));
 for(const k of ['contain:layout paint size','object-fit:contain!important','position:absolute!important','touch-action:pan-y pinch-zoom','grid-area:2/1!important','grid-area:3/1!important','.topbar.j311-topbar','.j410-gcash','.flow-cashier700','.j330-review-workspace','.profile-layout','.j458-smart','.op382-workspace'])assert.ok(c.includes(k),k);
-assert.ok(s.includes("APP_BUILD='810'"));assert.ok(h.includes('content="810"'));assert.ok(s.includes('/swipe-showcase-v810.mjs?v=81000'));assert.ok(read('scripts/build-public-v454.cjs').includes('"swipe-showcase-v810.mjs"'));
+const build=Number(h.match(/name="app-build" content="(\d+)"/)?.[1]);assert.ok(build>=810);assert.ok(s.includes("APP_BUILD='"+build+"'"));assert.ok(s.includes('/swipe-showcase-v810.mjs?v=81000'));assert.ok(read('scripts/build-public-v454.cjs').includes('"swipe-showcase-v810.mjs"'));
 // Touch pointer capture transfer must not abort the swipe when the original card loses implicit capture.
 const listeners={},win={performance:{now:()=>100},Event},root={dataset:{},ownerDocument:{defaultView:win},contains:()=>true,addEventListener:(k,fn)=>listeners[k]=fn};
 let moved=0,held=false;const category=[{getAttribute:()=> 'true',click:()=>{}},{getAttribute:()=> 'false',click:()=>moved++}];

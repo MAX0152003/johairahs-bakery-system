@@ -1,0 +1,9 @@
+import assert from 'node:assert/strict';import fs from 'node:fs';import {scenePlan840,scenePhase840,scenePlans840} from '../scenes-v840.mjs';
+const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8'),a=read('app.js'),c=read('ui-retail-v410.css'),h=read('index.html'),sw=read('sw.js');
+for(const page of ['admin','dashboard','smart','lookup','products','catalog','inventory','checkout','gcash','pricing','discoveries','receipts','suppliers','compare','sales','transactions','team','profile'])assert.ok(scenePlan840(page).sections&&scenePlan840(page).kind!=='standard',page);
+assert.equal(scenePhase840(800,400,800),0);assert.equal(scenePhase840(-400,400,800),1);assert.equal(scenePhase840(200,400,800),.5);assert.equal(scenePhase840(1,0,800),0);
+assert.ok(!a.includes('aria-label="List view"'));assert.ok(!a.includes('aria-label="Grid view"'));assert.ok(a.includes('data-scene-shelf840'));assert.ok(a.includes('mountScenes840('));assert.ok(a.includes('disposeScenes840();'));assert.ok(a.includes("db.rpc('checkout_sale_v62'"));
+assert.ok(read('product-studio-v363.mjs').includes("el.closest('[data-scene-shelf840]')"));assert.ok(read('retail-interactions-v410.mjs').includes('[data-scene-shelf840]'));
+for(const k of ['.op382-metrics .op382-metric:first-child','.j311-gc-capture','.flow-cashier700 .j410-cart-total','.flow-receipts700 .j363-step','.flow-profile700 .profile-security','scroll-snap-type:x proximity','--shelf-count840','prefers-reduced-motion:reduce'])assert.ok(c.includes(k),k);
+assert.ok(h.includes('content="840"'));assert.ok(sw.includes("APP_BUILD='840'"));for(const k of ['/app.js?v=84000','/scenes-v840.mjs?v=84000','/product-studio-v363.mjs?v=84000','/retail-bundle-v410.css?v=84000'])assert.ok(sw.includes(k));
+console.log('V811–V840 scene plan coverage, editorial shelves, gesture isolation and release assertions passed');
