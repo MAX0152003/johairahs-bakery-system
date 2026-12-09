@@ -22,23 +22,12 @@ export function bindReceiptLogFilters(root){const input=root.querySelector('#gc4
 export function markRetailInvalid(field){if(!field?.validity||field.disabled||field.validity.valid)return false;field.dataset.retailInvalid='1';field.setAttribute('aria-invalid','true');return true}
 export function markRequiredFields(form){let first=null;for(const field of form?.elements||[]){if(field.required&&markRetailInvalid(field)&&!first)first=field}return first}
 export function bindRetailValidation(root){if(!root)return;root.addEventListener('invalid',e=>markRetailInvalid(e.target),true);const clear=e=>{const f=e.target;if(f?.dataset?.retailInvalid&&f.validity?.valid){delete f.dataset.retailInvalid;f.removeAttribute('aria-invalid')}};root.addEventListener('input',clear);root.addEventListener('change',clear)}
-export function bindProductContext(root,{productBy,allowed}){
- if(!root)return;let hold=null,timer=0,suppress=null,until=0;
- const tileOf=e=>e.target.closest?.('.j311-product-open[data-editproduct],.staff-product-tile[data-catalog-product]');
- const cancel=()=>{clearTimeout(timer);timer=0;hold=null};
- function show(tile){
-  if(!root.isConnected||!tile.isConnected||!allowed()||document.querySelector('dialog[open],.modalcover'))return;
-  const product=productBy(tile.dataset.editproduct||tile.dataset.catalogProduct);if(!product||product.active===false||product.merged_into)return;
-  suppress=tile;until=Date.now()+1200;const d=document.createElement('dialog');d.className='j410-product-context';d.setAttribute('aria-label','Product actions');
-  const title=document.createElement('h2');title.textContent=product.name;const status=document.createElement('p');status.setAttribute('role','status');
-  const button=(label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;return b};
-  const copy=async value=>{try{await navigator.clipboard.writeText(String(value));status.textContent='Copied'}catch{status.textContent='Clipboard unavailable on this device.'}};
-  d.append(title,button('Open product',()=>{suppress=null;d.close();if(tile.isConnected)tile.click()}),button('Copy product name',()=>copy(product.name)));if(product.barcode)d.append(button('Copy barcode',()=>copy(product.barcode)));d.append(status,button('Close',()=>d.close()));
-  document.body.append(d);d.addEventListener('close',()=>{d.remove();if(tile.isConnected&&!document.querySelector('dialog[open],.modalcover'))tile.focus({preventScroll:true})},{once:true});d.showModal();
- }
- root.addEventListener('contextmenu',e=>{const tile=tileOf(e);if(!tile||!allowed())return;e.preventDefault();cancel();show(tile)});
- root.addEventListener('pointerdown',e=>{cancel();const tile=tileOf(e);if(!tile||!['touch','pen'].includes(e.pointerType)||!e.isPrimary||!allowed())return;hold={tile,x:e.clientX,y:e.clientY,id:e.pointerId};timer=setTimeout(()=>{const a=hold;cancel();if(a)show(a.tile)},520)},{passive:true});
- root.addEventListener('pointermove',e=>{if(hold&&(e.pointerId!==hold.id||Math.hypot(e.clientX-hold.x,e.clientY-hold.y)>12))cancel()},{passive:true});
- for(const name of ['pointerup','pointercancel','pointerleave'])root.addEventListener(name,cancel,{passive:true});
- root.addEventListener('click',e=>{if(e.isTrusted&&suppress&&Date.now()<until&&tileOf(e)===suppress){e.preventDefault();e.stopImmediatePropagation();suppress=null}},true);
+// Product cards open by a normal tap; never open a custom hold or context popup.
+export function bindProductTouchCalloutGuard(root){
+ if(!root||root.dataset.productCalloutGuard)return;
+ root.dataset.productCalloutGuard='1';
+ root.addEventListener('contextmenu',e=>{
+  if(!e.target.closest?.('.j311-product-open[data-editproduct],.staff-product-tile[data-catalog-product]'))return;
+  if(e.pointerType==='touch'||e.pointerType==='pen'||(!e.pointerType&&globalThis.matchMedia?.('(any-pointer: coarse)').matches))e.preventDefault();
+ });
 }
