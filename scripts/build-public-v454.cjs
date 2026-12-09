@@ -19,6 +19,7 @@ const assets=[
   "immersive-v750.mjs",
   "interactive-v780.mjs",
   "cinematic-v800.mjs",
+  "swipe-showcase-v810.mjs",
   "native-experience-v610.mjs",
   "native-device-v630.mjs",
   "apple-touch-icon.png",

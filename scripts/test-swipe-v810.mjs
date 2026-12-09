@@ -1,0 +1,9 @@
+import assert from 'node:assert/strict';import fs from 'node:fs';import {swipeIntent810,nextIndex810} from '../swipe-showcase-v810.mjs';
+assert.equal(swipeIntent810(-90,5),1);assert.equal(swipeIntent810(90,5),-1);assert.equal(swipeIntent810(20,0),0);assert.equal(swipeIntent810(90,100),0);assert.equal(swipeIntent810(-65,55),0);assert.equal(nextIndex810(0,-1,3),2);assert.equal(nextIndex810(2,1,3),0);
+const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8'),a=read('app.js'),c=read('ui-retail-v410.css').split('/* V801–V810')[1],s=read('sw.js'),h=read('index.html');
+for(const k of ['data-showcase-swipe810','data-spotlight-picker810','bindSwipeShowcase810','flow-unified810','showcase-image810'])assert.ok(a.includes(k),k);
+const markup=a.slice(a.indexOf('function immersiveCatalog750('),a.indexOf('function productTable()'));assert.ok(!markup.includes('data-immersive-step750='));assert.ok(!markup.includes('data-spotlight-step800='));
+assert.ok(read('retail-interactions-v410.mjs').includes('[data-immersive-stage750],.j363-chunk'));
+for(const k of ['contain:layout paint size','object-fit:contain!important','position:absolute!important','touch-action:pan-y pinch-zoom','grid-area:2/1!important','grid-area:3/1!important','.topbar.j311-topbar','.j410-gcash','.flow-cashier700','.j330-review-workspace','.profile-layout','.j458-smart','.op382-workspace'])assert.ok(c.includes(k),k);
+assert.ok(s.includes("APP_BUILD='810'"));assert.ok(h.includes('content="810"'));assert.ok(s.includes('/swipe-showcase-v810.mjs?v=81000'));assert.ok(read('scripts/build-public-v454.cjs').includes('"swipe-showcase-v810.mjs"'));
+console.log('V810 swipe direction, no arrows, bounded photo geometry, sidebar isolation and unified workspace release assertions passed');

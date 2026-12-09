@@ -11,7 +11,7 @@ export function sidebarIntent650(start,end,{edge=44,distance=65,ratio=1.6}={}){
 export function bindEdgeNavigation(el,{open,allowed,set}){
  if(!el||el.dataset.sidebarGesture650)return;
  el.dataset.sidebarGesture650='1';let start=null;
- const blocked='input,textarea,select,a,button,[contenteditable],.category-chip-list,.jhb-owner-chips,.scene-categories780,.scene-index-rail780,.spotlight-toolbar800,.j363-chunk,.product-angles,canvas,video,.table-wrap,[data-native-dismiss]';
+ const blocked='input,textarea,select,a,button,[contenteditable],.category-chip-list,.jhb-owner-chips,.scene-categories780,.scene-index-rail780,.spotlight-toolbar800,[data-immersive-stage750],.j363-chunk,.product-angles,canvas,video,.table-wrap,[data-native-dismiss]';
  const point=t=>({x:t.clientX,y:t.clientY,id:t.identifier});
  const reset=()=>{start=null};
  el.addEventListener('touchstart',e=>{reset();if(e.touches.length!==1||!allowed())return;const target=e.target;const opened=open();if(target.closest?.(blocked)&&!(opened&&target.closest?.('#closeMenuScrim')))return;const p=point(e.touches[0]);if(opened||p.x<=44)start={...p,open:opened};},{passive:true});

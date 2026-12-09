@@ -21,6 +21,7 @@ export function syncSpotlight800(stage){
  const toggle=stage.querySelector('[data-spotlight-toggle800]');if(toggle){toggle.setAttribute('aria-pressed',String(solo));toggle.textContent=solo?'All products':'Spotlight';}
  const controls=stage.querySelector('.spotlight-controls800');if(controls)controls.hidden=!solo||count<2;
  const out=stage.querySelector('[data-spotlight-count800]');if(out)out.textContent=(focus+1)+' / '+count;
+ const picker=stage.querySelector('select[data-spotlight-picker810]');if(picker?.ownerDocument){picker.replaceChildren(...cards.map((card,i)=>{const o=picker.ownerDocument.createElement('option');o.value=String(i);o.textContent=card.querySelector('.immersive-name750')?.textContent||('Product '+(i+1));return o}));picker.value=String(focus);}
 }
 export function bindCinematicCatalog800(root,canAnimate=()=>false){
  if(!root||root.dataset.cinematic800)return;
@@ -42,6 +43,7 @@ export function bindCinematicCatalog800(root,canAnimate=()=>false){
    }
   });
  });
+ root.addEventListener('change',e=>{const picker=e.target.closest?.('[data-spotlight-picker810]');if(!picker)return;const stage=picker.closest('[data-immersive-stage750]'),slide=stage?.querySelector('[data-immersive-slide750]:not([hidden])');const i=Number(picker.value);if(!slide||!Number.isInteger(i)||i<0||i>=slide.querySelectorAll('.immersive-pack750').length)return;slide.dataset.focus800=String(i);syncSpotlight800(stage)});
  let last=null,frame=0;const win=root.ownerDocument.defaultView;
  function reset(){if(frame)win.cancelAnimationFrame(frame);frame=0;if(last){last.style.removeProperty('--tilt-x800');last.style.removeProperty('--tilt-y800');last=null;}}
  root.addEventListener('pointermove',e=>{
