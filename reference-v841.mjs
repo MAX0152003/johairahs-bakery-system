@@ -67,7 +67,7 @@ export function mountReference841(shell,{canAnimate=()=>true,commerce=null}={}){
   el.addEventListener('keydown',e=>{if(e.target!==el||!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();const sign=e.key==='ArrowRight'?1:-1;if(isSpin){angle+=sign*20;drawSpin()}else select(active+sign)});
  }
  gesture(arc,false);gesture(spinArea,true);
- function open(){if(commerce&&!disposeCommerce)disposeCommerce=mountCommerce861(root,commerce,{canAnimate});root.hidden=false;launch.hidden=true;old.setAttribute('data-ref841-suspended','');select(active);root.scrollIntoView({block:'start',behavior:'instant'});
+ function open(){root.hidden=false;if(commerce&&!disposeCommerce)disposeCommerce=mountCommerce861(root,commerce,{canAnimate});launch.hidden=true;old.setAttribute('data-ref841-suspended','');select(active);root.scrollIntoView({block:'start',behavior:'instant'});
   if(!introSeen&&!reduce()){introSeen=true;intro=make('div','ref841-intro');const mark=make('img');mark.src='/icon.svg';mark.alt='';intro.append(make('small','','JOHAIRAH’S / COLLECTION'),mark,button('','Skip intro',()=>{intro?.remove();intro=null}));hero.append(intro);introTimer=win.setTimeout(()=>{intro?.remove();intro=null},1250)}
  }
  function close(){stop();root.hidden=true;old.removeAttribute('data-ref841-suspended');launch.hidden=false;intro?.remove();intro=null;win.clearTimeout(introTimer);launch.scrollIntoView({block:'nearest',behavior:'instant'});launch.focus({preventScroll:true})}
