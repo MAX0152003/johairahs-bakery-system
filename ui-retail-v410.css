@@ -1418,3 +1418,23 @@
 @media(prefers-reduced-motion:reduce){.native-loading617 i:after{animation:none}.native-sheet617,.j410-retail .native-pressed{animation:none!important;transition:none!important;scale:1!important}}
 :root[data-j27-motion=off] .native-loading617 i:after,:root[data-j450-effects=reduced] .native-loading617 i:after{animation:none}
 :root[data-j27-motion=off] body dialog.native-sheet617,:root[data-j450-effects=reduced] body dialog.native-sheet617{animation:none!important}
+
+/* V627–V629 adaptive workspaces, accessibility and lightweight motion. */
+@media(min-width:760px) and (max-width:1024px) and (min-height:540px){
+ :root[data-j450-theme] body .j410-retail .j410-checkout{grid-template-columns:minmax(0,1fr) minmax(260px,.9fr)!important;align-items:start!important;gap:14px!important}
+ :root[data-j450-theme] body .j410-retail .j410-checkout>.j410-cart{position:sticky;top:max(12px,env(safe-area-inset-top,0px))}
+}
+@media(min-width:1024px) and (pointer:fine){
+ :root[data-j450-theme] body dialog.j410-product-detail.native-adaptive630[open]{position:fixed!important;inset:12px 12px 12px auto!important;margin:0!important;width:min(470px,44vw)!important;max-width:calc(100vw - 24px)!important;height:auto!important;max-height:calc(100dvh - 24px)!important;border-radius:22px!important;overflow-y:auto!important}
+ :root[data-j450-theme] body dialog.j410-product-detail.native-adaptive630::backdrop{background:#18241c44!important;backdrop-filter:none!important}
+}
+.j410-retail :is(button,a,input,select,textarea,summary):focus-visible{outline:2px solid var(--j454-price)!important;outline-offset:3px!important}
+.j410-retail :is(.native-device630,.profile-security) span{overflow-wrap:anywhere;line-height:1.4}
+:root[data-jhb-text=large] .j410-retail :is(.quick-nav-label,.nav-label,.staff-product-copy small,.j311-product-copy small,.native-device630 span){font-size:clamp(.84rem,1.8vw,1rem)!important;line-height:1.3!important}
+:root[data-jhb-text=large] .j410-retail :is(.quick-nav-item,.j332-icon-button,.profile-security button){min-height:48px!important;height:auto!important}
+@media(max-width:420px){:root[data-jhb-text=large] .j410-retail .quick-nav-label{font-size:.72rem!important;white-space:normal!important;overflow-wrap:anywhere}}
+@media(pointer:coarse){.j410-retail :is(.qtyrow button,.j332-icon-button,.quick-nav-item){min-width:44px;min-height:44px}}
+@media(prefers-contrast:more){.j410-retail :is(.btn.outline,.quick-nav-item,.searchinput,.field input,.field select){border:1px solid currentColor!important}}
+:root[data-j450-effects=reduced] .j410-retail .native-pressed{scale:1!important;transition:none!important}
+:root[data-j450-effects=reduced] .native-sheet617{animation:none!important}
+.boot-shell .native-boot-logo630{width:76px;height:76px;object-fit:contain;margin:0 auto;border-radius:18px}

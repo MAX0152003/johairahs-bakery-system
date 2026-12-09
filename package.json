@@ -9,7 +9,7 @@
     "pdfjs-dist": "4.10.38"
   },
   "scripts": {
-    "build": "node scripts/test-white-studio-v596.mjs && node scripts/test-white-halo-v597.mjs && node scripts/test-performance-v598.mjs && node scripts/test-product-discovery-v599.mjs && node scripts/test-preview-v600.mjs && node scripts/test-cutout-v601.mjs && node scripts/test-background-v602.mjs && node scripts/test-dock-v603.mjs && node scripts/test-native-v610.mjs && node scripts/test-visual-v617.mjs && node scripts/test-performance-v623.mjs && node --test tests/free-render-startup.test.cjs tests/ui-generation-v482.test.mjs && node scripts/build-public-v454.cjs",
+    "build": "node scripts/test-white-studio-v596.mjs && node scripts/test-white-halo-v597.mjs && node scripts/test-performance-v598.mjs && node scripts/test-product-discovery-v599.mjs && node scripts/test-preview-v600.mjs && node scripts/test-cutout-v601.mjs && node scripts/test-background-v602.mjs && node scripts/test-dock-v603.mjs && node scripts/test-native-v610.mjs && node scripts/test-visual-v617.mjs && node scripts/test-performance-v623.mjs && node scripts/test-device-v630.mjs && node --test tests/free-render-startup.test.cjs tests/ui-generation-v482.test.mjs && node scripts/build-public-v454.cjs",
     "postinstall": "node scripts/build-retail-css-v410.cjs"
   }
 }
