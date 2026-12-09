@@ -1,0 +1,5 @@
+import assert from 'node:assert/strict';import fs from 'node:fs';
+const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8'),c=read('ui-device-v894.css'),h=read('index.html'),s=read('sw.js'),g=read('gcash-v103.js'),b=read('scripts/build-public-v454.cjs');
+for(const token of ['@media(max-width:599px)','@media(min-width:600px) and (max-width:999px)','@media(min-width:1000px)','orientation:landscape','safe-area-inset-bottom','clip-path:inset(50%)','prefers-reduced-motion:reduce','minmax(0,1.15fr) minmax(0,1fr)','[hidden]{display:none!important}'])assert.ok(c.includes(token),token);
+for(const id of ['gcCamera','gcUpload','gcVerify','gcResultDialog'])assert.equal((g.match(new RegExp('id="'+id+'"','g'))||[]).length,1,id);
+assert.ok(h.includes('/ui-device-v894.css?v=89400'));assert.ok(s.includes('/ui-device-v894.css?v=89400'));assert.ok(b.includes('"ui-device-v894.css"'));assert.ok(h.indexOf('/ui-device-v894.css?v=89400')>h.indexOf('/retail-bundle-v410.css'));console.log('V894 device-specific source, icon controls, safe area and offline asset checks passed');
