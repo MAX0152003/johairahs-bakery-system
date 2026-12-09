@@ -2229,3 +2229,15 @@
  :root:not([data-j27-motion=off]):not([data-j450-effects=reduced]) .editorial-ui840 :is(.j458-tile,.basket-choice840){transition:background-color 160ms ease}
  :root:not([data-j27-motion=off]):not([data-j450-effects=reduced]) .editorial-ui840 :is(.j458-tile,.basket-choice840):hover{background-color:var(--scene-soft780)!important}
 }
+
+/* Keep the final tile fully reachable on wider shelves, including after virtualization. */
+:root[data-j450-theme] body .j410-retail.j361-shell.editorial-ui840 .flow-catalog700 [data-scene-shelf840]{
+ scroll-snap-type:x proximity!important;scroll-padding-inline:2px!important;
+}
+:root[data-j450-theme] body .j410-retail.j361-shell.editorial-ui840 .flow-catalog700 [data-scene-shelf840] .j363-chunk{
+ width:calc(var(--shelf-count840,1)*var(--shelf-width840) + (var(--shelf-count840,1) - 1)*10px)!important;
+}
+:root[data-j450-theme] body .j410-retail.j361-shell.editorial-ui840 .flow-catalog700 [data-scene-shelf840] .j363-chunk:last-child>:last-child,
+:root[data-j450-theme] body .j410-retail.j361-shell.editorial-ui840 .flow-catalog700 [data-scene-shelf840] .j363-chunk:last-child>:last-child>.j458-tile{
+ scroll-snap-align:end!important;
+}

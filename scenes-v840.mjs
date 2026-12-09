@@ -60,5 +60,5 @@ export function mountScenes840(shell,{page,canAnimate=()=>false,entry=false}={})
 }
 export function bindShelves840(root){
  if(!root||root.dataset.shelfBound840)return;root.dataset.shelfBound840='1';
- root.addEventListener('keydown',e=>{const rail=e.target.closest?.('[data-scene-shelf840]');if(!rail||e.target!==rail||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const dir=e.key==='ArrowLeft'?-1:1;const x=e.key==='Home'?0:e.key==='End'?rail.scrollWidth:rail.scrollLeft+dir*rail.clientWidth*.8;rail.scrollTo({left:x,behavior:'instant'})});
+ root.addEventListener('keydown',e=>{const rail=e.target.closest?.('[data-scene-shelf840],.basket-shelf840');if(!rail||e.target!==rail||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const dir=e.key==='ArrowLeft'?-1:1;const x=e.key==='Home'?0:e.key==='End'?Math.max(0,rail.scrollWidth-rail.clientWidth):rail.scrollLeft+dir*rail.clientWidth*.8;rail.scrollTo({left:x,behavior:'instant'})});
 }
