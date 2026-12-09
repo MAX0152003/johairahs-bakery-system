@@ -18,7 +18,7 @@ export function mountReference841(shell,{canAnimate=()=>true,commerce=null}={}){
  for(let j=0;j<Math.max(0,...lists.map(a=>a.length))&&entries.length<7;j++)for(const list of lists){
   const b=list[j],img=b?.querySelector('img[data-catalog-photo="1"]');if(!img)continue;
   const id=img.dataset.productId;if(!id||seen.has(id)||entries.length>=7)continue;
-  seen.add(id);entries.push({button:b,img,name:b.querySelector('.immersive-name750')?.textContent||img.dataset.productName||'Product',price:b.querySelector('strong')?.textContent||'',pack:img.dataset.productPack||'',brand:img.dataset.productBrand||''});
+  seen.add(id);entries.push({id,button:b,img,name:b.querySelector('.immersive-name750')?.textContent||img.dataset.productName||'Product',price:b.querySelector('strong')?.textContent||'',pack:img.dataset.productPack||'',brand:img.dataset.productBrand||''});
  }
  if(!entries.length)return ()=>{};
  const make=(tag,cls,txt)=>{const e=doc.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
@@ -43,26 +43,27 @@ export function mountReference841(shell,{canAnimate=()=>true,commerce=null}={}){
  for(let i=0;i<18;i++){const p=make('i');p.style.setProperty('--a',i*20+'deg');p.style.setProperty('--r',(45+i%5*22)+'px');particles.append(p)}
  const gauge=make('div','ref841-gauge'),needle=make('span'),speed=make('output','ref841-speed','0°/s'),variants=make('div','ref841-variants');gauge.append(needle);
  const detail=button('ref841-detail','View product details',()=>{const item=entries[active];close();item.button.click()});
- spin.append(spinTitle,spinArea,gauge,speed,make('p','ref841-note','Front-view motion preview · drag to rotate'),variants,detail);
+ const spinNote=make('p','ref841-note','Front-view motion preview · drag to rotate');spin.append(spinTitle,spinArea,gauge,speed,spinNote,variants,detail);
  let disposeCommerce=null;let active=0,angle=0,velocity=0,raf=0,last=0,scrollRAF=0,drag=null,suppressClick=false,intro=null,introTimer=0,introFrame=0;
- const photo=(img,item)=>{img.src=item.img.getAttribute('src')||item.img.currentSrc;img.alt=item.name;img.decoding='async';img.referrerPolicy='no-referrer'};
+ const viewCache=new Map();const views=item=>{if(!viewCache.has(item.id)){let v={};try{v=commerce?.views?.(item.id)||{}}catch{}viewCache.set(item.id,v)}return viewCache.get(item.id)};
+ const photo=(img,item,alternate='',label='')=>{const src=alternate||item.img.getAttribute('src')||item.img.currentSrc;if(img.getAttribute('src')!==src)img.src=src;img.alt=item.name+(label?' · '+label:'');img.decoding='async';img.referrerPolicy='no-referrer'};
  const toneCache=new Map();function sampleTone(item,img){if(!img.complete||!img.naturalWidth)return;try{const canvas=make('canvas');canvas.width=24;canvas.height=24;const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0,24,24);const tone=color841(ctx.getImageData(0,0,24,24).data);if(tone){toneCache.set(item,tone);if(entries[active]===item)root.style.setProperty('--tone841',tone)}}catch{/* cross-origin or unavailable photo: keep the safe theme */}}
  const cards=entries.map((item,i)=>{const b=button('ref841-pack','',()=>{if(!suppressClick)select(i)});b.setAttribute('aria-label',item.name);const img=make('img');photo(img,item);img.addEventListener('load',()=>sampleTone(item,img),{once:true});if(img.complete)sampleTone(item,img);b.append(img);arc.append(b);return b});
  const selectors=entries.map((item,i)=>{const d=button('',String(i+1).padStart(2,'0'),()=>select(i));d.setAttribute('aria-label',item.name);dots.append(d);const v=button('',item.name,()=>select(i));variants.append(v);return [d,v]});
  function select(i){
-  active=wrap841(i,entries.length);const item=entries[active];root.style.setProperty('--tone841',toneCache.get(item)||palettes[active%palettes.length]);
+  active=wrap841(i,entries.length);const item=entries[active];angle=0;velocity=0;const available=views(item);spinNote.textContent=Object.keys(available).some(k=>k!=='front')?'Approved photo angles where available · drag to rotate':'Front-view motion preview · drag to rotate';root.style.setProperty('--tone841',toneCache.get(item)||palettes[active%palettes.length]);
   cards.forEach((b,j)=>{const d=arc841(j,active,entries.length);b.style.setProperty('--d',d);b.style.setProperty('--abs',Math.abs(d));b.style.zIndex=10-Math.abs(d);b.setAttribute('aria-pressed',String(j===active));selectors[j].forEach(x=>x.setAttribute('aria-pressed',String(j===active)))});
   title.textContent=item.name;if(!root.hidden&&!reduce())title.animate?.([{opacity:.15,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:320,easing:'cubic-bezier(.2,.8,.2,1)'});meta.textContent=[item.pack,item.price].filter(Boolean).join(' · ');index.textContent=String(active+1).padStart(2,'0');
-  photo(storyImage,item);photo(spinImage,item);
+  photo(storyImage,item);photo(spinImage,item,available.front||'','front');drawSpin();
   chapterText[0].textContent=item.name+' · Owner-approved catalog.';
   chapterText[1].textContent=[item.brand,item.pack].filter(Boolean).join(' · ')||'See the catalog for recorded product details.';
   chapterText[2].textContent=item.price?'Current catalog price: '+item.price:'See product details for the current price.';
   updateStory();
  }
- function updateStory(){scrollRAF=0;if(root.hidden)return;const r=story.getBoundingClientRect(),h=win.innerHeight;heroAmbient.style.setProperty('--travel',Math.max(-180,Math.min(180,-hero.getBoundingClientRect().top*.13))+'px');const p=Math.max(0,Math.min(.999,-r.top/Math.max(1,r.height-h)));storyAmbient.style.setProperty('--travel',(-p*150)+'px');const phase=Math.floor(p*3);ghost.textContent='0'+(phase+1);storyImage.style.transform=reduce()?'none':'rotate('+(-14+p*28)+'deg) rotateY('+Math.sin(p*Math.PI*2)*45+'deg)';}
+ function updateStory(){scrollRAF=0;if(root.hidden)return;const r=story.getBoundingClientRect(),h=win.innerHeight;heroAmbient.style.setProperty('--travel',Math.max(-180,Math.min(180,-hero.getBoundingClientRect().top*.13))+'px');const p=Math.max(0,Math.min(.999,-r.top/Math.max(1,r.height-h)));storyAmbient.style.setProperty('--travel',(-p*150)+'px');const phase=Math.floor(p*3);ghost.textContent='0'+(phase+1);const item=entries[active],available=views(item),alternate=phase===1?available.back:phase===2?(available.right||available.side||available.left):available.front;photo(storyImage,item,alternate||'',alternate?(phase===1?'back':phase===2?'side':'front'):'');storyImage.style.transform=reduce()?'none':'rotate('+(-14+p*28)+'deg) rotateY('+Math.sin(p*Math.PI*2)*45+'deg)';}
  const scroll=()=>{if(!root.hidden&&!scrollRAF)scrollRAF=win.requestAnimationFrame(updateStory)};
  win.addEventListener('scroll',scroll,{passive:true,capture:true});win.addEventListener('resize',scroll,{passive:true});
- function drawSpin(){const v=reduce()?0:velocity;spinImage.style.transform='rotateY('+Math.sin(angle*Math.PI/180)*66+'deg) rotateZ('+Math.sin(angle*Math.PI/360)*9+'deg)';speed.textContent=Math.round(Math.abs(v))+'°/s';needle.style.left=Math.min(100,Math.abs(v)/12)+'%';particles.style.setProperty('--energy',Math.min(1,Math.abs(v)/900));particles.style.setProperty('--rotation',angle+'deg')}
+ function drawSpin(){const v=reduce()?0:velocity,item=entries[active],available=views(item),normalized=wrap841(angle,360),quadrant=Math.round(normalized/90)%4,alternate=[available.front,available.right||available.side,available.back,available.left||available.side][quadrant];photo(spinImage,item,alternate||'',alternate?['front','side','back','side'][quadrant]:'');const tilt=alternate?((normalized+45)%90-45):Math.sin(angle*Math.PI/180)*66;spinImage.style.transform='rotateY('+tilt+'deg) rotateZ('+Math.sin(angle*Math.PI/360)*9+'deg)';speed.textContent=Math.round(Math.abs(v))+'°/s';needle.style.left=Math.min(100,Math.abs(v)/12)+'%';particles.style.setProperty('--energy',Math.min(1,Math.abs(v)/900));particles.style.setProperty('--rotation',angle+'deg')}
  function animate(t){raf=0;if(root.hidden||reduce()){velocity=0;drawSpin();return}const dt=Math.min(50,t-(last||t));last=t;angle+=velocity*dt/1000;velocity=spin841(velocity,dt);drawSpin();if(Math.abs(velocity)>=2&&!drag)raf=win.requestAnimationFrame(animate)}
  function stop(){if(raf)win.cancelAnimationFrame(raf);raf=0;velocity=0;drag=null;drawSpin()}
  function gesture(el,isSpin){
