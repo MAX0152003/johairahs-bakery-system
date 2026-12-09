@@ -53,3 +53,20 @@ export function installNativeKeyboard({doc=globalThis.document,win=globalThis.wi
  for(const name of ['resize','orientationchange'])win.addEventListener(name,()=>{if(name==='orientationchange')baseline=win.innerHeight;update()},{passive:true});
  vv?.addEventListener('resize',update,{passive:true});vv?.addEventListener('scroll',update,{passive:true});doc.addEventListener('focusin',update);doc.addEventListener('focusout',()=>win.requestAnimationFrame(update));update();
 }
+
+/* V618–V623: scoped, bounded session helpers. Never store payment values, tokens or photos. */
+const draftFields623={product:['name','sku','barcode','brand','category','price','pack_size','description','unit','aliases','image_url'],receipt:['supplier_id','purchased_on','invoice_no']};
+export function createNativeDrafts(storage){
+ const key=(scope,kind)=>'jhb-native-draft-v623:'+scope+':'+kind;
+ const clean=(kind,input)=>Object.fromEntries((draftFields623[kind]||[]).filter(k=>typeof input?.[k]==='string').map(k=>[k,input[k].slice(0,1000)]));
+ return {save(scope,kind,value){if(!scope||!draftFields623[kind])return false;try{storage.setItem(key(scope,kind),JSON.stringify({at:Date.now(),fields:clean(kind,value)}));return true;}catch{return false;}},read(scope,kind){if(!scope||!draftFields623[kind])return null;try{const r=JSON.parse(storage.getItem(key(scope,kind))||'null');if(!r||!Number.isFinite(r.at)||r.at>Date.now()+1000||Date.now()-r.at>86400000)return null;return clean(kind,r.fields);}catch{return null;}},clear(scope,kind){if(scope&&draftFields623[kind])try{storage.removeItem(key(scope,kind));}catch{}},clearScope(scope){for(const kind of Object.keys(draftFields623))this.clear(scope,kind);}};
+}
+export function updatedReceived623(value,previousTotal,nextTotal){return value!==''&&Number.isFinite(Number(value))&&Math.abs(Number(value)-previousTotal)<.005?Number(nextTotal).toFixed(2):String(value);}
+export function readyPhotoRows623(rows,products){
+ const byId=new Map((products||[]).map(p=>[p.id,p]));
+ return (rows||[]).filter(r=>{const p=byId.get(r.product_id);return r.status==='ready'&&p&&p.active!==false&&!p.merged_into&&!p.image_url_locked&&p.image_url===r.source&&String(p.photo_revision||'')===String(r.revision||'')&&/^[a-f0-9-]{36}\/[a-f0-9-]{36}\/processed-[a-f0-9]{64}\.png$/i.test(r.storage_path||'')&&r.storage_path.split('/')[1]===p.id;}).slice(0,2000).map(r=>({product_id:r.product_id,source:r.source,revision:r.revision||null,status:'ready',storage_path:r.storage_path}));
+}
+export function idleWarm623({current,work,win=globalThis.window}){
+ const run=()=>{if(current())void Promise.resolve().then(work).catch(()=>{});};
+ if(typeof win?.requestIdleCallback==='function')win.requestIdleCallback(run,{timeout:1800});else win?.setTimeout(run,500);
+}
