@@ -1864,3 +1864,18 @@
 @media(prefers-reduced-motion:reduce){.immersive-stage750 *{animation:none!important;transition:none!important}}
 :root[data-j27-motion=off] .immersive-stage750 *{animation:none!important;transition:none!important}
 :root[data-j450-effects=reduced] .immersive-stage750 *{animation:none!important;transition:none!important}
+
+/* V750 actual product stage wins over old transparent-preview selectors, without modifying photo pixels. */
+:root[data-j450-theme] body dialog.j410-product-detail.j361-product-detail.immersive-detail750 .j361-approved-product .j361-showcase[data-immersive-tone750]{
+ background:repeating-radial-gradient(circle at 50% 50%,transparent 0 34px,var(--imm750-ring) 35px 54px),radial-gradient(circle,var(--imm750-mid),var(--imm750-bg) 82%)!important;
+ min-height:clamp(140px,29vh,280px)!important;
+}
+:root[data-j450-theme] body dialog.j410-product-detail.j361-product-detail.immersive-detail750 .j361-showcase img.photo-cutout-applied{filter:none!important;mix-blend-mode:normal!important}
+:root[data-j450-theme] body .immersive-ui750 .immersive-pack750 .immersive-photo750 img.photo-cutout-applied{background:transparent!important}
+:root[data-j450-theme] body .immersive-ui750 .immersive-stage750 .immersive-pack750{min-height:44px!important}
+@media(hover:hover) and (pointer:fine){
+ :root:not([data-j27-motion=off]):not([data-j450-effects=reduced]) .immersive-pack750:hover .immersive-photo750{translate:0 -5px}
+}
+@media(prefers-reduced-motion:no-preference){
+ :root:not([data-j27-motion=off]):not([data-j450-effects=reduced]) .immersive-photo750{transition:translate 180ms ease}
+}

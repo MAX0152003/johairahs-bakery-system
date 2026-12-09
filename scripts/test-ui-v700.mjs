@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
 const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const a=read('app.js'),c=read('ui-retail-v410.css'),h=read('index.html'),sw=read('sw.js');
-const flow=c.split("/* V672–V700 Johairah's Flow")[1];assert.ok(flow);
+const flow=c.split("/* V672–V700 Johairah's Flow")[1]?.split("/* V701–V710:")[0];assert.ok(flow);
 for(const token of ['flow-ui700','flow-dashboard700','flow-owner700','flow-catalog700','flow-lookup700','flow-cashier700','flow-receipts700','flow-profile700','flow-sidebar700','flow-dock700','flow-preview700','flow-scanner700','flow-welcome700']){assert.ok(a.includes(token),token);assert.ok(flow.includes(token),token);}
 for(const token of ['.j410-gcash','data-j450-theme=dark','data-j450-theme=light','prefers-reduced-motion','forced-colors','data-native-keyboard','safe-area-inset-bottom','border:0!important','background:transparent!important'])assert.ok(flow.includes(token),token);
 const start=a.indexOf('function flowWelcome700('),end=a.indexOf('function adminDashboard()',start);assert.ok(start>=0&&end>start);const ctx={Intl,Date,html:s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')};vm.runInNewContext(a.slice(start,end),ctx);assert.ok(ctx.flowWelcome700('Owner',new Date('2026-12-09T02:00:00Z')).includes('Good morning, Owner'));assert.ok(ctx.flowWelcome700('Staff',new Date('2026-12-09T07:00:00Z')).includes('Good afternoon, Staff'));assert.ok(ctx.flowWelcome700('Owner',new Date('2026-12-09T12:00:00Z')).includes('Good evening, Owner'));assert.ok(ctx.flowWelcome700('<script>',new Date('2026-12-09T12:00:00Z')).includes('&lt;script&gt;'));
