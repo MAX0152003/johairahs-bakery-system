@@ -844,7 +844,7 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
  if(offline){verify.querySelector('button').textContent='Save unverified draft';get('gcReceivingAccount').textContent='Offline · Payment verification and claims unavailable';root.querySelector('[data-gc-tab="settings"]')?.setAttribute('hidden','');get('gcRefresh')?.setAttribute('disabled','');}
  void renderPending();
  verify.addEventListener('input',()=>{
-  verifySequence++;get('gcResult').replaceChildren();closeResult();
+  verifySequence++;get('gcResult').replaceChildren();closeResult();delete root.dataset.validation870;const terminal=root.querySelector('[data-gc-terminal890]');if(terminal)terminal.textContent='Awaiting receipt';
   if(activeReader){scanSequence++;activeReader.stop();activeReader=null;verify.querySelector('button').disabled=false;status('Review your entries before verification.')}
  });
  verify.onsubmit=e=>{e.preventDefault();if(activeReader)return;busy(verify,async()=>{

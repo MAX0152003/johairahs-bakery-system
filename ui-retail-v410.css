@@ -2772,3 +2772,6 @@
 :root[data-j450-theme] body .store-game890 .gc-terminal-room890 .gc-tabs{padding:8px!important;border:6px solid #71887a!important;border-radius:10px!important;background:#e0e9d4!important}.gc-terminal-room890 [data-gc-panel]:not([data-gc-panel=verify]){background:#f5f7e8!important;padding:12px;border:5px solid #9cafa0;border-radius:8px}
 .entrance-scene890 svg{width:min(90%,400px);height:auto;display:block;margin:auto;filter:drop-shadow(0 15px 12px #233b2d33)}.storefront-login890 .j551-auth-theme{display:none!important}
 @media(prefers-reduced-motion:reduce){.scanner-ray890,.store-game890 *{animation:none!important;transition:none!important}}:root[data-j27-motion=off] .scanner-ray890{animation:none!important}
+
+@media(min-width:1001px){:root[data-j450-theme] body .j410-retail.j361-shell.store-game890 .store-cashier860{display:grid!important;grid-template-columns:minmax(0,1.35fr) minmax(310px,1fr)!important}.store-game890 .cart-panel860{position:sticky!important;top:90px!important;align-self:start!important}}
+.store-game890 .map-room890:focus-visible,.store-game890 .map-dock890:focus-visible{outline:3px solid #467557!important;outline-offset:2px}

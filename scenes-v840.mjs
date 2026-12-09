@@ -340,6 +340,7 @@ const zones890=Object.freeze([
  {id:'office',name:'Back office',rooms:['admin','dashboard','sales','pricing','transactions','team']},
  {id:'service',name:'Control room',rooms:['smart','profile']}
 ]);
+export function quickRooms890(allowed){return [allowed.includes('catalog')?'catalog':allowed.includes('products')?'products':'dashboard',allowed.includes('lookup')?'lookup':'sales','map',allowed.includes('checkout')?'checkout':'pricing','gcash'].filter(key=>key==='map'||allowed.includes(key));}
 export function roomGroups890(allowed){const a=new Set(allowed);return zones890.map(z=>({...z,rooms:z.rooms.filter(x=>a.has(x))})).filter(z=>z.rooms.length)}
 const art890=inside=>'<svg viewBox="0 0 120 90" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">'+inside+'</svg>';
 export function cartFrame890(){return art890('<path d="M10 15H21L30 62H99L108 26" fill="none" stroke="#6e8b83" stroke-width="3" stroke-linecap="round"/><path d="M25 25L105 25 96 58H33Z" fill="#c6e0d8" fill-opacity=".16" stroke="#58776d" stroke-width="2"/><path d="M28 36H102M31 47H99M43 25L46 58M57 25L59 58M71 25L71 58M85 25L84 58" stroke="#6f9589" stroke-width="1.3"/><path d="M10 15H25M33 64L29 72H98" stroke="#355b50" stroke-width="4" stroke-linecap="round" fill="none"/><circle cx="38" cy="78" r="7" fill="#344d44" stroke="#91a49a" stroke-width="2"/><circle cx="90" cy="78" r="7" fill="#344d44" stroke="#91a49a" stroke-width="2"/>')}
