@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {returnToPageTop,createScrollMemory} from '../ui-motion-v310.mjs';
+const calls=[],main={scrollTop:3200,scrollTo:o=>calls.push(['main',o])},root={scrollTop:12000};
+const doc={getElementById:id=>id==='mainContent'?main:null,scrollingElement:root};
+const win={scrollTo:o=>calls.push(['window',o])};
+returnToPageTop({doc,win,smooth:true});
+assert.deepEqual(calls,[['main',{top:0,behavior:'smooth'}],['window',{top:0,behavior:'smooth',left:0}]]);
+calls.length=0;main.scrollTop=0;returnToPageTop({doc,win,smooth:false});
+assert.deepEqual(calls,[['window',{top:0,behavior:'instant',left:0}]]);
+returnToPageTop({doc,win:null,smooth:false});assert.equal(root.scrollTop,0);
+const memory=createScrollMemory();memory.remember('products',12000);memory.remember('products',0);assert.equal(memory.get('products'),0);
+const app=fs.readFileSync(new URL('../app.js',import.meta.url),'utf8');
+assert.ok(app.includes("if(destination===state.page){if(state.mobileNavOpen)syncJ313Menu(false);if(b.matches('.quick-nav-item,.nav-link')){uiScroll.remember(destination,0);returnToPageTop();}return;}navigateWithMotion(change)"));
+console.log('V603 dock: active tab scroll-to-top, main container, reduced motion, and scroll-memory reset passed');

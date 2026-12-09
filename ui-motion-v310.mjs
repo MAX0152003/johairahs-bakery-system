@@ -16,6 +16,18 @@ export function visualMotion(node,frames,duration=motionTokens.selection){if(!no
 export function enterPage(){/* Keep the workspace opaque during navigation. */}
 export function photoFlight(a,b){if(!a||!b||a.width<8||b.width<8||a.height<8||b.height<8)return null;return{x:Math.max(-500,Math.min(500,a.left+a.width/2-b.left-b.width/2)),y:Math.max(-500,Math.min(500,a.top+a.height/2-b.top-b.height/2)),s:Math.max(.25,Math.min(1,a.width/b.width,a.height/b.height))}}
 export function animateProductDetail(opener,dialog){const from=opener?.querySelector('img'),to=dialog?.querySelector('.product-display-stage img');if(!from||!to||!motionAllowed())return;const a=from.getBoundingClientRect(),p=photoFlight(a,to.getBoundingClientRect());if(!p||a.bottom<0||a.top>innerHeight)return;visualMotion(to,[{transform:'translate('+p.x+'px,'+p.y+'px) scale('+p.s+')',opacity:.45},{transform:'none',opacity:1}],motionTokens.photo);dialog.addEventListener('close',()=>{if(!from.isConnected)return;const r=from.getBoundingClientRect();if(r.bottom>=0&&r.top<=innerHeight)visualMotion(from,[{opacity:.6},{opacity:1}],motionTokens.selection)},{once:true})}
+// V603: selecting the current navigation tab returns the page, not nested lists, to its top.
+export function returnToPageTop({doc=globalThis.document,win=globalThis.window,smooth=motionAllowed()}={}){
+ const behavior=smooth?'smooth':'instant',main=doc?.getElementById?.('mainContent');
+ const options={top:0,behavior};
+ // The app normally scrolls the document. Also support a constrained main
+ // scroll container on larger screens, without resetting horizontal rails.
+ if(main&&main.scrollTop>0&&main!==doc.scrollingElement){
+  if(typeof main.scrollTo==='function')main.scrollTo(options);else main.scrollTop=0;
+ }
+ if(typeof win?.scrollTo==='function')win.scrollTo({...options,left:0});
+ else if(doc?.scrollingElement)doc.scrollingElement.scrollTop=0;
+}
 export function createScrollMemory(limit=30){const entries=new Map();return{remember(key,top){if(!key||!Number.isFinite(top))return;entries.delete(key);entries.set(key,Math.max(0,top));while(entries.size>limit)entries.delete(entries.keys().next().value)},get:key=>entries.get(key)||0,clear:()=>entries.clear()}}
 export function initAppearance(){try{localStorage.removeItem('j27-theme')}catch{}applyAppearance()}
 
