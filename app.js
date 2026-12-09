@@ -2635,6 +2635,25 @@ function nativeNavigate610(destination){
 }
 // In-app navigation stays on one browser history entry so iOS back-swipe does not compete with the sidebar.
 installNativeKeyboard();
+// V861: the cinematic scene shares the existing cashier cart and role permissions.
+function cinematicCommerce861(){
+ const canShop=()=>Boolean(state.profile&&pagesFor(state.profile.role,selectedWorkspace()).includes('checkout')&&(!state.offline||allowedOfflinePage('checkout',owner())));
+ return {
+  canShop,
+  products:()=>bestCatalogDisplay(state.products).filter(p=>p.active!==false&&!p.merged_into&&p.selling_price!=null&&String(p.selling_price).trim()!==''&&Number.isFinite(Number(p.selling_price))&&Number(p.selling_price)>=0).map(p=>{
+   const chosen=selectedApprovedPhoto(p),verified=chosen.url&&catalogVerifiedForDisplay(p,chosen.url,Boolean(chosen.id));return {id:p.id,name:catalogDisplayName(p.name),pack:p.pack_size||p.unit||'',price:Number(p.selling_price),image:verified?strictCatalogVisual(p,chosen.url,chosen.backup||'',Boolean(chosen.id))||'':''};
+  }),
+  cart:()=>state.cart.map(x=>({id:x.id,qty:x.qty,price:Number(productBy(x.id)?.selling_price||0)})),
+  add:lines=>{
+   if(!canShop()||state.busy)return {ok:false,error:'Checkout is currently unavailable.'};
+   const next=new Map(state.cart.map(x=>[x.id,x.qty]));
+   for(const line of lines){if(!Number.isSafeInteger(line.qty)||!line.qty)return {ok:false,error:'Invalid quantity.'};const qty=(next.get(line.id)||0)+line.qty;if(qty<0||qty>9999)return {ok:false,error:'Invalid quantity.'};if(qty===0)next.delete(line.id);else next.set(line.id,qty);}
+   const cart=[...next].map(([id,qty])=>({id,qty}));const checked=cart.length?validateCheckoutItems(cart,state.products):{ok:true};if(!checked.ok)return checked;
+   state.cart=cart;return {ok:true};
+  },
+  checkout:()=>{if(canShop())nativeNavigate610('checkout')}
+ };
+}
 function render(){
  const appRoot=document.querySelector('#app');if(!appRoot)return;disposeWorkspace780();disposeCinematic800();disposeScenes840();const started630=performance.now();applyLaunchShortcut630();
  if(state.profile&&!owner()&&['admin','dashboard'].includes(state.page))state.page='lookup';
@@ -2658,7 +2677,7 @@ function render(){
  const newNav=$('#mainSidebar .nav'),newSidebar=$('#mainSidebar');
  if(newNav)newNav.scrollTop=lastNavScrollTop;
  if(newSidebar)newSidebar.scrollTop=lastSidebarScrollTop;
- bind();mountWorkspace780(appRoot.querySelector('.interactive-ui780'),{page:state.page,canAnimate:motionAllowed});mountCinematic800(appRoot.querySelector('.cinematic-ui800'),motionAllowed);mountScenes840(appRoot.querySelector('.editorial-ui840'),{page:state.page,canAnimate:motionAllowed,entry:!samePage});bindShelves840(appRoot.querySelector('.flow-cashier700'));if(owner()&&state.page==='smart'&&!state.offline){const uid=state.user?.id;void mountPreorders({db,uid,current:()=>owner()&&state.user?.id===uid&&state.page==='smart',online:()=>!state.offline&&navigator.onLine,notify:warn})}bindOfflineReadiness();bindBakeryPlanner();bindStockCountPanel();if(owner()&&state.page==='smart')void bindBakeryJournal({db,uid:state.user.id,isActive:uid=>state.user?.id===uid&&owner(),isOnline:()=>!state.offline&&navigator.onLine,products:state.products.filter(p=>p.active!==false&&/ingredients|rice & grains|dairy & chilled|eggs & fresh/i.test(categoryOf(p))).map(p=>({name:p.name,pack:p.pack_size||p.unit||'',unit:p.unit||'',stock:state.stock.some(s=>s.product_id===p.id)?stockOf(p.id):null,cost:state.costs.some(s=>s.product_id===p.id)?costOf(p.id):null})),notify:warn});document.querySelectorAll('[data-workspace-switch]').forEach(b=>b.onclick=switchWorkspace);if(owner()&&state.page==='dashboard'&&selectedWorkspace()==='owner'){const uid=state.user?.id;void mountGCashOverview(db,()=>owner()&&state.user?.id===uid&&state.page==='dashboard'&&selectedWorkspace()==='owner'&&!state.offline);}observeCatalogPhotos();savedBarcodeScans.mount();if(state.page==='gcash'&&state.profile)mountGCash({db,isOwner:owner(),userId:state.user.id,workspace:selectedWorkspace(),offline:state.offline});
+ bind();mountWorkspace780(appRoot.querySelector('.interactive-ui780'),{page:state.page,canAnimate:motionAllowed});mountCinematic800(appRoot.querySelector('.cinematic-ui800'),motionAllowed);mountScenes840(appRoot.querySelector('.editorial-ui840'),{page:state.page,canAnimate:motionAllowed,entry:!samePage,commerce:cinematicCommerce861()});bindShelves840(appRoot.querySelector('.flow-cashier700'));if(owner()&&state.page==='smart'&&!state.offline){const uid=state.user?.id;void mountPreorders({db,uid,current:()=>owner()&&state.user?.id===uid&&state.page==='smart',online:()=>!state.offline&&navigator.onLine,notify:warn})}bindOfflineReadiness();bindBakeryPlanner();bindStockCountPanel();if(owner()&&state.page==='smart')void bindBakeryJournal({db,uid:state.user.id,isActive:uid=>state.user?.id===uid&&owner(),isOnline:()=>!state.offline&&navigator.onLine,products:state.products.filter(p=>p.active!==false&&/ingredients|rice & grains|dairy & chilled|eggs & fresh/i.test(categoryOf(p))).map(p=>({name:p.name,pack:p.pack_size||p.unit||'',unit:p.unit||'',stock:state.stock.some(s=>s.product_id===p.id)?stockOf(p.id):null,cost:state.costs.some(s=>s.product_id===p.id)?costOf(p.id):null})),notify:warn});document.querySelectorAll('[data-workspace-switch]').forEach(b=>b.onclick=switchWorkspace);if(owner()&&state.page==='dashboard'&&selectedWorkspace()==='owner'){const uid=state.user?.id;void mountGCashOverview(db,()=>owner()&&state.user?.id===uid&&state.page==='dashboard'&&selectedWorkspace()==='owner'&&!state.offline);}observeCatalogPhotos();savedBarcodeScans.mount();if(state.page==='gcash'&&state.profile)mountGCash({db,isOwner:owner(),userId:state.user.id,workspace:selectedWorkspace(),offline:state.offline});
  if(state.profile&&!$('#editExistingProduct')){
   requestAnimationFrame(()=>{if(renderGeneration===uiRenderGeneration&&!$('#editExistingProduct'))window.scrollTo({top:restoreY,left:0,behavior:'instant'})});
  }
