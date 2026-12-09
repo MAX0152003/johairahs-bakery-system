@@ -41,6 +41,7 @@ export function mountScenes840(shell,{page,canAnimate=()=>false,entry=false}={})
  };
  const observer=typeof win.IntersectionObserver==='function'?new win.IntersectionObserver(entries=>{for(const e of entries){if(e.isIntersecting){visible.add(e.target);reveal(e.target)}else visible.delete(e.target)}schedule()},{threshold:[0,.2]}):null;
  function refresh(){
+  decorateSections851(work,page);
   for(const el of [...known])if(!el.isConnected){observer?.unobserve(el);known.delete(el);visible.delete(el)}
   const found=[...work.querySelectorAll(plan.sections)];
   // Sections stay in their original DOM position; forms, focus and event handlers stay intact.
@@ -185,4 +186,39 @@ export function playOpening850(root,canAnimate=()=>false){
  const doc=root.ownerDocument,win=doc.defaultView,el=doc.createElement('div');el.className='opening850';el.setAttribute('aria-hidden','true');
  el.innerHTML='<div class="opening-mark850"><img src="/icon-192.png" width="104" height="104" alt=""><strong>Johairah’s</strong><span>BAKERY &amp; MINI STORE</span></div>';
  doc.body.append(el);let timer=win.setTimeout(()=>el.remove(),1200);el.addEventListener('animationend',e=>{if(e.target===el){win.clearTimeout(timer);el.remove()}});
+}
+
+// V851: each route has a specific, semantic content composition. Never move forms, tables or nodes.
+export const sectionLayouts851=Object.freeze({
+ admin:[['.j458-overview','signals'],['.j458-actions','launch'],['.j458-worklist','priority'],['.j458-manage','directory'],['.j311-diagnostics','settings']],
+ dashboard:[['.j311-finance-hero','financial'],['.owner-financial-cards','signals'],['.j450-brief','priority'],['.j311-owner-secondary','summary'],['.j360-chart','chart'],['.j330-activity','ledger'],['.flow-owner700>section.panel','directory']],
+ smart:[['.j553-smart-group','toolkit'],['.smart-grid>.panel','toolkit']],
+ lookup:[['.lookup-workspace','capture'],['.price-panel','spotlight'],['.results-heading','results']],
+ products:[['.immersive-stage750','reel'],['.catalog-owner-group','shelf'],['#productform','editor']],
+ catalog:[['.immersive-stage750','reel'],['.staff-category-group','shelf']],
+ inventory:[['.op382-metrics','signals'],['.op382-stock-ledger','ledger'],['.op382-restock','summary'],['#stockCountPanel','editor']],
+ checkout:[['.flow-cashier700>section.panel:first-child','capture'],['.j410-cart','basket']],
+ gcash:[['.j311-gc-capture','capture'],['.j311-gc-form','editor'],['[data-gc-panel]:not([data-gc-panel=verify])','ledger']],
+ pricing:[['.op382-metrics','signals'],['.owner-pricing-page','ledger'],['.op382-pricing>section.panel:not(.owner-pricing-page)','history']],
+ discoveries:[['[data-staff-estimate-mount]','review'],['.j330-review-workspace>section,.j330-review-workspace>.panel','review']],
+ receipts:[['.op382-metrics','signals'],['.op382-capture','capture'],['.op382-receipt-review','review'],['.op382-receipt-history','history']],
+ suppliers:[['.op382-metrics','signals'],['.op382-directory','directory'],['.op382-add-supplier','editor']],
+ compare:[['.op382-comparison','comparison']],
+ sales:[['.op382-metrics','signals'],['.op382-revenue','financial'],['.op382-sales-ledger','ledger']],
+ transactions:[['.j361-workspace>section.panel','ledger']],
+ team:[['.op382-metrics','signals'],['.op382-team-roster','directory'],['.op382-team-invite','editor'],['.op382-team-security','settings']],
+ profile:[['.profile-hero','identity'],['.profile-form','editor'],['.profile-security','settings'],['.j410-profile-tools','settings']]
+});
+export function sectionLayout851(page){return Object.hasOwn(sectionLayouts851,page)?sectionLayouts851[page]:[]}
+export function decorateSections851(work,page){
+ const all=new Set(),rules=sectionLayout851(page);let number=0;
+ for(const [selector,kind] of rules)for(const el of work.querySelectorAll(selector)){
+  if(all.has(el))continue;all.add(el);el.dataset.layout851=kind;
+  // Label existing titled sections without injecting new focus targets or changing DOM order.
+  if(!['signals','reel','shelf','identity','financial'].includes(kind)){
+   const heading=el.querySelector(':scope>.sectiontop h2,:scope>.j458-section-heading h2,:scope>.j311-command-title h2,:scope>h2,:scope>h3');
+   if(heading){number++;heading.dataset.section851=String(number).padStart(2,'0')}
+  }
+ }
+ return all.size;
 }

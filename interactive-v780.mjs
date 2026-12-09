@@ -14,6 +14,13 @@ const sectionRules=Object.freeze({
  suppliers:'.op382-directory,.op382-add-supplier',
  team:'.op382-team-roster,.op382-team-invite,.op382-team-security',
  profile:'.profile-hero,.profile-security',
+ lookup:'.lookup-workspace,.price-panel',
+ products:'.immersive-stage750,.catalog-owner-group',
+ catalog:'.immersive-stage750,.staff-category-group',
+ gcash:'.j311-gc-capture,.j311-gc-form,[data-gc-panel]:not([data-gc-panel=verify])',
+ discoveries:'[data-staff-estimate-mount],.j330-review-workspace>section,.j330-review-workspace>.panel',
+ compare:'.op382-comparison',
+ transactions:'.j361-workspace>section.panel',
  checkout:'.flow-cashier700>section.panel'
 });
 const fallbackLabels=Object.freeze({'j311-finance-hero':'Net sales','j311-owner-secondary':'Store status','j458-worklist':'Needs attention','profile-hero':'Account'});
