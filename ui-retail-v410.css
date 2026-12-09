@@ -2241,3 +2241,34 @@
 :root[data-j450-theme] body .j410-retail.j361-shell.editorial-ui840 .flow-catalog700 [data-scene-shelf840] .j363-chunk:last-child>:last-child>.j458-tile{
  scroll-snap-align:end!important;
 }
+
+/* V840.3 — photographic 2.5D, not generated packaging. All transforms remain inside the image frame. */
+:root[data-j450-theme] body .j410-retail.j361-shell.editorial-ui840 .immersive-stage750 .immersive-pack750>.immersive-photo750{
+ transform:none!important;perspective:850px;isolation:isolate;
+ background:radial-gradient(ellipse at 50% 87%,#0003,transparent 48%),radial-gradient(ellipse at 50% 43%,#ffffff24,transparent 73%)!important;
+}
+:root[data-j450-theme] body .j410-retail.j361-shell.editorial-ui840 .flow-catalog700 [data-scene-shelf840] .j332-depth,
+:root[data-j450-theme] body .j410-retail.j361-shell.editorial-ui840 .basket-photo840{
+ background:radial-gradient(ellipse at 50% 86%,#161a201b,transparent 41%),radial-gradient(ellipse at 50% 43%,var(--scene-soft780,#f4e9d9),transparent 74%)!important;
+}
+:root[data-j450-theme] body .j410-retail.j361-shell.editorial-ui840 .immersive-stage750 .immersive-pack750>.immersive-photo750>img.item-photo[data-depth843],
+:root[data-j450-theme] body .j410-retail.j361-shell.editorial-ui840 .flow-catalog700 [data-scene-shelf840] .j332-depth img.item-photo[data-depth843],
+:root[data-j450-theme] body .j410-retail.j361-shell.editorial-ui840 .basket-photo840>img.item-photo[data-depth843],
+:root[data-j450-theme] body .j410-retail.j361-shell.editorial-ui840 .price-panel img.item-photo[data-depth843],
+:root[data-j450-theme] body dialog.immersive-detail750 .price-panel img.item-photo[data-depth843]{
+ transform:var(--depth-pose843,none)!important;transform-origin:50% 52%!important;object-fit:contain!important;scale:1!important;rotate:none!important;translate:none!important;
+}
+:root[data-j450-theme] body .j410-retail.j361-shell.editorial-ui840 .immersive-stage750 .immersive-pack750>.immersive-photo750>img.item-photo.photo-cutout-applied[data-depth843],
+:root[data-j450-theme] body .j410-retail.j361-shell.editorial-ui840 .flow-catalog700 [data-scene-shelf840] .j332-depth img.item-photo.photo-cutout-applied[data-depth843],
+:root[data-j450-theme] body .j410-retail.j361-shell.editorial-ui840 .basket-photo840>img.item-photo.photo-cutout-applied[data-depth843],
+:root[data-j450-theme] body .j410-retail.j361-shell.editorial-ui840 .price-panel img.item-photo.photo-cutout-applied[data-depth843],
+:root[data-j450-theme] body dialog.immersive-detail750 .price-panel img.item-photo.photo-cutout-applied[data-depth843]{
+ filter:drop-shadow(0 2px 1px #1b17252a) drop-shadow(3px 8px 5px #151a252e)!important;
+}
+@media(prefers-reduced-motion:no-preference){
+ :root:not([data-j27-motion=off]):not([data-j450-effects=reduced]) body img.item-photo[data-depth-moving843]{transition:transform 120ms cubic-bezier(.2,.7,.3,1)!important}
+}
+@media(prefers-reduced-motion:reduce){
+ :root body img.item-photo[data-depth843]{--depth-pose843:none!important;transition:none!important}
+}
+:root[data-j27-motion=off] body img.item-photo[data-depth843],:root[data-j450-effects=reduced] body img.item-photo[data-depth843]{--depth-pose843:none!important;transition:none!important}

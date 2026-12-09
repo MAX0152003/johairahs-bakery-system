@@ -32,6 +32,7 @@ export function mountScenes840(shell,{page,canAnimate=()=>false,entry=false}={})
  const doc=shell.ownerDocument,win=doc.defaultView,plan=scenePlan840(page);
  work.dataset.sceneKind840=plan.kind;
  const known=new Set(),visible=new Set();let frame=0;
+ const stopDepth843=mountPhotoDepth843(shell,canAnimate);
  const motion=()=>canAnimate()&&!doc.hidden&&!win.matchMedia('(prefers-reduced-motion: reduce)').matches;
  const reveal=el=>{
   if(el.dataset.sceneSeen840)return;el.dataset.sceneSeen840='1';
@@ -56,9 +57,85 @@ export function mountScenes840(shell,{page,canAnimate=()=>false,entry=false}={})
  win.addEventListener('scroll',schedule,{passive:true});main.addEventListener('scroll',schedule,{passive:true});win.addEventListener('resize',schedule,{passive:true});
  // Only animate the actual title, never a container with sticky elements or form fields.
  if(entry&&motion())shell.querySelector('.top-title h1')?.animate?.([{opacity:.6,transform:'translateX(8px)'},{opacity:1,transform:'none'}],{duration:270,easing:'cubic-bezier(.16,1,.3,1)'});
- clean=()=>{mutations?.disconnect();observer?.disconnect();win.removeEventListener('scroll',schedule);main.removeEventListener('scroll',schedule);win.removeEventListener('resize',schedule);if(frame)win.cancelAnimationFrame(frame)};
+ clean=()=>{stopDepth843();mutations?.disconnect();observer?.disconnect();win.removeEventListener('scroll',schedule);main.removeEventListener('scroll',schedule);win.removeEventListener('resize',schedule);if(frame)win.cancelAnimationFrame(frame)};
 }
 export function bindShelves840(root){
  if(!root||root.dataset.shelfBound840)return;root.dataset.shelfBound840='1';
  root.addEventListener('keydown',e=>{const rail=e.target.closest?.('[data-scene-shelf840],.basket-shelf840');if(!rail||e.target!==rail||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const dir=e.key==='ArrowLeft'?-1:1;const x=e.key==='Home'?0:e.key==='End'?Math.max(0,rail.scrollWidth-rail.clientWidth):rail.scrollLeft+dir*rail.clientWidth*.8;rail.scrollTo({left:x,behavior:'instant'})});
+}
+
+// V840.3: simulated spatial depth for approved photos; no image, product or transaction writes.
+const photo843='img.item-photo[data-catalog-photo="1"]';
+const surface843='.immersive-photo750,.j332-depth,.basket-photo840,.price-panel';
+const clamp843=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
+export function spatialPose843(x,y,px=0,py=0,hero=false){
+ if(![x,y,px,py].every(Number.isFinite))return {x:0,y:0,rx:0,ry:0,scale:1};
+ x=clamp843(x,-1,1);y=clamp843(y,-1,1);px=clamp843(px,-1,1);py=clamp843(py,-1,1);
+ const round=n=>Math.round(n*100)/100, strength=hero?1:.62;
+ return {x:round((x*5+px*7)*strength),y:round((y*5+py*4)*strength),rx:round((-y*4-py*7)*strength),ry:round((x*9+px*12)*strength),scale:round(.94+.025*(1-Math.abs(x)))};
+}
+export function mountPhotoDepth843(shell,canAnimate=()=>false){
+ const doc=shell.ownerDocument,win=doc.defaultView,root=doc.body;
+ if(!root||!win||typeof win.IntersectionObserver!=='function')return ()=>{};
+ const known=new Map(),visible=new Set(),reduced=win.matchMedia('(prefers-reduced-motion: reduce)');
+ const allow=()=>!doc.hidden&&!reduced.matches&&canAnimate();
+ let frame=0,pointer=null,disposed=false;
+ const reset=img=>{img.style.removeProperty('--depth-pose843');img.removeAttribute('data-depth-moving843')};
+ function schedule(){if(!frame&&!disposed)frame=win.requestAnimationFrame(update)}
+ const io=new win.IntersectionObserver(entries=>{for(const e of entries){if(e.isIntersecting)visible.add(e.target);else{visible.delete(e.target);reset(e.target)}}schedule()},{threshold:0.01});
+ function add(img){
+  if(known.has(img))return;
+  const surface=img.closest(surface843);
+  if(!surface||(!shell.contains(img)&&!img.closest('dialog.immersive-detail750')))return;
+  // Exclude tiny operational thumbnails, original-image editors, receipts and camera feeds.
+  if(img.closest('[data-crop-editor],.crop-editor,.photo-editor,.receipt-image,.camera-preview'))return;
+  const hero=surface.classList.contains('immersive-photo750')||Boolean(img.closest('dialog.immersive-detail750'));
+  known.set(img,{surface,hero});img.dataset.depth843=hero?'hero':'tile';io.observe(img);
+ }
+ function discover(node){if(node.nodeType!==1)return;if(node.matches(photo843))add(node);node.querySelectorAll(photo843).forEach(add)}
+ function prune(){for(const [img] of known)if(!img.isConnected){io.unobserve(img);visible.delete(img);known.delete(img);if(pointer?.img===img)pointer=null}}
+ function update(){
+  frame=0;if(disposed||!shell.isConnected)return;
+  if(!allow()){for(const img of visible)reset(img);return}
+  const vw=win.innerWidth,vh=win.innerHeight;
+  if(!vw||!vh)return;
+  const batch=[...visible].sort((a,b)=>Number(b===pointer?.img)-Number(a===pointer?.img)||Number(known.get(b)?.hero)-Number(known.get(a)?.hero));
+  const updates=[];
+  // Bound the number of moving layers regardless of catalog size.
+  for(const [index,img] of batch.entries()){
+   const meta=known.get(img);if(!meta||index>=18){reset(img);continue}
+   const r=meta.surface.getBoundingClientRect();
+   if(r.width<70||r.height<70||r.bottom<=0||r.top>=vh||r.right<=0||r.left>=vw){reset(img);continue}
+   const rail=meta.surface.closest('[data-scene-shelf840],.basket-shelf840');
+   const bounds=rail?.getBoundingClientRect();
+   const left=Math.max(0,bounds?.left??0),right=Math.min(vw,bounds?.right??vw);
+   if(right<=left||r.right<=left||r.left>=right){reset(img);continue}
+   const x=(r.left+r.width/2-(left+right)/2)/Math.max(100,(right-left)/2),y=(r.top+r.height/2-vh/2)/Math.max(100,vh/2);
+   const p=pointer?.img===img?pointer:null;
+   const px=p?(p.x-r.left-r.width/2)/(r.width/2):0,py=p?(p.y-r.top-r.height/2)/(r.height/2):0;
+   const pose=spatialPose843(x,y,px,py,meta.hero);
+   const transform='perspective(850px) translate3d('+pose.x+'px,'+pose.y+'px,0) rotateX('+pose.rx+'deg) rotateY('+pose.ry+'deg) scale('+pose.scale+')';
+   updates.push([img,transform]);
+  }
+  for(const [img,transform] of updates){if(img.style.getPropertyValue('--depth-pose843')!==transform)img.style.setProperty('--depth-pose843',transform);img.dataset.depthMoving843='1'}
+ }
+ function point(e){
+  if(e.pointerType!=='mouse'||!allow()){if(pointer){pointer=null;schedule()}return}
+  const hit=e.target.closest?.('.immersive-pack750,.j458-tile,.basket-choice840,.price-panel');
+  const img=hit?.querySelector(photo843);
+  if(img&&known.has(img))pointer={img,x:e.clientX,y:e.clientY};
+  else if(pointer)pointer=null;else return;
+  schedule();
+ }
+ function clear(){if(pointer){pointer=null;schedule()}}
+ const observer=new win.MutationObserver(records=>{for(const r of records)for(const n of r.addedNodes)discover(n);prune();schedule()});
+ discover(shell);observer.observe(root,{subtree:true,childList:true});
+ win.addEventListener('scroll',schedule,{capture:true,passive:true});
+ win.addEventListener('resize',schedule,{passive:true});
+ root.addEventListener('pointermove',point,{passive:true});
+ root.addEventListener('pointerleave',clear,{passive:true});
+ root.addEventListener('pointercancel',clear,{passive:true});
+ doc.addEventListener('visibilitychange',schedule);reduced.addEventListener?.('change',schedule);
+ schedule();
+ return ()=>{disposed=true;observer.disconnect();io.disconnect();if(frame)win.cancelAnimationFrame(frame);win.removeEventListener('scroll',schedule,true);win.removeEventListener('resize',schedule);root.removeEventListener('pointermove',point);root.removeEventListener('pointerleave',clear);root.removeEventListener('pointercancel',clear);doc.removeEventListener('visibilitychange',schedule);reduced.removeEventListener?.('change',schedule);for(const [img] of known){reset(img);delete img.dataset.depth843}known.clear();visible.clear()};
 }
