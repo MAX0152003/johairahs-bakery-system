@@ -1894,7 +1894,7 @@
 :root[data-j450-theme] body .j410-retail.j361-shell.interactive-ui780 .top-title{min-width:0!important}
 :root[data-j450-theme] body .j410-retail.j361-shell.interactive-ui780 .top-title h1{font-weight:850!important;letter-spacing:-.055em!important;color:var(--scene-ink780)!important;line-height:1.1!important;overflow-wrap:anywhere!important}
 :root[data-j450-theme] body .j410-retail.j361-shell.interactive-ui780 .top-actions{flex-shrink:0!important}
-:root[data-j450-theme] body .j410-retail.j361-shell.interactive-ui780 .j313-menu-toggle,.j450-command-trigger{border-radius:50%!important;background:var(--scene-soft780)!important;color:var(--scene-accent780)!important;width:44px!important;height:44px!important;min-width:44px!important}
+:root[data-j450-theme] body .j410-retail.j361-shell.interactive-ui780 :is(.j313-menu-toggle,.j450-command-trigger){border-radius:50%!important;background:var(--scene-soft780)!important;color:var(--scene-accent780)!important;width:44px!important;height:44px!important;min-width:44px!important}
 :root[data-j450-theme] body .j410-retail.j361-shell.interactive-ui780 .scene-index780{display:flex;min-width:0;align-items:center;margin:0 0 16px;padding:0;gap:8px}
 :root[data-j450-theme] body .j410-retail.j361-shell.interactive-ui780 .scene-index-rail780{display:flex;gap:7px;align-items:center;overflow-x:auto;max-width:100%;min-width:0;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x}
 :root[data-j450-theme] body .j410-retail.j361-shell.interactive-ui780 .scene-index-rail780::-webkit-scrollbar{display:none}
@@ -1971,3 +1971,7 @@
 :root:not([data-j27-motion=off]):not([data-j450-effects=reduced]) .interactive-ui780 .j311-launch-grid>button:hover>span{transform:translateY(-3px)}
 }
 @media(prefers-reduced-motion:reduce){.interactive-ui780 :is(.scene-index780,.scene-categories780,.quick-nav-icon){animation:none!important;transition:none!important}}
+
+/* V780 polish: section navigator follows the sticky header, not the dock. */
+:root[data-j450-theme] body .j410-retail.j361-shell.interactive-ui780 .scene-index780{position:sticky;top:var(--scene-index-top780,58px);z-index:22;background:var(--flow-bg700);padding-block:5px;box-shadow:none!important;border:0!important}
+@media(max-height:520px){:root[data-j450-theme] body .j410-retail.j361-shell.interactive-ui780 .scene-index780{position:static}}

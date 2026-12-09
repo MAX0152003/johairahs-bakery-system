@@ -51,15 +51,16 @@ export function mountWorkspace780(shell,{page,canAnimate=()=>false}={}){
  const choose=i=>{if(i===current)return;current=i;buttons.forEach((b,j)=>b.setAttribute('aria-current',j===i?'location':'false'));select.value=String(i);};
  const update=()=>{
   frame=0;if(!shell.isConnected)return;
-  const line=Math.max(0,header.getBoundingClientRect().bottom)+28;
-  let i=0;for(let j=0;j<targets.length;j++){const el=targets[j].el;if(!el.hidden&&!el.closest('[hidden]')&&el.getBoundingClientRect().top<=line)i=j;}
-  choose(i);
+  const line=Math.max(0,header.getBoundingClientRect().bottom,nav.getBoundingClientRect().bottom)+28;
+  let i=-1;for(let j=0;j<targets.length;j++){const el=targets[j].el;if(!el.isConnected||el.hidden||el.closest('[hidden]'))continue;if(i<0||el.getBoundingClientRect().top<=line)i=j;}
+  if(i>=0)choose(i);
  };
- const schedule=()=>{if(!frame)frame=win.requestAnimationFrame(update)};
+ const position=()=>nav.style.setProperty('--scene-index-top780',Math.ceil(header.getBoundingClientRect().height)+'px');position();
+ const schedule=()=>{if(!frame)frame=win.requestAnimationFrame(()=>{position();update()})};
  const jump=i=>{
-  const item=targets[i];if(!item||item.el.hidden||item.el.closest('[hidden]'))return;
+  const item=targets[i];if(!item||!item.el.isConnected||item.el.hidden||item.el.closest('[hidden]'))return;
   // Native scrolling only, with explicit sticky-header clearance.
-  item.el.style.scrollMarginTop=Math.ceil(header.getBoundingClientRect().height+18)+'px';
+  item.el.style.scrollMarginTop=Math.ceil(header.getBoundingClientRect().height+nav.getBoundingClientRect().height+24)+'px';
   item.el.scrollIntoView({block:'start',behavior:canAnimate()?'smooth':'instant'});
   choose(i);
   if(canAnimate()&&item.el.animate){const heading=item.el.querySelector('h2,h3,.sectiontop');heading?.animate([{opacity:.65},{opacity:1}],{duration:240,fill:'none'});}
@@ -79,6 +80,6 @@ export function enterWorkspace780(root,canAnimate=()=>false){
 }
 export function animateAuth780(root,canAnimate=()=>false){
  if(!root||!canAnimate()||root.ownerDocument.hidden)return;
- const logo=root.querySelector('.auth-mobile-brand .brandmark,.story-brand .brandmark');
+ const logo=[...root.querySelectorAll('.auth-mobile-brand .brandmark,.story-brand .brandmark')].find(el=>el.getBoundingClientRect().width>0);
  if(logo?.animate)logo.animate([{transform:'scale(.88) rotate(-5deg)'},{transform:'none'}],{duration:360,easing:'cubic-bezier(.2,.8,.2,1)',fill:'none'});
 }
