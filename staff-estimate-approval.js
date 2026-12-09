@@ -157,7 +157,7 @@
   let turn=0;
   const photo=trustedStaffPhoto(selected.draft_photo_url)||trustedStaffPhoto(selected.image_url)||photoFinder.locallySavedPhoto(selected)?.image_url||'';
   const article=document.createElement('article');
-  article.className='staff-estimate-row staff-estimate-v59';
+  article.className='staff-estimate-row staff-estimate-v59 package-review860';
   const details=document.createElement('details');
   details.className='staff-estimate-expand';
   details.dataset.estimateId=selected.id;
@@ -370,6 +370,7 @@
     const {error}=await db.rpc('review_staff_estimate_group',{p_id:selected.id,p_price:approvedPrice});
     if(error)throw error;
     notify('Approved at '+money(approvedPrice)+' · catalog updated.');
+    if(article.isConnected&&article.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&document.documentElement.dataset.j27Motion!=='off'){try{await article.animate([{transform:'translate(0,0)',opacity:1},{transform:'translate(36px,-12px) scale(.92)',opacity:0}],{duration:300,fill:'none'}).finished}catch{}}
     await loadQueue();
     window.dispatchEvent(new CustomEvent('jhb:staff-estimates-reviewed'));
    }catch(err){status.textContent='Approval failed · '+err.message;notify('Approval failed: '+err.message)}
