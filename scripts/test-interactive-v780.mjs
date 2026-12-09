@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';import fs from 'node:fs';import {workspa
 const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 for(const [page,tone] of Object.entries({admin:'forest',dashboard:'forest',smart:'gold',products:'forest',gcash:'ocean',sales:'ocean',team:'berry',profile:'forest',receipts:'gold'}))assert.equal(workspaceTone780(page),tone);
 const target=(label,hidden=false)=>({hidden,closest:()=>null,querySelector:()=>({textContent:label}),classList:{contains:()=>false},contains:()=>false});
-const workspace={querySelectorAll:()=>[target('First'),target('First'),target('Hidden',true),target('Second')]};assert.deepEqual(sectionTargets780(workspace,'smart').map(x=>x.label),['First','Second']);assert.deepEqual(sectionTargets780(workspace,'gcash'),[]);
+const workspace={querySelectorAll:()=>[target('First'),target('First'),target('Hidden',true),target('Second')]};assert.deepEqual(sectionTargets780(workspace,'smart').map(x=>x.label),['First','Second']);assert.deepEqual(sectionTargets780(workspace,'gcash').map(x=>x.label),['First','Second']);assert.deepEqual(sectionTargets780(workspace,'unknown'),[]);
 assert.equal(sectionLabel780(target('  More  words ')),'More words');assert.equal(immersiveSlides750(Array.from({length:9},(_,i)=>({category:'Category '+i,products:[{id:i+1}]}))).length,8);
 const app=read('app.js'),css=read('ui-retail-v410.css'),sw=read('sw.js'),h=read('index.html');
 for(const x of ['interactive-ui780','data-scene-tone780','mountWorkspace780(','disposeWorkspace780();','enterWorkspace780(','interactive-auth780','data-immersive-index780'])assert.ok(app.includes(x),x);
