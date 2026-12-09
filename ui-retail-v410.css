@@ -1568,3 +1568,41 @@
  :root[data-j450-theme] body .premium-ui670 .premium-dashboard670 .ops-kpi .j27-kpi-icon{width:28px!important;height:28px!important;padding:4px!important}
 }
 @media(prefers-reduced-motion:reduce){:root[data-j450-theme] body .premium-ui670 :is(.quick-nav-icon,.nav-link,.j458-tile){transition:none!important;animation:none!important}}
+
+/* V671 — borderless retail UI: separation by spacing and surface tone, not boxes or rules.
+   Preserve focus, validation, camera/crop guides, and interactive field affordances. */
+:root[data-j450-theme] body .j410-retail.j361-shell.premium-ui670 :is(.panel,.card,.subtle,.ops-kpi,.op382-metric,.j458-status,.j311-command,.j311-launch-grid>button,.ops-link,.j330-activity-row,.profile-security,.jhb-health-grid>div,.gc-overview-kpi,.gc-metric,.j410-money-grid>div,.gc-history-row,.gc-row,.gc-owner,.gc-state,.receipt-ai-suggestions,.receipt-ai-arithmetic,.receipt-ai-row,.supplier-cost-breakdown,.supplier-cost-breakdown>div,.pricing-mobile-card,.pricing-mobile-metrics>div,.pricing-cost-guidance,.j458-tile,.catalog-rail-heading,.j330-catalog-tools,.sidebar,.nav-link,.bottom-nav,.topbar,.app-footer){
+ border:0!important;box-shadow:none!important;
+}
+:root[data-j450-theme] body .j410-retail.j361-shell.premium-ui670 :is(.sectiontop,.j458-section-heading,.catalog-rail-heading,.profile-security,.ops-link,.j330-activity-row,.sidebar .brand,.sidebar .sidefoot){border-block:0!important}
+:root[data-j450-theme] body .j410-retail.j361-shell.premium-ui670 :is(.divider,hr){border:0!important;background:transparent!important;box-shadow:none!important;height:0!important;min-height:0!important;margin-block:8px!important}
+:root[data-j450-theme] body .j410-retail.j361-shell.premium-ui670 .premium-dashboard670>.j458-overview{
+ background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;
+}
+:root[data-j450-theme] body .j410-retail.j361-shell.premium-ui670 .premium-dashboard670>.j458-overview .ops-kpi{
+ border:0!important;box-shadow:none!important;background:var(--j454-field)!important;
+ grid-template-columns:minmax(0,1fr) 34px!important;
+}
+:root[data-j450-theme] body .j410-retail.j361-shell.premium-ui670 .premium-dashboard670>.j458-overview .ops-kpi .j27-kpi-icon{
+ background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;
+}
+:root[data-j450-theme] body .j410-retail.j361-shell.premium-ui670 .premium-dashboard670>.j458-overview .ops-kpi[data-metric670=inventory] .j27-kpi-icon svg{color:var(--j454-price)!important;stroke:currentColor!important}
+:root[data-j450-theme] body .j410-retail.j361-shell.premium-ui670 .premium-dashboard670 .j458-status{
+ background:transparent!important;border:0!important;box-shadow:none!important;padding-inline:0!important;
+}
+:root[data-j450-theme] body .j410-retail.j361-shell.premium-ui670 .premium-dashboard670 .j311-launch-grid>button{
+ background:var(--j454-field)!important;border:0!important;box-shadow:none!important;
+}
+:root[data-j450-theme] body .j410-retail.j361-shell.premium-ui670 .premium-dashboard670 .j311-launch-grid>button>span{background:transparent!important;border:0!important;box-shadow:none!important}
+:root[data-j450-theme] body .j410-retail.j361-shell.premium-ui670 .premium-dashboard670 :is(.jhb-priority-v260,.j330-activity,.j458-manage){
+ background:transparent!important;border:0!important;box-shadow:none!important;padding-inline:0!important;
+}
+:root[data-j450-theme] body .j410-retail.j361-shell.premium-ui670 .premium-dashboard670 :is(.ops-icon,.j330-activity-icon){background:transparent!important;border:0!important;box-shadow:none!important}
+:root[data-j450-theme] body .j410-retail.j361-shell.premium-ui670 .sidebar .nav-link.selected{box-shadow:none!important;background:var(--j454-active)!important}
+:root[data-j450-theme] body .j410-retail.j361-shell.premium-ui670 .topbar.j311-topbar,
+:root[data-j450-theme] body .j410-retail.j361-shell.premium-ui670 .bottom-nav.j361-glass-dock{border:0!important;box-shadow:none!important}
+:root[data-j450-theme] body :is(dialog.j410-product-detail,dialog.product-manager-modal,dialog.gc-result-dialog,dialog.staff-draft-dialog) :is(.panel,.card,.subtle,.detail-dialog-header,.product-manager-head,.product-manager-section,.divider){
+ border:0!important;box-shadow:none!important;
+}
+:root[data-j450-theme] body dialog.premium-preview670 .detail-dialog-header{border:0!important;box-shadow:none!important}
+:root[data-j450-theme] body .j410-retail.j361-shell.premium-ui670 :is(button,a,input,select,textarea,summary):focus-visible{outline:2px solid var(--j454-price)!important;outline-offset:3px!important}

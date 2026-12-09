@@ -7,5 +7,5 @@ assert.ok(a.includes("['lookup','catalog','checkout','gcash','profile']"));
 assert.ok(a.includes('src="/icon-192.png"'));
 assert.ok(!a.includes('bindProductContext'));assert.ok(!a.includes('nativeHistory610'));assert.ok(!a.includes('j360SwipeStart'));
 assert.ok(c.includes('object-fit:contain!important'));assert.ok(c.includes('background:transparent!important'));assert.ok(c.includes('prefers-reduced-motion:reduce'));assert.ok(c.includes('min-width:1050px'));
-assert.ok(h.includes('name="app-build" content="670"'));assert.ok(sw.includes("APP_BUILD='670'"));for(const asset of ['/app.js?v=67000','/retail-bundle-v410.css?v=67000']){assert.ok(h.includes(asset));assert.ok(sw.includes(asset));}
+const build=Number(h.match(/name="app-build" content="(\d+)"/)?.[1]);assert.ok(build>=670);assert.ok(sw.includes("APP_BUILD='"+build+"'"));for(const pattern of [/\/app\.js\?v=\d+/,/\/retail-bundle-v410\.css\?v=\d+/]){const asset=h.match(pattern)?.[0];assert.ok(asset&&sw.includes(asset));}
 console.log('V651–V670 premium visual scope, actual branding, preserved navigation and release asset checks passed');
