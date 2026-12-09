@@ -11,3 +11,5 @@ Release sequence: V604–V630. V610 first integration milestone; not a claim tha
 - V610: visual viewport keyboard detection and temporary mobile dock hiding.
 
 Remaining sequential milestones: V611–V617 visual refinement; V618–V623 performance/state continuity; V624–V630 device integration and full physical-device verification. V610 unit and integration source tests do not substitute for real-device testing. Browser history cannot intercept leaving the app at the browser's initial entry. Pull refresh intentionally excludes transaction drafts and editing workflows.
+
+V610 stabilization: retain previous dock/sidebar initialization order; validate cached shell before serving it; guard unavailable browser history. Full historical regression suite still has failures in prior photo, barcode and UI contracts; cross-browser and real-device testing are not certified. Do not mark V611–V630 complete until further implementation and verification.

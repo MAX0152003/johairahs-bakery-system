@@ -2,11 +2,12 @@
 export function createNativeHistory(history,nonce){
  let scope='',page='';
  const entry=(s,p)=>({jhbNative:nonce,scope:s,page:p});
+ const write=(method,value)=>{try{history[method](value,'');}catch{/* Restricted browser history must not block the UI. */}};
  const matches=(s,p)=>history.state?.jhbNative===nonce&&history.state.scope===s&&history.state.page===p;
  return {
-  sync(s,p){if(!s){scope='';page='';return;}if(s!==scope){history.replaceState(entry(s,p),'');scope=s;page=p;return;}if(p!==page){if(!matches(s,p))history.pushState(entry(s,p),'');page=p;}else if(!matches(s,p))history.replaceState(entry(s,p),'');},
+  sync(s,p){if(!s){scope='';page='';return;}if(s!==scope){write('replaceState',entry(s,p));scope=s;page=p;return;}if(p!==page){if(!matches(s,p))write('pushState',entry(s,p));page=p;}else if(!matches(s,p))write('replaceState',entry(s,p));},
   accepts(e,s,allowed){return Boolean(s&&e?.jhbNative===nonce&&e.scope===s&&allowed(e.page));},
-  restore(s,p){if(s&&!matches(s,p))history.pushState(entry(s,p),'');scope=s;page=p;},
+  restore(s,p){if(s&&!matches(s,p))write('pushState',entry(s,p));scope=s;page=p;},
   clear(){scope='';page='';}
  };
 }
