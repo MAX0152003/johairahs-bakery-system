@@ -2566,3 +2566,11 @@
 }
 @media(max-width:360px){:root[data-j450-theme] body .j410-retail.j361-shell.reference853 :is(.story-scene853,.spin-scene853){grid-template-columns:minmax(0,1fr)}.story-photo853,.spin-art853{height:180px}}
 @media(prefers-reduced-motion:reduce){.reference853 .arc-card853{transition:none!important}}
+
+/* V854: startup recovery stays readable without the application module. */
+#entryRecovery854:not([hidden]){display:grid;gap:10px;width:min(88vw,360px);margin:12px auto;justify-items:stretch}
+#entryRecovery854 button,#entryRecovery854 a{font:inherit;font-weight:700;padding:12px 14px;border:1px solid #fff9;border-radius:12px;background:#fff4d0;color:#50271b;min-height:44px;text-align:center;box-sizing:border-box;text-decoration:none;cursor:pointer}
+#entryRecovery854 small{color:#fff1c8;font-size:.78rem;line-height:1.4}
+#entryBootStatus854{max-width:min(85vw,360px);margin:auto;padding:4px 8px;line-height:1.4}
+.login-status854{color:inherit!important;min-height:1.2em;font-size:.84rem!important;line-height:1.45!important;margin:4px 0 0!important}
+.login-status854:empty{display:none}

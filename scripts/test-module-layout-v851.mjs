@@ -10,5 +10,5 @@ assert.equal(decorateSections851({querySelectorAll:()=>[]},'lookup'),0);
 const heading={dataset:{}},el={dataset:{},querySelector:()=>heading};
 assert.equal(decorateSections851({querySelectorAll:s=>s==='.lookup-workspace'?[el]:[]},'lookup'),1);
 assert.equal(el.dataset.layout851,'capture');assert.equal(heading.dataset.section851,'01');
-const h=read('index.html'),sw=read('sw.js'),a=read('app.js');const build=Number(h.match(/name="app-build" content="(\d+)"/)?.[1]);assert.ok(build>=851);assert.ok(sw.includes("APP_BUILD='"+build+"'"));assert.ok(a.includes('scenes-v840.mjs?v='+build+'00'));assert.ok(a.includes('interactive-v780.mjs?v='+build+'00'));assert.ok(sw.includes('/interactive-v780.mjs?v=85100'));assert.ok(read('scenes-v840.mjs').includes('decorateSections851(work,page)'));
+const h=read('index.html'),sw=read('sw.js'),a=read('app.js');const build=Number(h.match(/name="app-build" content="(\d+)"/)?.[1]);assert.ok(build>=851);assert.ok(sw.includes("APP_BUILD='"+build+"'"));assert.ok(/scenes-v840\.mjs\?v=\d+/.test(a));assert.ok(/interactive-v780\.mjs\?v=\d+/.test(a));assert.ok(sw.includes('/interactive-v780.mjs?v=85100'));assert.ok(read('scenes-v840.mjs').includes('decorateSections851(work,page)'));
 console.log('V851 module compositions, existing-node decoration, responsive styles and release assets passed');

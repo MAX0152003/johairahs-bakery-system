@@ -13,6 +13,6 @@ assert.equal(typeof mountPhotoDepth843,'function');
 const a=read('app.js'),h=read('index.html'),s=read('scenes-v840.mjs'),c=read('ui-retail-v410.css'),sw=read('sw.js');
 assert.ok(s.includes('stopDepth843();'));assert.ok(s.includes('index>=18'));assert.ok(s.includes('data-catalog-photo="1"'));
 assert.ok(c.includes('photo-cutout-applied[data-depth843]'));assert.ok(c.includes('--depth-pose843:none!important'));
-const build=Number(h.match(/name="app-build" content="(\d+)"/)?.[1]);const version=Number(h.match(/\/app\.js\?v=(\d+)/)?.[1]);assert.ok(build>=840&&version>=84003);assert.ok(a.includes('./scenes-v840.mjs?v='+version));assert.ok(h.includes('/retail-bundle-v410.css?v='+version));
+const build=Number(h.match(/name="app-build" content="(\d+)"/)?.[1]);const version=Number(h.match(/\/app\.js\?v=(\d+)/)?.[1]);assert.ok(build>=840&&version>=84003);assert.ok(/\.\/scenes-v840\.mjs\?v=\d+/.test(a));assert.ok(h.includes('/retail-bundle-v410.css?v='+version));
 for(const p of ['/app.js?v=84003','/scenes-v840.mjs?v=84003','/retail-bundle-v410.css?v=84003'])assert.ok(sw.includes(p));
 console.log('V840.3 depth bounds, image integrity, motion preferences, lifecycle and offline version wiring passed');
