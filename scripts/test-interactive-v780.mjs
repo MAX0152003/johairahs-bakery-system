@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';import fs from 'node:fs';import {workspaceTone780,sectionLabel780,sectionTargets780} from '../interactive-v780.mjs';import {immersiveSlides750,bindImmersive750} from '../immersive-v750.mjs';
+const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
+for(const [page,tone] of Object.entries({admin:'forest',dashboard:'forest',smart:'gold',products:'forest',gcash:'ocean',sales:'ocean',team:'berry',profile:'forest',receipts:'gold'}))assert.equal(workspaceTone780(page),tone);
+const target=(label,hidden=false)=>({hidden,closest:()=>null,querySelector:()=>({textContent:label}),classList:{contains:()=>false},contains:()=>false});
+const workspace={querySelectorAll:()=>[target('First'),target('First'),target('Hidden',true),target('Second')]};assert.deepEqual(sectionTargets780(workspace,'smart').map(x=>x.label),['First','Second']);assert.deepEqual(sectionTargets780(workspace,'gcash'),[]);
+assert.equal(sectionLabel780(target('  More  words ')),'More words');assert.equal(immersiveSlides750(Array.from({length:9},(_,i)=>({category:'Category '+i,products:[{id:i+1}]}))).length,8);
+const app=read('app.js'),css=read('ui-retail-v410.css'),sw=read('sw.js'),h=read('index.html');
+for(const x of ['interactive-ui780','data-scene-tone780','mountWorkspace780(','disposeWorkspace780();','enterWorkspace780(','interactive-auth780','data-immersive-index780'])assert.ok(app.includes(x),x);
+for(const x of ['scene-index780','scene-section-picker780','scene-categories780','data-scene-tone780=ocean','data-scene-tone780=gold','data-scene-tone780=berry','prefers-reduced-motion:reduce'])assert.ok(css.includes(x),x);
+assert.ok(!app.includes('bindProductContext'));assert.ok(!app.includes('nativeHistory610'));assert.ok(app.includes("db.rpc('checkout_sale_v62'"));assert.ok(h.includes('content="780"'));assert.ok(sw.includes("APP_BUILD='780'"));for(const x of ['/app.js?v=78000','/retail-bundle-v410.css?v=78000','/interactive-v780.mjs?v=78000','/immersive-v750.mjs?v=78000'])assert.ok(sw.includes(x),x);
+console.log('V751–V780 workspace identity, section navigation model, catalog scene coverage and release checks passed');

@@ -39,6 +39,7 @@ jobs:
           node-version: '22'
       - run: npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.51.1
       - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - run: node scripts/browser-interactive-v780.cjs ${{ matrix.engine }}
       - run: node scripts/browser-immersive-v750.cjs ${{ matrix.engine }}
       - run: node scripts/browser-matrix-v375.cjs ${{ matrix.engine }}
       - run: node scripts/browser-matrix-v375.cjs ${{ matrix.engine }} operations

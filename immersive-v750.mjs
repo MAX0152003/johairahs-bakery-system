@@ -6,7 +6,7 @@ export function immersiveTone750(category){
 export function immersiveSlides750(groups,eligible=()=>true){
  const slides=[],seen=new Set();
  for(const g of groups||[]){
-  if(slides.length>=4)break;
+  if(slides.length>=8)break;
   const rows=[];
   for(const p of g.products||[]){
    if(!p?.id||p.active===false||p.merged_into||seen.has(p.id)||!eligible(p))continue;
@@ -20,18 +20,25 @@ export function bindImmersive750(root,canAnimate=()=>false){
  if(!root||root.dataset.immersiveBound)return;
  root.dataset.immersiveBound='1';
  root.addEventListener('click',e=>{
-  const button=e.target.closest?.('[data-immersive-step750]');
+  const button=e.target.closest?.('[data-immersive-step750],[data-immersive-index780]');
   if(!button||!root.contains(button))return;
   const stage=button.closest('[data-immersive-stage750]');if(!stage)return;
   const slides=[...stage.querySelectorAll('[data-immersive-slide750]')];
   if(slides.length<2)return;
   const index=slides.findIndex(s=>!s.hidden),step=Number(button.dataset.immersiveStep750);
-  if(step!==1&&step!==-1)return;
-  const next=(Math.max(0,index)+step+slides.length)%slides.length;
+  const direct=button.dataset.immersiveIndex780;
+  if(direct===undefined&&step!==1&&step!==-1)return;
+  const next=direct===undefined?(Math.max(0,index)+step+slides.length)%slides.length:Number(direct);
+  if(!Number.isInteger(next)||next<0||next>=slides.length||next===index)return;
+  const direction=direct===undefined?step:next>index?1:-1;
   slides.forEach((s,i)=>{s.hidden=i!==next;});
   stage.dataset.tone=slides[next].dataset.tone;
+  stage.querySelectorAll?.('[data-immersive-index780]').forEach?.(b=>{if(b.dataset.immersiveIndex780!==undefined)b.setAttribute('aria-pressed',String(Number(b.dataset.immersiveIndex780)===next))});
   const label=stage.querySelector('[data-immersive-count750]');if(label)label.textContent=(next+1)+' / '+slides.length;
   const live=stage.querySelector('[data-immersive-live750]');if(live)live.textContent=slides[next].dataset.category+' · '+(next+1)+' of '+slides.length;
-  if(canAnimate()&&typeof slides[next].animate==='function')slides[next].animate([{opacity:.3,transform:'translateX('+(step*12)+'px)'},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'});
+  if(canAnimate()&&typeof slides[next].animate==='function'){
+   slides[next].animate([{opacity:.55,transform:'translateX('+(direction*12)+'px)'},{opacity:1,transform:'none'}],{duration:300,easing:'cubic-bezier(.2,.8,.2,1)'});
+   slides[next].querySelectorAll?.('.immersive-photo750').forEach((node,i)=>node.animate?.([{opacity:.65,translate:(direction*14)+'px 8px'},{opacity:1,translate:'0 0'}],{duration:330+i*35,easing:'cubic-bezier(.2,.8,.2,1)',fill:'none'}));
+  }
  });
 }
