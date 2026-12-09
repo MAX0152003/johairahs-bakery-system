@@ -11,5 +11,5 @@ assert.deepEqual(calls,[['window',{top:0,behavior:'instant',left:0}]]);
 returnToPageTop({doc,win:null,smooth:false});assert.equal(root.scrollTop,0);
 const memory=createScrollMemory();memory.remember('products',12000);memory.remember('products',0);assert.equal(memory.get('products'),0);
 const app=fs.readFileSync(new URL('../app.js',import.meta.url),'utf8');
-assert.ok(app.includes("if(destination===state.page){if(state.mobileNavOpen)syncJ313Menu(false);if(b.matches('.quick-nav-item,.nav-link')){uiScroll.remember(destination,0);returnToPageTop();}return;}navigateWithMotion(change)"));
+assert.ok(app.includes("if(destination===state.page){if(state.mobileNavOpen)syncJ313Menu(false);if(b.matches('.quick-nav-item,.nav-link')){uiScroll.remember(destination,0);returnToPageTop();}return;}nativeNavigate610(destination)"));
 console.log('V603 dock: active tab scroll-to-top, main container, reduced motion, and scroll-memory reset passed');

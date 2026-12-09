@@ -16,6 +16,7 @@ const assets=[
   "ai-workforce-ui.css",
   "ai-workforce-ui.js",
   "app.js",
+  "native-experience-v610.mjs",
   "apple-touch-icon.png",
   "automatic-public-images.js",
   "automatic-search-quality.css",
