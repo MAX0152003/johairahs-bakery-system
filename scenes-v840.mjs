@@ -71,7 +71,7 @@ const clamp843=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
 export function spatialPose843(x,y,px=0,py=0,hero=false){
  if(![x,y,px,py].every(Number.isFinite))return {x:0,y:0,rx:0,ry:0,scale:1};
  x=clamp843(x,-1,1);y=clamp843(y,-1,1);px=clamp843(px,-1,1);py=clamp843(py,-1,1);
- const round=n=>Math.round(n*100)/100, strength=hero?1:.62;
+ const round=n=>Math.round(n*100)/100||0, strength=hero?1:.62;
  return {x:round((x*5+px*7)*strength),y:round((y*5+py*4)*strength),rx:round((-y*4-py*7)*strength),ry:round((x*9+px*12)*strength),scale:round(.94+.025*(1-Math.abs(x)))};
 }
 export function mountPhotoDepth843(shell,canAnimate=()=>false){
