@@ -22,7 +22,7 @@ export function bindSwipeShowcase810(root){
  },{passive:true});
  root.addEventListener('pointermove',e=>{const s=start;if(!s||s.id!==e.pointerId)return;const dx=e.clientX-s.x,dy=e.clientY-s.y;if(!s.owned&&Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)){reset();return;}if(!s.owned&&swipeIntent810(dx,dy,14)){s.owned=true;try{s.zone.setPointerCapture(e.pointerId)}catch{}}},{passive:true});
  root.addEventListener('pointerup',e=>{const s=start;if(!s||s.id!==e.pointerId)return;const step=swipeIntent810(e.clientX-s.x,e.clientY-s.y);if(step||s.owned)block={zone:s.zone,until:win.performance.now()+450};reset();if(step)move(s.stage,step)},{passive:true});
- root.addEventListener('pointercancel',reset,{passive:true});root.addEventListener('lostpointercapture',reset,{passive:true});
+ root.addEventListener('pointercancel',reset,{passive:true});root.addEventListener('lostpointercapture',e=>{if(start&&e.target===start.zone&&e.pointerId===start.id)reset()},{passive:true});
  root.addEventListener('click',e=>{if(!block||win.performance.now()>block.until){block=null;return;}if(e.detail!==0&&block.zone.contains(e.target)){block=null;e.preventDefault();e.stopImmediatePropagation()}},true);
  root.addEventListener('keydown',e=>{const zone=e.target.closest?.('[data-showcase-swipe810]');if(!zone||e.target!==zone||!['ArrowLeft','ArrowRight'].includes(e.key))return;if(move(zone.closest('[data-immersive-stage750]'),e.key==='ArrowRight'?1:-1))e.preventDefault()});
 }

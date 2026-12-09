@@ -1,4 +1,4 @@
-import assert from 'node:assert/strict';import fs from 'node:fs';import {swipeIntent810,nextIndex810} from '../swipe-showcase-v810.mjs';
+import assert from 'node:assert/strict';import fs from 'node:fs';import {swipeIntent810,nextIndex810,bindSwipeShowcase810} from '../swipe-showcase-v810.mjs';
 assert.equal(swipeIntent810(-90,5),1);assert.equal(swipeIntent810(90,5),-1);assert.equal(swipeIntent810(20,0),0);assert.equal(swipeIntent810(90,100),0);assert.equal(swipeIntent810(-65,55),0);assert.equal(nextIndex810(0,-1,3),2);assert.equal(nextIndex810(2,1,3),0);
 const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8'),a=read('app.js'),c=read('ui-retail-v410.css').split('/* V801–V810')[1],s=read('sw.js'),h=read('index.html');
 for(const k of ['data-showcase-swipe810','data-spotlight-picker810','bindSwipeShowcase810','flow-unified810','showcase-image810'])assert.ok(a.includes(k),k);
@@ -6,4 +6,17 @@ const markup=a.slice(a.indexOf('function immersiveCatalog750('),a.indexOf('funct
 assert.ok(read('retail-interactions-v410.mjs').includes('[data-immersive-stage750],.j363-chunk'));
 for(const k of ['contain:layout paint size','object-fit:contain!important','position:absolute!important','touch-action:pan-y pinch-zoom','grid-area:2/1!important','grid-area:3/1!important','.topbar.j311-topbar','.j410-gcash','.flow-cashier700','.j330-review-workspace','.profile-layout','.j458-smart','.op382-workspace'])assert.ok(c.includes(k),k);
 assert.ok(s.includes("APP_BUILD='810'"));assert.ok(h.includes('content="810"'));assert.ok(s.includes('/swipe-showcase-v810.mjs?v=81000'));assert.ok(read('scripts/build-public-v454.cjs').includes('"swipe-showcase-v810.mjs"'));
+// Touch pointer capture transfer must not abort the swipe when the original card loses implicit capture.
+const listeners={},win={performance:{now:()=>100},Event},root={dataset:{},ownerDocument:{defaultView:win},contains:()=>true,addEventListener:(k,fn)=>listeners[k]=fn};
+let moved=0,held=false;const category=[{getAttribute:()=> 'true',click:()=>{}},{getAttribute:()=> 'false',click:()=>moved++}];
+const stage={dataset:{spotlight800:'0'},querySelectorAll:()=>category};
+const zone={closest:()=>stage,contains:()=>true,setPointerCapture:()=>{held=true},hasPointerCapture:()=>held,releasePointerCapture:()=>{held=false}};
+const child={closest:()=>zone};
+bindSwipeShowcase810(root);
+listeners.pointerdown({target:child,pointerId:7,isPrimary:true,button:0,clientX:180,clientY:100});
+listeners.pointermove({pointerId:7,clientX:150,clientY:101});assert.ok(held);
+listeners.lostpointercapture({target:child,pointerId:7});
+listeners.pointerup({pointerId:7,clientX:75,clientY:101});assert.equal(moved,1);
+let stopped=false;listeners.click({target:child,detail:1,preventDefault(){},stopImmediatePropagation(){stopped=true}});assert.ok(stopped);
+listeners.pointerdown({target:child,pointerId:8,isPrimary:true,button:0,clientX:180,clientY:100});listeners.pointermove({pointerId:8,clientX:175,clientY:160});listeners.pointerup({pointerId:8,clientX:170,clientY:220});assert.equal(moved,1);
 console.log('V810 swipe direction, no arrows, bounded photo geometry, sidebar isolation and unified workspace release assertions passed');
