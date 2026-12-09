@@ -2643,6 +2643,11 @@ function cinematicCommerce861(){
   products:()=>bestCatalogDisplay(state.products).filter(p=>p.active!==false&&!p.merged_into&&p.selling_price!=null&&String(p.selling_price).trim()!==''&&Number.isFinite(Number(p.selling_price))&&Number(p.selling_price)>=0).map(p=>{
    const chosen=selectedApprovedPhoto(p),verified=chosen.url&&catalogVerifiedForDisplay(p,chosen.url,Boolean(chosen.id));return {id:p.id,name:catalogDisplayName(p.name),pack:p.pack_size||p.unit||'',price:Number(p.selling_price),image:verified?strictCatalogVisual(p,chosen.url,chosen.backup||'',Boolean(chosen.id))||'':''};
   }),
+  views:id=>{
+   const p=productBy(id);if(!p||p.active===false||p.merged_into)return {};
+   const out={};for(const view of photoGallery(p)){const angle=String(view.angle||'').trim().toLowerCase();if(!['front','back','left','right','side'].includes(angle)||out[angle])continue;const url=revisedPhotoUrl(view.url,p);if(catalogVerifiedForDisplay(p,url,true)){const image=strictCatalogVisual(p,url,'',true);if(image)out[angle]=image;}}
+   return out;
+  },
   cart:()=>state.cart.map(x=>({id:x.id,qty:x.qty,price:Number(productBy(x.id)?.selling_price||0)})),
   add:lines=>{
    if(!canShop()||state.busy)return {ok:false,error:'Checkout is currently unavailable.'};
