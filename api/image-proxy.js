@@ -81,10 +81,34 @@ async function cutoutProductImage(bytes,profile=''){
   return {bytes:png,type:'image/png',cutout:true,cropOnly:!!result.cropOnly};
  }finally{processing--}
 }
+// V602: independent source QA for the server-side repair queue. No database writes.
+async function verifiedProductImage(bytes,profile,product){
+ if(!sharp)return null;
+ const {whiteStudioCutout,sourceCutoutQA,inspectWhiteHalo597,cleanWhiteHalo597}=await import('../catalog-publication-v575.mjs');
+ const {packagingContext,studioSubject}=await import('../catalog-subject-v574.mjs');
+ const context=packagingContext(product),s=await sharp(bytes,{limitInputPixels:20000000,failOn:'error'}).rotate().resize({width:720,height:720,fit:'inside',withoutEnlargement:true}).ensureAlpha().raw().toBuffer({resolveWithObject:true}),w=s.info.width,h=s.info.height;
+ const subject=studioSubject(s.data,w,h,context);
+ // No automatic publication for promotional collages or ambiguous/multiple subjects.
+ if(subject?.artwork||subject?.ambiguous)return null;
+ const pass=(p,dw,dh)=>sourceCutoutQA(s.data,w,h,p,dw,dh,context,subject).ok&&!inspectWhiteHalo597(s.data,w,h,p,dw,dh,{fine:context.solid&&!context.pale&&!context.grouped})?.detected;
+ const studio=whiteStudioCutout(s.data,w,h,context);
+ let candidate=studio;
+ if(!candidate||!pass(candidate.pixels,candidate.width,candidate.height)){
+  const legacy=await cutoutProductImage(bytes,profile);if(!legacy||legacy.cropOnly)return null;
+  const d=await sharp(legacy.bytes).ensureAlpha().raw().toBuffer({resolveWithObject:true});candidate={pixels:d.data,width:d.info.width,height:d.info.height};
+ }
+ if(!pass(candidate.pixels,candidate.width,candidate.height)){
+  const corrected=cleanWhiteHalo597(s.data,w,h,candidate.pixels,candidate.width,candidate.height,{fine:context.solid&&!context.pale&&!context.grouped});
+  if(!corrected||!pass(corrected.pixels,corrected.width,corrected.height))return null;candidate=corrected;
+ }
+ const png=await sharp(Buffer.from(candidate.pixels),{raw:{width:candidate.width,height:candidate.height,channels:4}}).png({compressionLevel:9,palette:false}).toBuffer();
+ if(png.length>350000)return null;
+ return {bytes:png,type:'image/png',cutout:true,verified:true};
+}
 function send(res,entry){
  res.statusCode=200;res.setHeader('Content-Type',entry.type);res.setHeader('Cache-Control',entry.cutout?'public, max-age=86400':'public, max-age=300');
  res.setHeader('X-Content-Type-Options','nosniff');
- if(entry.cutout)res.setHeader('X-Product-Cutout',entry.cropOnly?'normalized':'transparent');
+ if(entry.cutout)res.setHeader('X-Product-Cutout',entry.cropOnly?'normalized':'transparent');if(entry.verified)res.setHeader('X-JHB-Source-QA','v602-passed');
  return res.end(entry.bytes);
 }
 module.exports=async(req,res)=>{
@@ -98,12 +122,12 @@ module.exports=async(req,res)=>{
  if(req.method!=='GET')return reply(405,'Only GET allowed');
  let url;
  try{const raw=String(req.query?.url||'');if(raw.length>2048)throw Error('too long');url=new URL(raw);if(!trustedProductPhoto(url))throw Error('untrusted')}catch{return reply(400,'Untrusted image address')}
- const wantsCutout=String(req.query?.cutout||'')==='1',inspect=String(req.query?.inspect||'')==='1';
+ const verified=String(req.query?.verified||'')==='602',wantsCutout=verified||String(req.query?.cutout||'')==='1',inspect=String(req.query?.inspect||'')==='1';
  if(wantsCutout&&!sharp)return reply(503,'Browser photo processing available');
  const profile=catalogRepairProfile(url.href);
  if(wantsCutout&&requiresOriginalPhoto(url.href))return reply(422,'Original photo protected');
  const rev=/^[a-z0-9]{1,40}$/i.test(String(req.query?.rev||''))?String(req.query.rev):'';
- const key=(wantsCutout?'cutout-integrity-v196:':'original:')+url.href+'|'+rev,existing=cache.get(key);
+ const product={name:String(req.query?.name||'').slice(0,200),pack_size:String(req.query?.pack||'').slice(0,80),brand:String(req.query?.brand||'').slice(0,100)};const key=(verified?'verified-v602:'+JSON.stringify(product)+':':wantsCutout?'cutout-integrity-v196:':'original:')+url.href+'|'+rev,existing=cache.get(key);
  if(!inspect&&existing&&existing.expires>Date.now())return send(res,existing);
  try{
   const rawKey='original:'+url.href+'|'+rev;
@@ -123,7 +147,7 @@ module.exports=async(req,res)=>{
    return res.end(JSON.stringify({width:meta.width,height:meta.height,profile,processed:!!normalized,sourcePreview:preview.toString('base64'),resultPreview:after?after.toString('base64'):null}));
   }
   if(!wantsCutout)return send(res,original);
-  const result=await cutoutProductImage(original.bytes,profile);
+  const result=verified?await verifiedProductImage(original.bytes,profile,product):await cutoutProductImage(original.bytes,profile);
   if(!result)return reply(422,'Background cannot be separated reliably');
   result.expires=Date.now()+86400000;
   if(cache.size>=24)cache.delete(cache.keys().next().value);
@@ -133,3 +157,4 @@ module.exports=async(req,res)=>{
 };
 module.exports.trustedProductPhoto=trustedProductPhoto;
 module.exports.cutoutProductImage=cutoutProductImage;
+module.exports.verifiedProductImage=verifiedProductImage;

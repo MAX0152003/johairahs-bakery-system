@@ -256,18 +256,39 @@ function inspectedCatalogAsset(p,url){
 }
 function cleanPhotoLocked(r){return Boolean(r?.pipeline===566&&r?.status==='ready'&&r?.issue==='ok'&&r?.kind==='transparent'&&(r?.cleanLock===true&&r?.sourceQA==='passed'||r?.repairVersion===575&&r?.sourceQA==='passed'));}
 
+// V602: server-generated previews are tied to the exact approved source and revision.
+let backgroundPhotoRows602=new Map(),backgroundPhotoAccount602='',backgroundPhotoBusy602=false;
+function backgroundVisual602(p,url){
+ if(!p||p.image_url_locked||!url||markedRepair(p,basePhotoUrl(url))?.asset)return '';
+ const r=backgroundPhotoRows602.get(p.id);
+ if(!r||r.status!=='ready'||r.source!==basePhotoUrl(url)||r.source!==p.image_url||String(r.revision||'')!==String(p.photo_revision||'')||!r.storage_path)return '';
+ if(!/^[a-f0-9-]{36}/[a-f0-9-]{36}/processed-[a-f0-9]{64}\.png$/i.test(r.storage_path))return '';
+ const visual=db.storage.from('catalog-product-photos').getPublicUrl(r.storage_path).data.publicUrl;catalogPreviewKinds.set(visual,'transparent');return visual;
+}
+async function refreshBackgroundPhotos602(){
+ const uid=state.user?.id,epoch=authRefreshVersion;if(!uid||!state.profile||state.offline||!navigator.onLine||backgroundPhotoBusy602)return;
+ backgroundPhotoBusy602=true;
+ try{
+  const {data,error}=await db.from('catalog_background_repairs_v602').select('product_id,source,revision,status,storage_path').limit(2000);
+  if(error||uid!==state.user?.id||epoch!==authRefreshVersion)return;
+  const before=JSON.stringify([...backgroundPhotoRows602]);backgroundPhotoRows602=new Map((data||[]).sort((a,b)=>a.product_id.localeCompare(b.product_id)).map(r=>[r.product_id,r]));backgroundPhotoAccount602=uid;
+  if(before!==JSON.stringify([...backgroundPhotoRows602]))deferCatalogRender();
+ }catch{}finally{backgroundPhotoBusy602=false}
+}
+setInterval(()=>{if(!document.hidden)void refreshBackgroundPhotos602()},45000);
 function strictCatalogVisual(p,url,backup='',manual=false){
  if(!p||!url)return '';
  const failed=failedRestoredPhotosV568.get(p.id+'|'+url)||new Set();
  const pick=(...values)=>values.find(v=>v&&!failed.has(v))||'';
  const marked=markedRepair(p,basePhotoUrl(url));const audited=photoJournal.get(url);if(audited?.edgeAuditVersion===601&&audited.edgeAuditStatus==='repaired'&&!p.image_url_locked&&!marked?.locked){const repaired=pick(qcReadyPreview(url));if(repaired)return repaired;}if(marked?.reviewed595)return pick(inspectedCatalogAsset(p,url),qcReadyPreview(url));
+ if(backgroundPhotoAccount602===state.user?.id&&audited?.edgeAuditVersion!==601){const background=pick(backgroundVisual602(p,url));if(background)return background;}
  if(marked?.asset)return pick(inspectedCatalogAsset(p,url),backup,url);
  if(isImmutableCatalogAsset(url)&&p.image_url_locked)return pick(url,backup);
  if(manual||p.image_url_locked&&!legacyRepairMatch(p))return pick(qcReadyPreview(url),inspectedCatalogAsset(p,url),backup,url);
  return pick(qcReadyPreview(url),inspectedCatalogAsset(p,url),backup,url);
 }
 function catalogVerifiedForDisplay(p,url,manual=false){
- return Boolean(url&&(manual||p.image_url_locked&&!legacyRepairMatch(p)||qcReadyPreview(url)||publishedRepair(p,url)));
+ return Boolean(url&&(manual||p.image_url_locked&&!legacyRepairMatch(p)||qcReadyPreview(url)||publishedRepair(p,url)||backgroundPhotoAccount602===state.user?.id&&backgroundVisual602(p,url)));
 }
 function strictCatalogMarkup(p,url,backup,size,manual=false){
  const visual=strictCatalogVisual(p,url,backup,manual);
@@ -452,7 +473,7 @@ async function load(){if(!state.profile)return;if(state.offline){render();return
   query('product_photos','id,product_id,storage_path,angle,is_primary,created_at',{order:'created_at'}),
   state.brandReferences.length?Promise.resolve(state.brandReferences):
    query('brand_product_reference','ref_key,department,segment,brand,product_line,entry_kind,search_terms,regulatory_note',{limit:500}).catch(()=>state.brandReferences)
- ]);if(!current())return;const priorCatalog=catalogSignature(state.products,state.productPhotos);state.products=basic;state.productPhotos=productPhotos;state.brandReferences=brandReferences;await hydratePhotoJournal();if(!current())return;
+ ]);if(!current())return;const priorCatalog=catalogSignature(state.products,state.productPhotos);state.products=basic;state.productPhotos=productPhotos;state.brandReferences=brandReferences;void refreshBackgroundPhotos602();await hydratePhotoJournal();if(!current())return;
  void syncSharedKnowledge(db,uid,current);void syncVisualKnowledge(db,uid,basic,current);
  // Save core lookup immediately, even if an optional owner report fails.
  persistApprovedCache({coreOnly:true});if(owner())void warmReceiptSnapshot(db,uid,current);
