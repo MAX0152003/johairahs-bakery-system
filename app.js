@@ -33,7 +33,7 @@ import {mountLiveAICheck,liveAICheckMarkup} from './live-ai-check-v260.mjs?v=506
 import {deviceCheckMarkup,mountDeviceCheck} from './device-check-v260.mjs?v=375';
 import {displayPreferenceMarkup,bindDisplayPreference,applyDisplayPreference} from './ui-preferences-v280.mjs';
 applyDisplayPreference();
-import {scenePlan840,mountScenes840,disposeScenes840,bindShelves840,chapter850,playOpening850,arcPose853,chooseArc853,bindTheater853,bindStore860,storeWindow860,cartFlight860,recordCashier870,isRush870,motionMs870,scannerSound870,setScannerSound870,scanSignal870,roomGroups890,quickRooms890,roomArt890,cartFrame890,bindMap890,bindPhysicalRooms891} from './scenes-v840.mjs?v=89200';
+import {scenePlan840,mountScenes840,disposeScenes840,bindShelves840,chapter850,playOpening850,arcPose853,chooseArc853,bindTheater853,bindStore860,storeWindow860,cartFlight860,recordCashier870,isRush870,motionMs870,scannerSound870,setScannerSound870,scanSignal870,roomGroups890,quickRooms890,roomArt890,cartFrame890,bindMap890,bindPhysicalRooms891} from './scenes-v840.mjs?v=89201';
 import {bindSwipeShowcase810} from './swipe-showcase-v810.mjs?v=81002';
 import {bindCinematicCatalog800,mountCinematic800,disposeCinematic800,pulse800} from './cinematic-v800.mjs?v=81000';
 import {workspaceTone780,mountWorkspace780,disposeWorkspace780,enterWorkspace780,animateAuth780} from './interactive-v780.mjs?v=85300';
@@ -53,7 +53,7 @@ import {imageHealth,validCutoutBlob,railProducts,bindCatalogRails,clearRailPosit
 import {catalogSearchScore,stockInsights} from './business-intelligence-v168.mjs';
 import {gcashOverviewMarkup,mountGCashOverview} from './gcash-overview-v106.mjs?v=150';
 import {workspaceFor,pagesFor,homeFor,operationCounts} from './workspace-v104.mjs?v=105';
-import {gcashPage,mountGCash,captureUnverifiedDraft,restoreUnverifiedDraft} from './gcash-v103.js?v=89200';
+import {gcashPage,mountGCash,captureUnverifiedDraft,restoreUnverifiedDraft} from './gcash-v103.js?v=89201';
 import {checkReceiptSize,receiptImage,receiptReader,supplierDraftId,enhancedReceiptText,warmReceiptReader,captureReceipt} from './receipt-media-v126.mjs?v=283';
 import {primeReceiptOCR,setReceiptScope} from './ocr-pool-v283.mjs';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.90.1';
@@ -888,7 +888,7 @@ function priceStation892(products){
  return '<section class="price-station892" aria-label="Price tag printing station"><div class="price-machine892"><button type="button" id="priceGun892" data-editprice="'+html(p.id)+'" aria-label="Set approved product price">'+roomArt890('pricing')+'<span>Price gun</span></button><div id="priceTag892">'+priceTag892(p)+'</div></div><div class="receiving-edge892" aria-hidden="true"></div><label for="pricePick892">Select product</label><select id="pricePick892">'+products.map(p=>'<option value="'+html(p.id)+'">'+html(p.name)+'</option>').join('')+'</select></section>';
 }
 function bindPriceStation892(){
- const pick=$('#pricePick892');if(!pick)return;
+ const pick=$('#pricePick892');if(!pick||!owner())return;const edit=$('#priceGun892');if(edit)edit.onclick=()=>{const p=productBy(pick.value);if(owner()&&!state.offline&&p&&p.active!==false&&!p.merged_into)openPriceDialog(p);};
  pick.onchange=()=>{const p=productBy(pick.value);if(!p||p.active===false||p.merged_into)return;const gun=$('#priceGun892'),tag=$('#priceTag892');gun.dataset.editprice=p.id;tag.innerHTML=priceTag892(p);if(motionAllowed()&&!document.hidden)tag.animate?.([{translate:'0 -7px',opacity:.65},{translate:'0 0',opacity:1}],{duration:220});};
 }
 function pricingPage(){const shown=bestCatalogDisplay(state.products);return `<div class="op382-workspace op382-pricing" data-op-workspace>${operationMetrics([['Products',shown.length],['With cost evidence',shown.filter(p=>supplierUnitEvidence(p).hasReceipts).length],['Price changes',state.priceHistory.length]])}${priceStation892(shown)}<section class="panel owner-pricing-page tag-desk860"><div class="sectiontop"><h2>Approved prices</h2></div>
@@ -2695,7 +2695,7 @@ document.addEventListener('click',event=>{
  const ref=state.externalResults[Number(button.closest('[data-public-detail]')?.dataset.publicDetail)];
  if(ref)addProductEstimate(button,{...ref,staff_estimate:state.staffEstimate});
 });
-window.addEventListener('jhb:staff-estimates-reviewed',refreshStaffEstimateQueue);
+window.addEventListener('jhb:staff-estimates-reviewed',()=>{refreshStaffEstimateQueue();queueCatalogRefresh();});
 let lastRenderedPage=null,lastRenderedOffline=null,lastNavScrollTop=0,lastSidebarScrollTop=0;
 const uiScroll=createScrollMemory();let previousUiScope='',previousUiPage='',uiRenderGeneration=0;
 const nativeTabs610=createTabMemory();
@@ -4039,7 +4039,7 @@ $('#checkoutForm')?.addEventListener('submit',e=>{
   if(error)throw error;
   if(!data?.sale_id)throw Error('Sale confirmation unavailable. Retry the same checkout to recover its result.');
   onlineCheckoutAttempt={signature:'',id:''};
-  finishCart860();state.cart=[];state.search='';cartSerial860++;cartSheet860=false;refreshCart623();freshCart870();
+  finishCart860();state.cart=[];state.search='';cartSerial860++;cartSheet860=false;refreshCart623();freshCart870();if($('#scanInput'))$('#scanInput').value='';if($('#lookupMatches')){$('#lookupMatches').innerHTML=checkoutMatches623();bindDelegatedLookup();}
   warn('Sale '+data.transaction_no+(data.already_posted?' recovered':' saved')+' · '+peso(data.total),true);
   await load();
  });
@@ -4071,23 +4071,24 @@ function bindCart860(){
  $('#cartClose860')?.addEventListener('click',()=>set(false));
  scrim?.addEventListener('click',()=>set(false));
  panel.addEventListener('cancel',e=>{e.preventDefault();set(false)});
- panel.addEventListener('close',()=>{if(!panel.open){cartSheet860=false;root.dataset.cartOpen860='false';dock.setAttribute('aria-expanded','false')}});
+ panel.addEventListener('close',()=>{if(panel.isConnected&&!panel.open){cartSheet860=false;root.dataset.cartOpen860='false';dock.setAttribute('aria-expanded','false')}});
  panel.addEventListener('click',e=>{if(e.target===panel){const r=panel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)set(false)}});
  root.addEventListener('jhb:cart-sheet-sync',sync);
  sync();
 }
 
+function visibleCart892(){const scene=$('#sceneCart891'),dock=$('#cartDock860');if(scene){const r=scene.getBoundingClientRect();if(r.width>0&&r.top>=0&&r.bottom<=window.innerHeight-70)return scene;}return dock||scene;}
 function finishCart860(){
  const el=$('#cartPanel860'),dock=$('#cartDock860'),root=$('.store-cashier860');
  if(!root||!motionAllowed()||document.hidden)return;
- const target=$('#sceneCart891')||(el?.getBoundingClientRect().width?el:dock);if(!target?.animate)return;
+ const target=visibleCart892()||(el?.getBoundingClientRect().width?el:dock);if(!target?.animate)return;
  // Animate a lightweight cart silhouette, not the active payment form or any receipt details.
  const clone=document.createElement('div'),r=target.getBoundingClientRect();clone.className='cart-departure870';clone.setAttribute('aria-hidden','true');clone.style.cssText='left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+Math.min(r.height,145)+'px;';const visibleCart=target.querySelector('.real-cart890,.cart-compact890');clone.innerHTML=visibleCart?visibleCart.outerHTML:cartFrame890();clone.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));clone.querySelectorAll('img').forEach(n=>{n.loading='eager';n.removeAttribute('data-catalog-photo');n.removeAttribute('data-qc-gate')});document.body.append(clone);
  const duration=motionMs870('cart',isRush870(root));clone.animate([{transform:'translateX(0)',opacity:1},{transform:'translateX(110vw)',opacity:0}],{duration,easing:'ease-in'}).finished.catch(()=>{}).finally(()=>clone.remove());
 }
-function freshCart870(){const root=$('.store-cashier860');if(!root)return;root.dataset.cartOpen860='false';root.dispatchEvent(new Event('jhb:cart-sheet-sync'));$('#cartDock860')?.setAttribute('aria-expanded','false');const h=$('#cartPanel860 h2');if(h)h.textContent='Pushcart '+cartSerial860;const scene=$('#sceneCart891'),dock=$('#cartDock860'),target=scene||(dock?.getBoundingClientRect().width?dock:$('#nativeCartLines623'));if(scene)scene.querySelector('.cart-label891').firstChild.textContent='Pushcart '+cartSerial860+' · ';if(motionAllowed()&&target?.animate&&!document.hidden)target.animate([{transform:'translateX(-20px)',opacity:.5},{transform:'none',opacity:1}],{duration:motionMs870('arrive',isRush870(root)),easing:'ease-out'});}
+function freshCart870(){const root=$('.store-cashier860');if(!root)return;root.dataset.cartOpen860='false';root.dispatchEvent(new Event('jhb:cart-sheet-sync'));$('#cartDock860')?.setAttribute('aria-expanded','false');const h=$('#cartPanel860 h2');if(h)h.textContent='Pushcart '+cartSerial860;const scene=$('#sceneCart891'),dock=$('#cartDock860'),target=visibleCart892()||(dock?.getBoundingClientRect().width?dock:$('#nativeCartLines623'));if(scene)scene.querySelector('.cart-label891').firstChild.textContent='Pushcart '+cartSerial860+' · ';if(motionAllowed()&&target?.animate&&!document.hidden)target.animate([{transform:'translateX(-20px)',opacity:.5},{transform:'none',opacity:1}],{duration:motionMs870('arrive',isRush870(root)),easing:'ease-out'});}
 
-function bindDelegatedLookup(){document.querySelectorAll('[data-lookup]').forEach(b=>b.onclick=()=>{const product=productBy(b.dataset.lookup);void enrichApprovedProduct(product);state.lookup=product;state.activeProductPhoto=null;state.referenceIndex=null;state.staffEstimate=null;showPriceDialog(b)});document.querySelectorAll('[data-addcart]').forEach(b=>b.onclick=()=>{const before=state.cart.reduce((s,x)=>s+x.qty,0);cartAdd(b.dataset.addcart);if(state.cart.reduce((s,x)=>s+x.qty,0)>before)cartFlight860(b,document.querySelector('#sceneCart891')||document.querySelector('#cartDock860'),motionAllowed)});document.querySelectorAll('[data-cartminus]').forEach(b=>b.onclick=()=>{if(state.busy)return;let x=state.cart.find(i=>i.id===b.dataset.cartminus);if(x){x.qty--;if(!x.qty)state.cart=state.cart.filter(i=>i!==x);if(!refreshCart623())render()}});document.querySelectorAll('[data-cartplus]').forEach(b=>b.onclick=()=>{if(state.busy)return;let x=state.cart.find(i=>i.id===b.dataset.cartplus);if(x&&x.qty<9999){x.qty++;if(!refreshCart623())render()}})}
+function bindDelegatedLookup(){document.querySelectorAll('[data-lookup]').forEach(b=>b.onclick=()=>{const product=productBy(b.dataset.lookup);void enrichApprovedProduct(product);state.lookup=product;state.activeProductPhoto=null;state.referenceIndex=null;state.staffEstimate=null;showPriceDialog(b)});document.querySelectorAll('[data-addcart]').forEach(b=>b.onclick=()=>{const before=state.cart.reduce((s,x)=>s+x.qty,0);cartAdd(b.dataset.addcart);if(state.cart.reduce((s,x)=>s+x.qty,0)>before)cartFlight860(b,visibleCart892(),motionAllowed)});document.querySelectorAll('[data-cartminus]').forEach(b=>b.onclick=()=>{if(state.busy)return;let x=state.cart.find(i=>i.id===b.dataset.cartminus);if(x){x.qty--;if(!x.qty)state.cart=state.cart.filter(i=>i!==x);if(!refreshCart623())render()}});document.querySelectorAll('[data-cartplus]').forEach(b=>b.onclick=()=>{if(state.busy)return;let x=state.cart.find(i=>i.id===b.dataset.cartplus);if(x&&x.qty<9999){x.qty++;if(!refreshCart623())render()}})}
 function findLookup(){
  const q=state.search.trim();
  if(!q)return warn('Type a product name, SKU, or barcode');
