@@ -373,7 +373,10 @@ const drawers891={
  dashboard:[['.j360-sales','sales','Sales report'],['.j330-activity','transactions','Activity ledger']],
  suppliers:[['.op382-add-supplier','suppliers','Register a supplier']],
  team:[['.op382-team-invite','profile','Invitation laptop'],['.op382-team-security','pricing','Private approval notepad']],
- sales:[['.op382-sales-ledger','transactions','Open sales ledger']]
+ sales:[['.op382-sales-ledger','transactions','Open sales ledger']],
+ receipts:[['.op382-capture','receipts','Open delivery package'],['.op382-receipt-history','transactions','Receipt archive']],
+ pricing:[['.owner-pricing-page','pricing','Supplier costs and price ledger']],
+ profile:[['.profile-security.jhb-export','transactions','Backup documents'],['.profile-security.j331-update','smart','System updates'],['.profile-security.j331-account','team','Account security']]
 };
 export function bindPhysicalRooms891(root,page,{motion=()=>false}={}){
  const room=root?.querySelector('[data-physical-room891]');if(!room||room.dataset.bound891)return;room.dataset.bound891='1';
@@ -383,9 +386,11 @@ export function bindPhysicalRooms891(root,page,{motion=()=>false}={}){
   const details=doc.createElement('details');details.className='physical-drawer891';details.dataset.object891=art;
   const summary=doc.createElement('summary');summary.className='physical-object891';summary.innerHTML='<span class="object-art891">'+roomArt890(art)+'</span><span>'+label+'</span><span aria-hidden="true">↗</span>';
   node.before(details);details.append(summary,node);
-  if(node.querySelector('input[type=file]')?.files?.length||node.querySelector('.invite-result'))details.open=true;
+  if(node.querySelector('input[type=file]')?.files?.length||node.querySelector('.invite-result')||node.matches('.op382-capture')&&node.querySelector('textarea')?.value)details.open=true;
   details.addEventListener('toggle',()=>{if(details.open&&motion()&&!doc.hidden)node.animate?.([{opacity:.65,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:220})});
  }
+ if(page==='team'){const roster=content.querySelector('.op382-team-roster'),office=roster?.querySelector('.owner-office890'),line=roster?.querySelector('.team-list');if(office&&line)line.after(office);}
+ if(page==='suppliers'){for(const front of content.querySelectorAll('.company-front860')){const name=front.querySelector('b'),icon=front.querySelector('.storefront-art890'),info=front.querySelector('div');if(!name||!icon||!info)continue;const d=doc.createElement('details'),s=doc.createElement('summary');s.className='supplier-door892';const title=doc.createElement('b');title.textContent=name.textContent;s.append(title,icon);d.append(s,info);front.append(d);d.addEventListener('toggle',()=>{if(d.open&&motion()&&!doc.hidden)info.animate?.([{opacity:.5,translate:'0 -5px'},{opacity:1,translate:'0 0'}],{duration:220})});}}
  if(page==='inventory')for(const row of content.querySelectorAll('.stock-slot870')){
   const identity=row.querySelector('[data-label=Product] .operational-identity852'),action=row.querySelector('[data-label=Action]');
   if(!identity||!action)continue;
