@@ -172,3 +172,13 @@
 .ref841 .ref841-intro button{min-height:35px}
 @media(max-width:430px){.ref841 .ref841-nav strong{font-size:9px}.ref841 .ref841-nav button{padding:6px 8px}.j861-commerce .j861-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-height:520px) and (orientation:landscape){.ref841 .ref841-hero,.ref841 .ref841-spin{min-height:480px!important}.ref841 .ref841-arc{height:190px!important}}
+
+/* V891: keep all touch controls reachable, even in compact landscape. */
+.ref841 [hidden]{display:none!important}
+.ref841 .ref841-title{overflow-wrap:anywhere;max-width:100%}
+.ref841 .ref841-nav{flex-wrap:nowrap}
+.ref841 .j861-dock{max-width:calc(100% - 14px);white-space:normal}
+.ref841 .j861-dock .j861-checkout{min-height:36px}
+.ref841 .j861-card h3{overflow-wrap:anywhere}
+.ref841 .j861-card .j861-step{min-height:38px;flex-shrink:0}
+@media(max-width:374px){.ref841 .j861-dock{font-size:10px;gap:5px}.ref841 .j861-dock .j861-checkout{padding:8px}.ref841 .j861-bundle-submit{white-space:normal}}

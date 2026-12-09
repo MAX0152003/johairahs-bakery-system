@@ -2,7 +2,7 @@
 export function contrastInk884(hex){
  if(!/^#[0-9a-f]{6}$/i.test(hex||''))return '#ffffff';
  const rgb=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
- const l=.2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2];return l>.179?'#161513':'#ffffff';
+ const l=.2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2];const darkLum=.0076;return (l+.05)/(darkLum+.05)>=4.5?'#161513':1.05/(l+.05)>=4.5?'#ffffff':'#000000';
 }
 const tones=['#a92b34','#b85825','#684397','#26734d','#b18429','#28679b','#825044','#a34670'];
 export function productTone884(key){let hash=2166136261;for(const c of String(key||'')){hash=Math.imul(hash^c.charCodeAt(0),16777619)}return tones[(hash>>>0)%tones.length]}

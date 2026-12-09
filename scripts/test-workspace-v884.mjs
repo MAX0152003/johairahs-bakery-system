@@ -11,6 +11,8 @@ assert.ok(scenes.includes('disposeWorkspace884();'));assert.ok(ref.includes('if(
 assert.ok(commerce.includes('contrastInk884(color)'));assert.ok(commerce.includes('navCart.textContent'));
 for(const kind of ['command','finance','scan','verification','cashier','documents','review','ledger','settings'])assert.ok(css.includes('data-cine-layout884='+kind),kind);
 for(const p of ['workspace-v884.mjs','cinematic-workspace-v884.css']){assert.ok(read('scripts/build-public-v454.cjs').includes('"'+p+'"'));assert.ok(read('sw.js').includes('/'+p+'?v=88400'))}
-assert.ok(read('index.html').includes('/cinematic-workspace-v884.css?v=88400'));
-assert.ok(read('app.js').includes('scenes-v840.mjs?v=88400'));
+assert.ok(read('index.html').includes('/cinematic-workspace-v884.css?v=89100'));
+assert.ok(read('app.js').includes('scenes-v840.mjs?v=89100'));
+assert.ok(read('retail-interactions-v410.mjs').includes('[data-cine-rail884]'));
+assert.ok(read('native-experience-v610.mjs').includes('[data-cine-rail884]'));
 console.log('V884 operational styles, deterministic palettes, default catalog and publication checks passed');

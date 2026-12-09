@@ -23,7 +23,7 @@ assert.ok(ref.includes('touch-action:pan-y'));
 assert.ok(ref.includes('item.button.click()'));
 assert.ok(read('retail-interactions-v410.mjs').includes('.ref841-arc,.ref841-spin-area,.ref841-nav,.j861-rail,.j881-rail'));
 assert.ok(read('native-experience-v610.mjs').includes('.ref841,.j861-rail,.j881-rail'));
-assert.ok(read('index.html').includes('/app.js?v=88400'));
+assert.ok(read('index.html').includes('/app.js?v=89100'));
 assert.ok(read('sw.js').includes('/app.js?v=88200'));
 assert.ok(ref.includes('dismissIntro();'));
 assert.ok(ref.includes('ref841-ambient'));

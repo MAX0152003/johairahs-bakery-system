@@ -1,4 +1,4 @@
-import {contrastInk884,productTone884} from './workspace-v884.mjs?v=88400';
+import {contrastInk884,productTone884} from './workspace-v884.mjs?v=89100';
 // V861–880: reference-inspired commerce scenes. All transaction operations use the host adapter.
 export function bundleCounts861(ids){const out=new Map();for(const id of ids){if(typeof id==='string'&&id)out.set(id,(out.get(id)||0)+1)}return [...out].map(([id,qty])=>({id,qty}))}
 export function shelfIndex861(scroll,step,count){return count>0&&step>0?Math.max(0,Math.min(count-1,Math.round(scroll/step))):0}
@@ -20,7 +20,7 @@ export function mountCommerce861(root,adapter,{canAnimate=()=>true}={}){
  const shop=make('section','j861-shop');shop.id='j861-shop';shop.append(make('small','','THE STORE / 05'),make('h2','','GRAB YOUR FAVORITES'),make('p','','Owner-approved products and current prices.'));
  const grid=make('div','j861-grid');shop.append(grid);
  const steppers=new Map(),status=make('p','j861-status');status.setAttribute('role','status');shop.append(status);
- const dock=make('aside','j861-dock'),thumbs=make('div','j861-thumbs'),count=make('strong'),subtotal=make('span');
+ const dock=make('aside','j861-dock'),thumbs=make('div','j861-thumbs'),count=make('strong'),subtotal=make('span');count.setAttribute('aria-live','polite');dock.setAttribute('aria-label','Current shopping basket');
  const navCart=button('j861-nav-cart','Cart · 0',()=>adapter.checkout());navCart.hidden=!adapter.canShop();root.querySelector('.ref841-nav')?.append(navCart);
  const checkout=button('j861-checkout','Checkout →',()=>adapter.checkout());dock.append(thumbs,count,subtotal,checkout);dock.hidden=true;
  let statusTimer=0;const toast=make('div','j861-toast');toast.setAttribute('role','status');toast.hidden=true;wrapper.append(toast);function setStatus(s){status.textContent=s;toast.textContent=s;toast.hidden=false;win.clearTimeout(statusTimer);statusTimer=win.setTimeout(()=>toast.hidden=true,2600)}
@@ -54,8 +54,8 @@ export function mountCommerce861(root,adapter,{canAnimate=()=>true}={}){
  const sync=()=>{raf=0;const step=railCards.length>1?railCards[1].offsetLeft-railCards[0].offsetLeft:railCards[0].offsetWidth;setIndex(shelfIndex861(rail.scrollLeft,step,products.length))};
  rail.addEventListener('scroll',()=>{if(!raf)raf=win.requestAnimationFrame(sync)},{passive:true});ruler.oninput=()=>setIndex(Number(ruler.value),true);
  rail.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;ignore=false;drag={id:e.pointerId,x:e.clientX,left:rail.scrollLeft,owned:false}});
- rail.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;const dx=e.clientX-drag.x;if(!drag.owned&&Math.abs(dx)>6){drag.owned=true;rail.setPointerCapture(e.pointerId)}if(drag.owned){rail.scrollLeft=drag.left-dx;ignore=true}});
- const finish=()=>{drag=null};rail.addEventListener('pointerup',finish);rail.addEventListener('pointercancel',finish);rail.addEventListener('click',e=>{if(ignore){e.preventDefault();e.stopImmediatePropagation();ignore=false}},true);
+ rail.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;const dx=e.clientX-drag.x;if(!drag.owned&&Math.abs(dx)>6){drag.owned=true;try{rail.setPointerCapture(e.pointerId)}catch{}rail.style.scrollSnapType='none'}if(drag.owned){rail.scrollLeft=drag.left-dx;ignore=true}});
+ const finish=()=>{drag=null;rail.style.removeProperty('scroll-snap-type')};rail.addEventListener('pointerup',finish);rail.addEventListener('pointercancel',finish);rail.addEventListener('lostpointercapture',finish);rail.addEventListener('click',e=>{if(ignore){e.preventDefault();e.stopImmediatePropagation();ignore=false}},true);
  rail.addEventListener('keydown',e=>{if(e.target!==rail||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();setIndex(e.key==='Home'?0:e.key==='End'?products.length-1:active+(e.key==='ArrowRight'?1:-1),true)});
  setIndex(0);
  const faq=make('section','j861-faq');faq.id='j861-faq';const heading=make('div');heading.append(make('small','','GOOD TO KNOW / 08'),make('h2','','Q&A'));const questions=make('div');

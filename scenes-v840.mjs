@@ -1,6 +1,6 @@
-import {mountWorkspace884} from './workspace-v884.mjs?v=88400';
+import {mountWorkspace884} from './workspace-v884.mjs?v=89100';
 import {mountEditorial881} from './editorial-v881.mjs?v=88100';
-import {mountReference841} from './reference-v841.mjs?v=88400';
+import {mountReference841} from './reference-v841.mjs?v=89100';
 // V840: page-specific editorial scenes, using the existing live DOM and actions.
 export const scenePlans840=Object.freeze({
  admin:{kind:'operations',sections:'.flow-hero700,.j458-overview,.j458-actions,.j458-worklist,.j458-manage'},
