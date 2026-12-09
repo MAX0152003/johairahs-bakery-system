@@ -27,7 +27,7 @@ export function scenePhase840(top,height,viewport){
 }
 let clean=null;
 export function disposeScenes840(){clean?.();clean=null}
-export function mountScenes840(shell,{page,canAnimate=()=>false,entry=false}={}){
+export function mountScenes840(shell,{page,canAnimate=()=>false,entry=false,commerce=null}={}){
  disposeScenes840();if(!shell)return;
  const work=shell.querySelector('.j361-workspace'),main=shell.querySelector('#mainContent');if(!work||!main)return;
  const doc=shell.ownerDocument,win=doc.defaultView,plan=scenePlan840(page);
@@ -52,7 +52,7 @@ export function mountScenes840(shell,{page,canAnimate=()=>false,entry=false}={})
  }
  function schedule(){if(!frame)frame=win.requestAnimationFrame(update)}
  refresh();schedule();
- const disposeReference841=['products','catalog'].includes(page)?mountReference841(shell,{canAnimate}):()=>{};
+ const disposeReference841=['products','catalog'].includes(page)?mountReference841(shell,{canAnimate,commerce}):()=>{};
  const mutations=typeof win.MutationObserver==='function'?new win.MutationObserver(()=>{refresh();schedule()}):null;
  mutations?.observe(work,{childList:true,subtree:true});
  win.addEventListener('scroll',schedule,{passive:true});main.addEventListener('scroll',schedule,{passive:true});win.addEventListener('resize',schedule,{passive:true});
