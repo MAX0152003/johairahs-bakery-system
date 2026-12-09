@@ -1,3 +1,4 @@
+import {mountReference841} from './reference-v841.mjs?v=84100';
 // V840: page-specific editorial scenes, using the existing live DOM and actions.
 export const scenePlans840=Object.freeze({
  admin:{kind:'operations',sections:'.flow-hero700,.j458-overview,.j458-actions,.j458-worklist,.j458-manage'},
@@ -51,12 +52,13 @@ export function mountScenes840(shell,{page,canAnimate=()=>false,entry=false}={})
  }
  function schedule(){if(!frame)frame=win.requestAnimationFrame(update)}
  refresh();schedule();
+ const disposeReference841=['products','catalog'].includes(page)?mountReference841(shell,{canAnimate}):()=>{};
  const mutations=typeof win.MutationObserver==='function'?new win.MutationObserver(()=>{refresh();schedule()}):null;
  mutations?.observe(work,{childList:true,subtree:true});
  win.addEventListener('scroll',schedule,{passive:true});main.addEventListener('scroll',schedule,{passive:true});win.addEventListener('resize',schedule,{passive:true});
  // Only animate the actual title, never a container with sticky elements or form fields.
  if(entry&&motion())shell.querySelector('.top-title h1')?.animate?.([{opacity:.6,transform:'translateX(8px)'},{opacity:1,transform:'none'}],{duration:270,easing:'cubic-bezier(.16,1,.3,1)'});
- clean=()=>{mutations?.disconnect();observer?.disconnect();win.removeEventListener('scroll',schedule);main.removeEventListener('scroll',schedule);win.removeEventListener('resize',schedule);if(frame)win.cancelAnimationFrame(frame)};
+ clean=()=>{disposeReference841();mutations?.disconnect();observer?.disconnect();win.removeEventListener('scroll',schedule);main.removeEventListener('scroll',schedule);win.removeEventListener('resize',schedule);if(frame)win.cancelAnimationFrame(frame)};
 }
 export function bindShelves840(root){
  if(!root||root.dataset.shelfBound840)return;root.dataset.shelfBound840='1';
