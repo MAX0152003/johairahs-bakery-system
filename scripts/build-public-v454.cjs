@@ -22,6 +22,7 @@ const assets=[
   "swipe-showcase-v810.mjs",
   "scenes-v840.mjs",
   "reference-v841.mjs",
+  "commerce-v861.mjs",
   "native-experience-v610.mjs",
   "native-device-v630.mjs",
   "apple-touch-icon.png",
