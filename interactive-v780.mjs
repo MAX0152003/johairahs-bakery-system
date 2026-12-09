@@ -82,7 +82,7 @@ export function mountWorkspace780(shell,{page,canAnimate=()=>false}={}){
 // Motion only on deliberate page entry; never hide or transform the application shell.
 export function enterWorkspace780(root,canAnimate=()=>false){
  if(!root||!canAnimate()||root.ownerDocument.hidden)return;
- const nodes=[root.querySelector('.top-title'),root.querySelector('.flow-welcome700,.immersive-stage750,.op382-metrics,.j311-gc-capture,.j311-search-command,.profile-hero')].filter(Boolean);
+ const nodes=[root.querySelector('.top-title'),root.querySelector('.chapter-hero850 .chapter-copy850'),root.querySelector('.chapter-hero850 .chapter-art850'),root.querySelector('.flow-welcome700,.immersive-stage750,.op382-metrics,.j311-gc-capture,.j311-search-command,.profile-hero')].filter(Boolean);
  nodes.forEach((node,i)=>{if(node.animate)node.animate([{opacity:.72,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:220+i*45,easing:'cubic-bezier(.2,.8,.2,1)',fill:'none'})});
 }
 export function animateAuth780(root,canAnimate=()=>false){

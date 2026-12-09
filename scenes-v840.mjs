@@ -31,7 +31,7 @@ export function mountScenes840(shell,{page,canAnimate=()=>false,entry=false}={})
  const work=shell.querySelector('.j361-workspace'),main=shell.querySelector('#mainContent');if(!work||!main)return;
  const doc=shell.ownerDocument,win=doc.defaultView,plan=scenePlan840(page);
  work.dataset.sceneKind840=plan.kind;
- const known=new Set(),visible=new Set();let frame=0;
+ const known=new Set(),visible=new Set();let frame=0;const chapterHero=shell.querySelector('.chapter-hero850');
  const stopDepth843=mountPhotoDepth843(shell,canAnimate),stopReel850=mountReel850(shell,canAnimate);
  const motion=()=>canAnimate()&&!doc.hidden&&!win.matchMedia('(prefers-reduced-motion: reduce)').matches;
  const reveal=el=>{
@@ -49,6 +49,7 @@ export function mountScenes840(shell,{page,canAnimate=()=>false,entry=false}={})
  }
  function update(){
   frame=0;if(!shell.isConnected)return;
+  if(chapterHero){const b=chapterHero.getBoundingClientRect();chapterHero.style.setProperty('--chapter-phase852',String(motion()?scenePhase840(b.top,b.height,win.innerHeight):.5))}
   for(const el of visible){if(!el.isConnected)continue;const b=el.getBoundingClientRect();const phase=motion()?scenePhase840(b.top,b.height,win.innerHeight):.5;el.style.setProperty('--scene-phase840',String(phase))}
  }
  function schedule(){if(!frame)frame=win.requestAnimationFrame(update)}
@@ -67,7 +68,7 @@ export function bindShelves840(root){
 
 // V840.3: simulated spatial depth for approved photos; no image, product or transaction writes.
 const photo843='img.item-photo[data-catalog-photo="1"]';
-const surface843='.immersive-photo750,.j332-depth,.basket-photo840,.basket-visual850,.product-display-stage,.price-panel';
+const surface843='.immersive-photo750,.j332-depth,.basket-photo840,.basket-visual850,.product-display-stage,.operational-photo852,.immersive-cart-photo750,.price-panel';
 const clamp843=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
 export function spatialPose843(x,y,px=0,py=0,hero=false){
  if(![x,y,px,py].every(Number.isFinite))return {x:0,y:0,rx:0,ry:0,scale:1};
@@ -166,19 +167,25 @@ export function chapter850(page){return Object.hasOwn(chapters850,page)?chapters
 export function reelIndex850(value,count){const v=Number(value);return Number.isFinite(v)&&Number.isInteger(count)&&count>0?Math.min(count-1,Math.max(0,Math.round(v))):0}
 export function mountReel850(shell,canAnimate=()=>false){
  const stage=shell?.querySelector('[data-immersive-stage750]'),slider=stage?.querySelector('[data-reel850]');
- if(!stage||!slider)return ()=>{};
+ if(!stage)return ()=>{};const productScrub=stage.querySelector('[data-product-reel852]'),picker=stage.querySelector('[data-spotlight-picker810]');
  const win=stage.ownerDocument.defaultView,buttons=[...stage.querySelectorAll('[data-immersive-index780]')],slides=[...stage.querySelectorAll('[data-immersive-slide750]')],out=stage.querySelector('[data-reel-label850]');
  let last=-1;
  function sync(){
   const index=Math.max(0,slides.findIndex(s=>!s.hidden));
-  slider.value=String(index);const label=slides[index]?.dataset.category||'Products';slider.setAttribute('aria-valuetext',label);if(out)out.textContent=label+' · '+(index+1)+' / '+slides.length;
+  const current=slides[index],label=current?.dataset.category||'Products',part=current?.dataset.reelPart852||'1',parts=current?.dataset.reelParts852||'1';
+  if(slider){slider.value=String(index);slider.setAttribute('aria-valuetext',label+' '+part+' of '+parts)}
+  if(out)out.textContent=label+' · '+part+'/'+parts+' · '+(index+1)+'/'+slides.length;
+  if(productScrub){const cards=[...(current?.querySelectorAll('.immersive-pack750')||[])],focus=reelIndex850(Number(current?.dataset.focus800||0),cards.length);productScrub.max=String(Math.max(0,cards.length-1));productScrub.value=String(focus);productScrub.disabled=cards.length<2;productScrub.setAttribute('aria-valuetext',cards[focus]?.querySelector('.immersive-name750')?.textContent||'Product')}
+  if(last!==index){const button=buttons[index],rail=button?.parentElement;if(rail&&button){const r=rail.getBoundingClientRect(),b=button.getBoundingClientRect();if(b.left<r.left||b.right>r.right)rail.scrollTo({left:rail.scrollLeft+b.left-r.left-(r.width-b.width)/2,behavior:'instant'})}}
   if(last!==index&&last!==-1&&canAnimate()&&!stage.ownerDocument.hidden){
    const slide=slides[index];slide?.querySelectorAll('.immersive-photo750').forEach((el,j)=>el.animate?.([{opacity:.45,translate:'0 16px',rotate:(j-1)*10+'deg'},{opacity:1,translate:'0 0',rotate:'0deg'}],{duration:480+j*65,easing:'cubic-bezier(.16,1,.3,1)',fill:'none'}));
   }last=index;
  }
  const change=()=>{const index=reelIndex850(slider.value,slides.length);if(index!==last)buttons[index]?.click();sync()};
- slider.addEventListener('input',change);const observer=new win.MutationObserver(sync);for(const slide of slides)observer.observe(slide,{attributes:true,attributeFilter:['hidden']});sync();
- return ()=>{slider.removeEventListener('input',change);observer.disconnect()};
+ const chooseProduct=()=>{if(!picker||!productScrub)return;picker.value=productScrub.value;picker.dispatchEvent(new win.Event('change',{bubbles:true}));sync()};
+ slider?.addEventListener('input',change);productScrub?.addEventListener('input',chooseProduct);picker?.addEventListener('change',sync);
+ const observer=new win.MutationObserver(sync);for(const slide of slides)observer.observe(slide,{attributes:true,attributeFilter:['hidden','data-focus800']});observer.observe(stage,{attributes:true,attributeFilter:['data-spotlight800']});sync();
+ return ()=>{slider?.removeEventListener('input',change);productScrub?.removeEventListener('input',chooseProduct);picker?.removeEventListener('change',sync);observer.disconnect()};
 }
 let intro850=false;
 export function playOpening850(root,canAnimate=()=>false){

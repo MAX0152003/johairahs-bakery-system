@@ -3,16 +3,19 @@ export function immersiveTone750(category){
  const c=String(category||'').toLowerCase();
  return /noodle|pasta|snack|chip|biscuit|cracker/.test(c)?'paprika':/coffee|tea|bread|bakery|flour|rice|grain/.test(c)?'gold':/drink|beverage|water|juice|soft drink/.test(c)?'ocean':/milk|dairy|ice cream|frozen|personal|beauty/.test(c)?'berry':'forest';
 }
-export function immersiveSlides750(groups,eligible=()=>true){
+export function immersiveSlides750(groups,eligible=()=>true,{complete=false}={}){
  const slides=[],seen=new Set();
  for(const g of groups||[]){
-  if(slides.length>=8)break;
+  if(!complete&&slides.length>=8)break;
   const rows=[];
   for(const p of g.products||[]){
    if(!p?.id||p.active===false||p.merged_into||seen.has(p.id)||!eligible(p))continue;
-   seen.add(p.id);rows.push(p);if(rows.length===3)break;
+   seen.add(p.id);rows.push(p);if(!complete&&rows.length===3)break;
   }
-  if(rows.length)slides.push({category:String(g.category||'Products'),tone:immersiveTone750(g.category),products:rows});
+  if(rows.length){
+   const category=String(g.category||'Products'),pages=Math.ceil(rows.length/3);
+   for(let i=0;i<pages;i++)slides.push({category,tone:immersiveTone750(g.category),products:rows.slice(i*3,i*3+3),part:i+1,parts:pages});
+  }
  }
  return slides;
 }
