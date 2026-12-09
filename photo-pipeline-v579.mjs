@@ -1,6 +1,6 @@
 // Local-first upload and catalog pipeline with optional authenticated CPU fallback. Original bytes are never edited.
 import {packagingContext} from './catalog-subject-v574.mjs?v=57400';
-import {prepareProtectedCatalogPhoto,prepareCatalogSubject,compareCatalogCutout,inspectCatalogCandidate,photoBlobAlphaKind,validCutoutBlob,prepareWhiteStudioPhoto,prepareHaloCorrectedPhoto} from './catalog-media-v169.mjs?v=59700';
+import {prepareProtectedCatalogPhoto,prepareCatalogSubject,compareCatalogCutout,inspectCatalogCandidate,photoBlobAlphaKind,validCutoutBlob,prepareWhiteStudioPhoto,prepareHaloCorrectedPhoto} from './catalog-media-v169.mjs?v=60100';
 import {repairCatalogNeural} from './advanced-ai-ui-v205.mjs?v=57400';
 const clamp=(n,l=0,h=255)=>Math.max(l,Math.min(h,n));
 let cpuAuth=null;const cpuRetryAt=new Map();

@@ -21,7 +21,7 @@ function inkBounds597(p,w,h){
  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const k=(y*w+x)*4;if(p[k+3]<224)continue;const lo=Math.min(p[k],p[k+1],p[k+2]),hi=Math.max(p[k],p[k+1],p[k+2]);if(lo>=220&&hi-lo<=24)continue;l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y);count++;}
  return {l,r,t,b,width:r-l+1,height:b-t+1,count};
 }
-export function inspectWhiteHalo597(src,sw,sh,dst,dw,dh){
+export function inspectWhiteHalo597(src,sw,sh,dst,dw,dh,{fine=false}={}){
  if(!src||!dst||src.length!==sw*sh*4||dst.length!==dw*dh*4||dw*dh>1048576)return null;
  const background=studioWhiteExterior597(src,sw,sh);if(!background)return null;
  const sb=inkBounds597(src,sw,sh),db=inkBounds597(dst,dw,dh);
@@ -48,18 +48,19 @@ export function inspectWhiteHalo597(src,sw,sh,dst,dw,dh){
   const lo=Math.min(dst[k],dst[k+1],dst[k+2]),hi=Math.max(dst[k],dst[k+1],dst[k+2]);if(lo<235||hi-lo>15)continue;
   const xx=Math.round(sb.l+(x-db.l+.5)/sx-.5),yy=Math.round(sb.t+(y-db.t+.5)/sy-.5);
   if(xx<1||yy<1||xx>=sw-1||yy>=sh-1)continue;
-  let clear=true;for(let dy=-1;dy<=1&&clear;dy++)for(let dx=-1;dx<=1;dx++)if(!background.outside[(yy+dy)*sw+xx+dx]){clear=false;break;}
-  if(clear)eligible[i]=1;
+  let support=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)support+=background.outside[(yy+dy)*sw+xx+dx];
+  // Fine audit accepts a narrow source-confirmed boundary only when the mapped center and most surrounding pixels are exterior background.
+  if(support===9||fine&&support>=6&&background.outside[yy*sw+xx]&&background.delta[yy*sw+xx]<=2)eligible[i]=1;
  }
  // Only reachable fringe attached to outside alpha, not isolated white product art.
  const fringe=new Uint8Array(dw*dh);head=tail=0;
  const push=i=>{if(!fringe[i]&&eligible[i]){fringe[i]=1;q[tail++]=i;}};
  for(let y=1;y<dh-1;y++)for(let x=1;x<dw-1;x++){const i=y*dw+x;if(eligible[i]&&[i-1,i+1,i-dw,i+dw].some(j=>outside[j]))push(i);}
  while(head<tail){const i=q[head++],x=i%dw,y=(i/dw)|0;if(x)push(i-1);if(x+1<dw)push(i+1);if(y)push(i-dw);if(y+1<dh)push(i+dw);}
- const fraction=tail/Math.max(1,visible);return {fringe,count:tail,fraction,detected:tail>=Math.max(10,Math.ceil(visible*.0025))};
+ const fraction=tail/Math.max(1,visible);return {fringe,count:tail,fraction,detected:tail>=Math.max(fine?8:10,Math.ceil(visible*(fine?.0006:.0025)))};
 }
-export function cleanWhiteHalo597(src,sw,sh,dst,dw,dh){
- const result=inspectWhiteHalo597(src,sw,sh,dst,dw,dh);if(!result?.detected)return null;
+export function cleanWhiteHalo597(src,sw,sh,dst,dw,dh,options={}){
+ const result=inspectWhiteHalo597(src,sw,sh,dst,dw,dh,options);if(!result?.detected)return null;
  // Refuse wholesale erasure; only small, source-confirmed exterior bands.
  if(result.fraction>.20)return null;
  const pixels=new Uint8ClampedArray(dst);

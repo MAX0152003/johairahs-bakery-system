@@ -1,5 +1,5 @@
 import {markedRepair,markedRevision,photoMismatch600} from './owner-photo-review-v585.mjs?v=60000';
-import {processUploadedProductPhoto,configurePhotoCPU,resetPhotoCPUBackoff} from './photo-pipeline-v579.mjs?v=59700';
+import {processUploadedProductPhoto,configurePhotoCPU,resetPhotoCPUBackoff} from './photo-pipeline-v579.mjs?v=60100';
 import {packagingContext} from './catalog-subject-v574.mjs?v=57400';
 import {restoreCloudPreview,saveCloudPreview} from './photo-cloud-backup.mjs';
 import {photoDB,photoKey,photoLocalUrl,localPhotoRouteAvailable,repairDue,failedPhotoRecord,catalogSignature,canPatchCatalogProduct,readLocalPreview} from './photo-lifecycle.mjs?v=57500';
@@ -42,7 +42,7 @@ import {listGCashDrafts} from './offline-gcash-v134.mjs';
 import {uiIcon} from './ui-icons-v182.mjs';
 import {requiresOriginalPhoto,isImmutableCatalogAsset} from './cutout-integrity-v170.mjs?v=56200';
 import {openProductOrbit,mountVirtualCatalog,virtualChunks,bindStockFilter,bindManagementFilters,configureLegacyAssets,warmLegacyAssets} from './product-studio-v363.mjs?v=45003';
-import {imageHealth,validCutoutBlob,railProducts,bindCatalogRails,clearRailPositions,prepareStudioCutout,photoAlphaKind,photoBlobAlphaKind,sensitivePhotoName,summarizeCatalogImageAudit,prepareProtectedCatalogPhoto,prepareCatalogSubject,prepareMarkedCatalogSubject,compareCatalogCutout,recoverStudioCatalogPhoto,protectedPhotoReport,recordedPackConflict,cropCatalogRegion,inspectCatalogCandidate,catalogGeminiPass,prepareWhiteStudioPhoto,prepareHaloCorrectedPhoto} from './catalog-media-v169.mjs?v=59700';
+import {imageHealth,validCutoutBlob,railProducts,bindCatalogRails,clearRailPositions,prepareStudioCutout,photoAlphaKind,photoBlobAlphaKind,sensitivePhotoName,summarizeCatalogImageAudit,prepareProtectedCatalogPhoto,prepareCatalogSubject,prepareMarkedCatalogSubject,compareCatalogCutout,recoverStudioCatalogPhoto,protectedPhotoReport,recordedPackConflict,cropCatalogRegion,inspectCatalogCandidate,catalogGeminiPass,prepareWhiteStudioPhoto,prepareHaloCorrectedPhoto} from './catalog-media-v169.mjs?v=60100';
 import {catalogSearchScore,stockInsights} from './business-intelligence-v168.mjs';
 import {gcashOverviewMarkup,mountGCashOverview} from './gcash-overview-v106.mjs?v=150';
 import {workspaceFor,pagesFor,homeFor,operationCounts} from './workspace-v104.mjs?v=105';
@@ -260,7 +260,7 @@ function strictCatalogVisual(p,url,backup='',manual=false){
  if(!p||!url)return '';
  const failed=failedRestoredPhotosV568.get(p.id+'|'+url)||new Set();
  const pick=(...values)=>values.find(v=>v&&!failed.has(v))||'';
- const marked=markedRepair(p,basePhotoUrl(url));if(marked?.reviewed595)return pick(inspectedCatalogAsset(p,url),qcReadyPreview(url));
+ const marked=markedRepair(p,basePhotoUrl(url));const audited=photoJournal.get(url);if(audited?.edgeAuditVersion===601&&audited.edgeAuditStatus==='repaired'&&!p.image_url_locked&&!marked?.locked){const repaired=pick(qcReadyPreview(url));if(repaired)return repaired;}if(marked?.reviewed595)return pick(inspectedCatalogAsset(p,url),qcReadyPreview(url));
  if(marked?.asset)return pick(inspectedCatalogAsset(p,url),backup,url);
  if(isImmutableCatalogAsset(url)&&p.image_url_locked)return pick(url,backup);
  if(manual||p.image_url_locked&&!legacyRepairMatch(p))return pick(qcReadyPreview(url),inspectedCatalogAsset(p,url),backup,url);
@@ -3495,8 +3495,11 @@ function manualRepairAllowed(){return Boolean(owner()&&state.user?.id&&state.pag
 // V597: inspect older cached results once on explicit Repair, without unlocking
 // or re-segmenting a clean photo. Publish only a separately verified correction.
 async function auditCachedWhiteHalo597(url,product,current){
- const uid=state.user?.id,record=photoJournal.get(url),visual=qcReadyPreview(url);
- if(!record||!visual||record.edgeAuditVersion===597||record.repairVersion===597||!current())return 'protected';
+ const uid=state.user?.id,record=photoJournal.get(url),marked=markedForUrl(url);
+ const visual=qcReadyPreview(url)||await findPersistedCatalogCutout(url)||inspectedCatalogAsset(product,url)||(catalogSourceLocked(url)?url:'');
+ if(!visual||!current())return 'unverified';
+ const protectedSource=Boolean(product.image_url_locked||marked?.locked||catalogSourceLocked(url));
+ if(record?.edgeAuditVersion===601&&['clean','repaired'].includes(record.edgeAuditStatus))return 'protected';
  try{
   const load=async u=>{const c=new AbortController(),timer=setTimeout(()=>c.abort(),8000);try{const r=await fetch(u,{credentials:'omit',cache:'no-store',signal:c.signal});if(!r.ok||!/^image\/(png|jpeg|webp|avif)(?:;|$)/i.test(r.headers.get('content-type')||'')||Number(r.headers.get('content-length')||0)>3800000)return null;const b=await r.blob();return b.size&&b.size<=3800000?b:null;}catch{return null}finally{clearTimeout(timer)}};
   const key=photoKey(uid,url+'|unmodified-source-v575');
@@ -3504,17 +3507,19 @@ async function auditCachedWhiteHalo597(url,product,current){
   const raw=basePhotoUrl(url);if(!original&&cutoutProxyHosts.has(new URL(raw).hostname)&&current())original=await load('/api/image-proxy?url='+encodeURIComponent(raw));
   if(!original||!current())return 'unverified';
   const candidate=await load(visual);if(!candidate||!current())return 'unverified';
-  const context=packagingContext(product),qa=await compareCatalogCutout(original,candidate,context);
+  const context=packagingContext(product),qa=await compareCatalogCutout(original,candidate,context),issues=await inspectCatalogCandidate(candidate,{allowGrouped:context.grouped});
   if(!current())return 'unverified';
-  if(qa.ok){await savePhotoRecord(uid,url,{...record,edgeAuditVersion:597,edgeAuditStatus:'clean'},current);return 'clean';}
-  if(qa.reason!=='white-background-halo')return 'unverified';
-  const fixed=await prepareHaloCorrectedPhoto(original,candidate,context)||await prepareWhiteStudioPhoto(original,context);
+  if(qa.ok&&!issues.length){if(record)await savePhotoRecord(uid,url,{...record,edgeAuditVersion:601,edgeAuditStatus:'clean'},current);return 'clean';}
+  // Never change an explicitly locked owner photo. A failed audit remains visible as unresolved.
+  if(protectedSource)return 'unverified';
+  let fixed=qa.reason==='white-background-halo'?await prepareHaloCorrectedPhoto(original,candidate,context):null;
+  if(!fixed&&current()){const rerun=await processUploadedProductPhoto(original,product,current,{manual:true,identity:url+'|edge-audit-v601',contextOverride:context});if(rerun.transparent)fixed=rerun.blob;}
   if(!fixed||!current()||!await validCutoutBlob(fixed)||await photoBlobAlphaKind(fixed)!=='transparent'||(await inspectCatalogCandidate(fixed,{allowGrouped:context.grouped})).length||!(await compareCatalogCutout(original,fixed,context)).ok)return 'unverified';
   if(!current())return 'unverified';
   const stored=await storePersistedCatalogCutout(url,fixed,'transparent',uid);if(!current()||!['cache','indexeddb'].includes(stored))return 'unverified';
   await photoDB.saveFallback(photoKey(uid,url+'|clean-locked'),fixed).catch(()=>{});
   if(!current())return 'unverified';
-  await savePhotoRecord(uid,url,{...record,repairVersion:597,edgeAuditVersion:597,edgeAuditStatus:'repaired',sourceQA:'passed',cleanLock:true,stored,lastForceResult:'cleaned',reason:'Source-confirmed white fringe removed',at:Date.now()},current);
+  await savePhotoRecord(uid,url,{...record,pipeline:566,repairVersion:597,status:'ready',issue:'ok',kind:'transparent',edgeAuditVersion:601,edgeAuditStatus:'repaired',sourceQA:'passed',cleanLock:true,stored,lastForceResult:'cleaned',reason:'V601 full edge and source integrity audit passed',at:Date.now()},current);
   if(current()){rememberCatalogPreview(url,makeCatalogPreview(fixed,'transparent'));if(owner())await saveCloudPreview(db,uid,product.id,url+'|edge-clean-v597',fixed,current);}
   return 'cleaned';
  }catch{return 'unverified'}
@@ -3545,9 +3550,8 @@ function bindStudioRepair(){
     if(!product)continue;
     if(markedForUrl(url)?.status==='source-mismatch'||photoMismatch600(product,basePhotoUrl(url))){blocked++;continue;}
     if(!current()){interrupted=true;break;}
-    if(catalogSourceLocked(url)||inspectedCatalogAsset(product,url)){protectedCount++;continue;}
-    if(qcReadyPreview(url)){progress('Checking existing photo edges · '+(catalogPhotoName(url)||'Product'));const outcome=await auditCachedWhiteHalo597(url,product,current);if(outcome==='cleaned'){edgeAudited++;edgeCleaned++;}else if(outcome==='clean')edgeAudited++;else if(outcome==='unverified')edgeUnverified++;protectedCount++;continue;}
-    if(requiresOriginalPhoto(basePhotoUrl(url))){blocked++;continue;}
+    if(catalogSourceLocked(url)||inspectedCatalogAsset(product,url)||qcVerifiedRecord(photoJournal.get(url))){progress('Checking existing photo edges · '+(catalogPhotoName(url)||'Product'));const outcome=await auditCachedWhiteHalo597(url,product,current);if(outcome==='cleaned'){edgeAudited++;edgeCleaned++;}else if(outcome==='clean')edgeAudited++;else if(outcome==='unverified')edgeUnverified++;else protectedCount++;continue;}
+    if(requiresOriginalPhoto(basePhotoUrl(url))||product.image_url_locked){blocked++;continue;}
     urls.push(url);
    }
    urls.sort((a,b)=>Number(catalogRepairPriority(b))-Number(catalogRepairPriority(a))||Number(!qcVerifiedRecord(photoJournal.get(b)))-Number(!qcVerifiedRecord(photoJournal.get(a))));total=urls.length;
