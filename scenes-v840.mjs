@@ -229,3 +229,38 @@ export function decorateSections851(work,page){
  }
  return all.size;
 }
+
+// V853 — reference-led panoramic product theater, using only real approved photographs.
+export function arcPose853(index,focus,count){
+ if(!Number.isInteger(count)||count<1||!Number.isInteger(index)||!Number.isInteger(focus))return {distance:0,x:0,y:0,scale:1,roll:0,depth:8};
+ let d=((index-focus)%count+count)%count;if(d>count/2)d-=count;
+ const a=Math.abs(d);return {distance:d,x:d*13.6,y:a*a*2.4,scale:Math.max(.43,1-a*.18),roll:d*10,depth:8-a};
+}
+export function chooseArc853(slides){
+ const result=[],seen=new Set(),cats=new Set();
+ for(const s of slides||[]){if(result.length>=7)break;if(cats.has(s.category))continue;const p=s.products?.find(p=>p?.id&&!seen.has(p.id));if(!p)continue;result.push({product:p,category:s.category,tone:s.tone});cats.add(s.category);seen.add(p.id)}
+ for(const s of slides||[]){for(const p of s.products||[]){if(result.length>=7)return result;if(!p?.id||seen.has(p.id))continue;result.push({product:p,category:s.category,tone:s.tone});seen.add(p.id)}}
+ return result;
+}
+export function bindTheater853(root,canAnimate=()=>false){
+ if(!root)return;
+ function update(stage,index){
+  const cards=[...stage.querySelectorAll('[data-arc-card853]')],count=cards.length;if(!count)return;
+  index=reelIndex850(index,count);stage.dataset.focus853=String(index);const chosen=cards[index];
+  cards.forEach((card,i)=>{const p=arcPose853(i,index,count);card.style.setProperty('--arc-x853',p.x+'%');card.style.setProperty('--arc-y853',p.y+'%');card.style.setProperty('--arc-scale853',String(p.scale));card.style.setProperty('--arc-roll853',p.roll+'deg');card.style.zIndex=String(p.depth);card.setAttribute('aria-pressed',String(i===index))});
+  stage.dataset.tone=chosen.dataset.arcTone853||'forest';
+  for(const [selector,value] of [['[data-arc-name853]',chosen.dataset.arcName853],['[data-arc-category853]',chosen.dataset.arcCategory853],['[data-arc-price853]',chosen.dataset.arcPrice853],['[data-arc-count853]',String(index+1).padStart(2,'0')+' / '+String(count).padStart(2,'0')]]){const n=stage.querySelector(selector);if(n)n.textContent=value||''}
+  const range=stage.querySelector('[data-arc-range853]');if(range){range.value=String(index);range.setAttribute('aria-valuetext',chosen.dataset.arcName853||'Product')}
+  const open=stage.querySelector('[data-arc-open853]');if(open){open.dataset.arcOpen853=chosen.dataset.arcId853;open.setAttribute('aria-label','View '+chosen.dataset.arcName853)}
+ }
+ for(const stage of root.querySelectorAll('[data-theater853]')){if(stage.dataset.bound853)continue;stage.dataset.bound853='1';update(stage,0);}
+ if(root.dataset.theaterBound853)return;root.dataset.theaterBound853='1';const win=root.ownerDocument.defaultView;let drag=null,blockUntil=0;
+ root.addEventListener('click',e=>{const card=e.target.closest?.('[data-arc-card853]');if(!card||!root.contains(card))return;if(e.detail!==0&&win.performance.now()<blockUntil){e.preventDefault();return}update(card.closest('[data-theater853]'),Number(card.dataset.arcCard853))});
+ root.addEventListener('input',e=>{
+  const range=e.target.closest?.('[data-arc-range853]');if(range){update(range.closest('[data-theater853]'),Number(range.value));return}
+  const spin=e.target.closest?.('[data-spin853]');if(spin){const section=spin.closest('.spin-scene853'),value=Math.min(60,Math.max(-60,Number(spin.value)||0));section.style.setProperty('--spin853',value+'deg');section.querySelector('[data-spin-out853]').textContent=(value>0?'+':'')+value+'°';}
+ });
+ root.addEventListener('pointerdown',e=>{const zone=e.target.closest?.('[data-arc-zone853]');if(!zone||!e.isPrimary||e.button!==0)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,stage:zone.closest('[data-theater853]')};},{passive:true});
+ root.addEventListener('pointercancel',()=>{drag=null},{passive:true});
+ root.addEventListener('pointerup',e=>{const d=drag;drag=null;if(!d||d.id!==e.pointerId)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(Math.abs(dx)<44||Math.abs(dx)<Math.abs(dy)*1.45)return;const count=d.stage.querySelectorAll('[data-arc-card853]').length;if(!count)return;blockUntil=win.performance.now()+350;update(d.stage,(Number(d.stage.dataset.focus853)+(dx<0?1:-1)+count)%count)},{passive:true});
+}

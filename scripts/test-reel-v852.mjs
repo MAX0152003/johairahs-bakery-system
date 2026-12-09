@@ -13,6 +13,6 @@ const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8'),a=read('a
 for(const token of ['{complete:true}','data-product-reel852','operational-photo852','premiere-finale852','catalogVerifiedForDisplay(p,chosen.url'])assert.ok(a.includes(token),token);
 for(const token of ['data-product-reel852','operational-photo852','chapter-phase852','prefers-reduced-motion:reduce'])assert.ok(c.includes(token),token);
 assert.ok(s.includes("productScrub?.addEventListener('input',chooseProduct)"));
-assert.ok(h.includes('name="app-build" content="852"'));assert.ok(w.includes("APP_BUILD='852'"));
+const build=Number(h.match(/name="app-build" content="(\d+)"/)?.[1]);assert.ok(build>=852);assert.ok(w.includes("APP_BUILD='"+build+"'"));
 for(const token of ['/app.js?v=85200','/retail-bundle-v410.css?v=85200','/immersive-v750.mjs?v=85200','/scenes-v840.mjs?v=85200','/interactive-v780.mjs?v=85200'])assert.ok(w.includes(token),token);
 console.log('V852 complete verified reel coverage, 3-photo page bound, scrubber, module photos and offline release wiring passed');
