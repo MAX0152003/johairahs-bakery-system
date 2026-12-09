@@ -32,7 +32,7 @@ export function mountScenes840(shell,{page,canAnimate=()=>false,entry=false}={})
  const doc=shell.ownerDocument,win=doc.defaultView,plan=scenePlan840(page);
  work.dataset.sceneKind840=plan.kind;
  const known=new Set(),visible=new Set();let frame=0;
- const stopDepth843=mountPhotoDepth843(shell,canAnimate);
+ const stopDepth843=mountPhotoDepth843(shell,canAnimate),stopReel850=mountReel850(shell,canAnimate);
  const motion=()=>canAnimate()&&!doc.hidden&&!win.matchMedia('(prefers-reduced-motion: reduce)').matches;
  const reveal=el=>{
   if(el.dataset.sceneSeen840)return;el.dataset.sceneSeen840='1';
@@ -57,7 +57,7 @@ export function mountScenes840(shell,{page,canAnimate=()=>false,entry=false}={})
  win.addEventListener('scroll',schedule,{passive:true});main.addEventListener('scroll',schedule,{passive:true});win.addEventListener('resize',schedule,{passive:true});
  // Only animate the actual title, never a container with sticky elements or form fields.
  if(entry&&motion())shell.querySelector('.top-title h1')?.animate?.([{opacity:.6,transform:'translateX(8px)'},{opacity:1,transform:'none'}],{duration:270,easing:'cubic-bezier(.16,1,.3,1)'});
- clean=()=>{stopDepth843();mutations?.disconnect();observer?.disconnect();win.removeEventListener('scroll',schedule);main.removeEventListener('scroll',schedule);win.removeEventListener('resize',schedule);if(frame)win.cancelAnimationFrame(frame)};
+ clean=()=>{stopReel850();stopDepth843();mutations?.disconnect();observer?.disconnect();win.removeEventListener('scroll',schedule);main.removeEventListener('scroll',schedule);win.removeEventListener('resize',schedule);if(frame)win.cancelAnimationFrame(frame)};
 }
 export function bindShelves840(root){
  if(!root||root.dataset.shelfBound840)return;root.dataset.shelfBound840='1';
@@ -66,7 +66,7 @@ export function bindShelves840(root){
 
 // V840.3: simulated spatial depth for approved photos; no image, product or transaction writes.
 const photo843='img.item-photo[data-catalog-photo="1"]';
-const surface843='.immersive-photo750,.j332-depth,.basket-photo840,.price-panel';
+const surface843='.immersive-photo750,.j332-depth,.basket-photo840,.basket-visual850,.product-display-stage,.price-panel';
 const clamp843=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
 export function spatialPose843(x,y,px=0,py=0,hero=false){
  if(![x,y,px,py].every(Number.isFinite))return {x:0,y:0,rx:0,ry:0,scale:1};
@@ -138,4 +138,51 @@ export function mountPhotoDepth843(shell,canAnimate=()=>false){
  doc.addEventListener('visibilitychange',schedule);reduced.addEventListener?.('change',schedule);
  schedule();
  return ()=>{disposed=true;observer.disconnect();io.disconnect();if(frame)win.cancelAnimationFrame(frame);win.removeEventListener('scroll',schedule,true);win.removeEventListener('resize',schedule);root.removeEventListener('pointermove',point);root.removeEventListener('pointerleave',clear);root.removeEventListener('pointercancel',clear);doc.removeEventListener('visibilitychange',schedule);reduced.removeEventListener?.('change',schedule);for(const [img] of known){reset(img);delete img.dataset.depth843}known.clear();visible.clear()};
+}
+
+// V850: editorial identity for every routed workspace. The data and action handlers remain in app.js.
+export const chapters850=Object.freeze({
+ admin:['01','Control the floor','Review activity, approvals and store operations.','forest','products','gcash'],
+ dashboard:['02','See the bigger picture','Understand sales, costs and the health of your store.','forest','sales','pricing'],
+ smart:['03','Work smarter','Explore insights and tools for everyday decisions.','plum','inventory','discoveries'],
+ lookup:['04','Find it in seconds','Scan a barcode or search for an approved price.','amber','catalog','checkout'],
+ products:['05','Meet your products','Manage the photographs, identity and prices of your catalog.','paprika','pricing','discoveries'],
+ catalog:['06','Explore the shelves','Discover products and their Owner-approved selling prices.','paprika','lookup','checkout'],
+ inventory:['07','Keep the shelves ready','Track quantities, stock movement and replenishment.','amber','products','receipts'],
+ checkout:['08','Build the basket','Choose products, adjust quantities and record a sale.','forest','lookup','transactions'],
+ gcash:['09','Payment confidence','Verify receipts against recorded incoming payments.','ocean','lookup','transactions'],
+ pricing:['10','Make every peso count','Review costs, margins and approved selling prices.','amber','products','sales'],
+ discoveries:['11','Review discoveries','Confirm staff estimates and resolve product identities.','plum','products','lookup'],
+ receipts:['12','From receipt to shelf','Capture supplier purchases and verify item costs.','paprika','suppliers','inventory'],
+ suppliers:['13','Know your sources','Manage suppliers and review purchasing relationships.','amber','receipts','compare'],
+ compare:['14','Compare with confidence','Review historical supplier costs before purchasing.','ocean','suppliers','receipts'],
+ sales:['15','Measure what matters','Follow recorded sales, costs and financial performance.','forest','transactions','pricing'],
+ transactions:['16','Every sale, recorded','Find and review completed store transactions.','ocean','sales','checkout'],
+ team:['17','Your people','Manage staff access and invitations.','plum','admin','profile'],
+ profile:['18','Make it yours','Manage your account and device preferences.','forest','lookup','catalog']
+});
+export function chapter850(page){return Object.hasOwn(chapters850,page)?chapters850[page]:chapters850.lookup}
+export function reelIndex850(value,count){const v=Number(value);return Number.isFinite(v)&&Number.isInteger(count)&&count>0?Math.min(count-1,Math.max(0,Math.round(v))):0}
+export function mountReel850(shell,canAnimate=()=>false){
+ const stage=shell?.querySelector('[data-immersive-stage750]'),slider=stage?.querySelector('[data-reel850]');
+ if(!stage||!slider)return ()=>{};
+ const win=stage.ownerDocument.defaultView,buttons=[...stage.querySelectorAll('[data-immersive-index780]')],slides=[...stage.querySelectorAll('[data-immersive-slide750]')],out=stage.querySelector('[data-reel-label850]');
+ let last=-1;
+ function sync(){
+  const index=Math.max(0,slides.findIndex(s=>!s.hidden));
+  slider.value=String(index);const label=slides[index]?.dataset.category||'Products';slider.setAttribute('aria-valuetext',label);if(out)out.textContent=label+' · '+(index+1)+' / '+slides.length;
+  if(last!==index&&last!==-1&&canAnimate()&&!stage.ownerDocument.hidden){
+   const slide=slides[index];slide?.querySelectorAll('.immersive-photo750').forEach((el,j)=>el.animate?.([{opacity:.45,translate:'0 16px',rotate:(j-1)*10+'deg'},{opacity:1,translate:'0 0',rotate:'0deg'}],{duration:480+j*65,easing:'cubic-bezier(.16,1,.3,1)',fill:'none'}));
+  }last=index;
+ }
+ const change=()=>{const index=reelIndex850(slider.value,slides.length);if(index!==last)buttons[index]?.click();sync()};
+ slider.addEventListener('input',change);const observer=new win.MutationObserver(sync);for(const slide of slides)observer.observe(slide,{attributes:true,attributeFilter:['hidden']});sync();
+ return ()=>{slider.removeEventListener('input',change);observer.disconnect()};
+}
+let intro850=false;
+export function playOpening850(root,canAnimate=()=>false){
+ if(intro850||!root||!canAnimate()||root.ownerDocument.hidden)return;intro850=true;
+ const doc=root.ownerDocument,win=doc.defaultView,el=doc.createElement('div');el.className='opening850';el.setAttribute('aria-hidden','true');
+ el.innerHTML='<div class="opening-mark850"><img src="/icon-192.png" width="104" height="104" alt=""><strong>Johairah’s</strong><span>BAKERY &amp; MINI STORE</span></div>';
+ doc.body.append(el);let timer=win.setTimeout(()=>el.remove(),1200);el.addEventListener('animationend',e=>{if(e.target===el){win.clearTimeout(timer);el.remove()}});
 }
