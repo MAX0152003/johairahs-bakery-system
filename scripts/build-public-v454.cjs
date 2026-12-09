@@ -16,6 +16,7 @@ const assets=[
   "ai-workforce-ui.css",
   "ai-workforce-ui.js",
   "app.js",
+  "immersive-v750.mjs",
   "native-experience-v610.mjs",
   "native-device-v630.mjs",
   "apple-touch-icon.png",
