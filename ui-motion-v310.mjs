@@ -13,7 +13,14 @@ export function motionAllowed(){return read('j27-motion','system')!=='off'&&glob
 export const motionTokens=Object.freeze({tap:120,selection:180,page:160,sheet:260,photo:280,ease:'cubic-bezier(.2,.8,.2,1)'});
 const animations=new WeakMap();
 export function visualMotion(node,frames,duration=motionTokens.selection){if(!node?.isConnected||!motionAllowed()||globalThis.document?.hidden||typeof node.animate!=='function')return null;animations.get(node)?.cancel();try{const a=node.animate(frames,{duration,easing:motionTokens.ease,fill:'none'});animations.set(node,a);a.finished.catch(()=>{}).finally(()=>{if(animations.get(node)===a)animations.delete(node)});return a}catch{return null}}
-export function enterPage(){/* Keep the workspace opaque during navigation. */}
+export function enterPage(node,changed=false){if(changed&&node)visualMotion(node,[{transform:'translateY(5px)'},{transform:'none'}],motionTokens.page)}
+export function nativePressFeedback(root=globalThis.document){
+ if(!root||root.dataset?.nativePressBound)return;if(root.dataset)root.dataset.nativePressBound='1';let active=null;
+ const reset=()=>{active?.classList.remove('native-pressed');active=null};
+ root.addEventListener('pointerdown',e=>{reset();if(e.button!==0||!e.isPrimary)return;const b=e.target.closest?.('button:not([disabled]),[role=button]');if(!b||b.getAttribute('aria-disabled')==='true'||!motionAllowed())return;active=b;b.classList.add('native-pressed')},{passive:true});
+ for(const n of ['pointerup','pointercancel','pointerleave','dragstart'])root.addEventListener(n,reset,{passive:true});
+ root.addEventListener('pointermove',e=>{if(active&&!active.contains(e.target))reset()},{passive:true});
+}
 export function photoFlight(a,b){if(!a||!b||a.width<8||b.width<8||a.height<8||b.height<8)return null;return{x:Math.max(-500,Math.min(500,a.left+a.width/2-b.left-b.width/2)),y:Math.max(-500,Math.min(500,a.top+a.height/2-b.top-b.height/2)),s:Math.max(.25,Math.min(1,a.width/b.width,a.height/b.height))}}
 export function animateProductDetail(opener,dialog){const from=opener?.querySelector('img'),to=dialog?.querySelector('.product-display-stage img');if(!from||!to||!motionAllowed())return;const a=from.getBoundingClientRect(),p=photoFlight(a,to.getBoundingClientRect());if(!p||a.bottom<0||a.top>innerHeight)return;visualMotion(to,[{transform:'translate('+p.x+'px,'+p.y+'px) scale('+p.s+')',opacity:.45},{transform:'none',opacity:1}],motionTokens.photo);dialog.addEventListener('close',()=>{if(!from.isConnected)return;const r=from.getBoundingClientRect();if(r.bottom>=0&&r.top<=innerHeight)visualMotion(from,[{opacity:.6},{opacity:1}],motionTokens.selection)},{once:true})}
 // V603: selecting the current navigation tab returns the page, not nested lists, to its top.
