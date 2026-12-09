@@ -367,3 +367,31 @@ export function bindMap890(root,{navigate=()=>{}}={}){
  for(const button of dialog.querySelectorAll('[data-room890]'))button.onclick=()=>{const key=button.dataset.room890;dialog.close();navigate(key)};
  for(const button of dialog.querySelectorAll('[data-workspace-switch]'))button.addEventListener('click',()=>dialog.close(),{capture:true});
 }
+
+/* V891 physical rooms: reveal actual live controls in contextual objects, not duplicate forms. */
+const drawers891={
+ dashboard:[['.j360-sales','sales','Sales report'],['.j330-activity','transactions','Activity ledger']],
+ suppliers:[['.op382-add-supplier','suppliers','Register a supplier']],
+ team:[['.op382-team-invite','profile','Invitation laptop'],['.op382-team-security','pricing','Private approval notepad']],
+ sales:[['.op382-sales-ledger','transactions','Open sales ledger']]
+};
+export function bindPhysicalRooms891(root,page,{motion=()=>false}={}){
+ const room=root?.querySelector('[data-physical-room891]');if(!room||room.dataset.bound891)return;room.dataset.bound891='1';
+ const doc=room.ownerDocument,content=room.querySelector('.room-content891');
+ for(const [selector,art,label] of drawers891[page]||[]){
+  const node=content.querySelector(selector);if(!node||node.hidden||node.tagName==='DETAILS')continue;
+  const details=doc.createElement('details');details.className='physical-drawer891';details.dataset.object891=art;
+  const summary=doc.createElement('summary');summary.className='physical-object891';summary.innerHTML='<span class="object-art891">'+roomArt890(art)+'</span><span>'+label+'</span><span aria-hidden="true">↗</span>';
+  node.before(details);details.append(summary,node);
+  if(node.querySelector('input[type=file]')?.files?.length||node.querySelector('.invite-result'))details.open=true;
+  details.addEventListener('toggle',()=>{if(details.open&&motion()&&!doc.hidden)node.animate?.([{opacity:.65,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:220})});
+ }
+ if(page==='inventory')for(const row of content.querySelectorAll('.stock-slot870')){
+  const identity=row.querySelector('[data-label=Product] .operational-identity852'),action=row.querySelector('[data-label=Action]');
+  if(!identity||!action)continue;
+  const button=doc.createElement('button');button.type='button';button.className='shelf-inspect891';button.setAttribute('aria-expanded','false');button.setAttribute('aria-label','Inspect '+row.dataset.j363Name);identity.before(button);button.append(identity);
+  const extra=[...row.querySelectorAll('td')].filter(td=>['Value','Action'].includes(td.dataset.label));
+  for(const td of extra)td.hidden=true;
+  button.onclick=()=>{const open=row.dataset.inspected891!=='true';row.dataset.inspected891=String(open);button.setAttribute('aria-expanded',String(open));for(const td of extra)td.hidden=!open};
+ }
+}

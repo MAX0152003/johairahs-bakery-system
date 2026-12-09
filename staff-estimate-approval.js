@@ -162,7 +162,7 @@
   details.className='staff-estimate-expand';
   details.dataset.estimateId=selected.id;
   details.innerHTML=
-   '<summary class="staff-estimate-line" aria-label="Expand estimate for '+esc(selected.product_name)+'"><span class="package-object890">'+
+   '<summary class="staff-estimate-line" aria-label="Expand estimate for '+esc(selected.product_name)+'"><span class="package-object890 crate-object891">'+
     (photo?'<img class="staff-estimate-photo" src="'+esc(photo)+'" alt="" width="48" height="48" loading="lazy" referrerpolicy="no-referrer">':
      '<span class="staff-estimate-photo staff-estimate-placeholder" aria-hidden="true">▧</span>')+
     '</span><span class="staff-estimate-info"><strong>'+esc(selected.product_name)+'</strong>'+
@@ -370,7 +370,7 @@
     const {error}=await db.rpc('review_staff_estimate_group',{p_id:selected.id,p_price:approvedPrice});
     if(error)throw error;
     notify('Approved at '+money(approvedPrice)+' · catalog updated.');
-    if(article.isConnected&&article.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&document.documentElement.dataset.j27Motion!=='off'){const box=article.getBoundingClientRect(),fly=document.createElement('div');fly.className='package-to-shelf870';fly.setAttribute('aria-hidden','true');fly.style.cssText='left:'+box.left+'px;top:'+box.top+'px;width:'+Math.min(box.width,120)+'px;';fly.textContent='✓';document.body.append(fly);fly.animate([{translate:'0 0',opacity:1},{translate:'30vw -45px',opacity:0}],{duration:280,fill:'none'}).finished.catch(()=>{}).finally(()=>fly.remove())}
+    if(article.isConnected&&article.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&document.documentElement.dataset.j27Motion!=='off'){const box=article.getBoundingClientRect(),fly=document.createElement('div');fly.className='package-to-shelf870';fly.setAttribute('aria-hidden','true');fly.style.cssText='left:'+box.left+'px;top:'+box.top+'px;width:'+Math.min(box.width,120)+'px;';const img=article.querySelector('.staff-estimate-photo');if(img?.tagName==='IMG'){const copy=img.cloneNode(false);copy.removeAttribute('id');copy.style.cssText='width:100%;height:100%;object-fit:contain';fly.append(copy)}else fly.textContent='✓';document.body.append(fly);fly.animate([{translate:'0 0',opacity:1},{translate:'30vw -45px',opacity:0}],{duration:280,fill:'none'}).finished.catch(()=>{}).finally(()=>fly.remove())}
     await loadQueue();
     window.dispatchEvent(new CustomEvent('jhb:staff-estimates-reviewed'));
    }catch(err){status.textContent='Approval failed · '+err.message;notify('Approval failed: '+err.message)}
