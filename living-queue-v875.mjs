@@ -1,0 +1,13 @@
+// V875: unpaid cart drafts, scoped to an authenticated account and one browser tab.
+// No customer identity, payment fields, price snapshots or financial records are stored.
+const KEY='jhb-unpaid-queue875';
+function cleanItems875(items){if(!Array.isArray(items)||!items.length||items.length>500)return null;const ids=new Set(),out=[];for(const x of items){if(typeof x?.id!=='string'||!x.id||x.id.length>180||ids.has(x.id)||!Number.isSafeInteger(x.qty)||x.qty<1||x.qty>9999)return null;ids.add(x.id);out.push({id:x.id,qty:x.qty})}return out}
+export function decodeQueue875(raw,uid,max=4){try{const x=JSON.parse(raw);if(!uid||x?.version!==1||x.account!==uid||!Array.isArray(x.rows)||x.rows.length>max||!Number.isSafeInteger(x.serial)||x.serial<0)return null;const ids=new Set(),rows=[];for(const r of x.rows){const items=cleanItems875(r.items);if(!items||!Number.isSafeInteger(r.id)||r.id<1||r.id>x.serial||ids.has(r.id))return null;ids.add(r.id);rows.push({id:r.id,items})}return {serial:x.serial,rows}}catch{return null}}
+export function createTabQueue875(getStorage=()=>globalThis.sessionStorage,max=4){
+ let account='',serial=0,rows=[],durable=false;
+ function remove(){try{getStorage()?.removeItem(KEY)}catch{}}
+ function scope(uid){const next=String(uid||'');if(!next)return false;if(next===account)return true;account=next;serial=0;rows=[];durable=false;try{const s=getStorage();if(!s)return true;const raw=s.getItem(KEY),valid=raw&&decodeQueue875(raw,account,max);if(valid){serial=valid.serial;rows=valid.rows;durable=true}else if(raw)s.removeItem(KEY)}catch{}return true}
+ function save(){durable=false;try{const s=getStorage();if(!s)return;if(!rows.length){s.removeItem(KEY);durable=true;return}s.setItem(KEY,JSON.stringify({version:1,account,serial,rows}));durable=true}catch{remove()}}
+ function copy(items){return items.map(x=>({...x}))}
+ return {list(uid){return scope(uid)?rows.map(r=>({id:r.id,items:copy(r.items)})):[]},durable(uid){return scope(uid)&&durable},hold(uid,items){if(!scope(uid)||rows.length>=max||serial>=Number.MAX_SAFE_INTEGER)return null;const clean=cleanItems875(items);if(!clean)return null;const id=++serial;rows.push({id,items:clean});save();return id},take(uid,id,validate){if(!scope(uid))return null;const i=rows.findIndex(r=>r.id===id);if(i<0)return null;const items=copy(rows[i].items);if(typeof validate!=='function'||!validate(items))return null;rows.splice(i,1);save();return items},discard(uid,id){if(!scope(uid))return false;const i=rows.findIndex(r=>r.id===id);if(i<0)return false;rows.splice(i,1);save();return true},clear(uid){if(uid||account)remove();rows=[];account='';serial=0;durable=false},clearAll(){remove();rows=[];account='';serial=0;durable=false}}
+}

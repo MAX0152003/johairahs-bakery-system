@@ -1,0 +1,4 @@
+/* V875: accessible queue state and explicit local-only storage status. */
+:root[data-j450-theme] #app .station-world870 [data-held-storage875]{line-height:1.45!important;overflow-wrap:anywhere}
+:root[data-j450-theme] #app .station-world870 .held-row872 button:disabled,:root[data-j450-theme] #app .station-world870 #holdCart871:disabled{opacity:.55!important;cursor:not-allowed}
+:root[data-j450-theme] #app .station-world870 .held-row872 button:focus-visible,:root[data-j450-theme] #app .station-world870 #holdCart871:focus-visible{outline:2px solid var(--ref-price)!important;outline-offset:2px}
