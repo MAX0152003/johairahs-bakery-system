@@ -39,3 +39,27 @@
 
 :root[data-j450-theme] #app .station-world870 .rack864 .rack-hook901:after{content:"";position:absolute;top:29px;left:50%;translate:-50% 0;width:3px;height:calc(11px + var(--rack-contact901,0px));background:linear-gradient(90deg,#63796b,#d6dfd1,#8c9c8e);box-shadow:1px 0 2px #0003;border-radius:2px;z-index:-1}
 :root[data-j450-theme] #app .station-world870 .rack864 .rack-hook901 i{bottom:auto;top:calc(37px + var(--rack-contact901,0px));}
+
+/* V901 full workspace composition — directly on actual content, no duplicate jump strips. */
+:root[data-j450-theme] #app .station-world870 .scene-index780{display:none!important}
+:root[data-j450-theme] #app .station-world870 [data-workspace-section901]{min-width:0;max-width:100%;scroll-margin-top:88px}
+:root[data-j450-theme] #app .station-world870 :is(.op382-workspace,.j311-owner-grid,.j311-admin-grid,.smart-hub,.j330-review-workspace,.profile-layout,.flow-cashier700,.lookup-layout){min-width:0;max-width:100%;gap:clamp(12px,1.8vw,22px)!important}
+:root[data-j450-theme] #app .station-world870 :is(.j458-overview,.j458-actions,.j458-manage,.j311-finance-hero,.op382-restock,.op382-directory,.op382-receipt-history,.op382-team-roster,.op382-sales-ledger,.op382-stock-ledger,.owner-pricing-page,.op382-comparison,.j553-smart-group){border-radius:18px!important;min-width:0;box-sizing:border-box}
+:root[data-j450-theme] #app .station-world870 [data-station870=admin] :is(.j458-overview,.j458-actions),:root[data-j450-theme] #app .station-world870 [data-station870=dashboard] .j311-finance-hero{padding:clamp(12px,2vw,20px)!important;background:var(--s870-bg)!important;border:1px solid var(--s870-edge)!important}
+:root[data-j450-theme] #app .station-world870 :is([data-station870=admin],[data-station870=dashboard]) :is(.ops-kpi,.kpi,.j311-launch-grid>button){min-width:0;border-radius:14px!important}
+:root[data-j450-theme] #app .station-world870 [data-station870=inventory] .op382-stock-ledger tbody tr{border-bottom:2px solid var(--s870-edge)!important}
+:root[data-j450-theme] #app .station-world870 [data-station870=pricing] :is(.pricing-mobile-card,.op382-price-history){border-radius:14px!important}
+:root[data-j450-theme] #app .station-world870 [data-station870=pricing] .pricing-mobile-card{background:var(--s870-bg)!important;border:1px solid var(--s870-edge)!important;padding:12px!important}
+:root[data-j450-theme] #app .station-world870 [data-station870=compare] .op382-cost-card{border:1px solid var(--s870-edge)!important;background:var(--s870-bg)!important}
+:root[data-j450-theme] #app .station-world870 :is([data-station870=sales],[data-station870=transactions]) .sale-card{border:1px solid var(--s870-edge)!important}
+:root[data-j450-theme] #app .station-world870 :is([data-station870=suppliers],[data-station870=team]) :is(.company-front860,.person-station860){border:1px solid var(--s870-edge)!important;background:var(--s870-bg)!important}
+:root[data-j450-theme] #app .station-world870 [data-station870=smart] .j553-smart-group{padding:clamp(10px,1.5vw,18px)!important;background:var(--s870-bg)!important;border:1px solid var(--s870-edge)!important}
+:root[data-j450-theme] #app .station-world870 [data-station870=discoveries] :is(.panel,.j330-review-workspace>section){border-radius:16px!important;min-width:0}
+:root[data-j450-theme] #app .station-world870 :is([data-station870=receipts],[data-station870=gcash]) :is(.receiving-desk860,.op382-receipt-review,.validation-counter860,.j311-gc-form){border-radius:18px!important;border:1px solid var(--s870-edge)!important}
+:root[data-j450-theme] #app .station-world870 :is(.j311-launch-grid,.ops-links,.profile-main .smart-actions,.op382-filter){min-width:0;gap:8px}
+:root[data-j450-theme] #app .station-world870 .profile-main :is(.jhb-export,.living-device892,.j331-update,.j331-account){display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+:root[data-j450-theme] #app .station-world870 .profile-main :is(.jhb-export,.living-device892)>div:first-child{flex:1 1 100%}
+:root[data-j450-theme] #app .station-world870 .profile-main .jhb-export .smart-actions{width:100%;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+:root[data-j450-theme] #app .station-world870 .profile-main .jhb-export .smart-actions>*{min-width:0;min-height:44px;white-space:normal;text-align:center}
+:root[data-j450-theme] #app .station-world870 .profile-main .living-device892{display:grid;grid-template-columns:minmax(0,1fr)}
+@media(max-width:360px){:root[data-j450-theme] #app .station-world870 .profile-main .jhb-export .smart-actions{grid-template-columns:minmax(0,1fr)}}

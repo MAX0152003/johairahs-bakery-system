@@ -68,7 +68,7 @@ self.addEventListener('message',event=>{
 });
 
 const STATIC=[
- '/app.js?v=90100','/retail-bundle-v410.css?v=90100','/rack-v864.mjs?v=90100','/stations-v870.mjs?v=90100','/ui-physical-v901.css?v=90100',
+ '/app.js?v=90100','/retail-bundle-v410.css?v=90100','/rack-v864.mjs?v=90100','/stations-v870.mjs?v=90100','/interactive-v780.mjs?v=90100','/ui-physical-v901.css?v=90100',
  '/app.js?v=90000','/retail-bundle-v410.css?v=90000','/living-release-v900.mjs?v=90000','/ui-living-v900.css?v=90000',
  '/app.js?v=89500','/retail-bundle-v410.css?v=89500','/living-device-v891.mjs?v=89500','/ui-motion-v310.mjs?v=89500','/ui-living-v895.css?v=89500',
  '/app.js?v=89000','/retail-bundle-v410.css?v=89000','/living-closing-v886.mjs?v=89000','/ui-living-v890.css?v=89000',

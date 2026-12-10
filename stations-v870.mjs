@@ -31,18 +31,18 @@ export function mountStations870(shell,{page,canAnimate=()=>false,entry=false}={
  // The sections themselves provide hierarchy; no duplicate navigation strip on any page.
  const steps=plan.steps.map(([label,selector])=>({label,target:work.querySelector(selector)})).filter(s=>s.target&&!s.target.hidden);
  for(const [i,{target}] of steps.entries()){target.dataset.stationSurface901='true';target.dataset.stationOrder901=String(i+1)}
- const primary={lookup:'.scanner-station860',products:'.catalog-owner-page',catalog:'.staff-catalog-page',checkout:'.cashier-floor860',gcash:'.validation-counter860',discoveries:'.discovery-workspace',compare:'.op382-comparison',transactions:'.sales-grid',smart:'.j553-smart-group'}[page];
+ const primary={lookup:'.scanner-station860',products:'.catalog-owner-page',catalog:'.staff-catalog-page',checkout:'.cashier-floor860',gcash:'.validation-counter860',discoveries:'.j330-review-workspace',compare:'.op382-comparison',transactions:'.j361-workspace>section.panel',smart:'.j553-smart-group'}[page];
  if(primary)work.querySelector(primary)?.setAttribute('data-station-surface901','true');
- const motionTargets='[data-station-surface901],.category-shelf866,.bundle-result865,.lineup867,.j311-gc-capture,.j311-gc-form,.op382-capture,.op382-receipt-review,.op382-receipt-history,.op382-cost-card,.company-front860,.person-station860,.op382-metric,.j458-overview,.j458-actions,.j311-finance-hero,.op382-revenue,.sale-card,.profile-hero,.scanner-station860,.basket-composition850';
+ const motionTargets='[data-station-surface901],[data-workspace-section901],.category-shelf866,.bundle-result865,.lineup867,.j311-gc-capture,.j311-gc-form,.op382-capture,.op382-receipt-review,.op382-receipt-history,.op382-cost-card,.company-front860,.person-station860,.op382-metric,.j458-overview,.j458-actions,.j311-finance-hero,.op382-revenue,.sale-card,.profile-hero,.scanner-station860,.basket-composition850';
  const reveal=el=>{if(seen.has(el))return;seen.add(el);if(el.closest('[hidden]'))return;
   // Never transform containing blocks with forms or fixed descendants.
   const visual=el.querySelector('.shelf-photo866,.bundle-photo864,.team-avatar,.j363-supplier-icon,.operational-photo852,.station-display870,.op382-metric strong')||el.querySelector('h2,h3,strong');
   animate(visual,[{opacity:.82,translate:'0 5px'},{opacity:1,translate:'0 0'}],{duration:240,easing:'cubic-bezier(.22,.72,.25,1)'});
  };
  const observed=new Set();const observer=win.IntersectionObserver?new win.IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting){reveal(e.target);observer.unobserve(e.target);observed.delete(e.target)}},{threshold:.12}):null;
- function discover(){for(const el of observed)if(!el.isConnected){observer?.unobserve(el);observed.delete(el)}for(const el of work.querySelectorAll(motionTargets)){if(seen.has(el)||observed.has(el))continue;if(observer){observed.add(el);observer.observe(el)}else reveal(el)}}
+ function discover(){for(const el of observed)if(!el.isConnected){observer?.unobserve(el);observed.delete(el)}for(const el of work.querySelectorAll(motionTargets)){if(seen.has(el)||observed.has(el)||el.closest('[hidden]'))continue;if(observer){observed.add(el);observer.observe(el)}else reveal(el)}}
  let frame=0;function schedule(){if(!frame)frame=win.requestAnimationFrame(()=>{frame=0;discover()})}
- const mutation=win.MutationObserver?new win.MutationObserver(schedule):null;mutation?.observe(work,{childList:true,subtree:true});discover();
+ const mutation=win.MutationObserver?new win.MutationObserver(schedule):null;mutation?.observe(work,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','data-workspace-section901']});discover();
  // Device display mirrors input status, not payment or product verification.
  const input=work.querySelector('#scanInput'),display=work.querySelector('[data-station-input870]');
  function sync(){if(display)display.textContent=stationInput870(input?.value,'lookup')}
@@ -53,11 +53,11 @@ export function mountStations870(shell,{page,canAnimate=()=>false,entry=false}={
    const station=b.closest('.scanner-station860,.validation-counter860')||b.closest('.cashier-floor860');
    const beam=station?.querySelector('.station-sweep870');animate(beam,[{opacity:0,translate:'0 -12px'},{opacity:1,translate:'0 4px'},{opacity:0,translate:'0 24px'}],{duration:480,easing:'ease-out'});
   }
-  if(b.matches('[data-cartplus],[data-cartminus],[data-bundle-add865],[data-add-choice865],[data-bundle-slot864]'))animate(b,[{scale:.94},{scale:1.04},{scale:1}],{duration:220,easing:'ease-out'});
+  if(b.matches('[data-cartplus],[data-cartminus],[data-bundle-add865],[data-add-choice865],[data-bundle-slot864]'))animate(b,[{scale:.96},{scale:1.015,offset:.58},{scale:.997,offset:.82},{scale:1}],{duration:250,easing:'cubic-bezier(.2,.72,.3,1)'});
  },{capture:true,signal});
  work.addEventListener('change',e=>{if(e.target.matches?.('#gcCamera,#gcUpload,input[name=receipt]')&&e.target.files?.length){
    const art=e.target.closest('.validation-counter860,.op382-capture')?.querySelector('.station-receipt870,.jhb-receipt-capture');
-   animate(art,[{translate:'0 -10px',opacity:.55},{translate:'0 0',opacity:1}],{duration:330,easing:'cubic-bezier(.16,1,.3,1)'});
+   animate(art,[{translate:'0 -13px',opacity:.75},{translate:'0 2px',opacity:1,offset:.76},{translate:'0 0',opacity:1}],{duration:360,easing:'cubic-bezier(.2,.7,.25,1)'});
  }},{capture:true,signal});
  // Mouse drag for native product shelves, excluding touch (native scrolling).
  let drag=null,blocked=0;work.addEventListener('pointerdown',e=>{const rail=e.target.closest?.('.shelf-track866');if(!rail||e.pointerType!=='mouse'||e.button!==0)return;drag={rail,id:e.pointerId,x:e.clientX,y:e.clientY,left:rail.scrollLeft,active:false}},{signal});
