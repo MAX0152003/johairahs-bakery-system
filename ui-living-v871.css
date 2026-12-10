@@ -1,0 +1,20 @@
+/* V871 LIVING STORE: additions inside existing workstations. */
+:root[data-j450-theme] #app .station-world870 :is(.living-queue871,.living-close871){min-width:0;padding:12px!important;border:0!important;border-radius:16px!important;background:var(--ref-paper)!important;color:var(--ref-ink)!important;box-shadow:none!important;margin:8px 0!important}
+:root[data-j450-theme] #app .station-world870 .living-queue871 summary{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;font-weight:800;color:var(--ref-ink)}
+:root[data-j450-theme] #app .station-world870 .living-queue871 p{color:var(--ref-muted);font-size:.8rem;line-height:1.45}
+:root[data-j450-theme] #app .station-world870 .living-queue871 button{min-height:44px;border:0!important;background:var(--ref-soft)!important;color:var(--ref-ink)!important;border-radius:10px!important;box-shadow:none!important}
+:root[data-j450-theme] #app .station-world870 .held-list871{display:grid;gap:6px;margin-top:8px}
+:root[data-j450-theme] #app .station-world870 .held-list871 button{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;padding:8px}
+:root[data-j450-theme] #app .station-world870 .held-list871 small{color:var(--ref-muted)}
+:root[data-j450-theme] #app .station-world870 .living-close871{grid-column:1/-1;display:grid;gap:10px}
+:root[data-j450-theme] #app .station-world870 .living-close871 label,:root[data-j450-theme] .living-price871 label{display:grid;gap:4px;min-width:0;color:var(--ref-muted);font-size:.82rem}
+:root[data-j450-theme] #app .station-world870 .living-close871 input,:root[data-j450-theme] .living-price871 input{width:100%;min-width:0;min-height:44px;box-sizing:border-box;padding:8px;border:1px solid var(--ref-edge)!important;background:var(--ref-field)!important;color:var(--ref-ink)!important;border-radius:10px!important}
+:root[data-j450-theme] #app .station-world870 :is(.closing-metrics871,.closing-inputs871){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+:root[data-j450-theme] #app .station-world870 .closing-metrics871>div{display:grid;gap:5px;padding:10px;background:var(--ref-field);border-radius:10px;min-width:0;overflow-wrap:anywhere}
+:root[data-j450-theme] #app .station-world870 .closing-metrics871 small{color:var(--ref-muted);font-size:.76rem}
+:root[data-j450-theme] #app .station-world870 .closing-metrics871 strong{color:var(--ref-price)!important;font-size:clamp(1rem,3vw,1.45rem)}
+:root[data-j450-theme] #app .station-world870 .living-close871 output,:root[data-j450-theme] .living-price871 output{display:block;padding:10px;background:var(--ref-soft);border-radius:10px;color:var(--ref-ink);font-weight:750;line-height:1.4;overflow-wrap:anywhere}
+:root[data-j450-theme] .living-price871{display:grid;gap:8px;padding:12px;margin:10px 0;background:var(--ref-paper);color:var(--ref-ink);border-radius:12px}
+:root[data-j450-theme] .living-price871 small{color:var(--ref-muted)}
+@media(min-width:900px){:root[data-j450-theme] #app .station-world870 :is(.closing-metrics871,.closing-inputs871){grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:360px){:root[data-j450-theme] #app .station-world870 .closing-inputs871{grid-template-columns:1fr}}
