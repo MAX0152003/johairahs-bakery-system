@@ -6,10 +6,14 @@ require('./build-retail-css-v410.cjs').buildRetailCss();
 const links=readFileSync(resolve(root,'index.html'),'utf8').replace(/<template id="retail-style-source-manifest">[\s\S]*?<\/template>/,'').match(/<link rel="stylesheet"[^>]*>/g).join('');
 const appSource=readFileSync(resolve(root,'app.js'),'utf8');
 function extract(name){const start=appSource.indexOf('function '+name+'(');if(start<0)throw Error('Missing renderer '+name);const next=appSource.slice(start+1).search(/\n(?:async )?function\s/);if(next<0)throw Error('Missing next function '+name);return appSource.slice(start,start+next+1)}
-const names=['operationMetrics','suppliersPage','inventoryPage','receiptsPage','pricingMobileCard','pricingPage','comparePage','salesPage','salesFilterMarkup','salesTable','teamPage'];
+const names=['operationMetrics','suppliersPage','inventoryPage','receiptsPage','pricingMobileCard','pricingPage','comparePage','salesPage','salesFilterMarkup','salesTable','teamPage','receivingPreview873','closingMarkup871'];
 const pages=names.map(extract).join('\n');
 const logic=String.raw`
 import {applyPremiumAppearance} from '/premium-workspace-v450.mjs';
+import {supplierGroups884} from '/living-supplier-v883.mjs';
+import {receiptComposition873} from '/living-insights-v873.mjs';
+import {manilaDay871} from '/living-v871.mjs';
+const owner=()=>true,photo=()=>'<img alt="Synthetic product" src="/icon.svg">',staffAvatar869=()=>'<span>QA</span>',restockEvidence880=()=>'<details class="living-restock880"><summary>Restock preview fixture</summary></details>';
 import {stockSummary,receiptSummary,supplierSummary,bindOperationsWorkspace} from '/operations-workspace-v382.mjs';
 import {bindStockFilter,bindManagementFilters} from '/product-studio-v363.mjs';
 const html=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),peso=n=>'₱'+Number(n).toFixed(2),fmtDate=x=>String(x||''),uiIcon=()=>'<span aria-hidden="true">◈</span>';

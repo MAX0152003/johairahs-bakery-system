@@ -1,0 +1,5 @@
+.living-skip896{position:fixed!important;inset:8px auto auto 8px!important;z-index:100000!important;transform:translateY(-160%);padding:12px 16px;border-radius:10px;background:#163f34;color:white;opacity:1!important}
+.living-skip896:focus{transform:none!important;outline:3px solid #fff;outline-offset:2px}
+#app :is(.living-device892,.living-close871,.receiving-unbox879,.living-restock880) :is(button,input,select,textarea,summary):focus-visible{outline:2px solid currentColor;outline-offset:3px}
+#app :is(.living-device892,.living-close871,.receiving-unbox879,.living-restock880) :is(input,select,textarea){min-width:0;max-width:100%}
+@media(prefers-reduced-motion:reduce){.living-skip896{transition:none!important}}

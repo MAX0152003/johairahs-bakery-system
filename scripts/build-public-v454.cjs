@@ -111,6 +111,8 @@ const assets=[
   "living-supplier-v883.mjs",
   "living-closing-v886.mjs",
   "living-device-v891.mjs",
+  "living-release-v900.mjs",
+  "ui-living-v900.css",
   "ui-living-v895.css",
   "ui-living-v890.css",
   "ui-living-v885.css",

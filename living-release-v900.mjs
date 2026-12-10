@@ -1,0 +1,4 @@
+// V896 accessibility, V898 bounded DOM updates. No data mutations.
+export function associateLabels896(root){if(!root?.querySelectorAll)return 0;const doc=root.ownerDocument||root;let n=0,serial=0;for(const label of root.querySelectorAll('label:not([for])')){if(label.querySelector('input,select,textarea,button'))continue;const field=label.nextElementSibling;if(!field?.matches('input:not([type=hidden]),select,textarea')||field.hasAttribute('aria-label')||field.hasAttribute('aria-labelledby'))continue;if(!field.id){let id;do{id='jhb-field896-'+(++serial)}while(doc.getElementById(id));field.id=id}label.htmlFor=field.id;n++}return n}
+export function createReplayGate898(){let previous=null;return {changed(day,filter){const key=JSON.stringify([day,filter]);if(previous===key)return false;previous=key;return true},clear(){previous=null}}}
+export function releaseScope897(uid,role,active,current){return Boolean(uid&&active&&current?.id===uid&&current?.role===role)}
