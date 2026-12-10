@@ -32,7 +32,7 @@ export function bindRack864(root,{photo=()=>'',open=()=>{},add=()=>{},money=n=>S
    
   }
   function go(i,keyboard=false){const group=indices(),next=group[rackIndex864(i,group.length)];if(next===undefined||next===focus)return;focus=next;draw(true);if(keyboard)rail.querySelector('[data-focus864=true]')?.focus({preventScroll:true})}
-  function selectCategory(value,prefer=focus){category=value;const group=indices();focus=group.includes(prefer)?prefer:group[0]??0;const select=q('[data-explore-select867]');if(select)select.value=String(categories.indexOf(category));put('[data-explore-count867]',group.length+' products');if(view==='rack'){put('.rack-head864 h2',category);put('.rack-head864 small','THE RACK / DISCOVER')}draw();if(view==='lineup')renderLineup();}
+  function selectCategory(value,prefer=focus){category=value;const group=indices();focus=group.includes(prefer)?prefer:group[0]??0;const select=q('[data-explore-select867]');if(select)select.value=String(categories.indexOf(category));put('[data-explore-count867]',group.length+' products');if(view==='rack'||view==='shop'){put('.rack-head864 h2',category);put('.rack-head864 small',view==='shop'?'FEATURED RACK':'THE RACK / DISCOVER')}draw();if(view==='lineup')renderLineup();}
   function step(delta,keyboard=false){go(Math.max(0,indices().indexOf(focus))+delta,keyboard)}
   function drawBundle(){
    const b=rackBundle864(rows,selected);put('[data-bundle-count864]',b.count+' / 3 selected');put('[data-bundle-total864]',money(b.cents/100));const addButton=q('[data-bundle-add865]');if(addButton)addButton.disabled=b.count>=3;put('[data-shop-selected865]',b.count+' / 3');for(const btn of rack.querySelectorAll('[data-add-choice865]'))btn.disabled=b.count>=3;
@@ -60,7 +60,7 @@ export function bindRack864(root,{photo=()=>'',open=()=>{},add=()=>{},money=n=>S
    if(!shelfObserver&&win.IntersectionObserver)shelfObserver=new win.IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting){mountShelf(e.target);shelfObserver.unobserve(e.target)}},{rootMargin:'120px'});
    for(const node of shelves.querySelectorAll('[data-shelf-photo866]:not([data-loaded866])')){if(shelfObserver)shelfObserver.observe(node);else mountShelf(node)}
   }
-  q('[data-category-jump866]')?.addEventListener('change',e=>{const v=e.target.value;if(v==='')shelves.scrollIntoView({block:'start',behavior:anim()?'smooth':'auto'});else shelves.querySelector('[data-category-shelf866="'+Number(v)+'"]')?.scrollIntoView({block:'start',behavior:anim()?'smooth':'auto'})});
+  q('[data-category-jump866]')?.addEventListener('change',e=>{const v=e.target.value;if(v==='')shelves.scrollIntoView({block:'start',behavior:anim()?'smooth':'auto'});else {const chosen=categories[Number(v)];if(view==='shop'&&chosen!==undefined)selectCategory(chosen);shelves.querySelector('[data-category-shelf866="'+Number(v)+'"]')?.scrollIntoView({block:'start',behavior:anim()?'smooth':'auto'})}});
   function renderLineup(){
    const host=q('[data-lineup-track867]');if(!host)return;
    if(lineupCategory!==category){lineupObserver?.disconnect();lineupCategory=category;host.replaceChildren();const group=indices();
@@ -83,18 +83,18 @@ export function bindRack864(root,{photo=()=>'',open=()=>{},add=()=>{},money=n=>S
    if(!['rack','shop','bundle','lineup'].includes(next)||!q('[data-main865]')||mode==='checkout')return;
    view=catalogView867(next);rack.dataset.view865Active=view;
    for(const b of rack.querySelectorAll('[data-view865]'))b.setAttribute('aria-pressed',String(b.dataset.view865===view));
-   q('[data-main865]').hidden=view!=='rack';
-   q('[data-explore-category867]').hidden=!['rack','lineup'].includes(view);
+   q('[data-main865]').hidden=!['shop','rack'].includes(view);
+   q('[data-explore-category867]').hidden=view==='bundle';
    for(const panel of rack.querySelectorAll('[data-panel865]'))panel.hidden=panel.dataset.panel865!==view;
    if(shelves){shelves.hidden=view!=='shop';if(shelves.hidden)shelfObserver?.disconnect();else observeShelves()}
-   if(view==='rack'||view==='lineup'){selectCategory(rows[focus].category);q('.rack-head864 h2').textContent=category;q('.rack-head864 small').textContent='THE RACK / DISCOVER';}
+   if(['shop','rack','lineup'].includes(view))selectCategory(rows[focus].category);
    const picker=q('[data-bundle-picker865]');if(view==='bundle'&&picker){cards('bundle');if(!picker.options.length){for(const [i,r] of rows.entries()){const option=doc.createElement('option');option.value=String(i);option.textContent=r.name+' · '+r.price;picker.append(option)}}picker.value=String(focus);drawBundle()}
    const panel=view==='rack'?q('[data-main865]'):view==='shop'?shelves:q('[data-panel865="'+view+'"]');if(anim())panel?.animate?.([{opacity:.8,translate:'0 4px'},{opacity:1,translate:'0 0'}],{duration:180,easing:'ease-out'});
   }
   rack.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!rack.contains(b))return;
    if(b.hasAttribute('data-view865')){setView(b.dataset.view865);return}
    if(b.hasAttribute('data-add-choice865')){addChoice(Number(b.dataset.addChoice865));return}
-   if(b.hasAttribute('data-inspect-choice865')){const idx=Number(b.dataset.inspectChoice865);if(b.closest('[data-lineup-track867]')&&e.detail!==0&&win.performance.now()<lineupBlocked)return;if(rows[idx]){focus=idx;category=rows[idx].category;open(rows[idx].id,b,mode)}return}
+   if(b.hasAttribute('data-inspect-choice865')){const idx=Number(b.dataset.inspectChoice865);if(b.closest('[data-lineup-track867]')&&e.detail!==0&&win.performance.now()<lineupBlocked)return;if(rows[idx]){focus=idx;category=rows[idx].category;if(view==='shop')selectCategory(category,idx);open(rows[idx].id,b,mode)}return}
    if(b.hasAttribute('data-bundle-prev865')||b.hasAttribute('data-bundle-next865')){bundlePage=Math.max(0,Math.min(Math.ceil(rows.length/pageSize)-1,bundlePage+(b.hasAttribute('data-bundle-next865')?1:-1)));cards('bundle');return}
    if(b.hasAttribute('data-bundle-add865')){addChoice(Number(q('[data-bundle-picker865]').value));return}
    if(b.hasAttribute('data-bundle-reset865')){selected=[];drawBundle();return}

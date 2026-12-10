@@ -1,0 +1,11 @@
+/* V868: one shared Rack, featured in Shop and expanded in Rack mode. */
+:root[data-j450-theme] #app .native-world866 [data-view865-active=shop] .rack-main865{padding:0 0 12px;border-bottom:1px solid var(--ref-edge)}
+:root[data-j450-theme] #app .native-world866 [data-view865-active=shop] .rack-head864 h2{font-size:clamp(1.15rem,3.4vw,1.9rem)!important;margin:3px 0!important}
+:root[data-j450-theme] #app .native-world866 [data-view865-active=shop] .rack-zone864{--rack-step864:clamp(110px,36vw,190px);--rack-photo864:clamp(100px,30vw,172px);height:calc(var(--rack-photo864) + 35px)!important;margin-top:4px}
+:root[data-j450-theme] #app .native-world866 [data-view865-active=shop] .rack-caption864{padding:2px 4px!important}
+:root[data-j450-theme] #app .native-world866 [data-view865-active=shop] .rack-caption864 h3{font-size:clamp(.95rem,3vw,1.3rem)!important}
+:root[data-j450-theme] #app .native-world866 [data-view865-active=shop] .rack-caption864 [data-rack-price864]{font-size:1.1rem!important}
+:root[data-j450-theme] #app .native-world866 [data-view865-active=shop] .rack-hint864{margin:2px 0 0!important}
+:root[data-j450-theme] #app .native-world866 [data-view865-active=shop] .explore-category867 label{max-width:240px}
+:root[data-j450-theme] #app .native-world866 [data-view865-active=shop] .shelves-title866{padding-top:4px!important}
+@media(min-width:900px){:root[data-j450-theme] #app .native-world866 [data-view865-active=shop] .rack-zone864{--rack-step864:clamp(145px,17vw,225px);--rack-photo864:clamp(140px,17vw,215px)}}
