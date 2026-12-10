@@ -36,3 +36,6 @@
 @media(min-width:900px){:root[data-j450-theme] #app .station-world870 .staff-catalog-controls{grid-template-columns:minmax(0,2fr) minmax(160px,1fr)!important}}
 @media(prefers-reduced-motion:reduce){:root[data-j450-theme] #app .station-world870 .rack864 :is(.rack-item864,.rack-items864,.rack-suspension901){transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 :root:is([data-j27-motion=off],[data-j450-effects=reduced],[data-living-effects891=reduced]) #app .station-world870 .rack864 :is(.rack-item864,.rack-items864,.rack-suspension901){transition:none!important;animation:none!important}
+
+:root[data-j450-theme] #app .station-world870 .rack864 .rack-hook901:after{content:"";position:absolute;top:29px;left:50%;translate:-50% 0;width:3px;height:calc(11px + var(--rack-contact901,0px));background:linear-gradient(90deg,#63796b,#d6dfd1,#8c9c8e);box-shadow:1px 0 2px #0003;border-radius:2px;z-index:-1}
+:root[data-j450-theme] #app .station-world870 .rack864 .rack-hook901 i{bottom:auto;top:calc(37px + var(--rack-contact901,0px));}
