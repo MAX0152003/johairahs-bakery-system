@@ -80,6 +80,7 @@ const assets=[
   "gcash-gmail-setup.txt",
   "gcash-overview-v106.mjs",
   "gcash-setup.html",
+  "release-recovery.html",
   "gcash-v103.css",
   "gcash-v103.js",
   "gemini-hybrid-v223.mjs",

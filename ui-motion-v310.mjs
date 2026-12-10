@@ -59,11 +59,10 @@ export function bindReleaseUpdate(){
    const r=await fetch('/index.html?release-check='+encodeURIComponent(local)+'&t='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(8000)});
    if(!r.ok)throw Error('Version unavailable');const markup=await r.text(),remote=new DOMParser().parseFromString(markup,'text/html').querySelector('meta[name="app-build"]')?.content;
    const status=compareAppBuild(local,remote);if(status==='unknown')throw Error('Version unavailable');
-   if(status==='older'){out.textContent='Server is serving an older build (V'+remote+').';return}
    if(status==='current'){out.textContent='Latest version loaded · V'+local;return}
-   out.textContent='Update available · V'+remote;
-   const reg=await navigator.serviceWorker?.getRegistration();if(reg)await reg.update();
-   if(b.isConnected){b.textContent='Reload app';b.onclick=()=>location.reload()}
+   const rollback=status==='older';
+   out.textContent=(rollback?'Server rollback available · V':'Update available · V')+remote+'. Save any unfinished work before switching.';
+   if(b.isConnected){b.textContent=rollback?'Restore V'+remote:'Install V'+remote;b.onclick=()=>location.assign('/release-recovery.html?build='+encodeURIComponent(remote))}
   }catch{out.textContent='Update check unavailable. Current build: '+currentAppVersion()}
   finally{b.disabled=false}
  };b.onclick=check;
