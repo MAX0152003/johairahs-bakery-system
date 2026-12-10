@@ -130,3 +130,5 @@
 :root[data-j450-theme] body #app .atelier902 .profile-main .profile-security{padding-inline:14px!important}
 :root[data-j450-theme] body #app .atelier902 .profile-main .profile-security :is(.smart-actions,.j450-segment){box-sizing:border-box;width:100%}
 :root[data-j450-theme] body #app .atelier902 .j450-segment>*{min-width:0}
+
+:root[data-j450-theme] #app .atelier902 .rack-suspension901{transition:none!important;animation:none!important;will-change:transform}
