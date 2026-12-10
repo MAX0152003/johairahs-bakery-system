@@ -1,11 +1,12 @@
 # Project LIVING STORE — release ledger
 
-V871–V873 are incremental releases, not a declaration of V900 completion.
+V871–V874 are incremental releases, not a declaration of V900 completion.
 
 - V871: mobile shared-photo transition; account-scoped unpaid session cart queue; owner-only price and daily closing previews.
 - V872: adaptive Rush presentation after rapid product additions, manual override; discard unpaid held carts; independent price preview; owner-only daily sales/refund replay.
 - V873: matched receipt delivery preview, historical product pair suggestions, price discount scenario, manual GCash settlement comparison and two additional command answers.
-- V874–V875: spatial foundation and cross-browser stabilization pending.
+- V874: adjustable two-to-six-item bundle previews, default three-item layout, confirmation before shrinking and unchanged-photo reuse.
+- V875: spatial foundation and cross-browser stabilization pending.
 - V876–V880: full interactive shopping and receiving choreography, persistent multi-cart and approved bundle workflow pending.
 - V881–V885: existing stock forecasts, supplier evidence, expiry register and printable labels retained; integrated new workspaces and verification pending.
 - V886–V890: price/closing previews and sales/refund replay added; manual settlement comparison and discount scenarios added; formal closing ledger, verified reconciliation and evidence-based discount recommendations pending.

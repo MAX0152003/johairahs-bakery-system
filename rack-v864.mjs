@@ -2,7 +2,9 @@
 export function rackIndex864(index,count){return count>0?Math.max(0,Math.min(count-1,Math.round(Number(index)||0))):0}
 export function rackWindow864(count,index){const focus=rackIndex864(index,count);return Array.from({length:Math.max(0,Math.min(count-1,focus+2)-Math.max(0,focus-2)+1)},(_,i)=>{const n=Math.max(0,focus-2)+i;return {index:n,offset:n-focus}})}
 export function rackSwipe864(dx,dy,width){return Math.abs(dx)>=32&&Math.abs(dx)>Math.abs(dy)*1.35?Math.sign(-dx)*Math.max(1,Math.min(3,Math.round(Math.abs(dx)/Math.max(80,width*.36)))):0}
-export function rackBundle864(rows,selected){const valid=selected.slice(0,3).map(id=>rows.find(p=>p.id===id)).filter(Boolean);return {count:valid.length,cents:valid.reduce((n,p)=>n+(Number.isSafeInteger(p.cents)&&p.cents>=0?p.cents:0),0),rows:valid}}
+export function basketCapacity874(v){const n=Number(v);return Number.isSafeInteger(n)&&n>=2&&n<=6?n:3}
+export function rackBundle864(rows,selected,capacity=3){const valid=selected.slice(0,basketCapacity874(capacity)).map(id=>rows.find(p=>p.id===id)).filter(Boolean);return {count:valid.length,cents:valid.reduce((n,p)=>n+(Number.isSafeInteger(p.cents)&&p.cents>=0?p.cents:0),0),rows:valid}}
+export function resizeBasket874(selected,capacity){return selected.slice(0,basketCapacity874(capacity))}
 export function categoryIndices867(rows,category){return rows.flatMap((r,i)=>r.category===category?[i]:[])}
 export function catalogView867(view){return ['shop','rack','lineup','bundle'].includes(view)?view:'shop'}
 export function bundleMatches869(rows,query){const words=String(query||'').toLowerCase().trim().split(/\s+/).filter(Boolean);return rows.flatMap((r,i)=>words.every(w=>[r.name,r.category,r.size].join(' ').toLowerCase().includes(w))?[i]:[])}
@@ -14,7 +16,7 @@ export function bindRack864(root,{photo=()=>'',open=()=>{},add=()=>{},money=n=>S
   if(!Array.isArray(rows)||!rows.length)continue;
   rack.dataset.bound864='1';
   const doc=rack.ownerDocument,win=doc.defaultView,zone=rack.querySelector('[data-rack-zone864]'),rail=rack.querySelector('[data-rack-items864]'),range=rack.querySelector('[data-rack-range864]'),mode=rack.dataset.rack864;
-  let focus=0,selected=[],gesture=null,blockedUntil=0,wheelAt=-Infinity,photoFrame=0,view=mode==='checkout'?'rack':'shop',bundlePage=0,bundleQuery='';const pageSize=8;const categories=[...new Set(rows.map(r=>r.category))];let category=rows[0].category;const indices=()=>mode==='checkout'?rows.map((_,i)=>i):categoryIndices867(rows,category);let lineupObserver=null,lineupCategory=null;
+  let focus=0,selected=[],capacity=3,gesture=null,blockedUntil=0,wheelAt=-Infinity,photoFrame=0,view=mode==='checkout'?'rack':'shop',bundlePage=0,bundleQuery='';const pageSize=8;const categories=[...new Set(rows.map(r=>r.category))];let category=rows[0].category;const indices=()=>mode==='checkout'?rows.map((_,i)=>i):categoryIndices867(rows,category);let lineupObserver=null,lineupCategory=null;
   const q=s=>rack.querySelector(s),put=(s,v)=>{const el=q(s);if(el)el.textContent=v??''},format=n=>String(n).padStart(2,'0');
   const anim=()=>motion()&&!doc.hidden&&!win.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function changedPhotos(){if(photoFrame)return;photoFrame=win.requestAnimationFrame(()=>{photoFrame=0;if(rack.isConnected)onPhotos()})}
@@ -36,16 +38,19 @@ export function bindRack864(root,{photo=()=>'',open=()=>{},add=()=>{},money=n=>S
   function selectCategory(value,prefer=focus){category=value;const group=indices();focus=group.includes(prefer)?prefer:group[0]??0;const select=q('[data-explore-select867]');if(select)select.value=String(categories.indexOf(category));put('[data-explore-count867]',group.length+' products');if(view==='rack'||view==='shop'){put('.rack-head864 h2',category);put('.rack-head864 small',view==='shop'?'FEATURED RACK':'THE RACK / DISCOVER')}draw();if(view==='lineup')renderLineup();}
   function step(delta,keyboard=false){go(Math.max(0,indices().indexOf(focus))+delta,keyboard)}
   function drawBundle(){
-   const b=rackBundle864(rows,selected);put('[data-bundle-count864]',b.count+' / 3 selected');put('[data-bundle-total864]',money(b.cents/100));const addButton=q('[data-bundle-add865]');if(addButton)addButton.disabled=b.count>=3;put('[data-shop-selected865]',b.count+' / 3');for(const btn of rack.querySelectorAll('[data-add-choice865]'))btn.disabled=b.count>=3;
+   const b=rackBundle864(rows,selected,capacity),tray=q('[data-bundle-tray874]');put('[data-bundle-count864]',b.count+' / '+capacity+' selected');put('[data-bundle-total864]',money(b.cents/100));put('[data-bundle-heading874]',capacity+'-item preview');put('[data-bundle-note874]',b.count===capacity?'Basket complete · approved prices only':(capacity-b.count)+' more to fill this basket');const addButton=q('[data-bundle-add865]');if(addButton)addButton.disabled=b.count>=capacity;put('[data-shop-selected865]',b.count+' / '+capacity);for(const btn of rack.querySelectorAll('[data-add-choice865]'))btn.disabled=b.count>=capacity;
+   if(tray){tray.dataset.capacity874=String(capacity);while(tray.children.length>capacity)tray.lastElementChild.remove();while(tray.children.length<capacity){const slot=doc.createElement('button');slot.type='button';slot.dataset.bundleSlot864=String(tray.children.length);tray.append(slot)}}
    for(const [i,slot] of [...rack.querySelectorAll('[data-bundle-slot864]')].entries()){
-    const p=b.rows[i];slot.replaceChildren();slot.disabled=!p;slot.setAttribute('aria-label',p?'Remove '+p.name:'Empty slot '+(i+1));
-    if(p){const img=doc.createElement('span');img.className='bundle-photo864';img.innerHTML=photo(p.id);const name=doc.createElement('span');name.textContent=p.name;slot.append(img,name);if(anim())slot.animate?.([{scale:.85,opacity:.5},{scale:1,opacity:1}],{duration:220})}
-    else slot.textContent=format(i+1);
+    const p=b.rows[i],same=p&&slot.dataset.product874===p.id;slot.disabled=!p;slot.setAttribute('aria-label',p?'Remove '+p.name:'Empty slot '+(i+1));
+    if(same)continue;
+    slot.replaceChildren();if(p){slot.dataset.product874=p.id;const img=doc.createElement('span');img.className='bundle-photo864';img.innerHTML=photo(p.id);const name=doc.createElement('span');name.textContent=p.name;slot.append(img,name);if(anim())slot.animate?.([{scale:.88,opacity:.6},{scale:1.025,opacity:1},{scale:1,opacity:1}],{duration:260,easing:'ease-out'})}
+    else{delete slot.dataset.product874;slot.textContent=format(i+1)}
    }changedPhotos();
   }
-  function addChoice(i){if(selected.length>=3||!rows[i])return;selected.push(rows[i].id);drawBundle()}
+  function addChoice(i){if(selected.length>=capacity||!rows[i])return;selected.push(rows[i].id);drawBundle()}
+  q('[data-bundle-size874]')?.addEventListener('change',e=>{const next=basketCapacity874(e.target.value);if(next<selected.length&&!win.confirm('Reduce basket size and remove the last '+(selected.length-next)+' selections?')){e.target.value=String(capacity);return}capacity=next;selected=resizeBasket874(selected,capacity);drawBundle()});
   function createCard(row,index){
-   const card=doc.createElement('button');card.type='button';card.className='bundle-choice865';card.dataset.tone=row.tone||'forest';card.dataset.addChoice865=String(index);card.setAttribute('aria-label','Select '+row.name+' for preview basket');card.disabled=selected.length>=3;
+   const card=doc.createElement('button');card.type='button';card.className='bundle-choice865';card.dataset.tone=row.tone||'forest';card.dataset.addChoice865=String(index);card.setAttribute('aria-label','Select '+row.name+' for preview basket');card.disabled=selected.length>=capacity;
    const pic=doc.createElement('span');pic.className='shop-photo865';pic.innerHTML=photo(row.id);const name=doc.createElement('strong');name.textContent=row.name;const price=doc.createElement('small');price.textContent=row.price;card.append(pic,name,price);return card;
   }
   function cards(kind){
@@ -106,7 +111,7 @@ export function bindRack864(root,{photo=()=>'',open=()=>{},add=()=>{},money=n=>S
    else if(b.hasAttribute('data-rack-add864'))add(rows[focus].id,rail.querySelector('[data-focus864=true]')||b);
    else if(b.hasAttribute('data-rack-prev864'))step(-1);
    else if(b.hasAttribute('data-rack-next864'))step(1);
-   else if(b.hasAttribute('data-bundle-add864')&&selected.length<3){selected.push(rows[focus].id);drawBundle()}
+   else if(b.hasAttribute('data-bundle-add864')&&selected.length<capacity){selected.push(rows[focus].id);drawBundle()}
    else if(b.hasAttribute('data-bundle-slot864')){selected.splice(Number(b.dataset.bundleSlot864),1);drawBundle()}
   });
   range?.addEventListener('input',()=>go(Number(range.value)));

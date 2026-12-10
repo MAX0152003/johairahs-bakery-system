@@ -1,0 +1,9 @@
+/* V874: adjustable preview basket, bounded image geometry and touch targets. */
+:root[data-j450-theme] #app .native-world866 .bundle-cap874{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700;color:var(--ref-ink);font-size:.84rem}
+:root[data-j450-theme] #app .native-world866 .bundle-cap874 select{min-height:44px;min-width:95px;border:0!important;background:var(--ref-field)!important;color:var(--ref-ink)!important;border-radius:10px!important;padding:6px 8px}
+:root[data-j450-theme] #app .native-world866 .bundle-result865 .bundle-slots864[data-capacity874="2"],:root[data-j450-theme] #app .native-world866 .bundle-result865 .bundle-slots864[data-capacity874="4"]{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+:root[data-j450-theme] #app .native-world866 .bundle-result865 .bundle-slots864[data-capacity874="5"],:root[data-j450-theme] #app .native-world866 .bundle-result865 .bundle-slots864[data-capacity874="6"]{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+:root[data-j450-theme] #app .native-world866 .bundle-slots864 button{min-width:0!important;min-height:100px!important}
+:root[data-j450-theme] #app .native-world866 [data-bundle-note874]{color:var(--ref-muted);font-size:.76rem;line-height:1.25;text-align:center}
+:root[data-j450-theme] #app .native-world866 .bundle-slots864 button:focus-visible,:root[data-j450-theme] #app .native-world866 .bundle-choice865:focus-visible{outline:2px solid var(--ref-price)!important;outline-offset:2px}
+@media(max-width:360px){:root[data-j450-theme] #app .native-world866 .bundle-slots864 button{height:100px!important;padding:4px!important}:root[data-j450-theme] #app .native-world866 .bundle-photo864{height:55px!important}}
