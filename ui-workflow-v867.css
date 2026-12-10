@@ -1,0 +1,25 @@
+/* V867 — Shop is the catalog. Rack is discovery; Lineup is comparison. */
+:root[data-j450-theme] #app .native-world866 .explore-category867{display:flex;align-items:end;justify-content:space-between;gap:12px;min-width:0;color:var(--rack-sub)}
+:root[data-j450-theme] #app .native-world866 .explore-category867 label{display:grid;gap:4px;font-size:.8rem;flex:1;min-width:0;max-width:320px}
+:root[data-j450-theme] #app .native-world866 .explore-category867 select{width:100%;min-height:44px;border:0!important;background:var(--ref-field)!important;color:var(--ref-ink)!important;border-radius:11px;padding:8px}
+:root[data-j450-theme] #app .native-world866 .explore-category867 small{white-space:nowrap;padding-bottom:12px}
+:root[data-j450-theme] #app .native-world866 .rack-zone864,:root[data-j450-theme] #app .native-world866 .rack-item864{touch-action:pan-y pinch-zoom!important}
+:root[data-j450-theme] #app .native-world866 .rack-zone864{overscroll-behavior-x:contain;user-select:none;-webkit-user-select:none}
+:root[data-j450-theme] #app .native-world866 .rack-items864{touch-action:pan-y pinch-zoom!important}
+:root[data-j450-theme] #app .native-world866 [data-view865-active=shop] .shelves-title866{border-top:0;padding-top:0}
+:root[data-j450-theme] #app .native-world866 .lineup867{gap:10px;min-width:0;overflow:hidden}
+:root[data-j450-theme] #app .native-world866 .lineup867 header p{font-size:.87rem;line-height:1.4}
+:root[data-j450-theme] #app .native-world866 .lineup-track867{display:flex!important;align-items:stretch;position:relative;gap:12px;overflow-x:auto;overflow-y:hidden;min-width:0;scroll-snap-type:x proximity;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x pan-y pinch-zoom!important;padding:12px 4px 10px;cursor:grab;background:linear-gradient(0deg,transparent 41%,var(--ref-edge) 41.3%,transparent 41.6%);-webkit-overflow-scrolling:touch}
+:root[data-j450-theme] #app .native-world866 .lineup-track867::-webkit-scrollbar{display:none}
+:root[data-j450-theme] #app .native-world866 .lineup-track867[data-drag867=true]{scroll-snap-type:none;cursor:grabbing;user-select:none}
+:root[data-j450-theme] #app .native-world866 .lineup-card867{flex:0 0 clamp(124px,38vw,205px);display:grid!important;grid-template-rows:clamp(132px,40vw,215px) minmax(2.5em,auto) auto auto;gap:5px!important;min-width:0!important;min-height:0!important;text-align:center;align-content:start;padding:5px!important;background:transparent!important;color:var(--rack-text)!important;border:0!important;border-radius:12px!important;box-shadow:none!important;scroll-snap-align:center;touch-action:pan-x pan-y pinch-zoom!important;transition:translate .2s ease}
+:root[data-j450-theme] #app .native-world866 .lineup-photo867{display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);min-width:0;min-height:0;align-items:end;padding:4px;overflow:hidden}
+:root[data-j450-theme] #app .native-world866 .lineup-photo867 :is(img,.item-photo,.photo-empty){display:block!important;position:static!important;inset:auto!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:100%!important;max-height:100%!important;aspect-ratio:auto!important;object-fit:contain!important;object-position:center bottom!important;transform:none!important;scale:1!important;translate:none!important;rotate:none!important;border:0!important;box-shadow:none!important;background:transparent!important;padding:0!important;margin:0!important;pointer-events:none!important;-webkit-user-drag:none}
+:root[data-j450-theme] #app .native-world866 .lineup-photo867 img.photo-cutout-applied{filter:drop-shadow(0 6px 4px #0003)!important}
+:root[data-j450-theme] #app .native-world866 .lineup-card867 strong{font-size:.87rem;line-height:1.2;overflow-wrap:anywhere;color:var(--rack-text)!important}
+:root[data-j450-theme] #app .native-world866 .lineup-card867 small{color:var(--rack-sub)!important;font-size:.76rem}
+:root[data-j450-theme] #app .native-world866 .lineup-card867 b{color:var(--rack-focus)!important;font-size:1.05rem;font-weight:850}
+@media(min-width:900px){:root[data-j450-theme] #app .native-world866 .lineup-card867{flex-basis:clamp(160px,18vw,240px);grid-template-rows:clamp(155px,19vw,245px) minmax(2.5em,auto) auto auto}}
+@media(hover:hover) and (pointer:fine){:root[data-j450-theme] #app .native-world866 .lineup-card867:hover{translate:0 -3px}}
+@media(prefers-reduced-motion:reduce){:root[data-j450-theme] #app .native-world866 .lineup-card867{transition:none!important}}
+:root[data-j27-motion=off] #app .native-world866 .lineup-card867,:root[data-j450-effects=reduced] #app .native-world866 .lineup-card867{transition:none!important}
