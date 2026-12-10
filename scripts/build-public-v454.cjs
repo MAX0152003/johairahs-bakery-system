@@ -115,6 +115,7 @@ const assets=[
   "ui-living-v900.css",
   "ui-physical-v901.css",
   "ui-atelier-v902.css",
+  "ui-studio-v910.css",
   "ui-living-v895.css",
   "ui-living-v890.css",
   "ui-living-v885.css",
