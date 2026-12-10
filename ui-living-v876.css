@@ -1,0 +1,9 @@
+/* V876: real receipt lifecycle on the existing terminal. No fake confirmation animation. */
+:root[data-j450-theme] #app .station-world870 .payment-terminal870 [data-terminal-message876]{min-height:2.2em;display:flex;align-items:center;font-size:clamp(.87rem,2.5vw,1.15rem)!important;line-height:1.25;overflow-wrap:anywhere}
+:root[data-j450-theme] #app .station-world870 .payment-terminal870[data-tone876=match] .station-display870,:root[data-j450-theme] #app .station-world870 .payment-terminal870[data-tone876=complete] .station-display870{background:#143a2d;color:#e7f8e9!important}
+:root[data-j450-theme] #app .station-world870 .payment-terminal870[data-tone876=hold] .station-display870{background:#522d28;color:#ffe8dc!important}
+:root[data-j450-theme] #app .station-world870 .payment-terminal870[data-tone876=pending] .station-display870{background:#3f3828;color:#fff0cd!important}
+:root[data-j450-theme] #app .station-world870 .payment-terminal870 .terminal-keypad870,:root[data-j450-theme] #app .station-world870 .payment-terminal870 .terminal-slot870,:root[data-j450-theme] #app .station-world870 .payment-terminal870 .station-receipt870{pointer-events:none}
+:root[data-j450-theme]:not([data-j27-motion=off]):not([data-j450-effects=reduced]) #app .station-world870 .payment-terminal870[data-phase876=reading] .station-receipt870{animation:receipt-feed876 .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes receipt-feed876{from{translate:0 -12px;opacity:.45}to{translate:0 0;opacity:1}}
+@media(prefers-reduced-motion:reduce){:root[data-j450-theme] #app .station-world870 .payment-terminal870 .station-receipt870{animation:none!important}}
