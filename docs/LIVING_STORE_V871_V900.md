@@ -11,7 +11,8 @@ V871–V878 are incremental releases, not a declaration of V900 completion.
 - V877: live cashier readout, actual accepted-product feedback, contained conveyor and bounded cart exit; no new transaction logic.
 - V878: genuine photo inspection with visible zoom/reset, bounded pan, keyboard arrows, touch pinch and contained image layout.
 - V879 candidate: accessible receiving-box disclosure (up to 24 matched products), contained responsive opening animation, and cart increment routed through existing validated add flow. CI and browser verification pending.
-- V879–V880 remaining: full shopping/receiving choreography, persistent multi-cart and approved bundle workflow pending.
+- V880 candidate: account-isolated in-memory basket preview keep/restore, owner inventory restock evidence, downloadable closing review and cost-based discount ceiling. Build and real-device verification required.
+- Remaining: persistent multi-cart across browser lifecycle, approved bundle workflow and full receiving choreography. Closing export is not a posted ledger.
 - V881–V885: existing stock forecasts, supplier evidence, expiry register and printable labels retained; integrated new workspaces and verification pending.
 - V886–V890: price/closing previews and sales/refund replay added; manual settlement comparison and discount scenarios added; formal closing ledger, verified reconciliation and evidence-based discount recommendations pending.
 - V891–V895: existing command center and haptic support retained; adaptive performance and optional feedback pending.

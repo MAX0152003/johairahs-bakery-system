@@ -1,0 +1,10 @@
+/* V880: preserve the store visual language. */
+:root[data-j450-theme] #app .living-actions880{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+:root[data-j450-theme] #app .living-actions880 button{min-height:44px;flex:1 1 100px;white-space:normal}
+:root[data-j450-theme] #app .living-restock880>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:750}
+:root[data-j450-theme] #app .living-restock-list880{display:grid;gap:4px;max-height:360px;overflow:auto;overscroll-behavior:contain}
+:root[data-j450-theme] #app .living-restock-list880 article{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--ref-edge);padding:8px 0}
+:root[data-j450-theme] #app .living-restock-list880 article>div{display:grid;gap:3px;min-width:0;overflow-wrap:anywhere}
+:root[data-j450-theme] #app .living-restock-list880 small{color:var(--ref-muted)}
+:root[data-j450-theme] #app .living-restock-list880 strong{color:var(--ref-price);white-space:nowrap}
+:root[data-j450-theme] #app :is(.living-actions880 button,.living-restock880>summary,#exportClosing880):focus-visible{outline:2px solid currentColor;outline-offset:2px}
