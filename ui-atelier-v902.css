@@ -132,3 +132,14 @@
 :root[data-j450-theme] body #app .atelier902 .j450-segment>*{min-width:0}
 
 :root[data-j450-theme] #app .atelier902 .rack-suspension901{transition:none!important;animation:none!important;will-change:transform}
+
+@media(min-width:821px) and (min-height:620px){
+:root[data-j450-theme] body #app .atelier902 .store-cashier860{grid-template-rows:minmax(0,1fr)!important;max-height:calc(100dvh - 100px)!important}
+:root[data-j450-theme] body #app .atelier902 .store-cashier860>.cashier-floor860,:root[data-j450-theme] body #app .atelier902 .store-cashier860>.cart-panel860{height:100%!important;max-height:100%!important;min-height:0!important;box-sizing:border-box!important}
+:root[data-j450-theme] body #app .atelier902 .cashier-floor860>.cashier-products902{flex:1 1 0px!important;min-height:72px!important;position:relative!important;z-index:1}
+:root[data-j450-theme] body #app .atelier902 .cashier-floor860>.cashier-queue902{max-height:76px!important}
+:root[data-j450-theme] body #app .atelier902 .cashier-floor860>.cashier-console870{min-height:0!important;height:auto!important}
+:root[data-j450-theme] body #app .atelier902 .cashier-floor860 .station-display870{min-height:48px!important;padding:8px!important}
+:root[data-j450-theme] body #app .atelier902 .cashier-floor860 .rush-controls872{min-height:0!important;margin:0!important}
+:root[data-j450-theme] body #app .atelier902 .cashier-products902 .result-item{position:relative!important;z-index:1}
+}
