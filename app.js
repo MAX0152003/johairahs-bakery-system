@@ -4230,7 +4230,7 @@ if(!configured)render();else{
  })();
  db.auth.onAuthStateChange((event)=>{
   if(event!=='SIGNED_OUT')return;
-  void unsubscribeNative630(null,{localOnly:true});const previous=state.user?.id;authRefreshVersion++;heldCarts871.clearAll();clearAccountRecords();state.offline=false;void clearCatalogSnapshot(previous);
+  void unsubscribeNative630(null,{localOnly:true});const previous=state.user?.id;authRefreshVersion++;heldCarts871.clearAll();basketDraft880.clear(previous);clearAccountRecords();state.offline=false;void clearCatalogSnapshot(previous);
   discardInterruptedReceipt();
   onlineController?.abort();clearTimeout(onlineTimer);clearScanPhoto();
   state.user=null;state.profile=null;state.search='';state.lookup=null;state.cart=[];state.externalResults=[];state.externalQuery='';state.offlineReport=null;for(const k of ['products','productPhotos','brandReferences','suppliers','stock','costs','packagingRules','purchases','purchaseItems','sales','saleItems','saleCosts','priceHistory','team','staffInvites','refunds','refundItems','discoveries','discoverySources','discoveryMatches','staffEstimateRecords'])state[k]=[];
