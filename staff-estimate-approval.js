@@ -157,15 +157,15 @@
   let turn=0;
   const photo=trustedStaffPhoto(selected.draft_photo_url)||trustedStaffPhoto(selected.image_url)||photoFinder.locallySavedPhoto(selected)?.image_url||'';
   const article=document.createElement('article');
-  article.className='staff-estimate-row staff-estimate-v59 package-review860 unbox-room890';
+  article.className='staff-estimate-row staff-estimate-v59 package-review860';
   const details=document.createElement('details');
   details.className='staff-estimate-expand';
   details.dataset.estimateId=selected.id;
   details.innerHTML=
-   '<summary class="staff-estimate-line" aria-label="Expand estimate for '+esc(selected.product_name)+'"><span class="package-object890 crate-object891">'+
+   '<summary class="staff-estimate-line" aria-label="Expand estimate for '+esc(selected.product_name)+'">'+
     (photo?'<img class="staff-estimate-photo" src="'+esc(photo)+'" alt="" width="48" height="48" loading="lazy" referrerpolicy="no-referrer">':
      '<span class="staff-estimate-photo staff-estimate-placeholder" aria-hidden="true">▧</span>')+
-    '</span><span class="staff-estimate-info"><strong>'+esc(selected.product_name)+'</strong>'+
+    '<span class="staff-estimate-info"><strong>'+esc(selected.product_name)+'</strong>'+
       '<small>'+esc([selected.brand,selected.pack_size].filter(Boolean).join(' · ')||'Review package details')+'</small></span>'+
     '<span class="staff-estimate-head-prices"><span><small>Staff estimate</small><b data-staff-head-price>'+money(selected.estimated_price)+'</b></span>'+
       '<span><small>Online price</small><b data-online-head-price>Checking…</b></span></span>'+
@@ -370,7 +370,7 @@
     const {error}=await db.rpc('review_staff_estimate_group',{p_id:selected.id,p_price:approvedPrice});
     if(error)throw error;
     notify('Approved at '+money(approvedPrice)+' · catalog updated.');
-    if(article.isConnected&&article.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&document.documentElement.dataset.j27Motion!=='off'){const box=article.getBoundingClientRect(),destination=document.getElementById('approvedShelf892')?.getBoundingClientRect(),fly=document.createElement('div');fly.className='package-to-shelf870';fly.setAttribute('aria-hidden','true');fly.style.cssText='left:'+box.left+'px;top:'+box.top+'px;width:'+Math.min(box.width,120)+'px;';const img=article.querySelector('.staff-estimate-photo');if(img?.tagName==='IMG'){const copy=img.cloneNode(false);copy.removeAttribute('id');copy.style.cssText='width:100%;height:100%;object-fit:contain';fly.append(copy)}else fly.textContent='✓';document.body.append(fly);const delta=destination&&destination.width?(destination.left+destination.width/2-box.left-60)+'px '+(destination.top+35-box.top)+'px':'0px -35px';fly.animate([{translate:'0 0',opacity:1},{translate:delta,opacity:0}],{duration:280,fill:'none'}).finished.catch(()=>{}).finally(()=>fly.remove())}
+    if(article.isConnected&&article.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&document.documentElement.dataset.j27Motion!=='off'){try{await article.animate([{transform:'translate(0,0)',opacity:1},{transform:'translate(36px,-12px) scale(.92)',opacity:0}],{duration:300,fill:'none'}).finished}catch{}}
     await loadQueue();
     window.dispatchEvent(new CustomEvent('jhb:staff-estimates-reviewed'));
    }catch(err){status.textContent='Approval failed · '+err.message;notify('Approval failed: '+err.message)}

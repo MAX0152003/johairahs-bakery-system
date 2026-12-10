@@ -202,7 +202,6 @@ const assets=[
   "ui-refresh-v283.css",
   "ui-repair-v362.css",
   "ui-retail-v410.css",
-  "ui-device-v894.css",
   "ui-scanner-v282.css",
   "ui-spatial-v360.css",
   "ui-stability-v60.css",
