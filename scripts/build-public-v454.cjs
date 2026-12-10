@@ -93,6 +93,7 @@ const assets=[
   "stations-v870.mjs",
   "living-v871.mjs",
   "ui-living-v871.css",
+  "ui-living-v872.css",
   "rack-v864.mjs",
   "gcash-v103.css",
   "gcash-v103.js",
