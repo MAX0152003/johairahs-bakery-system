@@ -110,6 +110,8 @@ const assets=[
   "living-device-queue-v882.mjs",
   "living-supplier-v883.mjs",
   "living-closing-v886.mjs",
+  "living-device-v891.mjs",
+  "ui-living-v895.css",
   "ui-living-v890.css",
   "ui-living-v885.css",
   "rack-v864.mjs",
