@@ -4,8 +4,8 @@ export const scenePlans840=Object.freeze({
  dashboard:{kind:'finance',sections:'.flow-welcome700,.j311-finance-hero,.owner-financial-cards,.j450-brief,.j311-owner-secondary,.j360-chart,.j330-activity,.flow-owner700>section.panel'},
  smart:{kind:'chapters',sections:'.j458-ai-title,.j553-smart-group'},
  lookup:{kind:'capture',sections:'.lookup-workspace,.price-panel,.results-heading,.j571-quick-find'},
- products:{kind:'gallery',sections:'.rack864,.immersive-stage750,.store-stage860,.catalog-owner-group'},
- catalog:{kind:'gallery',sections:'.rack864,.immersive-stage750,.store-stage860,.staff-category-group'},
+ products:{kind:'gallery',sections:'.rack-main865,.category-shelf866,.catalog-scene865,.immersive-stage750,.store-stage860,.catalog-owner-group'},
+ catalog:{kind:'gallery',sections:'.rack-main865,.category-shelf866,.catalog-scene865,.immersive-stage750,.store-stage860,.staff-category-group'},
  inventory:{kind:'inventory',sections:'.op382-metrics,.op382-stock-ledger,.op382-inventory .grid2>.panel,#stockCountPanel'},
  checkout:{kind:'basket',sections:'.rack864,.flow-cashier700>section.panel'},
  gcash:{kind:'payment',sections:'.j311-gc-capture,.j311-gc-form,[data-gc-panel]:not([data-gc-panel=verify])'},
@@ -37,7 +37,9 @@ export function mountScenes840(shell,{page,canAnimate=()=>false,entry=false}={})
  const reveal=el=>{
   if(el.dataset.sceneSeen840)return;el.dataset.sceneSeen840='1';
   const heading=el.querySelector('.sectiontop h2,.j553-group-title,.catalog-rail-heading h3,.j458-section-heading h2,.j311-command-title h2,h2,h3');
-  if(motion()&&heading?.animate)heading.animate([{opacity:.65,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:370,easing:'cubic-bezier(.16,1,.3,1)',fill:'none'});
+  if(motion()&&heading?.animate)heading.animate([{opacity:.72,transform:'translateY(7px)'},{opacity:1,transform:'none'}],{duration:280,easing:'cubic-bezier(.16,1,.3,1)',fill:'none'});
+  const artwork=el.querySelector('.rack-photo864,.shelf-photo866,.j332-depth,.scanner-station860,.receipt-lane860,.basket-composition850,.profile-avatar,.op382-metric strong');
+  if(motion()&&artwork?.animate)artwork.animate([{opacity:.82,translate:'0 5px'},{opacity:1,translate:'0 0'}],{duration:300,easing:'cubic-bezier(.16,1,.3,1)',fill:'none'});
  };
  const observer=typeof win.IntersectionObserver==='function'?new win.IntersectionObserver(entries=>{for(const e of entries){if(e.isIntersecting){visible.add(e.target);reveal(e.target)}else visible.delete(e.target)}schedule()},{threshold:[0,.2]}):null;
  function refresh(){
