@@ -78,7 +78,28 @@ export function bindRack864(root,{photo=()=>'',open=()=>{},add=()=>{},money=n=>S
   function updateLane911(track){laneFrames.delete(track);if(!track.isConnected||track.closest('[hidden]'))return;const bounds=track.getBoundingClientRect();if(!bounds.width)return;const items=[...track.querySelectorAll('.shelf-product866')];let closest=0,best=Infinity;for(const [i,b] of items.entries()){const r=b.getBoundingClientRect(),d=(r.left+r.width/2-(bounds.left+bounds.width/2))/Math.max(1,bounds.width/2);if(Math.abs(d)<best){closest=i;best=Math.abs(d)}if(Math.abs(d)<2){b.style.setProperty('--lane-tilt911',Math.max(-7,Math.min(7,d*5))+'deg');b.style.setProperty('--lane-rise911',Math.round(8*Math.min(1,Math.abs(d)))+'px');b.style.setProperty('--lane-scale911',String(1-.08*Math.min(1,Math.abs(d))))}}
   const section=track.closest('.lane903');if(!section)return;const progress=section.querySelector('[data-lane-position911]');if(progress)progress.textContent=format(closest+1)+' / '+format(items.length);section.style.setProperty('--lane-progress911',((closest+1)/Math.max(1,items.length)*100)+'%');}
   function scheduleLane911(track){if(!laneFrames.has(track))laneFrames.set(track,win.requestAnimationFrame(()=>updateLane911(track)))}
-  for(const track of shelves?.querySelectorAll('[data-shelf-track866]')||[]){const handler=()=>scheduleLane911(track);laneHandlers.set(track,handler);track.addEventListener('scroll',handler,{passive:true});scheduleLane911(track)}
+  // Signature shelves: native touch scroll, deliberate desktop drag and keyboard browsing.
+  const laneAbort=new win.AbortController(),laneBlocked=new WeakMap();
+  for(const track of shelves?.querySelectorAll('[data-shelf-track866]')||[]){
+   const handler=()=>scheduleLane911(track);laneHandlers.set(track,handler);
+   track.addEventListener('scroll',handler,{passive:true,signal:laneAbort.signal});scheduleLane911(track);
+   let drag=null;
+   const listen=(event,fn,options={})=>track.addEventListener(event,fn,{...options,signal:laneAbort.signal});
+   listen('pointerdown',e=>{if(e.pointerType==='mouse'&&e.isPrimary&&e.button===0)drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:track.scrollLeft,active:false}},{passive:true});
+   listen('pointermove',e=>{
+    if(!drag||drag.id!==e.pointerId)return;
+    if(!(e.buttons&1)){delete track.dataset.dragSignature;drag=null;return}
+    const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+    if(!drag.active&&Math.abs(dx)>9&&Math.abs(dx)>Math.abs(dy)*1.35){drag.active=true;track.dataset.dragSignature='true';try{track.setPointerCapture(e.pointerId)}catch{}}
+    if(drag.active){track.scrollLeft=drag.left-dx;if(e.cancelable)e.preventDefault()}
+   });
+   const finish=e=>{if(!drag||drag.id!==e.pointerId)return;if(drag.active)laneBlocked.set(track,win.performance.now()+350);drag=null;delete track.dataset.dragSignature};
+   for(const event of ['pointerup','pointercancel','lostpointercapture'])listen(event,finish);
+   listen('pointerleave',e=>{if(!drag?.active)finish(e)},{passive:true});
+   listen('click',e=>{if(e.detail!==0&&win.performance.now()<(laneBlocked.get(track)||0)){e.preventDefault();e.stopPropagation()}},{capture:true});
+   listen('dragstart',e=>e.preventDefault());
+   listen('keydown',e=>{if(e.target!==track||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();track.scrollTo({left:e.key==='Home'?0:e.key==='End'?track.scrollWidth:track.scrollLeft+(e.key==='ArrowLeft'?-1:1)*track.clientWidth*.7,behavior:anim()?'smooth':'auto'})});
+  }
   const laneResize=win.ResizeObserver?new win.ResizeObserver(entries=>{for(const e of entries)scheduleLane911(e.target)}):null;for(const track of laneHandlers.keys())laneResize?.observe(track);
   function mountShelf(node){if(node.dataset.loaded866)return;const r=rows[Number(node.dataset.shelfPhoto866)];if(!r)return;node.dataset.loaded866='1';node.innerHTML=photo(r.id);changedPhotos()}
   function observeShelves(){
@@ -159,7 +180,7 @@ export function bindRack864(root,{photo=()=>'',open=()=>{},add=()=>{},money=n=>S
   zone.addEventListener('touchcancel',()=>{touch=null;delete rack.dataset.drag864;rail.style.removeProperty('--drag864');releaseSway()},{passive:true});
   const stopMotion=()=>{if(!anim())releaseSway()};const reduced=win.matchMedia('(prefers-reduced-motion: reduce)');reduced.addEventListener?.('change',stopMotion);doc.addEventListener('visibilitychange',stopMotion);
   // Disconnect lazy observers when a search/navigation replaces this rack.
-  if(win.MutationObserver){const cleanup=new win.MutationObserver(()=>{if(!rack.isConnected){shelfObserver?.disconnect();lineupObserver?.disconnect();reduced.removeEventListener?.('change',stopMotion);doc.removeEventListener('visibilitychange',stopMotion);for(const n of rail.querySelectorAll('.rack-suspension901'))stopSwing(n);resize?.disconnect();laneResize?.disconnect();for(const [track,handler] of laneHandlers)track.removeEventListener('scroll',handler);for(const frame of laneFrames.values())win.cancelAnimationFrame(frame);laneFrames.clear();laneHandlers.clear();if(contactFrame)win.cancelAnimationFrame(contactFrame);cleanup.disconnect()}});cleanup.observe(doc.documentElement,{childList:true,subtree:true})}
+  if(win.MutationObserver){const cleanup=new win.MutationObserver(()=>{if(!rack.isConnected){shelfObserver?.disconnect();lineupObserver?.disconnect();reduced.removeEventListener?.('change',stopMotion);doc.removeEventListener('visibilitychange',stopMotion);for(const n of rail.querySelectorAll('.rack-suspension901'))stopSwing(n);resize?.disconnect();laneResize?.disconnect();laneAbort.abort();for(const [track,handler] of laneHandlers)track.removeEventListener('scroll',handler);for(const frame of laneFrames.values())win.cancelAnimationFrame(frame);laneFrames.clear();laneHandlers.clear();if(contactFrame)win.cancelAnimationFrame(contactFrame);cleanup.disconnect()}});cleanup.observe(doc.documentElement,{childList:true,subtree:true})}
   if(mode==='checkout')draw();else setView('shop');
  }
 }
