@@ -2537,6 +2537,7 @@ async function syncOfflineSales(force=false){
 function checkoutMatches623(){
  const searched=Boolean(state.search.trim()),products=searched?searchProducts():bestCatalogDisplay(state.products).filter(p=>p.active!==false&&!p.merged_into);
  if(!products.length)return empty('No products',searched?'Try another search.':'No approved products yet.');
+ if(searched)return '<div class="cashier-direct902" role="group" aria-label="Matching approved products">'+resultCards(products,'checkout')+'</div>';
  const groups=new Map();for(const p of products){const c=categoryOf(p);if(!groups.has(c))groups.set(c,[]);groups.get(c).push(p)}
  return rackMarkup864([...groups].map(([category,products])=>({category,products})),'checkout',state.search);
 }
@@ -2550,7 +2551,7 @@ function refreshCart623(){
  if(state.page!=='checkout')return false;const started630=performance.now();const list=$('#nativeCartLines623'),count=$('#nativeCartCount623'),totalNode=$('#nativeCartTotal623'),checkout=$('#checkoutForm'),summary=totalNode?.parentElement;
  if(!list||!count||!totalNode||!checkout||!summary)return false;
  const focused=document.activeElement,plus=focused?.dataset.cartplus,minus=focused?.dataset.cartminus,amount=checkout.elements.namedItem('received'),previous=Number(summary.dataset.cartTotal623),total=state.cart.reduce((s,x)=>s+Number(productBy(x.id)?.selling_price||0)*x.qty,0);
- list.innerHTML=cartLines623();count.textContent=state.cart.reduce((s,x)=>s+x.qty,0)+' pcs';totalNode.textContent=peso(total);summary.dataset.cartTotal623=String(total);if($('#cartDockCount860'))$('#cartDockCount860').textContent=count.textContent;if($('#cartDockTotal860'))$('#cartDockTotal860').textContent=peso(total);if(total!==previous){pulse800(totalNode,motionAllowed);if(motionAllowed()&&total>previous)count.animate?.([{scale:1},{scale:1.15},{scale:1}],{duration:280,easing:'ease-out',fill:'none'})}
+ const cartScroll902=list.scrollTop;list.innerHTML=cartLines623();list.scrollTop=cartScroll902;count.textContent=state.cart.reduce((s,x)=>s+x.qty,0)+' pcs';totalNode.textContent=peso(total);summary.dataset.cartTotal623=String(total);if($('#cartDockCount860'))$('#cartDockCount860').textContent=count.textContent;if($('#cartDockTotal860'))$('#cartDockTotal860').textContent=peso(total);if(total!==previous){pulse800(totalNode,motionAllowed);if(motionAllowed()&&total>previous)count.animate?.([{scale:1},{scale:1.15},{scale:1}],{duration:280,easing:'ease-out',fill:'none'})}
  if(amount)amount.value=updatedReceived623(amount.value,previous,total);checkout.querySelector('button[type=submit],button:not([type])').disabled=!state.cart.length;checkout.dispatchEvent(new Event('input'));bindDelegatedLookup();syncQueue871();syncCashier877();
  if(plus||minus){const target=[...list.querySelectorAll(plus?'[data-cartplus]':'[data-cartminus]')].find(b=>b.dataset[plus?'cartplus':'cartminus']===(plus||minus));target?.focus({preventScroll:true});}recordTiming630('cart',performance.now()-started630);return true;
 }
