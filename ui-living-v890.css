@@ -1,0 +1,6 @@
+:root[data-j450-theme] #app .closing-review890{display:grid;gap:10px}
+:root[data-j450-theme] #app .closing-review890 label{display:flex;align-items:center;gap:8px;min-height:44px;flex-wrap:wrap}
+:root[data-j450-theme] #app .closing-review890 textarea{width:100%;min-width:0}
+:root[data-j450-theme] #app .closing-review890 input[type=checkbox]{width:20px;height:20px;flex:0 0 20px}
+:root[data-j450-theme] #app .discount-scenarios889,.discount-scenarios889{display:flex;flex-wrap:wrap;gap:6px}
+.discount-scenarios889 button{min-height:44px;white-space:normal}
