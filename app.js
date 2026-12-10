@@ -33,7 +33,7 @@ import {mountLiveAICheck,liveAICheckMarkup} from './live-ai-check-v260.mjs?v=506
 import {deviceCheckMarkup,mountDeviceCheck} from './device-check-v260.mjs?v=375';
 import {displayPreferenceMarkup,bindDisplayPreference,applyDisplayPreference} from './ui-preferences-v280.mjs';
 applyDisplayPreference();
-import {scenePlan840,mountScenes840,disposeScenes840,bindShelves840,chapter850,playOpening850,arcPose853,chooseArc853,bindTheater853,bindStore860,storeWindow860,cartFlight860} from './scenes-v840.mjs?v=86100';
+import {scenePlan840,mountScenes840,disposeScenes840,bindShelves840,chapter850,playOpening850,arcPose853,chooseArc853,bindTheater853,bindStore860,storeWindow860,cartFlight860} from './scenes-v840.mjs?v=86300';
 import {bindSwipeShowcase810} from './swipe-showcase-v810.mjs?v=81002';
 import {bindCinematicCatalog800,mountCinematic800,disposeCinematic800,pulse800} from './cinematic-v800.mjs?v=81000';
 import {workspaceTone780,mountWorkspace780,disposeWorkspace780,enterWorkspace780,animateAuth780} from './interactive-v780.mjs?v=85300';
@@ -769,7 +769,20 @@ function referenceTheater853(slides,mode){
 function referenceFinale853(){
  return '<section class="store-finale853"><div class="finale-banner853"><span class="story-kicker853">03 / YOUR STORE, YOUR WAY</span><h2>Build your<br>basket.</h2><p>Choose approved products, check quantities and record your sale.</p><button type="button" data-page="checkout">Open cashier ↗</button></div><div class="finale-qa853"><h2>Good to know.</h2><details><summary>Where do prices come from?</summary><p>Selling prices are approved by the Owner. Online references do not set the final store price.</p></details><details><summary>Can I find a product by barcode?</summary><p>Use the product lookup scanner or enter the barcode to find a matching approved catalog item.</p></details><details><summary>How do I record a sale?</summary><p>Open the cashier, add products, check quantities and confirm the payment before completing the sale.</p></details></div></section>';
 }
+function editorialCatalog863(groups,mode,query){
+ if(String(query||'').trim())return '';
+ const slides=immersiveSlides750(groups,p=>{
+  const chosen=selectedApprovedPhoto(p);
+  return Boolean(chosen.url&&catalogVerifiedForDisplay(p,chosen.url,Boolean(chosen.id))&&strictCatalogVisual(p,chosen.url,chosen.backup||'',Boolean(chosen.id)));
+ });
+ if(!slides.length)return '';
+ const action=mode==='owner'?'data-immersive-product750':'data-catalog-product';
+ return '<section class="immersive-stage750 editorial-gallery863" data-immersive-stage750 data-spotlight800="0" data-tone="'+slides[0].tone+'" aria-label="Browse selected catalog products">'+
+ slides.map((slide,i)=>'<div class="immersive-slide750" data-showcase-swipe810 tabindex="0" role="group" aria-label="Swipe or use left and right arrow keys to browse" data-immersive-slide750 data-tone="'+slide.tone+'" data-category="'+html(slide.category)+'" '+(i?'hidden':'')+'><div class="immersive-editorial750"><span>FROM THE CATALOG</span><h2>'+html(slide.category)+'</h2><small>Explore approved products</small></div><div class="immersive-products750" data-count="'+slide.products.length+'">'+slide.products.map((p,j)=>'<button type="button" class="immersive-pack750" data-position="'+j+'" '+action+'="'+html(p.id)+'" aria-label="'+html(p.name)+', '+html(peso(p.selling_price))+'"><span class="immersive-photo750">'+photo(p,'showcase-image810')+'</span><span class="immersive-name750">'+html(catalogDisplayName(p.name))+'</span><strong>'+peso(p.selling_price)+'</strong></button>').join('')+'</div></div>').join('')+
+ (slides.length>1?'<div class="scene-categories780" role="group" aria-label="Showcase categories">'+slides.map((s,i)=>'<button type="button" data-immersive-index780="'+i+'" aria-pressed="'+String(i===0)+'">'+html(s.category)+'</button>').join('')+'</div><div class="immersive-controls750"><span data-immersive-count750>1 / '+slides.length+'</span><span>Swipe to explore</span></div>':'')+'<div class="spotlight-toolbar800"><button type="button" data-spotlight-toggle800 aria-pressed="false">Spotlight</button><div class="spotlight-controls800" hidden><select data-spotlight-picker810 aria-label="Choose spotlight product"></select><span data-spotlight-count800 role="status"></span></div></div><span class="sr-only" role="status" data-immersive-live750></span></section>';
+}
 function immersiveCatalog750(groups,mode,query){
+ const editorial=editorialCatalog863(groups,mode,query);if(editorial)return editorial;
  if(String(query||'').trim())return '';
  const rows=[],seen=new Set();for(const g of groups||[])for(const p of g.products||[]){if(!p?.id||p.active===false||p.merged_into||seen.has(p.id))continue;seen.add(p.id);rows.push({id:p.id,name:catalogDisplayName(p.name),category:g.category,tone:immersiveTone750(g.category),price:peso(p.selling_price),size:catalogPackDisplay(p),photo:photo(p,'showcase-image810')})}
  if(!rows.length)return '';

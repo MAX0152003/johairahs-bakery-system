@@ -1,5 +1,5 @@
-const APP_BUILD='862';
-const CACHE='johairahs-shell-v862-refine86200';
+const APP_BUILD='863';
+const CACHE='johairahs-shell-v863-editorial86300';
 const PRODUCT_CUTOUTS='johairahs-verified-product-cutouts-v575';
 const SCRIPTS='johairahs-scripts-v81';
 const PRODUCT_PHOTOS='johairahs-product-images-v81';
@@ -68,6 +68,7 @@ self.addEventListener('message',event=>{
 });
 
 const STATIC=[
+ '/app.js?v=86300','/retail-bundle-v410.css?v=86300','/scenes-v840.mjs?v=86300','/ui-editorial-v863.css?v=86300',
  '/app.js?v=86200','/retail-bundle-v410.css?v=86200','/premium-workspace-v450.mjs?v=86200','/ui-refine-v862.css?v=86200',
  '/app.js?v=86101','/ui-motion-v310.mjs?v=86101',
  '/catalog-publication-v575.mjs?v=57500','/catalog-publication-v575.mjs?v=59600','/catalog-publication-v575.mjs?v=59700','/catalog-publication-v575.mjs?v=58500','/catalog-subject-v574.mjs?v=57400','/advanced-ai-core-v205.mjs?v=57400','/advanced-ai-worker-v205.mjs?v=57400','/advanced-ai-ui-v205.mjs?v=57400','/catalog-subject-v574.mjs?v=57400','/catalog-subject-v574.mjs?v=58500','/advanced-ai-core-v205.mjs?v=58500','/advanced-ai-worker-v205.mjs?v=58500','/advanced-ai-ui-v205.mjs?v=58500','/catalog-trimap-v567.mjs?v=56700','/advanced-ai-worker-v205.mjs?v=56700','/advanced-ai-ui-v205.mjs?v=56700','/photo-lifecycle.mjs?v=56600',
