@@ -33,6 +33,8 @@ export function mountStations870(shell,{page,canAnimate=()=>false,entry=false}={
  for(const [i,{target}] of steps.entries()){target.dataset.stationSurface901='true';target.dataset.stationOrder901=String(i+1)}
  const primary={lookup:'.scanner-station860',products:'.catalog-owner-page',catalog:'.staff-catalog-page',checkout:'.cashier-floor860',gcash:'.validation-counter860',discoveries:'.j330-review-workspace',compare:'.op382-comparison',transactions:'.j361-workspace>section.panel',smart:'.j553-smart-group'}[page];
  if(primary)work.querySelector(primary)?.setAttribute('data-station-surface901','true');
+ const kinds={admin:'control',dashboard:'control',smart:'workbench',inventory:'stockroom',discoveries:'inspection',receipts:'receiving',suppliers:'directory',compare:'comparison',team:'identity',profile:'settings',sales:'ledger',transactions:'ledger',pricing:'price-tags',lookup:'scanner',checkout:'register',gcash:'terminal',products:'catalog',catalog:'catalog'};
+ work.dataset.material902=kinds[page]||'workbench';
  const motionTargets='[data-station-surface901],[data-workspace-section901],.category-shelf866,.bundle-result865,.lineup867,.j311-gc-capture,.j311-gc-form,.op382-capture,.op382-receipt-review,.op382-receipt-history,.op382-cost-card,.company-front860,.person-station860,.op382-metric,.j458-overview,.j458-actions,.j311-finance-hero,.op382-revenue,.sale-card,.profile-hero,.scanner-station860,.basket-composition850';
  const reveal=el=>{if(seen.has(el))return;seen.add(el);if(el.closest('[hidden]'))return;
   // Never transform containing blocks with forms or fixed descendants.
@@ -47,6 +49,7 @@ export function mountStations870(shell,{page,canAnimate=()=>false,entry=false}={
  const input=work.querySelector('#scanInput'),display=work.querySelector('[data-station-input870]');
  function sync(){if(display)display.textContent=stationInput870(input?.value,'lookup')}
  input?.addEventListener('input',sync,{signal});sync();
+ work.addEventListener('pointerup',e=>{const b=e.target.closest?.('button:not([disabled]),summary');if(!b||b.closest('[data-rack-zone864],.shelf-track866,[data-lineup-track867]')||b.matches('[data-cartplus],[data-cartminus],[data-add-choice865],[data-bundle-slot864]'))return;animate(b,[{scale:.985},{scale:1}],{duration:150,easing:'cubic-bezier(.22,.7,.25,1)'})},{passive:true,signal});
  work.addEventListener('click',e=>{
   const b=e.target.closest?.('button');if(!b||b.disabled)return;
   if(b.matches('#cameraScan,#lookupSubmit,[data-pick="gcCamera"],[data-pick="gcUpload"]')){
