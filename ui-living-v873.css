@@ -1,0 +1,21 @@
+/* V873: delivery preview, evidence-based basket suggestions and financial scenarios. */
+:root[data-j450-theme] #app .station-world870 .receiving-preview873{display:grid;gap:9px;margin:8px 0;padding:12px;border-radius:14px;background:var(--ref-soft);color:var(--ref-ink);min-width:0}
+:root[data-j450-theme] #app .station-world870 .receiving-title873{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+:root[data-j450-theme] #app .station-world870 .receiving-title873 small{color:var(--ref-muted);font-size:.76rem}
+:root[data-j450-theme] #app .station-world870 .receiving-box873{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:10px;border-radius:9px;background:var(--ref-field);border-bottom:5px solid var(--ref-edge);min-width:0}
+:root[data-j450-theme] #app .station-world870 .receiving-product873{display:grid;grid-template-rows:64px minmax(2.3em,auto) auto;align-content:start;gap:3px;min-width:0;text-align:center}
+:root[data-j450-theme] #app .station-world870 .receiving-photo873,:root[data-j450-theme] #app .station-world870 .pair-photos873>span{display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);min-width:0;min-height:0;overflow:hidden}
+:root[data-j450-theme] #app .station-world870 :is(.receiving-photo873,.pair-photos873) :is(img,.item-photo,.photo-empty){position:static!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;min-height:0!important;object-fit:contain!important;transform:none!important;box-shadow:none!important;background:transparent!important;border:0!important;margin:0!important;padding:2px!important}
+:root[data-j450-theme] #app .station-world870 .receiving-product873 small{font-size:.72rem;line-height:1.16;overflow-wrap:anywhere;color:var(--ref-ink)}
+:root[data-j450-theme] #app .station-world870 .receiving-product873 b{font-size:.75rem;color:var(--ref-price)}
+:root[data-j450-theme] #app .station-world870 .receiving-more873{grid-column:1/-1;text-align:right;color:var(--ref-muted)}
+:root[data-j450-theme] #app .station-world870 .smart-pair873{display:flex;align-items:center;gap:8px;min-width:0;padding:9px 0;border-bottom:1px solid var(--ref-edge)}
+:root[data-j450-theme] #app .station-world870 .pair-photos873{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:72px;height:48px;flex:0 0 72px;gap:2px}
+:root[data-j450-theme] #app .station-world870 .smart-pair873>div:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere;display:grid;gap:3px}
+:root[data-j450-theme] #app .station-world870 .smart-pair873 small{color:var(--ref-muted)}
+:root[data-j450-theme] #app .station-world870 .smart-pair873>b{color:var(--ref-price);white-space:nowrap}
+:root[data-j450-theme] :is(.discount-preview873,.gcash-compare873)>summary{min-height:44px;display:flex;align-items:center;font-weight:750;cursor:pointer}
+:root[data-j450-theme] .discount-preview873[open]{display:grid;gap:8px}
+:root[data-j450-theme] .discount-preview873 output[data-below-cost=true]{color:#a53826!important}
+:root[data-j450-theme=dark] .discount-preview873 output[data-below-cost=true]{color:#ffb2a3!important}
+@media(min-width:850px){:root[data-j450-theme] #app .station-world870 .receiving-box873{grid-template-columns:repeat(6,minmax(0,1fr))}}
