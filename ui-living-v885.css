@@ -1,0 +1,8 @@
+:root[data-j450-theme] #app .receiving-all883{scrollbar-gutter:stable;overscroll-behavior:contain}
+:root[data-j450-theme] #app .receiving-all883 .receiving-product873{grid-template-rows:64px minmax(2.3em,auto) auto auto}
+:root[data-j450-theme] #app .receiving-unit883{color:var(--ref-muted);font-variant-numeric:tabular-nums}
+:root[data-j450-theme] #app .living-restock-list880 article{display:grid;grid-template-columns:minmax(0,1fr) auto}
+:root[data-j450-theme] #app .restock-source885{grid-column:1/-1;display:flex!important;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}
+:root[data-j450-theme] #app .op382-cost-history{flex-wrap:wrap;gap:6px}
+:root[data-j450-theme] #app :is(.restock-source885,.op382-cost-history) button{min-height:44px}
+:root[data-j450-theme] #app :is(.receiving-all883,#exportRestock885):focus-visible{outline:2px solid currentColor;outline-offset:2px}
