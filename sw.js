@@ -1,5 +1,5 @@
-const APP_BUILD='868';
-const CACHE='johairahs-shell-v868-shop86800';
+const APP_BUILD='869';
+const CACHE='johairahs-shell-v869-polish86900';
 const PRODUCT_CUTOUTS='johairahs-verified-product-cutouts-v575';
 const SCRIPTS='johairahs-scripts-v81';
 const PRODUCT_PHOTOS='johairahs-product-images-v81';
@@ -68,6 +68,7 @@ self.addEventListener('message',event=>{
 });
 
 const STATIC=[
+ '/app.js?v=86900','/retail-bundle-v410.css?v=86900','/rack-v864.mjs?v=86900','/ui-polish-v869.css?v=86900',
  '/app.js?v=86800','/retail-bundle-v410.css?v=86800','/rack-v864.mjs?v=86800','/ui-shop-v868.css?v=86800',
  '/app.js?v=86700','/retail-bundle-v410.css?v=86700','/rack-v864.mjs?v=86700','/scenes-v840.mjs?v=86700','/ui-workflow-v867.css?v=86700',
  '/app.js?v=86600','/retail-bundle-v410.css?v=86600','/rack-v864.mjs?v=86600','/scenes-v840.mjs?v=86600','/ui-native-v866.css?v=86600',
