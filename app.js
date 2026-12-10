@@ -1,4 +1,4 @@
-import {createBasketDraft880,discountLimit880,closingSnapshot880,restockPlan880} from './living-planning-v880.mjs?v=88000';
+import {createBasketDraft880,discountLimit880,closingSnapshot880,restockPlan880,labelCandidates881,expiryPage881} from './living-planning-v880.mjs?v=88100';
 import {cartReadout877,syncReadout877,beltFeedback877,boundedCartExit877} from './living-cashier-v877.mjs?v=87700';
 import {createTabQueue875} from './living-queue-v875.mjs?v=87500';
 import {bundlePairs873,discountPreview873,receiptComposition873,paymentComparison873,commandAnswer873} from './living-insights-v873.mjs?v=87300';
@@ -39,7 +39,7 @@ import {mountLiveAICheck,liveAICheckMarkup} from './live-ai-check-v260.mjs?v=506
 import {deviceCheckMarkup,mountDeviceCheck} from './device-check-v260.mjs?v=375';
 import {displayPreferenceMarkup,bindDisplayPreference,applyDisplayPreference} from './ui-preferences-v280.mjs';
 applyDisplayPreference();
-import {bindRack864} from './rack-v864.mjs?v=88000';
+import {bindRack864} from './rack-v864.mjs?v=88100';
 import {scenePlan840,mountScenes840,disposeScenes840,bindShelves840,chapter850,playOpening850,arcPose853,chooseArc853,bindTheater853,bindStore860,storeWindow860,cartFlight860} from './scenes-v840.mjs?v=86700';
 import {bindSwipeShowcase810} from './swipe-showcase-v810.mjs?v=81002';
 import {bindCinematicCatalog800,mountCinematic800,disposeCinematic800,pulse800} from './cinematic-v800.mjs?v=81000';
@@ -182,7 +182,7 @@ function persistApprovedCache({coreOnly=false}={}){
   precacheProductImages(state.products,state.productPhotos,db);scheduleCatalogMediaWarm();}catch{}
 }
 let authRefreshVersion=0;
-function clearAccountRecords(){basketDraft880.clear();heldCarts871.clear(state.profile?state.user?.id:undefined);rush872.clear();clearTimeout(rushTimer872);clearTiming630();void setNativeBadge630(0);nativeDrafts623.clearScope(nativeScope610());backgroundPhotoRows602.clear();backgroundPhotoAccount602='';nativeCatalogLoading617=false;nativeTabs610.clear();configureLegacyAssets({});uiScroll.clear();previousUiPage='';previousUiScope='';clearVisualSync();clearGeminiHybrid();stopLocalReasoning();clearSyncGuards();clearAIWork();freeCloudHints.clear();clearRailPositions();catalogImageChecks.clear();photoJournal.clear();photoJournalAccount='';photoJournalWork=null;photoLocalRoute=false;mediaWarmRecent.clear();offlineCutoutMisses.clear();for(const visual of state.cutoutCache.values())if(String(visual).startsWith('blob:'))URL.revokeObjectURL(visual);state.cutoutCache.clear();catalogPreviewKinds.clear();catalogCutoutJobs.length=0;catalogQueuedUrls.clear();cutoutRetryAt.clear();cutoutRetryCount.clear();for(const k of ['products','productPhotos','brandReferences','suppliers','stock','costs','packagingRules','purchases','purchaseItems','sales','saleItems','saleCosts','priceHistory','team','staffInvites','refunds','refundItems','discoveries','discoverySources','discoveryMatches','staffEstimateRecords'])state[k]=[];state.cart=[];state.lookup=null;state.search='';state.externalResults=[];state.externalQuery='';state.offlineReport=null;state.selectedPurchase=null;state.refundCodeConfigured=false;state.reviewLastRead='2000-01-01T00:00:00Z';state.cacheAsOf=null;}
+function clearAccountRecords(){basketDraft880.clear(state.profile?state.user?.id:undefined);heldCarts871.clear(state.profile?state.user?.id:undefined);rush872.clear();clearTimeout(rushTimer872);clearTiming630();void setNativeBadge630(0);nativeDrafts623.clearScope(nativeScope610());backgroundPhotoRows602.clear();backgroundPhotoAccount602='';nativeCatalogLoading617=false;nativeTabs610.clear();configureLegacyAssets({});uiScroll.clear();previousUiPage='';previousUiScope='';clearVisualSync();clearGeminiHybrid();stopLocalReasoning();clearSyncGuards();clearAIWork();freeCloudHints.clear();clearRailPositions();catalogImageChecks.clear();photoJournal.clear();photoJournalAccount='';photoJournalWork=null;photoLocalRoute=false;mediaWarmRecent.clear();offlineCutoutMisses.clear();for(const visual of state.cutoutCache.values())if(String(visual).startsWith('blob:'))URL.revokeObjectURL(visual);state.cutoutCache.clear();catalogPreviewKinds.clear();catalogCutoutJobs.length=0;catalogQueuedUrls.clear();cutoutRetryAt.clear();cutoutRetryCount.clear();for(const k of ['products','productPhotos','brandReferences','suppliers','stock','costs','packagingRules','purchases','purchaseItems','sales','saleItems','saleCosts','priceHistory','team','staffInvites','refunds','refundItems','discoveries','discoverySources','discoveryMatches','staffEstimateRecords'])state[k]=[];state.cart=[];state.lookup=null;state.search='';state.externalResults=[];state.externalQuery='';state.offlineReport=null;state.selectedPurchase=null;state.refundCodeConfigured=false;state.reviewLastRead='2000-01-01T00:00:00Z';state.cacheAsOf=null;}
 async function clearCatalogSnapshot(uid){if(!uid)return;clearReceiptSnapshot(uid);if(offlineAccount()===uid)forgetOfflineAccount();try{localStorage.removeItem(cacheKey(uid))}catch{}await removeCatalogSnapshot(uid).catch(()=>{});}
 async function restoreOfflineCache(session,epoch=authRefreshVersion){
  if(!session?.user?.id)return false;
@@ -829,7 +829,7 @@ function rackMarkup864(groups,mode,query=''){
 }
 let rackPhotoFrame864=0;const basketDraft880=createBasketDraft880();
 function bindCurrentRack864(){
- bindRack864(document,{draft880:{save:(ids,capacity)=>basketDraft880.save(state.user?.id,ids,capacity),read:rows=>basketDraft880.read(state.user?.id,rows),has:()=>basketDraft880.has(state.user?.id)},photo:id=>{const p=productBy(id);return p?photo(p,'showcase-image810'):''},money:peso,motion:motionAllowed,open:(id,button,mode)=>{const p=productBy(id);if(!p||p.active===false||p.merged_into)return;state.lookup=p;state.activeProductPhoto=null;state.referenceIndex=null;state.staffEstimate=null;showPriceDialog(button);},add:(id,button)=>{if(state.page!=='checkout')return;const before=state.cart.reduce((s,x)=>s+x.qty,0);cartAdd(id);if(state.cart.reduce((s,x)=>s+x.qty,0)>before)cartFlight860(button,document.querySelector('#cartDock860')?.getBoundingClientRect().width?document.querySelector('#cartDock860'):document.querySelector('#cartPanel860'),cashierMotion872)},onPhotos:()=>{if(!rackPhotoFrame864)rackPhotoFrame864=requestAnimationFrame(()=>{rackPhotoFrame864=0;observeCatalogPhotos()})}});
+ bindRack864(document,{draft880:{save:(ids,capacity)=>basketDraft880.save(state.user?.id,ids,capacity),read:rows=>basketDraft880.read(state.user?.id,rows),has:()=>basketDraft880.has(state.user?.id),durable:()=>basketDraft880.durable(state.user?.id)},photo:id=>{const p=productBy(id);return p?photo(p,'showcase-image810'):''},money:peso,motion:motionAllowed,open:(id,button,mode)=>{const p=productBy(id);if(!p||p.active===false||p.merged_into)return;state.lookup=p;state.activeProductPhoto=null;state.referenceIndex=null;state.staffEstimate=null;showPriceDialog(button);},add:(id,button)=>{if(state.page!=='checkout')return;const before=state.cart.reduce((s,x)=>s+x.qty,0);cartAdd(id);if(state.cart.reduce((s,x)=>s+x.qty,0)>before)cartFlight860(button,document.querySelector('#cartDock860')?.getBoundingClientRect().width?document.querySelector('#cartDock860'):document.querySelector('#cartPanel860'),cashierMotion872)},onPhotos:()=>{if(!rackPhotoFrame864)rackPhotoFrame864=requestAnimationFrame(()=>{rackPhotoFrame864=0;observeCatalogPhotos()})}});
 }
 
 function productTable(){
@@ -1155,7 +1155,7 @@ function smartOperationsPage(){
  <small class="smart-note">Different barcodes, pack sizes and approved prices are not automatically merged. Review exact matches before merging.</small></section></div></section>
 <section class="j553-smart-group" data-smart-group="inventory" aria-label="Inventory &amp; expiry"><h3 class="j553-group-title">Inventory &amp; expiry</h3><div class="smart-grid"><section class="panel smart-expiry-panel" data-smart-category="inventory"><div class="sectiontop"><h3>Expiry monitoring</h3><span class="tag" id="smartExpiryCount">Checking…</span></div>
  <p class="smart-note">Record printed expiry dates; inventory remains unchanged.</p>
- <div id="smartExpiryResults" aria-live="polite"><p class="smart-note">Loading dated batches…</p></div>
+ <label>Show batches<select id="expiryFilter881"><option value="all">All loaded</option><option value="expired">Expired</option><option value="urgent">Within 7 days</option><option value="soon">8–30 days</option><option value="tracked">Later</option></select></label><div class="living-actions880"><button type="button" class="btn outline small" id="expiryPrev881">Previous</button><span id="expiryPage881" role="status"></span><button type="button" class="btn outline small" id="expiryNext881">Next</button></div><div id="smartExpiryResults" aria-live="polite"><p class="smart-note">Loading dated batches…</p></div>
  <form id="smartExpiryForm" class="smart-expiry-form">
  <label>Product<select name="product_id" required><option value="">Select product</option>${state.products.filter(p=>p.active!==false&&!p.merged_into).slice().sort((a,b)=>a.name.localeCompare(b.name)).map(p=>
  '<option value="'+html(p.id)+'">'+html(p.name+' · '+(p.pack_size||p.unit||'unit'))+'</option>').join('')}</select></label>
@@ -1205,7 +1205,7 @@ ${smartBasketMarkup873()}<section class="panel" data-smart-category="insights"><
 ${bakeryJournalMarkup()}
 ${preorderMarkup()}
 <section class="panel" data-smart-category="tools"><div class="sectiontop"><h3>Shelf label printer</h3><span class="tag">Approved prices</span></div>
- <p class="smart-note">Print up to 100 clear price labels with approved name, SKU and barcode.</p>
+ <p class="smart-note">Choose a category or search before printing up to 100 approved price labels.</p><label>Search labels<input type="search" id="labelSearch881" placeholder="Name, SKU or barcode"></label><label>Category<select id="labelCategory881"><option value="all">All categories</option></select></label><p id="labelCount881" role="status"></p>
  <button class="btn light small" id="printShelfLabels">Print labels</button></section></div></section></div>
  </div>`;
 }
@@ -1215,22 +1215,11 @@ function bindSmartExpiry(){
  if(!host||!form||!owner()||state.offline)return;
  const today=new Date(Date.now()+8*3600000).toISOString().slice(0,10);
  const thirty=new Date(Date.now()+30*86400000+8*3600000).toISOString().slice(0,10),seven=new Date(Date.now()+7*86400000+8*3600000).toISOString().slice(0,10);
- const refresh=async()=>{
-  host.textContent='Checking expiry batches…';
-  const {data,error}=await db.from('product_expiry_batches_v65')
-   .select('id,product_id,batch_code,quantity,expiry_date').order('expiry_date',{ascending:true}).limit(80);
-  if(!host.isConnected)return;
-  if(error){host.textContent='Expiry records unavailable. Try again later.';return}
-  const rows=data||[],summary=expirySummary(rows,today,seven,thirty);
-  const count=$('#smartExpiryCount');if(count)count.textContent=summary.expired+' expired · '+summary.urgent+' within 7 days · '+summary.soon+' within 30 days';
-  host.innerHTML=rows.length?'<div class="smart-rows">'+rows.slice(0,18).map(x=>{
-   const p=state.products.find(p=>p.id===x.product_id);
-   const status=x.expiry_date<today?'Expired':x.expiry_date<=seven?'Within 7 days':x.expiry_date<=thirty?'Due soon':'Tracked';
-   return '<div class="smart-row"><div><strong>'+html(p?.name||'Archived product')+'</strong>'+
-    '<small>'+html(x.batch_code||'Lot unspecified')+' · '+x.quantity+' units · '+html(x.expiry_date)+'</small></div>'+
-    '<b class="'+(status==='Expired'?'smart-expired':['Due soon','Within 7 days'].includes(status)?'smart-warning':'smart-positive')+'">'+status+'</b></div>';
-  }).join('')+'</div>':'<p class="smart-note">No dated product lots recorded yet.</p>';
- };
+ const uid=state.user?.id,filter=$('#expiryFilter881'),prev=$('#expiryPrev881'),next=$('#expiryNext881'),pageLabel=$('#expiryPage881');let loaded=[],page=0,ready=false;
+ const current=()=>host.isConnected&&owner()&&state.user?.id===uid&&!state.offline;
+ const paint=()=>{if(!current()||!ready)return;const v=expiryPage881(loaded,today,seven,thirty,filter?.value||'all',page);page=v.index;if(prev)prev.disabled=page===0;if(next)next.disabled=page+1>=v.pages;if(pageLabel)pageLabel.textContent=(page+1)+' / '+v.pages+' · '+v.total+' loaded matches';host.innerHTML=v.rows.length?'<div class="smart-rows">'+v.rows.map(x=>{const p=state.products.find(p=>p.id===x.product_id),status={expired:'Expired',urgent:'Within 7 days',soon:'Due soon',tracked:'Tracked'}[x.status];return '<div class="smart-row"><div><strong>'+html(p?.name||'Archived product')+'</strong><small>'+html(x.batch_code||'Lot unspecified')+' · '+html(x.quantity)+' units · '+html(x.expiry_date)+'</small></div><b class="'+(x.status==='expired'?'smart-expired':x.status==='tracked'?'smart-positive':'smart-warning')+'">'+status+'</b></div>'}).join('')+'</div>':'<p class="smart-note">No matching dated product lots in loaded records.</p>';};
+ filter?.addEventListener('change',()=>{page=0;paint()});prev?.addEventListener('click',()=>{page--;paint()});next?.addEventListener('click',()=>{page++;paint()});
+ const refresh=async()=>{ready=false;host.textContent='Checking expiry batches…';if(prev)prev.disabled=true;if(next)next.disabled=true;const {data,error}=await db.from('product_expiry_batches_v65').select('id,product_id,batch_code,quantity,expiry_date').order('expiry_date',{ascending:true}).limit(80);if(!current())return;if(error){host.textContent='Expiry records unavailable. Try again later.';return}loaded=data||[];const summary=expirySummary(loaded,today,seven,thirty),count=$('#smartExpiryCount');if(count)count.textContent=summary.expired+' expired · '+summary.urgent+' within 7 days · '+summary.soon+' within 30 days'+(loaded.length===80?' · first 80 records':'');ready=true;page=0;paint()};
  form.addEventListener('submit',event=>{
   event.preventDefault();if(state.busy||state.offline)return;
   const fd=new FormData(form),pid=String(fd.get('product_id')||''),date=String(fd.get('expiry_date')||'');
@@ -1340,8 +1329,11 @@ function bindSmartOperations(){
    currentBulkPreview=[];warn(count+' products corrected, '+skipped+' skipped',true);await load();
   });
  });
- $('#printShelfLabels')?.addEventListener('click',()=>{
-  const selected=state.products.filter(p=>p.active!==false&&!p.merged_into).sort((a,b)=>a.name.localeCompare(b.name)).slice(0,100);
+ const labelBtn881=$('#printShelfLabels'),labelQuery881=$('#labelSearch881'),labelCategory881=$('#labelCategory881');
+ if(labelCategory881)for(const c of [...new Set(state.products.filter(p=>p.active!==false&&!p.merged_into).map(p=>String(p.category||'Other')))].sort()){const o=document.createElement('option');o.value=c;o.textContent=c;labelCategory881.append(o)}
+ const labels881=()=>labelCandidates881(state.products,labelQuery881?.value||'',labelCategory881?.value||'all');const countLabels881=()=>{const v=labels881(),out=$('#labelCount881');if(out)out.textContent=v.rows.length+' of '+v.total+' matching approved labels';if(labelBtn881)labelBtn881.disabled=!v.rows.length};labelQuery881?.addEventListener('input',countLabels881);labelCategory881?.addEventListener('change',countLabels881);if(labelBtn881)countLabels881();
+ labelBtn881?.addEventListener('click',()=>{
+  if(!owner()||state.offline)return;const selected=labels881().rows;
   if(!selected.length)return warn('No products to print.');
   const win=window.open('','_blank');if(!win)return warn('Allow pop-ups to print labels.');
   win.document.open();win.document.write(printLabelHtml(selected));win.document.close();
