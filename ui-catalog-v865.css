@@ -1,0 +1,58 @@
+/* V865: restore distinct reference experiences without replacing the hanging rack. */
+:root[data-j450-theme] #app .rack-world864 .rack864 [hidden]{display:none!important}
+:root[data-j450-theme] #app .rack-world864 .catalog-views865{display:flex!important;gap:5px;overflow-x:auto;scrollbar-width:none;padding:2px 0 12px;margin:0 0 12px;border-bottom:1px solid var(--rack-rule);overscroll-behavior-inline:contain;touch-action:pan-x pan-y}
+:root[data-j450-theme] #app .rack-world864 .catalog-views865 button{flex:0 0 auto;min-height:44px;min-width:54px;border:0!important;box-shadow:none!important;background:transparent!important;color:var(--rack-sub)!important;border-radius:999px!important;padding:8px 13px!important;font-weight:750}
+:root[data-j450-theme] #app .rack-world864 .catalog-views865 button[aria-pressed=true]{background:var(--rack-focus)!important;color:var(--rack-paper)!important}
+:root[data-j450-theme] #app .rack-world864 .catalog-scene865{display:flex;flex-direction:column;gap:12px;min-width:0;color:var(--rack-text);padding:0 0 8px}
+:root[data-j450-theme] #app .rack-world864 .catalog-scene865 header small{font:700 .72rem/1.4 ui-monospace,monospace;letter-spacing:.09em;color:var(--rack-sub)}
+:root[data-j450-theme] #app .rack-world864 .catalog-scene865 header h2{font-size:clamp(1.6rem,4.5vw,3.2rem)!important;font-weight:950!important;line-height:1.04!important;letter-spacing:-.045em!important;margin:4px 0 6px!important;color:var(--rack-text)!important}
+:root[data-j450-theme] #app .rack-world864 .catalog-scene865 header p{color:var(--rack-sub)!important;margin:4px 0}
+:root[data-j450-theme] #app .rack-world864 .shop-toolbar865,.shop-pager865{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--rack-sub);min-width:0}
+:root[data-j450-theme] #app .rack-world864 .shop-toolbar865 button,:root[data-j450-theme] #app .rack-world864 .shop-pager865 button{border:0!important;background:var(--rack-panel)!important;color:var(--rack-focus)!important;box-shadow:none!important;min-height:44px;min-width:44px;border-radius:999px!important;padding:8px 12px!important}
+:root[data-j450-theme] #app .rack-world864 .shop-cards865{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+:root[data-j450-theme] #app .rack-world864 :is(.shop-card865,.bundle-choice865){--card865:#265b43;--cardText865:#fffaf0;position:relative;display:flex;flex-direction:column;min-width:0;background:linear-gradient(150deg,#ffffff10,transparent 60%),var(--card865)!important;color:var(--cardText865)!important;border:0!important;box-shadow:none!important;border-radius:18px;overflow:hidden;padding:10px}
+:root[data-j450-theme] #app .rack-world864 :is(.shop-card865,.bundle-choice865)[data-tone=paprika]{--card865:#943b29}
+:root[data-j450-theme] #app .rack-world864 :is(.shop-card865,.bundle-choice865)[data-tone=gold]{--card865:#78521a}
+:root[data-j450-theme] #app .rack-world864 :is(.shop-card865,.bundle-choice865)[data-tone=ocean]{--card865:#205b83}
+:root[data-j450-theme] #app .rack-world864 :is(.shop-card865,.bundle-choice865)[data-tone=berry]{--card865:#873c65}
+:root[data-j450-theme] #app .rack-world864 :is(.shop-card865,.bundle-choice865):nth-child(4n+1){background:linear-gradient(150deg,#ffffff15,transparent),var(--card865)!important}
+:root[data-j450-theme] #app .rack-world864 .shop-inspect865{display:grid!important;grid-template-rows:auto auto minmax(0,1fr) auto;align-items:start;gap:6px;text-align:left;width:100%;min-width:0;min-height:0;border:0!important;background:transparent!important;color:var(--cardText865)!important;box-shadow:none!important;padding:0!important}
+:root[data-j450-theme] #app .rack-world864 .shop-inspect865 strong{font-size:clamp(.92rem,2vw,1.5rem);line-height:1.14;overflow-wrap:normal;word-break:normal;hyphens:auto;color:inherit!important}
+:root[data-j450-theme] #app .rack-world864 .shop-inspect865 small{font:.76rem ui-monospace,monospace;color:inherit!important;opacity:.95}
+:root[data-j450-theme] #app .rack-world864 .shop-inspect865 b{font-size:1rem;color:inherit!important}
+:root[data-j450-theme] #app .rack-world864 .shop-photo865{display:grid;place-items:center;min-width:0;width:100%;height:clamp(100px,15vw,210px);overflow:hidden}
+:root[data-j450-theme] #app .rack-world864 .shop-photo865 :is(img,.item-photo,.photo-empty){width:100%!important;height:100%!important;max-height:100%!important;object-fit:contain!important;position:static!important;aspect-ratio:auto!important;padding:0!important;margin:0!important;background:transparent!important;border:0!important;box-shadow:none!important;transform:none!important}
+:root[data-j450-theme] #app .rack-world864 .shop-photo865 img.photo-cutout-applied{filter:drop-shadow(3px 8px 5px #0004)!important}
+:root[data-j450-theme] #app .rack-world864 .shop-add865{align-self:end;margin-top:4px;border:0!important;border-radius:50%!important;width:44px;min-height:44px;background:#fff9e8!important;color:#20392e!important;box-shadow:none!important;font-size:1.55rem;font-weight:800;line-height:1;padding:0!important}
+:root[data-j450-theme] #app .rack-world864 .shop-add865:disabled{opacity:.45}
+:root[data-j450-theme] #app .rack-world864 .bundle-layout865{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
+:root[data-j450-theme] #app .rack-world864 .bundle-picker865{min-width:0;display:grid;gap:8px}
+:root[data-j450-theme] #app .rack-world864 .bundle-select865{display:flex;align-items:center;gap:8px;min-width:0}
+:root[data-j450-theme] #app .rack-world864 .bundle-select865 select{flex:1;min-width:0;width:100%;min-height:44px;background:var(--rack-panel)!important;color:var(--rack-text)!important;border:1px solid var(--rack-rule)!important;border-radius:12px;padding:8px}
+:root[data-j450-theme] #app .rack-world864 .bundle-select865 button{flex:0 0 44px;min-height:44px;border-radius:50%!important;border:0!important;background:#f5d86e!important;color:#282317!important;font-size:1.5rem;padding:0}
+:root[data-j450-theme] #app .rack-world864 .bundle-choices865{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+:root[data-j450-theme] #app .rack-world864 .bundle-choice865{border-radius:12px;padding:6px}
+:root[data-j450-theme] #app .rack-world864 .bundle-choice865 .shop-inspect865{grid-template-rows:auto auto;gap:4px}
+:root[data-j450-theme] #app .rack-world864 .bundle-choice865 .shop-inspect865 strong{grid-row:2;font-size:.78rem;line-height:1.2;overflow-wrap:anywhere}
+:root[data-j450-theme] #app .rack-world864 .bundle-choice865 .shop-inspect865 :is(small,b){display:none}
+:root[data-j450-theme] #app .rack-world864 .bundle-choice865 .shop-photo865{grid-row:1;height:76px}
+:root[data-j450-theme] #app .rack-world864 .bundle-choice865 .shop-add865{width:44px;min-height:44px;font-size:1.2rem}
+:root[data-j450-theme] #app .rack-world864 .bundle-result865{display:grid;gap:10px;justify-items:center;min-width:0;align-content:center}
+:root[data-j450-theme] #app .rack-world864 .bundle-result865 .bundle-slots864{max-width:390px;padding:10px;background:radial-gradient(circle,transparent 18%,var(--rack-rule) 18.4%,transparent 19%,transparent 38%,var(--rack-rule) 38.4%,transparent 39%,transparent 64%,var(--rack-rule) 64.4%,transparent 65%)}
+:root[data-j450-theme] #app .rack-world864 .bundle-result865 .bundle-summary864{text-align:center;justify-items:center;width:100%}
+:root[data-j450-theme] #app .rack-world864 .bundle-result865 [data-bundle-total864]{border-radius:999px;background:#f5d86e;color:#282317!important;padding:8px 22px;font-size:1.3rem}
+:root[data-j450-theme] #app .rack-world864 [data-view865-active=lineup] .rack-beam864,:root[data-j450-theme] #app .rack-world864 [data-view865-active=lineup] .rack-tag864,:root[data-j450-theme] #app .rack-world864 [data-view865-active=lineup] .rack-item864:before{display:none!important}
+:root[data-j450-theme] #app .rack-world864 [data-view865-active=lineup] .rack-item864{top:35px!important;transform:translateX(calc(-50% + var(--offset864)*var(--rack-step864))) translateY(calc(var(--distance864)*14px)) scale(calc(1 - var(--distance864)*.12))!important}
+:root[data-j450-theme] #app .rack-world864 [data-view865-active=lineup] .rack-zone864{height:calc(var(--rack-photo864) + 85px)}
+:root[data-j450-theme] #app .rack-world864 [data-view865-active=lineup] .rack-caption864{justify-content:center;text-align:center}
+:root[data-j450-theme] #app .rack-world864 [data-view865-active=lineup] .rack-word864{inset:40% -40% auto;opacity:.10}
+:root[data-j450-theme] #app .rack-world864 .spin-photo865{height:clamp(180px,34vw,370px);width:100%;display:grid;place-items:center;perspective:800px;background:radial-gradient(ellipse,var(--rack-panel),transparent 70%);overflow:hidden}
+:root[data-j450-theme] #app .rack-world864 .spin-photo865 :is(img,.item-photo){width:90%!important;height:90%!important;object-fit:contain!important;background:transparent!important;border:0!important;transform:perspective(800px) rotateY(var(--spin865,0deg))!important;transition:transform .13s ease}
+:root[data-j450-theme] #app .rack-world864 .spin-scene865 :is(h3,p){text-align:center;margin:0;color:var(--rack-text)!important}
+:root[data-j450-theme] #app .rack-world864 .spin-slider865{display:grid;grid-template-columns:1fr auto;gap:6px;color:var(--rack-sub)}
+:root[data-j450-theme] #app .rack-world864 .spin-slider865 input{grid-column:1/-1;width:100%;accent-color:var(--rack-focus);min-height:44px}
+:root[data-j450-theme] #app .rack-world864 .faq-scene865 details{border-bottom:1px solid var(--rack-rule);padding:10px 0;color:var(--rack-text)}
+:root[data-j450-theme] #app .rack-world864 .faq-scene865 summary{cursor:pointer;font-weight:750;min-height:32px}
+@media(max-width:720px){:root[data-j450-theme] #app .rack-world864 .shop-cards865{grid-template-columns:repeat(2,minmax(0,1fr))}:root[data-j450-theme] #app .rack-world864 .bundle-layout865{grid-template-columns:minmax(0,1fr)}:root[data-j450-theme] #app .rack-world864 .bundle-choices865{grid-template-columns:repeat(4,minmax(0,1fr))}:root[data-j450-theme] #app .rack-world864 .bundle-result865 .bundle-slots864{max-width:290px}}
+@media(prefers-reduced-motion:reduce){:root[data-j450-theme] #app .rack-world864 .spin-photo865 img{transition:none!important}}
+:root[data-j27-motion=off] #app .rack-world864 .spin-photo865 img{transition:none!important}

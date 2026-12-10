@@ -84,6 +84,7 @@ const assets=[
   "ui-refine-v862.css",
   "ui-editorial-v863.css",
   "ui-rack-v864.css",
+  "ui-catalog-v865.css",
   "rack-v864.mjs",
   "gcash-v103.css",
   "gcash-v103.js",
