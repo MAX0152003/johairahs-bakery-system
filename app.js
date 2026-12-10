@@ -12,7 +12,7 @@ import {restoreCloudPreview,saveCloudPreview} from './photo-cloud-backup.mjs';
 import {photoDB,photoKey,photoLocalUrl,localPhotoRouteAvailable,repairDue,failedPhotoRecord,catalogSignature,canPatchCatalogProduct,readLocalPreview} from './photo-lifecycle.mjs?v=57500';
 import {computeFinancials,financialCostCoverage,catalogEvidenceAlerts,localReadiness,probeRetailHost} from './retail-evidence-v450.mjs?v=52200';
 import {installPremiumAppearance,bindPremiumAppearance,themeControls,dailyBrief,recentPages,rememberPage,openCommandCenter,detectPhotoBarcodes,exactMultiMatches,configureCameraFocus,resourceProfile,canResumeSync,priceAtMargin} from './premium-workspace-v450.mjs?v=86200';
-import {adjacentProduct,bindSwipe,bindEdgeNavigation,bindPhotoZoom,bindRetailValidation,bindProductTouchCalloutGuard,bindSearchClear650} from './retail-interactions-v410.mjs?v=86400';
+import {adjacentProduct,bindSwipe,bindEdgeNavigation,bindPhotoZoom,bindRetailValidation,bindProductTouchCalloutGuard,bindSearchClear650} from './retail-interactions-v410.mjs?v=87800';
 import {stockSummary,receiptSummary,supplierSummary,bindOperationsWorkspace} from './operations-workspace-v382.mjs';
 import {trimVisualCache,canWarmMedia} from './catalog-runtime-v370.mjs?v=59800';
 import {consistencyAudit,workflowPriorities} from './workflow-intelligence-v260.mjs';
@@ -2342,12 +2342,17 @@ function openFloatingProductPhoto(source,opener){
  const raw=source.dataset.cutoutSource||'';
  const chosen=p?strictCatalogVisual(p,raw,source.dataset.photoBackup,source.dataset.photoManual==='1'):source.currentSrc||source.src;
  if(!chosen)return;
- const viewer=document.createElement('dialog');viewer.className='j360-photo-viewer';viewer.setAttribute('aria-label','Product photograph');
+ const viewer=document.createElement('dialog');viewer.className='j360-photo-viewer inspection-view878';viewer.setAttribute('aria-label','Product photograph');
  const close=document.createElement('button');close.type='button';close.setAttribute('aria-label','Close photo preview');close.textContent='×';
  const image=document.createElement('img');image.src=chosen;image.alt=source.alt||'Product photograph';image.draggable=false;
  image.dataset.transparent=String(catalogPreviewKinds.get(chosen)==='transparent'||isImmutableCatalogAsset(chosen));
  const issue=p&&photoMismatch600(p,basePhotoUrl(raw));const note=document.createElement('p');note.className='j600-preview-note';note.textContent=issue||'';note.hidden=!issue;
- viewer.append(close,image,note);document.body.append(viewer);bindPhotoZoom(viewer,image);
+ const stage=document.createElement('div');stage.className='inspection-stage878';stage.append(image);
+ const tools=document.createElement('div');tools.className='inspection-tools878';tools.setAttribute('role','group');tools.setAttribute('aria-label','Photo zoom controls');
+ const minus=document.createElement('button'),plus=document.createElement('button'),reset=document.createElement('button'),level=document.createElement('output');
+ for(const b of [minus,plus,reset])b.type='button';
+ minus.textContent='−';minus.setAttribute('aria-label','Zoom out');plus.textContent='+';plus.setAttribute('aria-label','Zoom in');reset.textContent='Reset';reset.setAttribute('aria-label','Reset photo zoom');level.textContent='100%';level.setAttribute('aria-label','Zoom level');tools.append(minus,level,plus,reset);
+ viewer.append(close,stage,tools,note);document.body.append(viewer);const controls=bindPhotoZoom(stage,image,{onChange:p=>{level.textContent=Math.round(p.scale*100)+'%';minus.disabled=p.scale<=1;plus.disabled=p.scale>=4;reset.disabled=p.scale<=1}});minus.onclick=controls.zoomOut;plus.onclick=controls.zoomIn;reset.onclick=controls.reset;
  close.onclick=()=>viewer.close();viewer.addEventListener('click',e=>{if(e.target===viewer)viewer.close()});
  viewer.addEventListener('close',()=>{viewer.remove();opener?.focus({preventScroll:true})},{once:true});bindNativePreviewDismiss(viewer,{motion:motionAllowed});viewer.showModal();close.focus({preventScroll:true});
 }

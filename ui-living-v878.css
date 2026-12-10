@@ -1,0 +1,12 @@
+/* V878: contained genuine photograph inspection, no invented angles. */
+:root[data-j450-theme] body dialog.inspection-view878[open]{grid-template-rows:48px minmax(0,1fr) auto!important;gap:8px!important}
+:root[data-j450-theme] body dialog.inspection-view878[open]:has(.j600-preview-note:not([hidden])){grid-template-rows:48px minmax(0,1fr) auto auto!important}
+:root[data-j450-theme] body .inspection-stage878{min-width:0;min-height:0;overflow:hidden;display:grid;place-items:center;isolation:isolate;border-radius:8px}
+:root[data-j450-theme] body .inspection-stage878>img{display:block!important;position:static!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;object-position:center!important;background:transparent!important;border:0!important;border-radius:0!important;margin:0!important;padding:0!important;mix-blend-mode:normal!important;transform-origin:center!important}
+:root[data-j450-theme] body .inspection-stage878>img[data-transparent=true]{filter:drop-shadow(0 8px 16px #0005)!important}
+:root[data-j450-theme] body .inspection-tools878{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;min-width:0}
+:root[data-j450-theme] body .inspection-tools878 button{appearance:none!important;min-width:44px;min-height:44px;padding:6px 12px!important;border:1px solid #718178!important;border-radius:10px!important;background:#25332b!important;color:#f4f7f4!important;box-shadow:none!important;font-size:1rem!important}
+:root[data-j450-theme] body .inspection-tools878 button:disabled{opacity:.45!important;cursor:not-allowed}
+:root[data-j450-theme] body .inspection-tools878 output{min-width:46px;text-align:center;font-variant-numeric:tabular-nums;color:#f4f7f4!important}
+:root[data-j450-theme] body :is(.inspection-tools878 button,.inspection-stage878 img):focus-visible{outline:2px solid #a9e6c3!important;outline-offset:-2px}
+@media(max-height:440px) and (orientation:landscape){:root[data-j450-theme] body dialog.inspection-view878[open]{gap:4px!important;padding:6px!important}}
