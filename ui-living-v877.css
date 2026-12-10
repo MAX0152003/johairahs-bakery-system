@@ -1,0 +1,8 @@
+/* V877: compact cashier readout and contained product conveyor. */
+:root[data-j450-theme] #app .station-world870 .cashier-readout877{display:flex;align-items:baseline;gap:8px;justify-content:space-between;flex-wrap:wrap}
+:root[data-j450-theme] #app .station-world870 .cashier-readout877 b{font-size:clamp(1.15rem,3.2vw,1.7rem);color:var(--s870-screen-text)!important;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+:root[data-j450-theme] #app .station-world870 .cashier-readout877 small{color:var(--s870-accent)!important;white-space:nowrap}
+:root[data-j450-theme] #app .station-world870 .cashier-last877{font-size:.74rem;color:var(--s870-screen-text)!important;overflow-wrap:anywhere;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+:root[data-j450-theme] #app .station-world870 .cashier-belt870{display:grid;place-items:center;min-height:80px;isolation:isolate}
+:root[data-j450-theme] #app .station-world870 [data-belt-product877]{position:relative;z-index:1;display:grid;place-items:center;width:65%;height:74px;overflow:hidden;pointer-events:none}
+:root[data-j450-theme] #app .station-world870 [data-belt-product877] img{width:100%;height:100%;max-width:100%;max-height:74px;object-fit:contain!important;filter:drop-shadow(0 3px 3px #0005);background:transparent!important}
