@@ -1,0 +1,84 @@
+/* V870 interactive store stations. Shared geometry, distinct functional workspaces. */
+:root[data-j450-theme] #app .station-world870{--s870-bg:var(--ref-paper);--s870-ink:var(--ref-ink);--s870-muted:var(--ref-muted);--s870-edge:var(--ref-edge);--s870-soft:var(--ref-soft);--s870-gap:clamp(10px,1.5vw,22px);--s870-r:16px;--s870-screen:#163b31;--s870-screen-text:#ecfae9;--s870-accent:#77c39e}
+:root[data-j450-theme=dark] #app .station-world870{--s870-screen:#102d25;--s870-screen-text:#e4f6e9;--s870-accent:#a9e0bd}
+:root[data-j450-theme] #app .station-world870 [data-station-tone870=blue]{--s870-screen:#143d59;--s870-screen-text:#eff9ff;--s870-accent:#9ad5ee}
+:root[data-j450-theme] #app .station-world870 .j361-workspace{min-width:0;gap:var(--s870-gap)!important}
+:root[data-j450-theme] #app .station-world870 .station-steps870{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;min-width:0;max-width:100%;padding:2px 0 6px;overscroll-behavior-inline:contain;touch-action:pan-x pan-y}
+:root[data-j450-theme] #app .station-world870 .station-steps870 button{flex:0 0 auto;min-height:44px!important;padding:6px 12px!important;border:0!important;box-shadow:none!important;border-radius:10px!important;background:var(--s870-soft)!important;color:var(--s870-ink)!important;font-weight:700;font-size:.82rem}
+:root[data-j450-theme] #app .station-world870 .station-focus870{scroll-margin-top:100px}
+:root[data-j450-theme] #app .station-world870 .station-device870{display:grid;grid-template-columns:minmax(0,1fr) minmax(70px,.45fr);gap:8px;align-items:stretch;background:var(--s870-soft);border-radius:16px;padding:8px;margin-bottom:8px;min-width:0}
+:root[data-j450-theme] #app .station-world870 .station-display870{display:flex;flex-direction:column;justify-content:center;gap:5px;background:radial-gradient(ellipse at 95% 0,#ffffff12,transparent 60%),var(--s870-screen);color:var(--s870-screen-text)!important;border-radius:10px;padding:12px;min-height:62px;min-width:0;box-sizing:border-box;overflow:hidden}
+:root[data-j450-theme] #app .station-world870 .station-display870 small{font:700 .65rem/1.2 ui-monospace,monospace;letter-spacing:.08em;color:var(--s870-accent)!important}
+:root[data-j450-theme] #app .station-world870 .station-display870 strong{font-size:clamp(1rem,3vw,1.45rem);line-height:1.12;overflow-wrap:anywhere;color:var(--s870-screen-text)!important;-webkit-text-fill-color:currentColor!important}
+:root[data-j450-theme] #app .station-world870 .station-lens870{display:grid;place-items:center;position:relative;overflow:hidden;background:#162d27;color:#a7c9b4;border-radius:10px;min-width:0;padding:8px}
+:root[data-j450-theme] #app .station-world870 .station-lens870 svg{width:100%;max-width:120px;height:38px}
+:root[data-j450-theme] #app .station-world870 .station-sweep870{position:absolute;left:8%;right:8%;height:2px;background:#f07c6b;box-shadow:0 0 9px #f07c6b;opacity:0;top:48%;pointer-events:none}
+:root[data-j450-theme] #app .station-world870 .scanner-station860{padding:10px!important;border:0!important;border-radius:var(--s870-r)!important;min-height:0!important}
+:root[data-j450-theme] #app .station-world870 .lookup-controls>button{min-height:48px!important;border-radius:12px!important}
+:root[data-j450-theme] #app .station-world870 .lookup-controls>button svg{width:24px!important;height:24px!important}
+:root[data-j450-theme] #app .station-world870 .cashier-console870{display:grid;grid-template-columns:minmax(0,1fr) minmax(80px,.7fr);gap:8px;margin:6px 0 12px}
+:root[data-j450-theme] #app .station-world870 .cashier-belt870{position:relative;overflow:hidden;border-radius:11px;background:repeating-linear-gradient(90deg,#45534c 0 7px,#38433e 7px 9px);border:4px solid var(--s870-edge)}
+:root[data-j450-theme] #app .station-world870 .cashier-belt870>span{position:absolute;inset:16% 10%;background:linear-gradient(90deg,transparent,#ffffff0c,transparent);border-block:1px solid #a3ada455}
+:root[data-j450-theme] #app .station-world870 .cashier-floor860 .actions{margin:6px 0!important}
+:root[data-j450-theme] #app .station-world870 .cashier-floor860 #cameraScan{min-height:44px!important;border-radius:12px!important}
+:root[data-j450-theme] #app .station-world870 .cart-panel860 #checkoutForm{display:grid;gap:10px!important;padding:12px 0!important}
+:root[data-j450-theme] #app .station-world870 .cart-panel860 .j410-cart-total{display:flex!important;justify-content:space-between;align-items:center;gap:10px;min-height:56px!important}
+:root[data-j450-theme] #app .station-world870 .cart-panel860 .j410-cart-total span{color:#fff9ef!important}
+:root[data-j450-theme] #app .station-world870 #gcashModule .validation-counter860{display:grid!important;align-content:start;gap:10px!important;background:var(--s870-soft)!important;color:var(--s870-ink)!important;padding:12px!important;border-radius:16px!important;min-height:0!important}
+:root[data-j450-theme] #app .station-world870 #gcashModule .validation-counter860 h2{color:var(--s870-ink)!important;-webkit-text-fill-color:currentColor!important;margin:0!important}
+:root[data-j450-theme] #app .station-world870 #gcashModule .validation-counter860 h2:before{color:var(--s870-muted)!important}
+:root[data-j450-theme] #app .station-world870 #gcashModule .j311-gc-symbol{display:none!important}
+:root[data-j450-theme] #app .station-world870 .payment-terminal870{position:relative;width:min(100%,240px);margin:0 auto;display:grid;gap:8px;padding:12px 12px 6px;background:linear-gradient(145deg,#2f5367,#183647);border-radius:20px;box-sizing:border-box;overflow:hidden}
+:root[data-j450-theme] #app .station-world870 .payment-terminal870 .station-display870{background:#102c3d;min-height:58px}
+:root[data-j450-theme] #app .station-world870 .terminal-keypad870{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;max-width:100px;width:100%;margin:auto}
+:root[data-j450-theme] #app .station-world870 .terminal-keypad870 i{height:7px;border-radius:3px;background:#8ba8b5}
+:root[data-j450-theme] #app .station-world870 .terminal-slot870{position:relative;height:5px;background:#101d27;border-radius:2px;width:68%;margin:0 auto;overflow:visible}
+:root[data-j450-theme] #app .station-world870 .station-receipt870{margin:-8px auto 0;width:58%;background:#f4f0df;padding:7px 10px 10px;clip-path:polygon(0 0,100% 0,100% 100%,85% 89%,70% 100%,55% 89%,40% 100%,25% 89%,10% 100%,0 90%);box-sizing:border-box;display:grid;gap:4px}
+:root[data-j450-theme] #app .station-world870 .station-receipt870 i{height:2px;background:#9aa5a1}
+:root[data-j450-theme] #app .station-world870 #gcashModule .gc-receipt-icon{background:var(--s870-screen)!important;color:var(--s870-screen-text)!important;min-height:48px!important;border-radius:12px!important}
+:root[data-j450-theme] #app .station-world870 #gcashModule .gc-receipt-icon :is(svg,span){color:inherit!important}
+:root[data-j450-theme] #app .station-world870 #gcashModule .j311-gc-form{min-width:0;min-height:0!important;padding:12px!important;background:var(--s870-bg)!important;border-radius:var(--s870-r)!important}
+:root[data-j450-theme] #app .station-world870 .receiving-flow870{display:flex;gap:5px;flex-wrap:wrap;margin:4px 0 10px}
+:root[data-j450-theme] #app .station-world870 .receiving-flow870 span{flex:1 1 90px;background:var(--s870-soft);color:var(--s870-ink);font-size:.76rem;font-weight:700;border-radius:8px;padding:8px;text-align:center}
+:root[data-j450-theme] #app .station-world870 .jhb-receipt-capture{position:relative;display:grid;gap:6px;padding:12px!important;background:var(--s870-soft)!important;border:1px dashed var(--s870-edge)!important;border-radius:12px!important}
+:root[data-j450-theme] #app .station-world870 .jhb-receipt-capture input{max-width:100%;min-width:0}
+:root[data-j450-theme] #app .station-world870 :is(.op382-workspace,.flow-owner700,.flow-dashboard700,.profile-layout){min-width:0;gap:var(--s870-gap)!important}
+:root[data-j450-theme] #app .station-world870 :is(.op382-capture,.op382-receipt-review,.op382-receipt-history,.op382-add-supplier,.op382-team-invite,.op382-team-security,.op382-revenue,.op382-sales-ledger,.owner-pricing-page,.op382-stock-ledger){min-width:0!important;min-height:0!important;scroll-margin-top:100px}
+:root[data-j450-theme] #app .station-world870 .op382-metrics{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr))!important;gap:8px!important;min-width:0}
+:root[data-j450-theme] #app .station-world870 .op382-metric:first-child{background:var(--s870-screen)!important;color:var(--s870-screen-text)!important;padding:12px!important}
+:root[data-j450-theme] #app .station-world870 .op382-metric:not(:first-child){background:var(--s870-bg)!important;padding:12px!important}
+:root[data-j450-theme] #app .station-world870 .op382-metric strong{overflow-wrap:anywhere;font-size:clamp(1.25rem,3.5vw,2.2rem)!important}
+:root[data-j450-theme] #app .station-world870 .op382-metric small{line-height:1.25!important}
+:root[data-j450-theme] #app .station-world870 .op382-stock-ledger :is(.table-wrap,.j363-stock-controls),:root[data-j450-theme] #app .station-world870 .owner-pricing-page :is(.table-wrap,.op382-filter){min-width:0;max-width:100%}
+:root[data-j450-theme] #app .station-world870 .op382-stock-ledger .table-wrap,:root[data-j450-theme] #app .station-world870 .owner-pricing-page .table-wrap{overflow-x:auto!important;overscroll-behavior-inline:contain}
+:root[data-j450-theme] #app .station-world870 .sale-card{position:relative;background:var(--s870-bg)!important;border:0!important;border-radius:12px!important;padding:12px!important;min-width:0;overflow-wrap:anywhere}
+:root[data-j450-theme] #app .station-world870 .sale-card:after{content:"";display:block;height:1px;margin-top:7px;background:repeating-linear-gradient(90deg,var(--s870-edge) 0 5px,transparent 5px 9px);pointer-events:none}
+:root[data-j450-theme] #app .station-world870 .shelf-track866{cursor:grab}
+:root[data-j450-theme] #app .station-world870 .shelf-track866[data-drag870=true]{cursor:grabbing;scroll-snap-type:none;user-select:none}
+:root[data-j450-theme] #app .station-world870 .shelf-track866 img{-webkit-user-drag:none;pointer-events:none}
+:root[data-j450-theme] #app .station-world870 :is(.shelf-product866,.lineup-card867,.bundle-choice865,.ops-link,.person-station860,.company-front860){transition:background-color .18s ease,box-shadow .2s ease}
+:root[data-j450-theme] #app .station-world870 :is(.profile-hero,.profile-security,.j410-profile-tools){scroll-margin-top:100px}
+:root[data-j450-theme] #app .station-world870 .profile-main .profile-security{padding:10px 0!important;min-height:0!important}
+:root[data-j450-theme] #app .station-world870 .profile-main .profile-form{background:var(--s870-bg);border-radius:var(--s870-r);padding:12px!important}
+:root[data-j450-theme] #app .station-world870 .top-title h1{line-height:1.15!important;overflow-wrap:anywhere}
+@media(min-width:1050px){
+ :root[data-j450-theme] #app .station-world870 .op382-supplier,:root[data-j450-theme] #app .station-world870 .op382-team,:root[data-j450-theme] #app .station-world870 .op382-receipts,:root[data-j450-theme] #app .station-world870 .op382-sales{display:grid!important;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)!important;align-items:start}
+ :root[data-j450-theme] #app .station-world870 :is(.op382-supplier,.op382-team,.op382-receipts,.op382-sales)>.op382-metrics{grid-column:1/-1!important}
+ :root[data-j450-theme] #app .station-world870 .op382-supplier>.op382-directory{grid-column:1}
+ :root[data-j450-theme] #app .station-world870 .op382-supplier>.op382-add-supplier{grid-column:2}
+ :root[data-j450-theme] #app .station-world870 .op382-team>.op382-team-roster{grid-column:1;grid-row:2/span 2}
+ :root[data-j450-theme] #app .station-world870 .op382-team>:is(.op382-team-invite,.op382-team-security){grid-column:2}
+ :root[data-j450-theme] #app .station-world870 .op382-receipts>.op382-capture{grid-column:1}
+ :root[data-j450-theme] #app .station-world870 .op382-receipts>.op382-receipt-review{grid-column:2}
+ :root[data-j450-theme] #app .station-world870 .op382-receipts>.op382-receipt-history{grid-column:1/-1}
+ :root[data-j450-theme] #app .station-world870 .op382-sales>.op382-revenue{grid-column:2;grid-row:2}
+ :root[data-j450-theme] #app .station-world870 .op382-sales>.op382-sales-ledger{grid-column:1;grid-row:2}
+ :root[data-j450-theme] #app .station-world870 .op382-team .team-list{grid-template-columns:minmax(0,1fr)!important}
+ :root[data-j450-theme] #app .station-world870 #gcashModule .j311-gc-workspace:not([hidden]){display:grid!important;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)!important;align-items:start}
+ :root[data-j450-theme] #app .station-world870 #gcashModule #gcResult{grid-column:1/-1}
+}
+@media(max-width:1049px){:root[data-j450-theme] #app .station-world870 :is(.op382-supplier,.op382-team,.op382-receipts,.op382-sales){display:flex!important;flex-direction:column!important;align-items:stretch}}
+@media(max-width:599px){:root[data-j450-theme] #app .station-world870 .station-steps870{margin:0!important}:root[data-j450-theme] #app .station-world870 .station-device870{padding:6px}:root[data-j450-theme] #app .station-world870 .station-display870{padding:10px;min-height:54px}:root[data-j450-theme] #app .station-world870 .payment-terminal870{max-width:200px;padding:8px;gap:6px}:root[data-j450-theme] #app .station-world870 .op382-metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important}:root[data-j450-theme] #app .station-world870 .op382-metric:first-child{grid-column:1/-1}:root[data-j450-theme] #app .station-world870 .cashier-console870{margin:4px 0 8px}}
+@media(hover:hover) and (pointer:fine){:root[data-j450-theme] #app .station-world870 :is(.ops-link,.company-front860,.person-station860,.shelf-product866):hover{box-shadow:0 4px 14px #0002!important}}
+@media(prefers-reduced-motion:reduce){:root[data-j450-theme] #app .station-world870 :is(.shelf-product866,.lineup-card867,.bundle-choice865,.ops-link,.person-station860,.company-front860){transition:none!important;animation:none!important}}
+:root[data-j27-motion=off] #app .station-world870 :is(.shelf-product866,.lineup-card867,.bundle-choice865,.ops-link,.person-station860,.company-front860),:root[data-j450-effects=reduced] #app .station-world870 :is(.shelf-product866,.lineup-card867,.bundle-choice865,.ops-link,.person-station860,.company-front860){transition:none!important;animation:none!important}

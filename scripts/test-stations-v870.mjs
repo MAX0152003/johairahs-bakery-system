@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';import fs from 'node:fs';import {stationPlans870,horizontalIntent870,stationInput870} from '../stations-v870.mjs';
+const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8'),a=read('app.js'),m=read('stations-v870.mjs'),g=read('gcash-v103.js'),c=read('ui-stations-v870.css'),h=read('index.html'),s=read('sw.js');
+assert.equal(Object.keys(stationPlans870).length,18);
+assert.equal(horizontalIntent870(25,5),true);assert.equal(horizontalIntent870(10,80),false);assert.equal(horizontalIntent870(2,0),false);
+assert.equal(stationInput870('','lookup'),'Ready');assert.equal(stationInput870('123456789','lookup'),'Barcode entered');assert.equal(stationInput870('coffee','lookup'),'Search entered');assert.equal(stationInput870('123456','payment'),'Receipt details entered');
+for(const token of ['station-world870','mountStations870(appRoot','disposeStations870();','station-device870','cashier-console870','receiving-flow870'])assert.ok(a.includes(token),token);
+for(const token of ['payment-terminal870','Ready for receipt','station-receipt870',"result.verified_payment===true?'verified':'pending'"])assert.ok(g.includes(token),token);
+for(const token of ['.op382-team','.op382-supplier','.op382-sales','.op382-receipts','.j311-gc-workspace','.owner-pricing-page','.op382-stock-ledger','.profile-main','.shelf-track866','@media(min-width:1050px)','@media(max-width:599px)','prefers-reduced-motion:reduce'])assert.ok(c.includes(token),token);
+assert.ok(m.includes('abort.abort()'));assert.ok(m.includes('observer?.disconnect()'));assert.ok(m.includes('e.pointerType!==\'mouse\''));assert.ok(m.includes('canAnimate()'));assert.ok(m.includes('e.target.files?.length'));assert.ok(!m.includes('fetch('));
+assert.ok(h.includes('content="870"'));assert.ok(s.includes("APP_BUILD='870'"));for(const asset of ['/stations-v870.mjs?v=87000','/ui-stations-v870.css?v=87000'])assert.ok(s.includes(asset));console.log('V870 18 station plans, input state, gesture intent, motion cleanup, layouts and release assets passed');
