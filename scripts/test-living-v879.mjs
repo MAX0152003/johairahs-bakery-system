@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {receiptComposition873} from '../living-insights-v873.mjs';
+const products=Array.from({length:27},(_,i)=>({id:String(i),name:'Item '+i}));
+const items=products.map(p=>({product_id:p.id,quantity:2,line_cost:10}));
+const v=receiptComposition873(items,products,24);
+assert.equal(v.rows.length,24);assert.equal(v.more,3);assert.equal(v.units,54);assert.equal(v.cents,27000);
+assert.equal(receiptComposition873([...items,{product_id:'missing',quantity:1,line_cost:1}],products,24).invalid,1);
+const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
+const a=read('app.js'),h=read('index.html'),s=read('sw.js'),b=read('scripts/build-public-v454.cjs'),c=read('ui-living-v879.css');
+for(const t of ['receiptComposition873(items,state.products,24)','receiving-unbox879','receiving-toggle879','if(x&&x.qty<9999)cartAdd(x.id)','Preview only · no stock is added until the receipt is posted.'])assert.ok(a.includes(t),t);
+const version=Number(h.match(/name="app-build" content="(\d+)"/)?.[1]);assert.ok(version>=879);assert.ok(s.includes("APP_BUILD='"+version+"'"));
+assert.ok(h.includes('/ui-living-v879.css?v=87900'));assert.ok(s.includes('/ui-living-v879.css?v=87900'));assert.ok(b.includes('"ui-living-v879.css"'));
+assert.ok(c.includes('prefers-reduced-motion:no-preference'));assert.ok(c.includes('focus-visible'));
+console.log('V879 receiving composition, disclosure, validated increment and release source checks passed');

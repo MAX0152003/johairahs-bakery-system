@@ -1,0 +1,11 @@
+/* V879: receiving disclosure, no mutation of purchase or stock records. */
+:root[data-j450-theme] #app .station-world870 .receiving-unbox879>summary{cursor:pointer;min-height:44px;list-style:none;align-items:center;justify-content:flex-start;gap:8px}
+:root[data-j450-theme] #app .station-world870 .receiving-unbox879>summary::-webkit-details-marker{display:none}
+:root[data-j450-theme] #app .station-world870 .receiving-unbox879>summary:focus-visible{outline:2px solid currentColor;outline-offset:2px;border-radius:6px}
+:root[data-j450-theme] #app .station-world870 .receiving-toggle879{margin-inline-start:auto;flex:none;width:12px;height:12px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg)}
+:root[data-j450-theme] #app .station-world870 .receiving-unbox879[open] .receiving-toggle879{transform:rotate(225deg)}
+:root[data-j450-theme] #app .station-world870 .receiving-unbox879:not([open])>*:not(summary){display:none!important}
+:root[data-j450-theme] #app .station-world870 .receiving-unbox879 .receiving-box873{max-height: min(440px,55vh);overflow:auto;overscroll-behavior:contain}
+@media(prefers-reduced-motion:no-preference){:root[data-j450-theme] #app .station-world870 .receiving-unbox879[open] .receiving-box873{animation:receiving-open879 180ms ease-out both}}
+@keyframes receiving-open879{from{opacity:.65;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@media(max-width:360px){:root[data-j450-theme] #app .station-world870 .receiving-unbox879 .receiving-box873{grid-template-columns:repeat(2,minmax(0,1fr))}}

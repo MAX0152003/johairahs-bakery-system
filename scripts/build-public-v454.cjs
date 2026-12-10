@@ -104,6 +104,7 @@ const assets=[
   "living-cashier-v877.mjs",
   "ui-living-v877.css",
   "ui-living-v878.css",
+  "ui-living-v879.css",
   "rack-v864.mjs",
   "gcash-v103.css",
   "gcash-v103.js",
