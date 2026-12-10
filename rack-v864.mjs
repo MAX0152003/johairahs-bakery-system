@@ -1,4 +1,7 @@
-// V864: bounded, accessible rack. Product metadata and photos are supplied by the existing catalog.
+// V901: horizontal carriage with a separate, gravity-damped suspension; actual catalog photos stay unchanged.
+export function rackImpulse901(dx,velocity=0){const x=Number(dx)||0,v=Number(velocity)||0;return Math.max(-18,Math.min(18,x*.055+v*8))}
+export function rackSway901(angle,velocity=0){const a=Math.max(-18,Math.min(18,Number(angle)||0)),v=Math.max(-85,Math.min(85,Number(velocity)||0));const w=11,d=5,frames=[];for(let i=0;i<=16;i++){const t=i/16*.85;const theta=Math.exp(-d*t)*(a*Math.cos(w*t)+(v+d*a)/w*Math.sin(w*t));frames.push({offset:i/16,transform:'rotate('+Math.max(-20,Math.min(20,theta)).toFixed(3)+'deg)'})}frames[16].transform='rotate(0deg)';return frames}
+
 export function rackIndex864(index,count){return count>0?Math.max(0,Math.min(count-1,Math.round(Number(index)||0))):0}
 export function rackWindow864(count,index){const focus=rackIndex864(index,count);return Array.from({length:Math.max(0,Math.min(count-1,focus+2)-Math.max(0,focus-2)+1)},(_,i)=>{const n=Math.max(0,focus-2)+i;return {index:n,offset:n-focus}})}
 export function rackSwipe864(dx,dy,width){return Math.abs(dx)>=32&&Math.abs(dx)>Math.abs(dy)*1.35?Math.sign(-dx)*Math.max(1,Math.min(3,Math.round(Math.abs(dx)/Math.max(80,width*.36)))):0}
@@ -16,17 +19,17 @@ export function bindRack864(root,{photo=()=>'',open=()=>{},add=()=>{},money=n=>S
   if(!Array.isArray(rows)||!rows.length)continue;
   rack.dataset.bound864='1';
   const doc=rack.ownerDocument,win=doc.defaultView,zone=rack.querySelector('[data-rack-zone864]'),rail=rack.querySelector('[data-rack-items864]'),range=rack.querySelector('[data-rack-range864]'),mode=rack.dataset.rack864;
-  let focus=0,selected=[],capacity=3,gesture=null,blockedUntil=0,wheelAt=-Infinity,photoFrame=0,view=mode==='checkout'?'rack':'shop',bundlePage=0,bundleQuery='';const pageSize=8;const categories=[...new Set(rows.map(r=>r.category))];let category=rows[0].category;const indices=()=>mode==='checkout'?rows.map((_,i)=>i):categoryIndices867(rows,category);let lineupObserver=null,lineupCategory=null;
+  let focus=0,selected=[],capacity=3,gesture=null,blockedUntil=0,wheelAt=-Infinity,photoFrame=0,view=mode==='checkout'?'rack':'shop',bundlePage=0,bundleQuery='';const pageSize=8;const categories=[...new Set(rows.map(r=>r.category))];let category=rows[0].category;const indices=()=>mode==='checkout'||view==='shop'?rows.map((_,i)=>i):categoryIndices867(rows,category);let lineupObserver=null,lineupCategory=null;
   const q=s=>rack.querySelector(s),put=(s,v)=>{const el=q(s);if(el)el.textContent=v??''},format=n=>String(n).padStart(2,'0');
   const anim=()=>motion()&&!doc.hidden&&!win.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function changedPhotos(){if(photoFrame)return;photoFrame=win.requestAnimationFrame(()=>{photoFrame=0;if(rack.isConnected)onPhotos()})}
   function draw(animate=false){
-   const p=rows[focus],group=indices(),position=Math.max(0,group.indexOf(focus));rack.dataset.tone=p.tone||'forest';if(range){range.value=String(focus);range.setAttribute('aria-valuetext',format(focus+1)+' of '+rows.length+', '+p.name);}
+   const p=rows[focus],group=indices(),position=Math.max(0,group.indexOf(focus));if(view==='shop'){category=p.category;put('.rack-head864 h2',category)}rack.dataset.tone=p.tone||'forest';if(range){range.value=String(focus);range.setAttribute('aria-valuetext',format(focus+1)+' of '+rows.length+', '+p.name);}
    put('[data-rack-index864]',format(position+1)+' / '+format(group.length));put('[data-rack-category864]',p.category);put('[data-rack-word864]',view==='lineup'?p.name:p.category);put('[data-rack-name864]',p.name);put('[data-rack-size864]',p.size);put('[data-rack-price864]',p.price);
    const existing=new Map([...rail.children].map(b=>[Number(b.dataset.rackItem864),b])),keep=new Set();let newPhoto=false;
    for(const {index:localIndex,offset} of rackWindow864(group.length,position)){const index=group[localIndex];
     const r=rows[index];let b=existing.get(index);
-    if(!b){b=doc.createElement('button');b.type='button';b.className='rack-item864';b.dataset.rackItem864=String(index);const label=doc.createElement('span');label.className='rack-tag864';label.textContent=format(localIndex+1);const pic=doc.createElement('span');pic.className='rack-photo864';pic.innerHTML=photo(r.id);const name=doc.createElement('span');name.className='rack-item-name864';name.textContent=r.name;b.append(label,pic,name);rail.append(b);newPhoto=true}
+    if(!b){b=doc.createElement('button');b.type='button';b.className='rack-item864';b.dataset.rackItem864=String(index);const label=doc.createElement('span');label.className='rack-tag864';label.textContent=format(localIndex+1);const pic=doc.createElement('span');pic.className='rack-photo864';pic.innerHTML=photo(r.id);const name=doc.createElement('span');name.className='rack-item-name864';name.textContent=r.name;const suspension=doc.createElement('span');suspension.className='rack-suspension901';const hook=doc.createElement('span');hook.className='rack-hook901';hook.setAttribute('aria-hidden','true');hook.innerHTML='<svg viewBox="0 0 40 40" focusable="false"><path d="M22 3c-9-7-19 7-9 15l7 6v10" fill="none" stroke="#53645c" stroke-width="5" stroke-linecap="round"/><path d="M22 3c-9-7-19 7-9 15l7 6v10" fill="none" stroke="#d3d9cb" stroke-width="2.4" stroke-linecap="round"/><path d="M20 27v10" stroke="#a7b4a9" stroke-width="3" stroke-linecap="round"/></svg><i></i>';suspension.append(hook,pic);b.append(label,suspension,name);rail.append(b);newPhoto=true}
     keep.add(b);b.style.setProperty('--offset864',String(offset));b.style.setProperty('--distance864',String(Math.abs(offset)));b.style.zIndex=String(10-Math.abs(offset));b.dataset.focus864=String(index===focus);b.tabIndex=index===focus?0:-1;b.setAttribute('aria-pressed',String(index===focus));b.setAttribute('aria-label',(index===focus?'Open ':'Focus ')+r.name+', '+r.price);
    }
    for(const b of [...rail.children])if(!keep.has(b))b.remove();
@@ -34,7 +37,11 @@ export function bindRack864(root,{photo=()=>'',open=()=>{},add=()=>{},money=n=>S
    if(newPhoto)changedPhotos();
    
   }
-  function go(i,keyboard=false){const group=indices(),next=group[rackIndex864(i,group.length)];if(next===undefined||next===focus)return;focus=next;draw(true);if(keyboard)rail.querySelector('[data-focus864=true]')?.focus({preventScroll:true})}
+  const swinging=new WeakMap();let dragAngle=0;
+  function stopSwing(node){swinging.get(node)?.cancel();swinging.delete(node)}
+  function dragSway(dx,velocity){dragAngle=rackImpulse901(dx,velocity);if(!anim())return;for(const node of rail.querySelectorAll('.rack-suspension901')){stopSwing(node);node.style.transform='rotate('+dragAngle+'deg)'}}
+  function releaseSway(angle=0,velocity=0){for(const node of rail.querySelectorAll('.rack-suspension901')){stopSwing(node);node.style.removeProperty('transform');if(anim()&&node.animate&&Math.abs(angle)+Math.abs(velocity)>1){const a=node.animate(rackSway901(angle,velocity),{duration:850,easing:'linear',fill:'none'});swinging.set(node,a);a.finished.catch(()=>{}).finally(()=>{if(swinging.get(node)===a)swinging.delete(node)})}}dragAngle=0}
+  function go(i,keyboard=false){const group=indices(),next=group[rackIndex864(i,group.length)];if(next===undefined||next===focus)return;const direction=Math.sign(next-focus);focus=next;draw(true);if(!gesture&&!touch&&dragAngle===0)releaseSway(direction*5,direction*18);if(keyboard)rail.querySelector('[data-focus864=true]')?.focus({preventScroll:true})}
   function selectCategory(value,prefer=focus){category=value;const group=indices();focus=group.includes(prefer)?prefer:group[0]??0;const select=q('[data-explore-select867]');if(select)select.value=String(categories.indexOf(category));put('[data-explore-count867]',group.length+' products');if(view==='rack'||view==='shop'){put('.rack-head864 h2',category);put('.rack-head864 small',view==='shop'?'FEATURED RACK':'THE RACK / DISCOVER')}draw();if(view==='lineup')renderLineup();}
   function step(delta,keyboard=false){go(Math.max(0,indices().indexOf(focus))+delta,keyboard)}
   function drawBundle(){
@@ -91,7 +98,7 @@ export function bindRack864(root,{photo=()=>'',open=()=>{},add=()=>{},money=n=>S
    view=catalogView867(next);rack.dataset.view865Active=view;
    for(const b of rack.querySelectorAll('[data-view865]'))b.setAttribute('aria-pressed',String(b.dataset.view865===view));
    q('[data-main865]').hidden=!['shop','rack'].includes(view);
-   q('[data-explore-category867]').hidden=view==='bundle';
+   const explore=q('[data-explore-category867]');if(explore)explore.hidden=view==='bundle';
    for(const panel of rack.querySelectorAll('[data-panel865]'))panel.hidden=panel.dataset.panel865!==view;
    if(shelves){shelves.hidden=view!=='shop';if(shelves.hidden)shelfObserver?.disconnect();else observeShelves()}
    if(['shop','rack','lineup'].includes(view))selectCategory(rows[focus].category);
@@ -118,19 +125,20 @@ export function bindRack864(root,{photo=()=>'',open=()=>{},add=()=>{},money=n=>S
   });
   range?.addEventListener('input',()=>go(Number(range.value)));
   zone.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','Home','End','PageUp','PageDown'].includes(e.key))return;e.preventDefault();go(e.key==='Home'?0:e.key==='End'?indices().length-1:indices().indexOf(focus)+({ArrowLeft:-1,ArrowRight:1,PageUp:-5,PageDown:5}[e.key]||0),true)});
-  zone.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'&&e.isPrimary&&e.button===0)gesture={id:e.pointerId,x:e.clientX,y:e.clientY,drag:false}},{passive:true});
-  zone.addEventListener('pointermove',e=>{if(!gesture||gesture.id!==e.pointerId)return;const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;if(!gesture.drag&&Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.35){gesture.drag=true;try{zone.setPointerCapture(e.pointerId)}catch{}rack.dataset.drag864='true'}if(gesture.drag){rail.style.setProperty('--drag864',Math.max(-90,Math.min(90,dx*.55))+'px');if(e.cancelable)e.preventDefault()}});
-  function end(e,cancel=false){const g=gesture;if(!g||g.id!==e.pointerId)return;gesture=null;delete rack.dataset.drag864;rail.style.removeProperty('--drag864');if(!cancel&&g.drag){blockedUntil=win.performance.now()+400;step(rackSwipe864(e.clientX-g.x,e.clientY-g.y,zone.clientWidth))}}
+  zone.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'&&e.isPrimary&&e.button===0)gesture={id:e.pointerId,x:e.clientX,y:e.clientY,drag:false,lastX:e.clientX,lastAt:win.performance.now(),velocity:0}},{passive:true});
+  zone.addEventListener('pointermove',e=>{if(!gesture||gesture.id!==e.pointerId)return;const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;if(!gesture.drag&&Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.35){gesture.drag=true;try{zone.setPointerCapture(e.pointerId)}catch{}rack.dataset.drag864='true'}if(gesture.drag){const now=win.performance.now();gesture.velocity=(e.clientX-gesture.lastX)/Math.max(12,now-gesture.lastAt);gesture.lastX=e.clientX;gesture.lastAt=now;rail.style.setProperty('--drag864',Math.max(-90,Math.min(90,dx*.55))+'px');dragSway(-dx,-gesture.velocity);if(e.cancelable)e.preventDefault()}});
+  function end(e,cancel=false){const g=gesture;if(!g||g.id!==e.pointerId)return;gesture=null;delete rack.dataset.drag864;rail.style.removeProperty('--drag864');if(!cancel&&g.drag){blockedUntil=win.performance.now()+400;step(rackSwipe864(e.clientX-g.x,e.clientY-g.y,zone.clientWidth))}releaseSway(cancel?0:dragAngle,cancel?0:-g.velocity*42)}
   zone.addEventListener('pointerup',e=>end(e));zone.addEventListener('pointercancel',e=>end(e,true));zone.addEventListener('lostpointercapture',e=>end(e,true));
   zone.addEventListener('wheel',e=>{if(Math.abs(e.deltaX)<12||Math.abs(e.deltaX)<Math.abs(e.deltaY))return;e.preventDefault();const t=win.performance.now();if(t-wheelAt<140)return;wheelAt=t;step(Math.sign(e.deltaX))},{passive:false});
   // Touch uses explicit horizontal intent on iOS; vertical gestures stay native.
   let touch=null;
-  zone.addEventListener('touchstart',e=>{touch=e.touches.length===1?{id:e.touches[0].identifier,x:e.touches[0].clientX,y:e.touches[0].clientY,drag:false}:null},{passive:true});
-  zone.addEventListener('touchmove',e=>{if(!touch||e.touches.length!==1){touch=null;delete rack.dataset.drag864;rail.style.removeProperty('--drag864');return}const t=e.touches[0];if(t.identifier!==touch.id)return;const dx=t.clientX-touch.x,dy=t.clientY-touch.y;if(!touch.drag&&Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)){touch=null;return}if(!touch.drag&&Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.35){touch.drag=true;rack.dataset.drag864='true'}if(touch.drag){if(e.cancelable)e.preventDefault();rail.style.setProperty('--drag864',Math.max(-100,Math.min(100,dx*.65))+'px')}},{passive:false});
-  zone.addEventListener('touchend',e=>{const g=touch;touch=null;delete rack.dataset.drag864;rail.style.removeProperty('--drag864');if(!g?.drag)return;const t=Array.from(e.changedTouches).find(p=>p.identifier===g.id);if(t){blockedUntil=win.performance.now()+400;step(rackSwipe864(t.clientX-g.x,t.clientY-g.y,zone.clientWidth));if(e.cancelable)e.preventDefault()}},{passive:false});
-  zone.addEventListener('touchcancel',()=>{touch=null;delete rack.dataset.drag864;rail.style.removeProperty('--drag864')},{passive:true});
+  zone.addEventListener('touchstart',e=>{touch=e.touches.length===1?{id:e.touches[0].identifier,x:e.touches[0].clientX,y:e.touches[0].clientY,drag:false,lastX:e.touches[0].clientX,lastAt:win.performance.now(),velocity:0}:null},{passive:true});
+  zone.addEventListener('touchmove',e=>{if(!touch||e.touches.length!==1){touch=null;delete rack.dataset.drag864;rail.style.removeProperty('--drag864');releaseSway();return}const t=e.touches[0];if(t.identifier!==touch.id)return;const dx=t.clientX-touch.x,dy=t.clientY-touch.y;if(!touch.drag&&Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)){touch=null;return}if(!touch.drag&&Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.35){touch.drag=true;rack.dataset.drag864='true'}if(touch.drag){if(e.cancelable)e.preventDefault();const now=win.performance.now();touch.velocity=(t.clientX-touch.lastX)/Math.max(12,now-touch.lastAt);touch.lastX=t.clientX;touch.lastAt=now;rail.style.setProperty('--drag864',Math.max(-100,Math.min(100,dx*.65))+'px');dragSway(-dx,-touch.velocity)}},{passive:false});
+  zone.addEventListener('touchend',e=>{const g=touch;touch=null;delete rack.dataset.drag864;rail.style.removeProperty('--drag864');if(!g?.drag){releaseSway();return}const t=Array.from(e.changedTouches).find(p=>p.identifier===g.id);if(t){blockedUntil=win.performance.now()+400;step(rackSwipe864(t.clientX-g.x,t.clientY-g.y,zone.clientWidth));if(e.cancelable)e.preventDefault()}releaseSway(dragAngle,-g.velocity*42)},{passive:false});
+  zone.addEventListener('touchcancel',()=>{touch=null;delete rack.dataset.drag864;rail.style.removeProperty('--drag864');releaseSway()},{passive:true});
+  const stopMotion=()=>{if(!anim())releaseSway()};const reduced=win.matchMedia('(prefers-reduced-motion: reduce)');reduced.addEventListener?.('change',stopMotion);doc.addEventListener('visibilitychange',stopMotion);
   // Disconnect lazy observers when a search/navigation replaces this rack.
-  if(win.MutationObserver){const cleanup=new win.MutationObserver(()=>{if(!rack.isConnected){shelfObserver?.disconnect();lineupObserver?.disconnect();cleanup.disconnect()}});cleanup.observe(doc.documentElement,{childList:true,subtree:true})}
+  if(win.MutationObserver){const cleanup=new win.MutationObserver(()=>{if(!rack.isConnected){shelfObserver?.disconnect();lineupObserver?.disconnect();reduced.removeEventListener?.('change',stopMotion);doc.removeEventListener('visibilitychange',stopMotion);for(const n of rail.querySelectorAll('.rack-suspension901'))stopSwing(n);cleanup.disconnect()}});cleanup.observe(doc.documentElement,{childList:true,subtree:true})}
   if(mode==='checkout')draw();else setView('shop');
  }
 }

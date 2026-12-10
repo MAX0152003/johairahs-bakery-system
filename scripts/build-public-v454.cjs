@@ -113,6 +113,7 @@ const assets=[
   "living-device-v891.mjs",
   "living-release-v900.mjs",
   "ui-living-v900.css",
+  "ui-physical-v901.css",
   "ui-living-v895.css",
   "ui-living-v890.css",
   "ui-living-v885.css",
