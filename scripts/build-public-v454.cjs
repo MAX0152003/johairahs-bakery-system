@@ -107,6 +107,7 @@ const assets=[
   "ui-living-v879.css",
   "ui-living-v880.css",
   "living-planning-v880.mjs",
+  "living-device-queue-v882.mjs",
   "rack-v864.mjs",
   "gcash-v103.css",
   "gcash-v103.js",
