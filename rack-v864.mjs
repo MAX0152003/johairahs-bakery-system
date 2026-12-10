@@ -32,7 +32,7 @@ export function bindRack864(root,{photo=()=>'',open=()=>{},add=()=>{},money=n=>S
    
   }
   function go(i,keyboard=false){const group=indices(),next=group[rackIndex864(i,group.length)];if(next===undefined||next===focus)return;focus=next;draw(true);if(keyboard)rail.querySelector('[data-focus864=true]')?.focus({preventScroll:true})}
-  function selectCategory(value,prefer=focus){category=value;const group=indices();focus=group.includes(prefer)?prefer:group[0]??0;const select=q('[data-explore-select867]');if(select)select.value=String(categories.indexOf(category));put('[data-explore-count867]',group.length+' products');draw();if(view==='lineup')renderLineup();}
+  function selectCategory(value,prefer=focus){category=value;const group=indices();focus=group.includes(prefer)?prefer:group[0]??0;const select=q('[data-explore-select867]');if(select)select.value=String(categories.indexOf(category));put('[data-explore-count867]',group.length+' products');if(view==='rack'){put('.rack-head864 h2',category);put('.rack-head864 small','THE RACK / DISCOVER')}draw();if(view==='lineup')renderLineup();}
   function step(delta,keyboard=false){go(Math.max(0,indices().indexOf(focus))+delta,keyboard)}
   function drawBundle(){
    const b=rackBundle864(rows,selected);put('[data-bundle-count864]',b.count+' / 3 selected');put('[data-bundle-total864]',money(b.cents/100));const addButton=q('[data-bundle-add865]');if(addButton)addButton.disabled=b.count>=3;put('[data-shop-selected865]',b.count+' / 3');for(const btn of rack.querySelectorAll('[data-add-choice865]'))btn.disabled=b.count>=3;
@@ -70,7 +70,7 @@ export function bindRack864(root,{photo=()=>'',open=()=>{},add=()=>{},money=n=>S
     if(win.IntersectionObserver){lineupObserver=new win.IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting){mount(e.target);lineupObserver.unobserve(e.target)}},{root:host,rootMargin:'0px 150px'});for(const node of host.querySelectorAll('[data-lineup-photo867]'))lineupObserver.observe(node)}
     else for(const node of host.querySelectorAll('[data-lineup-photo867]'))mount(node);
    }
-   const selectedCard=host.querySelector('[data-inspect-choice865="'+focus+'"]');if(selectedCard){host.scrollLeft=Math.max(0,selectedCard.offsetLeft-host.offsetLeft-(host.clientWidth-selectedCard.offsetWidth)/2)}
+   const selectedCard=host.querySelector('[data-inspect-choice865="'+focus+'"]');if(selectedCard){host.scrollLeft=Math.max(0,selectedCard.offsetLeft-(host.clientWidth-selectedCard.offsetWidth)/2)}
   }
   const lineup=q('[data-lineup-track867]');let mouseDrag=null,lineupBlocked=0;
   lineup?.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button===0)mouseDrag={id:e.pointerId,x:e.clientX,left:lineup.scrollLeft,drag:false}},{passive:true});
@@ -117,7 +117,7 @@ export function bindRack864(root,{photo=()=>'',open=()=>{},add=()=>{},money=n=>S
   let touch=null;
   zone.addEventListener('touchstart',e=>{touch=e.touches.length===1?{id:e.touches[0].identifier,x:e.touches[0].clientX,y:e.touches[0].clientY,drag:false}:null},{passive:true});
   zone.addEventListener('touchmove',e=>{if(!touch||e.touches.length!==1){touch=null;delete rack.dataset.drag864;rail.style.removeProperty('--drag864');return}const t=e.touches[0];if(t.identifier!==touch.id)return;const dx=t.clientX-touch.x,dy=t.clientY-touch.y;if(!touch.drag&&Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)){touch=null;return}if(!touch.drag&&Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.35){touch.drag=true;rack.dataset.drag864='true'}if(touch.drag){if(e.cancelable)e.preventDefault();rail.style.setProperty('--drag864',Math.max(-100,Math.min(100,dx*.65))+'px')}},{passive:false});
-  zone.addEventListener('touchend',e=>{const g=touch;touch=null;delete rack.dataset.drag864;rail.style.removeProperty('--drag864');if(!g?.drag)return;const t=[...e.changedTouches].find(p=>p.identifier===g.id);if(t){blockedUntil=win.performance.now()+400;step(rackSwipe864(t.clientX-g.x,t.clientY-g.y,zone.clientWidth));if(e.cancelable)e.preventDefault()}},{passive:false});
+  zone.addEventListener('touchend',e=>{const g=touch;touch=null;delete rack.dataset.drag864;rail.style.removeProperty('--drag864');if(!g?.drag)return;const t=Array.from(e.changedTouches).find(p=>p.identifier===g.id);if(t){blockedUntil=win.performance.now()+400;step(rackSwipe864(t.clientX-g.x,t.clientY-g.y,zone.clientWidth));if(e.cancelable)e.preventDefault()}},{passive:false});
   zone.addEventListener('touchcancel',()=>{touch=null;delete rack.dataset.drag864;rail.style.removeProperty('--drag864')},{passive:true});
   // Disconnect lazy observers when a search/navigation replaces this rack.
   if(win.MutationObserver){const cleanup=new win.MutationObserver(()=>{if(!rack.isConnected){shelfObserver?.disconnect();lineupObserver?.disconnect();cleanup.disconnect()}});cleanup.observe(doc.documentElement,{childList:true,subtree:true})}
