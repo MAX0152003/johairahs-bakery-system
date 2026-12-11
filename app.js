@@ -317,7 +317,7 @@ function cleanPhotoLocked(r){return Boolean(r?.pipeline===566&&r?.status==='read
 // V602: server-generated previews are tied to the exact approved source and revision.
 let backgroundPhotoRows602=new Map(),backgroundPhotoAccount602='',backgroundPhotoBusy602=false;
 function backgroundVisual602(p,url){
- if(!p||!url||photoKnownWrong981(p,url))return '';
+ if(!p||!url||photoKnownWrong981(p,url)||reportedLidLoss952(p,url)||p.image_url_locked||markedRepair(p,basePhotoUrl(url))?.locked||isImmutableCatalogAsset(url))return '';
  const r=backgroundPhotoRows602.get(p.id);
  if(!r||Number(r.pipeline_version||602)<983&&(p.image_url_locked||markedRepair(p,basePhotoUrl(url))?.asset))return '';
  if(Number(r.pipeline_version||602)>=983&&JSON.stringify(r.identity)!==JSON.stringify([p.name||'',p.pack_size||'',p.barcode||'',p.brand||'']))return '';
@@ -365,7 +365,7 @@ function photoReviewVisual981(p,url){
 const photoIdentityHolds983=[["f013c794-6d4a-4f7e-bd59-7ab4ec16a7a1","180ml","ANd9GcTeJTnBaOQ0XOcidfJXH51fEdAR9M94YblravTsQ2CeuA"],["4705ef35-4b8a-4ebc-9712-0186adf79006","195ml","ANd9GcQFM57_IFOUCMaJgJZCty-ekudChkUAuwHMoyBkKH4CLw"],["3afbfd93-01ec-425b-a9c4-be59a8ef8658","110ml","ANd9GcRfRI5dxtZ79RWIe9uGHxQOct-uPEFT0Yv7EcaCdkA94A"],["fde99841-4ac3-4296-afb2-5923f23f8f05","260g","ANd9GcQC8tG0x1P0mTugDwmZKkQcAqFThUIuB42ukf-d1WpQ1A"]];
 function photoKnownWrong981(p,url){const raw=basePhotoUrl(url);return photoIdentityHolds983.some(([id,pack,fingerprint])=>p?.id===id&&String(p.pack_size||'').toLowerCase().replace(/\s+/g,'')===pack&&raw===p.image_url&&raw.includes('q=tbn:'+fingerprint));}
 async function repairReportedPhoto981(p,url){
- if(photoReport981(p)!=='repair'||!url||!state.user?.id||photoReviewBusy981||backgroundVisual602(p,url))return;
+ if(photoReport981(p)!=='repair'||!url||!state.user?.id||photoReviewBusy981||p.image_url_locked||markedRepair(p,basePhotoUrl(url))?.locked||isImmutableCatalogAsset(url)||reportedLidLoss952(p,url)||backgroundVisual602(p,url))return;
  const key=photoReviewKey981(p,url);if(photoReview981.has(key)||(photoRetry981.get(key)||0)>Date.now())return;
  const uid=state.user.id,epoch=authRefreshVersion;
  const current=()=>state.user?.id===uid&&authRefreshVersion===epoch&&photoReviewKey981(productBy(p.id)||p,url)===key&&basePhotoUrl(selectedApprovedPhoto(productBy(p.id)||p).url)===basePhotoUrl(url);
@@ -395,7 +395,7 @@ async function repairReportedPhoto981(p,url){
   applyCatalogCutout(url,visual);
   // Refresh the same product in rack, details and comparison without rerendering the checkout.
   for(const img of document.querySelectorAll('img[data-qc-gate="1"][data-product-id]')){
-   if(img.dataset.productId!==p.id||img.dataset.cutoutSource!==url)continue;
+   if(img.dataset.productId!==p.id||img.dataset.cutoutSource!==url||strictCatalogVisual(productBy(p.id)||p,url,img.dataset.photoBackup,img.dataset.photoManual==='1')!==visual)continue;
    img.src=visual;img.classList.add('photo-cutout-applied');img.classList.remove('photo-crop-only');img.dataset.photoAlpha='transparent';
   }
  }catch{}finally{photoRetry981.set(key,Date.now()+300000);photoReviewBusy981=false;}
@@ -413,17 +413,25 @@ function strictCatalogVisual(p,url,backup='',manual=false){
  const failed=failedRestoredPhotosV568.get(p.id+'|'+url)||new Set();
  const pick=(...values)=>values.find(v=>v&&!failed.has(v))||'';
  if(photoKnownWrong981(p,url))return '';
- const server983=backgroundPhotoAccount602===state.user?.id&&Number(backgroundPhotoRows602.get(p.id)?.pipeline_version)>=983?pick(backgroundVisual602(p,url)):'';if(server983)return server983;
- const fresh981=photoReviewVisual981(p,url);if(fresh981)return pick(fresh981);
- if(photoReport981(p)==='repair'&&basePhotoUrl(url)===basePhotoUrl(p.image_url))return pick(backup,basePhotoUrl(url));
- // Keep the approved source and lock. Do not fall back to the known suspect cutout.
+ // A reported damaged cutout must never win merely because cloud QA passed.
  if(reportedLidLoss952(p,url))return pick(basePhotoUrl(url),backup,ownerPhotoBackupUrl(p));
- const marked=markedRepair(p,basePhotoUrl(url));const audited=photoJournal.get(url);if(audited?.edgeAuditVersion===601&&audited.edgeAuditStatus==='repaired'&&!p.image_url_locked&&!marked?.locked){const repaired=pick(qcReadyPreview(url));if(repaired)return repaired;}if(marked?.reviewed595)return pick(inspectedCatalogAsset(p,url),qcReadyPreview(url));
- if(backgroundPhotoAccount602===state.user?.id&&audited?.edgeAuditVersion!==601){const background=pick(backgroundVisual602(p,url));if(background)return background;}
- if(marked?.asset)return pick(inspectedCatalogAsset(p,url),backup,url);
- if(isImmutableCatalogAsset(url)&&p.image_url_locked)return pick(url,backup);
- if(manual||p.image_url_locked&&!legacyRepairMatch(p))return pick(qcReadyPreview(url),inspectedCatalogAsset(p,url),backup,url);
- return pick(qcReadyPreview(url),inspectedCatalogAsset(p,url),backup,url);
+ const marked=markedRepair(p,basePhotoUrl(url)),audited=photoJournal.get(url);
+ const curated=pick(inspectedCatalogAsset(p,url));
+ if(manual||p.image_url_locked||marked?.locked||isImmutableCatalogAsset(url)){
+  return pick(curated,basePhotoUrl(url),backup,ownerPhotoBackupUrl(p));
+ }
+ const fresh981=pick(photoReviewVisual981(p,url));if(fresh981)return fresh981;
+ const reported=photoReport981(p)==='repair'&&basePhotoUrl(url)===basePhotoUrl(p.image_url);
+ if(!reported){
+  const clean=pick(qcReadyPreview(url));if(clean)return clean;
+  if(curated)return curated;
+ }
+ // A cloud derivative is a fallback, not a replacement for a protected or locally verified image.
+ if(backgroundPhotoAccount602===state.user?.id&&audited?.edgeAuditVersion!==601){
+  const background=pick(backgroundVisual602(p,url));if(background)return background;
+ }
+ if(reported)return pick(backup,basePhotoUrl(url));
+ return pick(curated,backup,url);
 }
 function catalogVerifiedForDisplay(p,url,manual=false){
  if(reportedLidLoss952(p,url))return false;

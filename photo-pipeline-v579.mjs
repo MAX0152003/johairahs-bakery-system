@@ -57,6 +57,8 @@ async function pipeline(original,product,current,{manual=false,stage=()=>{},iden
  const {p,w,h}=await pixels(original,420),analysis=analyzePixels(p,w,h),context={...packagingContext(product),...contextOverride};context.pale||=analysis.pale;context.solid&&=!/transparent|glass|water|fur/i.test(product.name||'');
  const quality=async b=>Boolean(current()&&b&&b.size<=3800000&&await validCutoutBlob(b)&&await photoBlobAlphaKind(b)==='transparent'&&!(await inspectCatalogCandidate(b,{allowGrouped:context.grouped})).length&&(await compareCatalogCutout(original,b,context)).ok);
  if(original.type==='image/png'&&await quality(original))return {blob:original,transparent:true,reason:'clean-original-locked',analysis,attempts:[]};
+ // A pre-cut source can contain translucent material or damage that no engine can reconstruct. Preserve its bytes instead of compounding the cut.
+ if(analysis.transparent)return {blob:original,transparent:false,reason:'existing-alpha-retained-needs-review',analysis,attempts:[]};
  if(!current())return {blob:original,transparent:false,reason:'cancelled',analysis};
  let accepted=null;
  const accept=async (b,finalized=false)=>{if(!current()||!b)return false;
