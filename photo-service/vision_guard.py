@@ -49,7 +49,7 @@ def source_guard(src,alpha):
 
 def alpha_crop_bounds(alpha,pad=.075):
     a=validated_mask(alpha,np.shape(alpha))
-    yy,xx=np.where(a>=1/255)
+    yy,xx=np.where(np.rint(a*255)>0)
     if not len(xx):raise ValueError("empty-mask")
     l,r,t,b=int(xx.min()),int(xx.max())+1,int(yy.min()),int(yy.max())+1
     m=max(3,int(np.ceil(max(r-l,b-t)*pad)))

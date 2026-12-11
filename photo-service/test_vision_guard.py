@@ -23,7 +23,7 @@ class VisionGuard(unittest.TestCase):
         self.assertEqual(len(ranked_candidates(self.src,{"one":a,"two":b})),2)
         self.assertEqual(len(ranked_candidates(self.src,{"one":a})),1)
     def test_crop_retains_fractional_alpha(self):
-        a=self.a.copy();a[18,50]=.02
+        a=self.a.copy();a[18,50]=.003
         self.assertEqual(alpha_crop_bounds(a),(25,18,75,80,5))
     def test_invalid_mask(self):
         a=self.a.copy();a[0,0]=np.nan
