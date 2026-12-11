@@ -144,6 +144,27 @@ export function sourceCutoutQA(src,sw,sh,dst,dw,dh,context={},subject=null){
  }
  if(strong<35||lost/strong>.035||changed/strong>.10)return fail('missing-or-faded-package-print');
  if(pale>=15&&paleLost/pale>.045)return fail('white-package-erased');
+ // Existing alpha is direct source evidence, including pale lids outside the
+ // colored print bounds and translucent packaging. Never re-segment it away.
+ let originalClear=0,originalVisible=0;
+ for(let i=3;i<src.length;i+=4){if(src[i]<=16)originalClear++;if(src[i]>=64)originalVisible++;}
+ if(originalClear>=sw*sh*.05&&originalVisible>=50){
+  let supported=0,missing=0;
+  const alphaStep=Math.max(1,Math.floor(Math.min(sw,sh)/180));
+  for(let y=1;y<sh-1;y+=alphaStep)for(let x=1;x<sw-1;x+=alphaStep){
+   const i=(y*sw+x)*4,a=src[i+3];
+   if(a<64||[i-4,i+4,i-sw*4,i+sw*4].some(k=>src[k+3]<64))continue;
+   supported++;
+   const dx=Math.round(db.l+(x-sb.l+.5)*sx-.5),dy=Math.round(db.t+(y-sb.t+.5)*sy-.5);
+   let match=false;
+   for(let yy=Math.max(0,dy-1);yy<=Math.min(dh-1,dy+1)&&!match;yy++)for(let xx=Math.max(0,dx-1);xx<=Math.min(dw-1,dx+1);xx++){
+    const j=(yy*dw+xx)*4;
+    if(dst[j+3]>=Math.max(48,a-45)&&Math.max(Math.abs(src[i]-dst[j]),Math.abs(src[i+1]-dst[j+1]),Math.abs(src[i+2]-dst[j+2]))<=42){match=true;break;}
+   }
+   if(!match)missing++;
+  }
+  if(supported>=35&&missing>Math.max(3,supported*.015))return fail('existing-alpha-product-detail-removed');
+ }
  // Independent low-contrast silhouette check. Colored print alone cannot certify a white lid.
  if(white){
   let paleCount=0,paleMissing=0;
@@ -162,6 +183,11 @@ export function sourceCutoutQA(src,sw,sh,dst,dw,dh,context={},subject=null){
   if(xx>=sb.l-tolerance&&xx<=sb.r+tolerance&&yy>=sb.t-tolerance&&yy<=sb.b+tolerance){for(let y2=Math.max(sb.t,yy-tolerance);y2<=Math.min(sb.b,yy+tolerance);y2++){if(rowR[y2]>=0&&xx>=rowL[y2]-tolerance&&xx<=rowR[y2]+tolerance){supported=true;break;}}}
   if(white){
    supported=false;for(let y2=Math.max(0,yy-tolerance);y2<=Math.min(sh-1,yy+tolerance)&&!supported;y2++)for(let x2=Math.max(0,xx-tolerance);x2<=Math.min(sw-1,xx+tolerance);x2++)if(white.mask[y2*sw+x2]){supported=true;break;}
+  }
+  // Existing alpha is stronger than a color-derived bounding box: a pale lid
+  // can extend well outside the printed area without being background.
+  if(originalClear>=sw*sh*.05&&originalVisible>=50){
+   supported=false;for(let y2=Math.max(0,yy-tolerance);y2<=Math.min(sh-1,yy+tolerance)&&!supported;y2++)for(let x2=Math.max(0,xx-tolerance);x2<=Math.min(sw-1,xx+tolerance);x2++)if(src[(y2*sw+x2)*4+3]>=32){supported=true;break;}
   }
   if(!supported)residue++;
  }
