@@ -487,3 +487,12 @@
 @media(max-width:380px){.luxe-map980{grid-template-columns:1fr}}
 @media(min-width:720px){.luxe-map980{grid-template-columns:repeat(3,minmax(0,1fr))}.luxe-room980:first-child{grid-column:span 2}}
 @media(prefers-reduced-motion:reduce){.luxe-margin980 span,:root[data-j450-theme][data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980 .luxe-work980 .minimal-categories925 button{transition:none!important;transform:none!important}}
+
+/* Linked comparison zoom: only explicit user zoom enlarges the photo, not the approved asset. */
+.luxe-compare-tools980{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 0;color:var(--rb-ink)}
+.luxe-compare-tools980 label{display:flex;align-items:center;gap:10px;flex:1;min-width:0;font-size:.82rem}
+.luxe-compare-tools980 input{flex:1;min-width:70px;max-width:220px;accent-color:var(--rb-accent)}
+.luxe-compare-tools980 output{font-size:.8rem;color:var(--rb-muted);font-variant-numeric:tabular-nums}
+:root[data-j450-theme][data-j450-theme] body #app .showroom911.studio910.atelier902 .compare-stage904 .compare-photo904{overflow:hidden!important}
+:root[data-j450-theme][data-j450-theme] body #app .showroom911.studio910.atelier902 .compare-stage904 .compare-photo904 img{object-fit:contain!important;transform:scale(var(--luxe-zoom980,1))!important;transform-origin:center center!important}
+.luxe-price-delta980{display:block;color:var(--rb-muted);font-size:.72rem;line-height:1.25;margin:4px 0;overflow-wrap:anywhere}
