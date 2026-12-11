@@ -8,7 +8,7 @@ import {createTabQueue875} from './living-queue-v875.mjs?v=87500';
 import {createDeviceQueue882,queueKey882} from './living-device-queue-v882.mjs?v=88200';
 import {bundlePairs873,discountPreview873,receiptComposition873,paymentComparison873,commandAnswer873} from './living-insights-v873.mjs?v=87300';
 import {pricePreview871,dailyPreview871,manilaDay871,cashPreview871,createCartQueue871,mobilePhotoFlight871,createRush872,replay872} from './living-v871.mjs?v=87200';
-import {mountStations870,disposeStations870} from './stations-v870.mjs?v=95100';
+import {mountStations870,disposeStations870} from './stations-v870.mjs?v=95200';
 import {shortcutIntent630,resolveShortcut630,installDeviceEvents630,deviceSettings630,bindInstall630,bindPush630,setNativeBadge630,unsubscribeNative630,recordTiming630,timingText630,clearTiming630} from './native-device-v630.mjs?v=63000';
 import {createTabMemory,bindNativePullRefresh,bindNativePreviewDismiss,installNativeKeyboard,nativeHaptic,createNativeDrafts,updatedReceived623,readyPhotoRows623,idleWarm623} from './native-experience-v610.mjs?v=65000';
 import {markedRepair,markedRevision,photoMismatch600} from './owner-photo-review-v585.mjs?v=60000';
@@ -17,7 +17,7 @@ import {packagingContext} from './catalog-subject-v574.mjs?v=57400';
 import {restoreCloudPreview,saveCloudPreview} from './photo-cloud-backup.mjs';
 import {photoDB,photoKey,photoLocalUrl,localPhotoRouteAvailable,repairDue,failedPhotoRecord,catalogSignature,canPatchCatalogProduct,readLocalPreview} from './photo-lifecycle.mjs?v=57500';
 import {computeFinancials,financialCostCoverage,catalogEvidenceAlerts,localReadiness,probeRetailHost} from './retail-evidence-v450.mjs?v=52200';
-import {installPremiumAppearance,bindPremiumAppearance,themeControls,dailyBrief,recentPages,rememberPage,openCommandCenter,detectPhotoBarcodes,exactMultiMatches,configureCameraFocus,resourceProfile,canResumeSync,priceAtMargin} from './premium-workspace-v450.mjs?v=95100';
+import {installPremiumAppearance,bindPremiumAppearance,themeControls,dailyBrief,recentPages,rememberPage,openCommandCenter,detectPhotoBarcodes,exactMultiMatches,configureCameraFocus,resourceProfile,canResumeSync,priceAtMargin} from './premium-workspace-v450.mjs?v=95200';
 import {adjacentProduct,bindSwipe,bindEdgeNavigation,bindPhotoZoom,bindRetailValidation,bindProductTouchCalloutGuard,bindSearchClear650} from './retail-interactions-v410.mjs?v=87800';
 import {stockSummary,receiptSummary,supplierSummary,bindOperationsWorkspace} from './operations-workspace-v382.mjs';
 import {trimVisualCache,canWarmMedia} from './catalog-runtime-v370.mjs?v=59800';
@@ -44,13 +44,13 @@ import {mountLiveAICheck,liveAICheckMarkup} from './live-ai-check-v260.mjs?v=506
 import {deviceCheckMarkup,mountDeviceCheck} from './device-check-v260.mjs?v=375';
 import {displayPreferenceMarkup,bindDisplayPreference,applyDisplayPreference} from './ui-preferences-v280.mjs';
 applyDisplayPreference();
-import {bindRack864} from './rack-v864.mjs?v=95100';
+import {bindRack864} from './rack-v864.mjs?v=95200';
 import {scenePlan840,mountScenes840,disposeScenes840,bindShelves840,chapter850,playOpening850,arcPose853,chooseArc853,bindTheater853,bindStore860,storeWindow860,cartFlight860} from './scenes-v840.mjs?v=86700';
 import {bindSwipeShowcase810} from './swipe-showcase-v810.mjs?v=81002';
 import {bindCinematicCatalog800,mountCinematic800,disposeCinematic800,pulse800} from './cinematic-v800.mjs?v=81000';
 import {workspaceTone780,mountWorkspace780,disposeWorkspace780,enterWorkspace780,animateAuth780} from './interactive-v780.mjs?v=90100';
 import {immersiveTone750,immersiveSlides750,bindImmersive750} from './immersive-v750.mjs?v=85200';
-import {initAppearance,appearanceMarkup,bindAppearance,enterPage,animateProductDetail,createScrollMemory,navigateWithMotion,returnToPageTop,motionAllowed,nativePressFeedback,installVisualFeedback,focusWithinDialog,bindReleaseUpdate,currentAppVersion,installGalleryMotion,observeGalleryMotion,bindSpatialDock,bindPhotoSwipe,animateSpatialEntry,primeNearbyPhotos,installGenerationMotion,animateOverview} from './ui-motion-v310.mjs?v=95100';
+import {initAppearance,appearanceMarkup,bindAppearance,enterPage,animateProductDetail,createScrollMemory,navigateWithMotion,returnToPageTop,motionAllowed,nativePressFeedback,installVisualFeedback,focusWithinDialog,bindReleaseUpdate,currentAppVersion,installGalleryMotion,observeGalleryMotion,bindSpatialDock,bindPhotoSwipe,animateSpatialEntry,primeNearbyPhotos,installGenerationMotion,animateOverview} from './ui-motion-v310.mjs?v=95200';
 import {parseCatalogIntent,matchesPrice,unitMargin,recordedSalesDays,horizontalGesture} from './spatial-core-v360.mjs?v=360';
 initAppearance();installPremiumAppearance();installVisualFeedback();installGalleryMotion();installGenerationMotion();
 import {reconciliationPairs,possibleExisting,selectMergeOrder,knownPackBarcode,barcodePackConflict} from './catalog-reconcile-v260.mjs';
@@ -65,7 +65,7 @@ import {imageHealth,validCutoutBlob,railProducts,bindCatalogRails,clearRailPosit
 import {catalogSearchScore,stockInsights} from './business-intelligence-v168.mjs';
 import {gcashOverviewMarkup,mountGCashOverview} from './gcash-overview-v106.mjs?v=150';
 import {workspaceFor,pagesFor,homeFor,operationCounts} from './workspace-v104.mjs?v=105';
-import {gcashPage,mountGCash,captureUnverifiedDraft,restoreUnverifiedDraft} from './gcash-v103.js?v=95100';
+import {gcashPage,mountGCash,captureUnverifiedDraft,restoreUnverifiedDraft} from './gcash-v103.js?v=95200';
 import {checkReceiptSize,receiptImage,receiptReader,supplierDraftId,enhancedReceiptText,warmReceiptReader,captureReceipt} from './receipt-media-v126.mjs?v=283';
 import {primeReceiptOCR,setReceiptScope} from './ocr-pool-v283.mjs';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.90.1';
@@ -293,7 +293,12 @@ const failedRestoredPhotosV568=new Map();
 const inspectedCutoutsV576=new Map([["606d2e22-2d08-4d45-bb9b-50d6c1e0d366","lampein.*small"],["94dc2d4b-1434-4eca-b707-4a1316b817fb","perla.*white"],["370fb33c-cebb-424a-8453-220df11e570d","(?:silver swan|ss).*soy sauce"],["e482d9fa-38e7-4c1f-b7ba-4c37d722a00c","lady.s choice.*sandwich spread"],["9d07034e-6c8c-4af4-bec6-439d325adf86","master chef.*condens"],["db93a272-5ce8-4f69-9835-85b847d60878","(?:lucky me|lm).*chicken"],["db09e717-27f6-4e8f-817e-a3a0ddb90b8b","(?:lucky me|lm).*sweet.*spicy"],["34ffddec-1829-4dcf-856e-a31b08115271","great taste.*white crema"],["a870775e-7b9c-485d-a936-a924eb403d87","cerelac.*rice.*soya"],["d54da44f-630d-4c0a-b008-a0d7fb9f8b01","great taste.*choco"]]),inspectedStaticV576=new Map([["1e8a7920-984e-4411-a229-9e23d283c454","goodnom.*gata"]]);
 function revisedPhotoUrl(url,p){const raw=basePhotoUrl(url);const rev=markedRevision(p,raw);return rev?raw.split('#')[0]+'#jhb-photo-rev='+rev:originalRevisedPhotoUrl(url,p);}
 function markedForUrl(url){const p=catalogProductForSource(url);return markedRepair(p,basePhotoUrl(url));}
+// V952: owner-reported lid loss on this exact source/revision. Never serve the suspect alpha asset.
+function reportedLidLoss952(p,url){
+ return Boolean(p&&p.active!==false&&!p.merged_into&&p.id==='a6bcf91a-8980-4ef4-b3a1-02cd5d019dac'&&p.photo_revision==='b71c283f-ec8c-4866-9207-36912acdeacd'&&p.image_url==='https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQVs_D31puk-YELqDNIduqJODWrjuhEySMbWWQK1vRY_w&s=10'&&basePhotoUrl(url)===p.image_url);
+}
 function inspectedCatalogAsset(p,url){
+ if(reportedLidLoss952(p,url))return '';
  const marked=markedRepair(p,basePhotoUrl(url));
  if(marked){if(!marked.asset)return '';const visual=location.origin+'/'+(marked.assetDir||'catalog-owner-repair-v580')+'/'+marked.asset;catalogPreviewKinds.set(visual,'transparent');return visual;}
  if(!p||!url||p.photo_revision||p.image_url_locked&&!legacyRepairMatch(p)||basePhotoUrl(url)!==p.image_url)return '';
@@ -333,6 +338,8 @@ function strictCatalogVisual(p,url,backup='',manual=false){
  if(!p||!url)return '';
  const failed=failedRestoredPhotosV568.get(p.id+'|'+url)||new Set();
  const pick=(...values)=>values.find(v=>v&&!failed.has(v))||'';
+ // Keep the approved source and lock. Do not fall back to the known suspect cutout.
+ if(reportedLidLoss952(p,url))return pick(basePhotoUrl(url),backup,ownerPhotoBackupUrl(p));
  const marked=markedRepair(p,basePhotoUrl(url));const audited=photoJournal.get(url);if(audited?.edgeAuditVersion===601&&audited.edgeAuditStatus==='repaired'&&!p.image_url_locked&&!marked?.locked){const repaired=pick(qcReadyPreview(url));if(repaired)return repaired;}if(marked?.reviewed595)return pick(inspectedCatalogAsset(p,url),qcReadyPreview(url));
  if(backgroundPhotoAccount602===state.user?.id&&audited?.edgeAuditVersion!==601){const background=pick(backgroundVisual602(p,url));if(background)return background;}
  if(marked?.asset)return pick(inspectedCatalogAsset(p,url),backup,url);
@@ -341,6 +348,7 @@ function strictCatalogVisual(p,url,backup='',manual=false){
  return pick(qcReadyPreview(url),inspectedCatalogAsset(p,url),backup,url);
 }
 function catalogVerifiedForDisplay(p,url,manual=false){
+ if(reportedLidLoss952(p,url))return false;
  return Boolean(url&&(manual||p.image_url_locked&&!legacyRepairMatch(p)||qcReadyPreview(url)||publishedRepair(p,url)||backgroundPhotoAccount602===state.user?.id&&backgroundVisual602(p,url)));
 }
 function strictCatalogMarkup(p,url,backup,size,manual=false){
@@ -359,7 +367,7 @@ const screenshotRepairV563=/lampein.*(?:small|large)|cerelac.*rice|rebisco.*plai
 function catalogRepairPriority(url){if(markedForUrl(url)?.status==='retry')return true;return !catalogSourceLocked(url)&&state.products.some(p=>p.active!==false&&!p.merged_into&&revisedPhotoUrl(p.image_url,p)===url&&(/lady.s choice.*sandwich spread|great taste.*white|master chef.*condens|goodnom|crispy coating|\blm\b.*(?:chicken|labuyo|sweet)|lucky me.*(?:chicken|labuyo|sweet)|coffee mate/i.test(p.name||'')||ownerRepairIdsV563.has(p.id)||screenshotRepairV563.test(p.name||'')));}
 function catalogSourceLocked(url){return isImmutableCatalogAsset(url);} // Photo locks protect the source URL, not a reversible alpha display preview.
 function qcCurrent(url){return photoJournal.get(url)?.pipeline===566;}
-function qcNeedsReview(url){if(photoMismatch600(catalogProductForSource(url),basePhotoUrl(url))||markedForUrl(url)?.status==='source-mismatch')return false;const r=photoJournal.get(url);if(catalogSourceLocked(url)||publishedRepair(catalogProductForSource(url),url))return false;if(qcVerifiedRecord(r)||inspectedCatalogAsset(catalogProductForSource(url),url))return false;return r?.repairVersion!==597||r.status==='pending'||(r.nextAttempt!=null&&r.nextAttempt<=Date.now()&&(r.attempts||0)<3);}
+function qcNeedsReview(url){if(reportedLidLoss952(catalogProductForSource(url),url))return false;if(photoMismatch600(catalogProductForSource(url),basePhotoUrl(url))||markedForUrl(url)?.status==='source-mismatch')return false;const r=photoJournal.get(url);if(catalogSourceLocked(url)||publishedRepair(catalogProductForSource(url),url))return false;if(qcVerifiedRecord(r)||inspectedCatalogAsset(catalogProductForSource(url),url))return false;return r?.repairVersion!==597||r.status==='pending'||(r.nextAttempt!=null&&r.nextAttempt<=Date.now()&&(r.attempts||0)<3);}
 function repairDeferred(status){return ['quota_exhausted','local_quota_exhausted','provider_cooldown','credential_or_access_error','model_unavailable','not_configured','free_provider_not_configured','provider_unavailable','provider_error','unavailable'].includes(status);}
 function repairRetryAt(status,now=Date.now()){return now+(['quota_exhausted','local_quota_exhausted'].includes(status)?86400000:status==='provider_cooldown'?900000:status==='local-only'?86400000:3600000);}
 async function repairFingerprint(blob,label){try{const hash=await crypto.subtle.digest('SHA-256',await blob.arrayBuffer());return [...new Uint8Array(hash)].map(x=>x.toString(16).padStart(2,'0')).join('')+'|'+label;}catch{return '';}}
@@ -414,6 +422,7 @@ function pumpCatalogCutouts(){
  }
 }
 function queueCatalogCutout(url){
+ if(reportedLidLoss952(catalogProductForSource(url),url))return;
  if(catalogSourceLocked(url)||publishedRepair(catalogProductForSource(url),url))return;
  if(!/^https:\/\/[^\s]+$/i.test(url)||requiresOriginalPhoto(basePhotoUrl(url)))return;
  if(usableCatalogPreview(url)&&!qcNeedsReview(url)){

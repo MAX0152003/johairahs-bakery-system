@@ -1,5 +1,5 @@
-const APP_BUILD='951';
-const CACHE='johairahs-shell-v951-signature';
+const APP_BUILD='952';
+const CACHE='johairahs-shell-v952-integrity';
 const PRODUCT_CUTOUTS='johairahs-verified-product-cutouts-v575';
 const SCRIPTS='johairahs-scripts-v81';
 const PRODUCT_PHOTOS='johairahs-product-images-v81';
@@ -68,7 +68,7 @@ self.addEventListener('message',event=>{
 });
 
 const STATIC=[
- '/app.js?v=95100','/retail-bundle-v410.css?v=95100','/rack-v864.mjs?v=95100','/stations-v870.mjs?v=95100','/premium-workspace-v450.mjs?v=95100','/ui-motion-v310.mjs?v=95100','/ui-showroom-v911.css?v=95100','/ui-rebirth-v950.css?v=95100',
+ '/app.js?v=95200','/retail-bundle-v410.css?v=95200','/rack-v864.mjs?v=95200','/stations-v870.mjs?v=95200','/premium-workspace-v450.mjs?v=95200','/ui-motion-v310.mjs?v=95200','/ui-showroom-v911.css?v=95200','/ui-rebirth-v950.css?v=95200',
  '/app.js?v=91100','/retail-bundle-v410.css?v=91100','/rack-v864.mjs?v=91100','/stations-v870.mjs?v=91100','/ui-showroom-v911.css?v=91101',
  '/app.js?v=91000','/retail-bundle-v410.css?v=91000','/rack-v864.mjs?v=91000','/stations-v870.mjs?v=91000','/ui-studio-v910.css?v=91000',
  '/app.js?v=90200','/retail-bundle-v410.css?v=90200','/rack-v864.mjs?v=90200','/stations-v870.mjs?v=90200','/staff-estimate-approval.js?v=90200','/ui-atelier-v902.css?v=90200',
@@ -83,7 +83,7 @@ const STATIC=[
  '/app.js?v=87900','/retail-bundle-v410.css?v=87900','/ui-living-v879.css?v=87900',
  '/app.js?v=87800','/retail-bundle-v410.css?v=87800','/retail-interactions-v410.mjs?v=87800','/ui-living-v878.css?v=87800',
  '/app.js?v=87700','/retail-bundle-v410.css?v=87700','/living-cashier-v877.mjs?v=87700','/ui-living-v877.css?v=87700',
- '/app.js?v=87600','/retail-bundle-v410.css?v=87600','/gcash-v103.js?v=87600','/gcash-v103.js?v=95100','/living-terminal-v876.mjs?v=87600','/ui-living-v876.css?v=87600',
+ '/app.js?v=87600','/retail-bundle-v410.css?v=87600','/gcash-v103.js?v=87600','/gcash-v103.js?v=95200','/living-terminal-v876.mjs?v=87600','/ui-living-v876.css?v=87600',
  '/app.js?v=87500','/retail-bundle-v410.css?v=87500','/living-queue-v875.mjs?v=87500','/ui-living-v875.css?v=87500',
  '/app.js?v=87400','/retail-bundle-v410.css?v=87400','/rack-v864.mjs?v=87400','/ui-living-v874.css?v=87400',
  '/app.js?v=87300','/retail-bundle-v410.css?v=87300','/living-insights-v873.mjs?v=87300','/ui-living-v873.css?v=87300',
