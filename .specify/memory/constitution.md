@@ -1,0 +1,20 @@
+# Johairah’s Bakery & Mini Store — Development Constitution
+Version 1.0.0 | Ratified 2026-12-12 | Source: owner instructions and existing project evidence
+
+## I. Intent before implementation (NON-NEGOTIABLE)
+Read AGENTS.md, this constitution, design-contract.md, feedback-ledger.md, the active feature spec, and the relevant actual implementation before any nontrivial change. Translate qualitative requests into observable outcomes. If a screenshot is supplied, identify the module, layout, state, exact visible problem and neighboring behaviors. A style change must not silently substitute for a requested workflow change. Preserve confirmed decisions; resolve conflicts using the latest explicit owner instruction. Distinguish owner requirements, engineering assumptions, and unresolved issues. When an ambiguity is genuinely consequential, show a concise preview or ask one focused question; otherwise state assumptions and implement. Do not repeatedly ask already answered questions.
+
+## II. Living Store design
+The catalog is the visual benchmark: a cohesive, premium retail experience, not an ordinary dashboard with a new color palette. Each module has a physical-world metaphor that supports its real task, with progressive disclosure, shared tokens, deliberate typography, contained merchandise and minimal redundant panels. Distinct mobile and Windows layouts are required. Light, Dark and Auto remain legible. Motion must communicate state, not impede work; honor reduced motion. Fixed rack geometry, enlarged central product, smaller neighbors, native-feeling swipe, and category backdrops must remain. Use existing product photography, not invented packaging or fake data. Avoid unnecessary buttons and duplicate workflows.
+
+## III. Business integrity (NON-NEGOTIABLE)
+Maintain Owner and Staff authorization at UI and backend boundaries. Only owner-approved prices are final. Preserve receipts, transactions, stock and offline drafts. Never fabricate stock or GCash validation. Preserve barcode identities and separate genuinely different variants; merge confirmed duplicates reversibly, with references and approved photos preserved. Existing GCash duplicate-claim and receipt-posting protections remain. New business features stay preview-only unless explicitly authorized. Database modifications need scoped preconditions, transaction or rollback strategy, and verification.
+
+## IV. Photo integrity and free-first operation
+Use verified product identity, preserve original approved source and lock, maintain separate safe derivatives. Never remove printed packaging content, white components, transparent containers or lids. Reject damaged cutouts, inaccurate variants and unsourced replacements; review unresolved cases. Maintain persistent server repair, offline caches and bounded retry behavior. Free-tier and permissively licensed components only unless owner explicitly changes policy. Never expose secrets or customer data.
+
+## V. Evidence-based release (NON-NEGOTIABLE)
+Inspect current production and branch baseline. For substantial changes maintain spec, plan, tasks, and acceptance evidence. Run existing build/regressions and relevant new tests, without disabling checks to force deployment. Validate mobile 360–440 px, tablet, desktop and both themes; include long names, missing/opaque/transparent photos, keyboard and touch where applicable. Compare real screenshots when accessible; fixture tests are not real-device or authenticated QA. Record exact commit, release, deployment state and unmet acceptance criteria. A queued repair is not a repaired photo; pushed code is not a live release. Do not claim completion until relevant evidence exists.
+
+## Governance
+Owner decisions override inferred preferences, except security and data-integrity safeguards. Update the feedback ledger after meaningful corrections and the relevant spec before implementing. Amend this constitution explicitly with date, rationale and affected tests. Read existing architecture and release docs rather than retroactively inventing behavior. No external tool can guarantee the owner's subjective visual approval; record it separately.

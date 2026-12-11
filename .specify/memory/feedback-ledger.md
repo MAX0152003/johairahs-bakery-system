@@ -1,0 +1,14 @@
+# Owner feedback ledger
+Use this as durable context. Entries below summarize established project conversation requirements, not verified implementation. Newer explicit instructions take priority. Append new feedback with date, module, requested behavior, evidence and status; do not mark accepted without owner confirmation.
+
+| ID | Owner feedback | Required consequence | Status |
+|---|---|---|---|
+| F001 | New design must cover all modules, sidebar and dock; not only catalog | Shared design language with module-specific composition | Ongoing |
+| F002 | Featured rack shrinks/enlarges when swiping | Outer geometry constant; only merchandise scales, center larger | V984 implementation reported; owner visual acceptance unrecorded |
+| F003 | Baby Care and other category backgrounds disappeared | Restore category-specific scenes in both themes | V984 implementation reported; visual acceptance unrecorded |
+| F004 | Cashier images overlap labels and each other | Bounded image stages, stable tile text/price/action | V982 implementation reported |
+| F005 | Unfinished cutouts, white backgrounds and rough fringes | Repair from original; verify packaging/variant, save safe derivative, preserve locks | Cloud queue implemented; full results unresolved |
+| F006 | Duplicate Nutella listings | Keep approved record/photo/price and transfer verified barcode | Specific merge reported verified; general prevention ongoing |
+| F007 | Supplier/receiving statistics and pink stockroom blocks are ugly; V985 still insufficient | Replace dashboard composition; fewer panels; workflow-first receiving, supplier and stockroom | V986 candidate; owner acceptance unrecorded |
+| F008 | User wants innovative 2027 design, not ordinary dashboard | Demonstrate meaningful composition/interaction changes against real reference, not just recoloring | Ongoing |
+| F009 | Integrate Spec Kit to understand instructions consistently | Persistent spec, decisions, feedback and acceptance tracking | This adoption |
