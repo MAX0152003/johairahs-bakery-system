@@ -1,0 +1,11 @@
+# Proposed tasks
+- [ ] Owner reviews visual direction and approves implementation.
+- [ ] Baseline source, actual production and latest screenshot evidence captured.
+- [ ] Shared design tokens, shell, motion and responsive layouts tested.
+- [ ] Catalog, detail, bundles and lookup verified against acceptance criteria.
+- [ ] Checkout and GCash regression verified.
+- [ ] Inventory, discoveries and pricing regression verified.
+- [ ] Receiving, suppliers and comparison regression verified.
+- [ ] Admin, owner dashboard, smart, sales and journal verified.
+- [ ] Team, account, login, offline and shared states verified.
+- [ ] Full build, screenshot comparison, accessibility, real-device/authenticated gaps recorded; owner visual acceptance and production release verified separately.
