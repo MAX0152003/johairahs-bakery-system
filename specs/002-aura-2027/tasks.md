@@ -2,10 +2,10 @@
 - [x] Owner reviews visual direction and approves implementation.
 - [ ] Baseline source, actual production and latest screenshot evidence captured.
 - [x] V987–V988 shared tokens and shell: full existing suite and 36 role/theme/viewport checks passed on Ready preview.
-- [ ] V989–V990 gallery, source-aware photo transition, scan-first styling and basket refinement implemented on candidate; focused and full regression results pending.
-- [ ] Checkout and GCash regression verified.
-- [ ] Inventory, discoveries and pricing regression verified.
-- [ ] Receiving, suppliers and comparison regression verified.
+- [x] V989–V990 gallery, source-aware photo transition, scan-first styling and basket refinement: full preview and production builds passed.
+- [x] Checkout and GCash renderer regression verified in V996 preview.
+- [ ] Inventory category/status intersection passed in V996 preview; review/pricing renderer convergence in final candidate.
+- [ ] V996 recorded cost comparison renderer passed; receipt and supplier renderer tests added in final candidate.
 - [ ] Admin, owner dashboard, smart, sales and journal verified.
 - [ ] Team, account, login, offline and shared states verified.
 - [ ] Full build, screenshot comparison, accessibility, real-device/authenticated gaps recorded; owner visual acceptance and production release verified separately.
