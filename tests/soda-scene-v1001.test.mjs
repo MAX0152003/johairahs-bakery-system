@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {sodaRepel1001,sodaTilt1001,rackSwipe864} from '../rack-v864.mjs';
+test('repulsion is finite at zero distance and out of range',()=>{assert.deepEqual(sodaRepel1001(0,0),{x:0,y:0});assert.deepEqual(sodaRepel1001(180,0),{x:0,y:0});assert.deepEqual(sodaRepel1001(NaN,4),{x:0,y:0});assert.deepEqual(sodaRepel1001(1,1,0),{x:0,y:0});});
+test('repulsion moves away, bounded by 24px',()=>{const a=sodaRepel1001(90,0);assert.equal(a.x,-12);assert.ok(Math.abs(a.y)===0);assert.ok(Math.hypot(...Object.values(sodaRepel1001(1,1)))<=24);});
+test('tilt is centered and clamped; swipe keeps existing horizontal intent',()=>{assert.deepEqual(sodaTilt1001(50,50,100,100),{x:-0,y:0});assert.deepEqual(sodaTilt1001(200,-100,100,100),{x:8,y:12});assert.deepEqual(sodaTilt1001(1,1,0,1),{x:0,y:0});assert.equal(rackSwipe864(-100,10,300),1);assert.equal(rackSwipe864(10,100,300),0);});
