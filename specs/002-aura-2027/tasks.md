@@ -4,8 +4,10 @@
 - [x] V987–V988 shared tokens and shell: full existing suite and 36 role/theme/viewport checks passed on Ready preview.
 - [x] V989–V990 gallery, source-aware photo transition, scan-first styling and basket refinement: full preview and production builds passed.
 - [x] Checkout and GCash renderer regression verified in V996 preview.
-- [ ] Inventory category/status intersection passed in V996 preview; review/pricing renderer convergence in final candidate.
-- [ ] V996 recorded cost comparison renderer passed; receipt and supplier renderer tests added in final candidate.
-- [ ] Admin, owner dashboard, smart, sales and journal verified.
-- [ ] Team, account, login, offline and shared states verified.
-- [ ] Full build, screenshot comparison, accessibility, real-device/authenticated gaps recorded; owner visual acceptance and production release verified separately.
+- [x] Inventory category/status intersection and pricing renderer checks passed; review inbox styling/source wiring verified by full build.
+- [x] Receipt evidence layout, supplier directory and recorded cost comparison renderers passed.
+- [x] Admin, Owner dashboard and Manila sales journal renderer tests passed; Smart presentation/source wiring and existing regression suite passed.
+- [x] Team renderer, existing account/theme/login checks, offline shell/cache and shared role-navigation checks passed.
+- [x] V1000 full preview regression build passed; authenticated-device and visual acceptance gaps recorded.
+- [ ] Real before/after authenticated screenshots, physical iPhone/Windows QA, full accessibility audit, live business workflow acceptance and owner visual signoff.
+- [ ] V1000 production deployment readiness (verify deployment separately).
