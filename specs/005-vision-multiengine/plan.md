@@ -1,0 +1,2 @@
+# Plan
+Branch from photo protection commit 9175b93a997cb354b94811ed62aa32e4b8384e22 independently of the V1001 design branch, whose checks failed. Add lightweight shared Python geometry checks to existing Vercel and local worker, local-only opt-in adapters, independent CI and reference registry. No production merge until regression failures resolved and actual images and optional model budgets tested. Rollback by revert; originals untouched.

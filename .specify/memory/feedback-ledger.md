@@ -16,3 +16,5 @@ Use this as durable context. Entries below summarize established project convers
 | F010 | Approved AURA 2027 V987–V1000 with verified milestones | Preserve all business functions and photo repairs; production only after relevant tests | Approval recorded; implementation in progress |
 
 | F011 | Cutouts and background removal are progressively worse | Preserve protected/manual images and known lid-loss holds; reject loss of existing alpha; audit all affected real products before claiming repair | Candidate branch; visual acceptance pending |
+
+| F013 | Use GetLayers references and integrate nine image repositories | Maintain design reference registry; separate independent mask engines; enforce commercial/permissive licensing, bounded CPU and source integrity | V1002 candidate; optional engines not installed; QA pending |

@@ -7,6 +7,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageOps, ImageFilter
 import onnxruntime as ort
+from vision_guard import source_guard, alpha_crop_bounds
 Image.MAX_IMAGE_PIXELS = 20_000_000
 ROOT = Path(os.environ["JHB_MODEL_DIR"])
 gate = threading.BoundedSemaphore(1)
@@ -75,8 +76,9 @@ def process(raw):
     frame=np.zeros(a.shape,bool);margin=max(2,int(min(a.shape)*.025))
     frame[:margin]=True;frame[-margin:]=True;frame[:,:margin]=True;frame[:,-margin:]=True
     if np.any((a>.5)&(delta<12)&frame):raise ValueError("Residual background")
-    yy,xx=np.where(visible);left,right,top,bottom=xx.min(),xx.max()+1,yy.min(),yy.max()+1
-    pad=max(3,int(np.ceil(max(right-left,bottom-top)*.075)))
+    ok,reason=source_guard(src,a)
+    if not ok:raise ValueError(reason)
+    left,top,right,bottom,pad=alpha_crop_bounds(a)
     rgba=np.dstack([rgb,np.rint(a*255).astype(np.uint8)])
     cut=rgba[top:bottom,left:right].copy()
     cut[cut[:,:,3]==0,:3]=0

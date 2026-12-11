@@ -9,6 +9,8 @@ from PIL import Image, ImageOps
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import Response
 import onnxruntime as ort
+from vision_guard import ranked_candidates, source_guard, alpha_crop_bounds
+from vision_adapters import optional_masks, health as adapter_health
 
 MAX_BYTES = 6 * 1024 * 1024
 Image.MAX_IMAGE_PIXELS = 20_000_000
@@ -115,10 +117,7 @@ def qc(rgb,a,analysis,reference=None):
     return True,"checked"
 
 def crop(rgb,a,pad=.075):
-    y,x=np.where(a>.03)
-    if not len(x):raise ValueError("Empty foreground")
-    l,r,t,b=x.min(),x.max()+1,y.min(),y.max()+1
-    m=max(3,int(np.ceil(max(r-l,b-t)*pad)))
+    l,t,r,b,m=alpha_crop_bounds(a,pad)
     rgba=np.dstack([rgb,np.rint(a*255).astype(np.uint8)])
     out=np.zeros((b-t+2*m,r-l+2*m,4),np.uint8)
     out[m:m+b-t,m:m+r-l]=rgba[t:b,l:r]
@@ -128,15 +127,19 @@ def crop(rgb,a,pad=.075):
 
 def process(raw):
     src=decode(raw);rgb=src[:,:,:3];meta=analyze(src)
-    if np.mean(src[:,:,3]<16)>.05:
+    if np.any(src[:,:,3]<240):
         # Preserve existing transparent originals, not a second segmentation.
         raise ValueError("Already-transparent source: retain original")
     masks={};reason="models-unavailable"
     for name in (["birefnet-lite","u2netp"] if meta["clutter"] or meta["pale"]>.32 else ["u2netp","birefnet-lite"]):
         try:masks[name]=predict(rgb,name)
         except (OSError,ValueError,RuntimeError,KeyError):continue
-    for name,a in masks.items():
-        ref=next((v for k,v in masks.items() if k!=name),None)
+    # Optional engines run only on the original image and only on a configured local host.
+    # U2-Net through rembg is not independent of the existing U2-Net checkpoint.
+    extra=optional_masks(rgb,ROOT)
+    if "u2netp" in masks:extra.pop("rembg",None)
+    masks.update(extra)
+    for agreement,name,a,ref in ranked_candidates(src,masks):
         before=a.copy()
         a,removed=external_artwork(rgb,a)
         removed_mask=(before>.35)&(a<.01)
@@ -146,6 +149,7 @@ def process(raw):
             restored=inpaint_detached(rgb,removed_mask,ROOT)
             if restored is not None:
                 try:
+                    if name not in ("u2netp","birefnet-lite"):raise ValueError("No reconstruction for optional engine")
                     retry=predict(restored,name);retry[removed_mask]=0
                     stable=(a>.90)
                     if stable.sum()>50 and np.mean(retry[stable]<.65)<.025:
@@ -159,6 +163,12 @@ def process(raw):
         if ref is None and kind=="possibly-translucent":
             reason="translucent-source-needs-second-model";continue
         ok,reason=qc(rgb,a,meta,ref)
+        if not ok:continue
+        # Preserve detached artwork behavior only when independently identified.
+        # Check the final mask against the source before cropping.
+        guard_source=src.copy()
+        if removed:guard_source[removed_mask,:3]=np.asarray(meta["background"],dtype=np.uint8)
+        ok,reason=source_guard(guard_source,a)
         if not ok:continue
         sensitive=meta["clutter"] or kind in ("pale-or-white","possibly-translucent") or meta["pale"]>.32
         result=decontaminate(rgb,a,meta["background"],sensitive=sensitive)
@@ -204,4 +214,4 @@ async def product_photo(request:Request):
 @app.get("/health")
 def health():
     report=ROOT/"benchmark.json";lama=ROOT/"lama.json"
-    return {"status":"ok" if (ROOT/"manifest.json").is_file() else "not-ready","provider":"CPUExecutionProvider","model_manifest":(ROOT/"manifest.json").is_file(),"benchmark":json.loads(report.read_text()) if report.is_file() else None,"ocr_enabled":os.environ.get("JHB_OCR","1")=="1","lama":json.loads(lama.read_text()) if lama.is_file() else None}
+    return {"status":"ok" if (ROOT/"manifest.json").is_file() else "not-ready","provider":"CPUExecutionProvider","model_manifest":(ROOT/"manifest.json").is_file(),"optional_adapters":adapter_health(ROOT),"benchmark":json.loads(report.read_text()) if report.is_file() else None,"ocr_enabled":os.environ.get("JHB_OCR","1")=="1","lama":json.loads(lama.read_text()) if lama.is_file() else None}
