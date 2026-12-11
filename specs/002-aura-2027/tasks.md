@@ -1,8 +1,8 @@
 # Proposed tasks
 - [x] Owner reviews visual direction and approves implementation.
 - [ ] Baseline source, actual production and latest screenshot evidence captured.
-- [ ] V987–V988 shared tokens and shell implemented on candidate; full regression and real browser results pending.
-- [ ] Catalog, detail, bundles and lookup verified against acceptance criteria.
+- [x] V987–V988 shared tokens and shell: full existing suite and 36 role/theme/viewport checks passed on Ready preview.
+- [ ] V989–V990 gallery, source-aware photo transition, scan-first styling and basket refinement implemented on candidate; focused and full regression results pending.
 - [ ] Checkout and GCash regression verified.
 - [ ] Inventory, discoveries and pricing regression verified.
 - [ ] Receiving, suppliers and comparison regression verified.

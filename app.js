@@ -8,16 +8,16 @@ import {createTabQueue875} from './living-queue-v875.mjs?v=87500';
 import {createDeviceQueue882,queueKey882} from './living-device-queue-v882.mjs?v=88200';
 import {bundlePairs873,discountPreview873,receiptComposition873,paymentComparison873,commandAnswer873} from './living-insights-v873.mjs?v=87300';
 import {pricePreview871,dailyPreview871,manilaDay871,cashPreview871,createCartQueue871,mobilePhotoFlight871,createRush872,replay872} from './living-v871.mjs?v=87200';
-import {mountStations870,disposeStations870} from './stations-v870.mjs?v=98800';
+import {mountStations870,disposeStations870} from './stations-v870.mjs?v=99000';
 import {shortcutIntent630,resolveShortcut630,installDeviceEvents630,deviceSettings630,bindInstall630,bindPush630,setNativeBadge630,unsubscribeNative630,recordTiming630,timingText630,clearTiming630} from './native-device-v630.mjs?v=63000';
-import {createTabMemory,bindNativePullRefresh,bindNativePreviewDismiss,installNativeKeyboard,nativeHaptic,createNativeDrafts,updatedReceived623,readyPhotoRows623,idleWarm623} from './native-experience-v610.mjs?v=98800';
+import {createTabMemory,bindNativePullRefresh,bindNativePreviewDismiss,installNativeKeyboard,nativeHaptic,createNativeDrafts,updatedReceived623,readyPhotoRows623,idleWarm623} from './native-experience-v610.mjs?v=99000';
 import {markedRepair,markedRevision,photoMismatch600} from './owner-photo-review-v585.mjs?v=60000';
 import {processUploadedProductPhoto,configurePhotoCPU,resetPhotoCPUBackoff} from './photo-pipeline-v579.mjs?v=60100';
 import {packagingContext} from './catalog-subject-v574.mjs?v=57400';
 import {restoreCloudPreview,saveCloudPreview} from './photo-cloud-backup.mjs';
 import {photoDB,photoKey,photoLocalUrl,localPhotoRouteAvailable,repairDue,failedPhotoRecord,catalogSignature,canPatchCatalogProduct,readLocalPreview} from './photo-lifecycle.mjs?v=57500';
 import {computeFinancials,financialCostCoverage,catalogEvidenceAlerts,localReadiness,probeRetailHost} from './retail-evidence-v450.mjs?v=52200';
-import {installPremiumAppearance,bindPremiumAppearance,themeControls,dailyBrief,recentPages,rememberPage,openCommandCenter,detectPhotoBarcodes,exactMultiMatches,configureCameraFocus,resourceProfile,canResumeSync,priceAtMargin} from './premium-workspace-v450.mjs?v=98800';
+import {installPremiumAppearance,bindPremiumAppearance,themeControls,dailyBrief,recentPages,rememberPage,openCommandCenter,detectPhotoBarcodes,exactMultiMatches,configureCameraFocus,resourceProfile,canResumeSync,priceAtMargin} from './premium-workspace-v450.mjs?v=99000';
 import {adjacentProduct,bindSwipe,bindEdgeNavigation,bindPhotoZoom,bindRetailValidation,bindProductTouchCalloutGuard,bindSearchClear650} from './retail-interactions-v410.mjs?v=87800';
 import {stockSummary,receiptSummary,supplierSummary,bindOperationsWorkspace} from './operations-workspace-v382.mjs';
 import {trimVisualCache,canWarmMedia} from './catalog-runtime-v370.mjs?v=59800';
@@ -44,13 +44,13 @@ import {mountLiveAICheck,liveAICheckMarkup} from './live-ai-check-v260.mjs?v=506
 import {deviceCheckMarkup,mountDeviceCheck} from './device-check-v260.mjs?v=375';
 import {displayPreferenceMarkup,bindDisplayPreference,applyDisplayPreference} from './ui-preferences-v280.mjs';
 applyDisplayPreference();
-import {bindRack864} from './rack-v864.mjs?v=98800';
+import {bindRack864} from './rack-v864.mjs?v=99000';
 import {scenePlan840,mountScenes840,disposeScenes840,bindShelves840,chapter850,playOpening850,arcPose853,chooseArc853,bindTheater853,bindStore860,storeWindow860,cartFlight860} from './scenes-v840.mjs?v=86700';
 import {bindSwipeShowcase810} from './swipe-showcase-v810.mjs?v=81002';
 import {bindCinematicCatalog800,mountCinematic800,disposeCinematic800,pulse800} from './cinematic-v800.mjs?v=81000';
 import {workspaceTone780,mountWorkspace780,disposeWorkspace780,enterWorkspace780,animateAuth780} from './interactive-v780.mjs?v=90100';
 import {immersiveTone750,immersiveSlides750,bindImmersive750} from './immersive-v750.mjs?v=85200';
-import {initAppearance,appearanceMarkup,bindAppearance,enterPage,animateProductDetail,createScrollMemory,navigateWithMotion,returnToPageTop,motionAllowed,nativePressFeedback,installVisualFeedback,focusWithinDialog,bindReleaseUpdate,currentAppVersion,installGalleryMotion,observeGalleryMotion,bindSpatialDock,bindPhotoSwipe,animateSpatialEntry,primeNearbyPhotos,installGenerationMotion,animateOverview} from './ui-motion-v310.mjs?v=98800';
+import {initAppearance,appearanceMarkup,bindAppearance,enterPage,animateProductDetail,createScrollMemory,navigateWithMotion,returnToPageTop,motionAllowed,nativePressFeedback,installVisualFeedback,focusWithinDialog,bindReleaseUpdate,currentAppVersion,installGalleryMotion,observeGalleryMotion,bindSpatialDock,bindPhotoSwipe,animateSpatialEntry,primeNearbyPhotos,installGenerationMotion,animateOverview} from './ui-motion-v310.mjs?v=99000';
 import {parseCatalogIntent,matchesPrice,unitMargin,recordedSalesDays,horizontalGesture} from './spatial-core-v360.mjs?v=360';
 initAppearance();installPremiumAppearance();installVisualFeedback();installGalleryMotion();installGenerationMotion();
 import {reconciliationPairs,possibleExisting,selectMergeOrder,knownPackBarcode,barcodePackConflict} from './catalog-reconcile-v260.mjs';
@@ -65,7 +65,7 @@ import {imageHealth,validCutoutBlob,railProducts,bindCatalogRails,clearRailPosit
 import {catalogSearchScore,stockInsights} from './business-intelligence-v168.mjs';
 import {gcashOverviewMarkup,mountGCashOverview} from './gcash-overview-v106.mjs?v=150';
 import {workspaceFor,pagesFor,homeFor,operationCounts} from './workspace-v104.mjs?v=105';
-import {gcashPage,mountGCash,captureUnverifiedDraft,restoreUnverifiedDraft} from './gcash-v103.js?v=98800';
+import {gcashPage,mountGCash,captureUnverifiedDraft,restoreUnverifiedDraft} from './gcash-v103.js?v=99000';
 import {checkReceiptSize,receiptImage,receiptReader,supplierDraftId,enhancedReceiptText,warmReceiptReader,captureReceipt} from './receipt-media-v126.mjs?v=283';
 import {primeReceiptOCR,setReceiptScope} from './ocr-pool-v283.mjs';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.90.1';
@@ -971,7 +971,7 @@ function catalogViews865(count){
  return '<nav class="catalog-views865" aria-label="Catalog experiences">'+[['shop','Shop'],['bundle','Bundle']].map(([id,label])=>'<button type="button" data-view865="'+id+'" aria-pressed="'+String(id==='shop')+'">'+label+'</button>').join('')+'</nav>';
 }
 function catalogExtras865(){
- return '<section class="catalog-scene865 bundle-scene865" data-panel865="bundle" hidden><header><small>BUILD A BASKET</small><h2>Build your basket</h2><p>Choose products and review their total. No sale is recorded.</p></header><div class="bundle-layout865"><div class="bundle-picker865"><label class="bundle-search869"><span>Find a product</span><input type="search" data-bundle-search869 placeholder="Search name or category" autocomplete="off"></label><details class="signature-bundle-direct912"><summary>Choose by name</summary><div class="bundle-select865"><select data-bundle-picker865 aria-label="Choose a product for your basket"></select><button type="button" data-bundle-add865 aria-label="Select chosen product">Select</button></div></details><div class="bundle-choices865" data-bundle-choices865></div><div class="shop-pager865"><button type="button" data-bundle-prev865 aria-label="Previous products">‹</button><span data-bundle-page865></span><button type="button" data-bundle-next865 aria-label="Next products">›</button></div></div><div class="bundle-result865"><header class="bundle-tray-title869"><small>YOUR BASKET</small><strong data-bundle-heading874>Three-item preview</strong></header><label class="bundle-cap874">Basket size<select data-bundle-size874 aria-label="Number of items in preview basket"><option value="2">2 items</option><option value="3" selected>3 items</option><option value="4">4 items</option><option value="5">5 items</option><option value="6">6 items</option></select></label><div class="bundle-slots864" data-bundle-tray874 aria-label="Preview basket slots">'+[0,1,2].map(i=>'<button type="button" data-bundle-slot864="'+i+'" disabled aria-label="Empty slot '+(i+1)+'">0'+(i+1)+'</button>').join('')+'</div><div class="bundle-summary864"><span data-bundle-count864 aria-live="polite">0 / 3 selected</span><strong data-bundle-total864>'+peso(0)+'</strong><small data-bundle-note874 aria-live="polite"></small><div class="living-actions880"><button type="button" data-bundle-save880>Keep preview</button><button type="button" data-bundle-restore880>Restore preview</button><button type="button" data-bundle-reset865>Clear basket</button></div><small data-bundle-status880 role="status"></small><small>Price preview only · no sale recorded</small></div></div></div></section>';
+ return '<section class="catalog-scene865 bundle-scene865" data-panel865="bundle" hidden><header><small>BASKET STUDIO</small><h2>Build your basket</h2><p>Choose products and review their total. No sale is recorded.</p></header><div class="bundle-layout865"><div class="bundle-picker865"><label class="bundle-search869"><span>Find a product</span><input type="search" data-bundle-search869 placeholder="Search name or category" autocomplete="off"></label><details class="signature-bundle-direct912"><summary>Choose by name</summary><div class="bundle-select865"><select data-bundle-picker865 aria-label="Choose a product for your basket"></select><button type="button" data-bundle-add865 aria-label="Select chosen product">Select</button></div></details><div class="bundle-choices865" data-bundle-choices865></div><div class="shop-pager865"><button type="button" data-bundle-prev865 aria-label="Previous products">‹</button><span data-bundle-page865></span><button type="button" data-bundle-next865 aria-label="Next products">›</button></div></div><div class="bundle-result865"><header class="bundle-tray-title869"><small>YOUR BASKET</small><strong data-bundle-heading874>Three-item preview</strong></header><label class="bundle-cap874">Basket size<select data-bundle-size874 aria-label="Number of items in preview basket"><option value="2">2 items</option><option value="3" selected>3 items</option><option value="4">4 items</option><option value="5">5 items</option><option value="6">6 items</option></select></label><div class="bundle-slots864" data-bundle-tray874 aria-label="Preview basket slots">'+[0,1,2].map(i=>'<button type="button" data-bundle-slot864="'+i+'" disabled aria-label="Empty slot '+(i+1)+'">0'+(i+1)+'</button>').join('')+'</div><div class="bundle-summary864"><span data-bundle-count864 aria-live="polite">0 / 3 selected</span><strong data-bundle-total864>'+peso(0)+'</strong><small data-bundle-note874 aria-live="polite"></small><div class="living-actions880"><button type="button" data-bundle-save880>Keep preview</button><button type="button" data-bundle-restore880>Restore preview</button><button type="button" data-bundle-reset865>Clear basket</button></div><small data-bundle-status880 role="status"></small><small>Price preview only · no sale recorded</small></div></div></div></section>';
 }
 function categoryShelves866(rows){
  const groups=new Map();for(const [i,r] of rows.entries()){if(!groups.has(r.category))groups.set(r.category,[]);groups.get(r.category).push({r,i})}
@@ -2139,7 +2139,7 @@ function priceDetailView(){
 function lookupPage(){
  const searched=state.search.trim().length>0;
  return `<div class="lookup-layout lookup-v6 j311-lookup j360-lookup flow-lookup700 signature-scan951"><section class="panel lookup-workspace">${!owner()&&!searched&&!state.scanPreviewUrl?flowWelcome700('Staff'):''}
-  <div class="j311-lookup-head"><div class="j360-search-title"><h2>Find a product</h2></div><div class="brand-directory-actions">${savedScansButton()}</div></div>
+  <div class="j311-lookup-head"><div class="j360-search-title"><h2>Find a product</h2><small class="aura-lookup-hint990">Scan a barcode or search the approved catalog.</small></div><div class="brand-directory-actions">${savedScansButton()}</div></div>
   ${state.offline?`<div class="offline-hint" role="status">${uiIcon('lookup')} Saved prices · Synced ${html(state.cacheAsOf?new Date(state.cacheAsOf).toLocaleString('en-PH'):'unknown')} · Prices may have changed. Confirmed cash sales can be queued.</div>`:''}<div class="lookup-entry j311-search-command scanner-station860"><div class="station-device870" aria-hidden="true"><div class="station-display870"><small>PRICE LOOKUP</small><strong data-station-input870>Ready</strong></div><div class="station-lens870"><svg viewBox="0 0 100 38" fill="none"><path d="M10 4H3v8m87-8h7v8M3 26v8h7m87-8v8h-7" stroke="currentColor" stroke-width="2"/><path d="M20 7v24m5-24v24m6-24v24m9-24v24m4-24v24m8-24v24m5-24v24m9-24v24m4-24v24m9-24v24" stroke="currentColor" stroke-width="2"/></svg><i class="station-sweep870"></i></div></div><div class="searchbar-wrap lookup-field901"><input id="scanInput" class="searchinput" maxlength="90" value="${html(state.search)}" placeholder="Name, brand or barcode" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-label="Search by product name, weight, brand or barcode"/><button type="button" id="clearSearch" class="clear-search" aria-label="Clear search" ${state.search.length?'':'hidden'}>${uiIcon('close')}</button></div>
    <div class="lookup-controls j410-lookup-actions"><button type="button" class="btn camera-cta" id="cameraScan"><svg class="scan-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M3 12h18M8 9v6m3-6v6m3-6v6"/></svg><span>Scan product</span></button><button type="button" class="btn light" id="lookupSubmit" aria-label="Search">${uiIcon('lookup')}<span>Search</span></button></div></div>
    <p class="saved-scan-feedback" data-scan-feedback role="status" ${scanSavedMessage?'':'hidden'}>${html(scanSavedMessage)}</p>
@@ -2197,7 +2197,7 @@ function openBrandDirectory(opener){
  };
  search.addEventListener('input',refresh);
  dialog.querySelector('.brand-directory-close').onclick=()=>dialog.close();
- dialog.addEventListener('close',()=>{dialog.remove();opener?.focus({preventScroll:true})},{once:true});
+ dialog.addEventListener('close',()=>{dialog.remove();opener?.focus({preventScroll:true});if(state.lookup?.id===openingId989&&!document.querySelector('dialog[open]'))auraReturnPhoto989(origin989,returnRect989,motionAllowed)},{once:true});
  dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
  refresh();dialog.showModal();search.focus({preventScroll:true});
 }
@@ -2488,22 +2488,54 @@ function staffCatalogSuggestions(){
   '<div class="lookup-group-heading"><strong>Public product references</strong></div>'+
   '<div class="public-reference-list">'+refs.map(({p,i})=>publicReferenceRow(p,i)).join('')+'</div></section>':'');
 }
+function auraPhotoOrigin989(opener,id){
+ if(!opener?.isConnected||!id)return null;
+ const rack=opener.closest?.('[data-rack864]');
+ if(rack){
+  let rows;try{rows=JSON.parse(rack.dataset.rows864||'[]')}catch{return null}
+  const sourceButton=opener.closest('[data-rack-item864],[data-inspect-choice865]')||rack.querySelector('[data-focus864=true]');
+  const index=Number(sourceButton?.dataset.rackItem864??sourceButton?.dataset.inspectChoice865);
+  if(!sourceButton||!Number.isInteger(index)||rows[index]?.id!==id)return null;
+  return sourceButton.querySelector('img');
+ }
+ const image=opener.matches?.('img')?opener:opener.querySelector?.('img');
+ return image?.dataset.productId&&image.dataset.productId!==id?null:image||null;
+}
+function auraPhotoRect989(image){
+ if(!image?.isConnected||!image.complete||!image.naturalWidth)return null;
+ const r=image.getBoundingClientRect(),win=image.ownerDocument.defaultView;
+ if(r.width<8||r.height<8||r.right<=0||r.left>=win.innerWidth||r.bottom<=0||r.top>=win.innerHeight)return null;
+ return {left:r.left,top:r.top,width:r.width,height:r.height};
+}
+function auraReturnPhoto989(source,from,allowed){
+ if(!allowed()||!from||!source?.isConnected)return false;
+ const to=auraPhotoRect989(source),doc=source.ownerDocument;
+ if(!to||!doc.body||typeof source.animate!=='function')return false;
+ const ghost=doc.createElement('img');ghost.className='aura-flight989';ghost.alt='';ghost.setAttribute('aria-hidden','true');ghost.src=source.currentSrc||source.src;
+ Object.assign(ghost.style,{left:from.left+'px',top:from.top+'px',width:from.width+'px',height:from.height+'px'});
+ doc.body.append(ghost);
+ const dx=to.left+to.width/2-from.left-from.width/2,dy=to.top+to.height/2-from.top-from.height/2,scale=Math.min(to.width/from.width,to.height/from.height);
+ try{const flight=ghost.animate([{transform:'translate(0,0) scale(1)',opacity:.9},{transform:'translate('+dx+'px,'+dy+'px) scale('+scale+')',opacity:0}],{duration:210,easing:'cubic-bezier(.2,.75,.25,1)'});flight.onfinish=flight.oncancel=()=>ghost.remove();setTimeout(()=>ghost.remove(),350);}catch{ghost.remove();return false}return true;
+}
+
 function showPriceDialog(opener){
  const dialog=document.createElement('dialog');
  const fromCatalog=Boolean(opener?.matches?.('[data-catalog-product]')||opener?.closest?.('[data-rack864=staff]'));const ownerShowcase=Boolean(owner()&&(opener?.matches?.('[data-immersive-product750]')||opener?.closest?.('[data-rack864=owner]')));const rack925=opener?.closest?.('[data-rack864]');let rackRows925=[];try{rackRows925=JSON.parse(rack925?.dataset.rows864||'[]')}catch{}const catalogIds=rackRows925.length?rackRows925.map(p=>p.id):fromCatalog?groupCatalog(state.products,state.staffCatalogSearch,state.staffCatalogCategory).flatMap(g=>g.products.map(p=>p.id)):[];
- dialog.className='product-detail-dialog luxe-product980 j361-product-detail j410-product-detail immersive-detail750'+(fromCatalog?' catalog-approved-dialog':selectedPublic()?' compact-reference-dialog compact-reference-v45':'');
+ dialog.className='product-detail-dialog aura-detail989 luxe-product980 j361-product-detail j410-product-detail immersive-detail750'+(fromCatalog?' catalog-approved-dialog':selectedPublic()?' compact-reference-dialog compact-reference-v45':'');
  dialog.setAttribute('aria-label',fromCatalog?'Approved store product details':'Product price details');
  const detailHeading=selectedPublic()?'Public reference':state.aiReference&&!state.lookup?'AI identification':fromCatalog?'Store product':'Product details';
  dialog.innerHTML='<div class="detail-dialog-header"><span tabindex="-1" autofocus>'+detailHeading+'</span><button type="button" class="close-detail" aria-label="Close product details" title="Close product details">✕</button></div><section class="panel price-panel price-v6"></section>';
  document.body.append(dialog);
  const panel=dialog.querySelector('section');
  panel.innerHTML=priceDetailView();
- dialog.querySelector('button').onclick=()=>dialog.close();
+ const openingId989=state.lookup?.id,origin989=auraPhotoOrigin989(opener,openingId989);let returnRect989=null;
+ const captureReturn989=()=>{if(state.lookup?.id===openingId989&&origin989&&motionAllowed())returnRect989=auraPhotoRect989(dialog.querySelector('.product-display-stage img'));};
+ dialog.querySelector('button').onclick=()=>{captureReturn989();dialog.close()};dialog.addEventListener('cancel',captureReturn989);
  if(ownerShowcase){const manage=document.createElement('button');manage.type='button';manage.className='btn immersive-manage750';manage.textContent='Manage product';manage.onclick=()=>{const p=state.lookup;dialog.close();if(p&&owner()&&!state.offline)openEditProductDialog(p)};manage.disabled=state.offline;dialog.append(manage);}
  dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
  dialog.addEventListener('close',()=>{dialog.remove();opener?.focus({preventScroll:true})},{once:true});
  if((fromCatalog||ownerShowcase)&&catalogIds.length>1){const header=dialog.querySelector('.detail-dialog-header'),nav=document.createElement('div');nav.className='j410-product-nav';const prev=document.createElement('button'),next=document.createElement('button'),count=document.createElement('span');prev.type=next.type='button';prev.textContent='‹';next.textContent='›';prev.setAttribute('aria-label','Previous product');next.setAttribute('aria-label','Next product');count.setAttribute('role','status');nav.append(prev,count,next);header.prepend(nav);const update=()=>{const i=catalogIds.indexOf(state.lookup?.id);count.textContent=i>=0?(i+1)+' / '+catalogIds.length:'';prev.disabled=!adjacentProduct(catalogIds,state.lookup?.id,-1);next.disabled=!adjacentProduct(catalogIds,state.lookup?.id,1)};const browse=d=>{panel.scrollTop=0;const id=adjacentProduct(catalogIds,state.lookup?.id,d),p=id&&productBy(id);if(!p||p.active===false||p.merged_into)return;state.lookup=p;state.referenceIndex=null;state.activeProductPhoto=null;panel.innerHTML=priceDetailView();bindApprovedPhotoChoices(panel);bindPriceTools(dialog);prepareDetailCutout(panel);update()};prev.onclick=()=>browse(-1);next.onclick=()=>browse(1);bindSwipe(header,d=>browse(-d),e=>!e.target.closest('button'));update()}
- if(rack925&&rack925.dataset.rack864!=='checkout'&&!selectedPublic()&&state.lookup){const actions=document.createElement('div');actions.className='minimal-detail-actions925';actions.setAttribute('role','group');actions.setAttribute('aria-label','Product quick actions');for(const [kind,label] of [['basket','Add to basket'],['compare','Compare']]){const b=document.createElement('button');b.type='button';b.className='btn outline';b.textContent=label;b.onclick=()=>{const id=state.lookup?.id;if(!id||!rack925.isConnected)return;dialog.close();rack925.dispatchEvent(new CustomEvent('minimal-action925',{detail:{kind,id}}))};actions.append(b)}if(nativeAllowed610('checkout')){const add=document.createElement('button');add.type='button';add.className='btn';add.textContent='Add to checkout';add.onclick=()=>{const id=state.lookup?.id,p=id&&productBy(id);if(!p||p.active===false||p.merged_into||state.busy)return;dialog.close();if(nativeNavigate610('checkout')&&state.page==='checkout')cartAdd(id)};actions.append(add)}dialog.append(actions);dialog.classList.add('minimal-product-sheet925');}if((fromCatalog||ownerShowcase)&&!selectedPublic()&&!state.staffEstimate){dialog.classList.add('native-sheet617');bindNativePreviewDismiss(dialog,{motion:motionAllowed});dialog.classList.add('native-adaptive630','premium-preview670','flow-preview700');}dialog.showModal();nativePressFeedback(dialog);if(!dialog.classList.contains('native-sheet617')||!matchMedia('(max-width:600px) and (pointer:coarse)').matches)animateProductDetail(opener,dialog);else mobilePhotoFlight871(opener,dialog,motionAllowed);bindEstimateForm(panel);bindApprovedPhotoChoices(panel);bindPriceTools(dialog);
+ if(rack925&&rack925.dataset.rack864!=='checkout'&&!selectedPublic()&&state.lookup){const actions=document.createElement('div');actions.className='minimal-detail-actions925';actions.setAttribute('role','group');actions.setAttribute('aria-label','Product quick actions');for(const [kind,label] of [['basket','Add to basket'],['compare','Compare']]){const b=document.createElement('button');b.type='button';b.className='btn outline';b.textContent=label;b.onclick=()=>{const id=state.lookup?.id;if(!id||!rack925.isConnected)return;dialog.close();rack925.dispatchEvent(new CustomEvent('minimal-action925',{detail:{kind,id}}))};actions.append(b)}if(nativeAllowed610('checkout')){const add=document.createElement('button');add.type='button';add.className='btn';add.textContent='Add to checkout';add.onclick=()=>{const id=state.lookup?.id,p=id&&productBy(id);if(!p||p.active===false||p.merged_into||state.busy)return;dialog.close();if(nativeNavigate610('checkout')&&state.page==='checkout')cartAdd(id)};actions.append(add)}dialog.append(actions);dialog.classList.add('minimal-product-sheet925');}if((fromCatalog||ownerShowcase)&&!selectedPublic()&&!state.staffEstimate){dialog.classList.add('native-sheet617');bindNativePreviewDismiss(dialog,{motion:motionAllowed});dialog.classList.add('native-adaptive630','premium-preview670','flow-preview700');}dialog.showModal();nativePressFeedback(dialog);if(!dialog.classList.contains('native-sheet617')||!matchMedia('(max-width:600px) and (pointer:coarse)').matches)animateProductDetail(origin989||opener,dialog);else mobilePhotoFlight871(origin989||opener,dialog,motionAllowed);bindEstimateForm(panel);bindApprovedPhotoChoices(panel);bindPriceTools(dialog);
  // Owner-approved images use automatic conservative photo processing. Never apply a
  // second uncontrolled cutout that could crop Sprite or transparent packaging.
  const ref=selectedPublic();
