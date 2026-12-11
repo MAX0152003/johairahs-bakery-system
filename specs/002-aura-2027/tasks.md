@@ -1,7 +1,7 @@
 # Proposed tasks
-- [ ] Owner reviews visual direction and approves implementation.
+- [x] Owner reviews visual direction and approves implementation.
 - [ ] Baseline source, actual production and latest screenshot evidence captured.
-- [ ] Shared design tokens, shell, motion and responsive layouts tested.
+- [ ] V987–V988 shared tokens and shell implemented on candidate; full regression and real browser results pending.
 - [ ] Catalog, detail, bundles and lookup verified against acceptance criteria.
 - [ ] Checkout and GCash regression verified.
 - [ ] Inventory, discoveries and pricing regression verified.

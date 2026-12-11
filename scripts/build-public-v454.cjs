@@ -118,6 +118,7 @@ const assets=[
   "ui-studio-v910.css",
   "ui-showroom-v911.css",
   "ui-rebirth-v950.css",
+  "ui-aura-v988.css",
   "ui-living-v895.css",
   "ui-living-v890.css",
   "ui-living-v885.css",

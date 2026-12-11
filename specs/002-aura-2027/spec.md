@@ -1,7 +1,7 @@
 # AURA 2027 — system-wide experience proposal
-Status: Draft / owner approval pending
+Status: Owner approved — implementation started
 Date: 2026-12-12
-Owner input: Suggest an innovative, updated, simple but premium 2027-generation UI and UX across the entire structure and all modules. No implementation or production deployment requested in this turn.
+Owner input: Suggest an innovative, updated, simple but premium 2027-generation UI and UX across the entire structure and all modules. Owner explicitly approved implementation V987–V1000; production only after relevant tests pass.
 
 ## Direction
 Quiet luxury, living retail: an editorial retail interface with warm porcelain, forest ink, sage and limited champagne accents. One dominant task per viewport, progressive disclosure, real catalog photos, minimal boxes and purposeful motion. Keep existing visual successes (stable featured rack, category scenes, center image zoom) and avoid fake 3D store gimmicks. Use CSS depth and transforms by default rather than heavy WebGL. All colors and compositions are proposed, not approved. Source inspiration: Shopify modern retail POS (https://www.shopify.com/ae/blog/shopify-pos-design-update), Material adaptive layout (https://developer.android.com/codelabs/adaptive-material-guidance). This is a forward-looking concept, not a prediction of actual 2027 trends.
@@ -41,4 +41,4 @@ AC-07 Existing regression suite passes. Release number is not proof of feature c
 AC-08 Proposals prioritize clarity and reduced steps; preserve full names/details in accessible detail views, use empty/loading/error/offline states without fake data.
 
 ## Non-goals
-No new paid service, database changes, autonomous financial actions, invented photos or stock, or bulk rewrite of working transaction logic. No implementation until owner authorizes this proposal.
+No new paid service, database changes, autonomous financial actions, invented photos or stock, or bulk rewrite of working transaction logic. Owner authorized implementation on 2026-12-12. Final visual acceptance remains separate.

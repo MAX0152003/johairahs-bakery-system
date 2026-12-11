@@ -12,3 +12,5 @@ Use this as durable context. Entries below summarize established project convers
 | F007 | Supplier/receiving statistics and pink stockroom blocks are ugly; V985 still insufficient | Replace dashboard composition; fewer panels; workflow-first receiving, supplier and stockroom | V986 candidate; owner acceptance unrecorded |
 | F008 | User wants innovative 2027 design, not ordinary dashboard | Demonstrate meaningful composition/interaction changes against real reference, not just recoloring | Ongoing |
 | F009 | Integrate Spec Kit to understand instructions consistently | Persistent spec, decisions, feedback and acceptance tracking | This adoption |
+
+| F010 | Approved AURA 2027 V987–V1000 with verified milestones | Preserve all business functions and photo repairs; production only after relevant tests | Approval recorded; implementation in progress |
