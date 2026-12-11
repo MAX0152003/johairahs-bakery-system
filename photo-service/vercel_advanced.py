@@ -9,6 +9,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 import onnxruntime as ort
 import vercel_light as base
+from vision_guard import source_guard, alpha_crop_bounds
 
 ROOT=base.ROOT
 MODELS={
@@ -171,8 +172,10 @@ def process(raw):
     if np.mean(((rgb.mean(axis=2)>220)&(np.ptp(rgb,axis=2)<20))[core])>.25:raise ValueError("Pale product needs independent model")
     visible=alpha>.04
     if visible.mean()<.025 or visible.mean()>.90:raise ValueError("Invalid coverage")
-    yy,xx=np.where(visible);l,r,t,b=xx.min(),xx.max()+1,yy.min(),yy.max()+1
-    pad=max(3,int(np.ceil(max(r-l,b-t)*.075)))
+    guard_source=src.copy();guard_source[mask,:3]=np.asarray(bg,dtype=np.uint8)
+    ok,reason=source_guard(guard_source,alpha)
+    if not ok:raise ValueError(reason)
+    l,t,r,b,pad=alpha_crop_bounds(alpha)
     rgba=np.dstack([rgb,np.rint(alpha*255).astype(np.uint8)]);cut=rgba[t:b,l:r].copy();cut[cut[:,:,3]==0,:3]=0
     canvas=Image.new("RGBA",(r-l+2*pad,b-t+2*pad));canvas.paste(Image.fromarray(cut),(pad,pad))
     out=io.BytesIO();canvas.save(out,format="PNG",compress_level=5)
