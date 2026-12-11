@@ -52,7 +52,7 @@ export function createNativeDrafts(storage){
 export function updatedReceived623(value,previousTotal,nextTotal){return value!==''&&Number.isFinite(Number(value))&&Math.abs(Number(value)-previousTotal)<.005?Number(nextTotal).toFixed(2):String(value);}
 export function readyPhotoRows623(rows,products){
  const byId=new Map((products||[]).map(p=>[p.id,p]));
- return (rows||[]).filter(r=>{const p=byId.get(r.product_id);return r.status==='ready'&&p&&p.active!==false&&!p.merged_into&&!p.image_url_locked&&p.image_url===r.source&&String(p.photo_revision||'')===String(r.revision||'')&&/^[a-f0-9-]{36}\/[a-f0-9-]{36}\/processed-[a-f0-9]{64}\.png$/i.test(r.storage_path||'')&&r.storage_path.split('/')[1]===p.id;}).slice(0,2000).map(r=>({product_id:r.product_id,source:r.source,revision:r.revision||null,status:'ready',storage_path:r.storage_path}));
+ return (rows||[]).filter(r=>{const p=byId.get(r.product_id);return r.status==='ready'&&p&&p.active!==false&&!p.merged_into&&(!p.image_url_locked||Number(r.pipeline_version)>=983)&&(! (Number(r.pipeline_version)>=983)||JSON.stringify(r.identity)===JSON.stringify([p.name||'',p.pack_size||'',p.barcode||'',p.brand||'']))&&p.image_url===r.source&&String(p.photo_revision||'')===String(r.revision||'')&&/^[a-f0-9-]{36}\/[a-f0-9-]{36}\/processed-[a-f0-9]{64}\.png$/i.test(r.storage_path||'')&&r.storage_path.split('/')[1]===p.id;}).slice(0,2000).map(r=>({product_id:r.product_id,source:r.source,revision:r.revision||null,status:'ready',storage_path:r.storage_path,pipeline_version:r.pipeline_version||602,identity:r.identity||null}));
 }
 export function idleWarm623({current,work,win=globalThis.window}){
  const run=()=>{if(current())void Promise.resolve().then(work).catch(()=>{});};

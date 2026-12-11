@@ -8,16 +8,16 @@ import {createTabQueue875} from './living-queue-v875.mjs?v=87500';
 import {createDeviceQueue882,queueKey882} from './living-device-queue-v882.mjs?v=88200';
 import {bundlePairs873,discountPreview873,receiptComposition873,paymentComparison873,commandAnswer873} from './living-insights-v873.mjs?v=87300';
 import {pricePreview871,dailyPreview871,manilaDay871,cashPreview871,createCartQueue871,mobilePhotoFlight871,createRush872,replay872} from './living-v871.mjs?v=87200';
-import {mountStations870,disposeStations870} from './stations-v870.mjs?v=98200';
+import {mountStations870,disposeStations870} from './stations-v870.mjs?v=98300';
 import {shortcutIntent630,resolveShortcut630,installDeviceEvents630,deviceSettings630,bindInstall630,bindPush630,setNativeBadge630,unsubscribeNative630,recordTiming630,timingText630,clearTiming630} from './native-device-v630.mjs?v=63000';
-import {createTabMemory,bindNativePullRefresh,bindNativePreviewDismiss,installNativeKeyboard,nativeHaptic,createNativeDrafts,updatedReceived623,readyPhotoRows623,idleWarm623} from './native-experience-v610.mjs?v=65000';
+import {createTabMemory,bindNativePullRefresh,bindNativePreviewDismiss,installNativeKeyboard,nativeHaptic,createNativeDrafts,updatedReceived623,readyPhotoRows623,idleWarm623} from './native-experience-v610.mjs?v=98300';
 import {markedRepair,markedRevision,photoMismatch600} from './owner-photo-review-v585.mjs?v=60000';
 import {processUploadedProductPhoto,configurePhotoCPU,resetPhotoCPUBackoff} from './photo-pipeline-v579.mjs?v=60100';
 import {packagingContext} from './catalog-subject-v574.mjs?v=57400';
 import {restoreCloudPreview,saveCloudPreview} from './photo-cloud-backup.mjs';
 import {photoDB,photoKey,photoLocalUrl,localPhotoRouteAvailable,repairDue,failedPhotoRecord,catalogSignature,canPatchCatalogProduct,readLocalPreview} from './photo-lifecycle.mjs?v=57500';
 import {computeFinancials,financialCostCoverage,catalogEvidenceAlerts,localReadiness,probeRetailHost} from './retail-evidence-v450.mjs?v=52200';
-import {installPremiumAppearance,bindPremiumAppearance,themeControls,dailyBrief,recentPages,rememberPage,openCommandCenter,detectPhotoBarcodes,exactMultiMatches,configureCameraFocus,resourceProfile,canResumeSync,priceAtMargin} from './premium-workspace-v450.mjs?v=98200';
+import {installPremiumAppearance,bindPremiumAppearance,themeControls,dailyBrief,recentPages,rememberPage,openCommandCenter,detectPhotoBarcodes,exactMultiMatches,configureCameraFocus,resourceProfile,canResumeSync,priceAtMargin} from './premium-workspace-v450.mjs?v=98300';
 import {adjacentProduct,bindSwipe,bindEdgeNavigation,bindPhotoZoom,bindRetailValidation,bindProductTouchCalloutGuard,bindSearchClear650} from './retail-interactions-v410.mjs?v=87800';
 import {stockSummary,receiptSummary,supplierSummary,bindOperationsWorkspace} from './operations-workspace-v382.mjs';
 import {trimVisualCache,canWarmMedia} from './catalog-runtime-v370.mjs?v=59800';
@@ -44,13 +44,13 @@ import {mountLiveAICheck,liveAICheckMarkup} from './live-ai-check-v260.mjs?v=506
 import {deviceCheckMarkup,mountDeviceCheck} from './device-check-v260.mjs?v=375';
 import {displayPreferenceMarkup,bindDisplayPreference,applyDisplayPreference} from './ui-preferences-v280.mjs';
 applyDisplayPreference();
-import {bindRack864} from './rack-v864.mjs?v=98200';
+import {bindRack864} from './rack-v864.mjs?v=98300';
 import {scenePlan840,mountScenes840,disposeScenes840,bindShelves840,chapter850,playOpening850,arcPose853,chooseArc853,bindTheater853,bindStore860,storeWindow860,cartFlight860} from './scenes-v840.mjs?v=86700';
 import {bindSwipeShowcase810} from './swipe-showcase-v810.mjs?v=81002';
 import {bindCinematicCatalog800,mountCinematic800,disposeCinematic800,pulse800} from './cinematic-v800.mjs?v=81000';
 import {workspaceTone780,mountWorkspace780,disposeWorkspace780,enterWorkspace780,animateAuth780} from './interactive-v780.mjs?v=90100';
 import {immersiveTone750,immersiveSlides750,bindImmersive750} from './immersive-v750.mjs?v=85200';
-import {initAppearance,appearanceMarkup,bindAppearance,enterPage,animateProductDetail,createScrollMemory,navigateWithMotion,returnToPageTop,motionAllowed,nativePressFeedback,installVisualFeedback,focusWithinDialog,bindReleaseUpdate,currentAppVersion,installGalleryMotion,observeGalleryMotion,bindSpatialDock,bindPhotoSwipe,animateSpatialEntry,primeNearbyPhotos,installGenerationMotion,animateOverview} from './ui-motion-v310.mjs?v=98200';
+import {initAppearance,appearanceMarkup,bindAppearance,enterPage,animateProductDetail,createScrollMemory,navigateWithMotion,returnToPageTop,motionAllowed,nativePressFeedback,installVisualFeedback,focusWithinDialog,bindReleaseUpdate,currentAppVersion,installGalleryMotion,observeGalleryMotion,bindSpatialDock,bindPhotoSwipe,animateSpatialEntry,primeNearbyPhotos,installGenerationMotion,animateOverview} from './ui-motion-v310.mjs?v=98300';
 import {parseCatalogIntent,matchesPrice,unitMargin,recordedSalesDays,horizontalGesture} from './spatial-core-v360.mjs?v=360';
 initAppearance();installPremiumAppearance();installVisualFeedback();installGalleryMotion();installGenerationMotion();
 import {reconciliationPairs,possibleExisting,selectMergeOrder,knownPackBarcode,barcodePackConflict} from './catalog-reconcile-v260.mjs';
@@ -65,7 +65,7 @@ import {imageHealth,validCutoutBlob,railProducts,bindCatalogRails,clearRailPosit
 import {catalogSearchScore,stockInsights} from './business-intelligence-v168.mjs';
 import {gcashOverviewMarkup,mountGCashOverview} from './gcash-overview-v106.mjs?v=150';
 import {workspaceFor,pagesFor,homeFor,operationCounts} from './workspace-v104.mjs?v=105';
-import {gcashPage,mountGCash,captureUnverifiedDraft,restoreUnverifiedDraft} from './gcash-v103.js?v=98200';
+import {gcashPage,mountGCash,captureUnverifiedDraft,restoreUnverifiedDraft} from './gcash-v103.js?v=98300';
 import {checkReceiptSize,receiptImage,receiptReader,supplierDraftId,enhancedReceiptText,warmReceiptReader,captureReceipt} from './receipt-media-v126.mjs?v=283';
 import {primeReceiptOCR,setReceiptScope} from './ocr-pool-v283.mjs';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.90.1';
@@ -317,8 +317,10 @@ function cleanPhotoLocked(r){return Boolean(r?.pipeline===566&&r?.status==='read
 // V602: server-generated previews are tied to the exact approved source and revision.
 let backgroundPhotoRows602=new Map(),backgroundPhotoAccount602='',backgroundPhotoBusy602=false;
 function backgroundVisual602(p,url){
- if(!p||p.image_url_locked||!url||markedRepair(p,basePhotoUrl(url))?.asset)return '';
+ if(!p||!url||photoKnownWrong981(p,url))return '';
  const r=backgroundPhotoRows602.get(p.id);
+ if(!r||Number(r.pipeline_version||602)<983&&(p.image_url_locked||markedRepair(p,basePhotoUrl(url))?.asset))return '';
+ if(Number(r.pipeline_version||602)>=983&&JSON.stringify(r.identity)!==JSON.stringify([p.name||'',p.pack_size||'',p.barcode||'',p.brand||'']))return '';
  if(!r||r.status!=='ready'||r.source!==basePhotoUrl(url)||r.source!==p.image_url||String(r.revision||'')!==String(p.photo_revision||'')||!r.storage_path)return '';
  if(!/^[a-f0-9-]{36}\/[a-f0-9-]{36}\/processed-[a-f0-9]{64}\.png$/i.test(r.storage_path)||r.storage_path.split('/')[1]!==p.id)return '';
  const visual=db.storage.from('catalog-product-photos').getPublicUrl(r.storage_path).data.publicUrl;catalogPreviewKinds.set(visual,'transparent');return visual;
@@ -327,7 +329,7 @@ async function refreshBackgroundPhotos602(){
  const uid=state.user?.id,epoch=authRefreshVersion;if(!uid||!state.profile||state.offline||!navigator.onLine||backgroundPhotoBusy602)return;
  backgroundPhotoBusy602=true;
  try{
-  const {data,error}=await db.from('catalog_background_repairs_v602').select('product_id,source,revision,status,storage_path').limit(2000);
+  const {data,error}=await db.from('catalog_background_repairs_v602').select('product_id,source,revision,status,storage_path,pipeline_version,identity,reason').limit(2000);
   if(error||uid!==state.user?.id||epoch!==authRefreshVersion)return;
   const before=JSON.stringify([...backgroundPhotoRows602]);backgroundPhotoRows602=new Map((data||[]).sort((a,b)=>a.product_id.localeCompare(b.product_id)).map(r=>[r.product_id,r]));backgroundPhotoAccount602=uid;
   if(before!==JSON.stringify([...backgroundPhotoRows602])){persistApprovedCache({coreOnly:true});deferCatalogRender();}
@@ -343,15 +345,15 @@ function photoReport981(p){
  if(!p||p.active===false||p.merged_into)return '';
  if(/^royal orange mini in can 180ml$/.test(n))return 'variant';
  if(/^sprite swakto$|^cornetto max peanut & chocolate$|^neneng durian$/.test(n))return 'variant';
- if(/^cheez whiz cheese spread 60g\b|^cobra rise energy drink lemon blast 290ml$|^aice chocolate sundae$|^nutella chocolate$/.test(n))return 'repair';
+ if(/^cheez whiz cheese spread 60g\b|^cobra rise energy drink lemon blast 290ml$|^aice chocolate sundae$|^nutella chocolate$|cerelac.*rice.*soya|great taste twin.*white/.test(n))return 'repair';
  return '';
 }
 function photoIdentityNote981(p){
  const n=String(p?.name||'').trim().toLowerCase();
- if(/^royal orange mini in can 180ml$/.test(n))return 'Check image: reported photograph shows 330 mL, not 180 mL.';
- if(n==='sprite swakto')return 'Check package: reported photograph shows 190 mL, while the recorded size was 195 mL.';
- if(n==='cornetto max peanut & chocolate')return 'Check flavor: reported photograph shows Classic Chocolate.';
- if(n==='neneng durian')return 'Check package: reported photograph shows 360 g, while the recorded size was 260 g.';
+ if(/^royal orange mini in can 180ml$/.test(n)&&photoKnownWrong981(p,p.image_url))return 'Check image: reported photograph shows 330 mL, not 180 mL.';
+ if(n==='sprite swakto'&&photoKnownWrong981(p,p.image_url))return 'Check package: reported photograph shows 190 mL, while the recorded size was 195 mL.';
+ if(n==='cornetto max peanut & chocolate'&&photoKnownWrong981(p,p.image_url))return 'Check flavor: reported photograph shows Classic Chocolate.';
+ if(n==='neneng durian'&&photoKnownWrong981(p,p.image_url))return 'Check package: reported photograph shows 360 g, while the recorded size was 260 g.';
  if(/^cheez whiz cheese spread 60g\b/.test(n))return 'Check selling unit: product name mentions a set of 12; recorded unit is a piece.';
  return '';
 }
@@ -360,9 +362,10 @@ function photoReviewVisual981(p,url){
  const record=photoReview981.get(photoReviewKey981(p,url));
  return record?.visual||'';
 }
-function photoKnownWrong981(p,url){return p?.id==='f013c794-6d4a-4f7e-bd59-7ab4ec16a7a1'&&basePhotoUrl(url)==='https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTeJTnBaOQ0XOcidfJXH51fEdAR9M94YblravTsQ2CeuA&s=10';}
+const photoIdentityHolds983=[["f013c794-6d4a-4f7e-bd59-7ab4ec16a7a1","180ml","ANd9GcTeJTnBaOQ0XOcidfJXH51fEdAR9M94YblravTsQ2CeuA"],["4705ef35-4b8a-4ebc-9712-0186adf79006","195ml","ANd9GcQFM57_IFOUCMaJgJZCty-ekudChkUAuwHMoyBkKH4CLw"],["3afbfd93-01ec-425b-a9c4-be59a8ef8658","110ml","ANd9GcRfRI5dxtZ79RWIe9uGHxQOct-uPEFT0Yv7EcaCdkA94A"],["fde99841-4ac3-4296-afb2-5923f23f8f05","260g","ANd9GcQC8tG0x1P0mTugDwmZKkQcAqFThUIuB42ukf-d1WpQ1A"]];
+function photoKnownWrong981(p,url){const raw=basePhotoUrl(url);return photoIdentityHolds983.some(([id,pack,fingerprint])=>p?.id===id&&String(p.pack_size||'').toLowerCase().replace(/\s+/g,'')===pack&&raw===p.image_url&&raw.includes('q=tbn:'+fingerprint));}
 async function repairReportedPhoto981(p,url){
- if(photoReport981(p)!=='repair'||!url||!state.user?.id||photoReviewBusy981)return;
+ if(photoReport981(p)!=='repair'||!url||!state.user?.id||photoReviewBusy981||backgroundVisual602(p,url))return;
  const key=photoReviewKey981(p,url);if(photoReview981.has(key)||(photoRetry981.get(key)||0)>Date.now())return;
  const uid=state.user.id,epoch=authRefreshVersion;
  const current=()=>state.user?.id===uid&&authRefreshVersion===epoch&&photoReviewKey981(productBy(p.id)||p,url)===key&&basePhotoUrl(selectedApprovedPhoto(productBy(p.id)||p).url)===basePhotoUrl(url);
@@ -410,6 +413,7 @@ function strictCatalogVisual(p,url,backup='',manual=false){
  const failed=failedRestoredPhotosV568.get(p.id+'|'+url)||new Set();
  const pick=(...values)=>values.find(v=>v&&!failed.has(v))||'';
  if(photoKnownWrong981(p,url))return '';
+ const server983=backgroundPhotoAccount602===state.user?.id&&Number(backgroundPhotoRows602.get(p.id)?.pipeline_version)>=983?pick(backgroundVisual602(p,url)):'';if(server983)return server983;
  const fresh981=photoReviewVisual981(p,url);if(fresh981)return pick(fresh981);
  if(photoReport981(p)==='repair'&&basePhotoUrl(url)===basePhotoUrl(p.image_url))return pick(backup,basePhotoUrl(url));
  // Keep the approved source and lock. Do not fall back to the known suspect cutout.
@@ -3913,7 +3917,7 @@ async function auditCachedWhiteHalo597(url,product,current){
 function bindStudioRepair(){
  const button=$('#j458RepairPhotos'),status=$('#j458RepairStatus');if(!button||!status||!owner())return;
  button.disabled=studioRepairRunning||state.offline;button.innerHTML=uiIcon('refresh')+(studioRepairRunning?' Removing backgrounds…':' Repair unfinished photos');
- if(forceRepairProgress){status.hidden=false;status.textContent=forceRepairProgress;}
+ if(forceRepairProgress){status.hidden=false;status.textContent=forceRepairProgress;}else if(backgroundPhotoAccount602===state.user?.id){const rows=[...backgroundPhotoRows602.values()].filter(r=>state.products.some(p=>p.id===r.product_id&&p.active!==false&&!p.merged_into));const count=k=>rows.filter(r=>r.status===k).length;status.hidden=false;status.textContent='Cloud photo repair · '+count('ready')+' verified · '+(count('pending')+count('working'))+' queued · '+count('review')+' need review';}
  button.onclick=async()=>{
   if(studioRepairRunning||state.offline||!navigator.onLine)return;
   const uid=state.user?.id,epoch=authRefreshVersion;if(!uid)return;

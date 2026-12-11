@@ -182,3 +182,16 @@ export function studioRescue(src,w,h,subject,context={}){
  for(let y=t;y<=b;y++)for(let x=l;x<=r;x++){if(x<rows[y*2]||x>rows[y*2+1]||y<cols[x*2]||y>cols[x*2+1])continue;const a=(y*w+x)*4,k=((y-y0)*width+x-x0)*4;pixels.set(src.subarray(a,a+4),k);}
  return {pixels,width,height};
 }
+
+// V983: conservative alternate exterior mask from the untouched white-studio source.
+// Exact exterior pixels only; keep the entire interior and reject ambiguous pale outlines via independent QA.
+export function exteriorStudioCutout983(src,w,h,context={}){
+ const evidence=studioWhiteExterior597(src,w,h);if(!evidence)return null;
+ const white=whiteStudioEvidence(src,w,h,context);if(!white)return null;
+ const {outside}=evidence;let l=w,t=h,r=-1,b=-1;
+ for(let i=0;i<w*h;i++)if(!outside[i]){const x=i%w,y=(i/w)|0;l=Math.min(l,x);t=Math.min(t,y);r=Math.max(r,x);b=Math.max(b,y);}
+ if(l<2||t<2||r>w-3||b>h-3||r<l||b<t)return null;
+ const pad=Math.max(4,Math.ceil(Math.max(r-l+1,b-t+1)*.075)),width=r-l+1+pad*2,height=b-t+1+pad*2,pixels=new Uint8ClampedArray(width*height*4);
+ for(let y=t;y<=b;y++)for(let x=l;x<=r;x++){const i=y*w+x;if(!outside[i])pixels.set(src.subarray(i*4,i*4+4),((y-t+pad)*width+x-l+pad)*4);}
+ return {pixels,width,height};
+}

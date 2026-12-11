@@ -82,33 +82,45 @@ async function cutoutProductImage(bytes,profile=''){
  }finally{processing--}
 }
 // V602: independent source QA for the server-side repair queue. No database writes.
-async function verifiedProductImage(bytes,profile,product){
+async function verifiedProductImage(bytes,profile,product,{pipeline=602}={}){
  if(!sharp)return null;
- const {whiteStudioCutout,sourceCutoutQA,inspectWhiteHalo597,cleanWhiteHalo597}=await import('../catalog-publication-v575.mjs');
+ const {whiteStudioCutout,sourceCutoutQA,inspectWhiteHalo597,cleanWhiteHalo597,exteriorStudioCutout983}=await import('../catalog-publication-v575.mjs');
  const {packagingContext,studioSubject}=await import('../catalog-subject-v574.mjs');
  const context=packagingContext(product),s=await sharp(bytes,{limitInputPixels:20000000,failOn:'error'}).rotate().resize({width:720,height:720,fit:'inside',withoutEnlargement:true}).ensureAlpha().raw().toBuffer({resolveWithObject:true}),w=s.info.width,h=s.info.height;
  const subject=studioSubject(s.data,w,h,context);
  // No automatic publication for promotional collages or ambiguous/multiple subjects.
  if(subject?.artwork||subject?.ambiguous)return null;
  const pass=(p,dw,dh)=>sourceCutoutQA(s.data,w,h,p,dw,dh,context,subject).ok&&!inspectWhiteHalo597(s.data,w,h,p,dw,dh,{fine:context.solid&&!context.pale&&!context.grouped})?.detected;
- const studio=whiteStudioCutout(s.data,w,h,context);
- let candidate=studio;
- if(!candidate||!pass(candidate.pixels,candidate.width,candidate.height)){
-  const legacy=await cutoutProductImage(bytes,profile);if(!legacy||legacy.cropOnly)return null;
-  const d=await sharp(legacy.bytes).ensureAlpha().raw().toBuffer({resolveWithObject:true});candidate={pixels:d.data,width:d.info.width,height:d.info.height};
- }
- if(!pass(candidate.pixels,candidate.width,candidate.height)){
-  const corrected=cleanWhiteHalo597(s.data,w,h,candidate.pixels,candidate.width,candidate.height,{fine:context.solid&&!context.pale&&!context.grouped});
-  if(!corrected||!pass(corrected.pixels,corrected.width,corrected.height))return null;candidate=corrected;
- }
- const png=await sharp(Buffer.from(candidate.pixels),{raw:{width:candidate.width,height:candidate.height,channels:4}}).png({compressionLevel:9,palette:false}).toBuffer();
- if(png.length>350000)return null;
- return {bytes:png,type:'image/png',cutout:true,verified:true};
+ const options={fine:context.solid&&!context.pale&&!context.grouped};
+ const accept=async candidate=>{
+  if(!candidate)return null;
+  if(!pass(candidate.pixels,candidate.width,candidate.height)){
+   const corrected=cleanWhiteHalo597(s.data,w,h,candidate.pixels,candidate.width,candidate.height,options);
+   if(!corrected||!pass(corrected.pixels,corrected.width,corrected.height))return null;candidate=corrected;
+  }
+  const raw={width:candidate.width,height:candidate.height,channels:4};
+  let png=await sharp(Buffer.from(candidate.pixels),{raw}).png({compressionLevel:9,palette:false}).toBuffer();
+  if(pipeline===983&&png.length>100000){
+   // Reduce only when necessary, revalidate the encoded pixels, and never shrink a detailed original below 320px.
+   for(const max of [560,440,360,320]){if(Math.max(raw.width,raw.height)<=max)continue;
+    const d=await sharp(Buffer.from(candidate.pixels),{raw}).resize({width:max,height:max,fit:'inside',withoutEnlargement:true}).ensureAlpha().raw().toBuffer({resolveWithObject:true});
+    if(!pass(d.data,d.info.width,d.info.height))continue;
+    const compact=await sharp(d.data,{raw:{width:d.info.width,height:d.info.height,channels:4}}).png({compressionLevel:9,palette:false}).toBuffer();
+    if(compact.length<=100000){png=compact;break;}
+   }
+  }
+  if(png.length>(pipeline===983?100000:350000))return null;
+  return {bytes:png,type:'image/png',cutout:true,verified:true,pipeline};
+ };
+ for(const candidate of [whiteStudioCutout(s.data,w,h,context),exteriorStudioCutout983(s.data,w,h,context)]){const output=await accept(candidate);if(output)return output;}
+ const legacy=await cutoutProductImage(bytes,profile);if(!legacy||legacy.cropOnly)return null;
+ const d=await sharp(legacy.bytes).ensureAlpha().raw().toBuffer({resolveWithObject:true});
+ return await accept({pixels:d.data,width:d.info.width,height:d.info.height});
 }
 function send(res,entry){
  res.statusCode=200;res.setHeader('Content-Type',entry.type);res.setHeader('Cache-Control',entry.cutout?'public, max-age=86400':'public, max-age=300');
  res.setHeader('X-Content-Type-Options','nosniff');
- if(entry.cutout)res.setHeader('X-Product-Cutout',entry.cropOnly?'normalized':'transparent');if(entry.verified)res.setHeader('X-JHB-Source-QA','v602-passed');
+ if(entry.cutout)res.setHeader('X-Product-Cutout',entry.cropOnly?'normalized':'transparent');if(entry.verified)res.setHeader('X-JHB-Source-QA',entry.pipeline===983?'v983-passed':'v602-passed');
  return res.end(entry.bytes);
 }
 module.exports=async(req,res)=>{
@@ -120,14 +132,15 @@ module.exports=async(req,res)=>{
  const reply=(status,message)=>{res.statusCode=status;res.setHeader('Content-Type','application/json');res.setHeader('Cache-Control','no-store');res.end(JSON.stringify({error:message}))};
  if(req.method==='OPTIONS'){res.statusCode=204;return res.end()}
  if(req.method!=='GET')return reply(405,'Only GET allowed');
+ if(String(req.query?.health||'')==='983'){res.statusCode=sharp?200:503;res.setHeader('Content-Type','application/json');res.setHeader('Cache-Control','no-store');return res.end(JSON.stringify({pipeline:983,ready:Boolean(sharp)}));}
  let url;
  try{const raw=String(req.query?.url||'');if(raw.length>2048)throw Error('too long');url=new URL(raw);if(!trustedProductPhoto(url))throw Error('untrusted')}catch{return reply(400,'Untrusted image address')}
- const verified=String(req.query?.verified||'')==='602',wantsCutout=verified||String(req.query?.cutout||'')==='1',inspect=String(req.query?.inspect||'')==='1';
+ const pipeline=String(req.query?.verified||'')==='983'?983:602,verified=['602','983'].includes(String(req.query?.verified||'')),wantsCutout=verified||String(req.query?.cutout||'')==='1',inspect=String(req.query?.inspect||'')==='1';
  if(wantsCutout&&!sharp)return reply(503,'Browser photo processing available');
  const profile=catalogRepairProfile(url.href);
  if(wantsCutout&&requiresOriginalPhoto(url.href))return reply(422,'Original photo protected');
  const rev=/^[a-z0-9]{1,40}$/i.test(String(req.query?.rev||''))?String(req.query.rev):'';
- const product={name:String(req.query?.name||'').slice(0,200),pack_size:String(req.query?.pack||'').slice(0,80),brand:String(req.query?.brand||'').slice(0,100)};const key=(verified?'verified-v602:'+JSON.stringify(product)+':':wantsCutout?'cutout-integrity-v196:':'original:')+url.href+'|'+rev,existing=cache.get(key);
+ const product={name:String(req.query?.name||'').slice(0,200),pack_size:String(req.query?.pack||'').slice(0,80),brand:String(req.query?.brand||'').slice(0,100)};const key=(verified?'verified-v'+pipeline+':'+JSON.stringify(product)+':':wantsCutout?'cutout-integrity-v196:':'original:')+url.href+'|'+rev,existing=cache.get(key);
  if(!inspect&&existing&&existing.expires>Date.now())return send(res,existing);
  try{
   const rawKey='original:'+url.href+'|'+rev;
@@ -147,7 +160,7 @@ module.exports=async(req,res)=>{
    return res.end(JSON.stringify({width:meta.width,height:meta.height,profile,processed:!!normalized,sourcePreview:preview.toString('base64'),resultPreview:after?after.toString('base64'):null}));
   }
   if(!wantsCutout)return send(res,original);
-  const result=verified?await verifiedProductImage(original.bytes,profile,product):await cutoutProductImage(original.bytes,profile);
+  const result=verified?await verifiedProductImage(original.bytes,profile,product,{pipeline}):await cutoutProductImage(original.bytes,profile);
   if(!result)return reply(422,'Background cannot be separated reliably');
   result.expires=Date.now()+86400000;
   if(cache.size>=24)cache.delete(cache.keys().next().value);

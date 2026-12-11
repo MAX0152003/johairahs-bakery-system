@@ -10,5 +10,7 @@ assert.ok(output?.verified);
 const meta=await sharp(output.bytes).metadata();assert.equal(meta.hasAlpha,true);
 assert.equal(proxy.trustedProductPhoto(new URL('https://127.0.0.1/secret.png')),false);
 const app=fs.readFileSync(new URL('../app.js',import.meta.url),'utf8');
-assert.ok(app.includes('r.source!==p.image_url'));assert.ok(app.includes('p.image_url_locked||!url'));assert.ok(app.includes('refreshBackgroundPhotos602'));
+assert.ok(app.includes('r.source!==p.image_url'));assert.ok(app.includes('Number(r.pipeline_version||602)<983&&(p.image_url_locked'));assert.ok(app.includes('JSON.stringify(r.identity)'));assert.ok(app.includes('refreshBackgroundPhotos602'));
 console.log('V602 background candidate source QA, alpha output, URL safety and revision checks passed');
+
+const output983=await proxy.verifiedProductImage(source,'',{name:'Blue soap',pack_size:'100g'},{pipeline:983});assert.ok(output983?.verified&&output983.pipeline===983&&output983.bytes.length<=100000);console.log('V983 bounded server candidate passed independent alpha and source gate');
