@@ -1,0 +1,2 @@
+# Plan
+Base on photo integrity branch to preserve protection changes; stack PR on that branch. Extend existing rack-v864.mjs with native local motion and deterministic pointer geometry, extend ui-aura-v988.css with category stage and shared shell lighting, refresh service worker shell cache without invalidating product images. Keep existing data and actions. Validate isolated motion math and full CI, mobile/desktop and reduced-motion actual screenshots before merge. No CDN or external asset dependency.

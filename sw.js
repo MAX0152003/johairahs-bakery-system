@@ -1,5 +1,5 @@
 const APP_BUILD='1000';
-const CACHE='johairahs-shell-v1000-photo-integrity-1';
+const CACHE='johairahs-shell-v1001-soda-scene';
 const PRODUCT_CUTOUTS='johairahs-verified-product-cutouts-v575';
 const SCRIPTS='johairahs-scripts-v81';
 const PRODUCT_PHOTOS='johairahs-product-images-v81';
