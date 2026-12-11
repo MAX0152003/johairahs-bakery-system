@@ -28,8 +28,9 @@ test('source alpha proves pale lid outside colored anchors and rejects its remov
  for(let y=12;y<30;y++)for(let x=30;x<70;x++)p.set([246,246,246,255],(y*w+x)*4);
  const damaged=new Uint8ClampedArray(p);
  for(let y=12;y<30;y++)for(let x=30;x<70;x++)damaged.fill(0,(y*w+x)*4,(y*w+x)*4+4);
- assert.equal(sourceCutoutQA(p,w,h,damaged,w,h,{solid:true}).ok,false);
- // Identical original with full pale lid must not be rejected as exterior residue.
- // Existing residue heuristics may reject this source; the upload pipeline retains the bytes rather than cutting again.
+ assert.equal(sourceCutoutQA(p,w,h,damaged,w,h,{solid:true}).reason,'existing-alpha-product-detail-removed');
+ assert.equal(sourceCutoutQA(p,w,h,p,w,h,{solid:true}).ok,true);
+ const extra=p.slice();for(let y=12;y<30;y++)for(let x=5;x<22;x++)extra.set([246,246,246,255],(y*w+x)*4);
+ assert.equal(sourceCutoutQA(p,w,h,extra,w,h,{solid:true}).ok,false);
  assert.match(fs.readFileSync(new URL('../photo-pipeline-v579.mjs',import.meta.url),'utf8'),/existing-alpha-retained-needs-review/);
 });

@@ -184,6 +184,11 @@ export function sourceCutoutQA(src,sw,sh,dst,dw,dh,context={},subject=null){
   if(white){
    supported=false;for(let y2=Math.max(0,yy-tolerance);y2<=Math.min(sh-1,yy+tolerance)&&!supported;y2++)for(let x2=Math.max(0,xx-tolerance);x2<=Math.min(sw-1,xx+tolerance);x2++)if(white.mask[y2*sw+x2]){supported=true;break;}
   }
+  // Existing alpha is stronger than a color-derived bounding box: a pale lid
+  // can extend well outside the printed area without being background.
+  if(originalClear>=sw*sh*.05&&originalVisible>=50){
+   supported=false;for(let y2=Math.max(0,yy-tolerance);y2<=Math.min(sh-1,yy+tolerance)&&!supported;y2++)for(let x2=Math.max(0,xx-tolerance);x2<=Math.min(sw-1,xx+tolerance);x2++)if(src[(y2*sw+x2)*4+3]>=32){supported=true;break;}
+  }
   if(!supported)residue++;
  }
  if(clear<dw*dh*.02||opaque<dw*dh*.025)return fail('opaque-background-or-empty-product');
