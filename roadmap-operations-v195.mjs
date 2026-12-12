@@ -10,10 +10,10 @@ export function similarProducts(query,products,limit=5){
  changed=words.filter(w=>!tokens.includes(w)).length;result.push({p,score:changed});}
  return result.sort((a,b)=>a.score-b.score||String(a.p.name).localeCompare(String(b.p.name))).slice(0,limit).map(r=>r.p);
 }
-export function cacheAudit(products,{originals=[],processed=[],backupUrl=()=>'',revisionUrl=p=>p.image_url}={}){
+export function cacheAudit(products,{originals=[],processed=[],sourceUrl=p=>p.image_url,backupUrl=()=>'',revisionUrl=sourceUrl}={}){
  const raw=new Set(originals),cut=new Set(processed),rows=activeProducts(products);
  const strip=u=>String(u||'').split('#')[0];
- let cached=0,missing=0,backed=0,unknown=0;for(const p of rows){const source=strip(p.image_url),backup=strip(backupUrl(p));if(backup)backed++;if(!source&&!backup){missing++;continue;}if((source&&raw.has(source))||(backup&&raw.has(backup))||cut.has(String(revisionUrl(p)||''))||(backup&&cut.has(backup)))cached++;else unknown++;}
+ let cached=0,missing=0,backed=0,unknown=0;for(const p of rows){const source=strip(sourceUrl(p)),backup=strip(backupUrl(p));if(backup)backed++;if(!source&&!backup){missing++;continue;}if((source&&raw.has(source))||(backup&&raw.has(backup))||cut.has(String(revisionUrl(p)||''))||(backup&&cut.has(backup)))cached++;else unknown++;}
  return {total:rows.length,cached,missing,backed,unknown};
 }
 export function catalogExport(products,stock,now=new Date()){

@@ -264,6 +264,25 @@ for(const [theme,width] of [['light',320],['dark',390]]){
  }
 }
 console.log('AURA compact GCash verdict: matched, contradictory, duplicate, unavailable and unconfirmed simulated evidence passed');
+const offlineStart=source.indexOf("window.addEventListener('offline',"),offlineEnd=source.indexOf("window.addEventListener('online',",offlineStart);
+assert.ok(offlineStart>0&&offlineEnd>offlineStart);
+await page.evaluate(async({helper,networkHandler})=>{
+ const {offlinePublicResults,rememberPublicResults}=await import('/offline-evidence-v68.mjs');const own='aaaaaaaa-0000-4000-8000-000000000000',other='bbbbbbbb-0000-4000-8000-000000000000';
+ for(const [id,name] of [[own,'Whole milk saved for this account'],[other,'Whole milk other account']])rememberPublicResults('whole milk',id,{products:[{product_name:name,code:id===own?'012345678905':'012345678906'}]});
+ const state={user:{id:own},profile:{role:'staff'},page:'lookup',offline:false,search:'whole milk',lookup:{id:'approved-product'},externalResults:[{product_name:'uncached live result'}],externalQuery:'whole milk',referenceIndex:0,externalLoading:true};
+ let onOffline,painted,aborted=false,cacheReads=0,updates=0;
+ const globals={state,navigator:{onLine:false},db:{auth:{stopAutoRefresh:()=>{}}},window:{addEventListener:(name,fn)=>{if(name==='offline')onOffline=fn}},
+  referenceSearchPage:()=>['lookup','catalog'].includes(state.page),publicSearchTerm:()=>state.page==='catalog'?state.staffCatalogSearch:state.search,parseCatalogIntent:()=>false,
+  cachedPublicResults:term=>{cacheReads++;return offlinePublicResults(term,state.user.id)},updateOnlinePanel:()=>{updates++},render:()=>{painted=state.externalResults.map(x=>x.product_name)},allowedOfflinePage:()=>true,owner:()=>false,onlineController:{abort:()=>{aborted=true}},clearTimeout:()=>{}};
+ const recover=new Function(...Object.keys(globals),'let onlineTimer,externalStatus,scanSavedMessage;'+helper+networkHandler+';return restoreSavedReferenceView;')(...Object.values(globals));
+ onOffline();if(!aborted||!state.offline||state.externalLoading||state.referenceIndex!==null||state.lookup.id!=='approved-product'||cacheReads!==1||updates!==0||painted.join()!=='Whole milk saved for this account')throw Error('offline transition lost saved lookup or leaked stale/cross-account result');
+ state.page='catalog';state.staffCatalogSearch='whole milk';recover();if(state.externalResults.length!==1||!state.externalResults[0].offline_reference||updates!==1)throw Error('catalog saved query not restored');
+ recover('never saved');if(state.externalResults.length||!state.externalError.includes('no saved'))throw Error('empty cache not correctly distinguished');
+ state.page='checkout';const reads=cacheReads;if(recover('whole milk')!==false||cacheReads!==reads)throw Error('attempted external lookup from checkout');
+ for(const id of [own,other])localStorage.removeItem('jhb-public-evidence-v68:'+id);
+},{helper:extract('restoreSavedReferenceView'),networkHandler:source.slice(offlineStart,offlineEnd)});
+console.log('AURA offline transition retains approved lookup and restores only current-account cached references');
+
 
 
 

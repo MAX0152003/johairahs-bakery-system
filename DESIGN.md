@@ -124,6 +124,9 @@ Show what to do next above the receipt detail. Duplicates and conflicting eviden
 ### Catalog aisle focus
 The existing aisle selector, feature-stage light and product caption reflect the same focused merchandise on touch and keyboard. Each aisle uses the established category color family; Baby Care uses lilac rather than generic green. Preserve fixed stage dimensions and one existing Details action. Keep price and numeric stock in the same reserved row; unknown stock stays hidden.
 
+### Offline lookups
+Keep the current query when the network drops and show only the device’s saved evidence for that search. Distinguish saved public prices from fresh references, and show a clear no-saved-result state. The readiness summary counts the photo currently selected for each active catalog product, not an unrelated previous URL.
+
 ## Do's and Don'ts
 - Do read this file, AGENTS.md, Spec Kit constitution, feedback ledger and active spec before editing.
 - Do use original design adaptations from Motion, UI/UX Pro Max, 21st.dev and GetLayers; review licenses before importing code.
