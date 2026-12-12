@@ -1,5 +1,5 @@
 const APP_BUILD='1005';
-const CACHE='johairahs-shell-v1005-aura-photo-review-offline';
+const CACHE='johairahs-shell-v1005-aura-photo-review-drawer';
 const PRODUCT_CUTOUTS='johairahs-verified-product-cutouts-v575';
 const SCRIPTS='johairahs-scripts-v81';
 const PRODUCT_PHOTOS='johairahs-product-images-v81';

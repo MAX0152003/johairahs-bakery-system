@@ -318,3 +318,7 @@
 :root[data-j450-theme][data-j450-theme] body #app .aura988 .rack-caption864 .aura-rack-price-row{display:flex;align-items:center;gap:clamp(4px,2vw,10px);min-width:0;min-height:0}
 :root[data-j450-theme][data-j450-theme] body #app .aura988 .rack-caption864 .aura-rack-price-row .aura-rack-stock{margin-inline-start:0;padding-inline:6px;font-size:.69rem;overflow:hidden;text-overflow:ellipsis}
 :root[data-j450-theme][data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988 .rack-stable984:not([data-rack864=checkout]) .rebirth-stage950 .rack-actions864 button[data-rack-open864] span{display:block!important;font-size:9px!important;font-weight:650!important;line-height:1!important}
+
+/* Disabled offline routes remain identifiable without creating a second navigation path. */
+:root[data-j450-theme][data-j450-theme] body #app .aura988 :is(.nav-link,.quick-nav-item)[aria-disabled=true]{opacity:.72}
+:root[data-j450-theme][data-j450-theme] body #app .aura988 .nav-link .aura-nav-online{font-size:.63rem;line-height:1.1;white-space:nowrap;color:var(--rb-muted,#425f58);margin-inline-start:auto}

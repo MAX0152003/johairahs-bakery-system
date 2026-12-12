@@ -109,21 +109,49 @@ console.log('V900 actual Chromium Web Locks and device storage cross-tab resume 
 }finally{await other.close()}
 // AURA V987–V988: test the real shell renderer with an isolated synthetic role/state.
 const auraSource=source.slice(source.indexOf('function auraDock988('),source.indexOf('const empty=(heading'));
+const drawerSource=[extract('syncJ313Menu').split('\nmobileSidebar650.addEventListener')[0],extract('bindJ361Sidebar'),extract('bindMobileDrawerKeyboard')].join('\n');
 const auraRoles=[['owner','admin',['admin','smart','lookup','checkout','gcash','products','inventory','discoveries','receipts','suppliers','compare','team','profile']],['owner','owner',['dashboard','sales','pricing','gcash','profile']],['staff','staff',['lookup','catalog','checkout','gcash','transactions','profile']]];
 for(const [role,mode,allowed] of auraRoles){
  for(const theme of ['light','dark'])for(const [width,height] of [[320,568],[360,640],[390,844],[440,900],[768,1024],[820,1180],[1024,768],[1280,844],[1366,768],[1440,900],[1920,1080],[2560,1440],[844,390],[956,440]]){
   await page.setViewportSize({width,height});
-  await page.evaluate(({auraSource,role,mode,allowed,theme})=>{
+  await page.evaluate(({auraSource,drawerSource,role,mode,allowed,theme})=>{
    document.documentElement.dataset.j450Theme=theme;
    const html=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
    const icon=()=>'<svg viewBox="0 0 24 24" width="20" height="20"><path d="M3 12H21" stroke="currentColor"/></svg>';
    const state={page:allowed[0],profile:{role,full_name:'QA Staff'},mobileNavOpen:false,offline:false};
    const title=Object.fromEntries(allowed.map(key=>[key,key==='admin'?'Operation center':key==='dashboard'?'Owner dashboard':key==='lookup'?'Price lookup':key]));
-   const render=new Function('state','title','owner','selectedWorkspace','pendingStaffEstimates','pagesFor','html','uiIcon','avatarMarkup','chapter850','workspaceTone780','signaturePage951','homeFor','workspaceSwitch','sidebarGlyph','offlineReadinessMarkup','scenePlan840','currentAppVersion','j313SidebarCollapsed',auraSource+';return shell')(state,title,()=>role==='owner',()=>mode,()=>0,()=>allowed,html,icon,icon,()=>['','','','forest'],()=> 'forest',()=> 'command',()=>allowed[0],()=>'',icon,()=>'',()=>({kind:'overview'}),()=> '988',false);
-   document.querySelector('#app').innerHTML=render('<section class="panel"><div class="sectiontop"><h2>Current task</h2></div><p>Actual task content remains mounted.</p></section>');
-  },{auraSource,role,mode,allowed,theme});
+   const render=new Function('state','title','owner','selectedWorkspace','pendingStaffEstimates','pagesFor','html','uiIcon','avatarMarkup','chapter850','workspaceTone780','signaturePage951','homeFor','workspaceSwitch','sidebarGlyph','offlineReadinessMarkup','scenePlan840','currentAppVersion','j313SidebarCollapsed','allowedOfflinePage',auraSource+';return shell')(state,title,()=>role==='owner',()=>mode,()=>0,()=>allowed,html,icon,icon,()=>['','','','forest'],()=> 'forest',()=> 'command',()=>allowed[0],()=>'',icon,()=>'',()=>({kind:'overview'}),()=> '988',false,(key,owner)=>['lookup','catalog','checkout','gcash','profile'].includes(key)||owner&&['inventory','products','pricing','suppliers','compare','receipts','sales','smart'].includes(key));
+   const paint=()=>{document.querySelector('#app').innerHTML=render('<section class="panel"><div class="sectiontop"><h2>Current task</h2></div><p>Actual task content remains mounted.</p></section>');};
+   paint();
+   const helpers=new Function('state','$','mobileSidebar650','j313SidebarCollapsed','toggleJ313Menu',drawerSource+'\n;return {sync:syncJ313Menu,keys:bindMobileDrawerKeyboard,search:bindJ361Sidebar}')(state,q=>document.querySelector(q),matchMedia('(max-width:820px)'),false,()=>{});
+   window.drawerFixture={state,paint,...helpers};
+  },{auraSource,drawerSource,role,mode,allowed,theme});
   const result=await page.evaluate(()=>{const nav=[...document.querySelectorAll('.quick-nav-item')],shell=document.querySelector('.aura988'),head=document.querySelector('.signature-mast951'),dock=document.querySelector('.bottom-nav');return {keys:nav.map(e=>e.dataset.page),active:nav.filter(e=>e.getAttribute('aria-current')==='page').length,background:getComputedStyle(head).backgroundColor,overflow:document.documentElement.scrollWidth-innerWidth,context:document.querySelectorAll('.aura-context988').length,footer:document.querySelectorAll('.app-footer').length,topProfile:document.querySelector('.aura-dock-profile-duplicate')?.getBoundingClientRect().width,dockWidth:dock.getBoundingClientRect().width,innerPadding:parseFloat(getComputedStyle(document.querySelector('.signature-work951')).paddingBottom),mainMax:getComputedStyle(document.querySelector('#mainContent')).maxWidth,shell:!!shell}});
   assert.ok(result.shell);assert.equal(result.keys.length,5);assert.ok(result.keys.every(k=>allowed.includes(k)));assert.equal(result.active,1);assert.equal(result.background,theme==='dark'?'rgb(16, 27, 28)':'rgb(241, 245, 243)');assert.ok(result.overflow<=2,'AURA shell overflow '+role+' '+theme+' '+width);assert.equal(result.mainMax,'none','AURA desktop cap removed');if(width<=820||height<620){assert.ok(result.dockWidth<=width-18,'AURA dock width');assert.ok(result.innerPadding<=12.1,'No duplicate navigation clearance');}assert.equal(result.context,0,'No redundant subtitle');assert.equal(result.footer,0,'No duplicate footer');if(width<=820)assert.equal(result.topProfile,0,'Profile already in dock');
+  if(width===390&&theme==='light'){
+   await page.evaluate(()=>{const f=window.drawerFixture;f.keys();f.search();f.sync(true);});
+   assert.equal(await page.evaluate(()=>document.activeElement.id),'closeMobileMenu');
+   assert.equal(await page.locator('#mainContent').evaluate(el=>el.inert),true);
+   assert.equal(await page.locator('.bottom-nav').evaluate(el=>el.inert),true);
+   assert.equal(await page.locator('#closeMenuScrim').evaluate(el=>el.tabIndex),-1);
+   const search=page.locator('#j361NavQuery');await search.fill('unmatched fixture');await search.press('Escape');
+   assert.equal(await search.inputValue(),'');assert.equal(await page.locator('#mainSidebar').getAttribute('aria-hidden'),'false');
+   await search.press('Escape');
+   assert.equal(await page.locator('#mainSidebar').getAttribute('aria-hidden'),'true');
+   assert.equal(await page.evaluate(()=>document.activeElement.id),'j313TopMenu');
+   assert.equal(await page.locator('#mainContent').evaluate(el=>el.inert),false);
+   await page.evaluate(()=>window.drawerFixture.sync(true));
+   const signOut=page.locator('#mainSidebar .logoutbtn');await signOut.focus();await page.keyboard.press('Tab');
+   assert.equal(await page.locator('#mainSidebar').evaluate(el=>el.contains(document.activeElement)&&document.activeElement!==el.querySelector('.logoutbtn')),true);
+   await page.keyboard.press('Shift+Tab');assert.equal(await signOut.evaluate(el=>document.activeElement===el),true);
+   await page.keyboard.press('Escape');assert.equal(await page.evaluate(()=>document.activeElement.id),'j313TopMenu');
+   await page.evaluate(()=>{const f=window.drawerFixture;f.state.offline=true;f.paint();});
+   const disabledRoutes=await page.locator('#mainSidebar .nav-link[aria-disabled=true]').evaluateAll(nodes=>nodes.map(n=>[n.dataset.page,n.textContent.includes('Online only')]));
+   assert.ok(disabledRoutes.length&&disabledRoutes.every(([key,note])=>allowed.includes(key)&&note));
+   assert.equal(await page.locator('.quick-nav-item[data-page=gcash]').getAttribute('aria-disabled'),'false');
+   assert.equal(await page.locator('#mainSidebar [data-page=team]').count(),mode==='admin'?1:0);
+  }
+
  }
 }
 console.log('V987–V988 AURA actual shell, authorized dock, theme palette and 84 responsive combinations passed');

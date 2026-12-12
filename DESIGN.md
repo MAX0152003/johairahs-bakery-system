@@ -127,6 +127,9 @@ The existing aisle selector, feature-stage light and product caption reflect the
 ### Offline lookups
 Keep the current query when the network drops and show only the device’s saved evidence for that search. Distinguish saved public prices from fresh references, and show a clear no-saved-result state. The readiness summary counts the photo currently selected for each active catalog product, not an unrelated previous URL.
 
+### Mobile menu navigation
+The drawer receives visible keyboard focus while open; Tab stays within it and Escape or Close restores the menu trigger. The query may consume the first Escape to clear it. Offline-only restrictions stay visible beside affected actions; allowed routes and the dock’s safe-area footprint remain unchanged.
+
 ## Do's and Don'ts
 - Do read this file, AGENTS.md, Spec Kit constitution, feedback ledger and active spec before editing.
 - Do use original design adaptations from Motion, UI/UX Pro Max, 21st.dev and GetLayers; review licenses before importing code.
