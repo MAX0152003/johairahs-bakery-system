@@ -276,7 +276,16 @@ for(const asset of assets){const from=path.join(root,asset),to=path.join(out,ass
 // Publish only the processed image binaries, never the private audit manifest.
 const repairedDir=path.join(root,'catalog-repaired-assets');
 if(fs.existsSync(repairedDir)){const target=path.join(out,'catalog-repaired-assets');fs.mkdirSync(target,{recursive:true});for(const file of fs.readdirSync(repairedDir)){if(/^[a-f0-9-]{36}-[a-f0-9]{12}\.webp$/.test(file))fs.copyFileSync(path.join(repairedDir,file),path.join(target,file));}}
-console.log('Public client output: '+assets.length+' assets');
+// Ship only the pinned upstream Motion browser distribution and license, never node_modules.
+const motionRoot=path.join(root,'node_modules','motion');
+const motionPackage=JSON.parse(fs.readFileSync(path.join(motionRoot,'package.json'),'utf8'));
+if(motionPackage.version!=='12.23.24')throw Error('Unexpected Motion version: '+motionPackage.version);
+const motionDist=path.join(motionRoot,'dist','motion.js');
+const motionLicense=['LICENSE','LICENSE.md','LICENSE.txt'].map(name=>path.join(motionRoot,name)).find(file=>fs.existsSync(file));
+if(!motionLicense)throw Error('Motion license missing');
+fs.copyFileSync(motionDist,path.join(out,'motion-v1001.js'));
+fs.copyFileSync(motionLicense,path.join(out,'motion-v1001-LICENSE.txt'));
+console.log('Public client output: '+(assets.length+2)+' assets');
 
 const verifiedDir=path.join(root,'catalog-verified-v566');if(fs.existsSync(verifiedDir)){const target=path.join(out,'catalog-verified-v566');fs.mkdirSync(target,{recursive:true});for(const file of fs.readdirSync(verifiedDir)){if(/^[a-f0-9-]{36}-[a-f0-9]{12}\.webp$/.test(file))fs.copyFileSync(path.join(verifiedDir,file),path.join(target,file));}}
 

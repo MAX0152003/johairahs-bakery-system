@@ -18,3 +18,6 @@ Use this as durable context. Entries below summarize established project convers
 | F011 | Cutouts and background removal are progressively worse | Preserve protected/manual images and known lid-loss holds; reject loss of existing alpha; audit all affected real products before claiming repair | Candidate branch; visual acceptance pending |
 
 | F013 | Use GetLayers references and integrate nine image repositories | Maintain design reference registry; separate independent mask engines; enforce commercial/permissive licensing, bounded CPU and source integrity | V1002 candidate; optional engines not installed; QA pending |
+| F012 | Add Motion, integrate UI/UX Pro Max skill, research 21st.dev ideas | Pin runtime package, keep vanilla JS and free-only workflow, add developer skill and project-specific reference decisions; verify build before release | Candidate, not owner accepted |
+| F014 | AURA Evolution 2027 approved: futuristic, adaptive motion and density, 2.5D | Preserve business functions, photo locks, free-tier and acceptance gates | Scope approved; not complete |
+| F015 | Optimize all device sizes, reduce wasted space, fix bugs, push and deploy | Expand responsive coverage and remove duplicate safe-area padding; release only after verification | Review candidate |

@@ -107,8 +107,8 @@ console.log('V900 actual Chromium Web Locks and device storage cross-tab resume 
 const auraSource=source.slice(source.indexOf('function auraDock988('),source.indexOf('const empty=(heading'));
 const auraRoles=[['owner','admin',['admin','smart','lookup','checkout','gcash','products','inventory','discoveries','receipts','suppliers','compare','team','profile']],['owner','owner',['dashboard','sales','pricing','gcash','profile']],['staff','staff',['lookup','catalog','checkout','gcash','transactions','profile']]];
 for(const [role,mode,allowed] of auraRoles){
- for(const theme of ['light','dark'])for(const width of [360,390,440,820,1280,1440]){
-  await page.setViewportSize({width,height:844});
+ for(const theme of ['light','dark'])for(const [width,height] of [[320,568],[360,640],[390,844],[440,900],[768,1024],[820,1180],[1024,768],[1280,844],[1366,768],[1440,900],[1920,1080],[2560,1440],[844,390],[956,440]]){
+  await page.setViewportSize({width,height});
   await page.evaluate(({auraSource,role,mode,allowed,theme})=>{
    document.documentElement.dataset.j450Theme=theme;
    const html=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
@@ -118,11 +118,11 @@ for(const [role,mode,allowed] of auraRoles){
    const render=new Function('state','title','owner','selectedWorkspace','pendingStaffEstimates','pagesFor','html','uiIcon','avatarMarkup','chapter850','workspaceTone780','signaturePage951','homeFor','workspaceSwitch','sidebarGlyph','offlineReadinessMarkup','scenePlan840','currentAppVersion','j313SidebarCollapsed',auraSource+';return shell')(state,title,()=>role==='owner',()=>mode,()=>0,()=>allowed,html,icon,icon,()=>['','','','forest'],()=> 'forest',()=> 'command',()=>allowed[0],()=>'',icon,()=>'',()=>({kind:'overview'}),()=> '988',false);
    document.querySelector('#app').innerHTML=render('<section class="panel"><div class="sectiontop"><h2>Current task</h2></div><p>Actual task content remains mounted.</p></section>');
   },{auraSource,role,mode,allowed,theme});
-  const result=await page.evaluate(()=>{const nav=[...document.querySelectorAll('.quick-nav-item')],shell=document.querySelector('.aura988'),head=document.querySelector('.signature-mast951'),dock=document.querySelector('.bottom-nav');return {keys:nav.map(e=>e.dataset.page),active:nav.filter(e=>e.getAttribute('aria-current')==='page').length,background:getComputedStyle(head).backgroundColor,overflow:document.documentElement.scrollWidth-innerWidth,context:getComputedStyle(document.querySelector('.aura-context988')).display,dockWidth:dock.getBoundingClientRect().width,shell:!!shell}});
-  assert.ok(result.shell);assert.equal(result.keys.length,5);assert.ok(result.keys.every(k=>allowed.includes(k)));assert.equal(result.active,1);assert.equal(result.background,theme==='dark'?'rgb(17, 27, 23)':'rgb(244, 241, 233)');assert.ok(result.overflow<=2,'AURA shell overflow '+role+' '+theme+' '+width);if(width<=820)assert.ok(result.dockWidth<=width-18,'AURA dock width');if(width>=1050)assert.equal(result.context,'block');
+  const result=await page.evaluate(()=>{const nav=[...document.querySelectorAll('.quick-nav-item')],shell=document.querySelector('.aura988'),head=document.querySelector('.signature-mast951'),dock=document.querySelector('.bottom-nav');return {keys:nav.map(e=>e.dataset.page),active:nav.filter(e=>e.getAttribute('aria-current')==='page').length,background:getComputedStyle(head).backgroundColor,overflow:document.documentElement.scrollWidth-innerWidth,context:getComputedStyle(document.querySelector('.aura-context988')).display,dockWidth:dock.getBoundingClientRect().width,innerPadding:parseFloat(getComputedStyle(document.querySelector('.signature-work951')).paddingBottom),mainMax:getComputedStyle(document.querySelector('#mainContent')).maxWidth,shell:!!shell}});
+  assert.ok(result.shell);assert.equal(result.keys.length,5);assert.ok(result.keys.every(k=>allowed.includes(k)));assert.equal(result.active,1);assert.equal(result.background,theme==='dark'?'rgb(17, 27, 23)':'rgb(244, 241, 233)');assert.ok(result.overflow<=2,'AURA shell overflow '+role+' '+theme+' '+width);assert.equal(result.mainMax,'none','AURA desktop cap removed');if(width<=820||height<620){assert.ok(result.dockWidth<=width-18,'AURA dock width');assert.ok(result.innerPadding<=12.1,'No duplicate navigation clearance');}if(width>=1050&&height>=620)assert.equal(result.context,'block');
  }
 }
-console.log('V987–V988 AURA actual shell, authorized dock, theme palette and 36 responsive combinations passed');
+console.log('V987–V988 AURA actual shell, authorized dock, theme palette and 84 responsive combinations passed');
 // V989–V990: actual rack renderer, same-item flight identity and basket/lookup wiring.
 const auraFlightSource=source.slice(source.indexOf('function auraPhotoOrigin989('),source.indexOf('function showPriceDialog('));
 await page.setViewportSize({width:390,height:844});await page.emulateMedia({reducedMotion:'reduce'});
