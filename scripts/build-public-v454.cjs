@@ -16,6 +16,7 @@ const assets=[
   "ai-workforce-ui.css",
   "ai-workforce-ui.js",
   "app.js",
+  "aura-evolution-previews.mjs",
   "immersive-v750.mjs",
   "interactive-v780.mjs",
   "cinematic-v800.mjs",

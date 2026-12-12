@@ -3,6 +3,7 @@ import {createAdaptive891,createFeedback892,commandHealth895} from './living-dev
 import {closingBounds886,receivingEvidence887,replayFilter888,discountScenarios889,closingReview890} from './living-closing-v886.mjs?v=89000';
 import {supplierGroups884,restockEvidence885,restockExport885} from './living-supplier-v883.mjs?v=88500';
 import {createBasketDraft880,discountLimit880,closingSnapshot880,restockPlan880,labelCandidates881,expiryPage881} from './living-planning-v880.mjs?v=88100';
+import {mountOwnerPreview,syncCustomerPreview} from './aura-evolution-previews.mjs';
 import {cartReadout877,syncReadout877,beltFeedback877,boundedCartExit877} from './living-cashier-v877.mjs?v=87700';
 import {createTabQueue875} from './living-queue-v875.mjs?v=87500';
 import {createDeviceQueue882,queueKey882} from './living-device-queue-v882.mjs?v=88200';
@@ -1551,6 +1552,7 @@ function bindSmartOperations(){
   button.disabled=false;
  });
  bindSmartExpiry();
+ if(!state.offline){const account=state.user?.id;mountOwnerPreview(document,{getState:()=>state,allowed:()=>Boolean(account&&state.user?.id===account&&owner()&&!state.offline&&state.page==='smart')});}
  bindPhotoCorrectionHistory();
 }
 function focusReceiptReview(){if(state.page==='receipts'){state.atelierView986={uid:state.user?.id||'',group:'receipts',key:'review'};document.querySelector('[data-atelier986=receipts]')?.dispatchEvent(new CustomEvent('atelier-select986',{detail:{key:'review'}}));}requestAnimationFrame(()=>requestAnimationFrame(()=>{if(state.page==='receipts')$('#op382ReceiptReview')?.scrollIntoView({block:'start',behavior:'instant'})}))}
@@ -2765,7 +2767,7 @@ function legacyCashierShelves864(groups){
 }
 function basketVisual850(){const rows=state.cart.map(x=>({p:productBy(x.id),qty:x.qty})).filter(x=>x.p);if(!rows.length)return '';return '<div class="basket-composition850" role="group" aria-label="Selected products preview">'+rows.slice(0,5).map(({p,qty},i)=>'<div class="basket-visual850" data-slot850="'+i+'"><div class="basket-photo869">'+photo(p,'small')+'</div><span>'+html(qty)+'×</span></div>').join('')+(rows.length>5?'<span class="basket-extra850">+'+(rows.length-5)+' more</span>':'')+'</div>'}
 function cartLines623(){return basketVisual850()+(state.cart.map(x=>{let p=productBy(x.id);return p?`<div class="cartline immersive-cartline750"><div class="immersive-cart-identity750"><span class="immersive-cart-photo750">${photo(p,'small')}</span><div><b>${html(p.name)}</b><br><span class="muted">${peso(p.selling_price)} each</span></div></div><div class="qtyrow"><button type="button" data-cartminus="${x.id}" aria-label="Decrease ${html(p.name)} quantity">−</button><b>${x.qty}</b><button type="button" data-cartplus="${x.id}" aria-label="Increase ${html(p.name)} quantity">+</button></div></div>`:''}).join('')||empty('Cart is empty','Add products to start a checkout.'));}
-function syncCashier877(){const root=$('.store-cashier860');if(!root)return;syncReadout877(root,cartReadout877(state.cart,state.products),peso);const title=root.querySelector('[data-cart-title877]');if(title)title.textContent='Pushcart '+cartSerial860;if(!state.cart.length){beltFeedback877(root,{name:''});}root.dataset.cartOpen860=String(cartSheet860);$('#cartDock860')?.setAttribute('aria-expanded',String(cartSheet860));}
+function syncCashier877(){const root=$('.store-cashier860');if(!root)return;syncReadout877(root,cartReadout877(state.cart,state.products),peso);const account=state.user?.id;syncCustomerPreview(root,{getCart:()=>state.cart,getProducts:()=>state.products,allowed:()=>Boolean(account&&state.profile&&state.user?.id===account&&state.page==='checkout'),money:peso});const title=root.querySelector('[data-cart-title877]');if(title)title.textContent='Pushcart '+cartSerial860;if(!state.cart.length){beltFeedback877(root,{name:''});}root.dataset.cartOpen860=String(cartSheet860);$('#cartDock860')?.setAttribute('aria-expanded',String(cartSheet860));}
 function refreshCart623(){
  if(state.page!=='checkout')return false;const started630=performance.now();const list=$('#nativeCartLines623'),count=$('#nativeCartCount623'),totalNode=$('#nativeCartTotal623'),checkout=$('#checkoutForm'),summary=totalNode?.parentElement;
  if(!list||!count||!totalNode||!checkout||!summary)return false;
