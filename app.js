@@ -3,7 +3,7 @@ import {createAdaptive891,createFeedback892,commandHealth895} from './living-dev
 import {closingBounds886,receivingEvidence887,replayFilter888,discountScenarios889,closingReview890} from './living-closing-v886.mjs?v=89000';
 import {supplierGroups884,restockEvidence885,restockExport885} from './living-supplier-v883.mjs?v=88500';
 import {createBasketDraft880,discountLimit880,closingSnapshot880,restockPlan880,labelCandidates881,expiryPage881} from './living-planning-v880.mjs?v=88100';
-import {mountOwnerPreview,syncCustomerPreview} from './aura-evolution-previews.mjs';
+import {mountOwnerPreview,syncCustomerPreview,loadedPhotoReview,mountReadinessPreview} from './aura-evolution-previews.mjs';
 import {cartReadout877,syncReadout877,beltFeedback877,boundedCartExit877} from './living-cashier-v877.mjs?v=87700';
 import {createTabQueue875} from './living-queue-v875.mjs?v=87500';
 import {createDeviceQueue882,queueKey882} from './living-device-queue-v882.mjs?v=88200';
@@ -1552,7 +1552,7 @@ function bindSmartOperations(){
   button.disabled=false;
  });
  bindSmartExpiry();
- if(!state.offline){const account=state.user?.id;mountOwnerPreview(document,{getState:()=>state,allowed:()=>Boolean(account&&state.user?.id===account&&owner()&&!state.offline&&state.page==='smart')});}
+ if(!state.offline){const account=state.user?.id;const allowed=()=>Boolean(account&&state.user?.id===account&&owner()&&!state.offline&&state.page==='smart');mountOwnerPreview(document,{getState:()=>state,allowed});mountReadinessPreview(document,{allowed,getSnapshot:()=>({build:currentAppVersion(),ai:aiClientMetrics(),photos:loadedPhotoReview(state.products,state.productPhotos,p=>{const url=revisedPhotoUrl(p.image_url||'',p),record=photoJournal.get(url);return {protected:Boolean(p.image_url_locked||markedRepair(p,basePhotoUrl(url))?.locked||isImmutableCatalogAsset(url)),issue:Boolean(photoKnownWrong981(p,p.image_url)||reportedLidLoss952(p,p.image_url)||record?.status==='owner-review'||record?.status==='failed'),checked:Boolean(qcVerifiedRecord(record))}})}),checkLocal:()=>localReadiness({build:document.querySelector('meta[name="app-build"]')?.content}),checkHost:()=>probeRetailHost({online:!state.offline&&navigator.onLine}),checkProvider:()=>allowed()?requestAI(db,account,{task:'status'},allowed):null});}
  bindPhotoCorrectionHistory();
 }
 function focusReceiptReview(){if(state.page==='receipts'){state.atelierView986={uid:state.user?.id||'',group:'receipts',key:'review'};document.querySelector('[data-atelier986=receipts]')?.dispatchEvent(new CustomEvent('atelier-select986',{detail:{key:'review'}}));}requestAnimationFrame(()=>requestAnimationFrame(()=>{if(state.page==='receipts')$('#op382ReceiptReview')?.scrollIntoView({block:'start',behavior:'instant'})}))}

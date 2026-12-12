@@ -1,12 +1,12 @@
 # Tracking
 - [x] V1003 branch audit (main a42dd7dd6a393520091cf49bf8f575504e3bc364).
-- [ ] V1004 reconcile Motion, vision, photo integrity: review merge candidate prepared, combined regression pending.
+- [ ] V1004 reconcile Motion, vision, photo integrity: combined preview regression passed; production pending.
 - [ ] V1005–V1008 foundation, navigation, motion, responsive design: targeted responsive/adaptive candidate; prior local design package not fully ported.
 - [ ] V1009–V1016 showroom, aisles, inspector, cashier, scanner, bundles and integration.
 - [ ] V1017–V1024 stockroom, receipt, review, suppliers, comparison, pricing, photo lab, verification.
 - [ ] V1025–V1030 Owner, Admin, Smart, GCash, sales, team, profile, login.
 - [ ] V1031–V1038 recognition, photo repair, duplicate prevention, replenishment, expiry, suppliers, profit, bundles.
-- [ ] V1039–V1044 offline, timeline, GCash anomalies, handover, customer display, diagnostics.
-- [ ] V1045–V1048 responsive, accessibility, performance and full regression; 24 local isolated viewport/theme checks passed for scoped responsive CSS; actual browser matrix expanded to 84 pending build.
+- [ ] V1039–V1044 offline assets, timeline, handover and customer display previews verified on prior candidate; payment evidence and consolidated diagnostic candidate prepared; persisted handover and separate customer screen remain pending.
+- [ ] V1045–V1048 responsive, accessibility, performance and full regression; 24 local isolated viewport/theme checks and 84 actual shell combinations passed on prior preview; current regression pending.
 - [ ] V1049 authenticated/physical-device acceptance.
 - [ ] V1050 production release.

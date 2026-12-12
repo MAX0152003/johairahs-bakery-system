@@ -230,3 +230,5 @@
 :root[data-j450-theme][data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988 .aura-customer-preview ul{padding-inline-start:18px;margin-block:8px;max-height:150px;overflow:auto}
 :root[data-j450-theme][data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988 .aura-customer-preview p{font-size:.75rem;color:var(--rb-muted)}
 :root[data-j450-theme][data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988 .aura-owner-preview select{width:100%;min-width:0;min-height:44px}
+
+.aura-payment-evidence,.aura-readiness-preview{min-width:0;max-width:100%;overflow-wrap:anywhere}.aura-payment-evidence summary,.aura-readiness-preview summary{min-height:44px;cursor:pointer;display:flex;align-items:center;font-weight:650}.aura-evidence-row{display:grid;gap:3px;padding:8px 0;border-bottom:1px solid currentColor;min-width:0}.aura-evidence-row small{line-height:1.4;overflow-wrap:anywhere}.aura-readiness-preview button{margin-block:8px;min-height:44px}
