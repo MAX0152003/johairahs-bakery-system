@@ -5,8 +5,8 @@
 - [ ] V1009–V1016 showroom, aisles, inspector, cashier, scanner, bundles and integration.
 - [ ] V1017–V1024 stockroom, receipt, review, suppliers, comparison, pricing, photo lab, verification.
 - [ ] V1025–V1030 Owner, Admin, Smart, GCash, sales, team, profile, login.
-- [ ] V1031–V1038 recognition, photo repair, duplicate prevention, replenishment, expiry, suppliers, profit, bundles.
-- [ ] V1039–V1044 offline assets, timeline, handover and customer display previews verified on prior candidate; payment evidence and consolidated diagnostic candidate prepared; persisted handover and separate customer screen remain pending.
+- [ ] V1031–V1038 recognition, photo repair, duplicate prevention, replenishment, expiry, suppliers, profit, bundles. V1003 live synthetic U2Netp, PP-OCRv4, LaMa and geometry tests passed; catalog-wide repair and production enablement still pending.
+- [ ] V1039–V1044 offline assets, timeline, handover and customer display previews verified on prior candidate; payment evidence and consolidated diagnostic candidate prepared; V1004 device-local aggregate handover and separate same-device customer screen implemented; build/interaction acceptance pending, cross-device shared handover not implemented.
 - [ ] V1045–V1048 responsive, accessibility, performance and full regression; 24 local isolated viewport/theme checks and 84 actual shell combinations passed on prior preview; current regression pending.
 - [ ] V1049 authenticated/physical-device acceptance.
 - [ ] V1050 production release.

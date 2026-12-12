@@ -3,22 +3,22 @@ import {createAdaptive891,createFeedback892,commandHealth895} from './living-dev
 import {closingBounds886,receivingEvidence887,replayFilter888,discountScenarios889,closingReview890} from './living-closing-v886.mjs?v=89000';
 import {supplierGroups884,restockEvidence885,restockExport885} from './living-supplier-v883.mjs?v=88500';
 import {createBasketDraft880,discountLimit880,closingSnapshot880,restockPlan880,labelCandidates881,expiryPage881} from './living-planning-v880.mjs?v=88100';
-import {mountOwnerPreview,syncCustomerPreview,loadedPhotoReview,mountReadinessPreview} from './aura-evolution-previews.mjs';
+import {mountOwnerPreview,syncCustomerPreview,loadedPhotoReview,mountReadinessPreview,reconcileCustomerDisplay} from './aura-evolution-previews.mjs?v=100400';
 import {cartReadout877,syncReadout877,beltFeedback877,boundedCartExit877} from './living-cashier-v877.mjs?v=87700';
 import {createTabQueue875} from './living-queue-v875.mjs?v=87500';
 import {createDeviceQueue882,queueKey882} from './living-device-queue-v882.mjs?v=88200';
 import {bundlePairs873,discountPreview873,receiptComposition873,paymentComparison873,commandAnswer873} from './living-insights-v873.mjs?v=87300';
 import {pricePreview871,dailyPreview871,manilaDay871,cashPreview871,createCartQueue871,mobilePhotoFlight871,createRush872,replay872} from './living-v871.mjs?v=87200';
-import {mountStations870,disposeStations870} from './stations-v870.mjs?v=100300';
+import {mountStations870,disposeStations870} from './stations-v870.mjs?v=100400';
 import {shortcutIntent630,resolveShortcut630,installDeviceEvents630,deviceSettings630,bindInstall630,bindPush630,setNativeBadge630,unsubscribeNative630,recordTiming630,timingText630,clearTiming630} from './native-device-v630.mjs?v=63000';
-import {createTabMemory,bindNativePullRefresh,bindNativePreviewDismiss,installNativeKeyboard,nativeHaptic,createNativeDrafts,updatedReceived623,readyPhotoRows623,idleWarm623} from './native-experience-v610.mjs?v=100300';
+import {createTabMemory,bindNativePullRefresh,bindNativePreviewDismiss,installNativeKeyboard,nativeHaptic,createNativeDrafts,updatedReceived623,readyPhotoRows623,idleWarm623} from './native-experience-v610.mjs?v=100400';
 import {markedRepair,markedRevision,photoMismatch600} from './owner-photo-review-v585.mjs?v=60000';
 import {processUploadedProductPhoto,configurePhotoCPU,resetPhotoCPUBackoff} from './photo-pipeline-v579.mjs?v=60100';
 import {packagingContext} from './catalog-subject-v574.mjs?v=57400';
 import {restoreCloudPreview,saveCloudPreview} from './photo-cloud-backup.mjs';
 import {photoDB,photoKey,photoLocalUrl,localPhotoRouteAvailable,repairDue,failedPhotoRecord,catalogSignature,canPatchCatalogProduct,readLocalPreview} from './photo-lifecycle.mjs?v=57500';
 import {computeFinancials,financialCostCoverage,catalogEvidenceAlerts,localReadiness,probeRetailHost} from './retail-evidence-v450.mjs?v=52200';
-import {installPremiumAppearance,bindPremiumAppearance,themeControls,dailyBrief,recentPages,rememberPage,openCommandCenter,detectPhotoBarcodes,exactMultiMatches,configureCameraFocus,resourceProfile,canResumeSync,priceAtMargin} from './premium-workspace-v450.mjs?v=100300';
+import {installPremiumAppearance,bindPremiumAppearance,themeControls,dailyBrief,recentPages,rememberPage,openCommandCenter,detectPhotoBarcodes,exactMultiMatches,configureCameraFocus,resourceProfile,canResumeSync,priceAtMargin} from './premium-workspace-v450.mjs?v=100400';
 import {adjacentProduct,bindSwipe,bindEdgeNavigation,bindPhotoZoom,bindRetailValidation,bindProductTouchCalloutGuard,bindSearchClear650} from './retail-interactions-v410.mjs?v=87800';
 import {stockSummary,receiptSummary,supplierSummary,bindOperationsWorkspace} from './operations-workspace-v382.mjs';
 import {trimVisualCache,canWarmMedia} from './catalog-runtime-v370.mjs?v=59800';
@@ -45,13 +45,13 @@ import {mountLiveAICheck,liveAICheckMarkup} from './live-ai-check-v260.mjs?v=506
 import {deviceCheckMarkup,mountDeviceCheck} from './device-check-v260.mjs?v=375';
 import {displayPreferenceMarkup,bindDisplayPreference,applyDisplayPreference} from './ui-preferences-v280.mjs';
 applyDisplayPreference();
-import {bindRack864} from './rack-v864.mjs?v=100300';
+import {bindRack864} from './rack-v864.mjs?v=100400';
 import {scenePlan840,mountScenes840,disposeScenes840,bindShelves840,chapter850,playOpening850,arcPose853,chooseArc853,bindTheater853,bindStore860,storeWindow860,cartFlight860} from './scenes-v840.mjs?v=86700';
 import {bindSwipeShowcase810} from './swipe-showcase-v810.mjs?v=81002';
 import {bindCinematicCatalog800,mountCinematic800,disposeCinematic800,pulse800} from './cinematic-v800.mjs?v=81000';
 import {workspaceTone780,mountWorkspace780,disposeWorkspace780,enterWorkspace780,animateAuth780} from './interactive-v780.mjs?v=90100';
 import {immersiveTone750,immersiveSlides750,bindImmersive750} from './immersive-v750.mjs?v=85200';
-import {initAppearance,appearanceMarkup,bindAppearance,enterPage,animateProductDetail,createScrollMemory,navigateWithMotion,returnToPageTop,motionAllowed,nativePressFeedback,installVisualFeedback,focusWithinDialog,bindReleaseUpdate,currentAppVersion,installGalleryMotion,observeGalleryMotion,bindSpatialDock,bindPhotoSwipe,animateSpatialEntry,primeNearbyPhotos,installGenerationMotion,animateOverview} from './ui-motion-v310.mjs?v=100300';
+import {initAppearance,appearanceMarkup,bindAppearance,enterPage,animateProductDetail,createScrollMemory,navigateWithMotion,returnToPageTop,motionAllowed,nativePressFeedback,installVisualFeedback,focusWithinDialog,bindReleaseUpdate,currentAppVersion,installGalleryMotion,observeGalleryMotion,bindSpatialDock,bindPhotoSwipe,animateSpatialEntry,primeNearbyPhotos,installGenerationMotion,animateOverview} from './ui-motion-v310.mjs?v=100400';
 import {parseCatalogIntent,matchesPrice,unitMargin,recordedSalesDays,horizontalGesture} from './spatial-core-v360.mjs?v=360';
 initAppearance();installPremiumAppearance();installVisualFeedback();installGalleryMotion();installGenerationMotion();
 import {reconciliationPairs,possibleExisting,selectMergeOrder,knownPackBarcode,barcodePackConflict} from './catalog-reconcile-v260.mjs';
@@ -61,12 +61,12 @@ import {rememberOfflineAccount,forgetOfflineAccount,offlineAccount,rememberOffli
 import {listGCashDrafts} from './offline-gcash-v134.mjs';
 import {uiIcon} from './ui-icons-v182.mjs';
 import {requiresOriginalPhoto,isImmutableCatalogAsset} from './cutout-integrity-v170.mjs?v=56200';
-import {openProductOrbit,mountVirtualCatalog,virtualChunks,bindStockFilter,bindManagementFilters,configureLegacyAssets,warmLegacyAssets} from './product-studio-v363.mjs?v=100300';
+import {openProductOrbit,mountVirtualCatalog,virtualChunks,bindStockFilter,bindManagementFilters,configureLegacyAssets,warmLegacyAssets} from './product-studio-v363.mjs?v=100400';
 import {imageHealth,validCutoutBlob,railProducts,bindCatalogRails,clearRailPositions,prepareStudioCutout,photoAlphaKind,photoBlobAlphaKind,sensitivePhotoName,summarizeCatalogImageAudit,prepareProtectedCatalogPhoto,prepareCatalogSubject,prepareMarkedCatalogSubject,compareCatalogCutout,recoverStudioCatalogPhoto,protectedPhotoReport,recordedPackConflict,cropCatalogRegion,inspectCatalogCandidate,catalogGeminiPass,prepareWhiteStudioPhoto,prepareHaloCorrectedPhoto} from './catalog-media-v169.mjs?v=60100';
 import {catalogSearchScore,stockInsights} from './business-intelligence-v168.mjs';
 import {gcashOverviewMarkup,mountGCashOverview} from './gcash-overview-v106.mjs?v=150';
 import {workspaceFor,pagesFor,homeFor,operationCounts} from './workspace-v104.mjs?v=105';
-import {gcashPage,mountGCash,captureUnverifiedDraft,restoreUnverifiedDraft} from './gcash-v103.js?v=100300';
+import {gcashPage,mountGCash,captureUnverifiedDraft,restoreUnverifiedDraft} from './gcash-v103.js?v=100400';
 import {checkReceiptSize,receiptImage,receiptReader,supplierDraftId,enhancedReceiptText,warmReceiptReader,captureReceipt} from './receipt-media-v126.mjs?v=283';
 import {primeReceiptOCR,setReceiptScope} from './ocr-pool-v283.mjs';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.90.1';
@@ -1552,7 +1552,7 @@ function bindSmartOperations(){
   button.disabled=false;
  });
  bindSmartExpiry();
- if(!state.offline){const account=state.user?.id;const allowed=()=>Boolean(account&&state.user?.id===account&&owner()&&!state.offline&&state.page==='smart');mountOwnerPreview(document,{getState:()=>state,allowed});mountReadinessPreview(document,{allowed,getSnapshot:()=>({build:currentAppVersion(),ai:aiClientMetrics(),photos:loadedPhotoReview(state.products,state.productPhotos,p=>{const url=revisedPhotoUrl(p.image_url||'',p),record=photoJournal.get(url);return {protected:Boolean(p.image_url_locked||markedRepair(p,basePhotoUrl(url))?.locked||isImmutableCatalogAsset(url)),issue:Boolean(photoKnownWrong981(p,p.image_url)||reportedLidLoss952(p,p.image_url)||record?.status==='owner-review'||record?.status==='failed'),checked:Boolean(qcVerifiedRecord(record))}})}),checkLocal:()=>localReadiness({build:document.querySelector('meta[name="app-build"]')?.content}),checkHost:()=>probeRetailHost({online:!state.offline&&navigator.onLine}),checkProvider:()=>allowed()?requestAI(db,account,{task:'status'},allowed):null});}
+ if(!state.offline){const account=state.user?.id;const allowed=()=>Boolean(account&&state.user?.id===account&&owner()&&!state.offline&&state.page==='smart');let handoverStorage;try{handoverStorage=localStorage}catch{}mountOwnerPreview(document,{getState:()=>state,allowed,account,storage:handoverStorage});mountReadinessPreview(document,{allowed,getSnapshot:()=>({build:currentAppVersion(),ai:aiClientMetrics(),photos:loadedPhotoReview(state.products,state.productPhotos,p=>{const url=revisedPhotoUrl(p.image_url||'',p),record=photoJournal.get(url);return {protected:Boolean(p.image_url_locked||markedRepair(p,basePhotoUrl(url))?.locked||isImmutableCatalogAsset(url)),issue:Boolean(photoKnownWrong981(p,p.image_url)||reportedLidLoss952(p,p.image_url)||record?.status==='owner-review'||record?.status==='failed'),checked:Boolean(qcVerifiedRecord(record))}})}),checkLocal:()=>localReadiness({build:document.querySelector('meta[name="app-build"]')?.content}),checkHost:()=>probeRetailHost({online:!state.offline&&navigator.onLine}),checkProvider:()=>allowed()?requestAI(db,account,{task:'status'},allowed):null});}
  bindPhotoCorrectionHistory();
 }
 function focusReceiptReview(){if(state.page==='receipts'){state.atelierView986={uid:state.user?.id||'',group:'receipts',key:'review'};document.querySelector('[data-atelier986=receipts]')?.dispatchEvent(new CustomEvent('atelier-select986',{detail:{key:'review'}}));}requestAnimationFrame(()=>requestAnimationFrame(()=>{if(state.page==='receipts')$('#op382ReceiptReview')?.scrollIntoView({block:'start',behavior:'instant'})}))}
@@ -3001,6 +3001,7 @@ function nativeNavigate610(destination){
 // In-app navigation stays on one browser history entry so iOS back-swipe does not compete with the sidebar.
 installNativeKeyboard();
 function render(){
+ reconcileCustomerDisplay();
  const appRoot=document.querySelector('#app');if(!appRoot)return;disposeStations870();disposeWorkspace780();disposeCinematic800();disposeScenes840();const started630=performance.now();syncAdaptive891();applyLaunchShortcut630();
  if(state.profile&&!owner()&&['admin','dashboard'].includes(state.page))state.page='lookup';
  if(state.profile&&state.user?.id&&allowedOfflinePage(state.page,owner()))rememberOfflinePage(state.user.id,state.page);

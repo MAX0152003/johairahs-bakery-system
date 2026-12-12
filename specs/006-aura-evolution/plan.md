@@ -3,4 +3,6 @@
 2. Apply responsive rules for wide and compact viewports and adaptive shared motion; preserve existing renderers and backend. Run original tests plus photo-integrity and motion policy tests, expand existing browser shell matrix.
 3. Review actual preview build and smoke evidence before integrating additional local AURA candidate features; authenticated and physical device acceptance must not be inferred. No production version bump until release gates pass.
 
-4. Read root DESIGN.md; maintain token parity and use the pinned Google DESIGN.md CLI as a development-only lint gate. Review candidate retains V1000 build marker pending full V1050 acceptance.
+4. Read root DESIGN.md; maintain token parity and use the pinned Google DESIGN.md CLI as a development-only lint gate. Preview build identities advance independently of V1050 acceptance.
+
+5. V1004: device-local aggregate handover and isolated customer screen. No server persistence or new financial mutations; verify scoped storage, expiry, cart accuracy, window revocation, and responsive preview.
