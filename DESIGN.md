@@ -123,3 +123,6 @@ Catalog: unified featured rack and swipeable aisles, inspector with actual photo
 - Don't add decorative controls, competing gesture listeners, paid services, fake records, or expensive runtime dependencies.
 - Don't remove printed packaging, white lids or true product details; don't overwrite locked images.
 - Don't claim visual approval, authenticated acceptance, all-device support, full AI activation or V1050 readiness without evidence.
+
+## Quiet interface acceptance
+One visible page title and one primary action per task; remove decorative subtitles, repeated logos and meaningless numbering. Preserve navigation, prices, verification, warnings, empty/error/loading states and accessible controls. Do not delete features based on assumed usage; move secondary features into named accessible disclosures or their natural module. Keep one small-screen access path when a duplicate is guaranteed. No usage telemetry is assumed. Authenticated visual and physical-device acceptance remain required.
