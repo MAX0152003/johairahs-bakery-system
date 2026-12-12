@@ -1,0 +1,125 @@
+---
+version: alpha
+name: Johairah's AURA Evolution 2027
+description: Futuristic spatial retail with adaptive density and purposeful 2.5D motion.
+colors:
+  primary: "#00665B"
+  on-primary: "#FFFFFF"
+  secondary: "#425F58"
+  tertiary: "#8D6536"
+  neutral: "#F1F5F3"
+  surface: "#FBFDFC"
+  on-surface: "#142E2A"
+  surface-well: "#E1EBE7"
+  border: "#C4D6CF"
+  selected: "#D6EBE4"
+  stage: "#DBECE5"
+  stage-edge: "#8BAEA1"
+  navigation: "#EDF4F0"
+  dark-primary: "#9CE5D3"
+  dark-on-primary: "#142E2A"
+  dark-secondary: "#B4CDC6"
+  dark-tertiary: "#D4B58B"
+  dark-neutral: "#101B1C"
+  dark-surface: "#192A2B"
+  dark-on-surface: "#EEF8F4"
+  dark-surface-well: "#233738"
+  dark-border: "#3B5754"
+  dark-selected: "#284541"
+  dark-stage: "#203D37"
+  dark-stage-edge: "#608E80"
+  dark-navigation: "#152725"
+typography:
+  headline-lg:
+    fontFamily: system-ui
+    fontSize: 2rem
+    fontWeight: 760
+    lineHeight: 1.1
+    letterSpacing: -0.045em
+  headline-md:
+    fontFamily: system-ui
+    fontSize: 1.5rem
+    fontWeight: 700
+    lineHeight: 1.2
+  body-md:
+    fontFamily: system-ui
+    fontSize: 1rem
+    fontWeight: 400
+    lineHeight: 1.5
+  label-md:
+    fontFamily: system-ui
+    fontSize: 0.875rem
+    fontWeight: 600
+    lineHeight: 1.3
+  label-sm:
+    fontFamily: system-ui
+    fontSize: 0.75rem
+    fontWeight: 500
+    lineHeight: 1.3
+rounded:
+  sm: 8px
+  md: 13px
+  lg: 18px
+  xl: 24px
+  full: 9999px
+spacing:
+  xs: 4px
+  sm: 8px
+  md: 12px
+  lg: 16px
+  xl: 24px
+  touch: 44px
+components:
+  button-primary:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.on-primary}"
+    rounded: "{rounded.md}"
+    height: 44px
+  button-primary-dark:
+    backgroundColor: "{colors.dark-primary}"
+    textColor: "{colors.dark-on-primary}"
+    rounded: "{rounded.md}"
+    height: 44px
+  workspace:
+    backgroundColor: "{colors.neutral}"
+    textColor: "{colors.on-surface}"
+    padding: "{spacing.md}"
+  navigation-selected:
+    backgroundColor: "{colors.selected}"
+    textColor: "{colors.primary}"
+    rounded: "{rounded.md}"
+  product-stage:
+    backgroundColor: "{colors.stage}"
+    rounded: "{rounded.xl}"
+---
+# AURA Evolution 2027
+
+## Overview
+A cohesive futuristic retail environment, not a generic dashboard. Owner and Staff perform real tasks with authentic product photography, restrained spatial depth and a clear primary action. The approved visual direction is futuristic, adaptive motion and density, realistic 2.5D. This file is the durable design source for new UI work, not evidence that all V1050 milestones are done.
+
+## Colors
+Use ice and obsidian as light/dark canvases; teal and aurora for active controls. Champagne accents are sparse. Preserve category-specific atmospheres such as Baby Care, Coffee and Drinks. Semantic warning, fraud, low-stock and success states need explicit labels rather than color alone. Use the matching on-color; normal text contrast target 4.5:1. Runtime shell tokens map to --rb-canvas, --rb-paper, --rb-well, --rb-ink, --rb-muted, --rb-rule, --rb-accent, --rb-on, --rb-active, --rb-stage, --rb-stage-edge and --rb-nav.
+
+## Typography
+Use the native system font stack, clear headings and tabular figures for prices, totals and quantities. Scale headings with viewport width; wrap long product names instead of clipping controls. Never hide critical prices or payment states.
+
+## Layout
+Use full available workstation width with bounded task-specific columns, not a fixed global desktop max-width. Test 320, 360, 390, 440, 768, 820, 1024, 1280, 1366, 1440, 1920 and 2560 CSS px and landscape 844x390 and 956x440. Desktop sidebar, mobile dock, tablet adaptive workspace. Keep one safe-area reservation, local table scroll, visible focus and 44px targets where feasible. Avoid empty placeholder cards and duplicate navigation. Do not stretch sparse content or manufacture records just to fill space.
+
+## Elevation & Depth
+Use tonal layers, soft shadows only for real hierarchy and merchandise with verified transparency. Keep product stage geometry fixed during swipes; center photograph appears larger, side photographs smaller. Retain original aspect ratio and category backdrops. No heavy WebGL or invented packaging. Motion is adaptive: shared operational accents <=100ms, browsing accents <=260ms, existing gesture handling authoritative. Honor reduced motion, hidden documents, low-power modes and Rush Mode.
+
+## Shapes
+Use the shared radius scale. Avoid unnecessary boxes; tables and rows should be compact, with separators only for useful grouping. No square photo frames over genuine transparent product images.
+
+## Components
+Catalog: unified featured rack and swipeable aisles, inspector with actual photos, comparison and preview-only bundles. Cashier: fast scan/search, stable merchandise stage, cart and explicit checkout. Price lookup: barcode-first console. GCash: capture, extract, compare, then explicit claim; no simulated success. Inventory: visual shelf and precise stock ledger; unknown is not zero. Receiving: capture, review, post only after authorized verification. Supplier directory and comparison: actual posted unit costs. Pricing: only owner-approved final prices. Product review/photo lab: preserve approved originals, separate derivatives and safe rejection. Owner, Admin, Smart Operations and journals: actionable priorities and real data. Team: actual profile identity with role controls. Profile and login: accessible, secure, coherent themes. All interfaces must preserve offline, keyboard and touch interactions.
+
+## Do's and Don'ts
+- Do read this file, AGENTS.md, Spec Kit constitution, feedback ledger and active spec before editing.
+- Do use original design adaptations from Motion, UI/UX Pro Max, 21st.dev and GetLayers; review licenses before importing code.
+- Do keep business logic, role boundaries, approved photo locks, barcode identities and database records intact.
+- Do use existing free-tier architecture, check actual device behavior and pass regressions before release.
+- Don't add decorative controls, competing gesture listeners, paid services, fake records, or expensive runtime dependencies.
+- Don't remove printed packaging, white lids or true product details; don't overwrite locked images.
+- Don't claim visual approval, authenticated acceptance, all-device support, full AI activation or V1050 readiness without evidence.

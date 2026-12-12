@@ -1,0 +1,9 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
+const tokens=[{"canvas":"#f1f5f3","paper":"#fbfdfc","well":"#e1ebe7","ink":"#142e2a","muted":"#425f58","rule":"#c4d6cf","accent":"#00665b","on":"#ffffff","active":"#d6ebe4","stage":"#dbece5","stage-edge":"#8baea1","nav":"#edf4f0","shadow":"#173c3224","gold":"#8d6536"},{"canvas":"#101b1c","paper":"#192a2b","well":"#233738","ink":"#eef8f4","muted":"#b4cdc6","rule":"#3b5754","accent":"#9ce5d3","on":"#142e2a","active":"#284541","stage":"#203d37","stage-edge":"#608e80","nav":"#152725","shadow":"#00000055","gold":"#d4b58b"}];
+const pairs=[["ink","canvas"],["ink","paper"],["ink","well"],["muted","canvas"],["muted","paper"],["muted","well"],["on","accent"],["accent","active"],["accent","canvas"]];
+const mapping={"canvas":"neutral","paper":"surface","well":"surface-well","ink":"on-surface","muted":"secondary","rule":"border","accent":"primary","on":"on-primary","active":"selected","stage":"stage","stage-edge":"stage-edge","nav":"navigation","gold":"tertiary"};
+function lum(hex){const a=hex.slice(1).match(/../g).map(x=>parseInt(x,16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);return .2126*a[0]+.7152*a[1]+.0722*a[2]}
+test('documented color tokens match runtime and contrast pairs',()=>{const md=read('DESIGN.md'),css=read('ui-aura-v988.css');for(const [i,p] of tokens.entries()){for(const [key,k] of Object.entries(mapping)){assert.ok(md.includes('  '+(i?'dark-':'')+k+': "'+p[key].toUpperCase()+'"'));assert.ok(css.includes((key==='gold'?'--aura-gold':'--rb-'+key)+':'+p[key]));}for(const [a,b] of pairs){const x=lum(p[a]),y=lum(p[b]);assert.ok((Math.max(x,y)+.05)/(Math.min(x,y)+.05)>=4.5,a+' '+b)}}assert.match(read('AGENTS.md'),/DESIGN\.md/);assert.match(read('package.json'),/designmd lint DESIGN\.md/)});

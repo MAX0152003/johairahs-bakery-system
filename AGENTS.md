@@ -15,3 +15,6 @@ For visual/interaction tasks, read [the Motion and UI/UX Pro Max integration](sp
 
 ## AURA Evolution 2027
 Read specs/006-aura-evolution/spec.md and tasks.md before changes. Approved futuristic, adaptive motion/density, 2.5D. Use tested responsive layouts and preserve all business and photo locks. No production release before evidence.
+
+## Mandatory design contract
+Read [DESIGN.md](DESIGN.md) before every frontend task. It defines the AURA tokens and device-specific rules. Update DESIGN.md and the mapped runtime CSS together, run npm run design:lint and the full build. DESIGN.md is development-only, never add it to public assets. It does not replace Spec Kit or UI/UX Pro Max.

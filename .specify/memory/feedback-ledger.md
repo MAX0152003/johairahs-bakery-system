@@ -21,3 +21,4 @@ Use this as durable context. Entries below summarize established project convers
 | F012 | Add Motion, integrate UI/UX Pro Max skill, research 21st.dev ideas | Pin runtime package, keep vanilla JS and free-only workflow, add developer skill and project-specific reference decisions; verify build before release | Candidate, not owner accepted |
 | F014 | AURA Evolution 2027 approved: futuristic, adaptive motion and density, 2.5D | Preserve business functions, photo locks, free-tier and acceptance gates | Scope approved; not complete |
 | F015 | Optimize all device sizes, reduce wasted space, fix bugs, push and deploy | Expand responsive coverage and remove duplicate safe-area padding; release only after verification | Review candidate |
+| F016 | Install DESIGN.md and provide testable V1050-direction preview | Google DESIGN.md structured format; pin CLI; bind token tests and existing regressions; no completion label before acceptance | Candidate |
