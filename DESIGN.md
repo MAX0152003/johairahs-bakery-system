@@ -121,6 +121,9 @@ At review, show one primary entry to posting. The final dialog names the supplie
 ### GCash receipt decision
 Show what to do next above the receipt detail. Duplicates and conflicting evidence override a positive receiving flag in the visual verdict. Label the receipt amount and server-reported amount separately; unavailable values remain unavailable. Preserve accessible evidence and transaction history disclosures and existing claim safeguards.
 
+### Catalog aisle focus
+The existing aisle selector, feature-stage light and product caption reflect the same focused merchandise on touch and keyboard. Each aisle uses the established category color family; Baby Care uses lilac rather than generic green. Preserve fixed stage dimensions and one existing Details action. Keep price and numeric stock in the same reserved row; unknown stock stays hidden.
+
 ## Do's and Don'ts
 - Do read this file, AGENTS.md, Spec Kit constitution, feedback ledger and active spec before editing.
 - Do use original design adaptations from Motion, UI/UX Pro Max, 21st.dev and GetLayers; review licenses before importing code.

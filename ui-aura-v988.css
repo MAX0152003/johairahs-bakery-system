@@ -310,3 +310,11 @@
 .aura-gc-amounts dt{font-size:.76rem;overflow-wrap:anywhere}
 .aura-gc-amounts dd{margin:0;font-size:clamp(.85rem,3.6vw,1.1rem);font-weight:750;overflow-wrap:anywhere}
 @media(max-width:380px){.aura-gc-decision-dialog .j331-ref-row{display:flex!important;flex-wrap:wrap;align-items:center;gap:8px}.aura-gc-decision-dialog .j331-ref-row b{min-width:0;flex:1 1 95px}.aura-gc-decision-dialog .gc-popup-actions{flex-wrap:wrap}.aura-gc-decision-dialog .gc-popup-actions .btn{flex:1 1 auto}}
+
+/* One tactile stage, one aisle state; no height, gesture, or motion changes. */
+:root[data-j450-theme][data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988 .rack-stable984:not([data-rack864=checkout]) .rebirth-stage950[data-aisle984]{background:radial-gradient(ellipse at 50% 16%,var(--aisle-dark-a984),var(--aisle-dark-b984) 82%)!important}
+:root[data-j450-theme=dark][data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988 .rack-stable984:not([data-rack864=checkout]) .rebirth-stage950[data-aisle984]{background:radial-gradient(ellipse at 50% 16%,color-mix(in srgb,var(--aisle-dark-a984) 82%,#101b1c),var(--aisle-dark-b984) 85%)!important}
+:root[data-j450-theme][data-j450-theme] body #app .aura988 .minimal-categories925 button[aria-pressed=true]{outline:2px solid var(--rb-accent);outline-offset:-3px}
+:root[data-j450-theme][data-j450-theme] body #app .aura988 .rack-caption864 .aura-rack-price-row{display:flex;align-items:center;gap:clamp(4px,2vw,10px);min-width:0;min-height:0}
+:root[data-j450-theme][data-j450-theme] body #app .aura988 .rack-caption864 .aura-rack-price-row .aura-rack-stock{margin-inline-start:0;padding-inline:6px;font-size:.69rem;overflow:hidden;text-overflow:ellipsis}
+:root[data-j450-theme][data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988 .rack-stable984:not([data-rack864=checkout]) .rebirth-stage950 .rack-actions864 button[data-rack-open864] span{display:block!important;font-size:9px!important;font-weight:650!important;line-height:1!important}

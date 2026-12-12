@@ -1,5 +1,5 @@
 const APP_BUILD='1005';
-const CACHE='johairahs-shell-v1005-aura-photo-review-gcash';
+const CACHE='johairahs-shell-v1005-aura-photo-review-aisles';
 const PRODUCT_CUTOUTS='johairahs-verified-product-cutouts-v575';
 const SCRIPTS='johairahs-scripts-v81';
 const PRODUCT_PHOTOS='johairahs-product-images-v81';
@@ -69,7 +69,7 @@ self.addEventListener('message',event=>{
 
 const STATIC=[
  '/motion-v1001.js','/aura-evolution-previews.mjs','/aura-evolution-previews.mjs?v=100500','/customer-display.html','/customer-display.mjs','/customer-display.css',
- '/native-experience-v610.mjs?v=100500','/app.js?v=100500','/retail-bundle-v410.css?v=100500','/rack-v864.mjs?v=100500','/stations-v870.mjs?v=100500','/premium-workspace-v450.mjs?v=100500','/ui-motion-v310.mjs?v=100500','/ui-showroom-v911.css?v=100500','/ui-rebirth-v950.css?v=100500','/ui-aura-v988.css?v=100500','/product-studio-v363.mjs?v=100500',
+ '/native-experience-v610.mjs?v=100500','/app.js?v=100500','/retail-bundle-v410.css?v=100500','/rack-v864.mjs?v=100500','/rack-v864.mjs?v=100503','/stations-v870.mjs?v=100500','/premium-workspace-v450.mjs?v=100500','/ui-motion-v310.mjs?v=100500','/ui-showroom-v911.css?v=100500','/ui-rebirth-v950.css?v=100500','/ui-aura-v988.css?v=100500','/product-studio-v363.mjs?v=100500',
  '/app.js?v=91100','/retail-bundle-v410.css?v=91100','/rack-v864.mjs?v=91100','/stations-v870.mjs?v=91100','/ui-showroom-v911.css?v=91101',
  '/app.js?v=91000','/retail-bundle-v410.css?v=91000','/rack-v864.mjs?v=91000','/stations-v870.mjs?v=91000','/ui-studio-v910.css?v=91000',
  '/app.js?v=90200','/retail-bundle-v410.css?v=90200','/rack-v864.mjs?v=90200','/stations-v870.mjs?v=90200','/staff-estimate-approval.js?v=90200','/ui-atelier-v902.css?v=90200',
