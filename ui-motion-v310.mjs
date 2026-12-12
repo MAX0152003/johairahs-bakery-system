@@ -77,8 +77,32 @@ const gallerySelector='.j332-gallery .j332-depth';
 function resetGalleryTilt(){if(tiltFrame)cancelAnimationFrame(tiltFrame);tiltFrame=0;if(activeTilt){activeTilt.style.removeProperty('--j332-rx');activeTilt.style.removeProperty('--j332-ry');activeTilt.classList.remove('j332-tilting')}activeTilt=null;tiltPoint=null}
 export function installGalleryMotion(){galleryInstalled=true}
 export function observeGalleryMotion(){galleryObserver?.disconnect();resetGalleryTilt()}
+// AURA Motion: one bounded dock accent; do not animate navigation geometry or intercept gestures.
+const auraDockAnimations=new WeakMap();
+export function motionDockFeedback(node,engine=globalThis.Motion){
+ if(!node?.isConnected||!motionAllowed()||globalThis.document?.hidden)return null;
+ auraDockAnimations.get(node)?.cancel();
+ if(typeof engine?.animate!=='function')return visualMotion(node,[{transform:'scale(.87)',opacity:.72},{transform:'scale(1.035)',opacity:1,offset:.72},{transform:'scale(1)',opacity:1}],motionTokens.selection);
+ const style=node.style,prior=style.getPropertyValue('scale'),priority=style.getPropertyPriority('scale');
+ let last='',done=false,control;
+ const release=()=>{if(done)return;done=true;if(style.getPropertyValue('scale')===last&&last){if(prior)style.setProperty('scale',prior,priority);else style.removeProperty('scale')}if(auraDockAnimations.get(node)===state)auraDockAnimations.delete(node)};
+ const state={cancel(){release();try{control?.stop()}catch{}}};
+ auraDockAnimations.set(node,state);
+ try{
+  control=engine.animate(0,1,{duration:.16,ease:[.2,.8,.2,1],onUpdate(progress){
+   if(done)return;
+   if(!node.isConnected||!motionAllowed()||globalThis.document?.hidden){state.cancel();return}
+   const t=Math.max(0,Math.min(1,Number(progress)||0));
+   const scale=t<.72?.90+.135*t/.72:1.035-.035*(t-.72)/.28;
+   last=String(Math.round(scale*1000)/1000);style.setProperty('scale',last);
+  },onComplete:release});
+  if(done)control?.stop?.();
+  return state;
+ }catch{state.cancel();return visualMotion(node,[{transform:'scale(.87)'},{transform:'none'}],motionTokens.selection)}
+}
+
 let dockPrevious=null,dockResize=null;
-export function bindSpatialDock(doc=globalThis.document){const dock=doc?.querySelector('.bottom-nav'),selected=dock?.querySelector('.quick-nav-item.selected');if(!dock)return;const items=[...dock.querySelectorAll('.quick-nav-item')],index=items.indexOf(selected),scope=dock.closest('[data-workspace]')?.dataset.workspace+'|'+items.map(x=>x.dataset.page).join(',');const prev=dockPrevious;dockPrevious={index,scope};if(index<0||!prev||prev.scope!==scope||prev.index===index)return;visualMotion(selected.querySelector('.quick-nav-icon'),[{transform:'scale(.87)',opacity:.72},{transform:'scale(1.035)',opacity:1,offset:.72},{transform:'scale(1)',opacity:1}],motionTokens.selection)}
+export function bindSpatialDock(doc=globalThis.document){const dock=doc?.querySelector('.bottom-nav'),selected=dock?.querySelector('.quick-nav-item.selected');if(!dock)return;const items=[...dock.querySelectorAll('.quick-nav-item')],index=items.indexOf(selected),scope=dock.closest('[data-workspace]')?.dataset.workspace+'|'+items.map(x=>x.dataset.page).join(',');const prev=dockPrevious;dockPrevious={index,scope};if(index<0||!prev||prev.scope!==scope||prev.index===index)return;motionDockFeedback(selected.querySelector('.quick-nav-icon'))}
 export function bindPhotoSwipe(panel){const stage=panel?.querySelector('.product-display-stage'),buttons=[...(panel?.querySelectorAll('[data-productphoto]')||[])];if(!stage||buttons.length<2||stage.dataset.j360SwipeBound)return;stage.dataset.j360SwipeBound='1';let start=null;stage.addEventListener('touchstart',e=>{if(e.touches.length===1)start={x:e.touches[0].clientX,y:e.touches[0].clientY}},{passive:true});stage.addEventListener('touchend',e=>{if(!start||!e.changedTouches.length)return;const t=e.changedTouches[0],dx=t.clientX-start.x,dy=t.clientY-start.y;start=null;if(Math.abs(dx)<50||Math.abs(dx)<Math.abs(dy)*1.6)return;const i=Math.max(0,buttons.findIndex(b=>b.classList.contains('active'))),next=i+(dx<0?1:-1);if(buttons[next])buttons[next].click()},{passive:true});stage.addEventListener('touchcancel',()=>{start=null},{passive:true})}
 export function animateSpatialEntry(opener,target){if(!opener||!target||!motionAllowed()||typeof target.animate!=='function')return;const from=opener.querySelector('img');if(!from)return;requestAnimationFrame(()=>{if(!target.isConnected)return;const a=from.getBoundingClientRect(),b=target.getBoundingClientRect();if(!a.width||!b.width)return;const s=Math.max(.45,Math.min(1,a.width/b.width));target.animate([{transform:'scale('+s+') translateY(8px)',opacity:.65},{transform:'none',opacity:1}],{duration:250,easing:'cubic-bezier(.2,.75,.25,1)'})})}
 let prefetchObserver=null;

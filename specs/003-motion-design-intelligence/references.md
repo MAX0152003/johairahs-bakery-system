@@ -1,0 +1,9 @@
+# 21st.dev references — AURA 2027
+Reviewed 2026-12-12. These are interaction references, not imported source or a claim of visual approval.
+- [Dock Nav, SoraLabs](https://21st.dev/@soralabs/components/dock-nav): responsive, purposeful selected-icon motion; apply to existing dock without changing dimensions, labels, role navigation or touch targets. The candidate implements a bounded version of this pattern.
+- [Animated tabs collection](https://21st.dev/community/components/explore/react-tabs): sliding selected state; adapt existing receiving Capture/Review/History, inventory filters, supplier comparison and GCash tabs without remounting forms or duplicating controls.
+- [DHxWhy collection](https://21st.dev/@dhxwhy): Product Rail Gallery, Sushi Conveyor Belt Menu, Team Lanyard Rail. Adapt the rail's fixed scene to catalog/checkout, the conveyor metaphor to receiving/review, staff identities to Team. Preserve authentic photos, fixed rack dimensions, keyboard access, category backdrops and existing workflows. No fake packages, people, inventory or status.
+- [Command palette](https://21st.dev/@sarmaasis/components/command-palette): keyboard-accessible grouped filtering; use its search semantics only where an existing authorized search already exists. Do not restore the rejected Spotlight control.
+- Operations, admin, owner, sales and Smart: use a single hierarchy of priorities, explicit record drill-down and restrained motion. Avoid bento-card overload, marketing scroll traps, hover-only actions and decorative shaders.
+- Profile/login: concise identity, visible focus, light/dark contrast, safe-area layouts and instant feedback. No new settings unless needed.
+Implementation decision: derive native CSS/JS patterns independently. No third-party demo source, images or paid component downloads copied. Any future imported code requires file-specific license and dependency review.

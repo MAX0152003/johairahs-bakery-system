@@ -14,3 +14,5 @@ Use this as durable context. Entries below summarize established project convers
 | F009 | Integrate Spec Kit to understand instructions consistently | Persistent spec, decisions, feedback and acceptance tracking | This adoption |
 
 | F010 | Approved AURA 2027 V987–V1000 with verified milestones | Preserve all business functions and photo repairs; production only after relevant tests | Approval recorded; implementation in progress |
+
+| F011 | Add Motion, integrate UI/UX Pro Max skill, research 21st.dev ideas | Pin runtime package, keep vanilla JS and free-only workflow, add developer skill and project-specific reference decisions; verify build before release | Candidate, not owner accepted |
