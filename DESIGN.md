@@ -126,3 +126,6 @@ Catalog: unified featured rack and swipeable aisles, inspector with actual photo
 
 ## Quiet interface acceptance
 One visible page title and one primary action per task; remove decorative subtitles, repeated logos and meaningless numbering. Preserve navigation, prices, verification, warnings, empty/error/loading states and accessible controls. Do not delete features based on assumed usage; move secondary features into named accessible disclosures or their natural module. Keep one small-screen access path when a duplicate is guaranteed. No usage telemetry is assumed. Authenticated visual and physical-device acceptance remain required.
+
+## Release identity
+Keep the HTML app-build, app-release-channel, root asset query versions, service-worker APP_BUILD and shell cache namespace synchronized. Preview build IDs are not milestone completion claims. Product photo and offline business-data caches must not be cleared for a cosmetic release.
