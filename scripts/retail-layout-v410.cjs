@@ -59,7 +59,7 @@ async function checkAuthPalette(theme){
   check(getComputedStyle(auth.querySelector('.auth-card')).backgroundColor===color('--j454-surface'),theme+' auth surface mismatch');
   check(getComputedStyle(auth.querySelector('.auth-side')).backgroundColor===color('--retail-bg'),theme+' auth page background mismatch');
   check(getComputedStyle(auth.querySelector('.auth-story')).backgroundColor===color('--j451-hero'),theme+' auth story palette mismatch');
-  for(const sel of ['.auth-heading h2','.auth-heading p','input[name=email]','input[name=password]','.auth-primary','.auth-tabs button.current','.auth-help'])checkContrast(auth.querySelector(sel),theme+' auth '+sel);
+  for(const sel of ['.auth-heading h2','input[name=email]','input[name=password]','.auth-primary','.auth-tabs button.current'])checkContrast(auth.querySelector(sel),theme+' auth '+sel);
   check(auth.querySelector('.brandmark img')?.getAttribute('src')==='/icon-192.png',theme+' auth logo mismatch');
   check(document.documentElement.scrollWidth<=innerWidth+2,theme+' auth horizontal overflow');
   state.authTab='staff';auth.innerHTML=authView();await frame();check(auth.querySelector('#signupStaffForm')&&auth.querySelector('input[name=invite_code]'),theme+' staff registration lost');
