@@ -118,6 +118,9 @@ Catalog: unified featured rack and swipeable aisles, inspector with actual photo
 ### Receiving approval
 At review, show one primary entry to posting. The final dialog names the supplier and invoice and shows the verified line count, sellable units and total on the same screen. A prior posted invoice requires an explicit separate-purchase acknowledgement. Escape and Cancel never post. Keep the review action reachable on small screens without covering receipt evidence or the dock.
 
+### GCash receipt decision
+Show what to do next above the receipt detail. Duplicates and conflicting evidence override a positive receiving flag in the visual verdict. Label the receipt amount and server-reported amount separately; unavailable values remain unavailable. Preserve accessible evidence and transaction history disclosures and existing claim safeguards.
+
 ## Do's and Don'ts
 - Do read this file, AGENTS.md, Spec Kit constitution, feedback ledger and active spec before editing.
 - Do use original design adaptations from Motion, UI/UX Pro Max, 21st.dev and GetLayers; review licenses before importing code.

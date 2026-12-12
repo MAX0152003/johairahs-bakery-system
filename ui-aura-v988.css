@@ -297,3 +297,16 @@
 :root[data-j450-theme=dark] .aura-post-dialog .aura-post-summary{background:#284541;color:#eef8f4}
 :root[data-j450-theme=dark] .aura-post-dialog :is(input,button):focus-visible{outline-color:#9ce5d3}
 @media(max-width:420px){.aura-receipt-postbar .btn,.aura-post-actions .btn{flex:1 1 auto}}
+
+/* GCash decision hierarchy; the two amount sources are never visually conflated. */
+.gc-result-dialog.aura-gc-decision-dialog{padding:clamp(12px,3vw,22px)}
+.aura-gc-decision-dialog .gc-popup-head{min-height:44px;margin-block-end:6px}
+.aura-gc-decision-dialog .gc-popup-icon{width:44px;height:44px;display:grid;place-items:center;font-size:24px}
+.aura-gc-decision-dialog .gc-popup-close,.aura-gc-decision-dialog .gc-popup-actions .btn{min-height:44px}
+.aura-gc-decision-dialog :is(h2,.gc-popup-note,.gc-popup-ref){overflow-wrap:anywhere}
+.aura-gc-amounts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-block:1px solid #a88f7b52;margin:12px 0;padding:8px 0;font-variant-numeric:tabular-nums;text-align:left}
+.aura-gc-amounts div{display:grid;align-content:start;gap:3px;padding-inline:8px;min-width:0}
+.aura-gc-amounts div+div{border-inline-start:1px solid #a88f7b52}
+.aura-gc-amounts dt{font-size:.76rem;overflow-wrap:anywhere}
+.aura-gc-amounts dd{margin:0;font-size:clamp(.85rem,3.6vw,1.1rem);font-weight:750;overflow-wrap:anywhere}
+@media(max-width:380px){.aura-gc-decision-dialog .j331-ref-row{display:flex!important;flex-wrap:wrap;align-items:center;gap:8px}.aura-gc-decision-dialog .j331-ref-row b{min-width:0;flex:1 1 95px}.aura-gc-decision-dialog .gc-popup-actions{flex-wrap:wrap}.aura-gc-decision-dialog .gc-popup-actions .btn{flex:1 1 auto}}

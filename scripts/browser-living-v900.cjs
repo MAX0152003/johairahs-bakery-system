@@ -211,6 +211,33 @@ for(const [theme,w] of [['light',320],['dark',390]]){
  assert.equal(await dialog.count(),0);
 }
 console.log('AURA supplier receipt posting: exact review, duplicate acknowledgement, Escape, and compact layouts passed');
+const payloadSource=readFileSync(resolve(root,'gcash-v103.js'),'utf8');
+const showStart=payloadSource.indexOf(' function show(result,p,contact){'),showEnd=payloadSource.indexOf(' let verifySequence=',showStart);
+const amountStart=payloadSource.indexOf('function receiptDecisionAmounts('),amountEnd=payloadSource.indexOf('export function gcashPopupPresentation',amountStart);
+assert.ok(showStart>0&&showEnd>showStart&&amountStart>0&&amountEnd>amountStart);
+for(const [theme,width] of [['light',320],['dark',390]]){
+ await page.setViewportSize({width,height:620});
+ await page.evaluate(async({theme,show,amounts})=>{
+  const {receiptResultDecision}=await import('/gcash-claim-guard-v254.mjs?v=100502');document.documentElement.dataset.j450Theme=theme;
+  const host=document.querySelector('#app');host.innerHTML='<dialog id="gcResultDialog" class="gc-result-dialog" aria-labelledby="gcResultTitle"><div id="gcDialogContent"></div></dialog>';
+  const dialog=document.getElementById('gcResultDialog'),content=document.getElementById('gcDialogContent'),esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;');
+  const fn=new Function('dialog','content','receiptResultDecision','terminal876','popupAction','closeResult','get','offline','esc','uiIcon','peso','receiptDate',amounts+show+';return show')(dialog,content,receiptResultDecision,()=>{},()=>()=>{throw Error('Claim must never run in fixture')},()=>dialog.close(),id=>document.getElementById(id),false,esc,()=>'',c=>'PHP '+(c/100).toFixed(2),String);
+  window.paintDecision=patch=>{const req={p_ref:'1234567890123',p_amount:1500};fn({status:'recorded',reference:req.p_ref,amount_cents:1500,verified_payment:true,...patch},req,{});};
+ },{theme,show:payloadSource.slice(showStart,showEnd),amounts:payloadSource.slice(amountStart,amountEnd)});
+ const dialog=page.locator('#gcResultDialog');
+ for(const [patch,title,tone,claim] of [[{receipt_recipient_mismatch:true,amount_cents:2000},'Receipt needs review','red',false],[{status:'already_claimed'},'Already claimed','red',false],[{verified_payment:false,amount_cents:null},'Receipt needs review','red',false],[{verified_payment:false},'Funds not verified','yellow',true],[{},'Incoming payment matched','green',true]]){
+  await page.evaluate(patch=>window.paintDecision(patch),patch);
+  assert.equal(await dialog.getByRole('heading',{name:title,exact:true}).isVisible(),true);
+  assert.equal(await dialog.getAttribute('data-tone'),tone);
+  assert.equal(await dialog.locator('#gcMarkClaimed').count(),Number(claim));
+  assert.equal(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth+2),true);
+  if(patch.amount_cents===2000)assert.deepEqual(await dialog.locator('.aura-gc-amounts dd').allTextContents(),['PHP 15.00','PHP 20.00']);
+  if(patch.amount_cents===null)assert.deepEqual(await dialog.locator('.aura-gc-amounts dd').allTextContents(),['PHP 15.00','Not available']);
+  await dialog.locator('#gcPopupClose').click();
+ }
+}
+console.log('AURA compact GCash verdict: matched, contradictory, duplicate, unavailable and unconfirmed simulated evidence passed');
+
 
 
 assert.ok(source.includes('data-editprice=')&&source.includes('data-staff-estimate-mount'));assert.ok(source.includes('aura-receipt-evidence995')&&source.includes('aura-receipt-items995')&&source.includes('id="postPurchase"')&&source.includes('data-openreceipt='));
