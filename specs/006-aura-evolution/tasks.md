@@ -7,6 +7,6 @@
 - [ ] V1025–V1030 Owner, Admin, Smart, GCash, sales, team, profile, login.
 - [ ] V1031–V1038 recognition, photo repair, duplicate prevention, replenishment, expiry, suppliers, profit, bundles. V1003 live synthetic U2Netp, PP-OCRv4, LaMa and geometry tests passed; catalog-wide repair and production enablement still pending.
 - [ ] V1039–V1044 offline assets, timeline, handover and customer display previews verified on prior candidate; payment evidence and consolidated diagnostic candidate prepared; V1004 device-local aggregate handover and separate same-device customer screen implemented; V1004 build/interaction acceptance passed; cross-device shared handover not implemented.
-- [ ] V1045–V1048 responsive, accessibility, performance and full regression; 24 local isolated viewport/theme checks and 84 actual shell combinations passed on prior preview; V1004 regression passed; V1005 expanded renderer and actionable photo-review tests pending.
-- [ ] V1049 authenticated/physical-device acceptance.
+- [ ] V1045–V1048 responsive, accessibility, performance and full regression; 24 local isolated viewport/theme checks and 84 actual shell combinations passed on prior preview; V1004 regression passed; V1005 expanded renderer and actionable photo-review fixtures passed; physical acceptance and complete performance evidence remain pending.
+- [ ] V1049 signed-in physical-device acceptance on an isolated test backend. See [candidate evidence and user acceptance](acceptance.md).
 - [ ] V1050 production release.
