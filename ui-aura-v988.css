@@ -278,3 +278,22 @@
  :root[data-j450-theme][data-j450-theme] body #app .aura988 .signature-stock951 .op382-stock-table{max-width:100%;overflow-x:auto!important;overscroll-behavior-x:contain}
  :root[data-j450-theme][data-j450-theme] body #app .aura988 .signature-stock951 .op382-stock-table table{min-width:34rem}
 }
+
+/* Receiving: one task-focused commit decision with exact receipt evidence. */
+.aura-receipt-postbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;border-block-start:1px solid var(--rb-rule,#c4d6cf);padding-block:12px 2px;margin-block-start:14px}
+.aura-receipt-postbar small{color:var(--rb-muted,#425f58)}
+.aura-receipt-postbar button{min-height:44px}
+.aura-post-dialog{width:min(calc(100% - 28px),460px);max-height:calc(100dvh - 28px);overflow:auto;box-sizing:border-box;border:1px solid #c4d6cf;border-radius:20px;background:#fbfdfc;color:#142e2a;padding:clamp(16px,4vw,24px);box-shadow:0 12px 44px #0d2c3240}
+.aura-post-dialog::backdrop{background:#142e2a99}
+.aura-post-dialog form{display:grid;gap:10px;margin:0}
+.aura-post-dialog form :is(h2,p){margin:0;overflow-wrap:anywhere}
+.aura-post-summary{border-radius:12px;padding:10px 12px;background:#d6ebe4;font-weight:750;font-variant-numeric:tabular-nums}
+.aura-post-duplicate:not([hidden]){padding:10px 12px;border-radius:12px;background:#f9ebd6;color:#59350c}
+.aura-post-duplicate label{display:flex;align-items:center;gap:8px;min-height:44px}
+.aura-post-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.aura-post-actions .btn{min-height:44px}
+.aura-post-dialog :is(input,button):focus-visible{outline:2px solid #00665b;outline-offset:3px}
+:root[data-j450-theme=dark] .aura-post-dialog{background:#192a2b;color:#eef8f4;border-color:#3b5754}
+:root[data-j450-theme=dark] .aura-post-dialog .aura-post-summary{background:#284541;color:#eef8f4}
+:root[data-j450-theme=dark] .aura-post-dialog :is(input,button):focus-visible{outline-color:#9ce5d3}
+@media(max-width:420px){.aura-receipt-postbar .btn,.aura-post-actions .btn{flex:1 1 auto}}

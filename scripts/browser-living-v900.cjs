@@ -197,6 +197,21 @@ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=inner
 await page.setViewportSize({width:390,height:844});
 assert.equal(await stockRegion.evaluate(el=>el.scrollWidth<=el.clientWidth+2),true);
 console.log('AURA register keyboard safeguards and tablet-only local stock ledger scroll passed');
+for(const [theme,w] of [['light',320],['dark',390]]){
+ await page.setViewportSize({width:w,height:560});
+ await page.evaluate(async theme=>{document.documentElement.dataset.j450Theme=theme;const {confirmReceiptPosting}=await import('/business-operations-v250.mjs?v=100501');window.receiptConfirm=confirmReceiptPosting(document,{invoice:'REF–42',lines:3,units:14,duplicate:true},{supplier:'Sample supplier',amount:'PHP 300.00'});},theme);
+ const dialog=page.getByRole('dialog',{name:'Post receipt to stock?'});
+ const action=dialog.getByRole('button',{name:'Post receipt',exact:true});
+ assert.equal(await dialog.isVisible(),true);
+ assert.match(await dialog.innerText(),/Sample supplier.*REF–42[\s\S]*3 receipt lines.*14 sellable units.*PHP 300.00/);
+ assert.equal(await action.isEnabled(),false);
+ assert.equal(await dialog.evaluate(el=>el.getBoundingClientRect().width<=innerWidth-24&&el.scrollWidth<=el.clientWidth+2),true);
+ if(theme==='light'){await dialog.getByRole('button',{name:'Cancel'}).press('Escape');assert.equal(await page.evaluate(()=>window.receiptConfirm),false);}
+ else{await dialog.getByRole('checkbox',{name:'This is a separate purchase.'}).check();assert.equal(await action.isEnabled(),true);await action.click();assert.equal(await page.evaluate(()=>window.receiptConfirm),true);}
+ assert.equal(await dialog.count(),0);
+}
+console.log('AURA supplier receipt posting: exact review, duplicate acknowledgement, Escape, and compact layouts passed');
+
 
 assert.ok(source.includes('data-editprice=')&&source.includes('data-staff-estimate-mount'));assert.ok(source.includes('aura-receipt-evidence995')&&source.includes('aura-receipt-items995')&&source.includes('id="postPurchase"')&&source.includes('data-openreceipt='));
 await page.evaluate(src=>{const html=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');const state={products:[],purchases:[],purchaseItems:[],suppliers:[]};const fn=new Function('state','supplierGroups884','html','photo','fmtDate','peso','empty',src+';return comparePage()');const items=[{price:20,supplier:'Latest supplier',date:'2027-01-02',purchaseId:'latest'},{price:10,supplier:'Lowest supplier',date:'2027-01-01',purchaseId:'lowest'}];document.querySelector('#app').innerHTML='<div class="showroom911 studio910 atelier902 rebirth950 signature951 luxe980 aura988">'+fn(state,()=>({groups:[{product:{name:'Fixture'},items}],excluded:0}),html,()=>'<img src="/icon.svg">',String,n=>'PHP '+n,()=>'<p>Empty</p>')+'</div>'},extract('comparePage'));assert.equal(await page.locator('.aura-cost-track996 i').count(),2);assert.equal(await page.locator('.aura-cost-track996 i').nth(1).evaluate(e=>e.style.width),'50%');assert.equal(await page.locator('[data-cost-receipt=lowest]').count(),1);

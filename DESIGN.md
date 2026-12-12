@@ -115,6 +115,9 @@ Use the shared radius scale. Avoid unnecessary boxes; tables and rows should be 
 ## Components
 Catalog: unified featured rack and swipeable aisles, inspector with actual photos, comparison and preview-only bundles. Cashier: fast scan/search, stable merchandise stage, cart and explicit checkout. Price lookup: barcode-first console. GCash: capture, extract, compare, then explicit claim; no simulated success. Inventory: visual shelf and precise stock ledger; unknown is not zero. Receiving: capture, review, post only after authorized verification. Supplier directory and comparison: actual posted unit costs. Pricing: only owner-approved final prices. Product review/photo lab: preserve approved originals, separate derivatives and safe rejection. Owner, Admin, Smart Operations and journals: actionable priorities and real data. Team: actual profile identity with role controls. Profile and login: accessible, secure, coherent themes. All interfaces must preserve offline, keyboard and touch interactions.
 
+### Receiving approval
+At review, show one primary entry to posting. The final dialog names the supplier and invoice and shows the verified line count, sellable units and total on the same screen. A prior posted invoice requires an explicit separate-purchase acknowledgement. Escape and Cancel never post. Keep the review action reachable on small screens without covering receipt evidence or the dock.
+
 ## Do's and Don'ts
 - Do read this file, AGENTS.md, Spec Kit constitution, feedback ledger and active spec before editing.
 - Do use original design adaptations from Motion, UI/UX Pro Max, 21st.dev and GetLayers; review licenses before importing code.
