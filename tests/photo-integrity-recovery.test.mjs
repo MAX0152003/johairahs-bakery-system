@@ -34,3 +34,26 @@ test('source alpha proves pale lid outside colored anchors and rejects its remov
  assert.equal(sourceCutoutQA(p,w,h,extra,w,h,{solid:true}).ok,false);
  assert.match(fs.readFileSync(new URL('../photo-pipeline-v579.mjs',import.meta.url),'utf8'),/existing-alpha-retained-needs-review/);
 });
+
+test('reported-photo scheduling skips locked rows and never treats a gallery tab as the primary source',()=>{
+ const eligible=app.slice(app.indexOf('function canPreviewReportedPhoto981('),app.indexOf('async function repairReportedPhoto981('));
+ const scheduler=app.slice(app.indexOf('function scheduleReportedPhotos981('),app.indexOf('setInterval(scheduleReportedPhotos981'));
+ const locked={id:'locked',image_url_locked:true},next={id:'next'},attempts=[],state={user:{id:'u'},profile:{role:'owner'},page:'products',products:[locked,next]};
+ const vmContext={state,photoReviewBusy981:false,photoReport981:()=> 'repair',markedRepair:()=>null,basePhotoUrl:x=>x,isImmutableCatalogAsset:()=>false,reportedLidLoss952:()=>false,backgroundVisual602:()=>false,document:{hidden:false,querySelectorAll:()=>[]},selectedApprovedPhoto:(p,preferred)=>{assert.equal(preferred,null);return {url:p.id}},photoReviewKey981:p=>p.id,photoReview981:new Map(),photoRetry981:new Map(),repairReportedPhoto981:p=>attempts.push(p.id)};
+ vm.runInNewContext(eligible+scheduler+';scheduleReportedPhotos981()',vmContext);
+ assert.deepEqual(attempts,['next']);assert.equal(locked.image_url_locked,true);
+ const active=app.slice(app.indexOf('async function repairReportedPhoto981('),app.indexOf('function scheduleReportedPhotos981('));
+ assert.match(active,/canPreviewReportedPhoto981\(live,url\)/);
+ assert.match(active,/inspectCatalogCandidate\(result.blob[^\n]+\|\|!current\(\)\)return/);
+});
+test('preflight reads verification on the primary displayed source and preserves gallery protection',()=>{
+ const inspect=app.slice(app.indexOf('function currentCatalogPhotoEvidence('),app.indexOf('function discoveriesPage('));
+ const product={id:'p',image_url:'outdated'};
+ const selectedApprovedPhoto=(p,choice)=>{assert.equal(p,product);assert.equal(choice,null);return {url:'selected-revision',id:'owner-gallery'}};
+ const result=vm.runInNewContext(inspect+';currentCatalogPhotoEvidence()',{
+  state:{products:[product],productPhotos:[]},selectedApprovedPhoto,basePhotoUrl:x=>x,
+  photoJournal:new Map([['outdated',{status:'failed'}],['selected-revision',{status:'ready'}]]),
+  markedRepair:()=>null,isImmutableCatalogAsset:()=>false,photoKnownWrong981:()=>false,reportedLidLoss952:()=>false,qcVerifiedRecord:r=>r?.status==='ready',catalogPhotoEvidence:(ps,rows,f)=>f(ps[0])
+ });
+ assert.equal(result.protected,true);assert.equal(result.checked,true);assert.equal(result.issue,false);
+});
