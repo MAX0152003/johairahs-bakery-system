@@ -1,5 +1,5 @@
 const APP_BUILD='1004';
-const CACHE='johairahs-shell-v1004-aura-evolution-handover';
+const CACHE='johairahs-shell-v1004-aura-evolution-handover-refinements';
 const PRODUCT_CUTOUTS='johairahs-verified-product-cutouts-v575';
 const SCRIPTS='johairahs-scripts-v81';
 const PRODUCT_PHOTOS='johairahs-product-images-v81';
