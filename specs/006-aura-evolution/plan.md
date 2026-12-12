@@ -6,3 +6,5 @@
 4. Read root DESIGN.md; maintain token parity and use the pinned Google DESIGN.md CLI as a development-only lint gate. Preview build identities advance independently of V1050 acceptance.
 
 5. V1004: device-local aggregate handover and isolated customer screen. No server persistence or new financial mutations; verify scoped storage, expiry, cart accuracy, window revocation, and responsive preview.
+
+6. V1005: audit live catalog metadata and RLS read-only; make existing diagnostic photo counts actionable without mutating source images. Extend renderer/device regression and label associations.

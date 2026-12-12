@@ -1,4 +1,4 @@
-import {displayPayload} from './aura-evolution-previews.mjs?v=100400';
+import {displayPayload} from './aura-evolution-previews.mjs?v=100500';
 const state=document.querySelector('#state'),items=document.querySelector('#items'),total=document.querySelector('#total'),full=document.querySelector('#fullscreen');
 const peso=new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP'});
 const nonce=location.hash.slice(1);let channel=null,last=0,ended=false;
