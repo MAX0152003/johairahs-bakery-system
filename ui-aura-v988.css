@@ -585,3 +585,62 @@
 :root[data-j450-theme][data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988.interiors1014 .signature-work951 :is(.catalog-rail-heading,.shelves-title866,.profile-hero,.gc-tabs,.j311-lookup-head) {
   background-image:linear-gradient(92deg,var(--room-grain),transparent 86%);
 }
+
+/* Review rails: opt-in only; retain the existing rack unless the React view mounted. */
+bakery-rail1015[data-app-rail1015] {display:none;min-width:0}
+bakery-rail1015[data-app-rail1015][data-rail-ready=true] {display:block;margin-block:8px 14px}
+#app #mainContent #staffCatalogResults [data-rack864=staff][data-view865-active=shop] > bakery-rail1015[data-rail-ready=true] + .rebirth-stage950 {display:none!important}
+#app [data-rack864=staff]:not([data-view865-active=shop]) > bakery-rail1015 {display:none!important}
+
+#app dialog[data-cashier-badge-dialog1015] { width:min(440px,calc(100% - 28px));max-height:calc(100% - 28px);padding:12px;background:var(--rb-paper,#fbfdfc);border:1px solid var(--rb-rule,#889c94);border-radius:16px;color:var(--rb-ink,#142e2a);overflow:auto;overscroll-behavior:contain; }
+#app dialog[data-cashier-badge-dialog1015]::backdrop { background:#101d19a8; }
+#app dialog[data-cashier-badge-dialog1015] > .btn {display:block;margin-inline-start:auto;margin-bottom:8px;min-height:44px;}
+#app [data-cashier-badge1015] svg {width:20px;height:20px;}
+
+/* The profile badge takes over the decorative identity header, not the account actions. */
+#app #mainContent .signature-identity951 > bakery-rail1015[data-app-rail1015=profile][data-rail-ready=true] + .profile-hero .profile-avatar,
+#app #mainContent .signature-identity951 > bakery-rail1015[data-app-rail1015=profile][data-rail-ready=true] + .profile-hero .j571-profile-identity > :is(strong,.j571-role) {display:none!important}
+#app #mainContent .signature-identity951 > bakery-rail1015[data-app-rail1015=profile][data-rail-ready=true] + .profile-hero .j571-avatar-wrap {width:auto!important;height:auto!important;min-width:44px!important;min-height:44px!important}
+#app #mainContent .signature-identity951 > bakery-rail1015[data-app-rail1015=profile][data-rail-ready=true] + .profile-hero .j571-photo-action {position:relative!important;inset:auto!important;min-width:44px!important;min-height:44px!important}
+
+/* One visual language across the opt-in workspaces. Only the catalog and people views get literal rails. */
+#app .interiors1014[data-rails-workspace1015] {
+  --rail-page:#f4ede0;--rail-paper:#fffbf1;--rail-ink:#1d3027;--rail-mute:#496055;
+  --rail-key:#24634f;--rail-line:#b7a68b;--rail-signal:#826142;--rail-tint:#e6dac2;
+}
+:root[data-j450-theme=dark] #app .interiors1014[data-rails-workspace1015] {
+  --rail-page:#10211e;--rail-paper:#1c3029;--rail-ink:#f5ead8;--rail-mute:#bdcfc7;
+  --rail-key:#96cbb6;--rail-line:#687c68;--rail-signal:#e3bd83;--rail-tint:#293f34;
+}
+:root[data-j450-theme][data-j450-theme] body #app .interiors1014[data-rails-workspace1015] > .content {
+  background:radial-gradient(ellipse at 11% 0%,var(--rail-tint),transparent 66%),var(--rail-page)!important;
+}
+:root[data-j450-theme][data-j450-theme] body #app .interiors1014[data-rails-workspace1015].aura988 .signature-mast951 {
+  background-image:linear-gradient(107deg,var(--rail-paper) 45%,var(--rail-tint))!important;
+}
+#app .interiors1014[data-rails-workspace1015] .signature-mast951::after {
+  height:2px;background:linear-gradient(90deg,var(--rail-signal) 0 14%,var(--rail-line) 43%,transparent 94%);
+}
+#app .interiors1014[data-rails-workspace1015] .signature-work951 :is(.j311-lookup-head,.gc-tabs,.op382-filter,.catalog-rail-heading,.j458-section-heading,.j553-group-title) {
+  border-color:var(--rail-line)!important;
+}
+#app .interiors1014[data-rails-workspace1015] .signature-work951 :is(.j311-lookup-head,.gc-tabs,.op382-filter,.catalog-rail-heading) {
+  background-image:linear-gradient(90deg,var(--rail-tint),transparent 98%);
+}
+#app .interiors1014[data-rails-workspace1015] :is(.scanner-station860,.station-display870,.validation-counter860) {
+  box-shadow:inset 0 1px #faf2d85e,0 12px 20px -18px #000c!important;
+}
+#app .interiors1014[data-rails-workspace1015] :is(.lookup-workspace,.cashier-floor860,.gcash-panel) :is(.camera-cta,.gc-receipt-primary) {
+  box-shadow:inset 0 -2px #9c785f77;
+}
+#app .interiors1014[data-rails-workspace1015]:is([data-rebirth-surface950=ledger],[data-rebirth-surface950=documents],[data-rebirth-surface950=directory],[data-rebirth-surface950=overview]) .signature-work951 :is(.sectiontop,.j458-section-heading) {
+  border-bottom:1px solid var(--rail-line);
+  box-shadow:inset 0 -1px #fff2da1a;
+  background-image:linear-gradient(90deg,var(--rail-tint),transparent 88%);
+}
+#app .interiors1014[data-rails-workspace1015] .signature-work951 :is(.table-wrap,.pricing-desktop-table) tr:focus-within {
+  outline:2px solid var(--rail-key);outline-offset:-2px;
+}
+@media(prefers-reduced-motion:no-preference) and (hover:hover) {
+  #app .interiors1014[data-rails-workspace1015] :is(.nav-link,.quick-nav-item,.catalog-views865 button) {transition:box-shadow 160ms ease,background-color 160ms ease,color 160ms ease}
+}

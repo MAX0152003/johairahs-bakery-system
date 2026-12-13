@@ -16,6 +16,9 @@ const assets=[
   "ai-workforce-ui.css",
   "ai-workforce-ui.js",
   "app.js",
+  "rail-preview.html",
+  "rail-preview.css",
+  "rail-preview.mjs",
   "catalog-locked-photo-v1007.mjs",
   "catalog-locked-photo-v1014-b5376cc1-4d9a-4f0f-9eea-f85a831dd7bd.svg",
   "catalog-locked-photo-v1014-d229bdc8-cb61-43c9-8827-f297c5b2ac96.svg",
@@ -307,3 +310,9 @@ const reviewedDir595=path.join(root,'catalog-reviewed-v595');if(fs.existsSync(re
 const reviewedDir597=path.join(root,'catalog-reviewed-v597');if(fs.existsSync(reviewedDir597)){const target=path.join(out,'catalog-reviewed-v597');fs.mkdirSync(target,{recursive:true});for(const file of fs.readdirSync(reviewedDir597)){if(/^[a-f0-9-]{36}\.png$/.test(file))fs.copyFileSync(path.join(reviewedDir597,file),path.join(target,file));}}
 
 const reviewedDir600=path.join(root,'catalog-reviewed-v600');if(fs.existsSync(reviewedDir600)){const target=path.join(out,'catalog-reviewed-v600');fs.mkdirSync(target,{recursive:true});for(const file of fs.readdirSync(reviewedDir600)){if(/^[a-f0-9-]{36}\.png$/.test(file))fs.copyFileSync(path.join(reviewedDir600,file),path.join(target,file));}}
+
+// Only the built browser module travels to the same-origin React island.
+const railBundle=path.join(root,'.rail-build','bakery-rails.mjs');
+if(!fs.existsSync(railBundle))throw Error('Run npm run rails:build before copying public assets');
+fs.mkdirSync(path.join(out,'react-rails'),{recursive:true});
+fs.copyFileSync(railBundle,path.join(out,'react-rails','bakery-rails.mjs'));

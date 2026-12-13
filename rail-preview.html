@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en" data-j450-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Johairah’s · Interactive Rail Review</title>
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/rail-preview.css">
+<script type="module" src="/rail-preview.mjs"></script>
+</head>
+<body>
+<main>
+<header class="review-mast">
+  <div><img src="/icon-192.png" width="42" height="42" alt=""><p>Johairah’s Bakery &amp; Mini Store</p></div>
+  <button type="button" id="rail-theme" aria-pressed="true">Dark theme</button>
+</header>
+<h1>Interactive rails</h1>
+<p class="review-note">Design preview. Product photos are from the bakery catalog. Team and profile names are samples.</p>
+<nav id="rail-switches" aria-label="Preview screens">
+  <button type="button" data-screen="catalog" aria-pressed="true">Catalog</button>
+  <button type="button" data-screen="team" aria-pressed="false">Team &amp; Access</button>
+  <button type="button" data-screen="profile" aria-pressed="false">My Profile</button>
+  <button type="button" data-screen="cashier" aria-pressed="false">Cashier badge</button>
+</nav>
+<bakery-rail1015 id="rail-stage"></bakery-rail1015>
+<p class="review-note"><a href="/?review-rails=1">Open the signed-in bakery preview</a></p>
+<noscript>This interactive preview requires JavaScript.</noscript>
+</main>
+</body>
+</html>

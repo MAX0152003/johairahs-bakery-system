@@ -1,0 +1,32 @@
+import {readFile} from 'node:fs/promises';
+import assert from 'node:assert/strict';
+import test from 'node:test';
+const src=path=>readFile(new URL('../'+path,import.meta.url),'utf8');
+
+test('only builds and ships scoped client assets; opt-in leaves the default rack in place',async()=>{
+ const [cli,stylesheet,bundler,build,app,sw,host]=await Promise.all([
+  'components.json','styles/rail.css','vite.rails.config.ts','scripts/build-public-v454.cjs','app.js','sw.js','rails/entry.tsx',
+ ].map(src));
+ assert.equal(JSON.parse(cli).aliases.ui,'@/components/ui');
+ assert.equal(JSON.parse(cli).tailwind.css,'styles/rail.css');
+ assert.match(stylesheet,/tailwindcss" source\(none\)/);
+ assert.match(bundler,/publicDir: false/);
+ assert.match(host,/attachShadow\(\{ mode: "open" \}\)/);
+ assert.match(host,/session\.root\.unmount\(\)/);
+ assert.match(build,/bakery-rails\.mjs/);
+ assert.match(sw,/\/react-rails\/bakery-rails\.mjs/);
+ assert.match(app,/get\('review-rails'\)!=='1'\|\|!state\.profile\|\|!state\.user/);
+ assert.match(app,/host\.isConnected&&state\.user\?\.id===account&&state\.page===page/);
+});
+test('private badge data stays inside existing role protection, and sample screens publish no staff records',async()=>{
+ const [app,demo,team,catalog]=await Promise.all(['app.js','rails/demo.tsx','components/ui/team-lanyard-rail.tsx','components/ui/product-rail-gallery.tsx'].map(src));
+ const bridge=app.slice(app.indexOf('function mountReviewRail1015'),app.indexOf('function render(){',app.indexOf('function mountReviewRail1015')));
+ assert.match(bridge,/page==='team'&&owner\(\)&&pagesFor/);
+ assert.match(bridge,/state\.team\.filter\(p=>p\.role==='staff'&&p\.active\)/);
+ assert.match(bridge,/id:account,name:state\.profile\.full_name/);
+ assert.match(bridge,/strictCatalogVisual\(product,chosen\.url/);
+ assert.doesNotMatch(bridge,/\.rpc\(|\.insert\(|\.update\(|\.delete\(|fetch\(/);
+ assert.doesNotMatch(demo,/profiles|staffInvites|avatar_path|supabase|unsplash|21st\.dev/);
+ assert.doesNotMatch(team,/qrPath|barcode\(/);
+ assert.match(catalog,/showModal\(\)/);
+});

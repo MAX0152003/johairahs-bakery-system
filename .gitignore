@@ -17,3 +17,6 @@ test-results/
 supabase/.temp/
 
 /public/
+
+# Generated React preview island, copied to public by the allowlisted build.
+/.rail-build/

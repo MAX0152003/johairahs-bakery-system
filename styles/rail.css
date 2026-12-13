@@ -1,0 +1,48 @@
+@import "tailwindcss" source(none);
+@import "tw-animate-css";
+@source "../components/ui";
+@source "../rails";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-card: var(--card);
+  --color-card-foreground: var(--foreground);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+}
+
+:host { display:block; min-width:0; color:inherit; isolation:isolate; }
+.rail-theme {
+  --background:#f4ede0; --foreground:#1d3027; --muted:#e4ded1; --muted-foreground:#496055;
+  --border:#bcaa89; --card:#fffbf1; --ring:#1a6953;
+  --chart-1:#a86c42; --chart-2:#297763; --chart-3:#486e80; --chart-4:#865876; --chart-5:#766527;
+  --color-background:var(--background); --color-foreground:var(--foreground); --color-muted-foreground:var(--muted-foreground);
+  --color-card:var(--card); --color-border:var(--border);
+  font:inherit; color:var(--foreground);
+}
+.rail-theme.dark {
+  --background:#102422; --foreground:#f5ead8; --muted:#243733; --muted-foreground:#b7cbc4;
+  --border:#6a7b69; --card:#1d332e; --ring:#f4c680;
+  --chart-1:#be9163; --chart-2:#61ab90; --chart-3:#7aa0b1; --chart-4:#bd8eac; --chart-5:#b5a564;
+  color-scheme:dark;
+}
+.rail-theme [data-slot] {overflow:clip;border-radius:18px;border:1px solid var(--border);position:relative;min-width:0;}
+.rail-theme button:focus-visible,.rail-theme a:focus-visible {outline:2px solid var(--ring);outline-offset:3px;}
+.rail-theme img {max-width:100%;}
+.rail-theme [hidden] {display:none!important;}
+.rail-theme dialog {color:var(--foreground);background:var(--card);border:1px solid var(--border);border-radius:15px;}
+.rail-theme dialog::backdrop {background:#14241fbb;backdrop-filter:blur(12px);}
+@media (prefers-reduced-motion: reduce) {
+  .rail-theme *, .rail-theme *::before, .rail-theme *::after {
+    scroll-behavior:auto!important; animation-duration:0.001s!important; transition-duration:0.001s!important;
+  }
+}
