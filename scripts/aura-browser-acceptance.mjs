@@ -17,7 +17,7 @@ export async function runBrowserAcceptance({deps,api,anon,owner,staff,product,ta
   const require = createRequire(resolve(deps,'package.json'));
   const playwright = require('playwright-core');
   const bundled = require('@sparticuz/chromium');
-  const launch = () => playwright.chromium.launch({
+  const launch = async () => playwright.chromium.launch({
     executablePath:await bundled.executablePath(),
     args:[...bundled.args,'--no-proxy-server','--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND'],
     headless:true
