@@ -6,7 +6,11 @@ const fixtureSdk=String.raw`export function createClient(url) {
  const user={id,email:'fixture@qa.invalid'},profile={user_id:id,active:true,role,full_name:'Fixture operator'};
  const product={id:'cccccccc-1111-4000-8000-cccccccccccc',name:'Fixture bread',barcode:'012345678905',sku:'QA1',active:true,selling_price:20,category:'Bread'};
  const receipt={id:'dddddddd-1111-4000-8000-dddddddddddd',supplier_id:'e1',status:'draft',invoice_no:'QA-001',purchased_on:'2026-12-13',total_cost:60};
- const rows={profiles:[profile],products:[product],suppliers:role==='owner'?[{id:'e1',name:'Fixture supplier'}]:[],purchases:role==='owner'?[receipt]:[],purchase_items:role==='owner'?[{id:'fixture-line',purchase_id:receipt.id,product_id:product.id,description:product.name,quantity:4,line_cost:60}]:[],setup_state:[{owner_registration_open:false}]};
+ const staffBabies=[
+  {id:'ee000000-1111-4000-8000-aaaaaaaaaaaa',name:'Little Steps Baby Wipes',category:'Baby Care',sku:'QA2',active:true,selling_price:59},
+  {id:'ee000000-1111-4000-8000-bbbbbbbbbbbb',name:'Little Steps Gentle Baby Wash Refill 250 mL',category:'Baby Care',sku:'QA3',active:true,selling_price:89}
+ ];
+ const rows={profiles:[profile],products:role==='staff'?[product,...staffBabies]:[product],suppliers:role==='owner'?[{id:'e1',name:'Fixture supplier'}]:[],purchases:role==='owner'?[receipt]:[],purchase_items:role==='owner'?[{id:'fixture-line',purchase_id:receipt.id,product_id:product.id,description:product.name,quantity:4,line_cost:60}]:[],setup_state:[{owner_registration_open:false}]};
  const ok=data=>({data,error:null}),deny=message=>({data:null,error:{message}});
  function from(t){const q={select(){return this},eq(){return this},order(){return this},limit(){return this},in(){return this},neq(){return this},gte(){return this},lt(){return this},range(){return this},is(){return this},maybeSingle:async()=>ok(rows[t]?.[0]||null),single:async()=>ok(rows[t]?.[0]||null),then(a,b){return Promise.resolve(ok(rows[t]||[])).then(a,b)},insert(){throw Error('Unexpected write')},update(){throw Error('Unexpected write')},delete(){throw Error('Unexpected write')},upsert(){throw Error('Unexpected write')}};return q;}
  const chan={on(){return this},subscribe(){return this},unsubscribe(){}};
@@ -103,6 +107,50 @@ async function runProtectedFixtures(browser,origin) {
     console.log('AURA keyboard-accessible Pricing and Smart Operations regions and decorative pricing thumbnail passed');
    }else{
     stage='Staff route boundaries';for(const key of ['team','receipts','admin','inventory','discoveries'])assert.equal(await page.locator('[data-page="'+key+'"]').count(),0);
+    stage='Staff dark phone catalogue';
+    await page.evaluate(()=>localStorage.setItem('j450-theme',JSON.stringify('dark')));
+    await page.reload();await page.locator('.j361-shell').waitFor({state:'visible'});
+    assert.equal(await page.evaluate(()=>document.documentElement.dataset.j450Theme),'dark');
+    await page.locator('.bottom-nav button[data-page=catalog]').click();
+    const rack=page.locator('[data-rack864=staff]'),shelf=rack.locator('[data-main865]'),zone=rack.locator('[data-rack-zone864]');
+    const picker=page.locator('#staffCategoryPicker');
+    await picker.selectOption({label:'Baby Care (2)'});
+    assert.equal(await shelf.locator('.rack-head864 h2').textContent(),'Baby Care');
+    assert.equal(await shelf.locator('[data-rack-category864]').count(),1);
+    assert.equal(await shelf.getByText('Browse rack',{exact:true}).count(),0);
+    assert.equal(await rack.getByRole('slider',{name:/Browse products/}).count(),0);
+    const shape=()=>shelf.evaluate(el=>({width:Math.round(el.getBoundingClientRect().width),height:Math.round(el.getBoundingClientRect().height)}));
+    const before=await shape();assert.ok(before.height<=365&&before.width<390,JSON.stringify(before));
+    const controls=page.locator('.staff-catalog-controls');
+    assert.equal(await controls.evaluate(el=>getComputedStyle(el).position),'static');
+    const name=rack.locator('[data-rack-name864]');
+    const first=await name.textContent();
+    await zone.press('ArrowRight');
+    assert.notEqual(await name.textContent(),first);
+    assert.deepEqual(await shape(),before);
+    await rack.getByText('Jump to product',{exact:true}).click();
+    const slider=rack.getByRole('slider',{name:/Browse products/});
+    await slider.press('Home');assert.equal(await name.textContent(),first);
+    await zone.scrollIntoViewIfNeeded();
+    const box=await zone.boundingBox(),y=box.y+box.height/2;
+    await page.mouse.move(box.x+box.width*.75,y);await page.mouse.down();
+    await page.mouse.move(box.x+box.width*.24,y,{steps:6});await page.mouse.up();
+    assert.notEqual(await name.textContent(),first);
+    assert.deepEqual(await shape(),before);
+    await page.setViewportSize({width:320,height:700});
+    assert.equal((await shape()).height,before.height);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+    await rack.getByRole('button',{name:'View product details'}).click();
+    await page.getByRole('dialog').waitFor({state:'visible'});
+    assert.match(await page.getByRole('dialog').innerText(),/Little Steps/);
+    await page.keyboard.press('Escape');
+    await page.getByRole('dialog').waitFor({state:'hidden'});
+    for(const size of [{width:768,height:1024},{width:1366,height:860}]) {
+     await page.setViewportSize(size);await shelf.waitFor({state:"visible"});
+     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+    }
+    await page.setViewportSize({width:390,height:844});
+    console.log('TUFT Staff catalogue in Dark: shelf',before,'at 390px, 320px without overflow; arrows, scrub, drag and Details passed');
     stage='Staff register';await page.locator('.bottom-nav button[data-page=checkout]').click();
     const registerOrder=await page.locator('#scanInput').evaluate(el=>{
      const next=el.closest('.cashier-search902').nextElementSibling;

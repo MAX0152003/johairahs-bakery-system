@@ -12,3 +12,14 @@ test('receipt decision keeps submitted, reported and missing amounts separate',(
  const differ=receiptResultDecision({...result,amount_cents:2500},req,true);assert.equal(differ.submitted,1250);assert.equal(differ.reported,2500);assert.equal(differ.guard.allowed,false);
  for(const v of [null,undefined,0,-5,'',true])assert.equal(receiptResultDecision({...result,amount_cents:v},req,true).reported,null);
 });
+test('receipt card separates the claim from payment and flags suspicion without authorizing action',()=>{
+ const inspect=(patch,online=true)=>receiptResultDecision({...result,...patch},req,online);
+ assert.deepEqual([inspect({}).title,inspect({}).claimStatus,inspect({}).fundsStatus],['Unclaimed','Not claimed','Verified']);
+ assert.deepEqual([inspect({status:'recorded_claim',verified_payment:false}).claimStatus,inspect({status:'recorded_claim',verified_payment:false}).fundsStatus],['Claimed','Not verified']);
+ assert.equal(inspect({status:'already_claimed'}).statusTag,'Repeat claim blocked');
+ assert.equal(inspect({status:'reserved'}).claimStatus,'In progress');
+ assert.equal(inspect({status:'suspicious'}).code,'suspicious');
+ for(const status of ['already_claimed','reserved','suspicious','recorded_claim','conflict'])assert.equal(inspect({status}).guard.allowed,false);
+ assert.equal(inspect({receipt_recipient_mismatch:true}).code,'review');
+ assert.notEqual(inspect({visual_warning:true}).code,'suspicious');
+});

@@ -153,3 +153,6 @@ The showroom's bakery-paper material and editorial heading extend to the existin
 
 ### Audit acceptance: legible and reachable
 Pair complete foreground/background tokens on default, hover and focus states. Audit rendered ordinary text at 4.5:1, especially totals and primary button labels in both themes. At phone widths scan/search and one direct cashier path come before optional held baskets; fixed navigation must not obstruct receipt actions or focused controls. Keep intentional local scroll areas keyboard-operable. Remove duplicate compact-screen shortcuts only if the same roles still have a direct dock and sidebar route.
+
+### GCash claim verdict
+Use a focused, high-contrast result with claim status, incoming funds, and the next safe action above optional evidence. Reserve the blocked variant for duplicates or server-flagged/conflicting receipts, with distinct words for each. A repeat claim is not fraud. An unverified payment is not claimable automatically, and a recorded claim is not proof of funds. Never use the receipt amount as the headline or change authoritative claim permissions through presentation.
