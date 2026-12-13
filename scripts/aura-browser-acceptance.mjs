@@ -33,7 +33,7 @@ export async function runBrowserAcceptance({deps,api,anon,owner,staff,product,ta
         serviceWorkers:'block',reducedMotion:'reduce'});
       const page = await context.newPage();
       page.setDefaultTimeout(10000);
-      const errors = [], probes = [], calls = [], missing = [];
+      const errors = [], probes = [], calls = [], missing = [], rows = [];
       let stage = 'boot', writes = false;
       page.on('pageerror',e=>errors.push(e.message));
       await context.routeWebSocket('**/*', socket=>socket.close());
@@ -73,6 +73,10 @@ export async function runBrowserAcceptance({deps,api,anon,owner,staff,product,ta
             calls.push({route:url.pathname,method,status:res.status});
             if(res.status===404) missing.push(url.pathname);
             const body = await res.text();
+            if (url.pathname==='/rest/v1/products' && method==='GET') {
+              const value=JSON.parse(body);
+              rows.push({status:res.status, rows:Array.isArray(value)?value.filter(p=>p.id===product).map(p=>({id:p.id,active:p.active,merged_into:p.merged_into??null,sku:p.sku,barcode:p.barcode,price:p.selling_price})):[], total:Array.isArray(value)?value.length:null});
+            }
             return await route.fulfill({status:res.status,contentType:res.headers.get('content-type')??'application/json',body});
           }
           if (req.method()!=='GET' || url.pathname.startsWith('/api/')) return await route.abort('blockedbyclient');
@@ -80,7 +84,9 @@ export async function runBrowserAcceptance({deps,api,anon,owner,staff,product,ta
             'window.JOHAIRAH_CONFIG=Object.freeze('+JSON.stringify({url:appOrigin,publishableKey:anon})+');'});
           const file = resolve(out,'.'+(url.pathname==='/'?'/index.html':url.pathname));
           if(!file.startsWith(out) || !statSync(file,{throwIfNoEntry:false})?.isFile()) return await route.fulfill({status:404,body:''});
-          return await route.fulfill({contentType:media[extname(file)]??'application/octet-stream',body:readFileSync(file)});
+          let body = readFileSync(file);
+          if (url.pathname==='/app.js') body=Buffer.concat([body,Buffer.from("\n;window.__auraInspect = () => ({busy:state.busy,page:state.page,workspace:selectedWorkspace(),offline:state.offline,role:state.profile?.role, products:state.products.map(p=>({id:p.id,active:p.active,barcode:p.barcode,merged_into:p.merged_into??null,price:p.selling_price})),cart:state.cart.length});\n")]);
+          return await route.fulfill({contentType:media[extname(file)]??'application/octet-stream',body});
         } catch(error) {
           errors.push('Route check failed: '+ error.message);
           return await route.abort('blockedbyclient').catch(()=>{});
@@ -120,13 +126,27 @@ export async function runBrowserAcceptance({deps,api,anon,owner,staff,product,ta
           stage = 'real Staff product selection and cash checkout';
           for (const key of ['team','receipts','admin','inventory','discoveries']) assert.equal(await page.locator('[data-page="'+key+'"]').count(),0);
           await page.locator('.bottom-nav button[data-page=checkout]').click();
+          // Exercise scanner separately and always print the diagnostic when it disagrees with fixture data.
+          await page.locator('#cameraScan').click();
+          const camera=page.getByRole('dialog',{name:'Scan product'});
+          await camera.getByText('Camera unavailable. Upload a photo or enter the barcode.').waitFor();
+          const immediateBefore=await page.evaluate(()=>window.__auraInspect());
+          const manual=camera.getByRole('textbox',{name:'Manual barcode'});
+          await manual.fill('012345678905');
+          await manual.press('Enter');
+          console.log('SCANNER QA diagnostics '+JSON.stringify({rows,before:immediateBefore,after:await page.evaluate(()=>window.__auraInspect()),status:await camera.locator('#cameraStatus').textContent(),toast:await page.locator('#toast').textContent()}));
+          await manual.press('Escape');
+          await camera.waitFor({state:'detached'});
+          const scannerAdded = (await page.evaluate(()=>window.__auraInspect())).cart === 1;
           // This lane proves a register-to-database sale without claiming camera
           // acceptance. The camera modal's manual results are tracked separately.
+          if(!scannerAdded){
           const search = page.locator('#scanInput');
           await search.fill('Fixture bread');
           const productCard = page.locator('[data-addcart="'+product+'"]');
           await productCard.waitFor({state:'visible'});
           await productCard.click();
+          }
           assert.equal(await page.locator('#nativeCartCount623').textContent(),'1 pcs');
           await page.locator('#cartDock860').click();
           const checkout = page.locator('#checkoutForm'), finish = checkout.getByRole('button',{name:'Complete sale'});
