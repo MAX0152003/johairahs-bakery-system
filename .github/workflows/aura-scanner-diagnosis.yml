@@ -1,0 +1,64 @@
+name: Isolated Bakery scanner diagnosis
+on:
+  push:
+    branches: [review/aura-scanner-diagnosis]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: aura-auth-acceptance-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  isolated-auth:
+    if: github.event.repository.visibility == 'public'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: supabase/setup-cli@d347ba47d3fb7eeeddbbc793bc8d4779caf773ea # v1.5.0
+        with:
+          version: 2.75.0
+      - name: Build application and bundle the exact browser SDK versions
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm install --package-lock=false --no-audit --no-fund
+          node scripts/build-public-v454.cjs
+          deps="$(mktemp -d "${RUNNER_TEMP}/aura-browser.XXXXXXXX")"
+          printf '%s\n' '{"private":true,"overrides":{"bare-fs":"4.4.4"}}' > "$deps/package.json"
+          npm install --prefix "$deps" --no-save --package-lock=false --no-audit --no-fund playwright-core@1.51.1 @sparticuz/chromium@133.0.0 esbuild@0.25.4 'sdk290@npm:@supabase/supabase-js@2.90.1' 'sdk295@npm:@supabase/supabase-js@2.95.0'
+          for sdk in sdk290 sdk295; do
+            printf 'export { createClient } from "%s";\n' "$sdk" > "$deps/$sdk.js"
+            "$deps/node_modules/.bin/esbuild" "$deps/$sdk.js" --bundle --platform=browser --format=esm --outfile="$deps/$sdk.mjs"
+          done
+          echo "AURA_BROWSER_DEPS=$deps" >> "$GITHUB_ENV"
+      - name: Start fresh disposable Supabase and exercise real Auth and PostgreSQL
+        shell: bash
+        run: |
+          set -euo pipefail
+          repo="$PWD"
+          folder="$(mktemp -d "${RUNNER_TEMP}/aura-auth.XXXXXXXX")"
+          export SAFE_PATH="$PATH"
+          export SAFE_HOME="$folder/home"
+          mkdir "$SAFE_HOME"
+          clean() { env -i PATH="$SAFE_PATH" HOME="$SAFE_HOME" "$@"; }
+          cleanup() {
+            clean supabase stop --workdir "$folder" --no-backup >/dev/null 2>&1 || true
+            clean docker network rm aura_auth_qa >/dev/null 2>&1 || true
+            rm -rf "$folder"
+          }
+          trap cleanup EXIT
+          if clean docker network inspect aura_auth_qa >/dev/null 2>&1; then
+            echo 'Unexpected existing QA network'; exit 1
+          fi
+          clean docker network create --driver bridge --opt com.docker.network.bridge.host_binding_ipv4=127.0.0.1 aura_auth_qa >/dev/null
+          test "$(clean docker network inspect --format '{{index .Options "com.docker.network.bridge.host_binding_ipv4"}}' aura_auth_qa)" = "127.0.0.1"
+          cd "$folder"
+          clean supabase init
+          sed -i -E 's/^project_id = ".*"$/project_id = "aura_auth_qa"/' supabase/config.toml
+          grep -qx 'project_id = "aura_auth_qa"' supabase/config.toml
+          clean supabase start --network-id aura_auth_qa -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,postgres-meta >/dev/null
+          cd "$repo"
+          clean node scripts/aura-auth-acceptance.mjs "$folder" "$AURA_BROWSER_DEPS"
