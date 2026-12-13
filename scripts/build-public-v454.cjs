@@ -16,6 +16,8 @@ const assets=[
   "ai-workforce-ui.css",
   "ai-workforce-ui.js",
   "app.js",
+  "station-floor-v1010.mjs",
+  "ui-station-floor-v1010.css",
   "catalog-locked-photo-v1007.mjs",
   "catalog-locked-photo-v1007-a527f2fb-7518-4a91-b3ca-2fdf1120c134.svg",
   "catalog-locked-photo-v1007-a6bcf91a-8980-4ef4-b3a1-02cd5d019dac.svg",

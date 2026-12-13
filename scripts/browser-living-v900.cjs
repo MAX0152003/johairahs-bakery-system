@@ -36,15 +36,36 @@ for(const theme of ['light','dark'])for(const width of [360,390,1280]){
 }console.log('V986 functional receiving view switching, form preservation and responsive hero passed');
 const luxeStockSource=extract('luxeStockStatus980')+'\n'+extract('luxeStockMap980');
 const luxeMapSource=extract('luxeDialog980')+'\n'+extract('luxeStoreMap980');
-for(const theme of ['light','dark'])for(const width of [390,1280]){
- await page.setViewportSize({width,height:844});await page.evaluate(async({theme,luxeStockSource,luxeMapSource})=>{
+for(const theme of ['light','dark'])for(const width of [320,390,768,1280]){
+ await page.setViewportSize({width,height:width===320?568:844});await page.evaluate(async({theme,luxeStockSource,luxeMapSource})=>{
  document.documentElement.dataset.j450Theme=theme;
  const app=document.querySelector('#app');app.innerHTML='<div class="showroom911 studio910 atelier902 rebirth950 signature951 luxe980"><aside id="mainSidebar"><section data-rebirth-department950="Shop"><button data-page="lookup" title="Price lookup">Lookup</button><button data-page="team" title="Team">Team</button></section></aside><input id="j363StockSearch"><select id="j363StockFilter"><option value="all">All</option><option value="low">Low</option><option value="out">Out</option><option value="untracked">Unknown</option></select><span id="j363StockCount"></span><div id="luxeStockMap980" class="luxe-stock980 stock-shelf985"><small data-luxe-stock-count980></small><button data-luxe-stock-filter980="all">All</button><button data-luxe-stock-filter980="low">Low</button><button data-luxe-stock-filter980="untracked">Unknown</button><div class="luxe-stock-bins980" data-luxe-stock-bins980></div><button data-luxe-stock-prev980>Previous</button><button data-luxe-stock-next980>Next</button></div><table><tbody>'+Array.from({length:40},(_,i)=>'<tr data-j363-stock="'+(i===0?'untracked':i===1?'0':i===2?'3':'8')+'" data-j363-name="Product '+i+'"><td>Product '+i+'</td><td><button data-stock="'+i+'">Adjust</button></td></tr>').join('')+'</tbody></table></div>';
  const {bindStockFilter}=await import('/product-studio-v363.mjs');bindStockFilter(document);new Function('motionAllowed',luxeStockSource+';luxeStockMap980()')(()=>false);
- const st={profile:{role:'staff'},user:{id:'fixture'},page:'lookup',busy:false,scanning:false};window.luxeDestination980=null;
- new Function('state','selectedWorkspace','html','uiIcon','nativeAllowed610','nativeNavigate610',luxeMapSource+';luxeStoreMap980()')(st,()=> 'staff',x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;'),()=>'<svg></svg>',p=>p==='lookup',p=>window.luxeDestination980=p);
+ const {floorModel,renderStationFloor,bindStationFloor}=await import('/station-floor-v1010.mjs?v=101000');
+ const st={profile:{role:'staff'},user:{id:'fixture'},page:'lookup',busy:false,scanning:false};
+ window.luxeDestination980=null;
+ const opener=document.createElement('button');opener.id='qaFloorOpen';opener.textContent='Open store floor';app.append(opener);
+ const action=new Function('state','selectedWorkspace','html','pagesFor','nativeAllowed610','nativeNavigate610','floorModel','renderStationFloor','bindStationFloor',luxeMapSource+';luxeStoreMap980()');
+ const escape=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;');
+ opener.onclick=()=>action(st,()=> 'staff',escape,()=>['lookup','checkout','catalog','team','receipts'],p=>['lookup','checkout','catalog'].includes(p),p=>window.luxeDestination980=p,floorModel,renderStationFloor,bindStationFloor);
+ opener.focus();opener.click();
  },{theme,luxeStockSource,luxeMapSource});
- assert.equal(await page.locator('[data-luxe-go980]').count(),1);assert.equal(await page.locator('[data-luxe-go980]').getAttribute('data-luxe-go980'),'lookup');await page.locator('[data-luxe-go980]').click();await page.locator('.luxe-dialog980').waitFor({state:'detached'});assert.equal(await page.evaluate(()=>window.luxeDestination980),'lookup');
+ const floor=page.getByRole('dialog',{name:'Store floor'});
+ assert.equal(await floor.locator('[data-floor-select]').count(),2);
+ assert.equal(await floor.getByText('Current station',{exact:true}).isVisible(),true);
+ const geometry=await floor.evaluate(d=>{const r=d.getBoundingClientRect();return {w:r.width,h:r.height,x:r.x,y:r.y,wide:d.scrollWidth>d.clientWidth+2};});
+ assert.ok(!geometry.wide&&geometry.w<=width&&geometry.h<=(width===320?568:844),'Floor viewport '+JSON.stringify(geometry));
+ const area=floor.locator('[data-floor-select=counter]');await area.focus();await area.press('ArrowRight');
+ assert.equal(await floor.locator('[data-floor-select=shelves]').getAttribute('aria-pressed'),'true');
+ assert.equal(await floor.locator('[data-floor-station=catalog]').count(),1);
+ await page.keyboard.press('Escape');await floor.waitFor({state:'detached'});
+ assert.equal(await page.evaluate(()=>document.activeElement?.id),'qaFloorOpen');
+ await page.locator('#qaFloorOpen').click();await floor.locator('[data-floor-station=checkout]').click();
+ assert.equal(await floor.getByText('Current station',{exact:true}).isVisible(),false);
+ assert.equal(await floor.getByText('Team & access',{exact:true}).count(),0);
+ assert.equal(await floor.getByText('Supplier receipts',{exact:true}).count(),0);
+ await floor.getByRole('button',{name:'Open cashier'}).click();await floor.waitFor({state:'detached'});
+ assert.equal(await page.evaluate(()=>window.luxeDestination980),'checkout');
  assert.equal(await page.locator('[data-stock-tone980]').count(),12);assert.equal(await page.locator('.stock-photo985').count(),12);assert.equal(await page.locator('[data-stock-tone980=out]').evaluate(e=>getComputedStyle(e).backgroundColor),'rgba(0, 0, 0, 0)');assert.ok(await page.locator('.stock-shelf985 .luxe-stock-bins980').evaluate(e=>getComputedStyle(e).backgroundImage.includes('radial-gradient')));await page.locator('[data-luxe-stock-next980]').click();assert.equal(await page.locator('[data-stock-tone980]').count(),12);await page.locator('[data-luxe-stock-filter980="low"]').click();assert.equal(await page.locator('[data-stock-tone980]').count(),1);assert.equal(await page.locator('[data-stock-tone980]').getAttribute('data-stock-tone980'),'low');await page.locator('[data-luxe-stock-filter980="untracked"]').click();assert.equal(await page.locator('[data-stock-tone980]').count(),1);assert.equal(await page.locator('[data-stock-tone980]').getAttribute('data-stock-tone980'),'untracked');await page.locator('[data-stock-tone980]').click();assert.equal(await page.evaluate(()=>document.activeElement?.dataset.stock),'0');
  console.log('V980 role-filtered store map and synchronized stockroom filters '+theme+' '+width+' passed');
 }
@@ -114,20 +135,21 @@ const auraRoles=[['owner','admin',['admin','smart','lookup','checkout','gcash','
 for(const [role,mode,allowed] of auraRoles){
  for(const theme of ['light','dark'])for(const [width,height] of [[320,568],[360,640],[390,844],[440,900],[768,1024],[820,1180],[1024,768],[1280,844],[1366,768],[1440,900],[1920,1080],[2560,1440],[844,390],[956,440]]){
   await page.setViewportSize({width,height});
-  await page.evaluate(({auraSource,drawerSource,role,mode,allowed,theme})=>{
+  await page.evaluate(async({auraSource,drawerSource,role,mode,allowed,theme})=>{
+   const {stationArea,floorHeaderMarkup}=await import('/station-floor-v1010.mjs?v=101000');
    document.documentElement.dataset.j450Theme=theme;
    const html=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
    const icon=()=>'<svg viewBox="0 0 24 24" width="20" height="20"><path d="M3 12H21" stroke="currentColor"/></svg>';
    const state={page:allowed[0],profile:{role,full_name:'QA Staff'},mobileNavOpen:false,offline:false};
    const title=Object.fromEntries(allowed.map(key=>[key,key==='admin'?'Operation center':key==='dashboard'?'Owner dashboard':key==='lookup'?'Price lookup':key]));
-   const render=new Function('state','title','owner','selectedWorkspace','pendingStaffEstimates','pagesFor','html','uiIcon','avatarMarkup','chapter850','workspaceTone780','signaturePage951','homeFor','workspaceSwitch','sidebarGlyph','offlineReadinessMarkup','scenePlan840','currentAppVersion','j313SidebarCollapsed','allowedOfflinePage',auraSource+';return shell')(state,title,()=>role==='owner',()=>mode,()=>0,()=>allowed,html,icon,icon,()=>['','','','forest'],()=> 'forest',()=> 'command',()=>allowed[0],()=>'',icon,()=>'',()=>({kind:'overview'}),()=> '988',false,(key,owner)=>['lookup','catalog','checkout','gcash','profile'].includes(key)||owner&&['inventory','products','pricing','suppliers','compare','receipts','sales','smart'].includes(key));
+   const render=new Function('state','title','owner','selectedWorkspace','pendingStaffEstimates','pagesFor','html','uiIcon','avatarMarkup','chapter850','workspaceTone780','signaturePage951','homeFor','workspaceSwitch','sidebarGlyph','offlineReadinessMarkup','scenePlan840','currentAppVersion','j313SidebarCollapsed','allowedOfflinePage','stationArea','floorHeaderMarkup',auraSource+';return shell')(state,title,()=>role==='owner',()=>mode,()=>0,()=>allowed,html,icon,icon,()=>['','','','forest'],()=> 'forest',()=> 'command',()=>allowed[0],()=>'',icon,()=>'',()=>({kind:'overview'}),()=> '988',false,(key,owner)=>['lookup','catalog','checkout','gcash','profile'].includes(key)||owner&&['inventory','products','pricing','suppliers','compare','receipts','sales','smart'].includes(key),stationArea,floorHeaderMarkup);
    const paint=()=>{document.querySelector('#app').innerHTML=render('<section class="panel"><div class="sectiontop"><h2>Current task</h2></div><p>Actual task content remains mounted.</p></section>');};
    paint();
    const helpers=new Function('state','$','mobileSidebar650','j313SidebarCollapsed','toggleJ313Menu',drawerSource+'\n;return {sync:syncJ313Menu,keys:bindMobileDrawerKeyboard,search:bindJ361Sidebar}')(state,q=>document.querySelector(q),matchMedia('(max-width:820px)'),false,()=>{});
    window.drawerFixture={state,paint,...helpers};
   },{auraSource,drawerSource,role,mode,allowed,theme});
   const result=await page.evaluate(()=>{const nav=[...document.querySelectorAll('.quick-nav-item')],shell=document.querySelector('.aura988'),head=document.querySelector('.signature-mast951'),dock=document.querySelector('.bottom-nav');return {tuft:shell.classList.contains('aura-tuft-store'),worklight:getComputedStyle(shell).getPropertyValue('--tuft-worklight').trim(),art:getComputedStyle(head).backgroundImage,keys:nav.map(e=>e.dataset.page),active:nav.filter(e=>e.getAttribute('aria-current')==='page').length,background:getComputedStyle(head).backgroundColor,overflow:document.documentElement.scrollWidth-innerWidth,context:document.querySelectorAll('.aura-context988').length,footer:document.querySelectorAll('.app-footer').length,topProfile:document.querySelector('.aura-dock-profile-duplicate')?.getBoundingClientRect().width,dockWidth:dock.getBoundingClientRect().width,innerPadding:parseFloat(getComputedStyle(document.querySelector('.signature-work951')).paddingBottom),mainMax:getComputedStyle(document.querySelector('#mainContent')).maxWidth,shell:!!shell}});
-  assert.ok(result.shell);assert.equal(result.keys.length,5);assert.ok(result.keys.every(k=>allowed.includes(k)));assert.equal(result.active,1);assert.equal(result.tuft,true);assert.ok(result.worklight);assert.match(result.art,/radial-gradient/);assert.equal(result.background,theme==='dark'?'rgb(36, 42, 36)':'rgb(244, 236, 221)');assert.ok(result.overflow<=2,'AURA shell overflow '+role+' '+theme+' '+width);assert.equal(result.mainMax,'none','AURA desktop cap removed');if(width<=820||height<620){assert.ok(result.dockWidth<=width-18,'AURA dock width');assert.ok(result.innerPadding<=12.1,'No duplicate navigation clearance');}assert.equal(result.context,0,'No redundant subtitle');assert.equal(result.footer,0,'No duplicate footer');if(width<=820)assert.equal(result.topProfile,0,'Profile already in dock');
+  assert.ok(result.shell);assert.equal(result.keys.length,5);assert.ok(result.keys.every(k=>allowed.includes(k)));assert.equal(result.active,1);assert.equal(result.tuft,true);assert.ok(result.worklight);assert.match(result.art,/radial-gradient/);assert.equal(result.background,theme==='dark'?'rgb(21, 38, 35)':'rgb(249, 243, 231)');assert.ok(result.overflow<=2,'AURA shell overflow '+role+' '+theme+' '+width);assert.equal(result.mainMax,'none','AURA desktop cap removed');if(width<=820||height<620){assert.ok(result.dockWidth<=width-18,'AURA dock width');assert.ok(result.innerPadding<=12.1,'No duplicate navigation clearance');}assert.equal(result.context,0,'No redundant subtitle');assert.equal(result.footer,0,'No duplicate footer');if(width<=820)assert.equal(result.topProfile,0,'Profile already in dock');
   if([320,390,768,1280].includes(width)){
    const routeResults=await page.evaluate(allowed=>{
     const f=window.drawerFixture, original=f.state.page, output=[];

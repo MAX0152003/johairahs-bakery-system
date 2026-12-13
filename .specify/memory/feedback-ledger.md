@@ -29,3 +29,5 @@ Use this as durable context. Entries below summarize established project convers
 | F020 | Apply the TUFT reference beyond Catalog wherever it fits | Extend common brand surfaces to all roles and routes; reserve ring and lens for merchandising | Review preview in progress |
 
 | F021 | Fix and refine findings from the 19-screen audit | Prioritize contrast, mobile next actions, accessible navigation, and fewer duplicates without changing store records | Review candidate |
+
+| F025 | User requested a major reference-driven fix and refinement, not a Catalog-only change | Rebuild cross-module wayfinding; the target must be recognizable from the existing videos' interaction patterns without slowing work | V1010 review; visual acceptance pending |

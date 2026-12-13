@@ -43,8 +43,32 @@ async function runProtectedFixtures(browser,origin) {
    await page.goto(origin+'/index.html');await page.locator('.j361-shell').waitFor({state:'visible',timeout:15000});
    assert.equal(await page.locator('.j361-shell').getAttribute('data-workspace'),role==='owner'?'admin':'staff');
    const journal=()=>page.evaluate(()=>window.__auraFixtureJournal);
+   stage='Station floor routes';
+   const storeFloor=page.getByRole('button',{name:'Open store floor'});
+   const floor=page.getByRole('dialog',{name:'Store floor'});
+   assert.equal(await storeFloor.count(),1);
+   await storeFloor.click();
+   await floor.waitFor({state:'visible'});
+   assert.equal(await floor.locator('[data-floor-open]').count(),1);
+   assert.equal(await floor.locator('[data-floor-select]').count(),role==='owner'?4:3);
+   if(process.env.AURA_ARTIFACTS_DIR)await page.screenshot({path:require('node:path').join(process.env.AURA_ARTIFACTS_DIR,role+'-station-floor.png')});
    if(role==='owner'){
-    stage='Owner receiving';await page.locator('#mainSidebar .nav-link[data-page=receipts]').click();
+    await floor.getByRole('button',{name:/Receiving desk/}).click();
+    await floor.getByRole('button',{name:'Supplier receipts'}).click();
+    await floor.getByRole('button',{name:'Open receiving'}).click();
+    await floor.waitFor({state:'detached'});
+    await page.getByRole('heading',{name:'Supplier receipts',exact:true,level:1}).waitFor({state:'visible'});
+   }else{
+    assert.equal(await floor.getByRole('button',{name:/Receiving desk/}).count(),0);
+    await floor.getByRole('button',{name:/Back office/}).click();
+    assert.equal(await floor.getByRole('button',{name:'Team & access'}).count(),0);
+    await page.keyboard.press('Escape');await floor.waitFor({state:'detached'});
+    assert.equal(await page.evaluate(()=>document.activeElement?.id),'jhbStationFloor1010');
+   }
+   assert.deepEqual(await journal(),[]);
+   console.log('AURA actual '+role+' Store floor role gate and navigation passed without writes');
+   if(role==='owner'){
+    stage='Owner receiving';
     const nav=page.locator('[data-atelier986=receipts] .atelier-nav986'),capture=page.locator('[data-atelier986=receipts] [data-atelier-pane986=capture]');
     const navBox=await nav.boundingBox(),captureBox=await capture.boundingBox();assert.ok(navBox&&captureBox&&navBox.y+navBox.height<=captureBox.y+1,'Receiving views must appear before the active workbench');
     await page.locator('[data-atelier986=receipts] [data-atelier-choice986=review]').click();await page.locator('#postPurchase').click();

@@ -1,6 +1,6 @@
 const lockedPhotoAssets=["/catalog-locked-photo-v1007-a527f2fb-7518-4a91-b3ca-2fdf1120c134.svg", "/catalog-locked-photo-v1007-a6bcf91a-8980-4ef4-b3a1-02cd5d019dac.svg"];
-const APP_BUILD='1008';
-const CACHE='johairahs-shell-v1008-gcash-verdict-and-locked-photos';
+const APP_BUILD='1010';
+const CACHE='johairahs-shell-v1010-station-floor';
 const PRODUCT_CUTOUTS='johairahs-verified-product-cutouts-v575';
 const SCRIPTS='johairahs-scripts-v81';
 const PRODUCT_PHOTOS='johairahs-product-images-v81';
@@ -70,28 +70,29 @@ self.addEventListener('message',event=>{
 });
 
 const STATIC=[
- '/app.js?v=100800',
- '/app.js?v=100800',
- '/app.js?v=100800',
- '/aura-evolution-previews.mjs?v=100800',
- '/gcash-claim-guard-v254.mjs?v=100800',
- '/gcash-v103.js?v=100800',
- '/gcash-v103.js?v=100800',
- '/native-experience-v610.mjs?v=100800',
- '/premium-workspace-v450.mjs?v=100800',
- '/product-studio-v363.mjs?v=100800',
- '/retail-bundle-v410.css?v=100800',
- '/retail-bundle-v410.css?v=100800',
- '/retail-bundle-v410.css?v=100800',
- '/staff-estimate-approval.js?v=100800',
- '/stations-v870.mjs?v=100800',
- '/ui-aura-v988.css?v=100800',
- '/ui-aura-v988.css?v=100800',
- '/ui-motion-v310.mjs?v=100800',
- '/ui-rebirth-v950.css?v=100800',
- '/ui-showroom-v911.css?v=100800',
+ '/ui-station-floor-v1010.css?v=101000','/station-floor-v1010.mjs?v=101000',
+ '/app.js?v=101000',
+ '/app.js?v=101000',
+ '/app.js?v=101000',
+ '/aura-evolution-previews.mjs?v=101000',
+ '/gcash-claim-guard-v254.mjs?v=101000',
+ '/gcash-v103.js?v=101000',
+ '/gcash-v103.js?v=101000',
+ '/native-experience-v610.mjs?v=101000',
+ '/premium-workspace-v450.mjs?v=101000',
+ '/product-studio-v363.mjs?v=101000',
+ '/retail-bundle-v410.css?v=101000',
+ '/retail-bundle-v410.css?v=101000',
+ '/retail-bundle-v410.css?v=101000',
+ '/staff-estimate-approval.js?v=101000',
+ '/stations-v870.mjs?v=101000',
+ '/ui-aura-v988.css?v=101000',
+ '/ui-aura-v988.css?v=101000',
+ '/ui-motion-v310.mjs?v=101000',
+ '/ui-rebirth-v950.css?v=101000',
+ '/ui-showroom-v911.css?v=101000',
 
- '/catalog-locked-photo-v1007.mjs?v=100800',...lockedPhotoAssets,
+ '/catalog-locked-photo-v1007.mjs?v=101000',...lockedPhotoAssets,
  '/motion-v1001.js','/aura-evolution-previews.mjs','/aura-evolution-previews.mjs?v=100600','/customer-display.html','/customer-display.mjs','/customer-display.css',
  '/native-experience-v610.mjs?v=100600','/app.js?v=100605','/app.js?v=100604','/app.js?v=100603','/app.js?v=100600','/retail-bundle-v410.css?v=100605','/retail-bundle-v410.css?v=100604','/retail-bundle-v410.css?v=100603','/retail-bundle-v410.css?v=100600','/rack-v864.mjs?v=100601','/stations-v870.mjs?v=100600','/premium-workspace-v450.mjs?v=100600','/ui-motion-v310.mjs?v=100600','/ui-showroom-v911.css?v=100600','/ui-rebirth-v950.css?v=100600','/ui-aura-v988.css?v=100605','/ui-aura-v988.css?v=100600','/product-studio-v363.mjs?v=100600',
  '/motion-v1001.js','/aura-evolution-previews.mjs','/aura-evolution-previews.mjs?v=100500','/customer-display.html','/customer-display.mjs','/customer-display.css',

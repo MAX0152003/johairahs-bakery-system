@@ -156,3 +156,6 @@ Pair complete foreground/background tokens on default, hover and focus states. A
 
 ### GCash claim verdict
 Use a focused, high-contrast result with claim status, incoming funds, and the next safe action above optional evidence. Reserve the blocked variant for duplicates or server-flagged/conflicting receipts, with distinct words for each. A repeat claim is not fraud. An unverified payment is not claimable automatically, and a recorded claim is not proof of funds. Never use the receipt amount as the headline or change authoritative claim permissions through presentation.
+
+### Station Floor wayfinding
+A spatial map groups destinations by task, not by technical feature. It inherits the user's actual workspace and offline permissions. Selecting a zone changes the task list, selecting a station updates the details, and a single Open button confirms navigation. The same labels and area marks carry into the sidebar, dock and compact mast. The map uses spatial depth only in navigation and never overlays an active modal, scan, or receipt action. Keep a text route through the existing sidebar and preserve its keyboard controls. No paid assets are required.
