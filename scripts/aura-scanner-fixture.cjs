@@ -14,10 +14,10 @@ async function runOfflineScannerFixture(browser,origin){
   await page.evaluate(()=>navigator.serviceWorker.register('/sw.js'));
   await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller),{},{timeout:45000});
   const cached=await page.evaluate(async()=>{
-   const cache=await caches.open('johairahs-shell-v1006-photo-integrity-offline-scanner-showroom');
-   return Promise.all(['/scanner-camera-v260.mjs?v=100504','/zxing-browser-0.1.5.min.js'].map(async p=>Boolean(await cache.match(p))));
+   const cache=await caches.open('johairahs-shell-v1006-photo-integrity-tuft-workspaces');
+   return Promise.all(['/scanner-camera-v260.mjs?v=100504','/zxing-browser-0.1.5.min.js','/app.js?v=100602','/retail-bundle-v410.css?v=100602'].map(async p=>Boolean(await cache.match(p))));
   });
-  assert.deepEqual(cached,[true,true],'Cache local scanner fallback during shell install');
+  assert.deepEqual(cached,[true,true,true,true],'Cache exact styled shell and local scanner fallback during install');
   await context.setOffline(true);
   const results=await page.evaluate(async()=>{
    const {nativeBarcodeDetector,localBarcodeReader}=await import('/scanner-camera-v260.mjs?v=100504');

@@ -147,3 +147,6 @@ One visible page title and one primary action per task; remove decorative subtit
 
 ## Release identity
 Keep the HTML app-build, app-release-channel, root asset query versions, service-worker APP_BUILD and shell cache namespace synchronized. Preview build IDs are not milestone completion claims. Product photo and offline business-data caches must not be cleared for a cosmetic release.
+
+### TUFT-inspired workspaces
+The showroom's bakery-paper material and editorial heading extend to the existing sidebar, dock, sign-in and all authorized screens. Use the runtime --tuft-linen, --tuft-surface, --tuft-edge, --tuft-type, --tuft-pine and --tuft-on tokens for neutral surfaces only. Use the curved interactive rack only for browsing and close inspection. Use short, flat, obvious interaction paths at the cashier and verification counter; use a paper-rim workbench for receiving and quiet ruled data surfaces for operational views. Do not copy the showroom lens or add decorative motion to consequential forms, statuses or record actions.

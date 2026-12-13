@@ -404,3 +404,160 @@
 :root[data-j450-theme=light][data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988 .rack-stable984.aura-tuft .rebirth-stage950 :is(.rack-head864 h2,.rack-count864,.rack-caption864 h3,.rack-caption864 small,.rack-caption864 [data-rack-size864],.rack-caption864 [data-rack-price864],.rack-hint864,.rack-scrub911 label){
  color:#26372c!important;-webkit-text-fill-color:#26372c!important;
 }
+
+/* TUFT workspaces: one bakery, different work surfaces. Status colors and operational geometry are not restyled. */
+.aura-tuft-store{
+ --tuft-linen:#f4ecdd;--tuft-surface:#fffbf3;--tuft-edge:#d6c6ad;--tuft-type:#2d352c;
+ --tuft-pine:#294e3f;--tuft-on:#fff9ed;--tuft-halo:#ebd7b8;--tuft-wash:#f4e7cf;
+ --tuft-desk:#e7d6b9;--tuft-folio:#eee3d0;
+}
+:root[data-j450-theme=dark] .aura-tuft-store{
+ --tuft-linen:#242a24;--tuft-surface:#2d352c;--tuft-edge:#526050;--tuft-type:#fff7e6;
+ --tuft-pine:#d0e7d3;--tuft-on:#233427;--tuft-halo:#435042;--tuft-wash:#343c30;
+ --tuft-desk:#474736;--tuft-folio:#353e33;
+}
+.aura-tuft-store[data-rebirth-surface950=gallery]{--tuft-worklight:var(--tuft-halo)}
+.aura-tuft-store:is([data-rebirth-surface950=register],[data-rebirth-surface950=scanner],[data-rebirth-surface950=payment]){--tuft-worklight:var(--tuft-wash);--tuft-mast:56px}
+.aura-tuft-store:is([data-rebirth-surface950=documents],[data-rebirth-surface950=ledger],[data-rebirth-surface950=review]){--tuft-worklight:var(--tuft-desk)}
+.aura-tuft-store:is([data-rebirth-surface950=directory],[data-rebirth-surface950=account],[data-rebirth-surface950=overview],[data-rebirth-surface950=operations]){--tuft-worklight:var(--tuft-folio)}
+
+/* Navigation is the spine on desktop; the floating dock keeps the same existing route and focus state. */
+:root[data-j450-theme][data-j450-theme] body #app .aura-tuft-store.aura988 .sidebar#mainSidebar{
+ background:linear-gradient(176deg,var(--tuft-surface),var(--tuft-linen))!important;
+ border-inline-end:1px solid var(--tuft-edge)!important;
+}
+:root[data-j450-theme][data-j450-theme] body #app .aura-tuft-store.aura988 .sidebar#mainSidebar .brand{
+ border-block-end:1px solid var(--tuft-edge)!important;
+}
+:root[data-j450-theme][data-j450-theme] body #app .aura-tuft-store.aura988 .sidebar#mainSidebar .nav-link[aria-current=page]{
+ background:var(--tuft-pine)!important;color:var(--tuft-on)!important;border-radius:6px 16px 16px 6px!important;
+ box-shadow:inset 3px 0 0 color-mix(in srgb,var(--tuft-on) 50%,transparent)!important;
+}
+:root[data-j450-theme][data-j450-theme] body #app .aura-tuft-store.aura988 .sidebar#mainSidebar .nav-link[aria-current=page] :is(.nav-symbol,.nav-symbol svg,.aura-nav-online){
+ color:var(--tuft-on)!important;stroke:currentColor!important;
+}
+:root[data-j450-theme][data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988.aura-tuft-store.flow-unified810 .flow-dock700.bottom-nav.j361-glass-dock{
+ background:var(--tuft-surface)!important;border:1px solid var(--tuft-edge)!important;
+ box-shadow:0 6px 20px #25251721,0 1px 1px #25251719!important;
+}
+:root[data-j450-theme][data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988.aura-tuft-store .flow-dock700 .quick-nav-item[aria-current=page] .quick-nav-icon{
+ background:var(--tuft-pine)!important;color:var(--tuft-on)!important;
+}
+:root[data-j450-theme][data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988.aura-tuft-store .flow-dock700 .quick-nav-item[aria-current=page] .quick-nav-icon svg{
+ color:var(--tuft-on)!important;stroke:currentColor!important;
+}
+:root[data-j450-theme][data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988.aura-tuft-store .flow-dock700 .quick-nav-item[aria-current=page] .quick-nav-label{color:var(--tuft-pine)!important}
+
+/* Editorial mast: same layout anchors and tab order, a shorter counter variant on busy routes. */
+:root[data-j450-theme][data-j450-theme] body #app .aura-tuft-store.aura988 #mainContent{
+ background:linear-gradient(180deg,var(--tuft-linen) 0,var(--rb-canvas) min(360px,65dvh))!important;
+}
+:root[data-j450-theme][data-j450-theme] body #app .aura-tuft-store.aura988 #mainContent .signature-mast951{
+ min-height:var(--tuft-mast,72px)!important;
+ background-color:var(--tuft-linen)!important;
+ background-image:radial-gradient(ellipse at 84% 115%,var(--tuft-worklight, var(--tuft-folio)) 0,transparent 66%)!important;
+ border-bottom:1px solid var(--tuft-edge)!important;
+}
+:root[data-j450-theme][data-j450-theme] body #app .aura-tuft-store.aura988 #mainContent .signature-mast951 .top-title h1{
+ font-family:Georgia,Cambria,serif!important;font-size:clamp(1.13rem,3.05vw,2.38rem)!important;
+ line-height:1.04!important;font-weight:700!important;letter-spacing:-.042em!important;color:var(--tuft-type)!important;
+}
+:root[data-j450-theme][data-j450-theme] body #app .aura-tuft-store.aura988 #mainContent .signature-mast951 :is(.j313-menu-toggle,.j450-command-trigger,.top-profile){
+ background:var(--tuft-surface)!important;box-shadow:inset 0 0 0 1px var(--tuft-edge)!important;border-radius:99px!important;color:var(--tuft-type)!important;
+}
+@media(min-width:1025px){
+ :root[data-j450-theme][data-j450-theme] body #app .aura-tuft-store.aura988:not([data-rebirth-surface950=register],[data-rebirth-surface950=scanner],[data-rebirth-surface950=payment]) #mainContent .signature-mast951 .signature-department912{
+  display:block!important;color:var(--tuft-pine)!important;font-weight:700;letter-spacing:.115em!important;
+ }
+}
+@media(max-width:820px), (max-height:619px){
+ :root[data-j450-theme][data-j450-theme] body #app .aura-tuft-store.aura988 #mainContent .signature-mast951{min-height:56px!important}
+}
+
+/* Workbench top planes: target existing role-specific controls and composition, not status chips or all cards. */
+:root[data-j450-theme][data-j450-theme] body #app .aura-tuft-store.aura988 #mainContent .signature-work951 :is(
+ .cashier-floor860,.cart-panel860,.lookup-workspace,.payment-terminal870,
+ .op382-capture,.op382-receipt-review,.op382-stock-ledger,.op382-directory,.op382-team-roster,.profile-main,
+ .flow-hero700,.op382-cost-card,.aura-secondary-disclosure
+){
+ --tuft-rim:color-mix(in srgb,var(--tuft-edge) 85%,var(--tuft-pine));
+ border-color:var(--tuft-edge)!important;
+}
+:root[data-j450-theme][data-j450-theme] body #app .aura-tuft-store.aura988 #mainContent .signature-work951 :is(
+ .cashier-floor860,.cart-panel860,.lookup-workspace,.payment-terminal870,.op382-capture,.op382-receipt-review,
+ .op382-stock-ledger,.op382-directory,.op382-team-roster,.profile-main,.flow-hero700
+){
+ background:linear-gradient(180deg,var(--tuft-surface) 0,var(--rb-paper) 155px)!important;
+ border-block-start:3px solid var(--tuft-rim)!important;
+ border-start-start-radius:21px!important;border-start-end-radius:21px!important;
+ box-shadow:0 4px 15px #2026170c!important;
+}
+:root[data-j450-theme][data-j450-theme] body #app .aura-tuft-store.aura988 #mainContent .signature-work951 :is(.flow-hero700,.op382-capture,.op382-directory,.op382-team-roster,.profile-main) .sectiontop{
+ border-block-end:1px solid var(--tuft-edge);
+ padding-block-end:8px;
+}
+:root[data-j450-theme][data-j450-theme] body #app .aura-tuft-store.aura988 #mainContent .signature-work951 :is(.stock-shelf985,.j363-supplier-directory .j363-supplier-card,.signature-account951 .profile-hero){
+ background:linear-gradient(160deg,var(--tuft-surface),var(--tuft-folio))!important;
+ border-color:var(--tuft-edge)!important;
+}
+:root[data-j450-theme][data-j450-theme] body #app .aura-tuft-store.aura988 #mainContent .signature-work951 :is(.op382-stock-table,.op382-pricing .table-wrap,.op382-cost-card,.sale-card,.team-member){
+ box-shadow:none!important;border-color:var(--tuft-edge)!important;
+}
+:root[data-j450-theme][data-j450-theme] body #app .aura-tuft-store.aura988 #mainContent .signature-work951 :is(.j410-cart-total,.atelier-task-head986){
+ border-block-end-color:var(--tuft-edge)!important;
+}
+:root[data-j450-theme][data-j450-theme] body #app .aura-tuft-store.aura988 #mainContent .signature-work951 :is(.sectiontop,.atelier-task-head986,.luxe-subhead980) :is(h2,h3){
+ font-family:Georgia,Cambria,serif!important;letter-spacing:-.025em!important;line-height:1.15!important;
+}
+/* Storefront sign-in echoes the showroom's quiet oversized wordmark, not an extra control. */
+:root[data-j450-theme][data-j450-theme] body #app .aura-tuft-entry .auth-story{isolation:isolate;overflow:hidden}
+:root[data-j450-theme][data-j450-theme] body #app .aura-tuft-entry .auth-story::before{
+ content:"JOHAIRAH’S";position:absolute;inset:auto 0 5%;font:700 clamp(2rem,8.35vw,9rem)/1 Georgia,Cambria,serif;
+ letter-spacing:-.055em;white-space:nowrap;text-align:center;opacity:.12;color:currentColor;
+ pointer-events:none;user-select:none;z-index:-1;
+}
+:root[data-j450-theme][data-j450-theme] body #app .aura-tuft-entry .story-center h1{
+ font-family:Georgia,Cambria,serif!important;letter-spacing:-.057em!important;
+}
+
+/* Back-office folios: keep long rows scannable and leave forms, tags, and amounts alone. */
+:root[data-j450-theme][data-j450-theme] body #app .aura-tuft-store.aura988 #mainContent .signature-work951 :is(
+ .signature-price951,.signature-report951,.signature-journal951,.signature-review951,.smart-grid,.lineup867,.bundle-scene865
+) :is(.op382-ledger,.panel,.sale-card,.op382-cost-card,.j363-review-row){
+ border-color:var(--tuft-edge)!important;
+}
+:root[data-j450-theme][data-j450-theme] body #app .aura-tuft-store.aura988 #mainContent .signature-work951 :is(
+ .signature-journal951,.signature-report951 .panel,.signature-review951 .panel,.bundle-scene865 .bundle-picker865
+){
+ border-block-start:3px solid var(--tuft-edge)!important;
+}
+:root[data-j450-theme][data-j450-theme] body #app .aura-tuft-store.aura988 #mainContent .signature-work951 .signature-payment951 .gc-receiving-account{
+ border-inline-start:3px solid var(--tuft-edge)!important;
+}
+
+/* Receiving follows the task, not the old dashboard grid: pick a view before the form. */
+:root[data-j450-theme][data-j450-theme] body #app .aura-tuft-store.aura988 #mainContent .signature-work951 .signature-receiving951[data-atelier986=receipts]{
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+ grid-template-areas:"summary" "steps" "work"!important;gap:clamp(8px,1.35vw,16px)!important;
+ align-content:start;
+}
+:root[data-j450-theme][data-j450-theme] body #app .aura-tuft-store.aura988 #mainContent .signature-work951 .signature-receiving951[data-atelier986=receipts]>.atelier-overview986{grid-area:summary!important}
+:root[data-j450-theme][data-j450-theme] body #app .aura-tuft-store.aura988 #mainContent .signature-work951 .signature-receiving951[data-atelier986=receipts]>.atelier-nav986{
+ grid-area:steps!important;align-self:start;max-width:28rem!important;width:100%!important;background:var(--tuft-linen)!important;border:1px solid var(--tuft-edge)!important;
+}
+:root[data-j450-theme][data-j450-theme] body #app .aura-tuft-store.aura988 #mainContent .signature-work951 .signature-receiving951[data-atelier986=receipts]>.atelier-nav986 [aria-pressed=true]{
+ background:var(--tuft-pine)!important;color:var(--tuft-on)!important;
+}
+:root[data-j450-theme][data-j450-theme] body #app .aura-tuft-store.aura988 #mainContent .signature-work951 .signature-receiving951[data-atelier986=receipts]>[data-atelier-pane986]{
+ grid-area:work!important;min-width:0;
+}
+:root[data-j450-theme][data-j450-theme] body #app .aura-tuft-store.aura988 #mainContent .signature-work951 .signature-receiving951[data-atelier986=receipts]>[data-atelier-pane986][hidden]{display:none!important}
+:root[data-j450-theme][data-j450-theme] body #app .aura-tuft-store.aura988 #mainContent .signature-work951 .signature-receiving951[data-atelier986=receipts]>:is(.op382-capture,.op382-receipt-review){
+ width:100%;max-width:none!important;padding:clamp(10px,2.1vw,24px)!important;box-sizing:border-box;
+}
+:root[data-j450-theme][data-j450-theme] body #app .aura-tuft-entry .auth-side .mobile-brand850 strong{
+ font-family:Georgia,Cambria,serif!important;letter-spacing:-.04em!important;
+}
+:root[data-j450-theme][data-j450-theme] body :is(.aura-detail989,.aura-tuft-dialog,.aura-post-dialog,.aura-gc-decision-dialog) :is(h2,.detail-dialog-header h3){
+ font-family:Georgia,Cambria,serif;letter-spacing:-.024em;
+}

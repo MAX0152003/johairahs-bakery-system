@@ -40,6 +40,8 @@ async function runProtectedFixtures(browser,origin) {
    const journal=()=>page.evaluate(()=>window.__auraFixtureJournal);
    if(role==='owner'){
     stage='Owner receiving';await page.locator('#mainSidebar .nav-link[data-page=receipts]').click();
+    const nav=page.locator('[data-atelier986=receipts] .atelier-nav986'),capture=page.locator('[data-atelier986=receipts] [data-atelier-pane986=capture]');
+    const navBox=await nav.boundingBox(),captureBox=await capture.boundingBox();assert.ok(navBox&&captureBox&&navBox.y+navBox.height<=captureBox.y+1,'Receiving views must appear before the active workbench');
     await page.locator('[data-atelier986=receipts] [data-atelier-choice986=review]').click();await page.locator('#postPurchase').click();
     const dlg=page.getByRole('dialog',{name:'Post receipt to stock?'});assert.match(await dlg.innerText(),/Fixture supplier.*QA-001[\s\S]*4 sellable units/);
     await dlg.getByRole('button',{name:'Cancel'}).click();assert.deepEqual(await journal(),[]);

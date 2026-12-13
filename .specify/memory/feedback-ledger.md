@@ -25,3 +25,5 @@ Use this as durable context. Entries below summarize established project convers
 | F017 | Complete V1050 without false version labels | Verify actual model inference; implement remaining scoped features, synchronize preview version and maintain outstanding acceptance | Candidate |
 | F018 | Continue to V1050 | Live metadata/lock audit, actionable Owner photo evidence and broader cross-module test matrix | Candidate |
 | F019 | Production still V1000; photo cutouts, labels and backgrounds worsening | Quarantine unattended derivatives, retain locks and compare original against actual display; verify release target | Candidate |
+
+| F020 | Apply the TUFT reference beyond Catalog wherever it fits | Extend common brand surfaces to all roles and routes; reserve ring and lens for merchandising | Review preview in progress |
