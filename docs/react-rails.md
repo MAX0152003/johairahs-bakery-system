@@ -24,7 +24,7 @@ npm run build
 npx --yes http-server public -p 4173 -c-1
 ```
 
-Open `http://localhost:4173/rail-preview.html` for both rails with sample data. To test the actual Catalog, Team & Access, My Profile, or the Cashier header, use the normal sign-in on your authorized preview and append `?review-rails=1`. Do not use real accounts on a local test server that is not already configured for them.
+Open `http://localhost:4173/rail-preview.html` for both rails with sample data. To test the actual Catalog, Team & Access, My Profile, or the Cashier header, use the normal sign-in on the bakery app. The new display is enabled by default for eligible signed-in screens; no query parameter is needed. Do not use real accounts on a local test server that is not already configured for them.
 
 For a separate new Vite/React/TypeScript app, use the [Vite setup in shadcn/ui](https://ui.shadcn.com/docs/installation/vite): install `tailwindcss` and `@tailwindcss/vite`, configure the Vite plugin and the `@/*` alias, import Tailwind in the stylesheet, then run `npx shadcn@latest init`. This repo already has `components.json` and a local build. Do not rerun init on the bakery checkout just to use these rails or replace its existing CSS. React and React DOM are the only runtime libraries these two components use. The components use their own inline shapes and controls, so there is no icon-package or context-provider requirement.
 

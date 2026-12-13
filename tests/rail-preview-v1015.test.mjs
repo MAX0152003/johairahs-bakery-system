@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 const src=path=>readFile(new URL('../'+path,import.meta.url),'utf8');
 
-test('only builds and ships scoped client assets; opt-in leaves the default rack in place',async()=>{
+test('only builds and ships scoped client assets; signed-in mount does not require a preview link',async()=>{
  const [cli,stylesheet,bundler,build,app,sw,host]=await Promise.all([
   'components.json','styles/rail.css','vite.rails.config.ts','scripts/build-public-v454.cjs','app.js','sw.js','rails/entry.tsx',
  ].map(src));
@@ -15,7 +15,11 @@ test('only builds and ships scoped client assets; opt-in leaves the default rack
  assert.match(host,/session\.root\.unmount\(\)/);
  assert.match(build,/bakery-rails\.mjs/);
  assert.match(sw,/\/react-rails\/bakery-rails\.mjs/);
- assert.match(app,/get\('review-rails'\)!=='1'\|\|!state\.profile\|\|!state\.user/);
+ assert.match(app,/function mountReviewRail1015\(\)\{\s*if\(!state\.profile\|\|!state\.user\?\.id\)return;/);
+ assert.doesNotMatch(app,/review-rails/);
+ const asset=app.match(/import\('(\/react-rails\/bakery-rails\.mjs\?v=\d+)'\)/)?.[1];
+ assert.ok(asset && sw.includes("'"+asset+"'"),'signed-in gallery bundle must be available offline');
+ assert.match(app,/\.catch\(\(\)=>host\.remove\(\)\)/);
  assert.match(app,/host\.isConnected&&state\.user\?\.id===account&&state\.page===page/);
 });
 test('private badge data stays inside existing role protection, and sample screens publish no staff records',async()=>{
