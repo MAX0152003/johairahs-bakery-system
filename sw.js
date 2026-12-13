@@ -1,5 +1,6 @@
-const APP_BUILD='1006';
-const CACHE='johairahs-shell-v1006-photo-integrity';
+const lockedPhotoAssets=["/catalog-locked-photo-v1007-a527f2fb-7518-4a91-b3ca-2fdf1120c134.svg", "/catalog-locked-photo-v1007-a6bcf91a-8980-4ef4-b3a1-02cd5d019dac.svg"];
+const APP_BUILD='1007';
+const CACHE='johairahs-shell-v1007-reviewed-locked-photos';
 const PRODUCT_CUTOUTS='johairahs-verified-product-cutouts-v575';
 const SCRIPTS='johairahs-scripts-v81';
 const PRODUCT_PHOTOS='johairahs-product-images-v81';
@@ -11,6 +12,7 @@ const imageOrigins=new Set([
  'm.media-amazon.com','images-na.ssl-images-amazon.com','cdn.shopify.com','i5.walmartimages.com','i.ebayimg.com','down-vn.img.susercontent.com','www.rosepharmacy.com','images.freshop.ncrcloud.com','aice.co.id','cdn.buldak.com'
 ]);
 const approvedImage=(url)=>{
+ if(url.origin===self.location.origin&&lockedPhotoAssets.includes(url.pathname)&&!url.search)return true;
  if(url.origin===self.location.origin&&/^\/(?:catalog-collage-v585|catalog-owner-repair-v580|catalog-reviewed-v595|catalog-reviewed-v597|catalog-reviewed-v600)\/[a-f0-9-]{36}\.png$/.test(url.pathname)&&!url.search)return true;
  if(url.origin===self.location.origin&&/^\/(?:catalog-repaired-assets|catalog-verified-v566)\/[a-f0-9-]{36}-[a-f0-9]{12}\.webp$/.test(url.pathname)&&!url.search)return true;
  if(url.protocol!=='https:')return false;
@@ -68,8 +70,9 @@ self.addEventListener('message',event=>{
 });
 
 const STATIC=[
- '/motion-v1001.js','/aura-evolution-previews.mjs','/aura-evolution-previews.mjs?v=100600','/customer-display.html','/customer-display.mjs','/customer-display.css',
- '/native-experience-v610.mjs?v=100600','/app.js?v=100600','/retail-bundle-v410.css?v=100600','/rack-v864.mjs?v=100600','/stations-v870.mjs?v=100600','/premium-workspace-v450.mjs?v=100600','/ui-motion-v310.mjs?v=100600','/ui-showroom-v911.css?v=100600','/ui-rebirth-v950.css?v=100600','/ui-aura-v988.css?v=100600','/product-studio-v363.mjs?v=100600',
+ '/catalog-locked-photo-v1007.mjs?v=100700',...lockedPhotoAssets,
+ '/motion-v1001.js','/aura-evolution-previews.mjs','/aura-evolution-previews.mjs?v=100700','/customer-display.html','/customer-display.mjs','/customer-display.css',
+ '/native-experience-v610.mjs?v=100700','/app.js?v=100700','/retail-bundle-v410.css?v=100700','/rack-v864.mjs?v=100700','/stations-v870.mjs?v=100700','/premium-workspace-v450.mjs?v=100700','/ui-motion-v310.mjs?v=100700','/ui-showroom-v911.css?v=100700','/ui-rebirth-v950.css?v=100700','/ui-aura-v988.css?v=100700','/product-studio-v363.mjs?v=100700',
  '/app.js?v=91100','/retail-bundle-v410.css?v=91100','/rack-v864.mjs?v=91100','/stations-v870.mjs?v=91100','/ui-showroom-v911.css?v=91101',
  '/app.js?v=91000','/retail-bundle-v410.css?v=91000','/rack-v864.mjs?v=91000','/stations-v870.mjs?v=91000','/ui-studio-v910.css?v=91000',
  '/app.js?v=90200','/retail-bundle-v410.css?v=90200','/rack-v864.mjs?v=90200','/stations-v870.mjs?v=90200','/staff-estimate-approval.js?v=90200','/ui-atelier-v902.css?v=90200',
@@ -84,7 +87,7 @@ const STATIC=[
  '/app.js?v=87900','/retail-bundle-v410.css?v=87900','/ui-living-v879.css?v=87900',
  '/app.js?v=87800','/retail-bundle-v410.css?v=87800','/retail-interactions-v410.mjs?v=87800','/ui-living-v878.css?v=87800',
  '/app.js?v=87700','/retail-bundle-v410.css?v=87700','/living-cashier-v877.mjs?v=87700','/ui-living-v877.css?v=87700',
- '/app.js?v=87600','/retail-bundle-v410.css?v=87600','/gcash-v103.js?v=87600','/gcash-v103.js?v=100600','/living-terminal-v876.mjs?v=87600','/ui-living-v876.css?v=87600',
+ '/app.js?v=87600','/retail-bundle-v410.css?v=87600','/gcash-v103.js?v=87600','/gcash-v103.js?v=100700','/living-terminal-v876.mjs?v=87600','/ui-living-v876.css?v=87600',
  '/app.js?v=87500','/retail-bundle-v410.css?v=87500','/living-queue-v875.mjs?v=87500','/ui-living-v875.css?v=87500',
  '/app.js?v=87400','/retail-bundle-v410.css?v=87400','/rack-v864.mjs?v=87400','/ui-living-v874.css?v=87400',
  '/app.js?v=87300','/retail-bundle-v410.css?v=87300','/living-insights-v873.mjs?v=87300','/ui-living-v873.css?v=87300',
@@ -159,7 +162,7 @@ async function installShell(){
  if(!response.ok)throw Error('Shell unavailable');
  const source=await response.clone().text();
  if(!source.includes('name="app-build" content="'+APP_BUILD+'"')||!source.includes('id="app"'))throw Error('Wrong shell version');
- const critical=new Set(['/index.html','/']);
+ const critical=new Set(['/index.html','/',...lockedPhotoAssets]);
  const liveSource=source.replace(/<template id="retail-style-source-manifest">[\s\S]*?<\/template>/,'');
  for(const match of liveSource.matchAll(/(?:src|href)="(\/[^"]+)"/g)){const path=match[1];if(isShellAsset(path))critical.add(path)}
  const app=[...critical].find(p=>p.startsWith('/app.js?'));if(!app)throw Error('Missing app entry');
@@ -236,6 +239,7 @@ self.addEventListener('fetch',event=>{
  // Cache only approved product-photo assets, never auth/API responses.
  if(req.destination==='image'&&approvedImage(url)){
   event.respondWith((async()=>{
+   if(url.origin===self.location.origin&&lockedPhotoAssets.includes(url.pathname)){const installed=await (await caches.open(CACHE)).match(req);if(installed)return installed;}
    const cache=await caches.open(PRODUCT_PHOTOS);
    const saved=await cache.match(req,{ignoreVary:true});
    if(saved){
