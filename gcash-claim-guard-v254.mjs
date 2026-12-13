@@ -24,3 +24,18 @@ export function receiptReviewEvidence(result,request,online){
  if(!['recorded','recorded_claim','already_claimed','reserved','claim_in_progress','conflict','suspicious'].includes(r.status))add('unknown','Unrecognized verification state','Recheck the transaction before proceeding.');
  return {issues,verified:r.verified_payment===true,claim:claimUiGuard(r,request,online)};
 }
+
+// Result presentation is independent of claim authorization. A server funds flag alone never resolves contradictory receipt details.
+export function receiptResultDecision(result,request,online){
+ const r=result||{},evidence=receiptReviewEvidence(r,request,online),s=r.status,issues=new Set(evidence.issues.map(x=>x.code));
+ const cents=v=>(typeof v==='number'||typeof v==='string'&&v.trim()!=='')&&Number.isSafeInteger(Number(v))&&Number(v)>0?Number(v):null;
+ const reply=(code,title,next,tone='yellow')=>({code,title,next,tone,icon:tone==='red'?'xCircle':tone==='green'?'checkCircle':'warning',guard:evidence.claim,issues:evidence.issues,submitted:cents(request?.p_amount),reported:cents(r.amount_cents)});
+ if(s==='already_claimed')return reply('duplicate','Already claimed','Do not release funds or record this reference again.','red');
+ if(issues.has('unknown'))return reply('unknown','Verification status unavailable','Recheck the receipt and receiving account before continuing.');
+ if(s==='reserved'||s==='claim_in_progress')return reply('in-progress','Claim in progress','Wait for the existing claim to finish before checking again.');
+ if(['conflict','amount','reference','time','destination','missing'].some(key=>issues.has(key)))return reply('review','Receipt needs review','Compare the submitted receipt with the actual incoming record. Do not record another claim while details conflict.','red');
+ if(!online)return reply('offline','Reconnect to verify','Check the receiving account online before recording a claim.');
+ if(s==='recorded_claim')return evidence.verified?reply('recorded','Claim recorded','The claim is recorded against a verified incoming transfer.','green'):reply('recorded-unconfirmed','Claim recorded manually','The claim was saved, but receipt of funds was not verified by the system.');
+ if(evidence.verified&&evidence.claim.allowed)return issues.has('image')?reply('matched-review','Incoming payment matched','Compare the similar receipt with the actual incoming record before recording a claim.'):reply('matched','Incoming payment matched','Confirm you are handling this claim before recording it.','green');
+ return reply('unconfirmed','Funds not verified','Check the actual receiving account before releasing cash or recording a manual claim.');
+}

@@ -115,6 +115,21 @@ Use the shared radius scale. Avoid unnecessary boxes; tables and rows should be 
 ## Components
 Catalog: unified featured rack and swipeable aisles, inspector with actual photos, comparison and preview-only bundles. Cashier: fast scan/search, stable merchandise stage, cart and explicit checkout. Price lookup: barcode-first console. GCash: capture, extract, compare, then explicit claim; no simulated success. Inventory: visual shelf and precise stock ledger; unknown is not zero. Receiving: capture, review, post only after authorized verification. Supplier directory and comparison: actual posted unit costs. Pricing: only owner-approved final prices. Product review/photo lab: preserve approved originals, separate derivatives and safe rejection. Owner, Admin, Smart Operations and journals: actionable priorities and real data. Team: actual profile identity with role controls. Profile and login: accessible, secure, coherent themes. All interfaces must preserve offline, keyboard and touch interactions.
 
+### Receiving approval
+At review, show one primary entry to posting. The final dialog names the supplier and invoice and shows the verified line count, sellable units and total on the same screen. A prior posted invoice requires an explicit separate-purchase acknowledgement. Escape and Cancel never post. Keep the review action reachable on small screens without covering receipt evidence or the dock.
+
+### GCash receipt decision
+Show what to do next above the receipt detail. Duplicates and conflicting evidence override a positive receiving flag in the visual verdict. Label the receipt amount and server-reported amount separately; unavailable values remain unavailable. Preserve accessible evidence and transaction history disclosures and existing claim safeguards.
+
+### Catalog aisle focus
+The existing aisle selector, feature-stage light and product caption reflect the same focused merchandise on touch and keyboard. Each aisle uses the established category color family; Baby Care uses lilac rather than generic green. Preserve fixed stage dimensions and one existing Details action. Keep price and numeric stock in the same reserved row; unknown stock stays hidden.
+
+### Offline lookups
+Keep the current query when the network drops and show only the device’s saved evidence for that search. Distinguish saved public prices from fresh references, and show a clear no-saved-result state. The readiness summary counts the photo currently selected for each active catalog product, not an unrelated previous URL.
+
+### Mobile menu navigation
+The drawer receives visible keyboard focus while open; Tab stays within it and Escape or Close restores the menu trigger. The query may consume the first Escape to clear it. Offline-only restrictions stay visible beside affected actions; allowed routes and the dock’s safe-area footprint remain unchanged.
+
 ## Do's and Don'ts
 - Do read this file, AGENTS.md, Spec Kit constitution, feedback ledger and active spec before editing.
 - Do use original design adaptations from Motion, UI/UX Pro Max, 21st.dev and GetLayers; review licenses before importing code.

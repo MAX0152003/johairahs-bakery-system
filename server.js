@@ -10,10 +10,11 @@ const sourceHealth=require('./api/source-health.js');
 const priceTrends=require('./api/price-trends.js');
 const chatgptReadiness=require('./api/chatgpt-readiness.js');
 const root=__dirname;
+const barcodeDist=require('./scripts/barcode-browser-assets.cjs');
 // Generate once before serving; all hosts running npm build receive the same cascade.
 const retailCss=require('./scripts/build-retail-css-v410.cjs').buildRetailCss();
 console.log('Retail CSS ready: '+retailCss.sources+' sources, '+retailCss.bytes+' bytes');
-const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.glb':'model/gltf-binary','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.ico':'image/x-icon','.webmanifest':'application/manifest+json'};
+const mime={'.txt':'text/plain; charset=utf-8','.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.glb':'model/gltf-binary','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.ico':'image/x-icon','.webmanifest':'application/manifest+json'};
 http.createServer(async(req,res)=>{
  try{
   const url=new URL(req.url,'http://localhost');
@@ -66,7 +67,8 @@ http.createServer(async(req,res)=>{
   if((!model&&!catalogImage&&!/^\/[a-zA-Z0-9][a-zA-Z0-9_.-]*$/.test(asset))||(!model&&path.extname(asset)==='.glb')||!mime[path.extname(asset)]){
    res.writeHead(404);return res.end('Not found');
   }
-  const file=path.join(root,asset);
+  if(path.extname(asset)==='.txt'&&!Object.hasOwn(barcodeDist,asset.slice(1))){res.writeHead(404);return res.end('Not found');}
+  const file=path.join(root,Object.hasOwn(barcodeDist,asset.slice(1))?barcodeDist[asset.slice(1)]:asset);
   let stat;try{stat=fs.statSync(file)}catch{res.writeHead(404);return res.end('Not found')}
   if(!stat.isFile()){res.writeHead(404);return res.end('Not found')}
   res.writeHead(200,{'Content-Type':mime[path.extname(file)]||'application/octet-stream','Cache-Control':(url.pathname==='/'||url.pathname==='/index.html')?'no-cache, max-age=0':'public, max-age=120','X-Content-Type-Options':'nosniff'});

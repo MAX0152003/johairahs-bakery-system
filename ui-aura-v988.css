@@ -260,3 +260,68 @@
 
 /* Side-by-side actual image review, not a generated substitute. */
 .aura-photo-compare-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;align-items:start}.aura-photo-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;align-items:start}.aura-photo-pair:has(>:only-child){grid-template-columns:1fr}.aura-photo-pair img{height:clamp(120px,22vw,205px)!important}.aura-photo-pair small{font-size:.75rem;overflow-wrap:anywhere}
+/* Task-first refinement: contrast, scan hierarchy, and quiet shared surfaces. */
+:root[data-j450-theme][data-j450-theme] body #app .aura-auth999 .auth-heading{margin-block:clamp(18px,3vw,30px) 14px!important}
+:root[data-j450-theme=dark][data-j450-theme] body #app .aura-auth999 .authform .auth-primary,
+:root[data-j450-theme=dark][data-j450-theme] body #app .aura-auth999 .authform .auth-primary span{color:#142e2a!important}
+:root[data-j450-theme=dark][data-j450-theme] body #app .aura-auth999 .authform .auth-primary{background:#9ce5d3!important}
+:root[data-j450-theme][data-j450-theme] body #app .aura988 .aura-rack-stock:not([hidden]){display:inline-flex;align-items:center;align-self:center;min-height:22px;padding-inline:8px;margin-inline-start:8px;border-radius:100px;background:#17332ee8;color:#f1fff8;font-size:.72rem;font-weight:650;white-space:nowrap}
+:root[data-j450-theme][data-j450-theme] body #app .aura988 .rack-stable984 .rack-caption864>[data-rack-stock864][hidden],
+:root[data-j450-theme][data-j450-theme] body #app .aura988 .aura-rack-stock[hidden]{display:none!important}
+:root[data-j450-theme][data-j450-theme] body #app .aura988 .signature-register951 .cashier-payment902>.j410-cart-total{position:sticky;top:0;z-index:2;background:var(--rb-paper)!important;color:var(--rb-ink)!important;border-block-end:1px solid var(--rb-rule);font-variant-numeric:tabular-nums}
+:root[data-j450-theme][data-j450-theme] body #app .aura988 .signature-payment951 .payment-terminal870{min-height:0!important;display:block!important;padding:10px!important;border-radius:16px!important}
+:root[data-j450-theme][data-j450-theme] body #app .aura988 .signature-payment951 .payment-terminal870 :is(.terminal-keypad870,.terminal-slot870,.station-receipt870){display:none!important}
+:root[data-j450-theme][data-j450-theme] body #app .aura988 .signature-payment951 .payment-terminal870 .station-display870{min-height:0!important;margin:0!important}
+:root[data-j450-theme][data-j450-theme] body #app .aura988 :is(.j363-supplier-directory,.aura-receipt-workbench,.signature-payment951) :is(summary,[role=tab]):focus-visible{outline:2px solid var(--rb-accent);outline-offset:3px}
+
+/* The ledger scrolls locally at tablet widths; the compact phone rows still reflow. */
+:root[data-j450-theme][data-j450-theme] body #app .aura988 .signature-stock951 .op382-stock-table:focus-visible{outline:2px solid var(--rb-accent,#00665b);outline-offset:2px}
+:root[data-j450-theme][data-j450-theme] body #app .aura988 .signature-stock951 .op382-stock-table td:first-child{overflow-wrap:anywhere}
+@media(min-width:601px) and (max-width:1024px){
+ :root[data-j450-theme][data-j450-theme] body #app .aura988 .signature-stock951 .op382-stock-table{max-width:100%;overflow-x:auto!important;overscroll-behavior-x:contain}
+ :root[data-j450-theme][data-j450-theme] body #app .aura988 .signature-stock951 .op382-stock-table table{min-width:34rem}
+}
+
+/* Receiving: one task-focused commit decision with exact receipt evidence. */
+.aura-receipt-postbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;border-block-start:1px solid var(--rb-rule,#c4d6cf);padding-block:12px 2px;margin-block-start:14px}
+.aura-receipt-postbar small{color:var(--rb-muted,#425f58)}
+.aura-receipt-postbar button{min-height:44px}
+.aura-post-dialog{width:min(calc(100% - 28px),460px);max-height:calc(100dvh - 28px);overflow:auto;box-sizing:border-box;border:1px solid #c4d6cf;border-radius:20px;background:#fbfdfc;color:#142e2a;padding:clamp(16px,4vw,24px);box-shadow:0 12px 44px #0d2c3240}
+.aura-post-dialog::backdrop{background:#142e2a99}
+.aura-post-dialog form{display:grid;gap:10px;margin:0}
+.aura-post-dialog form :is(h2,p){margin:0;overflow-wrap:anywhere}
+.aura-post-summary{border-radius:12px;padding:10px 12px;background:#d6ebe4;font-weight:750;font-variant-numeric:tabular-nums}
+.aura-post-duplicate:not([hidden]){padding:10px 12px;border-radius:12px;background:#f9ebd6;color:#59350c}
+.aura-post-duplicate label{display:flex;align-items:center;gap:8px;min-height:44px}
+.aura-post-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.aura-post-actions .btn{min-height:44px}
+.aura-post-dialog :is(input,button):focus-visible{outline:2px solid #00665b;outline-offset:3px}
+:root[data-j450-theme=dark] .aura-post-dialog{background:#192a2b;color:#eef8f4;border-color:#3b5754}
+:root[data-j450-theme=dark] .aura-post-dialog .aura-post-summary{background:#284541;color:#eef8f4}
+:root[data-j450-theme=dark] .aura-post-dialog :is(input,button):focus-visible{outline-color:#9ce5d3}
+@media(max-width:420px){.aura-receipt-postbar .btn,.aura-post-actions .btn{flex:1 1 auto}}
+
+/* GCash decision hierarchy; the two amount sources are never visually conflated. */
+.gc-result-dialog.aura-gc-decision-dialog{padding:clamp(12px,3vw,22px)}
+.aura-gc-decision-dialog .gc-popup-head{min-height:44px;margin-block-end:6px}
+.aura-gc-decision-dialog .gc-popup-icon{width:44px;height:44px;display:grid;place-items:center;font-size:24px}
+.aura-gc-decision-dialog .gc-popup-close,.aura-gc-decision-dialog .gc-popup-actions .btn{min-height:44px}
+.aura-gc-decision-dialog :is(h2,.gc-popup-note,.gc-popup-ref){overflow-wrap:anywhere}
+.aura-gc-amounts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-block:1px solid #a88f7b52;margin:12px 0;padding:8px 0;font-variant-numeric:tabular-nums;text-align:left}
+.aura-gc-amounts div{display:grid;align-content:start;gap:3px;padding-inline:8px;min-width:0}
+.aura-gc-amounts div+div{border-inline-start:1px solid #a88f7b52}
+.aura-gc-amounts dt{font-size:.76rem;overflow-wrap:anywhere}
+.aura-gc-amounts dd{margin:0;font-size:clamp(.85rem,3.6vw,1.1rem);font-weight:750;overflow-wrap:anywhere}
+@media(max-width:380px){.aura-gc-decision-dialog .j331-ref-row{display:flex!important;flex-wrap:wrap;align-items:center;gap:8px}.aura-gc-decision-dialog .j331-ref-row b{min-width:0;flex:1 1 95px}.aura-gc-decision-dialog .gc-popup-actions{flex-wrap:wrap}.aura-gc-decision-dialog .gc-popup-actions .btn{flex:1 1 auto}}
+
+/* One tactile stage, one aisle state; no height, gesture, or motion changes. */
+:root[data-j450-theme][data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988 .rack-stable984:not([data-rack864=checkout]) .rebirth-stage950[data-aisle984]{background:radial-gradient(ellipse at 50% 16%,var(--aisle-dark-a984),var(--aisle-dark-b984) 82%)!important}
+:root[data-j450-theme=dark][data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988 .rack-stable984:not([data-rack864=checkout]) .rebirth-stage950[data-aisle984]{background:radial-gradient(ellipse at 50% 16%,color-mix(in srgb,var(--aisle-dark-a984) 82%,#101b1c),var(--aisle-dark-b984) 85%)!important}
+:root[data-j450-theme][data-j450-theme] body #app .aura988 .minimal-categories925 button[aria-pressed=true]{outline:2px solid var(--rb-accent);outline-offset:-3px}
+:root[data-j450-theme][data-j450-theme] body #app .aura988 .rack-caption864 .aura-rack-price-row{display:flex;align-items:center;gap:clamp(4px,2vw,10px);min-width:0;min-height:0}
+:root[data-j450-theme][data-j450-theme] body #app .aura988 .rack-caption864 .aura-rack-price-row .aura-rack-stock{margin-inline-start:0;padding-inline:6px;font-size:.69rem;overflow:hidden;text-overflow:ellipsis}
+:root[data-j450-theme][data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988 .rack-stable984:not([data-rack864=checkout]) .rebirth-stage950 .rack-actions864 button[data-rack-open864] span{display:block!important;font-size:9px!important;font-weight:650!important;line-height:1!important}
+
+/* Disabled offline routes remain identifiable without creating a second navigation path. */
+:root[data-j450-theme][data-j450-theme] body #app .aura988 :is(.nav-link,.quick-nav-item)[aria-disabled=true]{opacity:.72}
+:root[data-j450-theme][data-j450-theme] body #app .aura988 .nav-link .aura-nav-online{font-size:.63rem;line-height:1.1;white-space:nowrap;color:var(--rb-muted,#425f58);margin-inline-start:auto}

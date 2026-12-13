@@ -289,7 +289,10 @@ const motionLicense=['LICENSE','LICENSE.md','LICENSE.txt'].map(name=>path.join(m
 if(!motionLicense)throw Error('Motion license missing');
 fs.copyFileSync(motionDist,path.join(out,'motion-v1001.js'));
 fs.copyFileSync(motionLicense,path.join(out,'motion-v1001-LICENSE.txt'));
-console.log('Public client output: '+(assets.length+2)+' assets');
+// ZXing's official bundled UMD is complete, so no peer modules are fetched at runtime.
+const barcodeDist=require('./barcode-browser-assets.cjs');
+for(const [asset,file] of Object.entries(barcodeDist))fs.copyFileSync(path.join(root,file),path.join(out,asset));
+console.log('Public client output: '+(assets.length+2+Object.keys(barcodeDist).length)+' assets');
 
 const verifiedDir=path.join(root,'catalog-verified-v566');if(fs.existsSync(verifiedDir)){const target=path.join(out,'catalog-verified-v566');fs.mkdirSync(target,{recursive:true});for(const file of fs.readdirSync(verifiedDir)){if(/^[a-f0-9-]{36}-[a-f0-9]{12}\.webp$/.test(file))fs.copyFileSync(path.join(verifiedDir,file),path.join(target,file));}}
 
