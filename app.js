@@ -40,7 +40,7 @@ import {catalogKnowledgeAudit,knowledgeIssueLabel} from './catalog-knowledge-v21
 import {croppedLabelPhoto,warmVisualMemory,wasmBarcodeCandidates} from './photo-finder-v210.mjs?v=45003';
 import {readPdfReceipt} from './supplier-pdf-v260.mjs';
 import {preorderMarkup,mountPreorders} from './bakery-preorders-v260.mjs';
-import {acquireCamera,releaseCamera} from './scanner-camera-v260.mjs';
+import {acquireCamera,releaseCamera,nativeBarcodeDetector,localBarcodeReader} from './scanner-camera-v260.mjs?v=100504';
 import {mountLiveAICheck,liveAICheckMarkup} from './live-ai-check-v260.mjs?v=50600';
 import {deviceCheckMarkup,mountDeviceCheck} from './device-check-v260.mjs?v=375';
 import {displayPreferenceMarkup,bindDisplayPreference,applyDisplayPreference} from './ui-preferences-v280.mjs';
@@ -3726,23 +3726,18 @@ function scanCamera(event){
    if(lookupMode&&Date.now()-startedAt>=4500&&readyFrames>=2&&modal.querySelector('#autoIdentifyLabel')?.checked)void capture();
   },900);
   try{
-   if(typeof BarcodeDetector!=='undefined'){
-    const available=await BarcodeDetector.getSupportedFormats?.()||[];
-    if(!active())return;
-    const formats=['ean_13','ean_8','upc_a','upc_e','code_128','code_39','itf','qr_code','data_matrix'].filter(format=>available.includes(format));
-    if(formats.length){
-     const detector=new BarcodeDetector({formats});
-     const decode=async()=>{
-      if(!active())return;
-      if(!document.hidden)try{for(const hit of await detector.detect(video))if(active())found(hit.rawValue);}catch{}
-      if(active())decodeTimer=setTimeout(decode,260);
-     };
-     void decode();return;
-    }
-   }
-   const {BrowserMultiFormatReader}=await import('https://esm.sh/@zxing/browser@0.1.5');
+   const detector=await nativeBarcodeDetector();
    if(!active())return;
-   const reader=new BrowserMultiFormatReader();
+   if(detector){
+    const decode=async()=>{
+     if(!active())return;
+     if(!document.hidden)try{for(const hit of await detector.detect(video))if(active())found(hit.rawValue);}catch{}
+     if(active())decodeTimer=setTimeout(decode,260);
+    };
+    void decode();return;
+   }
+   const reader=await localBarcodeReader();
+   if(!active())return;
    const controller=await reader.decodeFromStream(stream,video,(result)=>{if(active()&&result)found(result.getText());});
    if(!active())controller.stop();else controls=controller;
   }catch{if(active())status.textContent='Barcode reader unavailable. Identify the label or enter the barcode.';}

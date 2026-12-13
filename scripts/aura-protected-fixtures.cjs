@@ -25,7 +25,10 @@ async function runProtectedFixtures(browser,origin) {
   const context=await browser.newContext({viewport:role==='owner'?{width:1366,height:860}:{width:390,height:844},serviceWorkers:'block',reducedMotion:'reduce'});
   const page=await context.newPage(),errors=[];page.setDefaultTimeout(8000);page.on('pageerror',e=>errors.push(e.message));let stage='boot';
   try{
-   await context.addInitScript(role=>{window.__auraFixtureRole=role;window.__auraFixtureJournal=[]},role);
+   await context.addInitScript(role=>{
+    window.__auraFixtureRole=role;window.__auraFixtureJournal=[];
+    Object.defineProperty(navigator,'mediaDevices',{value:{getUserMedia:async()=>{throw new DOMException('Fixture denied camera','NotAllowedError')}}});
+   },role);
    await context.route('**/*',route=>{
     const u=new URL(route.request().url());
     if(u.origin===origin){if(u.pathname==='/config.js')return route.fulfill({contentType:'text/javascript',body:"window.JOHAIRAH_CONFIG={url:'https://qa.invalid',publishableKey:'qa-public-key'};"});return u.pathname.startsWith('/api/')?route.abort():route.continue();}
@@ -43,8 +46,19 @@ async function runProtectedFixtures(browser,origin) {
    }else{
     stage='Staff route boundaries';for(const key of ['team','receipts','admin','inventory','discoveries'])assert.equal(await page.locator('[data-page="'+key+'"]').count(),0);
     stage='Staff register';await page.locator('.bottom-nav button[data-page=checkout]').click();
-    const scan=page.locator('#scanInput');await scan.fill('012345678905');await scan.press('Enter');
+    await page.locator('#cameraScan').click();
+    const camera=page.getByRole('dialog',{name:'Scan product'});
+    await camera.getByText('Camera unavailable. Upload a photo or enter the barcode.').waitFor();
+    assert.equal(await camera.locator('#readLabelNow').isDisabled(),true);
+    assert.equal(await camera.locator('#cameraImageInput').isEnabled(),true);
+    const manual=camera.getByRole('textbox',{name:'Manual barcode'});
+    await manual.fill('not-a-store-sku');await manual.press('Enter');
+    assert.match(await camera.locator('#cameraStatus').textContent(),/Enter a valid barcode or existing store SKU/);
+    await manual.fill('QA1');await manual.press('Enter');
     await page.waitForFunction(()=>document.getElementById('nativeCartCount623')?.textContent.includes('1 pcs'));
+    await manual.press('Escape');
+    await camera.waitFor({state:'detached'});
+    assert.equal(await page.locator('#cameraScan').evaluate(e=>e===document.activeElement),true);
     await page.locator('#cartDock860').click();
     const checkout=page.locator('#checkoutForm'),complete=checkout.getByRole('button',{name:'Complete sale'});
     await checkout.locator('[name="received"]').fill('19');await complete.click();assert.deepEqual(await journal(),[]);
