@@ -388,3 +388,19 @@
 :root[data-j450-theme=dark] .aura-tuft-lens-stage{background:radial-gradient(ellipse,#344847,#233738)}
 :root[data-j450-theme=dark] .aura-tuft-glass{border-color:#9ce5d3;background:#344847}
 @media(max-height:480px){.aura-tuft-lens-stage{height:clamp(125px,44dvh,220px)}}
+
+:root[data-j450-theme][data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988 .rack-stable984.aura-tuft .rebirth-stage950 .rack-actions864 [data-rack-open864]{
+ display:grid!important;place-items:center;width:auto!important;min-width:52px!important;padding:5px!important;
+ border-radius:12px!important;background:#18382f!important;color:#f8fff9!important;
+}
+:root[data-j450-theme][data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988 .rack-stable984.aura-tuft .rebirth-stage950 .rack-actions864 [data-rack-open864] svg{display:none!important}
+:root[data-j450-theme][data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988 .rack-stable984.aura-tuft .rebirth-stage950 .rack-actions864 [data-rack-open864] span{color:inherit!important}
+:root[data-j450-theme][data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988 .rack-stable984.aura-tuft .rebirth-stage950 .rack-caption864 .aura-rack-price-row{overflow:hidden}
+.aura-tuft-lens-stage{user-select:none}
+:root[data-j450-theme=dark] #app .aura988 .aura-tuft .aura-tuft-word{color:#fff5e5;opacity:.15}
+:root[data-j450-theme=light][data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988 .rack-stable984.aura-tuft .rebirth-stage950[data-aisle984]{
+ background:radial-gradient(ellipse at 50% 18%,#f8f1e1,color-mix(in srgb,#f0e5d2 82%,var(--aisle-dark-a984)) 88%)!important;
+}
+:root[data-j450-theme=light][data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988 .rack-stable984.aura-tuft .rebirth-stage950 :is(.rack-head864 h2,.rack-count864,.rack-caption864 h3,.rack-caption864 small,.rack-caption864 [data-rack-size864],.rack-caption864 [data-rack-price864],.rack-hint864,.rack-scrub911 label){
+ color:#26372c!important;-webkit-text-fill-color:#26372c!important;
+}

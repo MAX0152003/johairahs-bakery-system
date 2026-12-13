@@ -223,7 +223,7 @@ function openShowroomLens(doc,source,product,trigger){
  const close=el('button','aura-tuft-close','Close');close.type='button';titles.append(title,pack);head.append(titles,close);
  const stage=el('div','aura-tuft-lens-stage');stage.tabIndex=0;stage.setAttribute('role','group');stage.setAttribute('aria-label','Product photo. Drag or use arrow keys to move the lens.');
  const image=el('img'),detail=el('img'),glass=el('span','aura-tuft-glass');const src=source.currentSrc||source.src;
- image.alt=product.name;detail.alt='';glass.setAttribute('aria-hidden','true');
+ image.alt=product.name;detail.alt='';image.draggable=false;detail.draggable=false;glass.setAttribute('aria-hidden','true');
  image.src=src;detail.src=src;glass.append(detail);stage.append(image,glass);
  const bar=el('label','aura-tuft-lens-range','Zoom');const slider=el('input');slider.type='range';slider.min='1.5';slider.max='3';slider.step='.25';slider.value='2';
  const output=el('output','','2×');output.setAttribute('aria-hidden','true');bar.append(slider,output);
@@ -236,7 +236,7 @@ function openShowroomLens(doc,source,product,trigger){
   output.textContent=z+'×';slider.setAttribute('aria-valuetext',z+' times');
  }
  function move(e){const b=stage.getBoundingClientRect(),g=lensGeometry(b.width,b.height,source.naturalWidth,source.naturalHeight,x,y);if(!g)return;const clamp=v=>Math.max(0,Math.min(1,v));x=clamp((e.clientX-b.left-(b.width-g.w)/2)/g.w);y=clamp((e.clientY-b.top-(b.height-g.h)/2)/g.h);paint()}
- stage.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button!==0)return;drag=e.pointerId;stage.setPointerCapture(e.pointerId);move(e)});
+ stage.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button!==0)return;e.preventDefault();stage.focus({preventScroll:true});drag=e.pointerId;stage.setPointerCapture(e.pointerId);move(e)});
  stage.addEventListener('pointermove',e=>{if(e.pointerId===drag||(e.pointerType==='mouse'&&drag===null))move(e)});
  stage.addEventListener('lostpointercapture',()=>{drag=null});
  stage.addEventListener('keydown',e=>{const dir={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1],Home:[0,0]}[e.key];if(!dir)return;e.preventDefault();const clamp=v=>Math.max(0,Math.min(1,v));x=e.key==='Home'?.5:clamp(x+dir[0]*.08);y=e.key==='Home'?.5:clamp(y+dir[1]*.08);paint()});
