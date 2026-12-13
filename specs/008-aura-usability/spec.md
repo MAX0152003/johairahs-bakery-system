@@ -1,0 +1,2 @@
+# Usability fixes from the 19-screen review
+Baseline 8a124b9, V1006-based TUFT preview. Owner requested the audit's fixes after reviewing the findings. Priorities: text and action contrast in both themes; front-load mobile Scan and pricing work, keep receipt actions above the dock; correct sign-in, scroll and product image semantics; remove redundant actions without losing work routes. Keep TUFT motion in Catalog. No new transaction, inventory, photo, permission or offline state behavior.

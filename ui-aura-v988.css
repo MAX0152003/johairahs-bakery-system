@@ -561,3 +561,99 @@
 :root[data-j450-theme][data-j450-theme] body :is(.aura-detail989,.aura-tuft-dialog,.aura-post-dialog,.aura-gc-decision-dialog) :is(h2,.detail-dialog-header h3){
  font-family:Georgia,Cambria,serif;letter-spacing:-.024em;
 }
+
+/* Review fixes: the actual foreground/background pairs on tasks, KPIs, and primary controls. */
+:root[data-j450-theme]{
+ --aura-read-dark:#18382c;
+ --aura-read-muted-light:#475a4e;
+ --aura-primary-paper:#9ce5d3;
+ --aura-primary-ink:#14342a;
+ --aura-readable-muted-dark:#c5d3c9;
+}
+:root[data-j450-theme=light][data-j450-theme] body #app .aura-tuft-store.aura988 #mainContent .signature-command951 .ops-kpi[data-metric670=products] :is(.flow-metric-label710,strong){
+ color:var(--aura-read-dark)!important;-webkit-text-fill-color:var(--aura-read-dark)!important;
+}
+:root[data-j450-theme=light][data-j450-theme] body #app .aura-tuft-store.aura988 #mainContent .signature-intelligence951 .j458-ai-header :is(h2,#geminiConnectionState,.j553-ai-diagnostics>summary){
+ color:var(--aura-read-dark)!important;-webkit-text-fill-color:var(--aura-read-dark)!important;
+}
+:root[data-j450-theme=light][data-j450-theme] body #app .aura-tuft-store.aura988 #mainContent .signature-finance951 .owner-financial-cards .kpi>span,
+:root[data-j450-theme=light][data-j450-theme] body #app .aura-tuft-store.aura988 #mainContent .staff-estimate-empty{
+ color:var(--aura-read-muted-light)!important;-webkit-text-fill-color:var(--aura-read-muted-light)!important;
+}
+:root[data-j450-theme=light][data-j450-theme] body #app .aura-tuft-store.aura988 #mainContent .signature-report951 .op382-net :is(b,span){
+ color:var(--aura-read-dark)!important;-webkit-text-fill-color:var(--aura-read-dark)!important;
+}
+:root[data-j450-theme=dark][data-j450-theme] body #app .aura-tuft-store.aura988 #mainContent :is(
+ .staff-estimate-empty,.signature-people951 .eyebrow,.signature-journal951 #j363SaleCount,.pricing-mobile-bottom>span
+){
+ color:var(--aura-readable-muted-dark)!important;-webkit-text-fill-color:var(--aura-readable-muted-dark)!important;
+}
+:root[data-j450-theme=dark][data-j450-theme] body #app .aura-tuft-store.aura988 #mainContent :is(
+ #generateStaffCode,#refundCodeForm .btn[type=submit],#stockCountForm .btn[type=submit],.profile-form .btn[type=submit],
+ #smartOperationsHub [data-smart-filter][aria-pressed=true]
+):not(:disabled),
+:root[data-j450-theme=dark][data-j450-theme] body #app .signature-auth951.aura-auth999.aura-tuft-entry :is(#loginform,#signupStaffForm,#signupOwnerForm,#claimOwnerForm,#claimStaffForm) .auth-primary:not(:disabled){
+ background:var(--aura-primary-paper)!important;
+ color:var(--aura-primary-ink)!important;-webkit-text-fill-color:var(--aura-primary-ink)!important;
+}
+:root[data-j450-theme=dark][data-j450-theme] body #app .signature-auth951.aura-auth999.aura-tuft-entry :is(#loginform,#signupStaffForm,#signupOwnerForm,#claimOwnerForm,#claimStaffForm) .auth-primary span{
+ color:var(--aura-primary-ink)!important;-webkit-text-fill-color:var(--aura-primary-ink)!important;
+}
+/* Keep distinct direct routes. Compact dock already provides these two lookups. */
+@media(max-width:820px), (max-height:619px){
+ :root[data-j450-theme][data-j450-theme] body #app .aura-tuft-store.aura988:has(>.bottom-nav .quick-nav-item[data-page=lookup]) #mainContent .signature-command951 .j311-launch-grid>button[data-page=lookup],
+ :root[data-j450-theme][data-j450-theme] body #app .aura-tuft-store.aura988:has(>.bottom-nav .quick-nav-item[data-page=gcash]) #mainContent .signature-command951 .j311-launch-grid>button[data-page=gcash]{display:none!important}
+}
+:root[data-j450-theme][data-j450-theme] body #app .aura-tuft-store.aura988 #mainContent .signature-review951 .aura-review-tools{
+ margin-block:8px 0;min-width:0;border-color:var(--tuft-edge)!important;
+}
+:root[data-j450-theme][data-j450-theme] body #app .aura-tuft-store.aura988 #mainContent .signature-review951 .aura-review-tools .smart-actions{
+ display:flex;gap:8px;flex-wrap:wrap;padding-block:6px 2px;
+}
+:root[data-j450-theme][data-j450-theme] body #app .aura-tuft-store.aura988 #mainContent .signature-review951 .aura-review-tools .smart-actions .btn{
+ min-height:44px;
+}
+
+/* Keyboard focus for the independently scrollable pricing and catalog-count regions. */
+#app [data-keyboard-scroll]:focus-visible{outline:2px solid currentColor;outline-offset:-3px}
+/* Receipt verification on phones: compact the cosmetic terminal, not the payment evidence. */
+@media(max-width:600px){
+ :root[data-j450-theme][data-j450-theme] body #app .aura-tuft-store.aura988 #mainContent #gcashModule .j311-gc-capture{
+  min-height:0!important;gap:8px!important;padding:11px!important;
+ }
+ :root[data-j450-theme][data-j450-theme] body #app .aura-tuft-store.aura988 #mainContent #gcashModule .j311-gc-capture .payment-terminal870{
+  padding:0!important;background:transparent!important;box-shadow:none!important;border:0!important;
+ }
+ :root[data-j450-theme][data-j450-theme] body #app .aura-tuft-store.aura988 #mainContent #gcashModule .j311-gc-capture .station-display870{
+  padding:8px 10px!important;min-height:0!important;
+ }
+
+/* Keep the task first; make supporting register and ledger controls secondary. */
+:root[data-j450-theme][data-j450-theme] body #app .aura-tuft-store.aura988 #mainContent .signature-receiving951[data-atelier986=receipts]{
+ grid-template-areas:"steps" "work" "summary"!important;
+}
+:root[data-j450-theme] body #app .aura-tuft-store.aura988 .aura-receiving-summary{grid-area:summary}
+:root[data-j450-theme] body #app .aura-tuft-store.aura988 :is(.aura-price-evidence,.aura-price-history,.aura-receiving-summary)>summary{
+ cursor:pointer;padding-block:8px;font-size:.9rem;color:var(--tuft-pine);
+}
+:root[data-j450-theme] body #app .aura-tuft-store.aura988 .aura-price-history{margin-block-start:12px}
+:root[data-j450-theme] body #app .aura-tuft-store.aura988 .aura-register-tools{
+ display:flex;flex-wrap:wrap;align-items:start;gap:4px 12px;
+}
+:root[data-j450-theme] body #app .aura-tuft-store.aura988 .aura-register-tools :is(.saved-scans-button,summary){
+ min-height:44px;display:inline-flex;align-items:center;gap:5px;
+}
+:root[data-j450-theme] body #app .aura-tuft-store.aura988 .aura-register-tools summary::after{content:"▾"}
+@media(max-width:600px){
+ :root[data-j450-theme][data-j450-theme] body #app .aura-tuft-store.aura988 .signature-receiving951 form#addReceipt .formgrid{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;
+ }
+ :root[data-j450-theme][data-j450-theme] body #app .aura-tuft-store.aura988 .signature-receiving951 form#addReceipt .formgrid>.field:nth-child(n+3){grid-column:1/-1}
+ :root[data-j450-theme] body #app .aura-tuft-store.aura988 .aura-receiving-save{min-height:44px;scroll-margin-block-end:calc(76px + env(safe-area-inset-bottom,0px))}
+}
+:root[data-j450-theme][data-j450-theme] body #app .aura-tuft-store.aura988 .signature-register951 .cashier-input906{
+ grid-template-columns:minmax(0,1fr)!important;
+}
+:root[data-j450-theme][data-j450-theme] body #app .aura-tuft-store.aura988 .signature-register951 .cashier-input906>.cashier-console870{
+ grid-column:1/-1;grid-row:auto;
+}

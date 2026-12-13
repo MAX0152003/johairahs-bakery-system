@@ -1,0 +1,2 @@
+# Plan
+Resolve contrast on the actual failing text/surface pairs, not on a simulated design palette. Retain existing semantic states. Work on focused changes to the common CSS, native auth/scroll semantics and mobile layout together, without a backend migration. Test with real application markup in a disposable loopback Owner and Staff fixture and the existing full browser build, with exact-cache assertions. Publish one bounded Vercel review deployment, verify its exact commit and dynamic shell files; verify release separately.

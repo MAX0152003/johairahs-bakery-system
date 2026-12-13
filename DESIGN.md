@@ -150,3 +150,6 @@ Keep the HTML app-build, app-release-channel, root asset query versions, service
 
 ### TUFT-inspired workspaces
 The showroom's bakery-paper material and editorial heading extend to the existing sidebar, dock, sign-in and all authorized screens. Use the runtime --tuft-linen, --tuft-surface, --tuft-edge, --tuft-type, --tuft-pine and --tuft-on tokens for neutral surfaces only. Use the curved interactive rack only for browsing and close inspection. Use short, flat, obvious interaction paths at the cashier and verification counter; use a paper-rim workbench for receiving and quiet ruled data surfaces for operational views. Do not copy the showroom lens or add decorative motion to consequential forms, statuses or record actions.
+
+### Audit acceptance: legible and reachable
+Pair complete foreground/background tokens on default, hover and focus states. Audit rendered ordinary text at 4.5:1, especially totals and primary button labels in both themes. At phone widths scan/search and one direct cashier path come before optional held baskets; fixed navigation must not obstruct receipt actions or focused controls. Keep intentional local scroll areas keyboard-operable. Remove duplicate compact-screen shortcuts only if the same roles still have a direct dock and sidebar route.

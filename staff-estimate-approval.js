@@ -477,7 +477,7 @@
    if(document.querySelector('#staffEstimateItems'))void loadQueue();
   },650);
  });
- const mountTarget='#productform, [data-staff-estimate-mount]';
+ const mountTarget='[data-staff-estimate-mount]';
  async function mount(){
   const anchor=document.querySelector(mountTarget),parent=anchor?.parentElement;
   if(!anchor||!parent||document.querySelector('#staffEstimateQueue'))return;

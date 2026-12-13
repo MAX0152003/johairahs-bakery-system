@@ -27,3 +27,5 @@ Use this as durable context. Entries below summarize established project convers
 | F019 | Production still V1000; photo cutouts, labels and backgrounds worsening | Quarantine unattended derivatives, retain locks and compare original against actual display; verify release target | Candidate |
 
 | F020 | Apply the TUFT reference beyond Catalog wherever it fits | Extend common brand surfaces to all roles and routes; reserve ring and lens for merchandising | Review preview in progress |
+
+| F021 | Fix and refine findings from the 19-screen audit | Prioritize contrast, mobile next actions, accessible navigation, and fewer duplicates without changing store records | Review candidate |
