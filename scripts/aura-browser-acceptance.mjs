@@ -37,6 +37,8 @@ export async function runBrowserAcceptance({deps,api,anon,owner,staff,product,ta
       let stage = 'boot', writes = false;
       page.on('pageerror',e=>errors.push(e.message));
       await context.routeWebSocket('**/*', socket=>socket.close());
+      // This is a headless manual-entry test, not a physical camera test.
+      await context.addInitScript(()=>Object.defineProperty(navigator,'mediaDevices',{value:{getUserMedia:async()=>{throw new DOMException('No QA hardware','NotAllowedError');}}}));
       await context.route('**/*', async route=>{
         const req = route.request();
         const url = new URL(req.url());
@@ -95,7 +97,9 @@ export async function runBrowserAcceptance({deps,api,anon,owner,staff,product,ta
         const form = page.locator('#loginform');
         await form.locator('[name=email]').fill(account.email);
         await form.locator('[name=password]').fill(account.password);
+        const loaded = page.waitForResponse(r=>r.url().startsWith(appOrigin+'/rest/v1/sale_refund_items?') && r.status()===200);
         await form.locator('button[type=submit]').click();
+        await loaded;
         await page.locator('.j361-shell').waitFor({state:'visible',timeout:25000});
         assert.equal(await page.locator('.j361-shell').getAttribute('data-workspace'),role==='owner'?'admin':'staff');
         assert.ok(calls.some(c=>c.route==='/auth/v1/token'&&c.method==='POST'&&c.status===200),'Missing successful password grant');
@@ -118,10 +122,13 @@ export async function runBrowserAcceptance({deps,api,anon,owner,staff,product,ta
           await page.locator('.bottom-nav button[data-page=checkout]').click();
           await page.locator('#cameraScan').click();
           const camera = page.getByRole('dialog',{name:'Scan product'});
+          await camera.getByText('Camera unavailable. Upload a photo or enter the barcode.').waitFor();
           const manual = camera.getByRole('textbox',{name:'Manual barcode'});
           await manual.fill('012345678905');
           await manual.press('Enter');
-          await page.waitForFunction(()=>document.getElementById('nativeCartCount623')?.textContent.includes('1 pcs'));
+          const outcome = await camera.locator('#cameraStatus').textContent();
+          assert.match(outcome,/Product added/, 'Manual scan outcome: '+outcome+'; cart: '+await page.locator('#nativeCartCount623').textContent());
+          assert.equal(await page.locator('#nativeCartCount623').textContent(),'1 pcs');
           await manual.press('Escape');
           await camera.waitFor({state:'detached'});
           await page.locator('#cartDock860').click();
