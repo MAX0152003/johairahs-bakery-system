@@ -702,3 +702,9 @@ bakery-rail1015[data-app-rail1015][data-rail-ready=true] {display:block;margin-b
 :root[data-j450-theme][data-j450-theme] body #app .interiors1014[data-rails-workspace1015] #mainContent #gcashModule .validation-counter860 h2 {
   color:#eff8f2!important;
 }
+
+/* GCash result: keep decision text legible without changing claim behavior. */
+:root[data-j450-theme=dark] #gcResultDialog.j331-result #gcResultTitle{color:var(--j454-ink,#edf4ee)!important}
+:root[data-j450-theme=dark] #gcResultDialog.j331-result #gcDialogContent>.gc-popup-note{color:#ccd8cf!important}
+/* The receipt evidence sheet is dark in either theme. */
+#gcResultDialog.j331-result .j331-receipt-sheet .aura-evidence-row small{color:#ccd8cf!important}
