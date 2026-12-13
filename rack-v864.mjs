@@ -14,6 +14,14 @@ export function resizeBasket874(selected,capacity){return selected.slice(0,baske
 export function categoryIndices867(rows,category){return rows.flatMap((r,i)=>r.category===category?[i]:[])}
 export function catalogView867(view){return ['shop','rack','lineup','bundle'].includes(view)?view:'shop'}
 export function bundleMatches869(rows,query){const words=String(query||'').toLowerCase().trim().split(/\s+/).filter(Boolean);return rows.flatMap((r,i)=>words.every(w=>[r.name,r.category,r.size].join(' ').toLowerCase().includes(w))?[i]:[])}
+// Keep independently useful pack information, but do not print the same quantity twice.
+export function rackCaptionSize1014(name,size){
+ const unitTokens=value=>[...String(value??'').toLowerCase().matchAll(/(?:^|[^a-z0-9.,])(\d+(?:[.,]\d+)?)\s*(kg|ml|g|l|pcs?|pieces?)(?![a-z])/g)]
+  .map(([,value,unit])=>String(Number(value.replace(',','.')))+':'+(unit.startsWith('p')?'pcs':unit));
+ const text=String(size??'').trim(), quantities=unitTokens(text), inName=unitTokens(name);
+ if(!/^\d+(?:[.,]\d+)?\s*(?:kg|ml|g|l|pcs?|pieces?)$/i.test(text)||quantities.length!==1)return text;
+ return inName.includes(quantities[0])?'':text;
+}
 export function bindRack864(root,{photo=()=>'',open=()=>{},add=()=>{},money=n=>String(n),motion=()=>false,onPhotos=()=>{},draft880=null}={}){
  if(!root)return;
  for(const rack of root.querySelectorAll('[data-rack864]')){
@@ -33,7 +41,7 @@ export function bindRack864(root,{photo=()=>'',open=()=>{},add=()=>{},money=n=>S
   function changedPhotos(){scheduleContacts();if(photoFrame)return;photoFrame=win.requestAnimationFrame(()=>{photoFrame=0;if(rack.isConnected)onPhotos()})}
   function draw(animate=false){
    const p=rows[focus],group=indices(),position=Math.max(0,group.indexOf(focus));if(view==='shop'){category=p.category;put('.rack-head864 h2',category);const heading=q('.rack-head864 h2');if(heading)heading.title=category;}rack.dataset.tone=p.tone||'forest';if(range){range.value=String(focus);range.setAttribute('aria-valuetext',format(focus+1)+' of '+rows.length+', '+p.name);}
-   put('[data-rack-index864]',format(position+1)+' / '+format(group.length));put('[data-rack-category864]',p.category);put('[data-rack-word864]',view==='lineup'?p.name:p.category);put('[data-rack-name864]',p.name);const title=q('[data-rack-name864]');if(title)title.title=p.name;put('[data-rack-size864]',p.size);put('[data-rack-price864]',p.price);
+   put('[data-rack-index864]',format(position+1)+' / '+format(group.length));put('[data-rack-category864]',p.category);put('[data-rack-word864]',view==='lineup'?p.name:p.category);put('[data-rack-name864]',p.name);const title=q('[data-rack-name864]');if(title)title.title=p.name;const size=q('[data-rack-size864]');if(size){const text=mode==='staff'?rackCaptionSize1014(p.name,p.size):p.size;size.textContent=text??'';size.hidden=mode==='staff'&&!text;}put('[data-rack-price864]',p.price);
    const existing=new Map([...rail.children].map(b=>[Number(b.dataset.rackItem864),b])),keep=new Set();let newPhoto=false;
    for(const {index:localIndex,offset} of rackWindow864(group.length,position)){const index=group[localIndex];
     const r=rows[index];let b=existing.get(index);

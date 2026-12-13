@@ -17,6 +17,8 @@ const assets=[
   "ai-workforce-ui.js",
   "app.js",
   "catalog-locked-photo-v1007.mjs",
+  "catalog-locked-photo-v1014-b5376cc1-4d9a-4f0f-9eea-f85a831dd7bd.svg",
+  "catalog-locked-photo-v1014-d229bdc8-cb61-43c9-8827-f297c5b2ac96.svg",
   "catalog-locked-photo-v1007-a527f2fb-7518-4a91-b3ca-2fdf1120c134.svg",
   "catalog-locked-photo-v1007-a6bcf91a-8980-4ef4-b3a1-02cd5d019dac.svg",
   "aura-evolution-previews.mjs",

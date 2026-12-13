@@ -8,12 +8,16 @@ const read=(path)=>fs.readFile(new URL('../'+path, import.meta.url),'utf8');
 const source=await read('catalog-locked-photo-v1007.mjs');
 const manifest=JSON.parse(source.match(/Object\.freeze\((\{[\s\S]*?\})\);/)[1]);
 const fixtures=Object.entries(manifest);
-assert.equal(fixtures.length,2);
+assert.equal(fixtures.length,4);
 
 for(const [id,entry] of fixtures) {
  const snapshot={...entry,id,active:true,merged_into:null,image_url_locked:true};
- test('display mask only for exact locked '+entry.name,()=>{
+ test('display mask only for exact locked '+entry.name,async()=>{
   assert.equal(lockedPhotoDisplayPath(snapshot,entry.image_url),entry.asset);
+  const sw=await read("sw.js");
+  const build=await read("scripts/build-public-v454.cjs");
+  assert.ok(sw.includes(JSON.stringify(entry.asset)));
+  assert.ok(build.includes(JSON.stringify(entry.asset.slice(1))));
   for(const key of ['name','brand','pack_size','barcode','image_url','photo_revision','id']) {
    assert.equal(lockedPhotoDisplayPath({...snapshot,[key]:'changed'},entry.image_url),'',key);
   }
@@ -28,7 +32,8 @@ for(const [id,entry] of fixtures) {
   const embedded=Buffer.from(svg.match(/href="data:image\/jpeg;base64,([A-Za-z0-9+/=]+)"/)[1],'base64');
   assert.equal(createHash('sha256').update(embedded).digest('hex'),entry.sourceSHA256);
   assert.match(svg,/<clipPath id="package"><path d="M [\d .A-Z]+"\/><\/clipPath>/);
-  assert.match(svg,/<image width="447" height="447" clip-path="url\(#package\)"/);
+  const embeddedSize=entry.pack_size==="1.8 liters" ? 800 : 447;
+  assert.ok(svg.includes(`<image width="${embeddedSize}" height="${embeddedSize}" clip-path="url(#package)"`));
  });
 }
 test('strict catalog checks dangerous-source hold and preserves original on asset error',async()=>{
