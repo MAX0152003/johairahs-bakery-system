@@ -264,3 +264,5 @@
 /* GCash result: keep decision text legible without changing claim behavior. */
 :root[data-j450-theme=dark] #gcResultDialog.j331-result #gcResultTitle{color:var(--j454-ink,#edf4ee)!important}
 :root[data-j450-theme=dark] #gcResultDialog.j331-result #gcDialogContent>.gc-popup-note{color:#ccd8cf!important}
+/* The receipt evidence sheet is dark in either theme. */
+#gcResultDialog.j331-result .j331-receipt-sheet .aura-evidence-row small{color:#ccd8cf!important}

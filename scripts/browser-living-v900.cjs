@@ -80,13 +80,12 @@ for(const theme of ['light','dark']){
  await page.evaluate(theme=>{
   document.documentElement.dataset.j450Theme=theme;
   const host=document.querySelector('#app');
-  host.innerHTML='<dialog id="gcResultDialog" class="gc-result-dialog j331-result" data-tone="red"><div id="gcDialogContent"><h2 id="gcResultTitle">Already claimed</h2><p class="gc-popup-note">Do not claim this reference again.</p></div></dialog>';
+  host.innerHTML='<dialog id="gcResultDialog" class="gc-result-dialog j331-result" data-tone="red"><div id="gcDialogContent"><h2 id="gcResultTitle">Already claimed</h2><p class="gc-popup-note">Do not claim this reference again.</p><section class="j331-receipt-sheet"><details class="aura-payment-evidence" open><summary>Evidence</summary><div class="aura-evidence-row"><strong>Previously claimed reference</strong><small>Do not release funds again.</small></div></details></section></div></dialog>';
   host.querySelector('dialog').showModal();
  },theme);
  const contrast=await page.locator('#gcResultDialog').evaluate(dialog=>{
   const lum=rgb=>rgb.match(/[0-9.]+/g).slice(0,3).map(n=>Number(n)/255).map(v=>v<=0.04045?v/12.92:((v+0.055)/1.055)**2.4).reduce((sum,x,i)=>sum+x*[0.2126,0.7152,0.0722][i],0);
-  const back=lum(getComputedStyle(dialog).backgroundColor);
-  const ratios=['#gcResultTitle','.gc-popup-note'].map(sel=>{const fore=lum(getComputedStyle(dialog.querySelector(sel)).color);return (Math.max(fore,back)+0.05)/(Math.min(fore,back)+0.05)});
+  const ratios=[['#gcResultTitle',dialog],['.gc-popup-note',dialog],['.aura-evidence-row small',dialog.querySelector('.j331-receipt-sheet')]].map(([sel,surface])=>{const back=lum(getComputedStyle(surface).backgroundColor),fore=lum(getComputedStyle(dialog.querySelector(sel)).color);return (Math.max(fore,back)+0.05)/(Math.min(fore,back)+0.05)});
   dialog.close();
   return ratios;
  });
