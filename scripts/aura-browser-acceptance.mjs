@@ -17,15 +17,18 @@ export async function runBrowserAcceptance({deps,api,anon,owner,staff,product,ta
   const require = createRequire(resolve(deps,'package.json'));
   const playwright = require('playwright-core');
   const bundled = require('@sparticuz/chromium');
-  const browser = await playwright.chromium.launch({
+  const launch = () => playwright.chromium.launch({
     executablePath:await bundled.executablePath(),
     args:[...bundled.args,'--no-proxy-server','--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND'],
     headless:true
   });
   const sdks = new Map([['https://esm.sh/@supabase/supabase-js@2.90.1',readFileSync(resolve(deps,'sdk290.mjs'))],
     ['https://esm.sh/@supabase/supabase-js@2.95.0',readFileSync(resolve(deps,'sdk295.mjs'))]]);
-  try {
-    for (const [role,account] of [['owner',owner],['staff',staff]]) {
+  // The pinned headless shell uses single-process mode; its last context must
+  // not be torn down and recreated in the same process across roles.
+  for (const [role,account] of [['owner',owner],['staff',staff]]) {
+    const browser = await launch();
+    try {
       const context = await browser.newContext({viewport:role==='owner'?{width:1366,height:860}:{width:390,height:844},
         serviceWorkers:'block',reducedMotion:'reduce'});
       const page = await context.newPage();
@@ -145,7 +148,7 @@ export async function runBrowserAcceptance({deps,api,anon,owner,staff,product,ta
         assert.deepEqual(errors,[]);
       } catch(error) {
         throw Error(role+' browser acceptance failed at '+stage+'; missing optional endpoints: '+[...new Set(missing)].join(', ')+'; guarded browser errors: '+errors.join(' | '),{cause:error});
-      } finally {await context.close();}
-    }
-  } finally {await browser.close();}
+      }
+    } finally {await browser.close();}
+  }
 }
