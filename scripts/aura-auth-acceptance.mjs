@@ -96,7 +96,7 @@ const product = randomUUID(), supplier = randomUUID(), purchase = randomUUID(), 
 const ref = '990000000001', unknown = '990000000002', now = new Date().toISOString();
 sql([
   "insert into profiles(user_id,role) values ('" + owner.id + "','owner'),('" + staff.id + "','staff');",
-  "insert into products(id,sku,name,barcode,selling_price) values ('" + product + "','AURA-QA','012345678905','Fixture bread',19.50);",
+  "insert into products(id,sku,name,barcode,selling_price) values ('" + product + "','AURA-QA','Fixture bread','012345678905',19.50);",
   "insert into suppliers(id,name) values ('" + supplier + "','Fixture supplier');",
   "insert into purchases(id,supplier_id,created_by) values ('" + purchase + "','" + supplier + "','" + owner.id + "');",
   "insert into purchase_items(purchase_id,product_id,quantity,line_cost) values ('" + purchase + "','" + product + "',6,60);",
@@ -108,7 +108,7 @@ const receive = account => rpc(account,'post_purchase',{p_purchase_id:purchase})
 assert.deepEqual(await table(staff,'profiles?select=user_id,role'), [{user_id:staff.id,role:'staff'}]);
 assert.deepEqual(await table(staff,'suppliers?select=id'), []);
 assert.deepEqual(await table(staff,'product_costs?select=product_id'), []);
-assert.deepEqual(await table(staff,'products?select=id'), [{id:product}]);
+assert.deepEqual(await table(staff,'products?select=id,sku,name,barcode,selling_price,active'), [{id:product,sku:'AURA-QA',name:'Fixture bread',barcode:'012345678905',selling_price:19.5,active:true}]);
 assert.deepEqual(await table(owner,'suppliers?select=id'), [{id:supplier}]);
 denied(await receive(staff), /Owner role required/);
 assert.equal(pass(await receive(owner),'receiving').status,'posted');
