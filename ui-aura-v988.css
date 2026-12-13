@@ -394,7 +394,7 @@
  border-radius:12px!important;background:#18382f!important;color:#f8fff9!important;
 }
 :root[data-j450-theme][data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988 .rack-stable984.aura-tuft .rebirth-stage950 .rack-actions864 [data-rack-open864] svg{display:none!important}
-:root[data-j450-theme][data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988 .rack-stable984.aura-tuft .rebirth-stage950 .rack-actions864 [data-rack-open864] span{color:inherit!important}
+:root[data-j450-theme][data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988 .rack-stable984.aura-tuft .rebirth-stage950 .rack-actions864 [data-rack-open864] span{position:static;width:auto;height:auto;clip-path:none;overflow:visible;color:inherit!important;-webkit-text-fill-color:currentColor}
 :root[data-j450-theme][data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988 .rack-stable984.aura-tuft .rebirth-stage950 .rack-caption864 .aura-rack-price-row{overflow:hidden}
 .aura-tuft-lens-stage{user-select:none}
 :root[data-j450-theme=dark] #app .aura988 .aura-tuft .aura-tuft-word{color:#fff5e5;opacity:.15}

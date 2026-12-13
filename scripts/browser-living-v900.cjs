@@ -193,6 +193,8 @@ assert.equal(await page.locator('.aura-rack-price-row [data-rack-stock864]').tex
 assert.equal(await page.locator('.aura-rack-price-row').evaluate(el=>el.scrollWidth<=el.clientWidth+2),true);
 assert.equal(await page.locator('[data-rack-open864] span').isVisible(),true);
 assert.equal(await page.locator('[data-rack-open864]').evaluate(e=>getComputedStyle(e).color),'rgb(248, 255, 249)');
+assert.equal(await page.locator('[data-rack-open864] span').evaluate(e=>getComputedStyle(e).clipPath),'none');
+assert.ok((await page.locator('[data-rack-open864] span').boundingBox()).width>15);
 
 const originCheck=await page.evaluate(()=>{const open=document.querySelector('[data-rack-open864]');return [window.auraFlightQA.origin(open,'a')?.dataset.productId,window.auraFlightQA.origin(open,'b')===null]});assert.deepEqual(originCheck,['a',true]);
 await page.locator('[data-rack-range864]').fill('2');const secondAuraRack=await page.locator('.rebirth-stage950').boundingBox();assert.ok(Math.abs(firstAuraRack.height-secondAuraRack.height)<1&&Math.abs(firstAuraRack.width-secondAuraRack.width)<1,'AURA gallery geometry');
