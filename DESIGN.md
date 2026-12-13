@@ -124,6 +124,9 @@ Show what to do next above the receipt detail. Duplicates and conflicting eviden
 ### Catalog aisle focus
 The existing aisle selector, feature-stage light and product caption reflect the same focused merchandise on touch and keyboard. Each aisle uses the established category color family; Baby Care uses lilac rather than generic green. Preserve fixed stage dimensions and one existing Details action. Keep price and numeric stock in the same reserved row; unknown stock stays hidden.
 
+### TUFT-inspired showroom
+Use a shallow merchandise orbit on the featured catalog stage: enlarged center product and quieter neighbors, a subtle Johairah’s wordmark, and bounded category light. This is a local styling treatment, not a new page or motion requirement. The optional product lens enlarges the displayed approved photo without editing it, offers touch and keyboard navigation, and returns focus on dismissal. Retain direct Details, category access, fixed stage height and the checkout layout.
+
 ### Offline lookups
 Keep the current query when the network drops and show only the device’s saved evidence for that search. Distinguish saved public prices from fresh references, and show a clear no-saved-result state. The readiness summary counts the photo currently selected for each active catalog product, not an unrelated previous URL.
 

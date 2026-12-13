@@ -218,6 +218,29 @@ assert.ok(await page.locator('.rebirth-stage950').evaluate(e=>getComputedStyle(e
 assert.ok(source.includes('aura-lookup-hint990')&&source.includes('Build a bundle')&&source.includes('mobilePhotoFlight871(origin989||opener'));
 console.log('V989–V990 actual gallery dimensions, source-identity flight guard, reduced-motion and scan/basket integration passed');
 
+const lens=page.getByRole('button',{name:'Magnify product photo'});
+assert.equal(await page.locator('.aura-tuft-word').isVisible(),true);
+for(const [width,height,theme] of [[320,568,'light'],[820,1180,'dark'],[956,440,'light'],[1280,800,'dark']]){
+ await page.setViewportSize({width,height});await page.evaluate(t=>document.documentElement.dataset.j450Theme=t,theme);
+ await page.waitForFunction(()=>!document.querySelector('[data-rack-lens]')?.disabled);
+ const exact=await page.locator('[data-focus864=true] .rack-photo864 img').evaluate(e=>e.currentSrc);
+ await lens.click();const dlg=page.getByRole('dialog',{name:'Coffee photo lens'});
+ assert.equal(await dlg.isVisible(),true);
+ assert.equal(await dlg.getByRole('img',{name:'Coffee',exact:true}).evaluate(e=>e.currentSrc),exact);
+ assert.equal(await dlg.locator('.aura-tuft-glass img').evaluate(e=>e.currentSrc),exact);
+ const bounds=await dlg.boundingBox();assert.ok(bounds.width<=width&&bounds.height<=height,'Lens must fit viewport');
+ const target=dlg.getByRole('group',{name:/Product photo/}),circle=dlg.locator('.aura-tuft-glass');
+ const initial=await circle.evaluate(e=>parseFloat(e.style.left));
+ await target.press('ArrowRight');assert.ok(await circle.evaluate(e=>parseFloat(e.style.left))>initial);
+ await dlg.getByRole('slider',{name:/Zoom/}).fill('3');assert.equal(await dlg.getByRole('slider',{name:/Zoom/}).getAttribute('aria-valuetext'),'3 times');
+ await target.press('Escape');await dlg.waitFor({state:'detached'});
+ assert.equal(await lens.evaluate(e=>document.activeElement===e),true);
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
+}
+await page.setViewportSize({width:390,height:844});await page.evaluate(()=>document.documentElement.dataset.j450Theme='light');
+console.log('AURA showroom lens: original approved image, keyboard movement, zoom, close and phone/tablet/desktop fit passed');
+
+
 for(const theme of ['light','dark'])for(const width of [390,1280]){
  await page.setViewportSize({width,height:844});await page.evaluate(t=>document.documentElement.dataset.j450Theme=t,theme);
  await page.evaluate(cartFixture,{src:checkoutSource,browse:browseSource,lines:24});await page.evaluate(()=>document.querySelector('#app>.shell').classList.add('signature951','luxe980','aura988'));

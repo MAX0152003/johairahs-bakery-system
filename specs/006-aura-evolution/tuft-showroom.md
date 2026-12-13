@@ -1,0 +1,8 @@
+# TUFT-inspired bakery showroom pilot
+Reference: [the reel](https://www.facebook.com/reel/1584470090364115) and [SmartDuke’s TUFT design](https://smartduke.studio/templates/tuft-shopify). The reel shows a warm editorial stage, pieces moving through a shallow 3D ring, tap-to-inspect, a fabric lens, and the same visual character on mobile and checkout. Use the interaction ideas, not the brand, source, models, photos, or paid Shopify theme.
+
+First implementation: the actual catalog rack becomes a curved, touch-driven display of existing approved items with an oversized quiet bakery wordmark, center depth, and short product caption. Keep fixed geometry and the existing aisle lighting, price, stock, details and shelf reachability. The lens opens only for a focused available product photograph; magnifies that exact photo, no image rewriting or invented package details. Provide keyboard and touch panning, a zoom control and native modal dismissal. Checkout, roles, inventory and locks do not change. Adapt the wider workflow only after this distinct showroom treatment is visible in preview.
+
+Verify real app renderer in phone/tablet/desktop sizes and both themes, portrait and landscape, keyboard/close restoration, reduced motion, exact approved photo, in-place browsing, no overflow, and the complete existing regression. No production promotion in this pilot.
+
+Result: full `npm run build` passed. Chromium verified the exact same source in the featured product and both lens layers, key panning, zoom, Escape and focus return, fixed stage and catalog behavior, plus phone/tablet/landscape/desktop fit in both themes across the fixture checks. Physical touch hardware and wider module redesign are not included.
