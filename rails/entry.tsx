@@ -63,7 +63,7 @@ function RailView({ host, data }: { host: HTMLElement; data: RailProps }) {
   },[host]);
   return <div className={`rail-theme${theme === "dark" ? " dark" : ""}`}>
     {data.kind === "catalog"
-      ? <ClothingRailHero items={data.items} heading={data.heading} caption={data.caption} hanger="none" autoplay={false}
+      ? <ClothingRailHero items={data.items} heading={data.heading} caption={data.caption} hanger="none" presentation="floating" autoplay={false}
             labels={{ front:"Front", back:"Back", close:"Close", show:"Show product" }} />
       : <TeamLanyardRail items={data.items} heading={data.heading} caption={data.caption} autoplay={false}
             labels={{ flip:"Turn the badge",back:"Turn it back",show:"Show team member" }} />}

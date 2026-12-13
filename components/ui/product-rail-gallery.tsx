@@ -26,6 +26,7 @@ export interface ClothingRailHeroProps extends React.ComponentProps<"section"> {
   autoplay?: boolean;
   interval?: number;
   hanger?: "wood" | "matte" | "none";
+  presentation?: "rail" | "floating";
   labels?: ClothingRailHeroLabels;
   onOpenChange?: (index: number | null) => void;
 }
@@ -84,9 +85,11 @@ function visibleMode(width: number, count: number) {
 }
 
 export function ClothingRailHero({
-  items, eyebrow, heading, caption, action, autoplay = false, interval = 2600, hanger = "wood",
+  items, eyebrow, heading, caption, action, autoplay = false, interval = 2600, hanger = "wood", presentation = "rail",
   labels = DEFAULT_LABELS, onOpenChange, className = "", ...rest
 }: ClothingRailHeroProps) {
+  const floating = presentation === "floating";
+  const displayHanger = floating ? "none" : hanger;
   const id = React.useId();
   const stage = React.useRef<HTMLDivElement>(null);
   const nodes = React.useRef<Array<HTMLButtonElement | null>>([]);
@@ -111,8 +114,8 @@ export function ClothingRailHero({
   const hero = items[activeIndex];
   const item = items.find((p) => p.id === opened);
   const hasBack = !!item && (!!item.backImage || !item.image && !!item.kind);
-  const metrics = React.useRef({ width, mobile, box, activeIndex, reduced, count });
-  metrics.current = { width, mobile, box, activeIndex, reduced, count };
+  const metrics = React.useRef({ width, mobile, box, activeIndex, reduced, count, floating });
+  metrics.current = { width, mobile, box, activeIndex, reduced, count, floating };
 
   React.useLayoutEffect(() => {
     const el = stage.current;
@@ -153,7 +156,7 @@ export function ClothingRailHero({
       const position = m.width / 2 + (i - (m.mobile ? focus : (m.count - 1) / 2)) * basePitch;
       const offset = g?.dragging ? g.offset * (m.mobile ? .68 : i === g.index ? .65 : .24 * Math.exp(-Math.abs(i - g.index) * .58)) : 0;
       const target = m.mobile ? position + offset : clamp(position + offset, m.box * .22, m.width - m.box * .22);
-      const turn = i === focus ? 0 : REST;
+      const turn = i === focus ? 0 : m.floating ? (i < focus ? -17 : 17) : REST;
       const b = layer[i] ??= { x: target, vx: 0, a: turn, va: 0, swing: 0, vs: 0 };
       if (m.reduced) { b.x = target; b.vx = 0; b.va = 0; b.swing = 0; b.vs = 0; b.a = turn; }
       else {
@@ -269,13 +272,13 @@ export function ClothingRailHero({
     }
   };
   return <section {...rest} data-slot="clothing-rail-hero" data-mode={mobile ? "carousel" : "rail"}
-    data-active={hero ? activeIndex : ""} aria-roledescription="product rail"
-    className={`relative isolate w-full overflow-hidden rounded-3xl bg-background text-foreground ${className}`} style={{ ...styles.room, ...rest.style }}>
+    data-active={hero ? activeIndex : ""} data-presentation={presentation} aria-roledescription={floating ? "product gallery" : "product rail"}
+    className={`relative isolate w-full overflow-hidden rounded-3xl bg-background text-foreground ${className}`} style={{ ...styles.room, ...(floating ? {border:0} : {}), ...rest.style }}>
     {(heading || eyebrow) && <header className="px-5 pb-3 pt-5 text-center sm:px-8 sm:pt-7">
       {eyebrow && <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">{eyebrow}</p>}
       {heading && <h2 className="m-0 text-balance text-2xl font-semibold tracking-tight sm:text-3xl">{heading}</h2>}
     </header>}
-    <div ref={stage} data-stage role="group" aria-label={heading ?? "Product rail"} className="relative w-full touch-pan-y select-none"
+    <div ref={stage} data-stage role="group" aria-label={heading ?? (floating ? "Featured products" : "Product rail")} className="relative w-full touch-pan-y select-none"
       style={{ height: count ? Math.round(box * 1.13 + 35) : "auto", overflow: "clip" }}
       onPointerDown={down} onPointerMove={move} onPointerUp={(e) => finish(e)} onPointerCancel={(e) => finish(e, true)}
       onLostPointerCapture={(e) => { if (e.target === e.currentTarget) finish(e, true); }}
@@ -284,7 +287,7 @@ export function ClothingRailHero({
         event.preventDefault();
         select(event.key === "Home" ? 0 : event.key === "End" ? count - 1 : activeIndex + (event.key === "ArrowRight" ? 1 : -1), true);
       }}>
-      {count > 0 && <div aria-hidden="true" data-rail className="pointer-events-none absolute inset-x-3 top-3 h-[7px] rounded-full" style={styles.rail}/>}
+      {count > 0 && !floating && <div aria-hidden="true" data-rail className="pointer-events-none absolute inset-x-3 top-3 h-[7px] rounded-full" style={styles.rail}/>}
       {items.map((entry, i) => {
         const initialX = mobile ? 50 : (i + .5) / count * 100;
         const front = i === activeIndex;
@@ -299,20 +302,25 @@ export function ClothingRailHero({
             if (event.detail !== 0 && mobile && i !== activeIndex) select(i);
             else show(i);
           }}>
-          <span className="pointer-events-none absolute inset-0 origin-top" style={{ transform: "rotate(var(--rail-sway,0deg))" }}>
-            {hanger === "none" && <span aria-hidden="true" className="absolute left-1/2 top-0 h-5 w-px -translate-x-1/2 bg-foreground/40" />}
-            <span data-rail-product className="absolute inset-x-0 bottom-2 top-3" style={{
+          <span className={`pointer-events-none absolute inset-0 ${floating ? "origin-center" : "origin-top"}`} style={{ transform: floating ? "none" : "rotate(var(--rail-sway,0deg))" }}>
+            {floating && <span aria-hidden="true" data-floating-shadow className="absolute bottom-[5%] left-[18%] right-[18%] h-[13%]"
+              style={{borderRadius:"50%",background:"radial-gradient(ellipse,#07161285,transparent 72%)",opacity:front ? .75 : .32}}/>}
+            {!floating && hanger === "none" && <span aria-hidden="true" className="absolute left-1/2 top-0 h-5 w-px -translate-x-1/2 bg-foreground/40" />}
+            <span data-rail-product data-floating-product={floating || undefined} className={`absolute inset-x-0 ${floating ? "inset-y-[14%] transition-[translate,scale,opacity] duration-[420ms] ease-out motion-reduce:transition-none" : "bottom-2 top-3"}`} style={{
               transform: "perspective(950px) rotateY(var(--rail-turn,0deg))",
+              translate: floating ? (front ? "0 -11px" : "0 6px") : undefined,
+              scale: floating ? (front ? "1.12" : ".81") : undefined,
+              opacity: floating ? (front ? 1 : .78) : undefined,
             }}>
-              <ProductArt item={entry} src={entry.image} hanger={hanger}/>
+              <ProductArt item={entry} src={entry.image} hanger={displayHanger}/>
             </span>
-            {front && entry.tag && <span aria-hidden="true" className="absolute right-[9%] top-4 grid justify-items-center text-[11px] font-semibold leading-none text-foreground tabular-nums" style={{ transform: "rotate(calc(-8deg - var(--rail-sway,0deg) / 2))" }}>
+            {!floating && front && entry.tag && <span aria-hidden="true" className="absolute right-[9%] top-4 grid justify-items-center text-[11px] font-semibold leading-none text-foreground tabular-nums" style={{ transform: "rotate(calc(-8deg - var(--rail-sway,0deg) / 2))" }}>
               <span className="h-3 w-px bg-muted-foreground/70" />
               <span className="whitespace-nowrap rounded-[3px] border border-border bg-card px-1.5 py-1 shadow-sm">{entry.tag}</span>
             </span>}
-            {entry.sideImage && <span aria-hidden="true" className="absolute inset-x-[19%] bottom-2 top-3"
+            {!floating && entry.sideImage && <span aria-hidden="true" className="absolute inset-x-[19%] bottom-2 top-3"
               style={{ opacity: "var(--rail-side,0)", transform: "perspective(950px) rotateY(-14deg)" }}>
-              <ProductArt item={entry} src={entry.sideImage} hanger={hanger}/>
+              <ProductArt item={entry} src={entry.sideImage} hanger={displayHanger}/>
             </span>}
           </span>
         </button>;
@@ -358,9 +366,9 @@ export function ClothingRailHero({
         <div className="grid items-center gap-5 sm:grid-cols-[1fr_1fr]">
           <div ref={lift} aria-hidden="true" className="relative mx-auto aspect-square w-full max-w-60">
             <div className="absolute inset-0 transition-transform duration-500 motion-reduce:transition-none [transform-style:preserve-3d]" style={{ transform: `perspective(1000px) rotateY(${isBack ? 180 : 0}deg)` }}>
-              <div className="absolute inset-0 [backface-visibility:hidden]"><ProductArt item={item} src={item.image} hanger={hanger}/></div>
+              <div className="absolute inset-0 [backface-visibility:hidden]"><ProductArt item={item} src={item.image} hanger={displayHanger}/></div>
               {hasBack && <div className="absolute inset-0 [backface-visibility:hidden]" style={{ transform: "rotateY(180deg)" }}>
-                <ProductArt item={item} src={item.backImage} hanger={hanger} back/>
+                <ProductArt item={item} src={item.backImage} hanger={displayHanger} back/>
               </div>}
             </div>
           </div>

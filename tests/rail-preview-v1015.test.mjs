@@ -30,3 +30,15 @@ test('private badge data stays inside existing role protection, and sample scree
  assert.doesNotMatch(team,/qrPath|barcode\(/);
  assert.match(catalog,/showModal\(\)/);
 });
+
+test('Catalog opts into floating presentation while lanyards remain their own component',async()=>{
+ const [host,gallery,style]=await Promise.all(['rails/entry.tsx','components/ui/product-rail-gallery.tsx','ui-aura-v988.css'].map(src));
+ assert.match(host,/hanger="none" presentation="floating"/);
+ assert.match(host,/<TeamLanyardRail /);
+ assert.match(gallery,/floating \? "none" : hanger/);
+ assert.match(gallery,/count > 0 && !floating && <div aria-hidden="true" data-rail/);
+ assert.match(gallery,/!floating && hanger === "none"/);
+ assert.match(gallery,/data-floating-shadow/);
+ assert.match(gallery,/motion-reduce:transition-none/);
+ assert.match(style,/role-pill:not\(\.offline-pill\)/);
+});

@@ -1,7 +1,7 @@
 import { mountRail, type RailProps } from "./entry";
 
 const samples: Record<"catalog"|"team"|"profile"|"cashier",RailProps> = {
-  catalog: { kind:"catalog", heading:"A closer look", caption:"Swipe the rail or choose a product to inspect it.", items:[
+  catalog: { kind:"catalog", heading:"A closer look", caption:"Swipe or select a product to inspect it.", items:[
     {id:"nutella",name:"Nutella Chocolate",image:"/catalog-locked-photo-v1007-a6bcf91a-8980-4ef4-b3a1-02cd5d019dac.svg",tag:"200 g",details:["200 g"]},
     {id:"mayo-small",name:"Roger’s Tru-Mayo · 1.8 L",image:"/catalog-locked-photo-v1014-b5376cc1-4d9a-4f0f-9eea-f85a831dd7bd.svg",tag:"1.8 L",details:["1.8 L"]},
     {id:"water",name:"Nature’s Spring Distilled Water",image:"/catalog-locked-photo-v1007-a527f2fb-7518-4a91-b3ca-2fdf1120c134.svg",tag:"10 L",details:["10 L"]},
