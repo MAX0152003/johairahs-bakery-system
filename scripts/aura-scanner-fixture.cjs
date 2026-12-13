@@ -14,8 +14,22 @@ async function runOfflineScannerFixture(browser,origin){
   await page.evaluate(()=>navigator.serviceWorker.register('/sw.js'));
   await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller),{},{timeout:45000});
   const cached=await page.evaluate(async()=>{
-   const cache=await caches.open('johairahs-shell-v1006-photo-integrity-gcash-verdict');
-   return Promise.all(['/scanner-camera-v260.mjs?v=100504','/zxing-browser-0.1.5.min.js','/app.js?v=100605','/retail-bundle-v410.css?v=100605'].map(async p=>Boolean(await cache.match(p))));
+   const worker=navigator.serviceWorker.controller;
+   const build=await new Promise((resolve,reject)=>{
+    const timer=setTimeout(()=>reject(Error('No release identifier from the active worker')),3000);
+    const channel=new MessageChannel();
+    channel.port1.onmessage=e=>{clearTimeout(timer);channel.port1.close();resolve(e.data?.build);};
+    worker.postMessage({type:'JHB_RELEASE_INFO'},[channel.port2]);
+   });
+   const names=(await caches.keys()).filter(name=>name.startsWith('johairahs-shell-v'+build+'-'));
+   if(names.length!==1)return [];
+   const cache=await caches.open(names[0]);
+   const shell=await (await cache.match('/index.html')).text();
+   const app=shell.match(/src="(\/app\.js\?v=\d+)"/)?.[1];
+   const css=shell.match(/href="(\/retail-bundle-v410\.css\?v=\d+)"/)?.[1];
+   const appText=app&&await (await cache.match(app))?.text();
+   const scanner=appText?.match(/from ['"]\.(\/scanner-camera-v260\.mjs\?v=\d+)['"]/)?.[1];
+   return Promise.all([scanner,'/zxing-browser-0.1.5.min.js',app,css].map(async p=>Boolean(p&&await cache.match(p))));
   });
   assert.deepEqual(cached,[true,true,true,true],'Cache exact styled shell and local scanner fallback during install');
   await context.setOffline(true);
