@@ -137,13 +137,14 @@ for(const [role,mode,allowed] of auraRoles){
      const ink=getComputedStyle(head).color,paper=getComputedStyle(mast).backgroundColor;
      const lum=color=>{const c=color.match(/[0-9]+/g).slice(0,3).map(n=>{const v=Number(n)/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});return c[0]*.2126+c[1]*.7152+c[2]*.0722;};
      const a=lum(ink),b=lum(paper),title=head.getBoundingClientRect(),action=mast.querySelector('.top-actions').getBoundingClientRect();
-     output.push({key,surface:shell.dataset.rebirthSurface950,contrast:(Math.max(a,b)+.05)/(Math.min(a,b)+.05),overflow:document.documentElement.scrollWidth-innerWidth,active:active?.dataset.page??(key==='profile'?key:''),titleFits:title.right<=action.left+1,controls:dock.querySelectorAll('button').length,hasLens:Boolean(shell.querySelector('.aura-tuft-lens-button'))});
+     const n=active?lum(getComputedStyle(active.querySelector('.nav-label')).color):0,nb=active?lum(getComputedStyle(active).backgroundColor):1;
+     output.push({key,surface:shell.dataset.rebirthSurface950,navContrast:(Math.max(n,nb)+.05)/(Math.min(n,nb)+.05),contrast:(Math.max(a,b)+.05)/(Math.min(a,b)+.05),overflow:document.documentElement.scrollWidth-innerWidth,active:active?.dataset.page??(key==='profile'?key:''),titleFits:title.right<=action.left+1,controls:dock.querySelectorAll('button').length,hasLens:Boolean(shell.querySelector('.aura-tuft-lens-button'))});
     }
     f.state.page=original;f.paint();return output;
    },allowed);
    for(const r of routeResults){
     assert.ok(r.surface,'Missing visual surface for '+r.key);
-    assert.ok(r.contrast>=4.5,'Heading contrast '+r.key+' '+theme);
+    assert.ok(r.contrast>=4.5,'Heading contrast '+r.key+' '+theme);assert.ok(r.navContrast>=4.5,'Active navigation contrast '+r.key+' '+theme);
     assert.ok(r.overflow<=2&&r.titleFits,'Title geometry '+r.key+' '+theme+' '+width);
     assert.equal(r.active,r.key);
     assert.equal(r.controls,5);

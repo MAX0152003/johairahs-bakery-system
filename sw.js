@@ -1,5 +1,5 @@
 const APP_BUILD='1006';
-const CACHE='johairahs-shell-v1006-photo-integrity-tuft-workspaces';
+const CACHE='johairahs-shell-v1006-photo-integrity-tuft-workspaces-2';
 const PRODUCT_CUTOUTS='johairahs-verified-product-cutouts-v575';
 const SCRIPTS='johairahs-scripts-v81';
 const PRODUCT_PHOTOS='johairahs-product-images-v81';
@@ -69,7 +69,7 @@ self.addEventListener('message',event=>{
 
 const STATIC=[
  '/motion-v1001.js','/aura-evolution-previews.mjs','/aura-evolution-previews.mjs?v=100600','/customer-display.html','/customer-display.mjs','/customer-display.css',
- '/native-experience-v610.mjs?v=100600','/app.js?v=100602','/app.js?v=100600','/retail-bundle-v410.css?v=100602','/retail-bundle-v410.css?v=100600','/rack-v864.mjs?v=100601','/stations-v870.mjs?v=100600','/premium-workspace-v450.mjs?v=100600','/ui-motion-v310.mjs?v=100600','/ui-showroom-v911.css?v=100600','/ui-rebirth-v950.css?v=100600','/ui-aura-v988.css?v=100600','/product-studio-v363.mjs?v=100600',
+ '/native-experience-v610.mjs?v=100600','/app.js?v=100603','/app.js?v=100600','/retail-bundle-v410.css?v=100603','/retail-bundle-v410.css?v=100600','/rack-v864.mjs?v=100601','/stations-v870.mjs?v=100600','/premium-workspace-v450.mjs?v=100600','/ui-motion-v310.mjs?v=100600','/ui-showroom-v911.css?v=100600','/ui-rebirth-v950.css?v=100600','/ui-aura-v988.css?v=100600','/product-studio-v363.mjs?v=100600',
  '/motion-v1001.js','/aura-evolution-previews.mjs','/aura-evolution-previews.mjs?v=100500','/customer-display.html','/customer-display.mjs','/customer-display.css',
  '/native-experience-v610.mjs?v=100500','/app.js?v=100500','/retail-bundle-v410.css?v=100500','/rack-v864.mjs?v=100500','/rack-v864.mjs?v=100503','/stations-v870.mjs?v=100500','/premium-workspace-v450.mjs?v=100500','/ui-motion-v310.mjs?v=100500','/ui-showroom-v911.css?v=100500','/ui-rebirth-v950.css?v=100500','/ui-aura-v988.css?v=100500','/product-studio-v363.mjs?v=100500',
  '/app.js?v=91100','/retail-bundle-v410.css?v=91100','/rack-v864.mjs?v=91100','/stations-v870.mjs?v=91100','/ui-showroom-v911.css?v=91101',

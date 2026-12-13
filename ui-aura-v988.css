@@ -433,7 +433,7 @@
  background:var(--tuft-pine)!important;color:var(--tuft-on)!important;border-radius:6px 16px 16px 6px!important;
  box-shadow:inset 3px 0 0 color-mix(in srgb,var(--tuft-on) 50%,transparent)!important;
 }
-:root[data-j450-theme][data-j450-theme] body #app .aura-tuft-store.aura988 .sidebar#mainSidebar .nav-link[aria-current=page] :is(.nav-symbol,.nav-symbol svg,.aura-nav-online){
+:root[data-j450-theme][data-j450-theme] body #app .aura-tuft-store.aura988 .sidebar#mainSidebar .nav-link[aria-current=page] :is(.nav-label,.nav-symbol,.nav-symbol svg,.aura-nav-online){
  color:var(--tuft-on)!important;stroke:currentColor!important;
 }
 :root[data-j450-theme][data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988.aura-tuft-store.flow-unified810 .flow-dock700.bottom-nav.j361-glass-dock{
