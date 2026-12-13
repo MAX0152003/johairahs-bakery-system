@@ -117,17 +117,20 @@ export async function runBrowserAcceptance({deps,api,anon,owner,staff,product,ta
           assert.deepEqual(await table(owner,'stock_balances?select=on_hand'),[{on_hand:4}]);
           console.log('PASS actual Owner receiving draft read and cancel left stock unchanged');
         } else {
-          stage = 'real Staff product selection and cash checkout';
+          stage = 'real Staff barcode and cash checkout';
           for (const key of ['team','receipts','admin','inventory','discoveries']) assert.equal(await page.locator('[data-page="'+key+'"]').count(),0);
           await page.locator('.bottom-nav button[data-page=checkout]').click();
-          // This lane proves a register-to-database sale without claiming camera
-          // acceptance. The camera modal's manual results are tracked separately.
-          const search = page.locator('#scanInput');
-          await search.fill('Fixture bread');
-          const productCard = page.locator('[data-addcart="'+product+'"]');
-          await productCard.waitFor({state:'visible'});
-          await productCard.click();
+          await page.locator('#cameraScan').click();
+          const camera = page.getByRole('dialog',{name:'Scan product'});
+          await camera.getByText('Camera unavailable. Upload a photo or enter the barcode.').waitFor();
+          const manual = camera.getByRole('textbox',{name:'Manual barcode'});
+          await manual.fill('012345678905');
+          await manual.press('Enter');
+          const outcome = await camera.locator('#cameraStatus').textContent();
+          assert.match(outcome,/Product added/, 'Manual scan outcome: '+outcome+'; cart: '+await page.locator('#nativeCartCount623').textContent());
           assert.equal(await page.locator('#nativeCartCount623').textContent(),'1 pcs');
+          await manual.press('Escape');
+          await camera.waitFor({state:'detached'});
           await page.locator('#cartDock860').click();
           const checkout = page.locator('#checkoutForm'), finish = checkout.getByRole('button',{name:'Complete sale'});
           await checkout.locator('[name=received]').fill('19');
@@ -147,7 +150,7 @@ export async function runBrowserAcceptance({deps,api,anon,owner,staff,product,ta
           assert.deepEqual(await table(owner,'stock_balances?select=on_hand'),[{on_hand:3}]);
           assert.equal(sql('select count(*) from sales'),'2');
           assert.equal(sql('select count(*) from stock_movements'),'3');
-          console.log('PASS actual Staff register-to-cash checkout wrote one local sale and deducted one unit');
+          console.log('PASS actual Staff barcode-to-cash checkout wrote one local sale and deducted one unit');
         }
         assert.deepEqual(errors,[]);
       } catch(error) {
