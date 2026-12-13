@@ -36,6 +36,9 @@ const read = name => readFileSync(new URL('../supabase/' + name, import.meta.url
 assert.equal(sql('select count(*) from auth.users'), '0', 'Auth store is not fresh');
 assert.equal(sql("select to_regclass('public.products') is null"), 't', 'Store schema already exists');
 console.log('Verified fresh Auth/database and loopback-only gateway');
+// The legacy GCash migration expects Cron to be enabled, just as on the hosted project.
+// Install it only after proving that this disposable database is empty and loopback-only.
+sql('create extension if not exists pg_cron with schema pg_catalog');
 sql(read('schema.sql'));
 for (const file of [
   'v62_receipt_packaging_idempotent_checkout.sql','v62d_checkout_lock_expected_owner_prices.sql',
