@@ -24,3 +24,4 @@ Use this as durable context. Entries below summarize established project convers
 | F016 | Install DESIGN.md and provide testable V1050-direction preview | Google DESIGN.md structured format; pin CLI; bind token tests and existing regressions; no completion label before acceptance | Candidate |
 | F017 | Complete V1050 without false version labels | Verify actual model inference; implement remaining scoped features, synchronize preview version and maintain outstanding acceptance | Candidate |
 | F018 | Continue to V1050 | Live metadata/lock audit, actionable Owner photo evidence and broader cross-module test matrix | Candidate |
+| F019 | Production still V1000; photo cutouts, labels and backgrounds worsening | Quarantine unattended derivatives, retain locks and compare original against actual display; verify release target | Candidate |

@@ -78,6 +78,6 @@ async function pipeline(original,product,current,{manual=false,stage=()=>{},iden
  }};
  const local={label:'Local OpenCV-style source repair',run:async()=>{if(analysis.clutter)return null;const b=await prepareProtectedCatalogPhoto(original,{sensitive:context.pale,allowArtwork:true,productName:context.name,packGroup:context.grouped});return await accept(b)?{blob:accepted,reason:'studio-source-checked'}:null;}};
  const neural={label:'U²-Net / OpenCV / BiRefNet fallback',run:async()=>{const subject=await prepareCatalogSubject(original,context);const r=await repairCatalogNeural(subject||original,identity||('upload-v584-'+(product.id||product.name||'')+'-'+original.size+'-'+(original.lastModified||0)),current,{solid:context.solid&&!context.grouped,context,accept});return r&&accepted?{blob:accepted,reason:r.engine}:null;}};
- const {result,attempts}=await runPhotoRepairStages(manual?[white,cpu,local,neural,advanced]:[white,local,cpu,neural],{current,stage});
+ const {result,attempts}=await runPhotoRepairStages(manual?[advanced,white,cpu,local,neural]:[white,local,cpu,neural],{current,stage});
  return result?{...result,transparent:true,analysis,attempts}:{blob:original,transparent:false,reason:'unverified-original-retained',analysis,attempts};
 }

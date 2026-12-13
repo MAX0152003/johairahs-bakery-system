@@ -257,3 +257,6 @@
 .aura-handover-actions{display:flex;flex-wrap:wrap;gap:8px;margin-block:8px}.aura-handover-actions button,.aura-customer-preview button{min-height:44px}.aura-customer-preview>small{display:block;overflow-wrap:anywhere}
 
 .aura-photo-review{min-width:0;max-width:100%;overflow-wrap:anywhere}.aura-photo-review>summary{min-height:44px;cursor:pointer}.aura-photo-review select{width:100%;min-height:44px}.aura-photo-review-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--rb-rule,#c4d6cf)}.aura-photo-review-row small{display:block}.aura-photo-review-row button{min-height:44px}.aura-photo-review:not([open])>:not(summary){display:none!important}
+
+/* Side-by-side actual image review, not a generated substitute. */
+.aura-photo-compare-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;align-items:start}.aura-photo-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;align-items:start}.aura-photo-pair:has(>:only-child){grid-template-columns:1fr}.aura-photo-pair img{height:clamp(120px,22vw,205px)!important}.aura-photo-pair small{font-size:.75rem;overflow-wrap:anywhere}
