@@ -76,6 +76,24 @@ for(const theme of ['light','dark'])for(const [width,height] of [[390,844],[1280
  if(width>=1050){const pos=await page.locator('.signature-payment-desk951 .validation-counter860,#gcVerify').evaluateAll(nodes=>nodes.map(e=>e.getBoundingClientRect().x));assert.ok(pos[1]>pos[0],'desktop payment form must be beside capture')}
  console.log('V951 actual account and GCash renderers '+theme+' '+width+'x'+height+' passed');
 }
+for(const theme of ['light','dark']){
+ await page.evaluate(theme=>{
+  document.documentElement.dataset.j450Theme=theme;
+  const host=document.querySelector('#app');
+  host.innerHTML='<dialog id="gcResultDialog" class="gc-result-dialog j331-result" data-tone="red"><div id="gcDialogContent"><h2 id="gcResultTitle">Already claimed</h2><p class="gc-popup-note">Do not claim this reference again.</p></div></dialog>';
+  host.querySelector('dialog').showModal();
+ },theme);
+ const contrast=await page.locator('#gcResultDialog').evaluate(dialog=>{
+  const lum=rgb=>rgb.match(/[0-9.]+/g).slice(0,3).map(n=>Number(n)/255).map(v=>v<=0.04045?v/12.92:((v+0.055)/1.055)**2.4).reduce((sum,x,i)=>sum+x*[0.2126,0.7152,0.0722][i],0);
+  const back=lum(getComputedStyle(dialog).backgroundColor);
+  const ratios=['#gcResultTitle','.gc-popup-note'].map(sel=>{const fore=lum(getComputedStyle(dialog.querySelector(sel)).color);return (Math.max(fore,back)+0.05)/(Math.min(fore,back)+0.05)});
+  dialog.close();
+  return ratios;
+ });
+ assert.ok(contrast.every(r=>r>=4.5),'GCash title and instruction contrast '+theme+': '+contrast);
+}
+console.log('GCash result title and guidance pass 4.5:1 contrast in both themes');
+
 await page.setViewportSize({width:390,height:844});await page.evaluate(()=>document.documentElement.dataset.j450Theme='light');
 
 

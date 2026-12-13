@@ -260,3 +260,7 @@
 
 /* Side-by-side actual image review, not a generated substitute. */
 .aura-photo-compare-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;align-items:start}.aura-photo-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;align-items:start}.aura-photo-pair:has(>:only-child){grid-template-columns:1fr}.aura-photo-pair img{height:clamp(120px,22vw,205px)!important}.aura-photo-pair small{font-size:.75rem;overflow-wrap:anywhere}
+
+/* GCash result: keep decision text legible without changing claim behavior. */
+:root[data-j450-theme=dark] #gcResultDialog.j331-result #gcResultTitle{color:var(--j454-ink,#edf4ee)!important}
+:root[data-j450-theme=dark] #gcResultDialog.j331-result #gcDialogContent>.gc-popup-note{color:#ccd8cf!important}
