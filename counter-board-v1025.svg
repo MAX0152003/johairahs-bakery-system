@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 650" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+ <defs><linearGradient id="wood" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#a97954"/><stop offset=".46" stop-color="#92623f"/><stop offset="1" stop-color="#644332"/></linearGradient><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".004 .198" numOctaves="3" seed="8"/><feColorMatrix type="saturate" values="0"/></filter><radialGradient id="warm" cx=".27" cy=".14" r=".76"><stop stop-color="#ffe1a1" stop-opacity=".27"/><stop offset="1" stop-color="#332117" stop-opacity=".13"/></radialGradient></defs>
+ <rect width="1000" height="650" fill="url(#wood)"/><path d="M0 161h1000M0 324h1000M0 488h1000" stroke="#433022" stroke-opacity=".21" stroke-width="2"/><rect width="1000" height="650" filter="url(#grain)" opacity=".30" style="mix-blend-mode:multiply"/><rect width="1000" height="650" fill="url(#warm)"/>
+</svg>

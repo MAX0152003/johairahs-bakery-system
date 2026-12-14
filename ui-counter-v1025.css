@@ -1,0 +1,102 @@
+/* The reference is a workbench, not a carousel: leave the rest of the catalog usable. */
+:root[data-j450-theme][data-j450-theme] body #app .counter-shell1025 {
+ --counter-paper:#fff8e8;--counter-coal:#181916;--counter-deep:#10120f;
+ --counter-peach:#ff885e;--counter-muted:#d4cabe;--counter-orange-ink:#3b180d;
+}
+:root[data-j450-theme][data-j450-theme] body #app .counter-shell1025 #mainSidebar {
+ background:#1b1d18!important;color:#f9f0df!important;border-color:#3a3c34!important;border-radius:0!important;
+}
+:root[data-j450-theme][data-j450-theme] body #app .counter-shell1025 #mainSidebar :is(.brand,.sidefoot,.logoutbtn,.j361-nav-search button,.j361-collapse,.close-sidebar) {
+ background:transparent!important;color:#f9f0df!important;border-color:#4b4d41!important;
+}
+:root[data-j450-theme][data-j450-theme] body #app .counter-shell1025 #mainSidebar :is(.brand b,.side-account902 b,.logoutbtn span,.nav-link:not([aria-current=page]) .nav-label,.nav-link:not([aria-current=page]) .nav-symbol) {color:#f9f0df!important}
+:root[data-j450-theme][data-j450-theme] body #app .counter-shell1025 #mainSidebar :is(.nav-section-label,.brand small,.side-account902 small) {color:#d0c6b8!important}
+:root[data-j450-theme][data-j450-theme] body #app .counter-shell1025 #mainSidebar :is(.side-account902,.j361-nav-search input) {background:#30342b!important;color:#f9f0df!important;border-color:#666b59!important}
+:root[data-j450-theme][data-j450-theme] body #app .counter-shell1025 #mainSidebar .j361-nav-search input::placeholder {color:#d0c6b8!important}
+:root[data-j450-theme][data-j450-theme] body #app .counter-shell1025 #mainSidebar .nav-link[aria-current=page] {background:#ff885e!important;color:#35180f!important;border-color:#ff885e!important}
+:root[data-j450-theme][data-j450-theme] body #app .counter-shell1025 #mainSidebar .nav-link[aria-current=page] :is(.nav-symbol,.nav-label) {color:#35180f!important}
+:root[data-j450-theme][data-j450-theme] body #app .counter-shell1025 #mainSidebar .nav-link:focus-visible {outline:2px solid #ffe6ab!important;outline-offset:2px}
+:root body #app .counter-shell1025 #mainContent .signature-mast951 .top-title h1 {font-size:clamp(1.48rem,2.7vw,2.52rem)!important;font-weight:770!important;letter-spacing:-.055em!important;line-height:1.05}
+:root body #app .counter-shell1025 #mainContent .signature-department912 {display:none!important}
+:root[data-j450-theme][data-j450-theme] body #app .counter-shell1025 #mainContent .rack864:has([data-counter-ready]) {background:transparent!important;border:0!important;box-shadow:none!important}
+:root[data-j450-theme][data-j450-theme] body #app .counter-shell1025 #mainContent .rack-main865[data-counter-ready] {
+ display:block!important;padding:0!important;min-height:0!important;max-height:none!important;height:auto!important;width:100%!important;overflow:visible!important;box-shadow:none!important;
+}
+:root[data-j450-theme][data-j450-theme] body #app .counter-shell1025 #mainContent .rack-main865[data-counter-ready][hidden] {display:none!important}
+:root[data-j450-theme][data-j450-theme] body #app .counter-shell1025 #mainContent .rack-main865[data-counter-ready] > :not([data-counter-scene]) {display:none!important}
+#app .counter-scene1025 {
+ isolation:isolate;position:relative;display:grid;grid-template-columns:minmax(0,.83fr) minmax(0,1.17fr);
+ align-items:center;gap:clamp(.75rem,3vw,2.95rem);min-width:0;min-height:clamp(360px,42vw,620px);
+ padding:clamp(1.15rem,4vw,3.2rem);border-radius:clamp(.55rem,1.5vw,1rem);
+ background:radial-gradient(ellipse at 30% 12%,#413327 0,#1e1d18 38%,#151715 78%);
+ color:#fff8e8!important;overflow:hidden;
+}
+#app .counter-scene1025 * {box-sizing:border-box}
+#app .counter-scene1025 p {margin:0;line-height:1.5;color:#d4cabe!important;font-size:clamp(.83rem,1.2vw,1.01rem);max-width:34ch}
+#app .counter-copy1025 {display:grid;gap:clamp(.6rem,1.8vw,1.4rem);min-width:0}
+#app .counter-eyebrow1025 {display:block;color:#e3c9b8;font:650 .66rem/1.35 ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase}
+#app .counter-head1025 {margin:0!important;padding:0!important;font:800 clamp(2.35rem,4.85vw,5.9rem)/.92 system-ui,sans-serif!important;letter-spacing:-.074em!important;color:#fff8e8!important;overflow-wrap:normal}
+#app .counter-head1025 em {font-style:normal;color:#ff885e;display:inline}
+#app .counter-actions1025 {display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
+#app .counter-scene1025 button {font:680 .79rem/1.16 system-ui,sans-serif;cursor:pointer;min-height:44px}
+#app .counter-scene1025 button:focus-visible {outline:2px solid #ffe6ab;outline-offset:3px}
+#app .counter-primary1025,#app .counter-secondary1025,#app .counter-chip1025,#app .counter-pick1025 {padding:.56rem .75rem;border-radius:8px}
+#app .counter-primary1025 {background:#ff885e!important;color:#3b180d!important;border:1px solid #ff885e}
+#app .counter-primary1025:hover:not(:disabled) {background:#ffac89!important}
+#app .counter-secondary1025,#app .counter-chip1025,#app .counter-pick1025 {background:#1b1c18!important;color:#fff3e1!important;border:1px solid #6f685b}
+#app .counter-secondary1025:disabled,#app .counter-primary1025:disabled{opacity:.68;cursor:not-allowed}
+#app .counter-chip1025[aria-pressed=true] {background:#ff885e!important;color:#3b180d!important;border-color:#ff885e}
+#app .counter-panel1025 {min-width:0;display:grid;gap:.65rem}
+#app .counter-categories1025 {display:flex;align-items:center;gap:.42rem;overflow:auto;padding:.16rem .2rem .27rem;scrollbar-width:thin}
+#app .counter-categories1025 button {white-space:nowrap;flex:none}
+#app .counter-board1025 {position:relative;isolation:isolate;height:clamp(220px,27vw,460px);min-width:0;
+ border:9px solid #252620;border-radius:12px;background-color:#8d603f;background-image:url('/counter-board-v1025.webp'),url('/counter-board-v1025.svg');background-size:cover;background-position:center;
+ box-shadow:0 15px 34px #02040278;touch-action:pan-y;--beam-x:33%;--beam-y:28%;
+}
+#app .counter-board1025:before {content:"";pointer-events:none;position:absolute;inset:0;border-radius:4px;z-index:-1;background:radial-gradient(ellipse at var(--beam-x) var(--beam-y),#ffe4b455,transparent 65%),linear-gradient(128deg,#fdd19618,#22180f42);box-shadow:inset 0 0 46px #341d1155}
+#app .counter-object1025 {position:absolute;left:var(--counter-x);top:var(--counter-y);width:clamp(49px,25%,150px);height:41%;min-height:44px;display:grid;place-items:center;grid-template-rows:minmax(0,1fr) auto;gap:2px;
+ color:#fff3e2!important;background:none!important;border:1px solid transparent;padding:.2rem .2rem .1rem;border-radius:8px;transform:translate(-50%,-50%) rotate(var(--counter-rotate));
+}
+#app .counter-object1025[hidden]{display:none!important}
+#app .counter-object1025:nth-child(3n+2){width:clamp(49px,23%,145px)}
+#app .counter-product1025 {display:block;min-height:0;height:100%;width:100%;object-fit:contain;filter:drop-shadow(9px 12px 8px #2d2019ac);transform:scale(.95)}
+#app .counter-object1025[aria-pressed=true],#app .counter-object1025.counter-focused1025 {z-index:2;transform:translate(-50%,-53%) rotate(0)}
+#app .counter-object1025[aria-pressed=true]{border-color:#ffccac;background:#4f342729!important}
+#app .counter-object1025[aria-pressed=true] .counter-product1025,#app .counter-object1025.counter-focused1025 .counter-product1025 {transform:scale(1.14) translateY(-4%)}
+#app .counter-object-label1025 {min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;padding:.12rem .32rem;border-radius:5px;background:#2a211b!important;color:#fff5e1!important;font-size:.61rem}
+#app .counter-object1025[data-unavailable] {background:#453024!important;border-color:#8a6952}
+#app .counter-tray1025 {display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;padding:.55rem .65rem;border:1px solid #525247;border-radius:10px;background:#1b1c18;min-height:50px}
+#app .counter-meta1025 {flex:none;display:grid;gap:.15rem}
+#app .counter-meta1025 strong {color:#fff4df!important;font-size:.8rem;font-variant-numeric:tabular-nums}
+#app .counter-pills1025 {display:flex;gap:.34rem;flex:1 1 10rem;min-width:0;overflow:auto;scrollbar-width:thin}
+#app .counter-tray1025 .counter-primary1025 {margin-left:auto}
+#app .counter-pick1025 {white-space:nowrap}
+@media(prefers-reduced-motion:no-preference){
+ #app .counter-scene1025[data-counter-motion=on] :is(.counter-object1025,.counter-product1025) {transition:transform .28s cubic-bezier(.18,.74,.24,1),background-color .22s}
+ #app .counter-scene1025[data-counter-motion=on] .counter-board1025:before {transition:opacity .25s}
+}
+@media(max-width:1000px){
+ #app .counter-scene1025 {grid-template-columns:minmax(0,1fr);min-height:0;gap:1rem}
+ #app .counter-copy1025 {gap:.66rem}
+ #app .counter-head1025 br {display:none}
+ #app .counter-head1025 em:before {content:" "}
+ #app .counter-board1025 {height:clamp(235px,45vw,410px)}
+}
+@media(max-width:460px){
+ #app .counter-scene1025 {padding:.8rem;gap:.72rem}
+ #app .counter-head1025{font-size:clamp(1.9rem,9vw,2.62rem)!important}
+ #app .counter-board1025{border-width:6px;height:235px}
+ #app .counter-object-label1025{font-size:.54rem}
+ #app .counter-tray1025 .counter-primary1025{flex:1 1 auto}
+}
+/* Put active merchandise above management controls without removing either. */
+:root[data-j450-theme][data-j450-theme] body #app .counter-shell1025 #mainContent .rack-main865[data-counter-ready]:not(:has([data-counter-scene])) {display:none!important}
+#app .counter-shell1025 #mainContent :is(.staff-catalog-page,.catalog-owner-page)>[data-counter-scene]{margin:0 0 clamp(.8rem,2vw,1.4rem)}
+#app .counter-shell1025 #mainContent :is(.staff-catalog-page,.catalog-owner-page):has([data-view865-active=bundle])>[data-counter-scene]{display:none!important}
+#app .counter-object1025:not(.counter-focused1025):not([aria-pressed=true]):not(:focus-visible):not(:hover) .counter-object-label1025 {visibility:hidden}
+#app .counter-object1025[data-unavailable] .counter-object-label1025 {visibility:visible!important}
+/* The warm action color marks the next step, not status or claim evidence. */
+:root[data-j450-theme][data-j450-theme] body #app .counter-shell1025 #mainContent :is(#checkoutForm button[type=submit],#checkoutForm button:not([type]),#gcVerify button[type=submit],#gcVerify button:not([type]),#addReceipt>button,#postPurchase):not(:disabled) {
+ color:#31160d!important;background:#ff885e!important;border-color:#ff885e!important;
+}
+:root[data-j450-theme][data-j450-theme] body #app .counter-shell1025 #mainContent :is(.atelier-nav986,.gc-tabs) button[aria-pressed=true] {box-shadow:inset 0 -2px 0 #bf5a3b!important}
