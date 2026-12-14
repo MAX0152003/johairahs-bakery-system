@@ -1,0 +1,150 @@
+/* Folio: compose a different working surface for each retail task. */
+#app .station-edit1021[data-screen] #mainContent [data-folio] {
+ --folio-space:clamp(.8rem,2.4vw,2.25rem);
+ --folio-rule:var(--review-rule);--folio-bg:var(--review-canvas);
+ --folio-panel:var(--review-paper);--folio-wash:var(--review-stage);
+ --folio-ink:var(--review-ink);--folio-mute:var(--review-soft);
+}
+#app .station-edit1021 [data-folio-track] {min-width:0}
+#app .station-edit1021 [data-folio-track]:empty {display:none}
+#app .station-edit1021 [data-folio-disclosure] {min-width:0;border-top:1px solid var(--folio-rule);padding-block:.55rem}
+#app .station-edit1021 [data-folio-disclosure]>summary {min-height:44px;cursor:pointer;display:list-item;align-content:center;color:var(--folio-ink);font-weight:690}
+#app .station-edit1021 [data-folio-disclosure]>summary:focus-visible {outline:2px solid var(--review-accent);outline-offset:3px}
+#app .station-edit1021 #mainContent [data-folio] :is([data-folio-track=centre],[data-folio-track=figures],[data-folio-track=report-ledger],[data-folio-track=people]) {
+ display:grid;align-content:start;gap:var(--folio-space);
+}
+#app .station-edit1021 #mainContent [data-folio] :is([data-folio-track=inbox],[data-folio-track=actions],[data-folio-track=access],[data-folio-track=report-summary]) {
+ display:grid;align-content:start;gap:.75rem;background:var(--folio-wash);padding:var(--folio-space);border-radius:12px;
+}
+#app .station-edit1021 #mainContent [data-folio] :is([data-folio-track=inbox],[data-folio-track=actions])>:is(section,div) {
+ min-width:0!important;width:auto!important;max-width:none!important;margin:0!important;
+}
+:root body #app .station-edit1021[data-screen] #mainContent [data-folio] :is(.j311-admin-grid,.j311-owner-grid,.op382-team,.op382-sales) {
+ display:grid!important;align-items:start!important;grid-template-columns:minmax(0,1fr)!important;gap:var(--folio-space)!important;
+}
+:root body #app .station-edit1021[data-screen] #mainContent [data-folio] :is(.j311-admin-grid,.j311-owner-grid,.op382-team,.op382-sales)>[data-folio-track] {grid-area:auto!important}
+:root body #app .station-edit1021[data-screen] #mainContent [data-folio] :is(.j311-admin-grid,.op382-team,.op382-sales)>:not([data-folio-track]) {grid-column:1 / -1!important}
+@media(min-width:1100px){
+ :root body #app .station-edit1021[data-screen] #mainContent [data-folio] :is(.j311-admin-grid,.j311-owner-grid,.op382-team,.op382-sales) {
+  grid-template-columns:minmax(0,1.8fr) minmax(15rem,1fr)!important;
+ }
+ :root body #app .station-edit1021[data-screen] #mainContent [data-folio] .op382-sales {
+  grid-template-columns:minmax(14rem,.78fr) minmax(0,1.72fr)!important;
+ }
+}
+#app .station-edit1021 #mainContent [data-folio-track=register-input] {
+ display:grid;gap:.28rem;background:var(--folio-wash);padding:.45rem;border-radius:10px;min-width:0;
+}
+#app .station-edit1021 #mainContent [data-folio-track=register-tools] {display:grid;gap:.3rem}
+#app .station-edit1021 #mainContent [data-folio-track=register-tools]>[data-scan-feedback][hidden] {display:none!important}
+#app .station-edit1021 #mainContent [data-folio-track=register-input] .cashier-search902 {margin:0!important;padding:.4rem!important}
+#app .station-edit1021 #mainContent [data-folio-track=register-tools] .cashier-queue902 {
+ border-top:1px solid var(--folio-rule);margin:0!important;
+}
+#app .station-edit1021 #mainContent [data-folio-track=search-entry] {
+ background:var(--folio-wash);padding:clamp(.6rem,1.3vw,1.2rem);border-radius:12px;
+}
+#app .station-edit1021 #mainContent [data-folio-track=search-entry] .station-device870 {display:none!important}
+#app .station-edit1021 #mainContent [data-folio-track=search-entry] .lookup-entry {background:none!important;box-shadow:none!important;padding:0!important;min-width:0!important}
+#app .station-edit1021 #mainContent [data-folio-track=search-evidence] {padding-top:.7rem}
+#app .station-edit1021 #mainContent [data-folio-track=catalog-tools],
+#app .station-edit1021 #mainContent [data-folio-track=manage-tools] {
+ background:var(--folio-bg);border-bottom:1px solid var(--folio-rule);padding:.35rem 0 .65rem;margin-bottom:var(--folio-space);
+}
+#app .station-edit1021 #mainContent :is([data-folio-track=catalog-exhibit],[data-folio-track=manage-collection]) {
+ display:grid;min-width:0;max-width:100%;
+}
+#app .station-edit1021 #mainContent [data-folio-track=catalog-exhibit] .rack864 {
+ background:radial-gradient(ellipse at 69% 21%,#546457 0,#313c32 42%,#1b2720 83%)!important;
+ border:0!important;border-radius:10px!important;color:#f7f2df!important;
+}
+#app .station-edit1021 #mainContent [data-folio-track=catalog-exhibit] .rack864 :is(h2,h3,strong) {color:#f7f2df!important}
+#app .station-edit1021 #mainContent [data-folio-track=catalog-exhibit] .rack864 :is(label,small) {color:#e2e7d9!important}
+#app .station-edit1021 #mainContent [data-folio-track=catalog-exhibit] .rack864 img {filter:drop-shadow(0 16px 20px #11181060)}
+#app .station-edit1021 #mainContent [data-folio-track=verify-nav] {
+ display:grid;gap:.6rem;margin-bottom:.9rem;border-bottom:1px solid var(--folio-rule);padding-bottom:.7rem;
+}
+:root body #app .station-edit1021[data-screen] #mainContent [data-folio=verification] [data-gc-panel=verify]:not([hidden]) {
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:var(--folio-space)!important;align-items:start;
+}
+@media(min-width:1050px){
+ :root body #app .station-edit1021[data-screen] #mainContent [data-folio=verification] [data-gc-panel=verify]:not([hidden]) {
+  grid-template-columns:minmax(13rem,.76fr) minmax(0,1.45fr)!important;
+ }
+}
+#app .station-edit1021 #mainContent [data-folio-track=receipt-capture] {
+ min-width:0;background:var(--folio-wash);border-radius:12px;overflow:clip;
+}
+#app .station-edit1021 #mainContent [data-folio-track=receipt-fields] {padding:.35rem .45rem;min-width:0}
+#app .station-edit1021 #mainContent [data-folio-track=receipt-fields] #gcVerify {display:grid;gap:.65rem}
+#app .station-edit1021 #mainContent [data-folio=profile] .signature-identity951 {
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:var(--folio-space)!important;
+ background:transparent!important;
+}
+@media(min-width:980px){
+ #app .station-edit1021 #mainContent [data-folio=profile] .signature-identity951 {
+  grid-template-columns:minmax(13rem,.65fr) minmax(0,1.55fr)!important;align-items:start!important;
+ }
+}
+#app .station-edit1021 #mainContent [data-folio-track=avatar] {background:var(--folio-wash);border-radius:12px;padding:.8rem}
+#app .station-edit1021 #mainContent [data-folio-track=identity-form] {padding:.6rem}
+#app .station-edit1021 #mainContent [data-folio=receiving] .atelier-nav986 button[aria-pressed=true] {text-decoration:underline;text-underline-offset:4px}
+#app .station-edit1021 #mainContent [data-folio=stock] .op382-stock-ledger .j363-stock-controls {
+ position:relative;display:flex!important;gap:.55rem!important;flex-wrap:wrap;align-items:end!important;
+}
+#app .station-edit1021 #mainContent [data-folio=stock] .op382-stock-table {border-radius:0!important;border-block:1px solid var(--folio-rule)}
+#app .station-edit1021 #mainContent [data-folio] :is(.signature-review951 .ops-links,.op382-cost-grid) {gap:.73rem!important}
+@media(max-width:820px){#app .station-edit1021 #mainContent [data-folio-track=register-input]{padding:.3rem}}
+:root body #app .station-edit1021[data-screen] #mainContent [data-folio-track=register-input] .cashier-search902 {
+ display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:end!important;gap:.45rem!important;
+}
+#app .station-edit1021 #mainContent [data-folio-track=register-input] :is(.field,#scanInput) {min-width:0!important;width:100%!important}
+#app .station-edit1021 #mainContent [data-folio-track=preferences] {border-top:1px solid var(--folio-rule);margin-top:var(--folio-space);padding-top:.65rem}
+#app .station-edit1021 #mainContent [data-folio-track=stock-filters],
+#app .station-edit1021 #mainContent [data-folio-track=review-entry] {background:var(--folio-wash);border-radius:10px;padding:.5rem}
+@media(max-width:470px){
+ :root body #app .station-edit1021[data-screen] #mainContent [data-folio-track=register-input] .cashier-search902 #cameraScan span {display:none!important}
+}
+/* One full-width scanning command; compact real order lines, not merchandise cards. */
+:root[data-j450-theme][data-j450-theme] body #app .station-edit1021.station-edit1021[data-screen=checkout] #mainContent .cashier-input906 {
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;align-items:start!important;
+}
+:root[data-j450-theme][data-j450-theme] body #app .station-edit1021.station-edit1021[data-screen=checkout] #mainContent .cashier-input906 > [data-folio-track] {
+ grid-column:1 / -1!important;width:100%!important;max-width:none!important;min-width:0!important;
+}
+:root[data-j450-theme][data-j450-theme] body #app .station-edit1021.station-edit1021[data-screen=checkout] #mainContent [data-folio-track=register-input] {
+ order:-2!important;
+}
+:root[data-j450-theme][data-j450-theme] body #app .station-edit1021.station-edit1021[data-screen=checkout] #mainContent .cashier-payment902 .j410-cart-total {
+ background:#26382d!important;color:#f8f5e9!important;border:0!important;
+}
+:root[data-j450-theme][data-j450-theme] body #app .station-edit1021.station-edit1021[data-screen=checkout] #mainContent .cashier-payment902 .j410-cart-total :is(span,strong) {
+ color:#f8f5e9!important;
+}
+:root[data-j450-theme][data-j450-theme] body #app .station-edit1021.station-edit1021[data-screen=checkout] #mainContent .signature-register-shelf912 {
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:.25rem .5rem!important;
+}
+:root[data-j450-theme][data-j450-theme] body #app .station-edit1021.station-edit1021[data-screen=checkout] #mainContent .signature-register-item912 {
+ display:grid!important;grid-template-areas:"visual copy plus" "visual price plus"!important;
+ grid-template-columns:44px minmax(0,1fr) 30px!important;grid-template-rows:auto auto!important;
+ align-items:center!important;gap:.1rem .4rem!important;min-height:66px!important;height:auto!important;
+ padding:.38rem .25rem!important;border:0!important;border-bottom:1px solid var(--folio-rule)!important;
+ border-radius:0!important;box-shadow:none!important;background:transparent!important;text-align:left!important;
+}
+:root[data-j450-theme][data-j450-theme] body #app .station-edit1021.station-edit1021[data-screen=checkout] #mainContent .signature-register-item912 .signature-merch912 {
+ grid-area:visual!important;width:44px!important;height:50px!important;min-height:0!important;max-height:50px!important;min-width:0!important;
+ background:none!important;border:0!important;
+}
+:root[data-j450-theme][data-j450-theme] body #app .station-edit1021.station-edit1021[data-screen=checkout] #mainContent .signature-register-item912 .signature-merch912 :is(img,.photo-empty) {max-height:50px!important}
+:root[data-j450-theme][data-j450-theme] body #app .station-edit1021.station-edit1021[data-screen=checkout] #mainContent .signature-register-item912 .result-copy {
+ grid-area:copy!important;min-width:0!important;padding:0!important;white-space:normal!important;
+}
+:root[data-j450-theme][data-j450-theme] body #app .station-edit1021.station-edit1021[data-screen=checkout] #mainContent .signature-register-item912 .result-price {
+ grid-area:price!important;margin:0!important;text-align:left!important;
+}
+:root[data-j450-theme][data-j450-theme] body #app .station-edit1021.station-edit1021[data-screen=checkout] #mainContent .signature-register-item912 .result-chevron {
+ grid-area:plus!important;min-width:0!important;width:28px!important;height:28px!important;
+}
+@media(max-width:1120px){
+ :root[data-j450-theme][data-j450-theme] body #app .station-edit1021.station-edit1021[data-screen=checkout] #mainContent .signature-register-shelf912 {grid-template-columns:minmax(0,1fr)!important}
+}

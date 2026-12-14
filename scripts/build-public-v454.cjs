@@ -132,6 +132,8 @@ const assets=[
   "ui-rebirth-v950.css",
   "ui-aura-v988.css",
   "ui-station-v1022.css",
+  "ui-folio-v1023.css",
+  "workspace-folio-v1023.mjs",
   "ui-living-v895.css",
   "ui-living-v890.css",
   "ui-living-v885.css",
