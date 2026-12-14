@@ -132,6 +132,8 @@ const assets=[
   "ui-rebirth-v950.css",
   "ui-aura-v988.css",
   "ui-counter-v1025.css",
+  "ui-station-bench-v1026.css",
+  "station-bench-v1026.mjs",
   "counter-scene-v1025.mjs",
   "counter-board-v1025.svg",
   "counter-board-v1025.webp",

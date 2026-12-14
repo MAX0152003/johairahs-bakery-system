@@ -15,7 +15,7 @@ test('counter display takes only approved local cutouts and preserves fallback f
 test('counter CSS and module are versioned and work with reduced motion',()=>{
  const css=read('ui-counter-v1025.css'),worker=read('sw.js'),html=read('index.html');
  assert.match(css,/prefers-reduced-motion:no-preference/);
- assert.match(html,/ui-counter-v1025\.css\?v=102500/);
- assert.match(worker,/counter-scene-v1025\.mjs\?v=102500/);
+ assert.match(html,/ui-counter-v1025\.css\?v=102600/);
+ assert.match(worker,/counter-scene-v1025\.mjs\?v=102600/);
  assert.match(worker,/counter-board-v1025\.svg/);
 });

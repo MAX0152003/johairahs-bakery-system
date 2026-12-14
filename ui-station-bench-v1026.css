@@ -1,0 +1,188 @@
+/* Forge-inspired work surfaces: stage, selectable tools, and a practical output lane. */
+#app .counter-shell1025 {
+ --bench-shell:#191b17;--bench-ink:#fff4df;--bench-muted:#dfd5c5;--bench-accent:#ff885e;--bench-rule:#d7cbc0;
+ --bench-table:#faf5eb;--bench-tools:#eee5d7;--bench-text:#262923;--bench-sub:#5e564b;
+}
+:root[data-j450-theme=dark] #app .counter-shell1025 {
+ --bench-table:#20241e;--bench-tools:#30372c;--bench-text:#fff4e2;--bench-sub:#d9cebf;--bench-rule:#546052;
+}
+:root[data-j450-theme][data-j450-theme] body #app .counter-shell1025 #mainContent [data-station-mast]{
+ position:relative;isolation:isolate;min-height:72px;
+ background:radial-gradient(ellipse at 18% -45%,#5b3c2b 0,#2b2820 35%,#1c201b 78%)!important;
+ color:#fff4df!important;border-bottom:1px solid #ff885e!important;box-shadow:none!important;
+ padding-top:.58rem!important;padding-bottom:.58rem!important;
+}
+:root[data-j450-theme][data-j450-theme] body #app .counter-shell1025 #mainContent [data-station-mast] h1{color:#fff4df!important}
+:root[data-j450-theme][data-j450-theme] body #app .counter-shell1025 #mainContent [data-station-mast] .signature-department912{
+ display:block!important;font:650 .63rem/1.2 ui-monospace,monospace!important;color:#ffd3b5!important;letter-spacing:.13em!important;text-transform:uppercase!important;
+}
+:root[data-j450-theme][data-j450-theme] body #app .counter-shell1025 #mainContent [data-station-mast] :is(.j313-menu-toggle,.j450-command-trigger,.top-profile){
+ background:#282925!important;border-color:#796d5d!important;color:#fff4df!important;
+}
+:root[data-j450-theme][data-j450-theme] body #app .counter-shell1025 #mainContent [data-station-mast] :is(.j313-menu-toggle,.j450-command-trigger,.top-profile) svg{color:inherit!important}
+:root[data-j450-theme][data-j450-theme] body #app .counter-shell1025 #mainContent [data-station-mast] .role-pill:not(.offline-pill){color:#ffdfc4!important;background:#2f2c24!important}
+:root[data-j450-theme][data-j450-theme] body #app .counter-shell1025 #mainContent [data-station-mast] :is(button,a):focus-visible{outline:2px solid #ffe1a5!important;outline-offset:2px}
+#app .counter-shell1025 [data-station-scene]{--bench-gap:clamp(.75rem,2.1vw,1.55rem);min-width:0}
+#app .counter-shell1025 [data-station-lane] {min-width:0}
+#app .counter-shell1025 [data-station-lane]:empty{display:none}
+:root body #app .counter-shell1025 #mainContent [data-station-lane] > * {min-width:0}
+:root[data-j450-theme][data-j450-theme] body #app .counter-shell1025 #mainContent [data-station-scene] :is([data-station-piece=ops-grid],[data-station-piece=finance-grid],[data-station-piece=people-grid],[data-station-piece=report-grid],[data-station-piece=validation-grid],[data-station-piece=identity-grid]){
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;align-items:start!important;gap:var(--bench-gap)!important;
+}
+:root[data-j450-theme][data-j450-theme] body #app .counter-shell1025 #mainContent [data-station-scene] :is([data-station-piece=ops-grid],[data-station-piece=finance-grid],[data-station-piece=people-grid],[data-station-piece=report-grid],[data-station-piece=validation-grid],[data-station-piece=identity-grid]) > [data-station-lane]{grid-area:auto!important}
+:root[data-j450-theme][data-j450-theme] body #app .counter-shell1025 #mainContent [data-station-scene] :is([data-station-piece=ops-grid],[data-station-piece=finance-grid],[data-station-piece=people-grid],[data-station-piece=report-grid],[data-station-piece=validation-grid]) > :not([data-station-lane]){grid-column:1/-1!important}
+:root[data-j450-theme][data-j450-theme] body #app .counter-shell1025 #mainContent [data-station-piece=validation-grid][hidden]{display:none!important}
+#app .counter-shell1025 :is([data-station-lane=decision],[data-station-lane=sales-brief],[data-station-lane=recorded-sales],[data-station-lane=roster]){display:grid;gap:var(--bench-gap);align-content:start}
+#app .counter-shell1025 :is([data-station-lane=signals],[data-station-lane=day-actions],[data-station-lane=access],[data-station-lane=finance-summary],[data-station-lane=capture-side],[data-station-lane=id-card]) {
+ background:var(--bench-tools);border:1px solid var(--bench-rule);border-radius:11px;padding:clamp(.65rem,1.65vw,1.12rem);display:grid;align-content:start;gap:.64rem;color:var(--bench-text);
+}
+#app .counter-shell1025 :is([data-station-lane=signals],[data-station-lane=day-actions],[data-station-lane=access])> :is(section,div){width:auto!important;max-width:none!important;margin:0!important}
+@media(min-width:1060px){
+ :root[data-j450-theme][data-j450-theme] body #app .counter-shell1025 #mainContent [data-station-scene] :is([data-station-piece=ops-grid],[data-station-piece=finance-grid],[data-station-piece=people-grid]){
+  grid-template-columns:minmax(0,1.6fr) minmax(15rem,1fr)!important;
+ }
+ :root[data-j450-theme][data-j450-theme] body #app .counter-shell1025 #mainContent [data-station-scene] :is([data-station-piece=report-grid],[data-station-piece=validation-grid],[data-station-piece=identity-grid]){
+  grid-template-columns:minmax(14rem,.76fr) minmax(0,1.5fr)!important;
+ }
+}
+#app .counter-shell1025 :is([data-station-lane=queue-controls],[data-station-lane=stock-controls],[data-station-lane=price-controls],[data-station-lane=compare-controls],[data-station-lane=journal-controls],[data-station-lane=scanner-entry],[data-station-lane=command-input],[data-station-lane=payment-account]){
+ background:var(--bench-tools);border:1px solid var(--bench-rule);border-radius:10px;padding:clamp(.45rem,1.25vw,1rem);min-width:0;color:var(--bench-text);
+}
+#app .counter-shell1025 [data-station-lane=queue-controls]{display:grid;gap:.5rem;margin-bottom:.6rem}
+#app .counter-shell1025 [data-station-lane=scanner-entry] :is(.lookup-entry,.j311-lookup-head){background:none!important;box-shadow:none!important;min-width:0!important}
+#app .counter-shell1025 [data-station-lane=scanner-entry] .station-device870[aria-hidden=true]{display:none!important}
+#app .counter-shell1025 [data-station-lane=scan-results]{padding-block:.68rem}
+#app .counter-shell1025 [data-station-piece=inspector]{border-inline-start:2px solid var(--bench-rule)!important;background:var(--bench-table)!important}
+:root[data-j450-theme][data-j450-theme] body #app .counter-shell1025 #mainContent [data-station-piece=register-grid] .cashier-input906{
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;min-width:0!important;gap:.5rem!important;
+}
+:root[data-j450-theme][data-j450-theme] body #app .counter-shell1025 #mainContent .cashier-input906>[data-station-lane]{
+ grid-column:1/-1!important;width:100%!important;max-width:none!important;min-width:0!important;
+}
+#app .counter-shell1025 [data-station-lane=command-input]{order:-2!important;display:grid;gap:.2rem}
+:root[data-j450-theme][data-j450-theme] body #app .counter-shell1025 #mainContent [data-station-lane=command-input] .cashier-search902{
+ display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:end!important;gap:.45rem!important;margin:0!important;
+}
+#app .counter-shell1025 [data-station-lane=command-input] :is(.field,#scanInput){width:100%!important;min-width:0!important}
+:root[data-j450-theme][data-j450-theme] body #app .counter-shell1025 #mainContent [data-station-lane=command-input] .cashier-console870{
+ min-height:0!important;height:auto!important;margin:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;
+}
+:root[data-j450-theme][data-j450-theme] body #app .counter-shell1025 #mainContent [data-station-lane=command-input] .station-display870{
+ display:flex!important;min-height:0!important;background:none!important;box-shadow:none!important;border:0!important;padding:.35rem 0!important;
+}
+#app .counter-shell1025 [data-station-lane=command-input] :is(.cashier-belt870,[data-station-input870],.station-display870 > small,.cashier-readout877){display:none!important}
+#app .counter-shell1025 [data-station-lane=command-input] [data-cashier-last877]{color:var(--bench-sub)!important}
+#app .counter-shell1025 .cashier-tools [hidden]{display:none!important}
+#app .counter-shell1025 [data-station-piece=basket] #nativeCartLines623 .cartline{border:0!important;border-bottom:1px solid var(--bench-rule)!important;border-radius:0!important;box-shadow:none!important}
+:root[data-j450-theme][data-j450-theme] body #app .counter-shell1025 #mainContent [data-station-piece=totals] .j410-cart-total{
+ background:#232820!important;border-color:#3b3e33!important;color:#fff4df!important;
+}
+:root[data-j450-theme][data-j450-theme] body #app .counter-shell1025 #mainContent [data-station-piece=totals] .j410-cart-total :is(span,strong){color:#fff4df!important}
+#app .counter-shell1025 [data-station-lane=payment-account]{display:grid;gap:.6rem;margin-bottom:var(--bench-gap)}
+#app .counter-shell1025 [data-station-lane=capture-side] .validation-counter860{padding:.65rem!important;box-shadow:none!important}
+#app .counter-shell1025 [data-station-lane=verdict-side]{padding:.25rem;min-width:0}
+#app .counter-shell1025 [data-station-lane=verdict-side] #gcVerify{display:grid;gap:.55rem}
+:root[data-j450-theme][data-j450-theme] body #app .counter-shell1025 #mainContent [data-station-piece=document-grid]{
+ display:flex!important;flex-direction:column;align-items:stretch!important;gap:var(--bench-gap)!important;
+}
+:root[data-j450-theme][data-j450-theme] body #app .counter-shell1025 #mainContent [data-station-piece=document-grid] > .atelier-overview986{
+ order:0!important;border-radius:11px!important;min-width:0;box-shadow:none!important;
+ background:linear-gradient(137deg,#453225,#272821 72%)!important;color:#fff0dd!important;
+}
+:root[data-j450-theme][data-j450-theme] body #app .counter-shell1025 #mainContent [data-station-piece=document-grid]>.atelier-nav986 {
+ order:1!important;position:relative!important;inset:auto!important;z-index:1!important;margin:0!important;width:100%!important;min-width:0;
+}
+:root[data-j450-theme][data-j450-theme] body #app .counter-shell1025 #mainContent [data-station-piece=document-grid]>[data-station-piece=document]{
+ order:2!important;min-width:0!important;margin:0!important;width:100%!important;max-width:none!important;
+}
+:root[data-j450-theme][data-j450-theme] body #app .counter-shell1025 #mainContent [data-station-piece=document-grid]>[hidden]{display:none!important}
+@media(min-width:1060px){
+ :root[data-j450-theme][data-j450-theme] body #app .counter-shell1025 #mainContent [data-station-piece=document-grid]{display:grid!important;grid-template-columns:minmax(13rem,.6fr) minmax(0,1.7fr)!important;grid-template-rows:auto 1fr!important;align-items:start!important}
+ :root[data-j450-theme][data-j450-theme] body #app .counter-shell1025 #mainContent [data-station-piece=document-grid]>.atelier-overview986 {grid-area:1 / 1 / 2 / 2!important;grid-template-columns:1fr!important;margin:0!important;padding:1rem!important}
+ :root[data-j450-theme][data-j450-theme] body #app .counter-shell1025 #mainContent [data-station-piece=document-grid]>.atelier-nav986{grid-area:2 / 1 / 3 / 2!important;display:grid!important;grid-template-columns:1fr!important;border-radius:10px!important;background:var(--bench-tools)!important}
+ :root[data-j450-theme][data-j450-theme] body #app .counter-shell1025 #mainContent [data-station-piece=document-grid]>[data-station-piece=document]{grid-area:1 / 2 / 3 / 3!important}
+}
+#app .counter-shell1025 [data-station-modes] button[aria-pressed=true]{outline:1px solid #bd6848;outline-offset:-3px}
+#app .counter-shell1025 :is([data-station-piece=ledger],[data-station-piece=comparisons],[data-station-piece=review-deck]){min-width:0}
+#app .counter-shell1025 [data-station-scene] :is(.report-table,.op382-stock-table,.pricing-desktop-table,.j330-review-workspace) {border-radius:9px!important}
+#app .counter-shell1025 [data-station-lane=preferences]{border-top:1px solid var(--bench-rule);margin-top:var(--bench-gap);padding-top:1rem}
+#app .counter-shell1025 [data-station-lane=roster] .team-member{border:0!important;border-bottom:1px solid var(--bench-rule)!important;border-radius:0!important;box-shadow:none!important}
+#app .counter-shell1025 [data-station-scene] :is(.panel,.op382-metric):not(.rack864){border-color:var(--bench-rule)}
+#app .counter-shell1025 [data-station-scene] :is(button,summary):focus-visible{outline:2px solid #a64f31!important;outline-offset:2px}
+:root[data-j450-theme=dark] #app .counter-shell1025 [data-station-scene] :is(button,summary):focus-visible{outline-color:#ffbd9e!important}
+#app .auth-layout .auth-story{background:radial-gradient(ellipse at 28% 18%,#563a2a,#201f18 70%)!important;color:#fff4df!important}
+#app .auth-layout .auth-story :is(h1,h2,p,.eyebrow,.story-brand){color:#fff4df!important}
+@media(max-width:820px){
+ :root[data-j450-theme][data-j450-theme] body #app .counter-shell1025 #mainContent [data-station-mast]{min-height:58px}
+ :root[data-j450-theme][data-j450-theme] body #app .counter-shell1025 #mainContent [data-station-mast] .signature-department912{font-size:.51rem!important;letter-spacing:.07em!important}
+ #app .counter-shell1025 [data-station-lane=command-input]{padding:.38rem}
+}
+@media(max-width:460px){
+ :root[data-j450-theme][data-j450-theme] body #app .counter-shell1025 #mainContent [data-station-lane=command-input] .cashier-search902 #cameraScan span{display:none!important}
+}
+@media(prefers-reduced-motion:no-preference){
+ #app .counter-shell1025 [data-station-motion=on] :is([data-station-modes] button,[data-station-lane=roster] .team-member){transition:background-color .18s,outline-color .18s}
+}
+#app .counter-shell1025 [data-station-scene=verify] .payment-terminal870{
+ background:radial-gradient(ellipse at 28% 2%,#574031,#292a22 64%,#1c201b)!important;
+ border-color:#746554!important;
+}
+#app .counter-shell1025 [data-station-scene=verify] .payment-terminal870 .station-display870 {
+ color:#fff4df!important;background:#252720!important;border-color:#775c48!important;
+}
+#app .counter-shell1025 [data-station-scene=verify] .payment-terminal870 .station-display870 :is(strong,small) {color:#fff4df!important}
+#app .counter-shell1025 [data-station-scene=stock] [data-luxe-stock-bins980] > button:focus-visible {
+ outline:2px solid #b15f40!important;outline-offset:-3px;
+}
+@media(prefers-reduced-motion:no-preference){
+ #app .counter-shell1025 [data-station-motion=on] :is([data-luxe-stock-bins980]>button,.team-member .team-avatar,.receiving-product873 .receiving-photo873) {
+  transition:transform .2s cubic-bezier(.21,.72,.26,1),box-shadow .18s;
+ }
+ #app .counter-shell1025 [data-station-motion=on] :is([data-luxe-stock-bins980]>button:hover,[data-luxe-stock-bins980]>button:focus-visible,.team-member:focus-within .team-avatar,.receiving-product873:hover .receiving-photo873){
+  transform:translateY(-3px);filter:drop-shadow(0 7px 10px #2118103d);
+ }
+ #app .counter-shell1025 [data-station-motion=on] [data-station-piece=document-grid]>[data-station-piece=document]:not([hidden]) {
+  animation:bench-pane1026 .19s ease-out both;
+ }
+ @keyframes bench-pane1026 {from {opacity:.82;transform:translateY(3px)} to {opacity:1;transform:none}}
+}
+:root[data-j450-theme][data-j450-theme] body #app .counter-shell1025 #mainContent [data-station-mast] :is(.rebirth-command-label950,.top-profile-frame,.top-profile-frame span) {
+ color:#fff4df!important;
+}
+:root[data-j450-theme][data-j450-theme] body #app .counter-shell1025 #mainContent [data-station-mast] .top-profile-frame {
+ background:#34372e!important;
+}
+:root[data-j450-theme][data-j450-theme] body #app .counter-shell1025 #mainContent [data-station-lane=command-input] .cashier-last877 {
+ color:var(--bench-sub)!important;
+}
+:root[data-j450-theme][data-j450-theme] body #app .counter-shell1025 #mainContent [data-station-modes] button[aria-pressed=true] {
+ background:#ff885e!important;color:#35180f!important;outline:0!important;
+}
+:root[data-j450-theme][data-j450-theme] body #app .counter-shell1025 #mainContent [data-station-modes] button[aria-pressed=true] :is(span,small,svg) {color:#35180f!important}
+:root[data-j450-theme][data-j450-theme] body #app .counter-shell1025 #mainContent [data-station-modes] button:focus-visible {outline:2px solid #9e432c!important;outline-offset:2px}
+:root[data-j450-theme][data-j450-theme] body #app .counter-shell1025 #mainContent [data-station-scene=register] .signature-register-shelf912{
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:.24rem .45rem!important;
+}
+:root[data-j450-theme][data-j450-theme] body #app .counter-shell1025 #mainContent [data-station-scene=register] .signature-register-item912{
+ display:grid!important;grid-template-areas:"photo name plus" "photo amount plus"!important;
+ grid-template-columns:44px minmax(0,1fr) 32px!important;grid-template-rows:auto auto!important;
+ align-items:center!important;gap:.13rem .35rem!important;min-height:66px!important;height:auto!important;
+ padding:.38rem .31rem!important;border:0!important;border-bottom:1px solid var(--bench-rule)!important;
+ border-radius:0!important;box-shadow:none!important;background:transparent!important;text-align:left!important;
+}
+:root[data-j450-theme][data-j450-theme] body #app .counter-shell1025 #mainContent [data-station-scene=register] .signature-register-item912 .signature-merch912{
+ grid-area:photo!important;width:44px!important;height:49px!important;min-height:0!important;max-height:49px!important;min-width:0!important;background:none!important;border:none!important;
+}
+#app .counter-shell1025 [data-station-scene=register] .signature-merch912 :is(img,.photo-empty){max-height:49px!important}
+:root[data-j450-theme][data-j450-theme] body #app .counter-shell1025 #mainContent [data-station-scene=register] .signature-register-item912 .result-copy{
+ grid-area:name!important;min-width:0!important;padding:0!important;white-space:normal!important;
+}
+:root[data-j450-theme][data-j450-theme] body #app .counter-shell1025 #mainContent [data-station-scene=register] .signature-register-item912 .result-price{
+ grid-area:amount!important;margin:0!important;text-align:left!important;
+}
+:root[data-j450-theme][data-j450-theme] body #app .counter-shell1025 #mainContent [data-station-scene=register] .signature-register-item912 .result-chevron{
+ grid-area:plus!important;min-width:0!important;width:30px!important;height:30px!important;background:#ff885e!important;color:#35180f!important;
+}
+@media(max-width:1100px){
+ :root[data-j450-theme][data-j450-theme] body #app .counter-shell1025 #mainContent [data-station-scene=register] .signature-register-shelf912{grid-template-columns:minmax(0,1fr)!important}
+}
