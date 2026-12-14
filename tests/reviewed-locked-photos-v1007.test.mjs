@@ -39,7 +39,7 @@ for(const [id,entry] of fixtures) {
 test('strict catalog checks dangerous-source hold and preserves original on asset error',async()=>{
  const {runInNewContext}=await import('node:vm');
  const app=await read('app.js');
- const render=app.slice(app.indexOf('function strictCatalogVisual('),app.indexOf('function catalogVerifiedForDisplay('));
+ const render=app.slice(app.indexOf('function royalMiniReviewedDisplayPath('),app.indexOf('function catalogVerifiedForDisplay('));
  const failedRestoredPhotosV568=new Map();
  const sandbox={failedRestoredPhotosV568,photoKnownWrong981:()=>false,reportedLidLoss952:()=>true,lockedPhotoDisplayPath,basePhotoUrl:x=>x.split('#')[0],URL,location:{origin:'https://store.test'},catalogPreviewKinds:new Map(),ownerPhotoBackupUrl:()=>''};
  const visual=runInNewContext(render+'\nstrictCatalogVisual',sandbox);

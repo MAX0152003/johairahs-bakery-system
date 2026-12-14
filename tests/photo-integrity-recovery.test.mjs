@@ -5,7 +5,7 @@ import vm from 'node:vm';
 import {sourceCutoutQA} from '../catalog-publication-v575.mjs';
 import {lockedPhotoDisplayPath} from '../catalog-locked-photo-v1007.mjs';
 const app=fs.readFileSync(new URL('../app.js',import.meta.url),'utf8');
-const select=app.slice(app.indexOf('function strictCatalogVisual('),app.indexOf('function catalogVerifiedForDisplay('));
+const select=app.slice(app.indexOf('function royalMiniReviewedDisplayPath('),app.indexOf('function catalogVerifiedForDisplay('));
 function choose(overrides={},p={},manual=false){
  const context={lockedPhotoDisplayPath,failedRestoredPhotosV568:new Map(),photoKnownWrong981:()=>false,reportedLidLoss952:()=>false,basePhotoUrl:v=>v,ownerPhotoBackupUrl:()=>'',markedRepair:()=>null,photoJournal:new Map(),inspectedCatalogAsset:()=>'',isImmutableCatalogAsset:()=>false,photoReviewVisual981:()=>'',photoReport981:()=>'',qcReadyPreview:()=>'',backgroundPhotoAccount602:'u',state:{user:{id:'u'}},backgroundVisual602:()=> 'cloud',...overrides};
  return vm.runInNewContext(select+';strictCatalogVisual(p,"original","backup",manual)',{...context,p:{id:'p',image_url:'original',...p},manual});
