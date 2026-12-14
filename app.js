@@ -1,25 +1,25 @@
-import {lockedPhotoDisplayPath} from './catalog-locked-photo-v1007.mjs?v=102000';
+import {lockedPhotoDisplayPath} from './catalog-locked-photo-v1007.mjs?v=102200';
 import {associateLabels896,createReplayGate898,releaseScope897} from './living-release-v900.mjs?v=90000';
 import {createAdaptive891,createFeedback892,commandHealth895} from './living-device-v891.mjs?v=89500';
 import {closingBounds886,receivingEvidence887,replayFilter888,discountScenarios889,closingReview890} from './living-closing-v886.mjs?v=89000';
 import {supplierGroups884,restockEvidence885,restockExport885} from './living-supplier-v883.mjs?v=88500';
 import {createBasketDraft880,discountLimit880,closingSnapshot880,restockPlan880,labelCandidates881,expiryPage881} from './living-planning-v880.mjs?v=88100';
-import {mountOwnerPreview,syncCustomerPreview,catalogPhotoEvidence,mountReadinessPreview,reconcileCustomerDisplay} from './aura-evolution-previews.mjs?v=102000';
+import {mountOwnerPreview,syncCustomerPreview,catalogPhotoEvidence,mountReadinessPreview,reconcileCustomerDisplay} from './aura-evolution-previews.mjs?v=102200';
 import {cartReadout877,syncReadout877,beltFeedback877,boundedCartExit877} from './living-cashier-v877.mjs?v=87700';
 import {createTabQueue875} from './living-queue-v875.mjs?v=87500';
 import {createDeviceQueue882,queueKey882} from './living-device-queue-v882.mjs?v=88200';
 import {bundlePairs873,discountPreview873,receiptComposition873,paymentComparison873,commandAnswer873} from './living-insights-v873.mjs?v=87300';
 import {pricePreview871,dailyPreview871,manilaDay871,cashPreview871,createCartQueue871,mobilePhotoFlight871,createRush872,replay872} from './living-v871.mjs?v=87200';
-import {mountStations870,disposeStations870} from './stations-v870.mjs?v=102000';
+import {mountStations870,disposeStations870} from './stations-v870.mjs?v=102200';
 import {shortcutIntent630,resolveShortcut630,installDeviceEvents630,deviceSettings630,bindInstall630,bindPush630,setNativeBadge630,unsubscribeNative630,recordTiming630,timingText630,clearTiming630} from './native-device-v630.mjs?v=63000';
-import {createTabMemory,bindNativePullRefresh,bindNativePreviewDismiss,installNativeKeyboard,nativeHaptic,createNativeDrafts,updatedReceived623,readyPhotoRows623,idleWarm623} from './native-experience-v610.mjs?v=102000';
+import {createTabMemory,bindNativePullRefresh,bindNativePreviewDismiss,installNativeKeyboard,nativeHaptic,createNativeDrafts,updatedReceived623,readyPhotoRows623,idleWarm623} from './native-experience-v610.mjs?v=102200';
 import {markedRepair,markedRevision,photoMismatch600} from './owner-photo-review-v585.mjs?v=60000';
 import {processUploadedProductPhoto,configurePhotoCPU,resetPhotoCPUBackoff} from './photo-pipeline-v579.mjs?v=60100';
 import {packagingContext} from './catalog-subject-v574.mjs?v=57400';
 import {restoreCloudPreview,saveCloudPreview} from './photo-cloud-backup.mjs';
 import {photoDB,photoKey,photoLocalUrl,localPhotoRouteAvailable,repairDue,failedPhotoRecord,catalogSignature,canPatchCatalogProduct,readLocalPreview} from './photo-lifecycle.mjs?v=57500';
 import {computeFinancials,financialCostCoverage,catalogEvidenceAlerts,localReadiness,probeRetailHost} from './retail-evidence-v450.mjs?v=52200';
-import {installPremiumAppearance,bindPremiumAppearance,themeControls,dailyBrief,recentPages,rememberPage,openCommandCenter,detectPhotoBarcodes,exactMultiMatches,configureCameraFocus,resourceProfile,canResumeSync,priceAtMargin} from './premium-workspace-v450.mjs?v=102000';
+import {installPremiumAppearance,bindPremiumAppearance,themeControls,dailyBrief,recentPages,rememberPage,openCommandCenter,detectPhotoBarcodes,exactMultiMatches,configureCameraFocus,resourceProfile,canResumeSync,priceAtMargin} from './premium-workspace-v450.mjs?v=102200';
 import {adjacentProduct,bindSwipe,bindEdgeNavigation,bindPhotoZoom,bindRetailValidation,bindProductTouchCalloutGuard,bindSearchClear650} from './retail-interactions-v410.mjs?v=87800';
 import {stockSummary,receiptSummary,supplierSummary,bindOperationsWorkspace} from './operations-workspace-v382.mjs';
 import {trimVisualCache,canWarmMedia} from './catalog-runtime-v370.mjs?v=59800';
@@ -46,13 +46,13 @@ import {mountLiveAICheck,liveAICheckMarkup} from './live-ai-check-v260.mjs?v=506
 import {deviceCheckMarkup,mountDeviceCheck} from './device-check-v260.mjs?v=375';
 import {displayPreferenceMarkup,bindDisplayPreference,applyDisplayPreference} from './ui-preferences-v280.mjs';
 applyDisplayPreference();
-import {bindRack864} from './rack-v864.mjs?v=102000';
+import {bindRack864} from './rack-v864.mjs?v=102200';
 import {scenePlan840,mountScenes840,disposeScenes840,bindShelves840,chapter850,playOpening850,arcPose853,chooseArc853,bindTheater853,bindStore860,storeWindow860,cartFlight860} from './scenes-v840.mjs?v=86700';
 import {bindSwipeShowcase810} from './swipe-showcase-v810.mjs?v=81002';
 import {bindCinematicCatalog800,mountCinematic800,disposeCinematic800,pulse800} from './cinematic-v800.mjs?v=81000';
 import {workspaceTone780,mountWorkspace780,disposeWorkspace780,enterWorkspace780,animateAuth780} from './interactive-v780.mjs?v=90100';
 import {immersiveTone750,immersiveSlides750,bindImmersive750} from './immersive-v750.mjs?v=85200';
-import {initAppearance,appearanceMarkup,bindAppearance,enterPage,animateProductDetail,createScrollMemory,navigateWithMotion,returnToPageTop,motionAllowed,nativePressFeedback,installVisualFeedback,focusWithinDialog,bindReleaseUpdate,currentAppVersion,installGalleryMotion,observeGalleryMotion,bindSpatialDock,bindPhotoSwipe,animateSpatialEntry,primeNearbyPhotos,installGenerationMotion,animateOverview} from './ui-motion-v310.mjs?v=102000';
+import {initAppearance,appearanceMarkup,bindAppearance,enterPage,animateProductDetail,createScrollMemory,navigateWithMotion,returnToPageTop,motionAllowed,nativePressFeedback,installVisualFeedback,focusWithinDialog,bindReleaseUpdate,currentAppVersion,installGalleryMotion,observeGalleryMotion,bindSpatialDock,bindPhotoSwipe,animateSpatialEntry,primeNearbyPhotos,installGenerationMotion,animateOverview} from './ui-motion-v310.mjs?v=102200';
 import {parseCatalogIntent,matchesPrice,unitMargin,recordedSalesDays,horizontalGesture} from './spatial-core-v360.mjs?v=360';
 initAppearance();installPremiumAppearance();installVisualFeedback();installGalleryMotion();installGenerationMotion();
 import {reconciliationPairs,possibleExisting,selectMergeOrder,knownPackBarcode,barcodePackConflict} from './catalog-reconcile-v260.mjs';
@@ -62,12 +62,12 @@ import {rememberOfflineAccount,forgetOfflineAccount,offlineAccount,rememberOffli
 import {listGCashDrafts} from './offline-gcash-v134.mjs';
 import {uiIcon} from './ui-icons-v182.mjs';
 import {requiresOriginalPhoto,isImmutableCatalogAsset} from './cutout-integrity-v170.mjs?v=56200';
-import {openProductOrbit,mountVirtualCatalog,virtualChunks,bindStockFilter,bindManagementFilters,configureLegacyAssets,warmLegacyAssets} from './product-studio-v363.mjs?v=102000';
+import {openProductOrbit,mountVirtualCatalog,virtualChunks,bindStockFilter,bindManagementFilters,configureLegacyAssets,warmLegacyAssets} from './product-studio-v363.mjs?v=102200';
 import {imageHealth,validCutoutBlob,railProducts,bindCatalogRails,clearRailPositions,prepareStudioCutout,photoAlphaKind,photoBlobAlphaKind,sensitivePhotoName,summarizeCatalogImageAudit,prepareProtectedCatalogPhoto,prepareCatalogSubject,prepareMarkedCatalogSubject,compareCatalogCutout,recoverStudioCatalogPhoto,protectedPhotoReport,recordedPackConflict,cropCatalogRegion,inspectCatalogCandidate,catalogGeminiPass,prepareWhiteStudioPhoto,prepareHaloCorrectedPhoto} from './catalog-media-v169.mjs?v=60100';
 import {catalogSearchScore,stockInsights} from './business-intelligence-v168.mjs';
 import {gcashOverviewMarkup,mountGCashOverview} from './gcash-overview-v106.mjs?v=150';
 import {workspaceFor,pagesFor,homeFor,operationCounts} from './workspace-v104.mjs?v=105';
-import {gcashPage,mountGCash,captureUnverifiedDraft,restoreUnverifiedDraft} from './gcash-v103.js?v=102000';
+import {gcashPage,mountGCash,captureUnverifiedDraft,restoreUnverifiedDraft} from './gcash-v103.js?v=102200';
 import {checkReceiptSize,receiptImage,receiptReader,supplierDraftId,enhancedReceiptText,warmReceiptReader,captureReceipt} from './receipt-media-v126.mjs?v=283';
 import {primeReceiptOCR,setReceiptScope} from './ocr-pool-v283.mjs';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.90.1';
@@ -876,6 +876,34 @@ function auraDock988(role,mode,allowed){
  return keys.filter(key=>permitted.has(key));
 }
 
+// A station groups the next useful steps, rather than repeating the directory.
+const stationRoute1021={
+ admin:['Oversee',['dashboard','transactions','smart']],
+ dashboard:['Oversee',['sales','transactions','smart']],
+ smart:['Oversee',['receipts','inventory','discoveries']],
+ lookup:['Serve',['catalog','checkout','gcash']],
+ catalog:['Serve',['lookup','checkout']],
+ products:['Merchandise',['discoveries','pricing','inventory']],
+ checkout:['Serve',['lookup','catalog','gcash']],
+ gcash:['Verify',['checkout','transactions']],
+ inventory:['Stock',['receipts','pricing','products']],
+ discoveries:['Merchandise',['products','inventory','pricing']],
+ pricing:['Merchandise',['products','compare','inventory']],
+ receipts:['Receive',['suppliers','compare','inventory']],
+ suppliers:['Receive',['receipts','compare']],
+ compare:['Receive',['suppliers','receipts','pricing']],
+ sales:['Review',['transactions','dashboard']],
+ transactions:['Review',['sales','gcash']],
+ team:['Account',['profile','dashboard']],
+ profile:['Account',['team']]
+};
+function stationHandoff1021(allowed){
+ const station=stationRoute1021[state.page];
+ if(!station)return '';
+ const links=station[1].filter(key=>allowed.includes(key));
+ const handoff=links.length?'<nav class="handoff-actions1021" aria-label="Related station tasks">'+links.map(key=>'<button type="button" data-page="'+html(key)+'"><span>'+uiIcon(key)+'</span>'+html(title[key])+'</button>').join('')+'</nav>':'';
+ return links.length?'<details class="station-handoff1021"><summary aria-label="Related tasks for '+html(station[0])+'">'+uiIcon('quick')+'<span>Related tasks</span></summary>'+handoff+'</details>':'';
+}
 function shell(body){
  const isOwner=owner(),mode=selectedWorkspace(),isAdmin=mode==='admin';
  const reviewCount=pendingStaffEstimates();
@@ -887,7 +915,7 @@ function shell(body){
  const mobile=quickKeys.map(key=>`<button type="button" data-page="${key}" class="quick-nav-item ${state.page===key?'selected':''}" aria-current="${state.page===key?'page':'false'}"><span class="quick-nav-icon">${key==='profile'?'<span class="dock-avatar902">'+avatarMarkup()+'</span>':uiIcon(key)}</span><span class="quick-nav-label">${labels[key]}</span></button>`).join('');
  const chapter=chapter850(state.page);const department=groups.find(([,keys])=>keys.includes(state.page))?.[0]||"Account";const rebirthSurface950=({products:'gallery',catalog:'gallery',checkout:'register',lookup:'scanner',gcash:'payment',receipts:'documents',inventory:'ledger',pricing:'ledger',compare:'ledger',suppliers:'directory',team:'directory',discoveries:'review',admin:'overview',dashboard:'overview',sales:'overview',transactions:'ledger',smart:'operations',profile:'account'})[state.page]||'operations';
 
- return `<div class="shell shell-v3 jhb-ui j311-shell j313-shell j330-shell j361-shell j410-retail premium-ui670 flow-ui700 flow-repair710 immersive-ui750 interactive-ui780 cinematic-ui800 flow-unified810 editorial-ui840 premiere850 reference853 store-world860 rack-world864 native-world866 station-world870 atelier902 studio910 showroom911 rebirth950 signature951 luxe980 aura988 interiors1014 ${j313SidebarCollapsed?'j313-collapsed':''}" data-workspace="${html(mode)}" data-screen="${html(state.page)}" data-rebirth-surface950="${rebirthSurface950}" data-experience951="${signaturePage951(state.page)}" data-signature-department912="${html(department)}" data-scene-tone780="${workspaceTone780(state.page)}" data-chapter-tone850="${chapter[3]}"><a class="jhb-skip-v260 living-skip896" href="#mainContent">Skip to main content</a><aside class="sidebar flow-sidebar700 ${state.mobileNavOpen?'is-open':''}" id="mainSidebar"><div class="brand"><button type="button" class="j361-side-avatar j452-brand-logo" data-page="${html(homeFor(state.profile?.role,mode))}" aria-label="Johairah’s Bakery home"><img src="/icon-192.png" alt="Johairah’s Bakery logo" width="44" height="44"/></button><div><b>Johairah's</b><small>${isOwner?(isAdmin?'Admin workspace':'Owner workspace'):'Staff workspace'}</small></div><button type="button" class="close-sidebar" id="closeMobileMenu" aria-label="Close menu">${uiIcon('close')}</button><button type="button" class="j361-collapse" data-j313-menu aria-label="Toggle sidebar" aria-controls="mainSidebar" aria-expanded="${!j313SidebarCollapsed}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m11 7-5 5 5 5m6-10-5 5 5 5"/></svg></button></div>${isOwner?`<div class="workspace-sidebar-switch">${workspaceSwitch()}</div>`:''}<div class="j361-nav-search"><button type="button" id="j361ExpandSearch" aria-label="Find a page">${uiIcon('lookup')}</button><input id="j361NavQuery" type="search" placeholder="Find a page" autocomplete="off" aria-label="Filter navigation pages"></div><nav class="nav" aria-label="Main navigation">${items}<div class="j361-nav-empty" hidden>No matching pages</div></nav><div class="sidefoot j452-sidefoot"><button type="button" class="side-account902" data-page="profile" aria-label="Open my profile"><span class="side-avatar902">${avatarMarkup()}</span><span><b>${html(state.profile?.full_name|| (isOwner?'Owner account':'Staff account'))}</b><small>${isOwner?'Owner':'Staff'} · My profile</small></span></button><button type="button" class="logoutbtn" title="Sign out" aria-label="Sign out">${uiIcon('logout')}<span>Sign out</span></button></div></aside><button class="sidebar-scrim ${state.mobileNavOpen?'visible':''}" id="closeMenuScrim" aria-label="Close menu"></button><main class="content" id="mainContent" tabindex="-1"><header class="topbar j311-topbar signature-mast951"><div class="j311-title-wrap"><button type="button" id="j313TopMenu" class="j313-menu-toggle" data-j313-menu aria-label="Toggle navigation sidebar" aria-controls="mainSidebar" aria-expanded="${matchMedia('(max-width:820px)').matches?state.mobileNavOpen:!j313SidebarCollapsed}">${sidebarGlyph()}</button><div class="top-title"><span class="signature-department912" aria-hidden="true">${html(department)}</span><h1>${html(title[state.page]||'Johairah\'s')}</h1></div></div><div class="top-actions"><button type="button" id="j450Command" class="j450-command-trigger" aria-label="Store command center" title="Search products and workspaces (Ctrl or Cmd + K)">${uiIcon('lookup')}<span class="rebirth-command-label950">Search the store</span></button>${state.offline?'<span class="role-pill offline-pill">Offline</span>':`<span class="role-pill">${isOwner?(isAdmin?'Admin':'Owner'):'Staff'}</span>`}<button type="button" data-page="profile" class="top-profile${quickKeys.includes('profile')?' aura-dock-profile-duplicate':''}" title="Edit profile" aria-label="Open profile"><span class="top-profile-frame">${avatarMarkup()}</span></button></div></header>${offlineReadinessMarkup()}<div class="j27-page-body j361-workspace signature-work951 luxe-work980" data-scene-kind840="${scenePlan840(state.page).kind}">${body}</div></main><nav class="bottom-nav j361-glass-dock flow-dock700" aria-label="Quick navigation">${mobile}</nav></div><div id="toast" role="status" aria-live="polite"></div>`;
+ return `<div class="shell shell-v3 jhb-ui j311-shell j313-shell j330-shell j361-shell j410-retail premium-ui670 flow-ui700 flow-repair710 immersive-ui750 interactive-ui780 cinematic-ui800 flow-unified810 editorial-ui840 premiere850 reference853 store-world860 rack-world864 native-world866 station-world870 atelier902 studio910 showroom911 rebirth950 signature951 luxe980 aura988 interiors1014 station-edit1021 ${j313SidebarCollapsed?'j313-collapsed':''}" data-workspace="${html(mode)}" data-screen="${html(state.page)}" data-rebirth-surface950="${rebirthSurface950}" data-experience951="${signaturePage951(state.page)}" data-signature-department912="${html(department)}" data-scene-tone780="${workspaceTone780(state.page)}" data-chapter-tone850="${chapter[3]}"><a class="jhb-skip-v260 living-skip896" href="#mainContent">Skip to main content</a><aside class="sidebar flow-sidebar700 ${state.mobileNavOpen?'is-open':''}" id="mainSidebar"><div class="brand"><button type="button" class="j361-side-avatar j452-brand-logo" data-page="${html(homeFor(state.profile?.role,mode))}" aria-label="Johairah’s Bakery home"><img src="/icon-192.png" alt="Johairah’s Bakery logo" width="44" height="44"/></button><div><b>Johairah's</b><small>${isOwner?(isAdmin?'Admin workspace':'Owner workspace'):'Staff workspace'}</small></div><button type="button" class="close-sidebar" id="closeMobileMenu" aria-label="Close menu">${uiIcon('close')}</button><button type="button" class="j361-collapse" data-j313-menu aria-label="Toggle sidebar" aria-controls="mainSidebar" aria-expanded="${!j313SidebarCollapsed}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m11 7-5 5 5 5m6-10-5 5 5 5"/></svg></button></div>${isOwner?`<div class="workspace-sidebar-switch">${workspaceSwitch()}</div>`:''}<div class="j361-nav-search"><button type="button" id="j361ExpandSearch" aria-label="Find a page">${uiIcon('lookup')}</button><input id="j361NavQuery" type="search" placeholder="Find a page" autocomplete="off" aria-label="Filter navigation pages"></div><nav class="nav" aria-label="Main navigation">${items}<div class="j361-nav-empty" hidden>No matching pages</div></nav><div class="sidefoot j452-sidefoot"><button type="button" class="side-account902" data-page="profile" aria-label="Open my profile"><span class="side-avatar902">${avatarMarkup()}</span><span><b>${html(state.profile?.full_name|| (isOwner?'Owner account':'Staff account'))}</b><small>${isOwner?'Owner':'Staff'} · My profile</small></span></button><button type="button" class="logoutbtn" title="Sign out" aria-label="Sign out">${uiIcon('logout')}<span>Sign out</span></button></div></aside><button class="sidebar-scrim ${state.mobileNavOpen?'visible':''}" id="closeMenuScrim" aria-label="Close menu"></button><main class="content" id="mainContent" tabindex="-1"><header class="topbar j311-topbar signature-mast951"><div class="j311-title-wrap"><button type="button" id="j313TopMenu" class="j313-menu-toggle" data-j313-menu aria-label="Toggle navigation sidebar" aria-controls="mainSidebar" aria-expanded="${matchMedia('(max-width:820px)').matches?state.mobileNavOpen:!j313SidebarCollapsed}">${sidebarGlyph()}</button><div class="top-title"><span class="signature-department912" aria-hidden="true">${html(department)}</span><h1>${html(title[state.page]||'Johairah\'s')}</h1></div></div><div class="top-actions">${stationHandoff1021(allowed)}<button type="button" id="j450Command" class="j450-command-trigger" aria-label="Store command center" title="Search products and workspaces (Ctrl or Cmd + K)">${uiIcon('lookup')}<span class="rebirth-command-label950">Search the store</span></button>${state.offline?'<span class="role-pill offline-pill">Offline</span>':`<span class="role-pill">${isOwner?(isAdmin?'Admin':'Owner'):'Staff'}</span>`}<button type="button" data-page="profile" class="top-profile${quickKeys.includes('profile')?' aura-dock-profile-duplicate':''}" title="Edit profile" aria-label="Open profile"><span class="top-profile-frame">${avatarMarkup()}</span></button></div></header>${offlineReadinessMarkup()}<div class="j27-page-body j361-workspace signature-work951 luxe-work980" data-scene-kind840="${scenePlan840(state.page).kind}" data-review-stage="${rebirthSurface950}">${body}</div></main><nav class="bottom-nav j361-glass-dock flow-dock700" aria-label="Quick navigation">${mobile}</nav></div><div id="toast" role="status" aria-live="polite"></div>`;
 }
 const empty=(heading,subtitle)=>`<div class="empty"><b>${html(heading)}</b>${html(subtitle)}</div>`;
 // Rebuild once per catalog array revision; update explicitly on realtime in-place changes.
@@ -2778,7 +2806,7 @@ function legacyCashierShelves864(groups){
  return [...groups].map(([category,rows])=>'<section class="cashier-aisle860"><h3>'+html(category)+'</h3><div class="basket-shelf840 cashier-shelf860" tabindex="0" role="region" aria-label="'+html(category)+' products">'+rows.map(p=>'<button type="button" class="cashier-item860" data-addcart="'+html(p.id)+'" aria-label="Add '+html(p.name)+' to cart"><span class="basket-photo840">'+photo(p,'basket-image840')+'</span><b>'+html(catalogDisplayName(p.name))+'</b><strong>'+peso(p.selling_price)+'</strong><span aria-hidden="true">+</span></button>').join('')+'</div></section>').join('');
 }
 function basketVisual850(){const rows=state.cart.map(x=>({p:productBy(x.id),qty:x.qty})).filter(x=>x.p);if(!rows.length)return '';return '<div class="basket-composition850" role="group" aria-label="Selected products preview">'+rows.slice(0,5).map(({p,qty},i)=>'<div class="basket-visual850" data-slot850="'+i+'"><div class="basket-photo869">'+photo(p,'small')+'</div><span>'+html(qty)+'×</span></div>').join('')+(rows.length>5?'<span class="basket-extra850">+'+(rows.length-5)+' more</span>':'')+'</div>'}
-function cartLines623(){return basketVisual850()+(state.cart.map(x=>{let p=productBy(x.id);return p?`<div class="cartline immersive-cartline750"><div class="immersive-cart-identity750"><span class="immersive-cart-photo750">${photo(p,'small')}</span><div><b>${html(p.name)}</b><br><span class="muted">${peso(p.selling_price)} each</span></div></div><div class="qtyrow"><button type="button" data-cartminus="${x.id}" aria-label="Decrease ${html(p.name)} quantity">−</button><b>${x.qty}</b><button type="button" data-cartplus="${x.id}" aria-label="Increase ${html(p.name)} quantity">+</button></div></div>`:''}).join('')||empty('Cart is empty','Add products to start a checkout.'));}
+function cartLines623(){return (state.cart.map(x=>{let p=productBy(x.id);return p?`<div class="cartline immersive-cartline750"><div class="immersive-cart-identity750"><span class="immersive-cart-photo750">${photo(p,'small')}</span><div><b>${html(p.name)}</b><br><span class="muted">${peso(p.selling_price)} each</span></div></div><div class="qtyrow"><button type="button" data-cartminus="${x.id}" aria-label="Decrease ${html(p.name)} quantity">−</button><b>${x.qty}</b><button type="button" data-cartplus="${x.id}" aria-label="Increase ${html(p.name)} quantity">+</button></div></div>`:''}).join('')||empty('Cart is empty','Add products to start a checkout.'));}
 function syncCashier877(){const root=$('.store-cashier860');if(!root)return;syncReadout877(root,cartReadout877(state.cart,state.products),peso);const account=state.user?.id;syncCustomerPreview(root,{getCart:()=>state.cart,getProducts:()=>state.products,allowed:()=>Boolean(account&&state.profile&&state.user?.id===account&&state.page==='checkout'),money:peso});const title=root.querySelector('[data-cart-title877]');if(title)title.textContent='Pushcart '+cartSerial860;if(!state.cart.length){beltFeedback877(root,{name:''});}root.dataset.cartOpen860=String(cartSheet860);$('#cartDock860')?.setAttribute('aria-expanded',String(cartSheet860));}
 function refreshCart623(){
  if(state.page!=='checkout')return false;const started630=performance.now();const list=$('#nativeCartLines623'),count=$('#nativeCartCount623'),totalNode=$('#nativeCartTotal623'),checkout=$('#checkoutForm'),summary=totalNode?.parentElement;
@@ -3052,7 +3080,7 @@ function mountReviewRail1015(){
    close.addEventListener('click',()=>dialog.close());
    dialog.addEventListener('close',()=>{dialog.remove();if(trigger.isConnected)trigger.focus()},{once:true});
    dialog.showModal();close.focus();
-   import('/react-rails/bakery-rails.mjs?v=102000').then(({mountRail})=>{
+   import('/react-rails/bakery-rails.mjs?v=102200').then(({mountRail})=>{
     if(host.isConnected&&state.user?.id===account&&state.page==='checkout'){
      host.hidden=false;mountRail(host,{kind:'profile',heading,caption,items:rows});
     }
@@ -3063,7 +3091,7 @@ function mountReviewRail1015(){
  if(!place||!rows.length||place.previousElementSibling?.dataset.appRail1015===kind)return;
  const host=document.createElement('bakery-rail1015');host.dataset.appRail1015=kind;
  place.before(host);
- import('/react-rails/bakery-rails.mjs?v=102000').then(({mountRail})=>{
+ import('/react-rails/bakery-rails.mjs?v=102200').then(({mountRail})=>{
   if(host.isConnected&&state.user?.id===account&&state.page===page&&selectedWorkspace()===mode)
    mountRail(host,{kind,heading,caption,items:rows});
  }).catch(()=>host.remove());

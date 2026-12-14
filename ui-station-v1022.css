@@ -1,0 +1,208 @@
+/* Whole-store review. Keep existing form, role, scanner and offline contracts. */
+#app .station-edit1021 {
+ --review-canvas:#f7f4eb;--review-paper:#fffcf5;--review-ink:#25251f;--review-soft:#55594c;
+ --review-rule:#d9d4c5;--review-stage:#e9e5d6;--review-accent:#285446;
+ --review-rail:#262a23;--review-rail-ink:#f5f1e4;--review-rail-sub:#cbcfc1;
+ background:var(--review-canvas)!important;color:var(--review-ink);
+}
+:root[data-j450-theme=dark] #app .station-edit1021 {
+ --review-canvas:#111611;--review-paper:#1b231b;--review-ink:#f3f0e6;--review-soft:#c5cbbc;
+ --review-rule:#40493d;--review-stage:#263127;--review-accent:#b7dec7;
+ --review-rail:#131a15;--review-rail-ink:#f5f1e4;--review-rail-sub:#c4cebf;
+}
+#app .station-edit1021 #mainContent {background:var(--review-canvas)!important; color:var(--review-ink); min-width:0}
+#app .station-edit1021 #mainSidebar {background:var(--review-rail)!important; color:var(--review-rail-ink)!important; border-color:var(--review-rail)!important; border-radius:0!important; box-shadow:none!important}
+#app .station-edit1021 #mainSidebar :is(.brand,.nav-link,.side-account902,.logoutbtn,.j361-collapse,.close-sidebar,.workspace-sidebar-switch button,.j361-nav-search button) {color:var(--review-rail-ink)!important}
+#app .station-edit1021 #mainSidebar :is(.nav-symbol,.nav-label,.nav-section-label,.side-account902 small,.brand small) {color:inherit!important}
+#app .station-edit1021 #mainSidebar :is(.nav-section-label,.side-account902 small,.brand small) {color:var(--review-rail-sub)!important}
+#app .station-edit1021 #mainSidebar .nav-link {border-radius:.42rem!important}
+#app .station-edit1021 #mainSidebar .nav-link[aria-current=page] {background:#f1e9d0!important;color:#292d23!important;border-color:#f1e9d0!important}
+#app .station-edit1021 #mainSidebar :is(.nav-link:not([aria-current=page]):hover,.side-account902) {background:#3d473a!important}
+#app .station-edit1021 #mainSidebar .j361-nav-search input {color:var(--review-rail-ink)!important;background:#30392d!important;border-color:#687467!important}
+#app .station-edit1021 #mainSidebar .j361-nav-search input::placeholder {color:var(--review-rail-sub)!important}
+#app .station-edit1021 #mainSidebar :is(.nav-link,button,input):focus-visible {outline:2px solid #eee3bd!important;outline-offset:2px}
+#app .station-edit1021 #mainContent .signature-mast951 {
+ display:flex;align-items:center;min-height:77px;background:var(--review-canvas)!important;
+ border-bottom:1px solid var(--review-rule)!important;box-shadow:none!important;
+}
+#app .station-edit1021 #mainContent .signature-mast951 .top-title h1 {
+ font-family:Georgia,"Times New Roman",serif!important;font-weight:500!important;
+ font-size:clamp(1.65rem,3.1vw,3.45rem)!important;letter-spacing:-.067em!important;
+ line-height:1.05!important;color:var(--review-ink)!important;overflow-wrap:anywhere;
+}
+#app .station-edit1021 .signature-department912 {display:none!important}
+#app .station-edit1021 .station-handoff1021 {position:relative}
+#app .station-edit1021 .station-handoff1021 > summary {
+ display:grid;place-content:center;min-width:44px;min-height:44px;padding:.3rem .6rem;cursor:pointer;
+ color:var(--review-ink);border:1px solid var(--review-rule);border-radius:10px;font-size:.76rem;font-weight:650;white-space:nowrap;
+}
+#app .station-edit1021 .station-handoff1021 > summary svg {display:none}
+#app .station-edit1021 .station-handoff1021 > summary::-webkit-details-marker {display:none}
+#app .station-edit1021 .handoff-actions1021 {
+ position:absolute;right:0;top:calc(100% + 6px);z-index:70;display:grid;min-width:12rem;padding:6px;
+ color:var(--review-ink);background:var(--review-paper);border:1px solid var(--review-rule);border-radius:10px;box-shadow:0 12px 24px #12151024;
+}
+#app .station-edit1021 .handoff-actions1021 button {
+ display:flex;align-items:center;gap:.55rem;min-height:44px;text-align:left;white-space:nowrap;
+ padding:.4rem .45rem;border:0;border-radius:6px;background:transparent;color:inherit;font:600 .83rem/1.25 system-ui;
+}
+#app .station-edit1021 .handoff-actions1021 svg {width:1.1rem;height:1.1rem;color:var(--review-accent)}
+#app .station-edit1021 .handoff-actions1021 button:hover {background:var(--review-stage)}
+#app .station-edit1021 :is(.handoff-actions1021 button,.station-handoff1021 summary):focus-visible {outline:2px solid var(--review-accent);outline-offset:2px}
+#app .station-edit1021 [data-review-stage] {min-width:0;--review-gap:clamp(.7rem,2vw,1.6rem)}
+/* The floor presents the product first; the original gallery gestures still drive selection. */
+#app .station-edit1021 [data-review-stage=gallery] :is(.staff-catalog-page,.catalog-owner-page) {
+ background:transparent!important;border:0!important;box-shadow:none!important;
+}
+#app .station-edit1021 [data-review-stage=gallery] .staff-catalog-controls {
+ display:flex!important;align-items:center;flex-wrap:wrap;gap:.65rem!important;
+ background:var(--review-paper)!important;border:0!important;border-bottom:1px solid var(--review-rule)!important;
+ padding:.55rem 0!important;border-radius:0!important;
+}
+#app .station-edit1021 [data-review-stage=gallery] .staff-catalog-controls > :first-child {flex:1 1 16rem;min-width:0}
+#app .station-edit1021 [data-review-stage=gallery] :is(.rack864,bakery-rail1015) {border-radius:12px!important;box-shadow:none!important}
+#app .station-edit1021 [data-review-stage=gallery] .rack864 :is(.rack-floor864,.stage-floor980,.rack-plinth925) {opacity:.48}
+#app .station-edit1021 [data-review-stage=gallery] .shelves-title866 {margin-block:1rem .5rem;border-bottom:1px solid var(--review-rule)}
+#app .station-edit1021 [data-review-stage=gallery] .shelves-title866 h2 {font-family:Georgia,serif;font-weight:500;letter-spacing:-.04em}
+#app .station-edit1021 [data-review-stage=register] :is(.cashier-floor860,.cart-panel860) {
+ background:var(--review-paper)!important;border:0!important;border-radius:8px!important;box-shadow:none!important;
+}
+#app .station-edit1021 [data-review-stage=register] .cart-panel860 {border-inline-start:2px solid var(--review-rule)!important}
+#app .station-edit1021 [data-review-stage=register] .cashier-console870 :is(.cashier-readout877,.station-display870 > small) {display:none!important}
+#app .station-edit1021 [data-review-stage=register] .cashier-search902 {background:var(--review-stage)!important;border-radius:9px}
+#app .station-edit1021 [data-review-stage=register] #nativeCartLines623 .cartline {border:0!important;border-bottom:1px solid var(--review-rule)!important;border-radius:0!important;box-shadow:none!important}
+#app .station-edit1021 [data-review-stage=scanner] :is(.lookup-workspace,.lookup-side) {
+ background:var(--review-paper)!important;border:0!important;box-shadow:none!important;border-radius:9px!important;
+}
+#app .station-edit1021 [data-review-stage=scanner] .lookup-side {border-inline-start:2px solid var(--review-rule)!important}
+#app .station-edit1021 [data-review-stage=payment] .gcash-panel,
+#app .station-edit1021 [data-review-stage=documents] :is(.op382-capture,.op382-receipt-review),
+#app .station-edit1021 [data-review-stage=ledger] :is(.op382-stock-ledger,.owner-pricing-page,.op382-comparison,.signature-journal951),
+#app .station-edit1021 [data-review-stage=directory] :is(.op382-directory,.op382-team-roster,.op382-team-invite,.op382-add-supplier),
+#app .station-edit1021 [data-review-stage=account] .profile-main,
+#app .station-edit1021 [data-review-stage=review] .j330-review-workspace {
+ background:var(--review-paper)!important;border:0!important;border-radius:8px!important;box-shadow:none!important;
+}
+#app .station-edit1021 [data-review-stage=payment] .gc-tabs,
+#app .station-edit1021 [data-review-stage=ledger] :is(.j363-stock-controls,.op382-filter),
+#app .station-edit1021 [data-review-stage=directory] .op382-filter {
+ background:var(--review-stage)!important;padding:.65rem!important;border-radius:8px!important;
+}
+#app .station-edit1021 [data-review-stage=payment] .j311-gc-capture {border-bottom:1px solid var(--review-rule);padding-bottom:clamp(.6rem,1.8vw,1.3rem)}
+#app .station-edit1021 [data-review-stage=documents] .op382-capture {border-block-start:3px solid var(--review-accent)!important}
+#app .station-edit1021 [data-review-stage=documents] .op382-receipt-review {border-block-start:3px solid var(--review-rule)!important}
+#app .station-edit1021 [data-review-stage=directory] :is(.op382-team-invite,.op382-add-supplier),
+#app .station-edit1021 [data-review-stage=account] .signature-settings951 {border-block-start:2px solid var(--review-accent)!important}
+#app .station-edit1021 [data-review-stage=overview] :is(.j311-metrics,.j311-finance-hero,.op382-revenue) {
+ background:var(--review-paper)!important;border:0!important;box-shadow:none!important;border-top:2px solid var(--review-accent)!important;border-radius:8px!important;
+}
+#app .station-edit1021 [data-review-stage=overview] :is(.j311-priorities,.j311-owner-secondary,.op382-sales-ledger),
+#app .station-edit1021 [data-review-stage=operations] .smart-hub {border:0!important;border-radius:8px!important;box-shadow:none!important}
+#app .station-edit1021 [data-review-stage=directory] :is(.team-member,.j363-supplier-card),
+#app .station-edit1021 [data-review-stage=account] .profile-security {
+ border:0!important;border-bottom:1px solid var(--review-rule)!important;box-shadow:none!important;border-radius:0!important;
+}
+@media(min-width:1040px){
+ #app .station-edit1021 [data-review-stage=documents] .j311-receipts {grid-template-columns:minmax(16rem,1fr) minmax(0,1.65fr)}
+ #app .station-edit1021 [data-review-stage=overview] .j311-owner-grid {grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+ #app .station-edit1021 [data-review-stage=directory] :is(.op382-supplier,.op382-team) {column-gap:var(--review-gap)}
+}
+@media(max-width:820px){
+ #app .station-edit1021 #mainContent .signature-mast951 {min-height:56px}
+ #app .station-edit1021 .station-handoff1021 > summary {min-height:44px;padding:.25rem .4rem;font-size:.7rem}
+ #app .station-edit1021 #mainContent .top-actions {gap:.22rem!important}
+ #app .station-edit1021 .handoff-actions1021 {right:-2rem}
+}
+@media(max-width:420px){#app .station-edit1021 .station-handoff1021 > summary {display:none}}
+@media(prefers-reduced-motion:no-preference){
+ #app .station-edit1021 .handoff-actions1021 {animation:review-panel-in1022 .17s ease-out both}
+ @keyframes review-panel-in1022 {from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+}
+/* The route owns a task layout, not just a color preset. */
+#app .station-edit1021[data-screen] #mainSidebar :is(.brand,.sidefoot,.logoutbtn,.j361-nav-search button) {background:transparent!important;border-color:#51594d!important}
+#app .station-edit1021[data-screen] #mainSidebar :is(.brand b,.side-account902 b,.logoutbtn span,.nav-link:not([aria-current=page]) .nav-symbol) {color:var(--review-rail-ink)!important}
+#app .station-edit1021[data-screen] #mainContent [data-review-stage] {background:transparent!important}
+#app .station-edit1021[data-screen] #mainContent [data-review-stage=register] :is(.cashier-floor860,.cart-panel860) {
+ background:var(--review-paper)!important;border-radius:12px!important;box-shadow:none!important;padding:clamp(.7rem,1.2vw,1rem)!important;
+}
+#app .station-edit1021[data-screen] #mainContent .cashier-input906 {display:flex;flex-direction:column;gap:.45rem}
+#app .station-edit1021[data-screen] #mainContent .cashier-input906 .cashier-search902 {order:-2;padding:.7rem!important}
+#app .station-edit1021[data-screen] #mainContent .cashier-input906 .lookup-title {order:-1;margin:0!important}
+#app .station-edit1021[data-screen] #mainContent .cashier-input906 .lookup-title h2 {font-size:1rem!important}
+#app .station-edit1021[data-screen] #mainContent .cashier-console870 {height:auto!important;min-height:0!important;margin:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+#app .station-edit1021[data-screen] #mainContent .cashier-console870 .station-display870 {display:flex!important;background:none!important;color:var(--review-ink)!important;border:0!important;box-shadow:none!important;min-height:0!important;padding:.22rem .1rem!important}
+#app .station-edit1021[data-screen] #mainContent .cashier-console870 :is([data-station-input870],.cashier-belt870) {display:none!important}
+#app .station-edit1021[data-screen] #mainContent .cashier-console870 .cashier-last877 {font:600 .82rem/1.3 system-ui!important;color:var(--review-soft)!important}
+#app .station-edit1021[data-screen] #mainContent .cashier-payment902 .j410-cart-total {background:var(--review-stage)!important;color:var(--review-ink)!important;border:1px solid var(--review-rule)!important}
+#app .station-edit1021[data-screen] #mainContent .cashier-products902 :is(.resultcard,.result-card,.pos-card906) {border-radius:6px!important;box-shadow:none!important}
+#app .station-edit1021[data-screen] [data-review-stage=payment] .station-device870,
+#app .station-edit1021[data-screen] [data-review-stage=payment] .terminal-keypad870 {display:none!important}
+#app .station-edit1021[data-screen] [data-review-stage=payment] .j311-gc-capture {background:var(--review-stage)!important;border-radius:10px!important;padding:clamp(.65rem,2vw,1.3rem)!important}
+#app .station-edit1021[data-screen] [data-review-stage=account] .profile-layout {align-items:start}
+#app .station-edit1021[data-screen] [data-review-stage=account] .signature-identity951 {background:var(--review-stage)!important;border-radius:10px!important}
+#app .station-edit1021[data-screen] [data-review-stage=account] .signature-settings951 {padding:clamp(.75rem,2vw,1.5rem)!important}
+#app .station-edit1021[data-screen] .op382-workspace[data-atelier986] > .atelier-nav986 {position:static!important;inset:auto!important;order:0!important;margin:0!important;transform:none!important}
+#app .station-edit1021[data-screen] .op382-workspace[data-atelier986] > [data-atelier-pane986]:not([hidden]) {min-width:0}
+#app .station-edit1021[data-screen] .op382-workspace[data-atelier986] > [data-atelier-pane986][hidden] {display:none!important}
+@media(min-width:1050px){
+ #app .station-edit1021[data-screen] #mainContent .op382-workspace[data-atelier986] {
+  display:grid!important; grid-template-columns:minmax(13rem,.65fr) minmax(0,1.8fr)!important;
+  grid-template-rows:auto 1fr; grid-auto-flow:row; align-items:start; gap:1rem!important;
+ }
+ #app .station-edit1021[data-screen] .op382-workspace[data-atelier986] > :not(.atelier-nav986):not([data-atelier-pane986]) {grid-column:1;grid-row:1;min-width:0;margin:0!important}
+ #app .station-edit1021[data-screen] .op382-workspace[data-atelier986] > .atelier-nav986 {
+  grid-column:1;grid-row:2;display:grid!important;grid-auto-flow:row!important;
+  gap:.3rem!important;width:100%!important;max-width:none!important;padding:0!important;border:0!important;background:none!important;
+ }
+ #app .station-edit1021[data-screen] .op382-workspace[data-atelier986] > .atelier-nav986 button {
+  justify-content:flex-start!important;border-radius:8px!important;min-height:46px;color:var(--review-ink)!important;
+  background:var(--review-stage)!important;
+ }
+ #app .station-edit1021[data-screen] .op382-workspace[data-atelier986] > .atelier-nav986 button[aria-selected=true] {
+  background:var(--review-rail)!important;color:var(--review-rail-ink)!important;
+ }
+ #app .station-edit1021[data-screen] .op382-workspace[data-atelier986] > [data-atelier-pane986] {grid-column:2;grid-row:1 / 3;margin:0!important}
+}
+@media(max-width:1049px){
+ #app .station-edit1021[data-screen] .op382-workspace[data-atelier986] {display:flex!important;flex-direction:column;align-items:stretch}
+ #app .station-edit1021[data-screen] .op382-workspace[data-atelier986] > [data-atelier-pane986] {order:2!important}
+}
+/* Explicit lanes outrank the previous station release's tab-flow grid. */
+@media(min-width:1050px){
+ :root body #app .station-edit1021[data-screen] #mainContent [data-review-stage] .op382-workspace[data-atelier986] {
+  display:grid!important;grid-template-columns:minmax(13rem,.65fr) minmax(0,1.8fr)!important;
+  grid-template-rows:auto 1fr!important;
+ }
+ :root body #app .station-edit1021[data-screen] #mainContent [data-review-stage] .op382-workspace[data-atelier986] > .atelier-overview986 {
+  grid-area:1 / 1 / 2 / 2!important;min-width:0!important;width:100%!important;
+ }
+ :root body #app .station-edit1021[data-screen] #mainContent [data-review-stage] .op382-workspace[data-atelier986] > .atelier-nav986 {
+  position:relative!important;grid-area:2 / 1 / 3 / 2!important;z-index:1!important;display:grid!important;
+  flex-direction:column!important;grid-template-columns:minmax(0,1fr)!important;
+ }
+ :root body #app .station-edit1021[data-screen] #mainContent [data-review-stage] .op382-workspace[data-atelier986] > [data-atelier-pane986] {
+  grid-area:1 / 2 / 3 / 3!important;width:100%!important;max-width:none!important;margin:0!important;min-width:0!important;
+ }
+ #app .station-edit1021 [data-atelier986] .atelier-nav986 button[aria-pressed=true] {background:var(--review-rail)!important;color:var(--review-rail-ink)!important}
+}
+@media(max-width:1049px){
+ :root body #app .station-edit1021[data-screen] #mainContent [data-review-stage] .op382-workspace[data-atelier986] {
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:1rem!important;
+ }
+ :root body #app .station-edit1021[data-screen] #mainContent [data-review-stage] .op382-workspace[data-atelier986] > .atelier-nav986 {
+  order:1!important;position:relative!important;z-index:1!important;inset:auto!important;margin:0!important;
+ }
+ :root body #app .station-edit1021[data-screen] #mainContent [data-review-stage] .op382-workspace[data-atelier986] > [data-atelier-pane986] {
+  order:2!important;max-width:100%!important
+ }
+}
+@media(min-width:1050px){
+ :root body #app .station-edit1021[data-screen] #mainContent .op382-workspace[data-atelier986] > .atelier-overview986 {
+  grid-template-columns:minmax(0,1fr)!important;gap:.7rem!important;padding:1rem!important;
+ }
+ #app .station-edit1021 .op382-workspace[data-atelier986] > .atelier-overview986 .atelier-hero-copy986 {
+  display:flex!important;align-items:baseline!important;justify-content:space-between!important;gap:.6rem!important;min-width:0;
+ }
+ #app .station-edit1021 .op382-workspace[data-atelier986] > .atelier-overview986 .atelier-hero-copy986 small {word-break:normal!important;overflow-wrap:normal!important;letter-spacing:.08em!important}
+ #app .station-edit1021 .op382-workspace[data-atelier986] > .atelier-overview986 .atelier-hero-copy986 strong {font-size:clamp(1.6rem,2.4vw,2.25rem)!important}
+}
