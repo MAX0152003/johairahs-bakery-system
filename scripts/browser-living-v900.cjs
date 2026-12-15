@@ -79,6 +79,26 @@ for(const theme of ['light','dark'])for(const [width,height] of [[390,844],[1280
 await page.setViewportSize({width:390,height:844});await page.evaluate(()=>document.documentElement.dataset.j450Theme='light');
 
 
+const scanInputHandler=extract('handleScanKey');
+for(const width of [360,1280]){
+ await page.setViewportSize({width,height:800});
+ const result=await page.evaluate(src=>{
+  const root=document.querySelector('#fixture')??document.querySelector('#app');
+  root.innerHTML='<input id="fixtureScan" aria-label="Fixture barcode"><output id="fixtureQuantity">0</output>';
+  const input=root.querySelector('#fixtureScan'),quantity=root.querySelector('#fixtureQuantity');
+  let scans=0;
+  const submit=()=>{scans++;quantity.value=String(scans);};
+  const handle=new Function('findLookup',src+';return handleScanKey')(submit);
+  input.addEventListener('keydown',handle);
+  input.value='9521234567899';input.focus();
+  const key=(flags={})=>{const event=new KeyboardEvent('keydown',{key:'Enter',cancelable:true,bubbles:true,...flags});input.dispatchEvent(event);return event.defaultPrevented;};
+  const prevented=[key({isComposing:true}),key({keyCode:229}),key(),key({repeat:true}),key({repeat:true}),key()];
+  return {quantity:quantity.value,prevented,focus:document.activeElement===input};
+ },scanInputHandler);
+ assert.deepEqual(result,{quantity:'2',prevented:[false,false,true,true,true,true],focus:true});
+}
+console.log('Cashier Enter handling passed in Chromium at 360px and 1280px');
+
 const checkoutSource=extract('checkoutPage'),browseSource=extract('checkoutMatches623');
 const cartFixture=async({src,browse,lines})=>{const $=s=>document.querySelector(s),html=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;'),peso=n=>'₱'+Number(n).toFixed(2),state={cart:Array.from({length:lines},(_,i)=>({id:'p'+i,qty:1})),search:'',products:Array.from({length:52},(_,i)=>({id:'p'+i,name:'Product '+i,category:i<26?'Coffee':'Snacks',selling_price:10}))},productBy=id=>({id,selling_price:10}),savedScansButton=()=>'<button type="button">Saved scans</button>',scanSavedMessage='',rushMarkup872=()=>'<label>Speed <select><option>Auto</option></select></label>',uiIcon=()=>'<svg viewBox="0 0 24 24"></svg>',resultCards=items=>'<div class="result-list">'+items.map(p=>'<button type="button" class="result-item" data-addcart="'+p.id+'"><span>'+p.name+'</span><span class="result-price">₱10.00</span></button>').join('')+'</div>',checkoutMatches623=new Function('state','html','bestCatalogDisplay','categoryOf','searchProducts','resultCards','empty','let cashierBrowse906={category:"",page:0};'+browse+';return checkoutMatches623')(state,html,p=>p,p=>p.category,()=>state.products.filter(p=>p.name===state.search),resultCards,()=>'<p>Empty</p>'),queueMarkup871=()=>'<details><summary>Held carts</summary></details>',cartSheet860=false,cartSerial860=1,cartLines623=()=>state.cart.map(x=>'<div class="cartline"><b>'+x.id+'</b><button type="button" data-cartplus="'+x.id+'">+</button></div>').join(''),offlineSalesPanel=()=>'',render=new Function('state','productBy','savedScansButton','scanSavedMessage','html','rushMarkup872','uiIcon','checkoutMatches623','queueMarkup871','cartSheet860','cartSerial860','cartLines623','peso','offlineSalesPanel',src+';return checkoutPage()');const app=$('#app');app.innerHTML='<div class="shell shell-v3 jhb-ui j311-shell j313-shell j330-shell j361-shell j410-retail premium-ui670 flow-ui700 flow-repair710 immersive-ui750 interactive-ui780 cinematic-ui800 flow-unified810 editorial-ui840 premiere850 reference853 store-world860 rack-world864 native-world866 station-world870 atelier902 studio910 showroom911 rebirth950" data-screen="checkout" data-rebirth-surface950="register" data-workspace="staff"><aside class="sidebar flow-sidebar700" id="mainSidebar"><div class="brand">Store</div><nav class="nav">Navigation</nav></aside><button class="sidebar-scrim" hidden></button><main id="mainContent" class="content"><header class="topbar j311-topbar"><div class="top-title"><h1>Cashier</h1></div></header><div class="j361-workspace">'+render(state,productBy,savedScansButton,scanSavedMessage,html,rushMarkup872,uiIcon,checkoutMatches623,queueMarkup871,cartSheet860,cartSerial860,cartLines623,peso,offlineSalesPanel)+'</div></main></div>';const root=$('.store-cashier860');$('#cartDock860').onclick=()=>{root.dataset.cartOpen860='true'};$('#cartClose860').onclick=()=>{root.dataset.cartOpen860='false'};$('#cartScrim860').onclick=()=>{root.dataset.cartOpen860='false'};$('#checkoutForm').onsubmit=e=>e.preventDefault();document.querySelectorAll('[data-addcart]').forEach(b=>b.onclick=()=>{$('#nativeCartCount623').textContent=++window.qaCart902+' pcs'});window.qaCart902=lines;};
 for(const theme of ['light','dark'])for(const [width,height] of [[360,800],[440,956],[768,1024],[956,440],[1280,800],[1440,900]]){

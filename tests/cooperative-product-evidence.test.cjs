@@ -2,12 +2,14 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const {mergeCooperativeEvidence,compatible}=require('../lib/cooperative-product-evidence.js');
-const barcode='4800361040052';
+// Synthetic, checksum-valid GTINs. The matcher intentionally rejects bad check digits.
+const barcode='9520000001018';
+const otherBarcode='9520000001025';
 const base={
  code:barcode,product_name:'Nestle Milo Activ-Go Chocolate Malt Drink 300 g',
  brands:'Nestle',quantity:'300 g',source:'Open Food Facts',
  source_url:'https://world.openfoodfacts.org/product/'+barcode,
- image_url:'https://images.openfoodfacts.org/images/products/480/036/104/0052/front_en.4.400.jpg'
+ image_url:'https://images.openfoodfacts.org/images/products/952/000/000/1018/front_en.4.400.jpg'
 };
 const seller={
  code:'',product_name:'Nestle Milo Activ-Go Chocolate Malt Drink 300 g',
@@ -41,7 +43,7 @@ test('reject different pack, variant and conflicting barcode',()=>{
  const variants=[
   {...seller,quantity:'500 g',product_name:'Nestle Milo Activ-Go Chocolate Malt Drink 500 g'},
   {...seller,product_name:'Nestle Milo Strawberry Malt Drink 300 g'},
-  {...seller,code:'4800361040053'}
+  {...seller,code:otherBarcode}
  ];
  for(const v of variants)assert.equal(compatible(base,v),'');
  const r=mergeCooperativeEvidence([base,...variants],{onlyBarcode:barcode});
