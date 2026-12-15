@@ -1,25 +1,25 @@
-import {lockedPhotoDisplayPath} from './catalog-locked-photo-v1007.mjs?v=103000';
+import {lockedPhotoDisplayPath} from './catalog-locked-photo-v1007.mjs?v=103100';
 import {associateLabels896,createReplayGate898,releaseScope897} from './living-release-v900.mjs?v=90000';
 import {createAdaptive891,createFeedback892,commandHealth895} from './living-device-v891.mjs?v=89500';
 import {closingBounds886,receivingEvidence887,replayFilter888,discountScenarios889,closingReview890} from './living-closing-v886.mjs?v=89000';
 import {supplierGroups884,restockEvidence885,restockExport885} from './living-supplier-v883.mjs?v=88500';
 import {createBasketDraft880,discountLimit880,closingSnapshot880,restockPlan880,labelCandidates881,expiryPage881} from './living-planning-v880.mjs?v=88100';
-import {mountOwnerPreview,syncCustomerPreview,catalogPhotoEvidence,mountReadinessPreview,reconcileCustomerDisplay} from './aura-evolution-previews.mjs?v=103000';
+import {mountOwnerPreview,syncCustomerPreview,catalogPhotoEvidence,mountReadinessPreview,reconcileCustomerDisplay} from './aura-evolution-previews.mjs?v=103100';
 import {cartReadout877,syncReadout877,beltFeedback877,boundedCartExit877} from './living-cashier-v877.mjs?v=87700';
 import {createTabQueue875} from './living-queue-v875.mjs?v=87500';
 import {createDeviceQueue882,queueKey882} from './living-device-queue-v882.mjs?v=88200';
 import {bundlePairs873,discountPreview873,receiptComposition873,paymentComparison873,commandAnswer873} from './living-insights-v873.mjs?v=87300';
 import {pricePreview871,dailyPreview871,manilaDay871,cashPreview871,createCartQueue871,mobilePhotoFlight871,createRush872,replay872} from './living-v871.mjs?v=87200';
-import {mountStations870,disposeStations870} from './stations-v870.mjs?v=103000';
+import {mountStations870,disposeStations870} from './stations-v870.mjs?v=103100';
 import {shortcutIntent630,resolveShortcut630,installDeviceEvents630,deviceSettings630,bindInstall630,bindPush630,setNativeBadge630,unsubscribeNative630,recordTiming630,timingText630,clearTiming630} from './native-device-v630.mjs?v=63000';
-import {createTabMemory,bindNativePullRefresh,bindNativePreviewDismiss,installNativeKeyboard,nativeHaptic,createNativeDrafts,updatedReceived623,readyPhotoRows623,idleWarm623} from './native-experience-v610.mjs?v=103000';
+import {createTabMemory,bindNativePullRefresh,bindNativePreviewDismiss,installNativeKeyboard,nativeHaptic,createNativeDrafts,updatedReceived623,readyPhotoRows623,idleWarm623} from './native-experience-v610.mjs?v=103100';
 import {markedRepair,markedRevision,photoMismatch600} from './owner-photo-review-v585.mjs?v=60000';
 import {processUploadedProductPhoto,configurePhotoCPU,resetPhotoCPUBackoff} from './photo-pipeline-v579.mjs?v=60100';
 import {packagingContext} from './catalog-subject-v574.mjs?v=57400';
 import {restoreCloudPreview,saveCloudPreview} from './photo-cloud-backup.mjs';
 import {photoDB,photoKey,photoLocalUrl,localPhotoRouteAvailable,repairDue,failedPhotoRecord,catalogSignature,canPatchCatalogProduct,readLocalPreview} from './photo-lifecycle.mjs?v=57500';
 import {computeFinancials,financialCostCoverage,catalogEvidenceAlerts,localReadiness,probeRetailHost} from './retail-evidence-v450.mjs?v=52200';
-import {installPremiumAppearance,bindPremiumAppearance,themeControls,dailyBrief,recentPages,rememberPage,openCommandCenter,detectPhotoBarcodes,exactMultiMatches,configureCameraFocus,resourceProfile,canResumeSync,priceAtMargin} from './premium-workspace-v450.mjs?v=103000';
+import {installPremiumAppearance,bindPremiumAppearance,themeControls,dailyBrief,recentPages,rememberPage,openCommandCenter,detectPhotoBarcodes,exactMultiMatches,configureCameraFocus,resourceProfile,canResumeSync,priceAtMargin} from './premium-workspace-v450.mjs?v=103100';
 import {adjacentProduct,bindSwipe,bindEdgeNavigation,bindPhotoZoom,bindRetailValidation,bindProductTouchCalloutGuard,bindSearchClear650} from './retail-interactions-v410.mjs?v=87800';
 import {stockSummary,receiptSummary,supplierSummary,bindOperationsWorkspace} from './operations-workspace-v382.mjs';
 import {trimVisualCache,canWarmMedia} from './catalog-runtime-v370.mjs?v=59800';
@@ -46,13 +46,13 @@ import {mountLiveAICheck,liveAICheckMarkup} from './live-ai-check-v260.mjs?v=506
 import {deviceCheckMarkup,mountDeviceCheck} from './device-check-v260.mjs?v=375';
 import {displayPreferenceMarkup,bindDisplayPreference,applyDisplayPreference} from './ui-preferences-v280.mjs';
 applyDisplayPreference();
-import {bindRack864} from './rack-v864.mjs?v=103000';
+import {bindRack864} from './rack-v864.mjs?v=103100';
 import {scenePlan840,mountScenes840,disposeScenes840,bindShelves840,chapter850,playOpening850,arcPose853,chooseArc853,bindTheater853,bindStore860,storeWindow860,cartFlight860} from './scenes-v840.mjs?v=86700';
 import {bindSwipeShowcase810} from './swipe-showcase-v810.mjs?v=81002';
 import {bindCinematicCatalog800,mountCinematic800,disposeCinematic800,pulse800} from './cinematic-v800.mjs?v=81000';
 import {workspaceTone780,mountWorkspace780,disposeWorkspace780,enterWorkspace780,animateAuth780} from './interactive-v780.mjs?v=90100';
 import {immersiveTone750,immersiveSlides750,bindImmersive750} from './immersive-v750.mjs?v=85200';
-import {initAppearance,appearanceMarkup,bindAppearance,enterPage,animateProductDetail,createScrollMemory,navigateWithMotion,returnToPageTop,motionAllowed,nativePressFeedback,installVisualFeedback,focusWithinDialog,bindReleaseUpdate,currentAppVersion,installGalleryMotion,observeGalleryMotion,bindSpatialDock,bindPhotoSwipe,animateSpatialEntry,primeNearbyPhotos,installGenerationMotion,animateOverview} from './ui-motion-v310.mjs?v=103000';
+import {initAppearance,appearanceMarkup,bindAppearance,enterPage,animateProductDetail,createScrollMemory,navigateWithMotion,returnToPageTop,motionAllowed,nativePressFeedback,installVisualFeedback,focusWithinDialog,bindReleaseUpdate,currentAppVersion,installGalleryMotion,observeGalleryMotion,bindSpatialDock,bindPhotoSwipe,animateSpatialEntry,primeNearbyPhotos,installGenerationMotion,animateOverview} from './ui-motion-v310.mjs?v=103100';
 import {parseCatalogIntent,matchesPrice,unitMargin,recordedSalesDays,horizontalGesture} from './spatial-core-v360.mjs?v=360';
 initAppearance();installPremiumAppearance();installVisualFeedback();installGalleryMotion();installGenerationMotion();
 import {reconciliationPairs,possibleExisting,selectMergeOrder,knownPackBarcode,barcodePackConflict} from './catalog-reconcile-v260.mjs';
@@ -62,12 +62,12 @@ import {rememberOfflineAccount,forgetOfflineAccount,offlineAccount,rememberOffli
 import {listGCashDrafts} from './offline-gcash-v134.mjs';
 import {uiIcon} from './ui-icons-v182.mjs';
 import {requiresOriginalPhoto,isImmutableCatalogAsset} from './cutout-integrity-v170.mjs?v=56200';
-import {openProductOrbit,mountVirtualCatalog,virtualChunks,bindStockFilter,bindManagementFilters,configureLegacyAssets,warmLegacyAssets} from './product-studio-v363.mjs?v=103000';
+import {openProductOrbit,mountVirtualCatalog,virtualChunks,bindStockFilter,bindManagementFilters,configureLegacyAssets,warmLegacyAssets} from './product-studio-v363.mjs?v=103100';
 import {imageHealth,validCutoutBlob,railProducts,bindCatalogRails,clearRailPositions,prepareStudioCutout,photoAlphaKind,photoBlobAlphaKind,sensitivePhotoName,summarizeCatalogImageAudit,prepareProtectedCatalogPhoto,prepareCatalogSubject,prepareMarkedCatalogSubject,compareCatalogCutout,recoverStudioCatalogPhoto,protectedPhotoReport,recordedPackConflict,cropCatalogRegion,inspectCatalogCandidate,catalogGeminiPass,prepareWhiteStudioPhoto,prepareHaloCorrectedPhoto} from './catalog-media-v169.mjs?v=60100';
 import {catalogSearchScore,stockInsights} from './business-intelligence-v168.mjs';
 import {gcashOverviewMarkup,mountGCashOverview} from './gcash-overview-v106.mjs?v=150';
 import {workspaceFor,pagesFor,homeFor,operationCounts} from './workspace-v104.mjs?v=105';
-import {gcashPage,mountGCash,captureUnverifiedDraft,restoreUnverifiedDraft} from './gcash-v103.js?v=103000';
+import {gcashPage,mountGCash,captureUnverifiedDraft,restoreUnverifiedDraft} from './gcash-v103.js?v=103100';
 import {checkReceiptSize,receiptImage,receiptReader,supplierDraftId,enhancedReceiptText,warmReceiptReader,captureReceipt} from './receipt-media-v126.mjs?v=283';
 import {primeReceiptOCR,setReceiptScope} from './ocr-pool-v283.mjs';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.90.1';
@@ -3095,7 +3095,7 @@ function mountReviewRail1015(){
    close.addEventListener('click',()=>dialog.close());
    dialog.addEventListener('close',()=>{dialog.remove();if(trigger.isConnected)trigger.focus()},{once:true});
    dialog.showModal();close.focus();
-   import('/react-rails/bakery-rails.mjs?v=103000').then(({mountRail})=>{
+   import('/react-rails/bakery-rails.mjs?v=103100').then(({mountRail})=>{
     if(host.isConnected&&state.user?.id===account&&state.page==='checkout'){
      host.hidden=false;mountRail(host,{kind:'profile',heading,caption,items:rows});
     }
@@ -3106,7 +3106,7 @@ function mountReviewRail1015(){
  if(!place||!rows.length||place.previousElementSibling?.dataset.appRail1015===kind)return;
  const host=document.createElement('bakery-rail1015');host.dataset.appRail1015=kind;
  place.before(host);
- import('/react-rails/bakery-rails.mjs?v=103000').then(({mountRail})=>{
+ import('/react-rails/bakery-rails.mjs?v=103100').then(({mountRail})=>{
   if(host.isConnected&&state.user?.id===account&&state.page===page&&selectedWorkspace()===mode)
    mountRail(host,{kind,heading,caption,items:rows});
  }).catch(()=>host.remove());
@@ -3181,6 +3181,55 @@ function offlineReportPage(){
 function bakeryPlannerMarkup(){return '<section class="panel" data-smart-category="tools"><div class="sectiontop"><h3>Bakery batch costing</h3><span class="tag">Planning only</span></div><p class="smart-note">Enter all ingredient, labor, energy and packaging costs. No actual inventory is changed.</p><form id="bakeryPlanner" class="formgrid"><label>Ingredient cost (₱)<input name="ingredients" type="number" min="0" step=".01" required></label><label>Other batch cost (₱)<input name="other" type="number" min="0" step=".01" value="0" required></label><label>Sellable pieces<input name="pieces" type="number" min="1" step="1" required></label><label>Expected waste pieces<input name="waste" type="number" min="0" step="1" value="0" required></label><label>Selling price / piece (₱)<input name="price" type="number" min="0" step=".01" required></label><button type="submit" class="btn small">Calculate batch</button></form><div id="bakeryPlanResult" aria-live="polite"></div></section>'}
 function bindBakeryPlanner(){const formEl=$('#bakeryPlanner');if(!formEl||!owner())return;formEl.onsubmit=e=>{e.preventDefault();try{const p=batchPlan(form(formEl));$('#bakeryPlanResult').innerHTML='<p>Expected sold: '+p.sold+' pieces · Cost per expected sale: '+peso(p.unitCost)+' · Revenue: '+peso(p.revenue)+' · Estimated profit: '+peso(p.profit)+'</p>';}catch(err){$('#bakeryPlanResult').textContent=err.message;}}}
 let stockCountSyncBusy=false;
+function stockAdjustmentValues(rawDelta,rawReason){
+ const value=String(rawDelta??'').trim(),reason=String(rawReason??'').trim();
+ if(!/^[+-]?[0-9]{1,10}$/.test(value))throw Error('Enter a non-zero whole number, such as +5 or -2.');
+ const delta=Number(value);
+ if(!delta||delta < -2147483648||delta > 2147483647)throw Error('Enter a non-zero whole number within the stock limit.');
+ if(!reason||reason.length>500)throw Error('Add a reason of 1 to 500 characters.');
+ return {delta,reason};
+}
+function openStockAdjustment(productId){
+ const product=productBy(productId),uid=state.user?.id;
+ if(!product||!uid||!owner()||state.offline||state.busy)return;
+ const stock=state.stock.find(row=>row.product_id===product.id);
+ const before=stock?.on_hand;
+ const quantity=before==null?'Not loaded':String(before);
+ const content='<form class="formgrid" data-adjust-inventory><p><strong>'+html(product.name)+'</strong><br>Last loaded stock: '+html(quantity)+'</p>'
+  +'<label>Units to add or remove<input name="adjustment" required maxlength="11" autocomplete="off" placeholder="+5 or -2"></label>'
+  +'<label>Reason<input name="reason" required maxlength="500" autocomplete="off"></label>'
+  +'<p role="alert" hidden></p><div class="actions"><button type="button" class="btn outline" data-cancel-adjustment>Cancel</button> <button type="submit" class="btn">Adjust stock</button></div></form>';
+ luxeDialog980('Adjust inventory',content,(dialog,unused,current)=>{
+  const f=dialog.querySelector('form'),submit=f.querySelector('[type=submit]'),issue=f.querySelector('[role=alert]');
+  const cancel=f.querySelector('[data-cancel-adjustment]');
+  const close=dialog.querySelector('.luxe-close980');
+  let saving=false,operationAttempted=false;
+  const report=text=>{issue.hidden=false;issue.textContent=text};
+  const cancelSave=e=>{if(saving)e?.preventDefault();else dialog.close()};
+  cancel.onclick=cancelSave;
+  close.onclick=cancelSave;
+  dialog.addEventListener('cancel',e=>{if(saving)e.preventDefault()});
+  dialog.addEventListener('click',e=>{if(saving&&e.target===dialog)e.stopImmediatePropagation()},true);
+  f.onsubmit=event=>{
+   event.preventDefault();
+   if(saving||operationAttempted||!current()||!owner()||state.offline||state.user?.id!==uid)return;
+   let values;
+   try{values=stockAdjustmentValues(f.elements.adjustment.value,f.elements.reason.value)}
+   catch(error){report(error.message);return}
+   saving=true;operationAttempted=true;submit.disabled=cancel.disabled=close.disabled=true;issue.hidden=true;
+   void task(async()=>{
+    try{
+     const {error}=await db.rpc('adjust_stock',{p_product_id:product.id,p_delta:values.delta,p_reason:values.reason});
+     if(error)throw error;
+    }catch(error){
+     report(errorMsg(error)+' Refresh inventory and check the result before trying again.');
+     return;
+    }
+    dialog.close();warn('Inventory adjusted',true);await load();
+   }).finally(()=>{saving=false;cancel.disabled=close.disabled=false;});
+  };
+ });
+}
 function stockCountPanel(){return owner()?'<section class="panel" style="margin-top:12px"><div class="sectiontop"><h2>Physical stock count</h2><span class="tag">Owner review</span></div><p class="notice">Count the physical units. A saved count does not overwrite stock until the server checks the original quantity. If another device changed the stock, recount and review the conflict.</p><form id="stockCountForm" class="formgrid"><label>Product<select name="product" required><option value="">Choose product</option>'+options(state.products.filter(p=>p.active!==false&&state.stock.some(s=>s.product_id===p.id)))+'</select></label><label>Counted quantity<input name="quantity" type="number" min="0" max="1000000" step="1" required></label><label>Reason<input name="reason" minlength="3" maxlength="500" required placeholder="Physical count, spoilage, damaged stock"></label><button class="btn" type="submit">Save stock count</button></form><div id="stockCountQueue" aria-live="polite"></div></section>':''}
 async function updateStockCountPanel(){
  const host=$('#stockCountQueue'),uid=state.user?.id;if(!host||!uid||!owner())return;
@@ -4368,7 +4417,7 @@ document.querySelectorAll('[data-deleteitem]').forEach(b=>b.onclick=()=>task(asy
 document.querySelectorAll('[data-openreceipt]').forEach(b=>b.onclick=()=>task(async()=>{let p=state.purchases.find(x=>x.id===b.dataset.openreceipt);if(!p?.receipt_path)return;let{data,error}=await db.storage.from('supplier-receipts').createSignedUrl(p.receipt_path,120);if(error)throw error;window.open(data.signedUrl,'_blank','noopener,noreferrer')}));
 /* Product pricing in the Owner catalog is handled by the unified Manage screen.
  Pricing dashboard controls continue to use bindProductActions(). */
-document.querySelectorAll('[data-stock]').forEach(b=>b.onclick=()=>{let p=productBy(b.dataset.stock);let raw=prompt('Inventory adjustment for '+p.name+'\nEnter signed units (+5 or -2):','0');if(raw===null)return;let n=Number(raw);if(!Number.isInteger(n)||!n)return warn('Enter non-zero whole-number units');let reason=prompt('Reason for adjustment (required):');if(!reason)return;task(async()=>{let {error}=await db.rpc('adjust_stock',{p_product_id:p.id,p_delta:n,p_reason:reason});if(error)throw error;warn('Inventory adjusted',true);await load()})});
+document.querySelectorAll('[data-stock]').forEach(b=>b.onclick=()=>openStockAdjustment(b.dataset.stock));
 let ownerFilterFrame=0;$('#filterProducts')?.addEventListener('input',e=>{const input=e.currentTarget;state.search=input.value;state.ownerCatalogVisible=24;if(ownerFilterFrame)return;ownerFilterFrame=requestAnimationFrame(()=>{ownerFilterFrame=0;const host=$('#productsTable');if(!input.isConnected||!host)return;host.innerHTML=productTable();bindProductActions();observeCatalogPhotos()})});
  const selectOwnerCategory=category=>{state.ownerCatalogCategory=category;state.ownerCatalogVisible=24;const select=$('#ownerCatalogCategory');if(select)select.value=category;document.querySelectorAll('[data-owner-category]').forEach(b=>{const selected=b.dataset.ownerCategory===category;b.classList.toggle('selected',selected);b.setAttribute('aria-pressed',String(selected))});$('#productsTable').innerHTML=productTable();bindProductActions();observeCatalogPhotos()};$('#ownerCatalogCategory')?.addEventListener('change',e=>selectOwnerCategory(e.target.value));document.querySelectorAll('[data-owner-category]').forEach(b=>b.onclick=()=>selectOwnerCategory(b.dataset.ownerCategory));
  let staffFilterFrame=0;$('#staffCatalogSearch')?.addEventListener('input',e=>{const input=e.currentTarget;state.staffCatalogSearch=input.value;state.staffCatalogVisible=24;schedulePublicSearch(state.staffCatalogSearch);if(staffFilterFrame)return;staffFilterFrame=requestAnimationFrame(()=>{staffFilterFrame=0;const host=$('#staffCatalogResults');if(!input.isConnected||!host)return;host.innerHTML=staffCatalogResults();observeCatalogPhotos();bindStaffCatalogMore()})});

@@ -20,3 +20,6 @@ Full candidate build passed with `npm_config_cache=/tmp/buddy-v1050-npm npm run 
 
 ### Supplier receiving confirmation
 The existing confirmation says quantities and costs will be posted but does not identify the receipt or show the quantities and costs being approved. Build a review from the selected draft's visible stored lines, show supplier, invoice, line count, sellable units and total, and bind the existing post RPC to that reviewed ID. Refuse offline, busy, empty or incomplete loaded drafts. Preserve Owner authorization, duplicate-invoice warning, the existing RPC and stock rules. Verify cancellation, wrong draft/role, unrelated lines, malformed totals and a successful synthetic request without any live receipts.
+
+### Stockroom adjustment form
+Replace the two separate native prompts for signed changes with one accessible form, showing the exact product, last loaded stock, signed quantity and reason together. Accept non-zero decimal whole units within the existing PostgreSQL integer bound; do not parse exponent or hex input. Preserve the existing Owner-only adjustment RPC and server balance checks. An unconfirmed save must not be silently retried. Test cancel, sign/validation, keyboard behavior, same product binding, mobile overflow and no duplicate submission with synthetic inventory only.

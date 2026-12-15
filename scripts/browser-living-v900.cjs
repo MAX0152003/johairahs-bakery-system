@@ -129,6 +129,41 @@ for(const width of [360,1280]){
 }
 console.log('Receiving post review and cancellation passed in Chromium at 360px and 1280px');
 
+const stockAdjustSource=['luxeDialog980','stockAdjustmentValues','openStockAdjustment'].map(extract).join('\n');
+for(const theme of ['light','dark'])for(const width of [360,1280]){
+ await page.setViewportSize({width,height:800});
+ await page.evaluate(({source,theme})=>{
+  document.documentElement.dataset.j450Theme=theme;
+  const state={profile:{role:'owner'},user:{id:'qa-owner'},stock:[{product_id:'qa-stock',on_hand:7}]};
+  const requests=[];window.stockAdjustmentFixtureRequests=requests;
+  const names=['state','selectedWorkspace','productBy','owner','html','task','db','errorMsg','warn','load'];
+  const open=new Function(...names,source+';return openStockAdjustment')(
+   state,()=> 'stock',id=>id==='qa-stock'?{id,name:'Fixture stock'}:null,()=>true,String,async fn=>fn(),
+   {rpc:async(name,input)=>{requests.push({name,input});return {error:null}}},String,()=>{},async()=>{}
+  );
+  const host=document.querySelector('#fixture')??document.querySelector('#app');
+  host.innerHTML='<button type="button" id="fixtureStockAdjust">Adjust stock</button>';
+  host.querySelector('#fixtureStockAdjust').onclick=()=>open('qa-stock');
+ },{source:stockAdjustSource,theme});
+ await page.locator('#fixtureStockAdjust').click();
+ const dialog=page.getByRole('dialog',{name:'Adjust inventory'});
+ assert.match(await dialog.textContent(),/Last loaded stock: 7/);
+ const fits=await dialog.evaluate(node=>{const r=node.getBoundingClientRect();return r.left>=0&&r.right<=window.innerWidth+1&&node.scrollWidth<=node.clientWidth+1;});
+ assert.equal(fits,true,'Stock adjustment fits '+theme+' '+width);
+ await page.keyboard.press('Escape');
+ await dialog.waitFor({state:'detached'});
+ assert.equal(await page.evaluate(()=>document.activeElement?.id),'fixtureStockAdjust');
+ assert.deepEqual(await page.evaluate(()=>window.stockAdjustmentFixtureRequests),[]);
+ await page.locator('#fixtureStockAdjust').click();
+ await dialog.getByLabel('Units to add or remove').fill('-2');
+ await dialog.getByLabel('Reason').fill('Damaged pack');
+ await dialog.getByRole('button',{name:'Adjust stock'}).click();
+ await dialog.waitFor({state:'detached'});
+ assert.deepEqual(await page.evaluate(()=>window.stockAdjustmentFixtureRequests),[{name:'adjust_stock',input:{p_product_id:'qa-stock',p_delta:-2,p_reason:'Damaged pack'}}]);
+}
+await page.evaluate(()=>document.documentElement.dataset.j450Theme='light');
+console.log('Inventory adjustment: modal, keyboard return, exact product and no overflow at 360px/1280px in both themes');
+
 const checkoutSource=extract('checkoutPage'),browseSource=extract('checkoutMatches623');
 const cartFixture=async({src,browse,lines})=>{const $=s=>document.querySelector(s),html=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;'),peso=n=>'₱'+Number(n).toFixed(2),state={cart:Array.from({length:lines},(_,i)=>({id:'p'+i,qty:1})),search:'',products:Array.from({length:52},(_,i)=>({id:'p'+i,name:'Product '+i,category:i<26?'Coffee':'Snacks',selling_price:10}))},productBy=id=>({id,selling_price:10}),savedScansButton=()=>'<button type="button">Saved scans</button>',scanSavedMessage='',rushMarkup872=()=>'<label>Speed <select><option>Auto</option></select></label>',uiIcon=()=>'<svg viewBox="0 0 24 24"></svg>',resultCards=items=>'<div class="result-list">'+items.map(p=>'<button type="button" class="result-item" data-addcart="'+p.id+'"><span>'+p.name+'</span><span class="result-price">₱10.00</span></button>').join('')+'</div>',checkoutMatches623=new Function('state','html','bestCatalogDisplay','categoryOf','searchProducts','resultCards','empty','let cashierBrowse906={category:"",page:0};'+browse+';return checkoutMatches623')(state,html,p=>p,p=>p.category,()=>state.products.filter(p=>p.name===state.search),resultCards,()=>'<p>Empty</p>'),queueMarkup871=()=>'<details><summary>Held carts</summary></details>',cartSheet860=false,cartSerial860=1,cartLines623=()=>state.cart.map(x=>'<div class="cartline"><b>'+x.id+'</b><button type="button" data-cartplus="'+x.id+'">+</button></div>').join(''),offlineSalesPanel=()=>'',render=new Function('state','productBy','savedScansButton','scanSavedMessage','html','rushMarkup872','uiIcon','checkoutMatches623','queueMarkup871','cartSheet860','cartSerial860','cartLines623','peso','offlineSalesPanel',src+';return checkoutPage()');const app=$('#app');app.innerHTML='<div class="shell shell-v3 jhb-ui j311-shell j313-shell j330-shell j361-shell j410-retail premium-ui670 flow-ui700 flow-repair710 immersive-ui750 interactive-ui780 cinematic-ui800 flow-unified810 editorial-ui840 premiere850 reference853 store-world860 rack-world864 native-world866 station-world870 atelier902 studio910 showroom911 rebirth950" data-screen="checkout" data-rebirth-surface950="register" data-workspace="staff"><aside class="sidebar flow-sidebar700" id="mainSidebar"><div class="brand">Store</div><nav class="nav">Navigation</nav></aside><button class="sidebar-scrim" hidden></button><main id="mainContent" class="content"><header class="topbar j311-topbar"><div class="top-title"><h1>Cashier</h1></div></header><div class="j361-workspace">'+render(state,productBy,savedScansButton,scanSavedMessage,html,rushMarkup872,uiIcon,checkoutMatches623,queueMarkup871,cartSheet860,cartSerial860,cartLines623,peso,offlineSalesPanel)+'</div></main></div>';const root=$('.store-cashier860');$('#cartDock860').onclick=()=>{root.dataset.cartOpen860='true'};$('#cartClose860').onclick=()=>{root.dataset.cartOpen860='false'};$('#cartScrim860').onclick=()=>{root.dataset.cartOpen860='false'};$('#checkoutForm').onsubmit=e=>e.preventDefault();document.querySelectorAll('[data-addcart]').forEach(b=>b.onclick=()=>{$('#nativeCartCount623').textContent=++window.qaCart902+' pcs'});window.qaCart902=lines;};
 for(const theme of ['light','dark'])for(const [width,height] of [[360,800],[440,956],[768,1024],[956,440],[1280,800],[1440,900]]){
