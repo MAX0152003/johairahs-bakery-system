@@ -26,3 +26,6 @@ Replace the two separate native prompts for signed changes with one accessible f
 
 ### Supplier comparison evidence
 For a product, compare its latest dated posted receipt with the earlier dated receipt from the same supplier, not a different vendor. Use posting time to order same-day receipts if there is evidence; label same-day order as unverified when timing cannot distinguish the latest. Show the date of the all-history low so an old price is not mistaken for a current quote. Preserve receipt navigation, variant grouping and unit-cost calculations; no purchases or price updates.
+
+### Reported-photo preview cache guard
+Previously, a cached transparent reported-photo preview could be shown after an alpha/shape check without the source comparison required for fresh previews, potentially allowing a white-fringe or damaged derivative to bypass review. Reuse only after comparing against the retained original for the same account/product/source/revision and re-evaluating locks and product identity. If the original is unavailable, defer offline; when online re-use the existing verified source retrieval. No live photos, locks, or server policy changes. Test stale/no-original, damaged candidate, new lock during async work and clean cache reuse.
