@@ -358,10 +358,10 @@ for(const [role,mode,allowed] of auraRoles){
 }
 console.log('V987–V988 AURA actual shell, authorized dock, theme palette and 84 responsive combinations passed');
 await page.evaluate(async()=>{const {mountOwnerPreview,syncCustomerPreview}=await import('/aura-evolution-previews.mjs');const app=document.querySelector('#app');app.innerHTML='<section data-smart-group="insights"><div class="smart-grid"></div></section><div class="cashier-payment902"></div>';let allowed=true;const state={products:[{id:'a',name:'Actual fixture',selling_price:'12.50'}],stock:[{product_id:'a',on_hand:2}],purchases:[{id:'p',status:'draft'}],priceHistory:[{id:'h',product_id:'a',new_price:'12.50',changed_at:'2026-12-11T16:05:00Z'}]};const opts={getCart:()=>[{id:'a',qty:2}],getProducts:()=>state.products,allowed:()=>allowed,money:n=>'PHP '+n.toFixed(2)};mountOwnerPreview(app,{getState:()=>({...state,discoveries:[]}),getHandoverCoverage:()=> 'ready',allowed:()=>allowed});syncCustomerPreview(app,opts);const owner=app.querySelector('.aura-owner-preview details'),customer=app.querySelector('.aura-customer-preview');owner.open=true;owner.dispatchEvent(new Event('toggle'));const select=owner.querySelector('select');select.value='a';select.dispatchEvent(new Event('change'));if(!owner.textContent.includes('PHP 12.50')||!owner.textContent.includes('Dec 12, 2026')||!owner.textContent.includes('Manila')||!owner.textContent.includes('Draft supplier receipts'))throw Error('Owner preview records missing');customer.open=true;syncCustomerPreview(app,opts);if(!customer.textContent.includes('Total due: PHP 25.00'))throw Error('Customer total incorrect');allowed=false;syncCustomerPreview(app,opts);owner.dispatchEvent(new Event('toggle'));if(customer.querySelector('[role=status]').textContent||owner.querySelector('[role=status]').textContent||select.options.length!==1)throw Error('Preview access revocation failed');});console.log('AURA read-only owner timeline Manila dates, handover and customer preview interaction passed');
-await page.evaluate(async()=>{const {mountOwnerPreview}=await import('/aura-evolution-previews.mjs?v=104600');const app=document.querySelector('#app');app.innerHTML='<section data-smart-group="insights"><div class="smart-grid"></div></section>';const map=new Map(),storage={setItem:(k,v)=>map.set(k,v),getItem:k=>map.get(k),removeItem:k=>map.delete(k)},state={products:[{id:'a',name:'A'}],stock:[],purchases:[],discoveries:[]};let allowed=true,coverage='loading';mountOwnerPreview(app,{getState:()=>state,getHandoverCoverage:()=>coverage,allowed:()=>allowed,account:'fixture-owner',storage});const d=app.querySelector('.aura-owner-preview details');d.open=true;d.dispatchEvent(new Event('toggle'));const save=d.querySelector('.aura-handover-actions button');if(!save.disabled||!d.textContent.includes('Loading handover records'))throw Error('Handover loading displayed reliable zero');save.click();if(map.size)throw Error('Unconfirmed handover saved');coverage='limited';d.dispatchEvent(new Event('handovercoverage'));if(!save.disabled||!d.textContent.includes('reached its load limit'))throw Error('Limited handover not blocked');coverage='ready';d.dispatchEvent(new Event('handovercoverage'));if(save.disabled)throw Error('Verified loaded rows should allow saving');save.click();if(!d.textContent.includes('Saved on this device'))throw Error('handover was not saved');allowed=false;d.dispatchEvent(new Event('toggle'));if(d.textContent.includes('Saved on this device'))throw Error('handover disclosure not cleared');});console.log('AURA device-scoped handover loading, cap, measured save and access cleanup passed');
+await page.evaluate(async()=>{const {mountOwnerPreview}=await import('/aura-evolution-previews.mjs?v=104700');const app=document.querySelector('#app');app.innerHTML='<section data-smart-group="insights"><div class="smart-grid"></div></section>';const map=new Map(),storage={setItem:(k,v)=>map.set(k,v),getItem:k=>map.get(k),removeItem:k=>map.delete(k)},state={products:[{id:'a',name:'A'}],stock:[],purchases:[],discoveries:[]};let allowed=true,coverage='loading';mountOwnerPreview(app,{getState:()=>state,getHandoverCoverage:()=>coverage,allowed:()=>allowed,account:'fixture-owner',storage});const d=app.querySelector('.aura-owner-preview details');d.open=true;d.dispatchEvent(new Event('toggle'));const save=d.querySelector('.aura-handover-actions button');if(!save.disabled||!d.textContent.includes('Loading handover records'))throw Error('Handover loading displayed reliable zero');save.click();if(map.size)throw Error('Unconfirmed handover saved');coverage='limited';d.dispatchEvent(new Event('handovercoverage'));if(!save.disabled||!d.textContent.includes('reached its load limit'))throw Error('Limited handover not blocked');coverage='ready';d.dispatchEvent(new Event('handovercoverage'));if(save.disabled)throw Error('Verified loaded rows should allow saving');save.click();if(!d.textContent.includes('Saved on this device'))throw Error('handover was not saved');allowed=false;d.dispatchEvent(new Event('toggle'));if(d.textContent.includes('Saved on this device'))throw Error('handover disclosure not cleared');});console.log('AURA device-scoped handover loading, cap, measured save and access cleanup passed');
 const displayPage=await page.context().newPage();const nonce='0123456789abcdef0123456789abcdef';await displayPage.goto(new URL('/customer-display.html#'+nonce,page.url()).href);await page.evaluate(n=>{window.auraDisplayFixtureChannel=new BroadcastChannel('jhb-customer:'+n);window.auraDisplayFixtureChannel.postMessage({kind:'cart',data:{lines:[{name:'Fixture coffee',size:'25g',quantity:2,amount:2500}],total:2500,count:2}})},nonce);await displayPage.waitForFunction(()=>document.querySelector('#items').textContent.includes('Fixture coffee'));await page.evaluate(()=>{window.auraDisplayFixtureChannel.postMessage({kind:'closed'});window.auraDisplayFixtureChannel.close()});await displayPage.waitForFunction(()=>document.querySelector('#state').textContent.includes('connection closed')&&!document.querySelector('#items').textContent);await displayPage.close();console.log('AURA separate customer screen, cart display and revocation passed');
 await page.evaluate(async()=>{
- const {syncCustomerPreview}=await import('/aura-evolution-previews.mjs?v=104600');
+ const {syncCustomerPreview}=await import('/aura-evolution-previews.mjs?v=104700');
  const app=document.querySelector('#app');app.innerHTML='<div class="cashier-payment902"></div>';
  window.customerFixture={allowed:true,qty:2};syncCustomerPreview(app,{allowed:()=>window.customerFixture.allowed,getCart:()=>[{id:'coffee',qty:window.customerFixture.qty}],getProducts:()=>[{id:'coffee',name:'Fixture coffee',selling_price:'12.50'}],money:String});
  app.querySelector('.aura-customer-preview').open=true;
@@ -380,14 +380,14 @@ screenPromise=page.context().waitForEvent('page');
 await page.getByRole('button',{name:'Open customer screen',exact:true}).click();
 screen=await screenPromise;
 await screen.waitForFunction(()=>document.querySelector('#items')?.textContent.includes('3 × Fixture coffee'));
-await page.evaluate(async()=>{window.customerFixture.allowed=false;(await import('/aura-evolution-previews.mjs?v=104600')).reconcileCustomerDisplay()});
+await page.evaluate(async()=>{window.customerFixture.allowed=false;(await import('/aura-evolution-previews.mjs?v=104700')).reconcileCustomerDisplay()});
 await screen.waitForFunction(()=>document.querySelector('#state').textContent.includes('connection closed')&&!document.querySelector('#items').textContent);
 await screen.close();
 console.log('AURA 1040 customer screen reports actual connection, keeps cart current, stops and clears, and closes on account revocation');
 
 await page.evaluate(async()=>{const {mountReadinessPreview}=await import('/aura-evolution-previews.mjs');const app=document.querySelector('#app');app.innerHTML='<details class="j553-ai-diagnostics" open><summary>AI</summary></details>';let allowed=true;mountReadinessPreview(app,{allowed:()=>allowed,getSnapshot:()=>({build:'fixture',ai:{success:2,fallback:1,cached:0},photos:{active:3,protected:1,missing:1,needsReview:0,checked:0,unverified:1}}),checkLocal:async()=>({shell:'cached',quota:'available'}),checkHost:async()=>'reachable',checkProvider:async()=>({result:{providers:[{provider:'fixture',status:'configured'}]}})});const d=app.querySelector('.aura-readiness-preview');d.open=true;d.querySelector('button').click();await new Promise(resolve=>setTimeout(resolve,30));if(!d.textContent.includes('1 protected')||!d.textContent.includes('Not certified'))throw Error('Missing diagnostic evidence');allowed=false;d.open=false;d.dispatchEvent(new Event('toggle'));if(d.querySelector('[role=status]').textContent)throw Error('Diagnostics did not clear');});console.log('AURA local/catalog/provider diagnostic preview and cleanup passed');
 await page.evaluate(async()=>{
- const {mountReadinessPreview}=await import('/aura-evolution-previews.mjs?v=104600');
+ const {mountReadinessPreview}=await import('/aura-evolution-previews.mjs?v=104700');
  const app=document.querySelector('#app');app.innerHTML='<details class="j553-ai-diagnostics" open><summary>AI</summary></details>';
  const root=app.firstElementChild;
  let release;const provider=new Promise(resolve=>{release=resolve});
@@ -432,7 +432,7 @@ for(const [theme,width,height] of [['light',390,844],['dark',768,1024],['dark',9
  await page.setViewportSize({width,height});await page.evaluate(t=>document.documentElement.dataset.j450Theme=t,theme);
  await page.evaluate(cartFixture,{src:checkoutSource,browse:browseSource,lines:4});
  await page.evaluate(async(source)=>{
-  const {focusWithinDialog}=await import('/ui-motion-v310.mjs?v=104600');const $=s=>document.querySelector(s),noop=()=>{};
+  const {focusWithinDialog}=await import('/ui-motion-v310.mjs?v=104700');const $=s=>document.querySelector(s),noop=()=>{};
   new Function('$','focusWithinDialog','bindQueue871','syncRush872','syncCashier877','let cartSheet860=false;'+source+';bindCart860()')($,focusWithinDialog,noop,noop,noop);
  },extract('syncCartSheetA11y860').split('\nfor(const breakpoint of ')[0]+'\n'+extract('bindCart860'));
  const panel=page.locator('#cartPanel860');
@@ -450,7 +450,7 @@ const noticePage=await page.context().newPage();
 await noticePage.goto(new URL('/__living900',page.url()).href);
 await noticePage.clock.install();
 await noticePage.evaluate(async()=>{
- const {showStoreNotice,clearStoreNotice}=await import('/ui-motion-v310.mjs?v=104600');
+ const {showStoreNotice,clearStoreNotice}=await import('/ui-motion-v310.mjs?v=104700');
  const visual=document.createElement('div'),live=document.createElement('p');
  visual.setAttribute('aria-hidden','true');live.setAttribute('role','status');live.setAttribute('aria-atomic','true');
  document.body.append(visual,live);
@@ -471,6 +471,32 @@ assert.match(index,/<p id="storeNoticeStatus" class="sr-only" role="status" aria
 assert.match(source,/clearStoreNotice\(\$\('#storeNoticeStatus'\)\)/);
 await noticePage.close();
 console.log('AURA 1045 newer feedback stays visible, announces separately and clears on render');
+const cokeHoldSource=source.slice(source.indexOf('function cokeZeroBarcodeConflict1047('),source.indexOf('function canReviewReportedPhoto981('));
+for(const [theme,width] of [['light',390],['dark',1280]]){
+ await page.setViewportSize({width,height:844});
+ await page.evaluate(async({theme,code})=>{
+  const {immersiveTone750}=await import('/immersive-v750.mjs');
+  document.documentElement.dataset.j450Theme=theme;
+  const original='https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSKZ9dQcmFjRZMmxCy97ffr_jmt9zg3C74N4E5Mdc3NLg&s=10';
+  const p={id:'1136c237-7872-4f73-86dd-b1cd033c13cd',name:'Coca-Cola Zero Sugar',active:true,pack_size:'1.5 L',barcode:'5449000133328',image_url:original,image_url_locked:false};
+  let candidate={url:original};let gallery=[];
+  const context={immersiveTone750,basePhotoUrl:x=>x,photoGallery:()=>gallery,selectedApprovedPhoto:()=>candidate,failedRestoredPhotosV568:new Map(),royalMiniReviewedDisplayPath:()=>'',lockedPhotoDisplayPath:()=>'',reportedLidLoss952:()=>false,markedRepair:()=>null,inspectedCatalogAsset:()=>'',ownerPhotoBackupUrl:()=>'',isImmutableCatalogAsset:()=>false,photoReviewVisual981:()=>'',qcReadyPreview:()=>'',catalogPreviewKinds:new Map(),productShowcasePalette:()=> 'aqua',categoryOf:()=> 'drinks',uiIcon:()=>'<svg></svg>',html:x=>String(x??'').replaceAll('&','&amp;').replaceAll('"','&quot;')};
+  const v=new Function(...Object.keys(context),code+';return {hold:cokeZeroPhotoHold1047,stage:approvalPhotoStage,note:photoIdentityNote981,wrong:photoKnownWrong981}')(...Object.values(context));
+  const app=document.querySelector('#app');
+  app.innerHTML='<section id="held-coke">'+v.stage(p)+'<p>'+v.note(p)+'</p></section>';
+  if(!v.wrong(p,original)||v.note({...p,barcode:'different'})||v.note({...p,pack_size:'1 L'})||v.wrong({...p,barcode:'different'},original)||v.wrong({...p,photo_revision:'reviewed'},original)||v.wrong({...p,pack_size:'1 L'},original)||v.wrong({...p,image_url_locked:true},original)||v.hold(p,original,true))throw Error('Photo hold escaped exact record scope');
+  candidate={id:'owner-approved',url:'/icon.svg'};gallery=[candidate];app.insertAdjacentHTML('beforeend','<section id="verified-coke">'+v.stage(p)+'<p>'+v.note(p)+'</p></section>');
+ },{theme,code:cokeHoldSource+'\n'+['strictCatalogVisual','strictCatalogMarkup','approvalPhotoStage'].map(extract).join('\n')});
+ const held=page.locator('#held-coke');
+ assert.equal(await held.locator('img,.j361-showcase-zoom,.j363-orbit-open').count(),0);
+ assert.equal(await held.locator('[aria-label="Photo awaiting product verification"]').count(),1);
+ assert.match(await held.textContent(),/listed for 1 L, not 1.5 L/);
+ const verified=page.locator('#verified-coke');
+ assert.equal(await verified.locator('img').getAttribute('src'),'/icon.svg');
+ assert.equal(await verified.locator('.j361-showcase-zoom').count(),1);
+ assert.match(await verified.textContent(),/listed for 1 L, not 1.5 L/);
+}
+console.log('AURA 1047 wrong-volume photo shown as unverified; approved replacement and separate barcode warning remain visible');
 console.log('V991–V992 actual checkout and receipt verification controls, responsive layout and payment safeguards passed');
 await page.evaluate(async({luxeStockSource})=>{
  document.querySelector('#app').innerHTML='<div class="showroom911 studio910 atelier902 rebirth950 signature951 luxe980 aura988"><div class="signature-stock951"><input id="j363StockSearch"><select id="j363StockFilter"><option value="all">All</option><option value="low">Low</option></select><select id="auraStockCategory993"><option value="">All categories</option><option>Coffee</option><option>Snacks</option></select><span id="j363StockCount"></span><div id="luxeStockMap980" class="luxe-stock980 stock-shelf985"><small data-luxe-stock-count980></small><button data-luxe-stock-filter980="all">All</button><button data-luxe-stock-filter980="low">Low</button><div data-luxe-stock-bins980 class="luxe-stock-bins980"></div><button data-luxe-stock-prev980>Previous</button><button data-luxe-stock-next980>Next</button></div><table><tbody><tr data-j363-stock="2" data-j363-name="Coffee A" data-aura-category993="Coffee"><td>Coffee A</td><td><button data-stock="a">Adjust</button></td></tr><tr data-j363-stock="9" data-j363-name="Coffee B" data-aura-category993="Coffee"><td>Coffee B</td><td><button data-stock="b">Adjust</button></td></tr><tr data-j363-stock="2" data-j363-name="Snack A" data-aura-category993="Snacks"><td>Snack A</td><td><button data-stock="c">Adjust</button></td></tr></tbody></table></div></div>';
