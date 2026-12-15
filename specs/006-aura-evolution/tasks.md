@@ -41,3 +41,6 @@ Choose either durable local save or server submission once per click. A connecti
 
 ### Older offline estimate drafts
 A proposal queued by an older installed app must not bypass the confirmed multipack guard when connectivity returns. Preserve blocked drafts locally, identify the number held for barcode review in Offline readiness, and allow unaffected estimates to sync. Check for an already-accepted server record using the existing account and request ID before holding or resending a draft. No catalog or inventory writes, database changes, or automatic deletion of unsubmitted drafts.
+
+### Correct an estimate held on this device
+Allow the signed-in account to review its own held estimate from Offline readiness and replace the outer code with a verified individual-item code. Explicitly allow leaving it blank for Owner review without guessing a new barcode. Preserve original draft ID, photo, price, name and pack size, use the same per-account queue lock as synchronization, and never change the approved catalog. Keep the draft local until the next successful authorized sync, test exact account and held-record boundaries, invalid/same-package rejection and photo preservation.

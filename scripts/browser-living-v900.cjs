@@ -216,7 +216,7 @@ console.log('Sales detail keyboard, Manila time and fitting checks passed on pho
 for(const width of [360,1280]){
  await page.setViewportSize({width,height:800});
  await page.evaluate(async()=>{
-  const {openProductProposal}=await import('/staff-product-drafts.js?v=103700');
+  const {openProductProposal}=await import('/staff-product-drafts.js?v=103800');
   const host=document.querySelector('#fixture')??document.querySelector('#app');
   host.innerHTML='<button id="fixtureStaffDraft" type="button">Add estimate</button>';
   window.staffDraftFixture=[];
@@ -246,7 +246,7 @@ for(const width of [360,1280]){
 console.log('Staff estimate local submission and success dismissal passed at 360px and 1280px');
 
 const estimateQueue=await page.evaluate(async()=>{
- const {countEstimatePackHolds,listEstimateDrafts,saveEstimateDraft,syncEstimateDrafts}=await import('/offline-estimates-v129.mjs?v=103700');
+ const {countEstimatePackHolds,listEstimateDrafts,saveEstimateDraft,syncEstimateDrafts,resolveEstimatePackHold}=await import('/offline-estimates-v129.mjs?v=103800');
  const user='qa-offline-queue',form={submitted_by:user,product_name:'Synthetic individual sachet',pack_size:'4 g',estimated_price:10};
  const valid=await saveEstimateDraft(user,{...form,barcode:''},null);
  const r=indexedDB.open('jhb-estimates-v129',1);
@@ -255,7 +255,7 @@ const estimateQueue=await page.evaluate(async()=>{
   const tx=existing.transaction('pending','readwrite');
   await new Promise((resolve,reject)=>{
    tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);
-   tx.objectStore('pending').put({user,id:'older-hold',record:{...form,barcode:'4807770273247'},photo:null});
+   tx.objectStore('pending').put({user,id:'older-hold',record:{...form,barcode:'4807770273247'},photo:{blob:new Blob(['original photo fixture'],{type:'image/png'}),ext:'png',type:'image/png'}});
   });
  }finally{existing.close()}
  const calls=[];
@@ -265,13 +265,49 @@ const estimateQueue=await page.evaluate(async()=>{
  };
  const posted=await syncEstimateDrafts(fake,user,()=>true);
  const remaining=await listEstimateDrafts(user);
- return {posted,calls,valid,held:countEstimatePackHolds(remaining),remaining:remaining.map(x=>x.id)};
+ let wrongAccount=false,knownPack=false;
+ try{await resolveEstimatePackHold('different-account','older-hold','',()=>true)}catch{wrongAccount=true;}
+ try{await resolveEstimatePackHold(user,'older-hold','4807770273247',()=>true)}catch{knownPack=true;}
+ const fixed=await resolveEstimatePackHold(user,'older-hold','',()=>true);
+ const after=await listEstimateDrafts(user);
+ const preserved=await after[0]?.photo?.blob?.text();
+ return {posted,calls,valid,held:countEstimatePackHolds(remaining),remaining:remaining.map(x=>x.id),fixed,preserved,wrongAccount,knownPack,after:after.map(x=>({id:x.id,barcode:x.record.barcode,price:x.record.estimated_price,pack:x.record.pack_size}))};
 });
 assert.equal(estimateQueue.posted,1);
 assert.deepEqual(estimateQueue.calls,[estimateQueue.valid]);
 assert.equal(estimateQueue.held,1);
 assert.deepEqual(estimateQueue.remaining,['older-hold']);
+assert.equal(estimateQueue.wrongAccount,true);
+assert.equal(estimateQueue.knownPack,true);
+assert.equal(estimateQueue.fixed,'older-hold');
+assert.equal(estimateQueue.preserved,'original photo fixture');
+assert.deepEqual(estimateQueue.after,[{id:'older-hold',barcode:'',price:10,pack:'4 g'}]);
+console.log('Staff held-estimate correction preserves original photo, price, unit and draft ID');
 console.log('Staff offline IndexedDB queue retained conflicting old draft and synced only valid estimate');
+
+const heldReviewSource=extract('luxeDialog980')+'\n'+extract('reviewHeldEstimate');
+for(const width of [360,1280]){
+ await page.setViewportSize({width,height:800});
+ await page.evaluate(source=>{
+  const host=document.querySelector('#fixture')??document.querySelector('#app');
+  host.innerHTML='<button id="fixtureReviewHeld">Review saved estimate</button>';
+  const row={user:'qa',id:'held',record:{product_name:'Fixture packet',barcode:'4807770273247',pack_size:'4 g',estimated_price:10}};
+  const state={profile:{role:'staff'},user:{id:'qa'}},writes=[];window.fixtureHoldWrites=writes;
+  const defs=['state','authRefreshVersion','estimateNeedsPackReview','html','peso','luxeDialog980','selectedWorkspace','confirm','resolveEstimatePackHold','warn','refreshOfflineReadiness','errorMsg'];
+  const view=new Function(...defs.filter(x=>x!=='luxeDialog980'),source+';return reviewHeldEstimate')(
+   state,5,()=>true,String,n=>'₱'+n,()=> 'staff',()=>true,
+   async(uid,id,barcode,allowed)=>{if(!allowed())throw Error('Invalid fixture session');writes.push({uid,id,barcode});},()=>{},()=>{},String);
+  host.querySelector('button').onclick=()=>view(row);
+ },heldReviewSource);
+ await page.locator('#fixtureReviewHeld').click();
+ const dialog=page.getByRole('dialog',{name:'Review saved estimate'});
+ assert.match(await dialog.textContent(),/Held barcode: 4807770273247/);
+ assert.equal(await dialog.evaluate(n=>{const r=n.getBoundingClientRect();return r.left>=0&&r.right<=window.innerWidth+1;}),true);
+ await dialog.getByRole('button',{name:'Save draft correction'}).click();
+ await dialog.waitFor({state:'detached'});
+ assert.deepEqual(await page.evaluate(()=>window.fixtureHoldWrites),[{uid:'qa',id:'held',barcode:''}]);
+}
+console.log('Staff held-estimate review and explicit save without barcode passed at 360px and 1280px');
 
 const checkoutSource=extract('checkoutPage'),browseSource=extract('checkoutMatches623');
 const cartFixture=async({src,browse,lines})=>{const $=s=>document.querySelector(s),html=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;'),peso=n=>'₱'+Number(n).toFixed(2),state={cart:Array.from({length:lines},(_,i)=>({id:'p'+i,qty:1})),search:'',products:Array.from({length:52},(_,i)=>({id:'p'+i,name:'Product '+i,category:i<26?'Coffee':'Snacks',selling_price:10}))},productBy=id=>({id,selling_price:10}),savedScansButton=()=>'<button type="button">Saved scans</button>',scanSavedMessage='',rushMarkup872=()=>'<label>Speed <select><option>Auto</option></select></label>',uiIcon=()=>'<svg viewBox="0 0 24 24"></svg>',resultCards=items=>'<div class="result-list">'+items.map(p=>'<button type="button" class="result-item" data-addcart="'+p.id+'"><span>'+p.name+'</span><span class="result-price">₱10.00</span></button>').join('')+'</div>',checkoutMatches623=new Function('state','html','bestCatalogDisplay','categoryOf','searchProducts','resultCards','empty','let cashierBrowse906={category:"",page:0};'+browse+';return checkoutMatches623')(state,html,p=>p,p=>p.category,()=>state.products.filter(p=>p.name===state.search),resultCards,()=>'<p>Empty</p>'),queueMarkup871=()=>'<details><summary>Held carts</summary></details>',cartSheet860=false,cartSerial860=1,cartLines623=()=>state.cart.map(x=>'<div class="cartline"><b>'+x.id+'</b><button type="button" data-cartplus="'+x.id+'">+</button></div>').join(''),offlineSalesPanel=()=>'',render=new Function('state','productBy','savedScansButton','scanSavedMessage','html','rushMarkup872','uiIcon','checkoutMatches623','queueMarkup871','cartSheet860','cartSerial860','cartLines623','peso','offlineSalesPanel',src+';return checkoutPage()');const app=$('#app');app.innerHTML='<div class="shell shell-v3 jhb-ui j311-shell j313-shell j330-shell j361-shell j410-retail premium-ui670 flow-ui700 flow-repair710 immersive-ui750 interactive-ui780 cinematic-ui800 flow-unified810 editorial-ui840 premiere850 reference853 store-world860 rack-world864 native-world866 station-world870 atelier902 studio910 showroom911 rebirth950" data-screen="checkout" data-rebirth-surface950="register" data-workspace="staff"><aside class="sidebar flow-sidebar700" id="mainSidebar"><div class="brand">Store</div><nav class="nav">Navigation</nav></aside><button class="sidebar-scrim" hidden></button><main id="mainContent" class="content"><header class="topbar j311-topbar"><div class="top-title"><h1>Cashier</h1></div></header><div class="j361-workspace">'+render(state,productBy,savedScansButton,scanSavedMessage,html,rushMarkup872,uiIcon,checkoutMatches623,queueMarkup871,cartSheet860,cartSerial860,cartLines623,peso,offlineSalesPanel)+'</div></main></div>';const root=$('.store-cashier860');$('#cartDock860').onclick=()=>{root.dataset.cartOpen860='true'};$('#cartClose860').onclick=()=>{root.dataset.cartOpen860='false'};$('#cartScrim860').onclick=()=>{root.dataset.cartOpen860='false'};$('#checkoutForm').onsubmit=e=>e.preventDefault();document.querySelectorAll('[data-addcart]').forEach(b=>b.onclick=()=>{$('#nativeCartCount623').textContent=++window.qaCart902+' pcs'});window.qaCart902=lines;};

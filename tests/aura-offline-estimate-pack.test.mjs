@@ -22,3 +22,22 @@ test('sync queries exact IDs, retains an unsent hold, and sends unaffected draft
  assert.deepEqual(calls,[['check','held'],['check','already-received'],['check','ready'],['insert','ready']]);
  assert.deepEqual(removed,['already-received','ready']);
 });
+
+test('local correction only addresses the same held account record and keeps its original attachment',async()=>{
+ const photo={blob:new Blob(['fixture'])},row={...queued('held',blockedCode),user:'a',photo};
+ const source=readFileSync(new URL('../offline-estimates-v129.mjs',import.meta.url),'utf8');
+ const body=source.slice(source.indexOf('export async function resolveEstimatePackHold('),source.indexOf('export async function syncEstimateDrafts(')).replace('export async function','async function');
+ let saved;
+ const make=new Function('withAccountLock','operation','result','validGtin','estimateNeedsPackReview','pendingEstimateRecord',body+';return resolveEstimatePackHold;');
+ const resolve=make((_,f)=>f(),(_,f)=>f({get:key=>key[0]==='a'?row:null,put:r=>{saved=r;return r;}}),x=>x,x=>x===blockedCode,estimateNeedsPackReview,pendingEstimateRecord);
+ await assert.rejects(()=>resolve('b','held','',()=>true),/no longer available/);
+ await assert.rejects(()=>resolve('a','held',blockedCode,()=>true),/Owner barcode review/);
+ await assert.rejects(()=>resolve('a','held','',()=>false),/different session/);
+ assert.equal(await resolve('a','held','',()=>true),'held');
+ assert.equal(saved.photo,photo);
+ assert.equal(saved.record.barcode,'');
+ assert.equal(saved.record.estimated_price,9);
+ assert.equal(saved.record.pack_size,'4 g');
+ assert.equal(saved.record.status,'pending');
+ assert.equal(saved.id,'held');
+});
