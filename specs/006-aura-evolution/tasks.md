@@ -10,3 +10,10 @@
 - [ ] V1045–V1048 responsive, accessibility, performance and full regression; 24 local isolated viewport/theme checks and 84 actual shell combinations passed on prior preview; V1004 regression passed; V1005 expanded renderer and actionable photo-review tests pending.
 - [ ] V1049 authenticated/physical-device acceptance.
 - [ ] V1050 production release.
+
+## V1020 continuation (December 15)
+Farhan shelved Workrooms and selected production V1020 as the base. Resume AURA milestones on this branch without substituting Workrooms or changing the backend, database, installed-app identity or photo locks. The initial GCash refinement separates the existing claim result from the payment-evidence finding. It changes neither the existing claim guard nor its RPC. Retain the V1020 release identity on development checkouts and allocate a new, consistent version only for a tested release candidate.
+
+GCash candidate browser acceptance: 24 synthetic combinations (320px and 1280px, light and dark, six outcomes). The real receipt form and modal distinguish claim state from incoming-funds verification, keep the existing manual option where allowed, remove the ornamental result banner, fit the viewport without horizontal overflow, close on Escape, and issue no claim commit in the fixture. Run `NODE_PATH=/tmp/bakery-browser/node_modules node scripts/browser-gcash-result-v1050.cjs` after generating `public/`. This is not a real payment test or release.
+
+Full candidate build passed with `npm_config_cache=/tmp/buddy-v1050-npm npm run build`. Its existing Chromium suite reported 126 cross-module viewport/theme combinations. This is independent of the 24 focused GCash combinations and does not establish physical-device or authenticated production acceptance.

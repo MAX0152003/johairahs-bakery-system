@@ -11,3 +11,15 @@ test('GCash result contrast is scoped to the result title, hint and evidence det
  assert.ok(css.includes(':root[data-j450-theme=dark] #gcResultDialog.j331-result #gcDialogContent>.gc-popup-note{color:#ccd8cf!important}'));
  assert.ok(css.includes('#gcResultDialog.j331-result .j331-receipt-sheet .aura-evidence-row small{color:#ccd8cf!important}'));
 });
+
+test('GCash shows claim and payment as separate results',async()=>{
+ const {receiptResultLabels}=await import('../gcash-v103.js');
+ assert.deepEqual(receiptResultLabels({...result}),{claim:'Not claimed',payment:'Verified received'});
+ assert.deepEqual(receiptResultLabels({...result,status:'already_claimed'}),{claim:'Already claimed',payment:'Verified received'});
+ assert.deepEqual(receiptResultLabels({...result,status:'recorded_claim',verified_payment:false}),{claim:'Claim recorded',payment:'Not verified'});
+ assert.deepEqual(receiptResultLabels({...result,status:'conflict'}),{claim:'Review required',payment:'Review payment evidence'});
+ assert.equal(receiptResultLabels({...result,visual_warning:true}).payment,'Review payment evidence');
+ assert.equal(receiptResultLabels({status:'reserved'}).claim,'Claim in progress');
+ assert.equal(receiptResultLabels({...result},[{code:'reference'}]).payment,'Review payment evidence');
+ assert.deepEqual(receiptResultLabels({}),{claim:'Status unavailable',payment:'Not verified'});
+});

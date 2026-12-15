@@ -708,3 +708,7 @@ bakery-rail1015[data-app-rail1015][data-rail-ready=true] {display:block;margin-b
 :root[data-j450-theme=dark] #gcResultDialog.j331-result #gcDialogContent>.gc-popup-note{color:#ccd8cf!important}
 /* The receipt evidence sheet is dark in either theme. */
 #gcResultDialog.j331-result .j331-receipt-sheet .aura-evidence-row small{color:#ccd8cf!important}
+
+/* Keep the claim outcome separate from evidence of received funds. */
+#gcResultDialog.j331-result .gc-payment-state{display:flex;align-items:baseline;flex-wrap:wrap;gap:.25rem .6rem;justify-content:center;margin:.35rem auto;padding:.3rem .8rem;border-block:1px solid currentColor;color:#2a473b;font-size:.875rem;line-height:1.45}
+:root[data-j450-theme=dark] #gcResultDialog.j331-result .gc-payment-state{color:#d9e8df}
