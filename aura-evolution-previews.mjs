@@ -18,7 +18,23 @@ export function mountOwnerPreview(root,{getState,allowed,account,storage}){const
 function paint(){paintSaved();timeline.replaceChildren();handover.replaceChildren();if(!panel.isConnected||!allowed()||!detail.open){select.replaceChildren(empty);return}const state=getState();if(state.offline){select.replaceChildren(empty);timeline.textContent='Reconnect to review records.';return}const old=select.value;select.replaceChildren(empty);for(const p of [...unique(state.products).values()].filter(active).sort((a,b)=>str(a.name).localeCompare(str(b.name)))){const o=node(doc,'option',[str(p.name)||'Product',str(p.pack_size)||str(p.unit)].filter(Boolean).join(' · '));o.value=p.id;select.append(o)}if([...select.options].some(o=>o.value===old))select.value=old;const h=productTimeline(state,select.value);timeline.append(node(doc,'p',select.value?(h.total?'Showing '+h.events.length+' of '+h.total+' dated loaded records':'No matching dated loaded records.'):'Select a product to view history.'));for(const e of h.events){const line=node(doc,'div');line.className='smart-row';line.append(node(doc,'strong',e.kind),node(doc,'small',e.at+' · '+e.detail));timeline.append(line)}const s=handoverSnapshot(state);for(const [name,key] of [['Draft supplier receipts','draftReceipts'],['Pending discoveries','pendingDiscoveries'],['Untracked or ambiguous stock','unknown'],['Out of stock','out'],['Low stock (under 5)','low']]){const line=node(doc,'div');line.className='smart-row';line.append(node(doc,'span',name),node(doc,'strong',String(s[key])));handover.append(line)}}
 select.addEventListener('change',paint);detail.addEventListener('toggle',paint)}
 const customerMounts=new WeakMap();
-export function syncCustomerPreview(root,opts){const parent=root?.querySelector('.cashier-payment902');if(!parent)return;let item=customerMounts.get(parent);if(!item){if(!opts.allowed())return;const doc=parent.ownerDocument,host=node(doc,'details');host.className='aura-customer-preview';host.append(node(doc,'summary','Customer display preview'),node(doc,'p','Current unpaid cart. No payment confirmation.'));const out=node(doc,'div');out.setAttribute('role','status');const launch=node(doc,'button','Open customer screen'),status=node(doc,'small');launch.type='button';launch.className='btn outline small';status.setAttribute('role','status');host.append(out,launch,status);parent.append(host);item={host,out,opts};launch.onclick=()=>{if(!host.isConnected||!item.opts.allowed())return;status.textContent=openCustomerDisplay(item.opts)?'Customer window requested. Allow pop-ups if it did not open.':'Customer display unavailable on this browser.'};customerMounts.set(parent,item);host.addEventListener('toggle',()=>paintCustomer(item))}item.opts=opts;paintCustomer(item)}
+export function syncCustomerPreview(root,opts){
+ const parent=root?.querySelector('.cashier-payment902');if(!parent)return;
+ let item=customerMounts.get(parent);
+ if(!item){
+  if(!opts.allowed())return;
+  const doc=parent.ownerDocument,host=node(doc,'details');host.className='aura-customer-preview';host.append(node(doc,'summary','Customer display preview'),node(doc,'p','Current unpaid cart. No payment confirmation.'));
+  const out=node(doc,'div');out.setAttribute('role','status');
+  const launch=node(doc,'button','Open customer screen'),status=node(doc,'small');launch.type='button';launch.className='btn outline small';status.setAttribute('role','status');host.append(out,launch,status);parent.append(host);
+  item={host,out,opts};
+  const refresh=()=>{if(!host.isConnected)return;launch.hidden=!item.opts.allowed();const phase=customerDisplayPhase();launch.textContent=phase==='waiting'||phase==='connected'?'Stop customer display':'Open customer screen';status.textContent=!item.opts.allowed()?'':phase==='connected'?'Customer screen connected.':phase==='waiting'?'Waiting for customer screen. Allow pop-ups if it did not open.':phase==='closed'?'Customer display stopped.':phase==='timeout'?'Customer screen did not connect or stopped responding. Open it again.':'';};
+  item.refresh=refresh;
+  launch.onclick=()=>{if(!host.isConnected||!item.opts.allowed())return;if(customerLink){closeCustomerDisplay();refresh();return}if(!openCustomerDisplay(item.opts,doc.defaultView))status.textContent='Customer display unavailable on this browser.';};
+  customerControlRefresh=refresh;
+  customerMounts.set(parent,item);host.addEventListener('toggle',()=>paintCustomer(item));
+ }
+ item.opts=opts;customerControlRefresh=item.refresh;item.refresh();paintCustomer(item);
+}
 function paintCustomer({host,out,opts}){out.replaceChildren();if(!host.isConnected||!opts.allowed()||!host.open)return;const snap=customerSnapshot(opts.getCart(),opts.getProducts());if(!snap){out.textContent='Check cart items and approved prices.';return}if(!snap.count){out.textContent='Ready for next customer.';return}const doc=out.ownerDocument,ul=node(doc,'ul');for(const p of snap.lines)ul.append(node(doc,'li',p.quantity+' × '+p.name+(p.size?' · '+p.size:'')+' — '+opts.money(p.amount/100)));out.append(ul,node(doc,'strong','Total due: '+opts.money(snap.total/100)))}
 
 export function catalogPhotoEvidence(products,photos,inspect=()=>({})){
@@ -69,17 +85,25 @@ export function displayPayload(snapshot){
  for(const p of snapshot.lines){if(typeof p.name!=='string'||!p.name.trim()||p.name.length>400||typeof p.size!=='string'||p.size.length>120||!Number.isSafeInteger(p.quantity)||p.quantity<1||!Number.isSafeInteger(p.amount)||p.amount<0)return null;total+=p.amount;count+=p.quantity;if(!Number.isSafeInteger(total)||!Number.isSafeInteger(count))return null;lines.push({name:p.name,size:p.size,quantity:p.quantity,amount:p.amount})}
  return total===snapshot.total&&count===snapshot.count?{lines,total,count}:null;
 }
-let customerLink=null;
+let customerLink=null,customerControlRefresh=null,customerEnd='idle';
+export function customerDisplayPhase(){return customerLink?(customerLink.ready?'connected':'waiting'):customerEnd}
 export function reconcileCustomerDisplay(){if(customerLink&&!customerLink.opts.allowed())closeCustomerDisplay()}
-export function closeCustomerDisplay(){const link=customerLink;customerLink=null;if(!link)return;clearInterval(link.timer);try{link.channel.postMessage({kind:'closed'});link.channel.close()}catch{}}
+export function closeCustomerDisplay(reason='closed'){
+ const link=customerLink;customerLink=null;if(!link)return;
+ customerEnd=reason==='timeout'?'timeout':'closed';clearInterval(link.timer);
+ try{link.channel.postMessage({kind:'closed'})}catch{}
+ try{link.channel.close()}catch{}
+ customerControlRefresh?.();
+}
 export function openCustomerDisplay(opts,win=globalThis.window){
  if(!opts.allowed()||!win?.BroadcastChannel||!win.crypto?.getRandomValues)return false;
- closeCustomerDisplay();const bytes=win.crypto.getRandomValues(new Uint8Array(16)),nonce=Array.from(bytes,x=>x.toString(16).padStart(2,'0')).join('');
- let channel;try{channel=new win.BroadcastChannel('jhb-customer:'+nonce)}catch{return false}
- const link={channel,opts,timer:null,lastReady:Date.now()};customerLink=link;
- const send=()=>{if(customerLink!==link)return;if(!opts.allowed()||Date.now()-link.lastReady>20000){closeCustomerDisplay();return}const data=displayPayload(customerSnapshot(opts.getCart(),opts.getProducts()));try{channel.postMessage({kind:'cart',data})}catch{closeCustomerDisplay()}};
- channel.onmessage=e=>{if(e.data?.kind==='ready'){link.lastReady=Date.now();send()}else if(e.data?.kind==='closed')closeCustomerDisplay()};
+ closeCustomerDisplay();customerEnd='idle';
+ let channel,nonce;
+ try{nonce=Array.from(win.crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');channel=new win.BroadcastChannel('jhb-customer:'+nonce)}catch{return false}
+ const link={channel,opts,timer:null,lastReady:Date.now(),ready:false};customerLink=link;
+ const send=()=>{if(customerLink!==link)return;if(!opts.allowed()){closeCustomerDisplay();return}if(Date.now()-link.lastReady>20000){closeCustomerDisplay('timeout');return}if(!link.ready)return;const data=displayPayload(customerSnapshot(opts.getCart(),opts.getProducts()));try{channel.postMessage({kind:'cart',data})}catch{closeCustomerDisplay()}};
+ channel.onmessage=e=>{if(customerLink!==link)return;if(e.data?.kind==='ready'){link.lastReady=Date.now();const first=!link.ready;link.ready=true;send();if(first)customerControlRefresh?.()}else if(e.data?.kind==='closed')closeCustomerDisplay()};
  try{win.open('/customer-display.html#'+nonce,'_blank','noopener,noreferrer')}catch{closeCustomerDisplay();return false}
- link.timer=setInterval(send,1000);send();return true
+ link.timer=setInterval(send,1000);customerControlRefresh?.();return true;
 }
-if(typeof window!=='undefined')window.addEventListener('pagehide',closeCustomerDisplay);
+if(typeof window!=='undefined')window.addEventListener('pagehide',()=>closeCustomerDisplay());
