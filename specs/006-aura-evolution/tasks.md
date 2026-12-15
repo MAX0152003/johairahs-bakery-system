@@ -44,3 +44,6 @@ A proposal queued by an older installed app must not bypass the confirmed multip
 
 ### Correct an estimate held on this device
 Allow the signed-in account to review its own held estimate from Offline readiness and replace the outer code with a verified individual-item code. Explicitly allow leaving it blank for Owner review without guessing a new barcode. Preserve original draft ID, photo, price, name and pack size, use the same per-account queue lock as synchronization, and never change the approved catalog. Keep the draft local until the next successful authorized sync, test exact account and held-record boundaries, invalid/same-package rejection and photo preservation.
+
+### Offline optional preparation budget
+Some older-worker browser fixtures took longer than 35 seconds to hand over after install. Optional cache warming currently holds a worker event across many serial CDN requests. Bound each optional warming run, keep progress in the existing caches, and don't mark the optional cache ready when a required public download failed or the budget expired. Keep required shell activation, stored photos and account data unchanged. This improves future workers; it cannot shorten background fetches already running inside V1020.

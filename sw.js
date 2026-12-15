@@ -1,7 +1,7 @@
 const lockedPhotoAssets=["/catalog-locked-photo-v1007-a527f2fb-7518-4a91-b3ca-2fdf1120c134.svg", "/catalog-locked-photo-v1007-a6bcf91a-8980-4ef4-b3a1-02cd5d019dac.svg", "/catalog-locked-photo-v1014-b5376cc1-4d9a-4f0f-9eea-f85a831dd7bd.svg", "/catalog-locked-photo-v1014-d229bdc8-cb61-43c9-8827-f297c5b2ac96.svg"];
 const royalPreviewAsset='/catalog-repaired-assets/f013c794-6d4a-4f7e-bd59-7ab4ec16a7a1-fda4e09bc46f.webp';
-const APP_BUILD='1038';
-const CACHE='johairahs-shell-v1038-floating-products';
+const APP_BUILD='1039';
+const CACHE='johairahs-shell-v1039-floating-products';
 const PRODUCT_CUTOUTS='johairahs-verified-product-cutouts-v575';
 const SCRIPTS='johairahs-scripts-v81';
 const PRODUCT_PHOTOS='johairahs-product-images-v81';
@@ -71,10 +71,10 @@ self.addEventListener('message',event=>{
 });
 
 const STATIC=[
- '/catalog-locked-photo-v1007.mjs?v=103800',...lockedPhotoAssets,
+ '/catalog-locked-photo-v1007.mjs?v=103900',...lockedPhotoAssets,
  royalPreviewAsset,
- '/motion-v1001.js','/aura-evolution-previews.mjs','/aura-evolution-previews.mjs?v=103800','/customer-display.html','/customer-display.mjs','/customer-display.css',
- '/react-rails/bakery-rails.mjs?v=103800','/native-experience-v610.mjs?v=103800','/app.js?v=103800','/retail-bundle-v410.css?v=103800','/rack-v864.mjs?v=103800','/stations-v870.mjs?v=103800','/premium-workspace-v450.mjs?v=103800','/ui-motion-v310.mjs?v=103800','/ui-showroom-v911.css?v=103800','/ui-rebirth-v950.css?v=103800','/ui-aura-v988.css?v=103800','/product-studio-v363.mjs?v=103800',
+ '/motion-v1001.js','/aura-evolution-previews.mjs','/aura-evolution-previews.mjs?v=103900','/customer-display.html','/customer-display.mjs','/customer-display.css',
+ '/react-rails/bakery-rails.mjs?v=103900','/native-experience-v610.mjs?v=103900','/app.js?v=103900','/retail-bundle-v410.css?v=103900','/rack-v864.mjs?v=103900','/stations-v870.mjs?v=103900','/premium-workspace-v450.mjs?v=103900','/ui-motion-v310.mjs?v=103900','/ui-showroom-v911.css?v=103900','/ui-rebirth-v950.css?v=103900','/ui-aura-v988.css?v=103900','/product-studio-v363.mjs?v=103900',
  '/app.js?v=91100','/retail-bundle-v410.css?v=91100','/rack-v864.mjs?v=91100','/stations-v870.mjs?v=91100','/ui-showroom-v911.css?v=91101',
  '/app.js?v=91000','/retail-bundle-v410.css?v=91000','/rack-v864.mjs?v=91000','/stations-v870.mjs?v=91000','/ui-studio-v910.css?v=91000',
  '/app.js?v=90200','/retail-bundle-v410.css?v=90200','/rack-v864.mjs?v=90200','/stations-v870.mjs?v=90200','/staff-estimate-approval.js?v=90200','/ui-atelier-v902.css?v=90200',
@@ -82,14 +82,14 @@ const STATIC=[
  '/app.js?v=90000','/retail-bundle-v410.css?v=90000','/living-release-v900.mjs?v=90000','/ui-living-v900.css?v=90000',
  '/app.js?v=89500','/retail-bundle-v410.css?v=89500','/living-device-v891.mjs?v=89500','/ui-motion-v310.mjs?v=89500','/ui-living-v895.css?v=89500',
  '/app.js?v=89000','/retail-bundle-v410.css?v=89000','/living-closing-v886.mjs?v=89000','/ui-living-v890.css?v=89000',
- '/app.js?v=88500','/retail-bundle-v410.css?v=88500','/living-supplier-v883.mjs?v=88500','/living-supplier-v883.mjs?v=103800','/ui-living-v885.css?v=88500',
+ '/app.js?v=88500','/retail-bundle-v410.css?v=88500','/living-supplier-v883.mjs?v=88500','/living-supplier-v883.mjs?v=103900','/ui-living-v885.css?v=88500',
  '/app.js?v=88200','/retail-bundle-v410.css?v=88200','/living-device-queue-v882.mjs?v=88200',
  '/app.js?v=88100','/retail-bundle-v410.css?v=88100','/living-planning-v880.mjs?v=88100','/rack-v864.mjs?v=88100',
  '/app.js?v=88000','/retail-bundle-v410.css?v=88000','/living-planning-v880.mjs?v=88000','/rack-v864.mjs?v=88000','/ui-living-v880.css?v=88000',
  '/app.js?v=87900','/retail-bundle-v410.css?v=87900','/ui-living-v879.css?v=87900',
  '/app.js?v=87800','/retail-bundle-v410.css?v=87800','/retail-interactions-v410.mjs?v=87800','/ui-living-v878.css?v=87800',
  '/app.js?v=87700','/retail-bundle-v410.css?v=87700','/living-cashier-v877.mjs?v=87700','/ui-living-v877.css?v=87700',
- '/app.js?v=87600','/retail-bundle-v410.css?v=87600','/gcash-v103.js?v=87600','/gcash-v103.js?v=103800','/living-terminal-v876.mjs?v=87600','/ui-living-v876.css?v=87600',
+ '/app.js?v=87600','/retail-bundle-v410.css?v=87600','/gcash-v103.js?v=87600','/gcash-v103.js?v=103900','/living-terminal-v876.mjs?v=87600','/ui-living-v876.css?v=87600',
  '/app.js?v=87500','/retail-bundle-v410.css?v=87500','/living-queue-v875.mjs?v=87500','/ui-living-v875.css?v=87500',
  '/app.js?v=87400','/retail-bundle-v410.css?v=87400','/rack-v864.mjs?v=87400','/ui-living-v874.css?v=87400',
  '/app.js?v=87300','/retail-bundle-v410.css?v=87300','/living-insights-v873.mjs?v=87300','/ui-living-v873.css?v=87300',
@@ -107,7 +107,7 @@ const STATIC=[
  '/app.js?v=86101','/ui-motion-v310.mjs?v=86101',
  '/catalog-publication-v575.mjs?v=57500','/catalog-publication-v575.mjs?v=59600','/catalog-publication-v575.mjs?v=59700','/catalog-publication-v575.mjs?v=58500','/catalog-subject-v574.mjs?v=57400','/advanced-ai-core-v205.mjs?v=57400','/advanced-ai-worker-v205.mjs?v=57400','/advanced-ai-ui-v205.mjs?v=57400','/catalog-subject-v574.mjs?v=57400','/catalog-subject-v574.mjs?v=58500','/advanced-ai-core-v205.mjs?v=58500','/advanced-ai-worker-v205.mjs?v=58500','/advanced-ai-ui-v205.mjs?v=58500','/catalog-trimap-v567.mjs?v=56700','/advanced-ai-worker-v205.mjs?v=56700','/advanced-ai-ui-v205.mjs?v=56700','/photo-lifecycle.mjs?v=56600',
  '/photo-lifecycle.mjs?v=57500','/photo-lifecycle.mjs?v=58500','/catalog-auto-photo-v82.js?v=58500',
- '/app.js?v=58500','/app.js?v=58600','/app.js?v=58700','/app.js?v=59400','/app.js?v=59500','/app.js?v=59600','/app.js?v=59700','/app.js?v=59800','/app.js?v=59900','/app.js?v=60000','/app.js?v=60100','/app.js?v=60200','/app.js?v=60300','/app.js?v=61000','/app.js?v=61001','/app.js?v=61700','/app.js?v=62300','/app.js?v=63000','/app.js?v=63001','/app.js?v=63002','/app.js?v=65000','/app.js?v=67000','/retail-bundle-v410.css?v=67000','/retail-bundle-v410.css?v=67100','/app.js?v=70000','/app.js?v=71000','/app.js?v=75000','/app.js?v=78000','/app.js?v=78001','/app.js?v=80000','/app.js?v=81000','/app.js?v=81002','/app.js?v=84000','/app.js?v=84001','/interactive-v780.mjs?v=85300','/app.js?v=86100','/retail-bundle-v410.css?v=86100','/scenes-v840.mjs?v=86100','/app.js?v=86000','/retail-bundle-v410.css?v=86000','/scenes-v840.mjs?v=86000','/premium-workspace-v450.mjs?v=86000','/gcash-v103.js?v=86000','/staff-estimate-approval.js?v=86000','/app.js?v=85400','/retail-bundle-v410.css?v=85400','/app.js?v=85300','/retail-bundle-v410.css?v=85300','/scenes-v840.mjs?v=85300','/app.js?v=85200','/retail-bundle-v410.css?v=85200','/scenes-v840.mjs?v=85200','/immersive-v750.mjs?v=85200','/interactive-v780.mjs?v=85200','/app.js?v=85100','/retail-bundle-v410.css?v=85100','/scenes-v840.mjs?v=85100','/interactive-v780.mjs?v=85100','/app.js?v=85000','/retail-bundle-v410.css?v=85000','/scenes-v840.mjs?v=85000','/app.js?v=84003','/retail-bundle-v410.css?v=84003','/scenes-v840.mjs?v=84003','/app.js?v=84002','/retail-bundle-v410.css?v=84002','/scenes-v840.mjs?v=84002','/retail-interactions-v410.mjs?v=84002','/retail-bundle-v410.css?v=84001','/scenes-v840.mjs?v=84001','/retail-bundle-v410.css?v=84000','/scenes-v840.mjs?v=84000','/scenes-v840.mjs','/product-studio-v363.mjs?v=84000','/immersive-v750.mjs?v=84000','/retail-interactions-v410.mjs?v=84000','/swipe-showcase-v810.mjs?v=81002','/retail-bundle-v410.css?v=81000','/retail-bundle-v410.css?v=81001','/swipe-showcase-v810.mjs?v=81000','/swipe-showcase-v810.mjs','/cinematic-v800.mjs?v=81000','/retail-interactions-v410.mjs?v=81000','/retail-bundle-v410.css?v=80000','/cinematic-v800.mjs?v=80000','/cinematic-v800.mjs','/retail-interactions-v410.mjs?v=80000','/retail-bundle-v410.css?v=78001','/interactive-v780.mjs?v=78001','/retail-interactions-v410.mjs?v=78001','/retail-bundle-v410.css?v=78000','/interactive-v780.mjs?v=78000','/interactive-v780.mjs','/immersive-v750.mjs?v=78000','/retail-bundle-v410.css?v=75000','/immersive-v750.mjs?v=75000','/immersive-v750.mjs','/retail-bundle-v410.css?v=71000','/retail-bundle-v410.css?v=70000','/retail-bundle-v410.css?v=65000','/retail-interactions-v410.mjs?v=65000','/ui-motion-v310.mjs?v=65000','/native-experience-v610.mjs?v=65000','/retail-interactions-v410.mjs?v=63002','/retail-bundle-v410.css?v=63002','/native-experience-v610.mjs?v=63001','/native-device-v630.mjs?v=63000','/retail-bundle-v410.css?v=63000','/native-experience-v610.mjs?v=62300','/product-studio-v363.mjs?v=62300','/ui-motion-v310.mjs?v=61700','/retail-bundle-v410.css?v=61700','/native-experience-v610.mjs?v=61001','/native-experience-v610.mjs?v=61000','/retail-bundle-v410.css?v=61000','/ui-motion-v310.mjs?v=60300','/catalog-media-v169.mjs?v=60100','/catalog-publication-v575.mjs?v=60100','/photo-pipeline-v579.mjs?v=60100','/retail-bundle-v410.css?v=60000','/staff-product-drafts.js?v=60000','/staff-product-drafts.js?v=103800','/owner-photo-review-v585.mjs?v=60000','/product-assist.js?v=59900','/offline-evidence-v68.mjs?v=59900','/receipt-boot-v126.js?v=59800','/catalog-runtime-v370.mjs?v=59800','/retail-bundle-v410.css?v=58500','/retail-bundle-v410.css?v=58700','/retail-bundle-v410.css?v=59500','/ui-motion-v310.mjs?v=58500','/premium-workspace-v450.mjs?v=58500','/catalog-media-v169.mjs?v=58500','/catalog-media-v169.mjs?v=59600','/catalog-media-v169.mjs?v=59700',
+ '/app.js?v=58500','/app.js?v=58600','/app.js?v=58700','/app.js?v=59400','/app.js?v=59500','/app.js?v=59600','/app.js?v=59700','/app.js?v=59800','/app.js?v=59900','/app.js?v=60000','/app.js?v=60100','/app.js?v=60200','/app.js?v=60300','/app.js?v=61000','/app.js?v=61001','/app.js?v=61700','/app.js?v=62300','/app.js?v=63000','/app.js?v=63001','/app.js?v=63002','/app.js?v=65000','/app.js?v=67000','/retail-bundle-v410.css?v=67000','/retail-bundle-v410.css?v=67100','/app.js?v=70000','/app.js?v=71000','/app.js?v=75000','/app.js?v=78000','/app.js?v=78001','/app.js?v=80000','/app.js?v=81000','/app.js?v=81002','/app.js?v=84000','/app.js?v=84001','/interactive-v780.mjs?v=85300','/app.js?v=86100','/retail-bundle-v410.css?v=86100','/scenes-v840.mjs?v=86100','/app.js?v=86000','/retail-bundle-v410.css?v=86000','/scenes-v840.mjs?v=86000','/premium-workspace-v450.mjs?v=86000','/gcash-v103.js?v=86000','/staff-estimate-approval.js?v=86000','/app.js?v=85400','/retail-bundle-v410.css?v=85400','/app.js?v=85300','/retail-bundle-v410.css?v=85300','/scenes-v840.mjs?v=85300','/app.js?v=85200','/retail-bundle-v410.css?v=85200','/scenes-v840.mjs?v=85200','/immersive-v750.mjs?v=85200','/interactive-v780.mjs?v=85200','/app.js?v=85100','/retail-bundle-v410.css?v=85100','/scenes-v840.mjs?v=85100','/interactive-v780.mjs?v=85100','/app.js?v=85000','/retail-bundle-v410.css?v=85000','/scenes-v840.mjs?v=85000','/app.js?v=84003','/retail-bundle-v410.css?v=84003','/scenes-v840.mjs?v=84003','/app.js?v=84002','/retail-bundle-v410.css?v=84002','/scenes-v840.mjs?v=84002','/retail-interactions-v410.mjs?v=84002','/retail-bundle-v410.css?v=84001','/scenes-v840.mjs?v=84001','/retail-bundle-v410.css?v=84000','/scenes-v840.mjs?v=84000','/scenes-v840.mjs','/product-studio-v363.mjs?v=84000','/immersive-v750.mjs?v=84000','/retail-interactions-v410.mjs?v=84000','/swipe-showcase-v810.mjs?v=81002','/retail-bundle-v410.css?v=81000','/retail-bundle-v410.css?v=81001','/swipe-showcase-v810.mjs?v=81000','/swipe-showcase-v810.mjs','/cinematic-v800.mjs?v=81000','/retail-interactions-v410.mjs?v=81000','/retail-bundle-v410.css?v=80000','/cinematic-v800.mjs?v=80000','/cinematic-v800.mjs','/retail-interactions-v410.mjs?v=80000','/retail-bundle-v410.css?v=78001','/interactive-v780.mjs?v=78001','/retail-interactions-v410.mjs?v=78001','/retail-bundle-v410.css?v=78000','/interactive-v780.mjs?v=78000','/interactive-v780.mjs','/immersive-v750.mjs?v=78000','/retail-bundle-v410.css?v=75000','/immersive-v750.mjs?v=75000','/immersive-v750.mjs','/retail-bundle-v410.css?v=71000','/retail-bundle-v410.css?v=70000','/retail-bundle-v410.css?v=65000','/retail-interactions-v410.mjs?v=65000','/ui-motion-v310.mjs?v=65000','/native-experience-v610.mjs?v=65000','/retail-interactions-v410.mjs?v=63002','/retail-bundle-v410.css?v=63002','/native-experience-v610.mjs?v=63001','/native-device-v630.mjs?v=63000','/retail-bundle-v410.css?v=63000','/native-experience-v610.mjs?v=62300','/product-studio-v363.mjs?v=62300','/ui-motion-v310.mjs?v=61700','/retail-bundle-v410.css?v=61700','/native-experience-v610.mjs?v=61001','/native-experience-v610.mjs?v=61000','/retail-bundle-v410.css?v=61000','/ui-motion-v310.mjs?v=60300','/catalog-media-v169.mjs?v=60100','/catalog-publication-v575.mjs?v=60100','/photo-pipeline-v579.mjs?v=60100','/retail-bundle-v410.css?v=60000','/staff-product-drafts.js?v=60000','/staff-product-drafts.js?v=103900','/owner-photo-review-v585.mjs?v=60000','/product-assist.js?v=59900','/offline-evidence-v68.mjs?v=59900','/receipt-boot-v126.js?v=59800','/catalog-runtime-v370.mjs?v=59800','/retail-bundle-v410.css?v=58500','/retail-bundle-v410.css?v=58700','/retail-bundle-v410.css?v=59500','/ui-motion-v310.mjs?v=58500','/premium-workspace-v450.mjs?v=58500','/catalog-media-v169.mjs?v=58500','/catalog-media-v169.mjs?v=59600','/catalog-media-v169.mjs?v=59700',
  '/app.js?v=55200','/retail-bundle-v410.css?v=55200',
  '/app.js?v=55100','/retail-bundle-v410.css?v=55100',
  '/app.js?v=55001','/retail-bundle-v410.css?v=55001','/catalog-auto-photo-v82.js?v=55001','/offline-evidence-v68.mjs?v=55001',
@@ -134,25 +134,33 @@ const STATIC=[
  '/product-image-ai-v37.js?v=38','/icon-192.png','/icon-512.png','/product-tools.js','/product-tools.js?v=102','/product-tools.js?v=170','/product-tools.js?v=172','/product-tools.js?v=181','/product-tools.js?v=196','/photo-analyzer-v196.mjs','/product-photo-quality-v68.mjs?v=196','/ui-photo-v196.css?v=196','/catalog-artwork-v172.mjs','/catalog-zoom-v173.mjs','/catalog-zoom-v173.css?v=173','/catalog-photo-v175.mjs','/catalog-photo-v175.css?v=175','/catalog-normalize-v176.mjs','/catalog-artifacts-v177.mjs','/catalog-photo-revision-v177.mjs','/catalog-photo-revision-v177.mjs?v=19502','/catalog-normalize-v176.css?v=176','/product-photo-recovery-v70.mjs','/product-photo-quality-v68.mjs','/photo-recovery-v70.css?v=70',
  '/cutout-integrity-v170.mjs','/catalog-media-v169.mjs','/catalog-rails-v169.css?v=170','/business-intelligence-v168.mjs','/catalog-tools.js','/catalog-tools.js?v=168','/smart-operations-v62.mjs','/smart-packaging-v63.mjs','/catalog-smart-v61.mjs','/avatar-crop.js','/product-assist.js','/scan-assist.js','/brand-directory-v57.js',
  '/saved-barcode-scans.js','/saved-barcode-scans.js?v=48400','/saved-barcode-scans.js?v=102','/saved-barcode-scans.css?v=55',
- '/owner-photo-review-v585.mjs?v=58500','/owner-photo-review-v585.mjs?v=59500','/owner-photo-review-v585.mjs?v=59700','/owner-photo-review-v580.mjs','/owner-photo-review-v580.mjs?v=58500','/photo-pipeline-v579.mjs?v=58500','/photo-pipeline-v579.mjs?v=58600','/photo-pipeline-v579.mjs?v=59400','/photo-pipeline-v579.mjs?v=59600','/photo-pipeline-v579.mjs?v=59700','/staff-product-drafts.js?v=58500','/staff-product-drafts.js?v=58600','/staff-product-drafts.js?v=59400','/staff-product-drafts.js?v=59600','/staff-product-drafts.js?v=59700','/staff-product-drafts.js?v=81','/staff-product-drafts.js?v=129','/offline-estimates-v129.mjs','/offline-estimates-v129.mjs?v=103800','/receipt-cost-assist.js?v=49', '/staff-estimate-approval.js?v=81','/staff-estimate-approval.js?v=310','/staff-estimate-evidence-v59.js',
+ '/owner-photo-review-v585.mjs?v=58500','/owner-photo-review-v585.mjs?v=59500','/owner-photo-review-v585.mjs?v=59700','/owner-photo-review-v580.mjs','/owner-photo-review-v580.mjs?v=58500','/photo-pipeline-v579.mjs?v=58500','/photo-pipeline-v579.mjs?v=58600','/photo-pipeline-v579.mjs?v=59400','/photo-pipeline-v579.mjs?v=59600','/photo-pipeline-v579.mjs?v=59700','/staff-product-drafts.js?v=58500','/staff-product-drafts.js?v=58600','/staff-product-drafts.js?v=59400','/staff-product-drafts.js?v=59600','/staff-product-drafts.js?v=59700','/staff-product-drafts.js?v=81','/staff-product-drafts.js?v=129','/offline-estimates-v129.mjs','/offline-estimates-v129.mjs?v=103900','/receipt-cost-assist.js?v=49', '/staff-estimate-approval.js?v=81','/staff-estimate-approval.js?v=310','/staff-estimate-evidence-v59.js',
  '/product-modals-v44.css?v=44','/public-reference-v45.css?v=45','/product-search-v46.css?v=46', '/staff-estimate-restored-v49.css?v=49','/receipt-pricing-v49.css?v=49','/review-history-v51.css?v=51','/catalog-workflow-v50.css?v=50','/product-manager-v52.css?v=56','/layout-search-v53.css?v=53','/brand-directory-v57.css?v=57','/product-manager-v58.css?v=58','/staff-estimate-expand-v59.css?v=59','/ui-stability-v60.css?v=60','/mobile-form-smart-v61.css?v=61','/smart-operations-v62.css?v=62','/ui-stability-v63.css?v=63','/ui-refinement-v65.css?v=65','/catalog-identity-v65.mjs','/catalog-reconcile-v260.mjs','/catalog-identity-v65.mjs?v=102','/retailer-source-v64.css?v=64',
  '/offline-store-v127.mjs','/offline-store-v127.mjs?v=134','/receipt-media-v126.mjs','/receipt-media-v126.mjs?v=128','/receipt-media-v126.mjs?v=129','/receipt-media-v126.mjs?v=135','/catalog-repair-v135.css?v=153','/operations-reliability-v128.mjs','/operations-reliability-v128.mjs?v=131','/ui-operations-v131.css','/ui-bakery-v132.css','/bakery-journal-v132.mjs','/stock-reconciliation-v130.mjs','/receipt-boot-v126.js?v=184','/catalog-photo-standards-v83.css?v=83','/catalog-auto-photo-v82.js?v=184','/public-compact-v90.css?v=90','/catalog-compact-v94.css?v=94','/catalog-showcase-v95.css?v=95','/catalog-photo-fix-v96.css?v=101','/offline-evidence-v68.mjs','/product-image-white-v69.css?v=69'
 ];
 // Explicitly warm the pinned public dependency graph even when the first
 // online page started before the service worker acquired control.
-async function warmPublicModules(){
+const OPTIONAL_WARM_BUDGET_MS=14000;
+function warmFetchUntil(path,deadline,timeout,options={}){
+ const remaining=deadline-Date.now();
+ if(remaining<=0)throw Error('Optional warm budget exhausted');
+ return fetch(path,{...options,signal:AbortSignal.timeout(Math.min(timeout,remaining))});
+}
+async function warmPublicModules(deadline){
  const cache=await caches.open(SCRIPTS),seen=new Set(),queue=['https://esm.sh/@supabase/supabase-js@2.90.1','https://esm.sh/@zxing/browser@0.1.5','https://esm.sh/minisearch@7.2.0?bundle','https://esm.sh/fuse.js@7.1.0?bundle','https://esm.sh/smartcrop@2.0.5?bundle','https://esm.sh/pica@9.0.1?bundle','https://esm.sh/zxing-wasm@3.1.8/reader?bundle'];
  const wasm='https://cdn.jsdelivr.net/npm/zxing-wasm@3.1.8/dist/reader/zxing_reader.wasm';
- try{if(!await cache.match(wasm)){const r=await fetch(wasm,{credentials:'omit',signal:AbortSignal.timeout(8000)});if(r.ok&&/application\/wasm/i.test(r.headers.get('content-type')||''))await cache.put(wasm,r);}}catch{}
- while(queue.length&&seen.size<100){
+ let complete=true;
+ try{if(!await cache.match(wasm)){const r=await warmFetchUntil(wasm,deadline,4500,{credentials:'omit'});if(r.ok&&/application\/wasm/i.test(r.headers.get('content-type')||''))await cache.put(wasm,r);else complete=false;}}catch{complete=false;}
+ while(queue.length&&seen.size<100&&Date.now()<deadline){
   const url=queue.shift();if(seen.has(url))continue;seen.add(url);
-  try{let res=await cache.match(url);if(!res){res=await fetch(url,{signal:AbortSignal.timeout(8000),credentials:'omit'});if(!res.ok)continue;await cache.put(url,res.clone());}
+  try{let res=await cache.match(url);if(!res){res=await warmFetchUntil(url,deadline,4500,{credentials:'omit'});if(!res.ok){complete=false;continue;}await cache.put(url,res.clone());}
    const source=await res.text();
    for(const m of source.matchAll(/(?:from\s*|import\s*\(?\s*|export\s*\*\s*from\s*)["']([^"']+)["']/g)){
     const next=new URL(m[1],url);if(next.origin==='https://esm.sh'&&!seen.has(next.href))queue.push(next.href);
    }
-  }catch{}
+  }catch{complete=false;}
  }
+ return complete&&queue.length===0;
 }
 // Install only after the current HTML and its directly referenced local resources are cached.
 // Obsolete optional aliases must not prevent newer releases from activating.
@@ -196,13 +204,16 @@ function warmOptionalResources598(){
  optionalWarm598=(async()=>{
   const cache=await caches.open(CACHE),marker='/__jhb_optional_ready_598__';
   if(await cache.match(marker))return;
-  // Pinned public scanner/AI modules first; optional shell files never block opening.
-  await warmPublicModules();
+  // A slow CDN must not keep the current worker alive indefinitely.
+  // Successfully cached dependencies are reused on the next preparation run.
+  const deadline=Date.now()+OPTIONAL_WARM_BUDGET_MS;
+  const publicComplete=await warmPublicModules(deadline);
+  if(Date.now()>=deadline)return;
   const keys=new Set((await cache.keys()).map(r=>new URL(r.url).pathname));
   const optional=[...new Map(STATIC.map(p=>[p.split('?')[0],p])).values()].filter(p=>!keys.has(p.split('?')[0]));
-  let all=true;
-  for(let i=0;i<optional.length;i+=3)await Promise.all(optional.slice(i,i+3).map(async p=>{try{const r=await fetch(p,{signal:AbortSignal.timeout(5000)});if(r.ok)await cache.put(p,r);else all=false;}catch{all=false;}}));
-  if(all)await cache.put(marker,new Response('ready'));
+  let all=true,i=0;
+  for(;i<optional.length&&Date.now()<deadline;i+=3)await Promise.all(optional.slice(i,i+3).map(async p=>{try{const r=await warmFetchUntil(p,deadline,3000);if(r.ok)await cache.put(p,r);else all=false;}catch{all=false;}}));
+  if(publicComplete&&all&&i>=optional.length&&Date.now()<deadline)await cache.put(marker,new Response('ready'));
  })().catch(()=>{}).finally(()=>{optionalWarm598=null});
  return optionalWarm598;
 }

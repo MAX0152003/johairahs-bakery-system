@@ -216,7 +216,7 @@ console.log('Sales detail keyboard, Manila time and fitting checks passed on pho
 for(const width of [360,1280]){
  await page.setViewportSize({width,height:800});
  await page.evaluate(async()=>{
-  const {openProductProposal}=await import('/staff-product-drafts.js?v=103800');
+  const {openProductProposal}=await import('/staff-product-drafts.js?v=103900');
   const host=document.querySelector('#fixture')??document.querySelector('#app');
   host.innerHTML='<button id="fixtureStaffDraft" type="button">Add estimate</button>';
   window.staffDraftFixture=[];
@@ -246,7 +246,7 @@ for(const width of [360,1280]){
 console.log('Staff estimate local submission and success dismissal passed at 360px and 1280px');
 
 const estimateQueue=await page.evaluate(async()=>{
- const {countEstimatePackHolds,listEstimateDrafts,saveEstimateDraft,syncEstimateDrafts,resolveEstimatePackHold}=await import('/offline-estimates-v129.mjs?v=103800');
+ const {countEstimatePackHolds,listEstimateDrafts,saveEstimateDraft,syncEstimateDrafts,resolveEstimatePackHold}=await import('/offline-estimates-v129.mjs?v=103900');
  const user='qa-offline-queue',form={submitted_by:user,product_name:'Synthetic individual sachet',pack_size:'4 g',estimated_price:10};
  const valid=await saveEstimateDraft(user,{...form,barcode:''},null);
  const r=indexedDB.open('jhb-estimates-v129',1);
