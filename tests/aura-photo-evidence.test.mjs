@@ -2,3 +2,33 @@ import test from 'node:test';import assert from 'node:assert/strict';import {cat
 test('catalog evidence distinguishes missing, protected, review and unverified; invalid photo rows are not evidence',()=>{const products=[{id:'a',name:'A',image_url_locked:true},{id:'b',name:'B'},{id:'c',name:'C',image_url:'source'},{id:'d',name:'D',image_url:'source'},{id:'e',name:'E'},{id:'f',name:'F',image_url:'source'},{id:'g',name:'G',active:false}];const photos=[{product_id:'b',storage_path:''},{product_id:'e',storage_path:'stored-photo'}];const inspect=p=>({issue:p.id==='c',checked:p.id==='d'});const before=JSON.stringify({products,photos});const out=catalogPhotoEvidence(products,photos,inspect);assert.deepEqual(out.summary,{active:6,protected:1,missing:1,needsReview:1,checked:1,unverified:2});assert.deepEqual(out.items.filter(x=>x.attention).map(x=>x.id),['a','b','c']);assert.equal(out.items.find(x=>x.id==='a').status,'protected');assert.equal(out.items.find(x=>x.id==='e').status,'unverified');assert.deepEqual(loadedPhotoReview(products,photos,inspect),out.summary);assert.equal(JSON.stringify({products,photos}),before)});
 test('loaded photo evidence never claims checked on inspector failure; ignores archived and merged records',()=>{const r=catalogPhotoEvidence([{id:'a',image_url:'url'},{id:'b',active:false},{id:'c',merged_into:'a'}],[],()=>{throw Error('inspection unavailable')});assert.equal(r.summary.active,1);assert.equal(r.items[0].status,'unverified');assert.equal(r.summary.checked,0)});
 test('Owner review uses existing managed product flow and modal labels are linked',()=>{const a=fs.readFileSync(new URL('../app.js',import.meta.url),'utf8');assert.match(a,/openProduct:id=>\{if\(allowed\(\)\)/);assert.match(a,/document\.body\.append\(cover\);associateLabels896\(cover\);focusWithinDialog\(cover\)/);assert.match(a,/aria-label','Update selling price'\);document\.body\.append\(modal\);associateLabels896\(modal\)/)});
+
+test('Owner photo evidence follows the current primary, not the active gallery angle or retired source',()=>{
+ const app=fs.readFileSync(new URL('../app.js',import.meta.url),'utf8');
+ const source=app.slice(app.indexOf('function selectedApprovedPhoto('),app.indexOf('function productShowcasePalette('));
+ const p={id:'product',active:true,image_url:'/old.jpg'};
+ const photos=[{id:'front',primary:true,url:'/front.jpg'},{id:'back',url:'/back.jpg'}];
+ const records=new Map([['/old.jpg',{status:'locked'}],['/back.jpg',{status:'locked'}]]);
+ const failedPhotos=new Map(),state={activeProductPhoto:'back'};
+ const names=['state','photoGallery','markedRepair','basePhotoUrl','displayCatalogPhotoUrl','revisedPhotoUrl','locallySavedPhoto','ownerPhotoBackupUrl','photoJournal','royalMiniReviewedDisplayPath','failedRestoredPhotosV568','location','photoKnownWrong981','reportedLidLoss952','isImmutableCatalogAsset','qcVerifiedRecord'];
+ const make=new Function(...names,source+';return {selectedApprovedPhoto,ownerCatalogPhotoEvidence};');
+ let knownWrong=false,royal='',lid=false;
+ const {selectedApprovedPhoto,ownerCatalogPhotoEvidence}=make(state,()=>photos,()=>null,x=>x||'',x=>x||'',x=>x,()=>null,()=>'',records,()=>royal,failedPhotos,{origin:'https://example.invalid'},()=>knownWrong,()=>lid,()=>false,r=>r?.status==='locked');
+ assert.equal(selectedApprovedPhoto(p).url,'/back.jpg');
+ assert.deepEqual(ownerCatalogPhotoEvidence(p),{protected:false,issue:false,checked:false});
+ records.set('/front.jpg',{status:'owner-review'});
+ assert.deepEqual(ownerCatalogPhotoEvidence(p),{protected:false,issue:true,checked:false});
+ records.set('/front.jpg',{status:'locked'});
+ assert.deepEqual(ownerCatalogPhotoEvidence(p),{protected:false,issue:false,checked:true});
+ lid=true;
+ assert.deepEqual(ownerCatalogPhotoEvidence(p),{protected:false,issue:true,checked:false});
+ lid=false;p.image_url_locked=true;
+ assert.deepEqual(ownerCatalogPhotoEvidence(p),{protected:true,issue:false,checked:true});
+ p.image_url_locked=false;photos.length=0;records.clear();knownWrong=true;
+ assert.deepEqual(ownerCatalogPhotoEvidence(p),{protected:false,issue:true,checked:false});
+ royal='/repaired.webp';
+ assert.deepEqual(ownerCatalogPhotoEvidence(p),{protected:false,issue:false,checked:false});
+ failedPhotos.set('product|/old.jpg',new Set(['https://example.invalid/repaired.webp']));
+ assert.deepEqual(ownerCatalogPhotoEvidence(p),{protected:false,issue:true,checked:false});
+ assert.equal(state.activeProductPhoto,'back');
+});
