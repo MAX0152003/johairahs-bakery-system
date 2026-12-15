@@ -99,6 +99,30 @@ for(const width of [360,1280]){
 }
 console.log('Cashier Enter handling passed in Chromium at 360px and 1280px');
 
+const packLookupSource=extract('lookupCode');
+for(const width of [360,1280]){
+ await page.setViewportSize({width,height:800});
+ const hold=await page.evaluate(async source=>{
+  const {barcodePackConflict,knownPackBarcode}=await import('/catalog-reconcile-v260.mjs');
+  const {exactLookupCandidates}=await import('/recognition-v240.mjs');
+  const code='4807770273247',piece={id:'piece',name:'Fixture seasoning',pack_size:'4 g',unit:'piece',barcode:code};
+  const pack={...piece,id:'pack',unit:'pack',pack_size:'12 × 8 g'};
+  const run=products=>{
+   const state={page:'checkout'},cart=[],warnings=[];
+   const names=['state','exactStoreMatches','cartAdd','linkApprovedBarcode','enrichApprovedProduct','validGtin','knownPackBarcode','barcodePackConflict','clearTimeout','render','warn','savedBarcodeScans','referenceSearchPage'];
+   const lookup=new Function(...names,'let onlineTimer,onlineController,externalStatus,scanSavedMessage;'+source+';return lookupCode')(
+    state,v=>exactLookupCandidates(v,products),id=>cart.push(id),()=>{throw Error('No barcode linking in checkout')},()=>{throw Error('No catalog enrichment in checkout')},
+    ()=>true,knownPackBarcode,barcodePackConflict,()=>{},()=>{},m=>warnings.push(m),{remember:()=>{throw Error('A known multipack must not be saved as unknown')}},()=>false);
+   lookup(code);return {cart,warnings};
+  };
+  return {piece:run([piece]),pack:run([piece,pack])};
+ },packLookupSource);
+ assert.deepEqual(hold.piece.cart,[]);
+ assert.match(hold.piece.warnings[0],/12 × 8g multipack/);
+ assert.deepEqual(hold.pack.cart,['pack']);
+}
+console.log('Confirmed multipack scan guard passed in Chromium at 360px and 1280px');
+
 const receivingPostingSource=extract('receivingPostingReview')+'\nasync '+extract('postPurchaseFromReview');
 for(const width of [360,1280]){
  await page.setViewportSize({width,height:800});

@@ -32,3 +32,6 @@ Previously, a cached transparent reported-photo preview could be shown after an 
 
 ### Sales transaction detail review
 The transaction detail overlay lacks focus trapping, Escape dismissal and focus return; it can also display a fabricated zero for missing amount data. Use the existing native dialog, retain existing financial formulas and refund controls, show unknown values as not recorded, and clarify when loaded data has no item lines. No new permissions or mutations. Validate keyboard behavior, phone and desktop fit, exact line/receipt context and unchanged refund behavior using synthetic sales only.
+
+### Verified Nam Nam multipack barcode conflict
+The Ever Supermarket promotion list and Sta. Lucia Grocers product listing independently describe public barcode 4807770273247 as twelve 8 g sachets. Keep the existing catalog row and photo unchanged until the Owner can confirm the physical selling unit. Add the public barcode to the existing multipack guard so a mismatched piece cannot be added by scanning in the preview; an exactly approved 12 × 8 g pack can still scan. No prices, inventory, stored barcode or photo changes. Do not guess the single-sachet barcode.
