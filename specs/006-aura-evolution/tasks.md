@@ -38,3 +38,6 @@ The Ever Supermarket promotion list and Sta. Lucia Grocers product listing indep
 
 ### Staff estimate submission consistency
 Choose either durable local save or server submission once per click. A connection change must not switch from a captured local photo into a server insert without it. Check the originating account before and after awaits so a stale estimate form cannot submit or flash confirmation after sign-out or switching accounts. Known outer-pack codes require an Owner-approved pack rather than a Staff single-piece estimate. Keep the existing pending record, upload originals and explicit completion handling; no authentication, moderation or schema changes.
+
+### Older offline estimate drafts
+A proposal queued by an older installed app must not bypass the confirmed multipack guard when connectivity returns. Preserve blocked drafts locally, identify the number held for barcode review in Offline readiness, and allow unaffected estimates to sync. Check for an already-accepted server record using the existing account and request ID before holding or resending a draft. No catalog or inventory writes, database changes, or automatic deletion of unsubmitted drafts.
