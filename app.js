@@ -1,25 +1,25 @@
-import {lockedPhotoDisplayPath} from './catalog-locked-photo-v1007.mjs?v=104300';
+import {lockedPhotoDisplayPath} from './catalog-locked-photo-v1007.mjs?v=104400';
 import {associateLabels896,createReplayGate898,releaseScope897} from './living-release-v900.mjs?v=90000';
 import {createAdaptive891,createFeedback892,commandHealth895} from './living-device-v891.mjs?v=89500';
 import {closingBounds886,receivingEvidence887,replayFilter888,discountScenarios889,closingReview890} from './living-closing-v886.mjs?v=89000';
-import {supplierGroups884,supplierComparisonEvidence,restockEvidence885,restockExport885} from './living-supplier-v883.mjs?v=104300';
+import {supplierGroups884,supplierComparisonEvidence,restockEvidence885,restockExport885} from './living-supplier-v883.mjs?v=104400';
 import {createBasketDraft880,discountLimit880,closingSnapshot880,restockPlan880,labelCandidates881,expiryPage881} from './living-planning-v880.mjs?v=88100';
-import {mountOwnerPreview,syncCustomerPreview,catalogPhotoEvidence,mountReadinessPreview,reconcileCustomerDisplay} from './aura-evolution-previews.mjs?v=104300';
+import {mountOwnerPreview,syncCustomerPreview,catalogPhotoEvidence,mountReadinessPreview,reconcileCustomerDisplay} from './aura-evolution-previews.mjs?v=104400';
 import {cartReadout877,syncReadout877,beltFeedback877,boundedCartExit877} from './living-cashier-v877.mjs?v=87700';
 import {createTabQueue875} from './living-queue-v875.mjs?v=87500';
 import {createDeviceQueue882,queueKey882} from './living-device-queue-v882.mjs?v=88200';
 import {bundlePairs873,discountPreview873,receiptComposition873,paymentComparison873,commandAnswer873} from './living-insights-v873.mjs?v=87300';
 import {pricePreview871,dailyPreview871,manilaDay871,cashPreview871,createCartQueue871,mobilePhotoFlight871,createRush872,replay872} from './living-v871.mjs?v=87200';
-import {mountStations870,disposeStations870} from './stations-v870.mjs?v=104300';
+import {mountStations870,disposeStations870} from './stations-v870.mjs?v=104400';
 import {shortcutIntent630,resolveShortcut630,installDeviceEvents630,deviceSettings630,bindInstall630,bindPush630,setNativeBadge630,unsubscribeNative630,recordTiming630,timingText630,clearTiming630} from './native-device-v630.mjs?v=63000';
-import {createTabMemory,bindNativePullRefresh,bindNativePreviewDismiss,installNativeKeyboard,nativeHaptic,createNativeDrafts,updatedReceived623,readyPhotoRows623,idleWarm623} from './native-experience-v610.mjs?v=104300';
+import {createTabMemory,bindNativePullRefresh,bindNativePreviewDismiss,installNativeKeyboard,nativeHaptic,createNativeDrafts,updatedReceived623,readyPhotoRows623,idleWarm623} from './native-experience-v610.mjs?v=104400';
 import {markedRepair,markedRevision,photoMismatch600} from './owner-photo-review-v585.mjs?v=60000';
 import {processUploadedProductPhoto,configurePhotoCPU,resetPhotoCPUBackoff} from './photo-pipeline-v579.mjs?v=60100';
 import {packagingContext} from './catalog-subject-v574.mjs?v=57400';
 import {restoreCloudPreview,saveCloudPreview} from './photo-cloud-backup.mjs';
 import {photoDB,photoKey,photoLocalUrl,localPhotoRouteAvailable,repairDue,failedPhotoRecord,catalogSignature,canPatchCatalogProduct,readLocalPreview} from './photo-lifecycle.mjs?v=57500';
 import {computeFinancials,financialCostCoverage,catalogEvidenceAlerts,localReadiness,probeRetailHost} from './retail-evidence-v450.mjs?v=52200';
-import {installPremiumAppearance,bindPremiumAppearance,themeControls,dailyBrief,recentPages,rememberPage,openCommandCenter,detectPhotoBarcodes,exactMultiMatches,configureCameraFocus,resourceProfile,canResumeSync,priceAtMargin} from './premium-workspace-v450.mjs?v=104300';
+import {installPremiumAppearance,bindPremiumAppearance,themeControls,dailyBrief,recentPages,rememberPage,openCommandCenter,detectPhotoBarcodes,exactMultiMatches,configureCameraFocus,resourceProfile,canResumeSync,priceAtMargin} from './premium-workspace-v450.mjs?v=104400';
 import {adjacentProduct,bindSwipe,bindEdgeNavigation,bindPhotoZoom,bindRetailValidation,bindProductTouchCalloutGuard,bindSearchClear650} from './retail-interactions-v410.mjs?v=87800';
 import {stockSummary,receiptSummary,supplierSummary,bindOperationsWorkspace} from './operations-workspace-v382.mjs';
 import {trimVisualCache,canWarmMedia} from './catalog-runtime-v370.mjs?v=59800';
@@ -46,13 +46,13 @@ import {mountLiveAICheck,liveAICheckMarkup} from './live-ai-check-v260.mjs?v=506
 import {deviceCheckMarkup,mountDeviceCheck} from './device-check-v260.mjs?v=375';
 import {displayPreferenceMarkup,bindDisplayPreference,applyDisplayPreference} from './ui-preferences-v280.mjs';
 applyDisplayPreference();
-import {bindRack864} from './rack-v864.mjs?v=104300';
+import {bindRack864} from './rack-v864.mjs?v=104400';
 import {scenePlan840,mountScenes840,disposeScenes840,bindShelves840,chapter850,playOpening850,arcPose853,chooseArc853,bindTheater853,bindStore860,storeWindow860,cartFlight860} from './scenes-v840.mjs?v=86700';
 import {bindSwipeShowcase810} from './swipe-showcase-v810.mjs?v=81002';
 import {bindCinematicCatalog800,mountCinematic800,disposeCinematic800,pulse800} from './cinematic-v800.mjs?v=81000';
 import {workspaceTone780,mountWorkspace780,disposeWorkspace780,enterWorkspace780,animateAuth780} from './interactive-v780.mjs?v=90100';
 import {immersiveTone750,immersiveSlides750,bindImmersive750} from './immersive-v750.mjs?v=85200';
-import {initAppearance,appearanceMarkup,bindAppearance,enterPage,animateProductDetail,createScrollMemory,navigateWithMotion,returnToPageTop,motionAllowed,nativePressFeedback,installVisualFeedback,focusWithinDialog,bindReleaseUpdate,currentAppVersion,installGalleryMotion,observeGalleryMotion,bindSpatialDock,bindPhotoSwipe,animateSpatialEntry,primeNearbyPhotos,installGenerationMotion,animateOverview} from './ui-motion-v310.mjs?v=104300';
+import {initAppearance,appearanceMarkup,bindAppearance,enterPage,animateProductDetail,createScrollMemory,navigateWithMotion,returnToPageTop,motionAllowed,nativePressFeedback,installVisualFeedback,focusWithinDialog,bindReleaseUpdate,currentAppVersion,installGalleryMotion,observeGalleryMotion,bindSpatialDock,bindPhotoSwipe,animateSpatialEntry,primeNearbyPhotos,installGenerationMotion,animateOverview} from './ui-motion-v310.mjs?v=104400';
 import {parseCatalogIntent,matchesPrice,unitMargin,recordedSalesDays,horizontalGesture} from './spatial-core-v360.mjs?v=360';
 initAppearance();installPremiumAppearance();installVisualFeedback();installGalleryMotion();installGenerationMotion();
 import {reconciliationPairs,possibleExisting,selectMergeOrder,knownPackBarcode,barcodePackConflict} from './catalog-reconcile-v260.mjs';
@@ -62,12 +62,12 @@ import {rememberOfflineAccount,forgetOfflineAccount,offlineAccount,rememberOffli
 import {listGCashDrafts} from './offline-gcash-v134.mjs';
 import {uiIcon} from './ui-icons-v182.mjs';
 import {requiresOriginalPhoto,isImmutableCatalogAsset} from './cutout-integrity-v170.mjs?v=56200';
-import {openProductOrbit,mountVirtualCatalog,virtualChunks,bindStockFilter,bindManagementFilters,configureLegacyAssets,warmLegacyAssets} from './product-studio-v363.mjs?v=104300';
+import {openProductOrbit,mountVirtualCatalog,virtualChunks,bindStockFilter,bindManagementFilters,configureLegacyAssets,warmLegacyAssets} from './product-studio-v363.mjs?v=104400';
 import {imageHealth,validCutoutBlob,railProducts,bindCatalogRails,clearRailPositions,prepareStudioCutout,photoAlphaKind,photoBlobAlphaKind,sensitivePhotoName,summarizeCatalogImageAudit,prepareProtectedCatalogPhoto,prepareCatalogSubject,prepareMarkedCatalogSubject,compareCatalogCutout,recoverStudioCatalogPhoto,protectedPhotoReport,recordedPackConflict,cropCatalogRegion,inspectCatalogCandidate,catalogGeminiPass,prepareWhiteStudioPhoto,prepareHaloCorrectedPhoto} from './catalog-media-v169.mjs?v=60100';
 import {catalogSearchScore,stockInsights} from './business-intelligence-v168.mjs';
 import {gcashOverviewMarkup,mountGCashOverview} from './gcash-overview-v106.mjs?v=150';
 import {workspaceFor,pagesFor,homeFor,operationCounts} from './workspace-v104.mjs?v=105';
-import {gcashPage,mountGCash,captureUnverifiedDraft,restoreUnverifiedDraft} from './gcash-v103.js?v=104300';
+import {gcashPage,mountGCash,captureUnverifiedDraft,restoreUnverifiedDraft} from './gcash-v103.js?v=104400';
 import {checkReceiptSize,receiptImage,receiptReader,supplierDraftId,enhancedReceiptText,warmReceiptReader,captureReceipt} from './receipt-media-v126.mjs?v=283';
 import {primeReceiptOCR,setReceiptScope} from './ocr-pool-v283.mjs';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.90.1';
@@ -83,8 +83,8 @@ import {readinessCounts,catalogHealth,batchPlan,withAccountLock,keepPendingSales
 import {resolveProductPhoto,locallySavedPhoto,googleImageVerificationUrl} from './product-photo-recovery-v70.mjs';
 import {assessProductImage,photoQualityScore,approvedFactsImage,auditFactsImage,factsImage} from './product-photo-quality-v68.mjs?v=45002';
 import {captureProductFrame, photoQuality, readBarcodeFromPhoto, readProductLabel, parseProductLabel, scanQualitySampler,warmOfflineBarcodeReader} from './scan-assist.js?v=45003';
-import {openProductProposal} from './staff-product-drafts.js?v=104300';
-import {saveEstimateDraft,listEstimateDrafts,syncEstimateDrafts,countEstimatePackHolds,estimateNeedsPackReview,resolveEstimatePackHold} from './offline-estimates-v129.mjs?v=104300';
+import {openProductProposal} from './staff-product-drafts.js?v=104400';
+import {saveEstimateDraft,listEstimateDrafts,syncEstimateDrafts,countEstimatePackHolds,estimateNeedsPackReview,resolveEstimatePackHold} from './offline-estimates-v129.mjs?v=104400';
 import {saveStockCount,listStockCounts,removeStockCount,syncStockCounts} from './stock-reconciliation-v130.mjs';
 import {bakeryJournalMarkup,bindBakeryJournal,syncBakeryRecords} from './bakery-journal-v132.mjs';
 import {postedUnitEvidence,receiptSuggestions,receiptArithmeticHints,costComparison} from './receipt-cost-assist.js?v=49';
@@ -2874,7 +2874,7 @@ window.addEventListener('beforeunload',e=>{if(state.profile&&state.user?.id&&(st
 function syncRush872(){const root=$('.store-cashier860');if(!root||state.page!=='checkout')return;root.dataset.rush872=String(rush872.active(state.user?.id,performance.now()));}
 function recordRush872(){if(state.page!=='checkout')return;rush872.record(state.user?.id,performance.now());syncRush872();clearTimeout(rushTimer872);rushTimer872=setTimeout(syncRush872,15100)}
 function cashierMotion872(){return motionAllowed()&&!rush872.active(state.user?.id,performance.now())}
-function checkoutPage(){let total=state.cart.reduce((s,x)=>s+Number(productBy(x.id)?.selling_price||0)*x.qty,0);return `<div class="grid2 checkout-v245 jhb-checkout j410-checkout flow-cashier700 immersive-cashier750 store-cashier860 signature-register951 register-contained982" data-cart-open860="${cartSheet860}"><section class="panel cashier-floor860"><div class="cashier-input906"><div class="sectiontop lookup-title"><h2>Find products</h2>${savedScansButton()}</div><p class="saved-scan-feedback" data-scan-feedback role="status" ${scanSavedMessage?'':'hidden'}>${html(scanSavedMessage)}</p><div class="cashier-console870"><div class="station-display870"><small>Total due</small><strong data-station-input870>Ready</strong><div class="cashier-readout877"><b data-cashier-total877>${peso(total)}</b><small data-cashier-count877>${state.cart.reduce((s,x)=>s+x.qty,0)} pcs</small></div><span class="cashier-last877" data-cashier-last877 role="status">Ready for next item</span></div><div class="cashier-belt870" aria-hidden="true"><span></span><div data-belt-product877></div><i class="station-sweep870"></i></div></div><div class="cashier-search902"><div class="field"><label for="scanInput">Find or scan product</label><input id="scanInput" class="searchinput" value="${html(state.search)}" placeholder="Name or barcode" enterkeyhint="search" autocomplete="off"/></div><button type="button" class="btn outline" id="cameraScan" aria-label="Scan barcode">${uiIcon('barcode')}<span>Scan</span></button></div><div class="cashier-queue902">${queueMarkup871()}</div></div><div id="lookupMatches" class="cashier-products902" tabindex="0" role="region" aria-label="Approved products for quick add">${checkoutMatches623()}</div></section><button type="button" class="cart-dock860" id="cartDock860" aria-expanded="${cartSheet860}" aria-controls="cartPanel860">${uiIcon('checkout')}<span>Cart <b id="cartDockCount860">${state.cart.reduce((s,x)=>s+x.qty,0)} pcs</b></span><strong id="cartDockTotal860">${peso(total)}</strong><span aria-hidden="true">↑</span></button><button type="button" class="cart-scrim860" id="cartScrim860" aria-label="Close pushcart"></button><section class="panel j410-cart cart-panel860" id="cartPanel860"><div class="sectiontop"><h2 data-cart-title877>Pushcart ${cartSerial860}</h2><button type="button" class="cart-close860" id="cartClose860" aria-label="Close pushcart">×</button><span class="tag" id="nativeCartCount623">${state.cart.reduce((s,x)=>s+x.qty,0)} pcs</span></div><div id="nativeCartLines623" class="cashier-cartlines902" tabindex="0" role="region" aria-label="Current cart products">${cartLines623()}</div><div class="cashier-payment902"><div class="total j410-cart-total" data-cart-total623="${total}"><span>Total due</span><span id="nativeCartTotal623">${peso(total)}</span></div><form id="checkoutForm"><div class="field"><label>Payment method</label><select name="method" id="paymentMethod"><option value="cash">Cash</option><option value="gcash">GCash — manually confirmed</option></select></div><div class="field"><label>Cash received (₱)</label><input type="number" step="0.01" min="0" name="received" value="${total.toFixed(2)}" required/></div><output id="checkoutBalance" class="checkout-balance" aria-live="polite">Change: ${peso(0)}</output><button class="btn" style="width:100%" ${state.cart.length?'':'disabled'}>Complete sale</button></form><p class="hints" style="margin-top:12px">Offline cash sales require confirmed payment. Stock updates after server validation.</p>${offlineSalesPanel()}</div></section></div>`}
+function checkoutPage(){let total=state.cart.reduce((s,x)=>s+Number(productBy(x.id)?.selling_price||0)*x.qty,0);return `<div class="grid2 checkout-v245 jhb-checkout j410-checkout flow-cashier700 immersive-cashier750 store-cashier860 signature-register951 register-contained982" data-cart-open860="${cartSheet860}"><section class="panel cashier-floor860"><div class="cashier-input906"><div class="sectiontop lookup-title"><h2>Find products</h2>${savedScansButton()}</div><p class="saved-scan-feedback" data-scan-feedback role="status" ${scanSavedMessage?'':'hidden'}>${html(scanSavedMessage)}</p><div class="cashier-console870"><div class="station-display870"><small>Total due</small><strong data-station-input870>Ready</strong><div class="cashier-readout877"><b data-cashier-total877>${peso(total)}</b><small data-cashier-count877>${state.cart.reduce((s,x)=>s+x.qty,0)} pcs</small></div><span class="cashier-last877" data-cashier-last877 role="status">Ready for next item</span></div><div class="cashier-belt870" aria-hidden="true"><span></span><div data-belt-product877></div><i class="station-sweep870"></i></div></div><div class="cashier-search902"><div class="field"><label for="scanInput">Find or scan product</label><input id="scanInput" class="searchinput" value="${html(state.search)}" placeholder="Name or barcode" enterkeyhint="search" autocomplete="off"/></div><button type="button" class="btn outline" id="cameraScan" aria-label="Scan barcode">${uiIcon('barcode')}<span>Scan</span></button></div><div class="cashier-queue902">${queueMarkup871()}</div></div><div id="lookupMatches" class="cashier-products902" tabindex="0" role="region" aria-label="Approved products for quick add">${checkoutMatches623()}</div></section><button type="button" class="cart-dock860" id="cartDock860" aria-expanded="${cartSheet860}" aria-controls="cartPanel860">${uiIcon('checkout')}<span>Cart <b id="cartDockCount860">${state.cart.reduce((s,x)=>s+x.qty,0)} pcs</b></span><strong id="cartDockTotal860">${peso(total)}</strong><span aria-hidden="true">↑</span></button><button type="button" class="cart-scrim860" id="cartScrim860" aria-hidden="true" tabindex="-1"></button><section class="panel j410-cart cart-panel860" id="cartPanel860" aria-labelledby="cartHeading860"><div class="sectiontop"><h2 id="cartHeading860" data-cart-title877>Pushcart ${cartSerial860}</h2><button type="button" class="cart-close860" id="cartClose860" aria-label="Close pushcart">×</button><span class="tag" id="nativeCartCount623">${state.cart.reduce((s,x)=>s+x.qty,0)} pcs</span></div><div id="nativeCartLines623" class="cashier-cartlines902" tabindex="0" role="region" aria-label="Current cart products">${cartLines623()}</div><div class="cashier-payment902"><div class="total j410-cart-total" data-cart-total623="${total}"><span>Total due</span><span id="nativeCartTotal623">${peso(total)}</span></div><form id="checkoutForm"><div class="field"><label>Payment method</label><select name="method" id="paymentMethod"><option value="cash">Cash</option><option value="gcash">GCash — manually confirmed</option></select></div><div class="field"><label>Cash received (₱)</label><input type="number" step="0.01" min="0" name="received" value="${total.toFixed(2)}" required/></div><output id="checkoutBalance" class="checkout-balance" aria-live="polite">Change: ${peso(0)}</output><button class="btn" style="width:100%" ${state.cart.length?'':'disabled'}>Complete sale</button></form><p class="hints" style="margin-top:12px">Offline cash sales require confirmed payment. Stock updates after server validation.</p>${offlineSalesPanel()}</div></section></div>`}
 function adaptiveProfile891(){const n=navigator,p=feedback892.get(state.user?.id);return adaptive891.profile({saveData:n.connection?.saveData||p.performance==='quiet',memory:n.deviceMemory??8,cores:n.hardwareConcurrency??8,connection:n.connection?.effectiveType,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,hidden:document.hidden})}
 function syncAdaptive891(){const p=adaptiveProfile891();document.documentElement.dataset.livingEffects891=p.effects?'full':'reduced';const out=$('#livingDeviceStatus891');if(out)out.textContent=p.limited?'Lightweight presentation · background warming paused':'Adaptive presentation · '+p.samples+' timing samples'}
 function livingFeedbackMarkup892(){const p=feedback892.get(state.user?.id);return '<section class="profile-security living-device892"><div><strong>Store feedback</strong><span>Optional sounds and supported device vibration.</span></div><label><input id="livingSound892" type="checkbox" '+(p.sound?'checked':'')+'> Scanner sound</label><label><input id="livingHaptic893" type="checkbox" '+(p.haptic?'checked':'')+'> Vibration feedback</label><label>Performance<select id="livingPerformance894"><option value="auto" '+(p.performance==='auto'?'selected':'')+'>Adaptive</option><option value="quiet" '+(p.performance==='quiet'?'selected':'')+'>Lightweight</option></select></label></section>'}
@@ -3129,7 +3129,7 @@ function mountReviewRail1015(){
    close.addEventListener('click',()=>dialog.close());
    dialog.addEventListener('close',()=>{dialog.remove();if(trigger.isConnected)trigger.focus()},{once:true});
    dialog.showModal();close.focus();
-   import('/react-rails/bakery-rails.mjs?v=104300').then(({mountRail})=>{
+   import('/react-rails/bakery-rails.mjs?v=104400').then(({mountRail})=>{
     if(host.isConnected&&state.user?.id===account&&state.page==='checkout'){
      host.hidden=false;mountRail(host,{kind:'profile',heading,caption,items:rows});
     }
@@ -3140,7 +3140,7 @@ function mountReviewRail1015(){
  if(!place||!rows.length||place.previousElementSibling?.dataset.appRail1015===kind)return;
  const host=document.createElement('bakery-rail1015');host.dataset.appRail1015=kind;
  place.before(host);
- import('/react-rails/bakery-rails.mjs?v=104300').then(({mountRail})=>{
+ import('/react-rails/bakery-rails.mjs?v=104400').then(({mountRail})=>{
   if(host.isConnected&&state.user?.id===account&&state.page===page&&selectedWorkspace()===mode)
    mountRail(host,{kind,heading,caption,items:rows});
  }).catch(()=>host.remove());
@@ -4563,7 +4563,24 @@ $('#checkoutForm')?.addEventListener('submit',e=>{
   }).catch(e=>warn(errorMsg(e)));
  });}
 function bindEstimateForm(panel=$('#pricePanel')){const f=panel?.querySelector('#estimateReference');if(!f)return;f.onsubmit=e=>{e.preventDefault();const amount=Number(form(e.currentTarget).amount);if(!Number.isFinite(amount)||amount<=0||amount>200000)return warn('Enter an estimated peso amount.');state.staffEstimate=Math.round(amount*100)/100;panel.innerHTML=priceDetailView();bindEstimateForm(panel);bindPriceTools(panel);warn('Staff estimate set for reference only',true);};}
-function bindCart860(){const root=$('.store-cashier860');if(!root)return;bindQueue871();syncRush872();syncCashier877();const set=open=>{cartSheet860=open;root.dataset.cartOpen860=String(open);$('#cartDock860')?.setAttribute('aria-expanded',String(open));if(open)$('#cartClose860')?.focus({preventScroll:true});else $('#cartDock860')?.focus({preventScroll:true})};$('#cartDock860')?.addEventListener('click',()=>set(!cartSheet860));$('#cartClose860')?.addEventListener('click',()=>set(false));$('#cartScrim860')?.addEventListener('click',()=>set(false));root.addEventListener('keydown',e=>{if(e.key==='Escape'&&cartSheet860){e.preventDefault();set(false)}})}
+function syncCartSheetA11y860(root){
+ const panel=root.querySelector('#cartPanel860'),close=root.querySelector('#cartClose860');
+ const modal=Boolean(cartSheet860&&close?.getClientRects().length);
+ if(panel){if(modal){panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true')}else{panel.removeAttribute('role');panel.removeAttribute('aria-modal')}}
+ return modal;
+}
+for(const breakpoint of ['(max-width:820px)','(max-width:1000px)','(max-height:619px)'])matchMedia(breakpoint).addEventListener?.('change',()=>{const root=$('.store-cashier860');if(root&&syncCartSheetA11y860(root)&&!root.querySelector('#cartPanel860')?.contains(document.activeElement))$('#cartClose860')?.focus({preventScroll:true})});
+function bindCart860(){
+ const root=$('.store-cashier860');if(!root)return;
+ bindQueue871();syncRush872();syncCashier877();
+ const panel=root.querySelector('#cartPanel860');
+ const modal=()=>Boolean(cartSheet860&&root.querySelector('#cartClose860')?.getClientRects().length);
+ focusWithinDialog(panel,{enabled:modal});
+ const set=open=>{cartSheet860=open;root.dataset.cartOpen860=String(open);$('#cartDock860')?.setAttribute('aria-expanded',String(open));syncCartSheetA11y860(root);if(open)$('#cartClose860')?.focus({preventScroll:true});else $('#cartDock860')?.focus({preventScroll:true})};
+ if(syncCartSheetA11y860(root)&&document.activeElement===document.body)$('#cartClose860')?.focus({preventScroll:true});
+ $('#cartDock860')?.addEventListener('click',()=>set(!cartSheet860));$('#cartClose860')?.addEventListener('click',()=>set(false));$('#cartScrim860')?.addEventListener('click',()=>set(false));
+ root.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal()){e.preventDefault();set(false)}});
+}
 async function finishCart860(){await boundedCartExit877($('#cartPanel860'),cashierMotion872)}
 function bindDelegatedLookup(){bindCurrentRack864();bindPos906();document.querySelectorAll('[data-lookup]').forEach(b=>b.onclick=()=>{const product=productBy(b.dataset.lookup);void enrichApprovedProduct(product);state.lookup=product;state.activeProductPhoto=null;state.referenceIndex=null;state.staffEstimate=null;showPriceDialog(b)});document.querySelectorAll('[data-addcart]').forEach(b=>b.onclick=()=>{const before=state.cart.reduce((s,x)=>s+x.qty,0);cartAdd(b.dataset.addcart);if(state.cart.reduce((s,x)=>s+x.qty,0)>before)cartFlight860(b,document.querySelector('#cartDock860')?.getBoundingClientRect().width?document.querySelector('#cartDock860'):document.querySelector('#cartPanel860'),cashierMotion872)});document.querySelectorAll('[data-cartminus]').forEach(b=>b.onclick=()=>{if(state.busy)return;let x=state.cart.find(i=>i.id===b.dataset.cartminus);if(x){x.qty--;if(!x.qty)state.cart=state.cart.filter(i=>i!==x);if(!refreshCart623())render()}});document.querySelectorAll('[data-cartplus]').forEach(b=>b.onclick=()=>{if(state.busy)return;let x=state.cart.find(i=>i.id===b.dataset.cartplus);if(x&&x.qty<9999)cartAdd(x.id)})}
 function handleScanKey(event){
