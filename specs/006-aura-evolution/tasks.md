@@ -23,3 +23,6 @@ The existing confirmation says quantities and costs will be posted but does not 
 
 ### Stockroom adjustment form
 Replace the two separate native prompts for signed changes with one accessible form, showing the exact product, last loaded stock, signed quantity and reason together. Accept non-zero decimal whole units within the existing PostgreSQL integer bound; do not parse exponent or hex input. Preserve the existing Owner-only adjustment RPC and server balance checks. An unconfirmed save must not be silently retried. Test cancel, sign/validation, keyboard behavior, same product binding, mobile overflow and no duplicate submission with synthetic inventory only.
+
+### Supplier comparison evidence
+For a product, compare its latest dated posted receipt with the earlier dated receipt from the same supplier, not a different vendor. Use posting time to order same-day receipts if there is evidence; label same-day order as unverified when timing cannot distinguish the latest. Show the date of the all-history low so an old price is not mistaken for a current quote. Preserve receipt navigation, variant grouping and unit-cost calculations; no purchases or price updates.
