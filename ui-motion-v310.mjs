@@ -13,6 +13,23 @@ export function motionAllowed(){return read('j27-motion','system')!=='off'&&glob
 export const motionTokens=Object.freeze({tap:90,selection:130,page:110,sheet:180,photo:200,ease:'cubic-bezier(.2,.8,.2,1)'});
 // Adaptive motion: no delay or change to business state.
 export function auraMotionDuration(duration,node){const n=Number(duration);if(!Number.isFinite(n)||n<0)return 0;const route=node?.closest?.('[data-screen]')?.dataset?.screen;return ['checkout','lookup','gcash','receipts','inventory'].includes(route)?Math.min(n,100):Math.min(n,260)}
+const storeNotices=new WeakMap();
+export function clearStoreNotice(live){
+ if(!live)return;
+ const active=storeNotices.get(live);
+ if(active){clearTimeout(active.announce);clearTimeout(active.dismiss);active.visual.classList.remove('show');active.visual.textContent='';storeNotices.delete(live);}
+ live.textContent='';
+}
+export function showStoreNotice(visual,live,message,background=''){
+ if(!visual)return;
+ const key=live||visual;clearStoreNotice(key);
+ const text=String(message??'');
+ visual.textContent=text;visual.style.background=background;visual.classList.add('show');
+ const active={visual,announce:null,dismiss:null};
+ storeNotices.set(key,active);
+ if(live)active.announce=setTimeout(()=>{if(visual.isConnected&&live.isConnected&&storeNotices.get(key)===active)live.textContent=text},60);
+ active.dismiss=setTimeout(()=>{if(storeNotices.get(key)===active)clearStoreNotice(key)},4200);
+}
 const animations=new WeakMap();
 export function visualMotion(node,frames,duration=motionTokens.selection){if(!node?.isConnected||!motionAllowed()||globalThis.document?.hidden||typeof node.animate!=='function')return null;animations.get(node)?.cancel();try{const a=node.animate(frames,{duration:auraMotionDuration(duration,node),easing:motionTokens.ease,fill:'none'});animations.set(node,a);a.finished.catch(()=>{}).finally(()=>{if(animations.get(node)===a)animations.delete(node)});return a}catch{return null}}
 export function enterPage(node,changed=false){if(changed&&node)visualMotion(node,[{transform:'translateY(2px)'},{transform:'none'}],motionTokens.page)}

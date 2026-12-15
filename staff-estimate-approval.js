@@ -46,9 +46,8 @@
    },{rootMargin:'240px'}):null;
  let busy=false,mountPending=false,lastReconcile=0,queueRefreshTimer=null,requestSerial=0;
  const notify=message=>{
-  const target=document.querySelector('#toast');
-  if(target){target.textContent=message;target.classList.add('show');setTimeout(()=>target.classList.remove('show'),3800)}
-  else alert(message);
+  const handled=!document.dispatchEvent(new CustomEvent('jhb:store-notice',{detail:{message:String(message)},cancelable:true}));
+  if(!handled)alert(message);
  };
  function sameProduct(a,b){
   const x=barcode(a.barcode),y=barcode(b.barcode);
