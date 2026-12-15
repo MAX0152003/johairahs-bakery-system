@@ -1,5 +1,5 @@
 import {readFileSync} from 'node:fs';
-import test from 'node:test';import assert from 'node:assert/strict';import {claimUiGuard,receiptReviewEvidence} from '../gcash-claim-guard-v254.mjs';import {loadedPhotoReview} from '../aura-evolution-previews.mjs';
+import test from 'node:test';import assert from 'node:assert/strict';import {claimUiGuard,receiptReviewEvidence} from '../gcash-claim-guard-v254.mjs';import {loadedPhotoReview,readinessTask} from '../aura-evolution-previews.mjs';
 const req={p_ref:'1234567890123',p_amount:1250};const result={status:'recorded',reference:req.p_ref,amount_cents:1250,verified_payment:true};
 test('claim remains blocked for duplicate, offline, conflicting or incomplete evidence',()=>{for(const r of [{...result,status:'already_claimed'},{...result,reference:'9999999999999'},{...result,receipt_amount_mismatch:true},{...result,receipt_recipient_mismatch:true},{...result,receipt_time_mismatch:true},{...result,receipt_primary_missing:true}])assert.equal(claimUiGuard(r,req,true).allowed,false);assert.equal(claimUiGuard(result,req,false).allowed,false);assert.equal(claimUiGuard(result,req,true).allowed,true)});
 test('image warning and unverified receipt never become a fraud verdict or verified funds',()=>{const x=receiptReviewEvidence({...result,visual_warning:true,verified_payment:false},req,true);assert.equal(x.verified,false);assert.equal(x.claim.allowed,false);assert.deepEqual(x.issues.map(v=>v.code),['image','unconfirmed']);assert.equal(receiptReviewEvidence(result,req,true).issues.length,0)});
@@ -22,4 +22,14 @@ test('GCash shows claim and payment as separate results',async()=>{
  assert.equal(receiptResultLabels({status:'reserved'}).claim,'Claim in progress');
  assert.equal(receiptResultLabels({...result},[{code:'reference'}]).payment,'Review payment evidence');
  assert.deepEqual(receiptResultLabels({}),{claim:'Status unavailable',payment:'Not verified'});
+});
+
+test('readiness awaits only its own deadline and discards cancelled results',async()=>{
+ const slow=new AbortController();
+ assert.deepEqual(await readinessTask(()=>new Promise(()=>{}),slow.signal,5),{kind:'timeout',value:undefined});
+ const results=await Promise.all([readinessTask(()=>42,slow.signal,100),readinessTask(()=>{throw Error('offline')},slow.signal,100)]);
+ assert.deepEqual(results,[{kind:'done',value:42},{kind:'failed',value:undefined}]);
+ const cancelled=new AbortController();let invoked=false;
+ const result=readinessTask(()=>{invoked=true},cancelled.signal);cancelled.abort();
+ assert.equal((await result).kind,'cancelled');assert.equal(invoked,false);
 });

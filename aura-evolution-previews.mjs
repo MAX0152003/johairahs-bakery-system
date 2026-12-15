@@ -62,16 +62,52 @@ function paintPhotoEvidence(doc,out,items,allowed,openProduct){
  function render(){list.replaceChildren();count.textContent='';more.hidden=true;if(!details.open||!details.isConnected||!allowed())return;const value=filter.value,selected=items.filter(x=>value==='all'||(value==='attention'?x.attention:x.status===value));count.textContent=selected.length?'Showing '+Math.min(limit,selected.length)+' of '+selected.length:'No matching records.';for(const x of selected.slice(0,limit)){const row=node(doc,'div'),info=node(doc,'div');row.className='aura-photo-review-row';info.append(node(doc,'strong',[x.name,x.size].filter(Boolean).join(' · ')),node(doc,'small',x.reason));row.append(info);if(typeof openProduct==='function'){const b=node(doc,'button','Review');b.type='button';b.className='btn outline small';b.setAttribute('aria-label','Review photo for '+x.name+(x.size?' '+x.size:''));b.onclick=()=>{if(details.isConnected&&details.open&&allowed())openProduct(x.id)};row.append(b)}list.append(row)}more.hidden=selected.length<=limit}
  details.addEventListener('toggle',()=>{limit=25;render()});filter.onchange=()=>{limit=25;render()};more.onclick=()=>{if(allowed()){limit+=25;render()}};
 }
+// Bound each diagnostic separately. Closing the panel cancels display updates,
+// not a provider request already dispatched through the existing transport.
+export function readinessTask(check,signal,timeout=8000){
+ return new Promise(resolve=>{
+  if(signal.aborted){resolve({kind:'cancelled'});return}
+  let finished=false,timer;
+  const finish=(kind,value)=>{if(finished)return;finished=true;clearTimeout(timer);signal.removeEventListener('abort',abort);resolve({kind,value})};
+  const abort=()=>finish('cancelled');
+  signal.addEventListener('abort',abort,{once:true});timer=setTimeout(()=>finish('timeout'),timeout);
+  Promise.resolve().then(()=>!signal.aborted&&check()).then(value=>finish('done',value),()=>finish('failed'));
+ });
+}
 export function mountReadinessPreview(root,{allowed,getSnapshot,checkLocal,checkHost,checkProvider,openProduct}){
  const parent=root?.querySelector('.j553-ai-diagnostics');if(!parent||!allowed()||parent.querySelector('.aura-readiness-preview'))return;
  const doc=parent.ownerDocument,detail=node(doc,'details');detail.className='aura-readiness-preview';detail.append(node(doc,'summary','Device, catalog and engine readiness'));
- const button=node(doc,'button','Check readiness');button.type='button';button.className='btn outline small';const out=node(doc,'div');out.setAttribute('role','status');out.setAttribute('aria-live','polite');detail.append(button,out);parent.append(detail);
- let run=0;const current=token=>detail.isConnected&&detail.open&&allowed()&&token===run;
- const line=(name,value)=>{const e=node(doc,'div');e.className='aura-evidence-row';e.append(node(doc,'strong',name),node(doc,'small',String(value)));out.append(e)};
- async function check(){const token=++run;out.replaceChildren();if(!current(token))return;button.disabled=true;out.textContent='Checking available evidence…';try{const data=await Promise.allSettled([Promise.resolve().then(checkLocal),Promise.resolve().then(checkHost),Promise.resolve().then(checkProvider)]);if(!current(token))return;const val=i=>data[i].status==='fulfilled'?data[i].value:null;const local=val(0),host=val(1),provider=val(2),snap=getSnapshot();out.replaceChildren();line('Application build',snap.build||'Unknown');line('App host',host||'Unavailable');line('Offline shell',local?.shell||'Unknown');line('Storage',local?.quota||'Unknown');const p=snap.photos;line('Loaded product photos',p.active+' products · '+p.protected+' protected · '+p.missing+' missing · '+p.needsReview+' review · '+p.checked+' checked · '+p.unverified+' unverified');paintPhotoEvidence(doc,out,snap.photoRows,allowed,openProduct);line('AI requests on this device',snap.ai.success+' succeeded · '+snap.ai.fallback+' local fallbacks · '+snap.ai.cached+' cached');const providers=Array.isArray(provider?.result?.providers)?provider.result.providers:[];for(const p of providers.slice(0,12))line('Provider: '+String(p.provider||'Unknown'),String(p.status||'Unknown')+(p.cooling?' · cooldown':''));if(!providers.length)line('Provider status','Unavailable or not tested');line('Advanced photo inference','Not certified by this check. Package availability is not successful model execution.');line('Acceptance','Loaded evidence only. No catalog repair, business transaction or full device certification performed.')}catch{if(current(token)){out.textContent='Readiness evidence unavailable.'}}finally{if(detail.isConnected&&token===run)button.disabled=false}}
- button.addEventListener('click',()=>void check());detail.addEventListener('toggle',()=>{if(!detail.open||!allowed()){run++;out.replaceChildren();button.disabled=false}});
+ const button=node(doc,'button','Check readiness');button.type='button';button.className='btn outline small';const out=node(doc,'div');out.setAttribute('aria-live','polite');out.setAttribute('role','status');detail.append(button,out);parent.append(detail);
+ const scope=parent.closest('details');let run=null;
+ const current=controller=>run===controller&&!controller.signal.aborted&&detail.isConnected&&detail.open&&(!scope||scope.open)&&allowed();
+ function reset(){run?.abort();run=null;out.replaceChildren();button.disabled=false}
+ const line=(name,value,target=out)=>{const e=node(doc,'div');e.className='aura-evidence-row';const valueNode=node(doc,'small',String(value));e.append(node(doc,'strong',name),valueNode);target.append(e);return valueNode};
+ const missing=r=>r.kind==='timeout'?'Did not respond in time':'Unavailable';
+ async function check(){
+  reset();const controller=new AbortController();run=controller;if(!current(controller))return;
+  button.disabled=true;
+  try{
+   const snap=getSnapshot(),p=snap.photos;
+   line('Application build',snap.build||'Unknown');
+   const host=line('App host','Checking…'),shell=line('Offline shell','Checking…'),quota=line('Storage','Checking…');
+   line('Loaded product photos',p.active+' products · '+p.protected+' protected · '+p.missing+' missing · '+p.needsReview+' review · '+p.checked+' checked · '+p.unverified+' unverified');
+   paintPhotoEvidence(doc,out,snap.photoRows,()=>current(controller),openProduct);
+   line('AI requests on this device',snap.ai.success+' succeeded · '+snap.ai.fallback+' local fallbacks · '+snap.ai.cached+' cached');
+   const providerBox=node(doc,'div');out.append(providerBox);const providerStatus=line('Provider status','Checking…',providerBox);
+   line('Advanced photo inference','Not certified by this check. Package availability is not successful model execution.');
+   line('Acceptance','Loaded evidence only. No catalog repair, business transaction or full device certification performed.');
+   const probe=(read,paint)=>readinessTask(()=>current(controller)?read():null,controller.signal).then(result=>{if(current(controller))paint(result)});
+   await Promise.all([
+    probe(checkHost,r=>{host.textContent=r.kind==='done'&&r.value?r.value:missing(r)}),
+    probe(checkLocal,r=>{shell.textContent=r.value?.shell||missing(r);quota.textContent=r.value?.quota||missing(r)}),
+    probe(checkProvider,r=>{const providers=Array.isArray(r.value?.result?.providers)?r.value.result.providers.filter(p=>p&&typeof p==='object'):[];if(!providers.length){providerStatus.textContent=missing(r);return}providerBox.replaceChildren();for(const p of providers.slice(0,12))line('Provider: '+String(p.provider||'Unknown'),String(p.status||'Unknown')+(p.cooling?' · cooldown':''),providerBox)})
+   ]);
+  }catch{if(current(controller))out.textContent='Readiness evidence unavailable.'}
+  finally{if(run===controller)button.disabled=false}
+ }
+ button.addEventListener('click',()=>void check());detail.addEventListener('toggle',()=>{if(!detail.open||!allowed())reset()});
+ if(scope&&scope!==detail)scope.addEventListener('toggle',()=>{if(!scope.open)reset()});
 }
-
 
 export function handoverEvidence(state,coverage){
  if(state?.offline)return {counts:null,message:'Reconnect to refresh the handover counts.'};
