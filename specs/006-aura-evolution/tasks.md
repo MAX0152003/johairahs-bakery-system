@@ -29,3 +29,6 @@ For a product, compare its latest dated posted receipt with the earlier dated re
 
 ### Reported-photo preview cache guard
 Previously, a cached transparent reported-photo preview could be shown after an alpha/shape check without the source comparison required for fresh previews, potentially allowing a white-fringe or damaged derivative to bypass review. Reuse only after comparing against the retained original for the same account/product/source/revision and re-evaluating locks and product identity. If the original is unavailable, defer offline; when online re-use the existing verified source retrieval. No live photos, locks, or server policy changes. Test stale/no-original, damaged candidate, new lock during async work and clean cache reuse.
+
+### Sales transaction detail review
+The transaction detail overlay lacks focus trapping, Escape dismissal and focus return; it can also display a fabricated zero for missing amount data. Use the existing native dialog, retain existing financial formulas and refund controls, show unknown values as not recorded, and clarify when loaded data has no item lines. No new permissions or mutations. Validate keyboard behavior, phone and desktop fit, exact line/receipt context and unchanged refund behavior using synthetic sales only.

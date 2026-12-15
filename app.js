@@ -1,25 +1,25 @@
-import {lockedPhotoDisplayPath} from './catalog-locked-photo-v1007.mjs?v=103300';
+import {lockedPhotoDisplayPath} from './catalog-locked-photo-v1007.mjs?v=103400';
 import {associateLabels896,createReplayGate898,releaseScope897} from './living-release-v900.mjs?v=90000';
 import {createAdaptive891,createFeedback892,commandHealth895} from './living-device-v891.mjs?v=89500';
 import {closingBounds886,receivingEvidence887,replayFilter888,discountScenarios889,closingReview890} from './living-closing-v886.mjs?v=89000';
-import {supplierGroups884,supplierComparisonEvidence,restockEvidence885,restockExport885} from './living-supplier-v883.mjs?v=103300';
+import {supplierGroups884,supplierComparisonEvidence,restockEvidence885,restockExport885} from './living-supplier-v883.mjs?v=103400';
 import {createBasketDraft880,discountLimit880,closingSnapshot880,restockPlan880,labelCandidates881,expiryPage881} from './living-planning-v880.mjs?v=88100';
-import {mountOwnerPreview,syncCustomerPreview,catalogPhotoEvidence,mountReadinessPreview,reconcileCustomerDisplay} from './aura-evolution-previews.mjs?v=103300';
+import {mountOwnerPreview,syncCustomerPreview,catalogPhotoEvidence,mountReadinessPreview,reconcileCustomerDisplay} from './aura-evolution-previews.mjs?v=103400';
 import {cartReadout877,syncReadout877,beltFeedback877,boundedCartExit877} from './living-cashier-v877.mjs?v=87700';
 import {createTabQueue875} from './living-queue-v875.mjs?v=87500';
 import {createDeviceQueue882,queueKey882} from './living-device-queue-v882.mjs?v=88200';
 import {bundlePairs873,discountPreview873,receiptComposition873,paymentComparison873,commandAnswer873} from './living-insights-v873.mjs?v=87300';
 import {pricePreview871,dailyPreview871,manilaDay871,cashPreview871,createCartQueue871,mobilePhotoFlight871,createRush872,replay872} from './living-v871.mjs?v=87200';
-import {mountStations870,disposeStations870} from './stations-v870.mjs?v=103300';
+import {mountStations870,disposeStations870} from './stations-v870.mjs?v=103400';
 import {shortcutIntent630,resolveShortcut630,installDeviceEvents630,deviceSettings630,bindInstall630,bindPush630,setNativeBadge630,unsubscribeNative630,recordTiming630,timingText630,clearTiming630} from './native-device-v630.mjs?v=63000';
-import {createTabMemory,bindNativePullRefresh,bindNativePreviewDismiss,installNativeKeyboard,nativeHaptic,createNativeDrafts,updatedReceived623,readyPhotoRows623,idleWarm623} from './native-experience-v610.mjs?v=103300';
+import {createTabMemory,bindNativePullRefresh,bindNativePreviewDismiss,installNativeKeyboard,nativeHaptic,createNativeDrafts,updatedReceived623,readyPhotoRows623,idleWarm623} from './native-experience-v610.mjs?v=103400';
 import {markedRepair,markedRevision,photoMismatch600} from './owner-photo-review-v585.mjs?v=60000';
 import {processUploadedProductPhoto,configurePhotoCPU,resetPhotoCPUBackoff} from './photo-pipeline-v579.mjs?v=60100';
 import {packagingContext} from './catalog-subject-v574.mjs?v=57400';
 import {restoreCloudPreview,saveCloudPreview} from './photo-cloud-backup.mjs';
 import {photoDB,photoKey,photoLocalUrl,localPhotoRouteAvailable,repairDue,failedPhotoRecord,catalogSignature,canPatchCatalogProduct,readLocalPreview} from './photo-lifecycle.mjs?v=57500';
 import {computeFinancials,financialCostCoverage,catalogEvidenceAlerts,localReadiness,probeRetailHost} from './retail-evidence-v450.mjs?v=52200';
-import {installPremiumAppearance,bindPremiumAppearance,themeControls,dailyBrief,recentPages,rememberPage,openCommandCenter,detectPhotoBarcodes,exactMultiMatches,configureCameraFocus,resourceProfile,canResumeSync,priceAtMargin} from './premium-workspace-v450.mjs?v=103300';
+import {installPremiumAppearance,bindPremiumAppearance,themeControls,dailyBrief,recentPages,rememberPage,openCommandCenter,detectPhotoBarcodes,exactMultiMatches,configureCameraFocus,resourceProfile,canResumeSync,priceAtMargin} from './premium-workspace-v450.mjs?v=103400';
 import {adjacentProduct,bindSwipe,bindEdgeNavigation,bindPhotoZoom,bindRetailValidation,bindProductTouchCalloutGuard,bindSearchClear650} from './retail-interactions-v410.mjs?v=87800';
 import {stockSummary,receiptSummary,supplierSummary,bindOperationsWorkspace} from './operations-workspace-v382.mjs';
 import {trimVisualCache,canWarmMedia} from './catalog-runtime-v370.mjs?v=59800';
@@ -46,13 +46,13 @@ import {mountLiveAICheck,liveAICheckMarkup} from './live-ai-check-v260.mjs?v=506
 import {deviceCheckMarkup,mountDeviceCheck} from './device-check-v260.mjs?v=375';
 import {displayPreferenceMarkup,bindDisplayPreference,applyDisplayPreference} from './ui-preferences-v280.mjs';
 applyDisplayPreference();
-import {bindRack864} from './rack-v864.mjs?v=103300';
+import {bindRack864} from './rack-v864.mjs?v=103400';
 import {scenePlan840,mountScenes840,disposeScenes840,bindShelves840,chapter850,playOpening850,arcPose853,chooseArc853,bindTheater853,bindStore860,storeWindow860,cartFlight860} from './scenes-v840.mjs?v=86700';
 import {bindSwipeShowcase810} from './swipe-showcase-v810.mjs?v=81002';
 import {bindCinematicCatalog800,mountCinematic800,disposeCinematic800,pulse800} from './cinematic-v800.mjs?v=81000';
 import {workspaceTone780,mountWorkspace780,disposeWorkspace780,enterWorkspace780,animateAuth780} from './interactive-v780.mjs?v=90100';
 import {immersiveTone750,immersiveSlides750,bindImmersive750} from './immersive-v750.mjs?v=85200';
-import {initAppearance,appearanceMarkup,bindAppearance,enterPage,animateProductDetail,createScrollMemory,navigateWithMotion,returnToPageTop,motionAllowed,nativePressFeedback,installVisualFeedback,focusWithinDialog,bindReleaseUpdate,currentAppVersion,installGalleryMotion,observeGalleryMotion,bindSpatialDock,bindPhotoSwipe,animateSpatialEntry,primeNearbyPhotos,installGenerationMotion,animateOverview} from './ui-motion-v310.mjs?v=103300';
+import {initAppearance,appearanceMarkup,bindAppearance,enterPage,animateProductDetail,createScrollMemory,navigateWithMotion,returnToPageTop,motionAllowed,nativePressFeedback,installVisualFeedback,focusWithinDialog,bindReleaseUpdate,currentAppVersion,installGalleryMotion,observeGalleryMotion,bindSpatialDock,bindPhotoSwipe,animateSpatialEntry,primeNearbyPhotos,installGenerationMotion,animateOverview} from './ui-motion-v310.mjs?v=103400';
 import {parseCatalogIntent,matchesPrice,unitMargin,recordedSalesDays,horizontalGesture} from './spatial-core-v360.mjs?v=360';
 initAppearance();installPremiumAppearance();installVisualFeedback();installGalleryMotion();installGenerationMotion();
 import {reconciliationPairs,possibleExisting,selectMergeOrder,knownPackBarcode,barcodePackConflict} from './catalog-reconcile-v260.mjs';
@@ -62,12 +62,12 @@ import {rememberOfflineAccount,forgetOfflineAccount,offlineAccount,rememberOffli
 import {listGCashDrafts} from './offline-gcash-v134.mjs';
 import {uiIcon} from './ui-icons-v182.mjs';
 import {requiresOriginalPhoto,isImmutableCatalogAsset} from './cutout-integrity-v170.mjs?v=56200';
-import {openProductOrbit,mountVirtualCatalog,virtualChunks,bindStockFilter,bindManagementFilters,configureLegacyAssets,warmLegacyAssets} from './product-studio-v363.mjs?v=103300';
+import {openProductOrbit,mountVirtualCatalog,virtualChunks,bindStockFilter,bindManagementFilters,configureLegacyAssets,warmLegacyAssets} from './product-studio-v363.mjs?v=103400';
 import {imageHealth,validCutoutBlob,railProducts,bindCatalogRails,clearRailPositions,prepareStudioCutout,photoAlphaKind,photoBlobAlphaKind,sensitivePhotoName,summarizeCatalogImageAudit,prepareProtectedCatalogPhoto,prepareCatalogSubject,prepareMarkedCatalogSubject,compareCatalogCutout,recoverStudioCatalogPhoto,protectedPhotoReport,recordedPackConflict,cropCatalogRegion,inspectCatalogCandidate,catalogGeminiPass,prepareWhiteStudioPhoto,prepareHaloCorrectedPhoto} from './catalog-media-v169.mjs?v=60100';
 import {catalogSearchScore,stockInsights} from './business-intelligence-v168.mjs';
 import {gcashOverviewMarkup,mountGCashOverview} from './gcash-overview-v106.mjs?v=150';
 import {workspaceFor,pagesFor,homeFor,operationCounts} from './workspace-v104.mjs?v=105';
-import {gcashPage,mountGCash,captureUnverifiedDraft,restoreUnverifiedDraft} from './gcash-v103.js?v=103300';
+import {gcashPage,mountGCash,captureUnverifiedDraft,restoreUnverifiedDraft} from './gcash-v103.js?v=103400';
 import {checkReceiptSize,receiptImage,receiptReader,supplierDraftId,enhancedReceiptText,warmReceiptReader,captureReceipt} from './receipt-media-v126.mjs?v=283';
 import {primeReceiptOCR,setReceiptScope} from './ocr-pool-v283.mjs';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.90.1';
@@ -1629,9 +1629,20 @@ function salesTable(list){const dayFormat=new Intl.DateTimeFormat('en-CA',{timeZ
   return `${heading}<article class="sale-card" data-aura-sale-day998="${html(day)}" data-j363-sale="${html(s.transaction_no+' '+s.payment_method)}" data-refunded="${refunded>0?'true':'false'}"><div class="sale-card-top"><div><strong>${html(s.transaction_no)}</strong><span class="muted">${fmtDate(s.created_at)} · ${html(s.payment_method.toUpperCase())}</span></div><div class="sale-net" data-net-tone710="${remaining>0?'positive':'neutral'}">${peso(remaining)}<small>${refunded?'Net after refund':'Completed sale'}</small></div></div>
   ${refunded?`<span class="tag warn">Refunded ${peso(refunded)}</span>`:''}
   <div class="sale-card-actions"><button class="btn outline small" type="button" data-saledetail="${s.id}">View items</button>${remaining>0?`<button class="btn light small" type="button" data-refund="${s.id}">↩ Process refund</button>`:'<span class="tag">Fully refunded</span>'}</div></article>`}).join('')}</div>`:empty('No transactions','Recorded checkouts will appear here.');}
-function saleDetails(saleId){const sale=state.sales.find(s=>s.id===saleId);if(!sale)return;const lines=state.saleItems.filter(l=>l.sale_id===saleId),refunds=state.refunds.filter(r=>r.sale_id===saleId);
- const modal=document.createElement('div');modal.className='modalcover';modal.innerHTML=`<section class="modal luxe-transaction980" role="dialog" aria-modal="true" aria-label="Transaction details"><div class="sectiontop"><h2>Transaction ${html(sale.transaction_no)}</h2><button class="btn outline small" id="closeSaleDetails">Close ✕</button></div><p class="muted">${fmtDate(sale.created_at)} · ${html(sale.payment_method)} · Original total ${peso(sale.total)}</p><div class="divider"></div>${lines.map(l=>`<div class="cartline"><span>${html(productBy(l.product_id)?.name||'Product')}<br><small>${l.quantity} × ${peso(l.unit_price)}</small></span><strong>${peso(l.line_total)}</strong></div>`).join('')}<div class="total"><span>Net sale</span><span>${peso(Number(sale.total)-refundedOnSale(saleId))}</span></div>${refunds.length?`<h3>Refund history</h3>${refunds.map(r=>`<div class="subtle refund-history"><b>↩ ${peso(r.amount)} · ${fmtDate(r.created_at)}</b><small>${html(r.reason)} · ${r.restock?'Stock returned':'No restock'}</small></div>`).join('')}`:''}</section>`;
- document.body.append(modal);modal.querySelector('#closeSaleDetails').onclick=()=>modal.remove();modal.addEventListener('click',e=>{if(e.target===modal)modal.remove()});}
+function saleDetails(saleId){
+ const sale=state.sales.find(s=>s.id===saleId);if(!sale)return;
+ const lines=state.saleItems.filter(l=>l.sale_id===saleId),refunds=state.refunds.filter(r=>r.sale_id===saleId);
+ const present=value=>value!=null&&String(value).trim()!==''&&Number.isFinite(Number(value));
+ const amount=value=>present(value)?peso(value):'Not recorded';
+ const saleDate=value=>{const date=new Date(value);return value&&Number.isFinite(date.getTime())?new Intl.DateTimeFormat('en-PH',{timeZone:'Asia/Manila',month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',hour12:true}).format(date):'Date not recorded'};
+ const net=present(sale.total)&&refunds.every(r=>present(r.amount))?amount(Number(sale.total)-refundedOnSale(saleId)):'Not recorded';
+ const payment=String(sale.payment_method??'').trim()||'Payment method not recorded';
+ const body=`<div class="luxe-transaction980"><p class="muted">${html(saleDate(sale.created_at))} · ${html(payment)} · Original total ${amount(sale.total)}</p>
+ ${lines.map(l=>`<div class="cartline"><span>${html(productBy(l.product_id)?.name||'Product')}<br><small>${present(l.quantity)?html(l.quantity):'Quantity not recorded'} · ${amount(l.unit_price)} each</small></span><strong>${amount(l.line_total)}</strong></div>`).join('')||'<p class="muted">Item lines are not available in the loaded records.</p>'}
+ <div class="total"><span>Net sale</span><span>${net}</span></div>
+ ${refunds.length?`<h3>Refund history</h3>${refunds.map(r=>`<div class="subtle refund-history"><b>${amount(r.amount)} · ${html(saleDate(r.created_at))}</b><small>${html(r.reason)} · ${r.restock===true?'Stock returned':r.restock===false?'No restock':'Restock status not recorded'}</small></div>`).join('')}`:''}</div>`;
+ luxeDialog980('Transaction '+(String(sale.transaction_no??'').trim()||'details'),body,focusWithinDialog);
+}
 function refundDialog(saleId){const sale=state.sales.find(s=>s.id===saleId);if(!sale)return;
  const lines=state.saleItems.filter(li=>li.sale_id===saleId).map(li=>({...li,available:li.quantity-state.refundItems.filter(x=>x.sale_item_id===li.id).reduce((a,b)=>a+b.quantity,0)})).filter(li=>li.available>0);
  if(!lines.length)return warn('No refundable items remain.');
@@ -3113,7 +3124,7 @@ function mountReviewRail1015(){
    close.addEventListener('click',()=>dialog.close());
    dialog.addEventListener('close',()=>{dialog.remove();if(trigger.isConnected)trigger.focus()},{once:true});
    dialog.showModal();close.focus();
-   import('/react-rails/bakery-rails.mjs?v=103300').then(({mountRail})=>{
+   import('/react-rails/bakery-rails.mjs?v=103400').then(({mountRail})=>{
     if(host.isConnected&&state.user?.id===account&&state.page==='checkout'){
      host.hidden=false;mountRail(host,{kind:'profile',heading,caption,items:rows});
     }
@@ -3124,7 +3135,7 @@ function mountReviewRail1015(){
  if(!place||!rows.length||place.previousElementSibling?.dataset.appRail1015===kind)return;
  const host=document.createElement('bakery-rail1015');host.dataset.appRail1015=kind;
  place.before(host);
- import('/react-rails/bakery-rails.mjs?v=103300').then(({mountRail})=>{
+ import('/react-rails/bakery-rails.mjs?v=103400').then(({mountRail})=>{
   if(host.isConnected&&state.user?.id===account&&state.page===page&&selectedWorkspace()===mode)
    mountRail(host,{kind,heading,caption,items:rows});
  }).catch(()=>host.remove());
