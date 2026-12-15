@@ -213,6 +213,38 @@ for(const [theme,width] of [['light',360],['dark',1280]]){
 await page.evaluate(()=>document.documentElement.dataset.j450Theme='light');
 console.log('Sales detail keyboard, Manila time and fitting checks passed on phone and desktop');
 
+for(const width of [360,1280]){
+ await page.setViewportSize({width,height:800});
+ await page.evaluate(async()=>{
+  const {openProductProposal}=await import('/staff-product-drafts.js?v=103600');
+  const host=document.querySelector('#fixture')??document.querySelector('#app');
+  host.innerHTML='<button id="fixtureStaffDraft" type="button">Add estimate</button>';
+  window.staffDraftFixture=[];
+  host.querySelector('button').onclick=()=>openProductProposal({db:{from(){throw Error('Offline must not write remotely')}},user:{id:'qa-staff'},catalog:[],
+   opener:host.querySelector('button'),notify:message=>window.staffDraftFixture.push(message),accountCurrent:()=>true,offline:()=>true,
+   saveOffline:async(uid,record,photo)=>window.staffDraftFixture.push({uid,record,preserved:photo===null})});
+ });
+ await page.locator('#fixtureStaffDraft').click();
+ const formDialog=page.getByRole('dialog',{name:'Add estimate'});
+ await formDialog.waitFor({state:'visible'});
+ await formDialog.evaluate(node=>{
+  const f=node.querySelector('form');
+  f.elements.product_name.value='Synthetic staff estimate';
+  f.elements.estimated_price.value='24.50';
+  f.elements.pack_size.value='4 g';
+  f.requestSubmit();
+ });
+ await formDialog.waitFor({state:'detached'});
+ const events=await page.evaluate(()=>window.staffDraftFixture);
+ assert.equal(events.length,2);
+ assert.equal(events[0].uid,'qa-staff');
+ assert.equal(events[0].record.status,'pending');
+ assert.equal(events[0].record.estimated_price,24.5);
+ assert.equal(events[0].preserved,true);
+ assert.match(events[1],/saved on this device/);
+}
+console.log('Staff estimate local submission and success dismissal passed at 360px and 1280px');
+
 const checkoutSource=extract('checkoutPage'),browseSource=extract('checkoutMatches623');
 const cartFixture=async({src,browse,lines})=>{const $=s=>document.querySelector(s),html=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;'),peso=n=>'₱'+Number(n).toFixed(2),state={cart:Array.from({length:lines},(_,i)=>({id:'p'+i,qty:1})),search:'',products:Array.from({length:52},(_,i)=>({id:'p'+i,name:'Product '+i,category:i<26?'Coffee':'Snacks',selling_price:10}))},productBy=id=>({id,selling_price:10}),savedScansButton=()=>'<button type="button">Saved scans</button>',scanSavedMessage='',rushMarkup872=()=>'<label>Speed <select><option>Auto</option></select></label>',uiIcon=()=>'<svg viewBox="0 0 24 24"></svg>',resultCards=items=>'<div class="result-list">'+items.map(p=>'<button type="button" class="result-item" data-addcart="'+p.id+'"><span>'+p.name+'</span><span class="result-price">₱10.00</span></button>').join('')+'</div>',checkoutMatches623=new Function('state','html','bestCatalogDisplay','categoryOf','searchProducts','resultCards','empty','let cashierBrowse906={category:"",page:0};'+browse+';return checkoutMatches623')(state,html,p=>p,p=>p.category,()=>state.products.filter(p=>p.name===state.search),resultCards,()=>'<p>Empty</p>'),queueMarkup871=()=>'<details><summary>Held carts</summary></details>',cartSheet860=false,cartSerial860=1,cartLines623=()=>state.cart.map(x=>'<div class="cartline"><b>'+x.id+'</b><button type="button" data-cartplus="'+x.id+'">+</button></div>').join(''),offlineSalesPanel=()=>'',render=new Function('state','productBy','savedScansButton','scanSavedMessage','html','rushMarkup872','uiIcon','checkoutMatches623','queueMarkup871','cartSheet860','cartSerial860','cartLines623','peso','offlineSalesPanel',src+';return checkoutPage()');const app=$('#app');app.innerHTML='<div class="shell shell-v3 jhb-ui j311-shell j313-shell j330-shell j361-shell j410-retail premium-ui670 flow-ui700 flow-repair710 immersive-ui750 interactive-ui780 cinematic-ui800 flow-unified810 editorial-ui840 premiere850 reference853 store-world860 rack-world864 native-world866 station-world870 atelier902 studio910 showroom911 rebirth950" data-screen="checkout" data-rebirth-surface950="register" data-workspace="staff"><aside class="sidebar flow-sidebar700" id="mainSidebar"><div class="brand">Store</div><nav class="nav">Navigation</nav></aside><button class="sidebar-scrim" hidden></button><main id="mainContent" class="content"><header class="topbar j311-topbar"><div class="top-title"><h1>Cashier</h1></div></header><div class="j361-workspace">'+render(state,productBy,savedScansButton,scanSavedMessage,html,rushMarkup872,uiIcon,checkoutMatches623,queueMarkup871,cartSheet860,cartSerial860,cartLines623,peso,offlineSalesPanel)+'</div></main></div>';const root=$('.store-cashier860');$('#cartDock860').onclick=()=>{root.dataset.cartOpen860='true'};$('#cartClose860').onclick=()=>{root.dataset.cartOpen860='false'};$('#cartScrim860').onclick=()=>{root.dataset.cartOpen860='false'};$('#checkoutForm').onsubmit=e=>e.preventDefault();document.querySelectorAll('[data-addcart]').forEach(b=>b.onclick=()=>{$('#nativeCartCount623').textContent=++window.qaCart902+' pcs'});window.qaCart902=lines;};
 for(const theme of ['light','dark'])for(const [width,height] of [[360,800],[440,956],[768,1024],[956,440],[1280,800],[1440,900]]){

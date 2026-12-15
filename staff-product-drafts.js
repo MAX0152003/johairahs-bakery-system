@@ -5,11 +5,12 @@ import {addReferenceEvidence, draftLocalHints, draftMatches, draftQuery, fetchRe
  referencePrice, referencePriceDate, safeReferenceUrl, safeRetailProductImage, searchPublicProducts} from './product-assist.js';
 import {photoQuality, readBarcodeFromPhoto, readProductLabel} from './scan-assist.js';
 import {approvedCatalogMatch} from './catalog-identity-v65.mjs';
+import {barcodePackConflict} from './catalog-reconcile-v260.mjs';
 
 const imageTypes=['image/jpeg','image/png','image/webp'];
 const peso=amount=>new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP'}).format(amount);
 
-export function openProductProposal({db,user,catalog,notify,seed,term,opener,offline=()=>!navigator.onLine,saveOffline}) {
+export function openProductProposal({db,user,catalog,notify,seed,term,opener,offline=()=>!navigator.onLine,saveOffline,accountCurrent=()=>true}) {
  // The proposal may have been opened from a public-product detail dialog.
  // On successful submission, close BOTH screens so Staff can start the next task.
  const originatingDialog=opener?.closest('dialog');
@@ -211,7 +212,7 @@ export function openProductProposal({db,user,catalog,notify,seed,term,opener,off
   photoSource.textContent=matched.image_source||matched.source||'Photo source';
   refreshHero();
  }
- function current(version){return version===revision&&dialog.open&&!submitting;}
+ function current(version){return accountCurrent()&&version===revision&&dialog.open&&!submitting;}
  function useMatch(item,basis,version){
   if(!current(version))return;
   matched=item;
@@ -367,7 +368,7 @@ export function openProductProposal({db,user,catalog,notify,seed,term,opener,off
  uploaded.onchange=()=>{photoHint='';void analyzeUpload();};
  form.onsubmit=async event=>{
   event.preventDefault();
-  if(submitting)return;
+  if(submitting||!dialog.open||!accountCurrent())return;
   const values=new FormData(form),name=String(values.get('product_name')||'').trim(),amount=Number(values.get('estimated_price'));
   const barcode=String(values.get('barcode')||'').trim(),file=values.get('photo');
   if(refreshDuplicate()){status.textContent='This product already exists. View it in the catalog instead.';return;}
@@ -375,16 +376,21 @@ export function openProductProposal({db,user,catalog,notify,seed,term,opener,off
    status.textContent='Enter a product name and a valid peso estimate.';return;
   }
   if(barcode&&!validGtin(barcode)){status.textContent='Enter a valid EAN or UPC barcode or clear the barcode field.';return;}
-  submitting=true;stopLookup();submit.disabled=true;submit.textContent=offline()?'Saving on device…':'Submitting…';
+  const packSize=String(values.get('pack_size')||'').trim();
+  if(barcodePackConflict({barcode,pack_size:packSize,unit:'piece'})){status.textContent='This is an outer-pack barcode. Ask the Owner to add the pack separately, or enter the individual barcode.';return;}
+  const locallyQueued=offline();
+  const stillCurrent=()=>dialog.open&&accountCurrent();
+  submitting=true;stopLookup();submit.disabled=true;submit.textContent=locallyQueued?'Saving on device…':'Submitting…';
   try{
    let uploadedUrl='',localPhoto=null;
    if(file instanceof File&&file.size){
     if(!imageTypes.includes(file.type)||file.size>5*1024*1024)throw Error('Choose a JPG, PNG or WebP photo under 5 MB.');
     let prepared=file,ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[file.type],type=file.type;
     // Preserve the raw upload for future catalog repair. The automatically checked preview is display-only.
-    if(offline()){localPhoto={blob:prepared,ext,type};}else{const path=user.id+'/'+crypto.randomUUID()+'.'+ext;
+    if(locallyQueued){localPhoto={blob:prepared,ext,type};}else{const path=user.id+'/'+crypto.randomUUID()+'.'+ext;
     const bucket=db.storage.from('product-review-photos');
     const {error}=await bucket.upload(path,prepared,{upsert:false,contentType:type});
+    if(!stillCurrent())return;
     if(error)throw error;
     uploadedUrl=bucket.getPublicUrl(path).data.publicUrl;}
    }
@@ -392,12 +398,13 @@ export function openProductProposal({db,user,catalog,notify,seed,term,opener,off
    const reference=referencePrice(matched);
    const priceUrl=reference&&Number(reference.price)===amount?safeReferenceUrl(reference.source_url):'';
    const record={submitted_by:user.id,product_name:name,brand:String(values.get('brand')||'').trim(),
-    pack_size:String(values.get('pack_size')||'').trim(),barcode,category:String(values.get('category')||'').trim()||'General',
+    pack_size:packSize,barcode,category:String(values.get('category')||'').trim()||'General',
     description:String(values.get('description')||'').trim(),image_url:uploadedUrl||safeRetailProductImage(publicPhoto),draft_photo_url:uploadedUrl,
     source_url:priceUrl||safeReferenceUrl(matched?.source_url),estimated_price:amount,status:'pending',submission_action:'explicit_staff_estimate'};
-   const locallyQueued=offline();
+   if(!stillCurrent())return;
    if(locallyQueued){if(!saveOffline)throw Error('Local queue unavailable. Reconnect and retry.');await saveOffline(user.id,record,localPhoto);}
    else{const {error}=await db.from('staff_price_estimates').insert(record);if(error)throw error;}
+   if(!stillCurrent())return;
    // A confirmed server insert or durable local queue write dismisses both dialogs.
    submitted=true;
    dialog.close();
@@ -407,7 +414,7 @@ export function openProductProposal({db,user,catalog,notify,seed,term,opener,off
     const next=document.querySelector('#scanInput, #staffCatalogSearch');
     if(next&&next.isConnected){next.focus({preventScroll:true});next.select?.();}
    });
-  }catch(error){status.textContent='Could not submit the suggestion. '+error.message;}
+  }catch(error){if(stillCurrent())status.textContent='Could not submit the suggestion. '+error.message;}
   finally{submitting=false;submit.disabled=false;submit.textContent='Submit for Owner approval';}
  };
  function close(){if(!submitting)dialog.close();}

@@ -35,3 +35,6 @@ The transaction detail overlay lacks focus trapping, Escape dismissal and focus 
 
 ### Verified Nam Nam multipack barcode conflict
 The Ever Supermarket promotion list and Sta. Lucia Grocers product listing independently describe public barcode 4807770273247 as twelve 8 g sachets. Keep the existing catalog row and photo unchanged until the Owner can confirm the physical selling unit. Add the public barcode to the existing multipack guard so a mismatched piece cannot be added by scanning in the preview; an exactly approved 12 × 8 g pack can still scan. No prices, inventory, stored barcode or photo changes. Do not guess the single-sachet barcode.
+
+### Staff estimate submission consistency
+Choose either durable local save or server submission once per click. A connection change must not switch from a captured local photo into a server insert without it. Check the originating account before and after awaits so a stale estimate form cannot submit or flash confirmation after sign-out or switching accounts. Known outer-pack codes require an Owner-approved pack rather than a Staff single-piece estimate. Keep the existing pending record, upload originals and explicit completion handling; no authentication, moderation or schema changes.
