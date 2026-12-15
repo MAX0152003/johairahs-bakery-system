@@ -99,29 +99,34 @@ for(const width of [360,1280]){
 }
 console.log('Cashier Enter handling passed in Chromium at 360px and 1280px');
 
-const packLookupSource=extract('lookupCode');
+const packLookupSource=['cokeZeroBarcodeConflict1047','cokeZeroScanHold1049','lookupCode'].map(extract).join('\n');
 for(const width of [360,1280]){
  await page.setViewportSize({width,height:800});
  const hold=await page.evaluate(async source=>{
   const {barcodePackConflict,knownPackBarcode}=await import('/catalog-reconcile-v260.mjs');
   const {exactLookupCandidates}=await import('/recognition-v240.mjs');
+  const {barcodeEquivalent}=await import('/product-tools.js');
   const code='4807770273247',piece={id:'piece',name:'Fixture seasoning',pack_size:'4 g',unit:'piece',barcode:code};
   const pack={...piece,id:'pack',unit:'pack',pack_size:'12 × 8 g'};
-  const run=products=>{
-   const state={page:'checkout'},cart=[],warnings=[];
-   const names=['state','exactStoreMatches','cartAdd','linkApprovedBarcode','enrichApprovedProduct','validGtin','knownPackBarcode','barcodePackConflict','clearTimeout','render','warn','savedBarcodeScans','referenceSearchPage'];
+  const run=(products,raw=code,page='checkout')=>{
+   const state={page},cart=[],warnings=[];
+   const names=['state','exactStoreMatches','cartAdd','linkApprovedBarcode','enrichApprovedProduct','validGtin','knownPackBarcode','barcodePackConflict','clearTimeout','render','warn','savedBarcodeScans','referenceSearchPage','barcodeEquivalent'];
    const lookup=new Function(...names,'let onlineTimer,onlineController,externalStatus,scanSavedMessage;'+source+';return lookupCode')(
     state,v=>exactLookupCandidates(v,products),id=>cart.push(id),()=>{throw Error('No barcode linking in checkout')},()=>{throw Error('No catalog enrichment in checkout')},
-    ()=>true,knownPackBarcode,barcodePackConflict,()=>{},()=>{},m=>warnings.push(m),{remember:()=>{throw Error('A known multipack must not be saved as unknown')}},()=>false);
-   lookup(code);return {cart,warnings};
+    ()=>true,knownPackBarcode,barcodePackConflict,()=>{},()=>{},m=>warnings.push(m),{remember:()=>{throw Error('A known multipack must not be saved as unknown')}},()=>false,barcodeEquivalent);
+   const result=lookup(raw);return {cart,warnings,hold:result?.hold||null};
   };
-  return {piece:run([piece]),pack:run([piece,pack])};
+  const coke={id:'1136c237-7872-4f73-86dd-b1cd033c13cd',name:'Coca-Cola Zero Sugar',barcode:'5449000133328',pack_size:'1.5 L',active:true};
+  return {piece:run([piece]),pack:run([piece,pack]),coke:run([coke],coke.barcode),equivalent:run([coke],'0'+coke.barcode,'lookup'),corrected:run([{...coke,pack_size:'1 L'}],coke.barcode),sku:run([{...coke,sku:'COKE-15'}],'COKE-15')};
  },packLookupSource);
  assert.deepEqual(hold.piece.cart,[]);
  assert.match(hold.piece.warnings[0],/12 × 8g multipack/);
  assert.deepEqual(hold.pack.cart,['pack']);
+ assert.deepEqual(hold.coke.cart,[]);assert.match(hold.coke.hold,/Search by name and check the bottle size/);
+ assert.deepEqual(hold.equivalent.cart,[]);assert.equal(hold.equivalent.hold,hold.coke.hold);
+ assert.equal(hold.corrected.cart.length,1);assert.equal(hold.sku.cart.length,1);
 }
-console.log('Confirmed multipack scan guard passed in Chromium at 360px and 1280px');
+console.log('Confirmed multipack and exact disputed Coke Zero scan guards passed in Chromium at 360px and 1280px');
 
 const receivingPostingSource=extract('receivingPostingReview')+'\nasync '+extract('postPurchaseFromReview');
 for(const width of [360,1280]){
@@ -358,10 +363,10 @@ for(const [role,mode,allowed] of auraRoles){
 }
 console.log('V987–V988 AURA actual shell, authorized dock, theme palette and 84 responsive combinations passed');
 await page.evaluate(async()=>{const {mountOwnerPreview,syncCustomerPreview}=await import('/aura-evolution-previews.mjs');const app=document.querySelector('#app');app.innerHTML='<section data-smart-group="insights"><div class="smart-grid"></div></section><div class="cashier-payment902"></div>';let allowed=true;const state={products:[{id:'a',name:'Actual fixture',selling_price:'12.50'}],stock:[{product_id:'a',on_hand:2}],purchases:[{id:'p',status:'draft'}],priceHistory:[{id:'h',product_id:'a',new_price:'12.50',changed_at:'2026-12-11T16:05:00Z'}]};const opts={getCart:()=>[{id:'a',qty:2}],getProducts:()=>state.products,allowed:()=>allowed,money:n=>'PHP '+n.toFixed(2)};mountOwnerPreview(app,{getState:()=>({...state,discoveries:[]}),getHandoverCoverage:()=> 'ready',allowed:()=>allowed});syncCustomerPreview(app,opts);const owner=app.querySelector('.aura-owner-preview details'),customer=app.querySelector('.aura-customer-preview');owner.open=true;owner.dispatchEvent(new Event('toggle'));const select=owner.querySelector('select');select.value='a';select.dispatchEvent(new Event('change'));if(!owner.textContent.includes('PHP 12.50')||!owner.textContent.includes('Dec 12, 2026')||!owner.textContent.includes('Manila')||!owner.textContent.includes('Draft supplier receipts'))throw Error('Owner preview records missing');customer.open=true;syncCustomerPreview(app,opts);if(!customer.textContent.includes('Total due: PHP 25.00'))throw Error('Customer total incorrect');allowed=false;syncCustomerPreview(app,opts);owner.dispatchEvent(new Event('toggle'));if(customer.querySelector('[role=status]').textContent||owner.querySelector('[role=status]').textContent||select.options.length!==1)throw Error('Preview access revocation failed');});console.log('AURA read-only owner timeline Manila dates, handover and customer preview interaction passed');
-await page.evaluate(async()=>{const {mountOwnerPreview}=await import('/aura-evolution-previews.mjs?v=104800');const app=document.querySelector('#app');app.innerHTML='<section data-smart-group="insights"><div class="smart-grid"></div></section>';const map=new Map(),storage={setItem:(k,v)=>map.set(k,v),getItem:k=>map.get(k),removeItem:k=>map.delete(k)},state={products:[{id:'a',name:'A'}],stock:[],purchases:[],discoveries:[]};let allowed=true,coverage='loading';mountOwnerPreview(app,{getState:()=>state,getHandoverCoverage:()=>coverage,allowed:()=>allowed,account:'fixture-owner',storage});const d=app.querySelector('.aura-owner-preview details');d.open=true;d.dispatchEvent(new Event('toggle'));const save=d.querySelector('.aura-handover-actions button');if(!save.disabled||!d.textContent.includes('Loading handover records'))throw Error('Handover loading displayed reliable zero');save.click();if(map.size)throw Error('Unconfirmed handover saved');coverage='limited';d.dispatchEvent(new Event('handovercoverage'));if(!save.disabled||!d.textContent.includes('reached its load limit'))throw Error('Limited handover not blocked');coverage='ready';d.dispatchEvent(new Event('handovercoverage'));if(save.disabled)throw Error('Verified loaded rows should allow saving');save.click();if(!d.textContent.includes('Saved on this device'))throw Error('handover was not saved');allowed=false;d.dispatchEvent(new Event('toggle'));if(d.textContent.includes('Saved on this device'))throw Error('handover disclosure not cleared');});console.log('AURA device-scoped handover loading, cap, measured save and access cleanup passed');
+await page.evaluate(async()=>{const {mountOwnerPreview}=await import('/aura-evolution-previews.mjs?v=104900');const app=document.querySelector('#app');app.innerHTML='<section data-smart-group="insights"><div class="smart-grid"></div></section>';const map=new Map(),storage={setItem:(k,v)=>map.set(k,v),getItem:k=>map.get(k),removeItem:k=>map.delete(k)},state={products:[{id:'a',name:'A'}],stock:[],purchases:[],discoveries:[]};let allowed=true,coverage='loading';mountOwnerPreview(app,{getState:()=>state,getHandoverCoverage:()=>coverage,allowed:()=>allowed,account:'fixture-owner',storage});const d=app.querySelector('.aura-owner-preview details');d.open=true;d.dispatchEvent(new Event('toggle'));const save=d.querySelector('.aura-handover-actions button');if(!save.disabled||!d.textContent.includes('Loading handover records'))throw Error('Handover loading displayed reliable zero');save.click();if(map.size)throw Error('Unconfirmed handover saved');coverage='limited';d.dispatchEvent(new Event('handovercoverage'));if(!save.disabled||!d.textContent.includes('reached its load limit'))throw Error('Limited handover not blocked');coverage='ready';d.dispatchEvent(new Event('handovercoverage'));if(save.disabled)throw Error('Verified loaded rows should allow saving');save.click();if(!d.textContent.includes('Saved on this device'))throw Error('handover was not saved');allowed=false;d.dispatchEvent(new Event('toggle'));if(d.textContent.includes('Saved on this device'))throw Error('handover disclosure not cleared');});console.log('AURA device-scoped handover loading, cap, measured save and access cleanup passed');
 const displayPage=await page.context().newPage();const nonce='0123456789abcdef0123456789abcdef';await displayPage.goto(new URL('/customer-display.html#'+nonce,page.url()).href);await page.evaluate(n=>{window.auraDisplayFixtureChannel=new BroadcastChannel('jhb-customer:'+n);window.auraDisplayFixtureChannel.postMessage({kind:'cart',data:{lines:[{name:'Fixture coffee',size:'25g',quantity:2,amount:2500}],total:2500,count:2}})},nonce);await displayPage.waitForFunction(()=>document.querySelector('#items').textContent.includes('Fixture coffee'));await page.evaluate(()=>{window.auraDisplayFixtureChannel.postMessage({kind:'closed'});window.auraDisplayFixtureChannel.close()});await displayPage.waitForFunction(()=>document.querySelector('#state').textContent.includes('connection closed')&&!document.querySelector('#items').textContent);await displayPage.close();console.log('AURA separate customer screen, cart display and revocation passed');
 await page.evaluate(async()=>{
- const {syncCustomerPreview}=await import('/aura-evolution-previews.mjs?v=104800');
+ const {syncCustomerPreview}=await import('/aura-evolution-previews.mjs?v=104900');
  const app=document.querySelector('#app');app.innerHTML='<div class="cashier-payment902"></div>';
  window.customerFixture={allowed:true,qty:2};syncCustomerPreview(app,{allowed:()=>window.customerFixture.allowed,getCart:()=>[{id:'coffee',qty:window.customerFixture.qty}],getProducts:()=>[{id:'coffee',name:'Fixture coffee',selling_price:'12.50'}],money:String});
  app.querySelector('.aura-customer-preview').open=true;
@@ -380,14 +385,14 @@ screenPromise=page.context().waitForEvent('page');
 await page.getByRole('button',{name:'Open customer screen',exact:true}).click();
 screen=await screenPromise;
 await screen.waitForFunction(()=>document.querySelector('#items')?.textContent.includes('3 × Fixture coffee'));
-await page.evaluate(async()=>{window.customerFixture.allowed=false;(await import('/aura-evolution-previews.mjs?v=104800')).reconcileCustomerDisplay()});
+await page.evaluate(async()=>{window.customerFixture.allowed=false;(await import('/aura-evolution-previews.mjs?v=104900')).reconcileCustomerDisplay()});
 await screen.waitForFunction(()=>document.querySelector('#state').textContent.includes('connection closed')&&!document.querySelector('#items').textContent);
 await screen.close();
 console.log('AURA 1040 customer screen reports actual connection, keeps cart current, stops and clears, and closes on account revocation');
 
 await page.evaluate(async()=>{const {mountReadinessPreview}=await import('/aura-evolution-previews.mjs');const app=document.querySelector('#app');app.innerHTML='<details class="j553-ai-diagnostics" open><summary>AI</summary></details>';let allowed=true;mountReadinessPreview(app,{allowed:()=>allowed,getSnapshot:()=>({build:'fixture',ai:{success:2,fallback:1,cached:0},photos:{active:3,protected:1,missing:1,needsReview:0,checked:0,unverified:1}}),checkLocal:async()=>({shell:'cached',quota:'available'}),checkHost:async()=>'reachable',checkProvider:async()=>({result:{providers:[{provider:'fixture',status:'configured'}]}})});const d=app.querySelector('.aura-readiness-preview');d.open=true;d.querySelector('button').click();await new Promise(resolve=>setTimeout(resolve,30));if(!d.textContent.includes('1 protected')||!d.textContent.includes('Not certified'))throw Error('Missing diagnostic evidence');allowed=false;d.open=false;d.dispatchEvent(new Event('toggle'));if(d.querySelector('[role=status]').textContent)throw Error('Diagnostics did not clear');});console.log('AURA local/catalog/provider diagnostic preview and cleanup passed');
 await page.evaluate(async()=>{
- const {mountReadinessPreview}=await import('/aura-evolution-previews.mjs?v=104800');
+ const {mountReadinessPreview}=await import('/aura-evolution-previews.mjs?v=104900');
  const app=document.querySelector('#app');app.innerHTML='<details class="j553-ai-diagnostics" open><summary>AI</summary></details>';
  const root=app.firstElementChild;
  let release;const provider=new Promise(resolve=>{release=resolve});
@@ -432,7 +437,7 @@ for(const [theme,width,height] of [['light',390,844],['dark',768,1024],['dark',9
  await page.setViewportSize({width,height});await page.evaluate(t=>document.documentElement.dataset.j450Theme=t,theme);
  await page.evaluate(cartFixture,{src:checkoutSource,browse:browseSource,lines:4});
  await page.evaluate(async(source)=>{
-  const {focusWithinDialog}=await import('/ui-motion-v310.mjs?v=104800');const $=s=>document.querySelector(s),noop=()=>{};
+  const {focusWithinDialog}=await import('/ui-motion-v310.mjs?v=104900');const $=s=>document.querySelector(s),noop=()=>{};
   new Function('$','focusWithinDialog','bindQueue871','syncRush872','syncCashier877','let cartSheet860=false;'+source+';bindCart860()')($,focusWithinDialog,noop,noop,noop);
  },extract('syncCartSheetA11y860').split('\nfor(const breakpoint of ')[0]+'\n'+extract('bindCart860'));
  const panel=page.locator('#cartPanel860');
@@ -450,7 +455,7 @@ const noticePage=await page.context().newPage();
 await noticePage.goto(new URL('/__living900',page.url()).href);
 await noticePage.clock.install();
 await noticePage.evaluate(async()=>{
- const {showStoreNotice,clearStoreNotice}=await import('/ui-motion-v310.mjs?v=104800');
+ const {showStoreNotice,clearStoreNotice}=await import('/ui-motion-v310.mjs?v=104900');
  const visual=document.createElement('div'),live=document.createElement('p');
  visual.setAttribute('aria-hidden','true');live.setAttribute('role','status');live.setAttribute('aria-atomic','true');
  document.body.append(visual,live);

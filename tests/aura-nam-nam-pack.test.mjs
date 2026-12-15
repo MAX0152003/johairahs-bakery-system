@@ -18,11 +18,11 @@ test('exact confirmed outer code requires the matching unit and size, not just b
 test('actual Checkout scanner rejects the conflicting piece, but accepts an exact approved pack',()=>{
  const app=readFileSync(new URL('../app.js',import.meta.url),'utf8');
  const slice=app.slice(app.indexOf('function lookupCode('),app.indexOf('async function recognizeLabel('));
- const dependencies=['state','exactStoreMatches','cartAdd','linkApprovedBarcode','enrichApprovedProduct','validGtin','knownPackBarcode','barcodePackConflict','clearTimeout','render','warn','savedBarcodeScans','referenceSearchPage'];
+ const dependencies=['state','exactStoreMatches','cartAdd','linkApprovedBarcode','enrichApprovedProduct','validGtin','knownPackBarcode','barcodePackConflict','clearTimeout','render','warn','savedBarcodeScans','referenceSearchPage','cokeZeroScanHold1049'];
  for(const p of [piece,pack]){
   const state={page:'checkout'},cart=[],warnings=[];
   const make=new Function(...dependencies,'let onlineTimer,onlineController,externalStatus,scanSavedMessage;'+slice+';return lookupCode');
-  const fn=make(state,v=>exactLookupCandidates(v,[p]),id=>cart.push(id),()=>{throw Error('Checkout must not link')},()=>{throw Error('Checkout must not enrich')},()=>true,knownPackBarcode,barcodePackConflict,()=>{},()=>{},msg=>warnings.push(msg),{remember(){throw Error('Known pack is not an unknown scan')}},()=>false);
+  const fn=make(state,v=>exactLookupCandidates(v,[p]),id=>cart.push(id),()=>{throw Error('Checkout must not link')},()=>{throw Error('Checkout must not enrich')},()=>true,knownPackBarcode,barcodePackConflict,()=>{},()=>{},msg=>warnings.push(msg),{remember(){throw Error('Known pack is not an unknown scan')}},()=>false,()=>false);
   fn(code);
   assert.deepEqual(cart,p===piece?[]:['b']);
   if(p===piece)assert.match(warnings[0],/12 × 8g multipack/);

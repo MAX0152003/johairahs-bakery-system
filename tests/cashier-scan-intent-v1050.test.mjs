@@ -28,8 +28,8 @@ test('known Checkout scans add only to the cart; Look up retains its catalog enr
  const catalog={id:'fixture-product',name:'Fixture item',barcode:'9521234567899'};
  const calls=[];
  const noop=()=>{};
- const fn=new Function('state','exactStoreMatches','cartAdd','linkApprovedBarcode','enrichApprovedProduct','validGtin','knownPackBarcode','clearTimeout','onlineTimer','onlineController','savedBarcodeScans','render','referenceSearchPage','warn',extract('lookupCode')+';let externalStatus,scanSavedMessage;return lookupCode');
- const lookup=fn(state,()=>[catalog],id=>calls.push(['cart',id]),async(p,code)=>{calls.push(['link',p.id,code]);return false},p=>calls.push(['enrich',p.id]),()=>true,()=>null,noop,0,null,{remember:()=>{throw Error('Known item must not be saved as an unmatched scan')}},noop,()=>false,noop);
+ const fn=new Function('state','exactStoreMatches','cartAdd','linkApprovedBarcode','enrichApprovedProduct','validGtin','knownPackBarcode','clearTimeout','onlineTimer','onlineController','savedBarcodeScans','render','referenceSearchPage','warn','cokeZeroScanHold1049',extract('lookupCode')+';let externalStatus,scanSavedMessage;return lookupCode');
+ const lookup=fn(state,()=>[catalog],id=>calls.push(['cart',id]),async(p,code)=>{calls.push(['link',p.id,code]);return false},p=>calls.push(['enrich',p.id]),()=>true,()=>null,noop,0,null,{remember:()=>{throw Error('Known item must not be saved as an unmatched scan')}},noop,()=>false,noop,()=>false);
  lookup(catalog.barcode);
  assert.deepEqual(calls,[['cart',catalog.id]]);
  state.page='lookup';
