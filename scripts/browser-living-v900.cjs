@@ -270,8 +270,11 @@ for(const theme of ['light','dark'])for(const [width,height] of [[320,640],[390,
   const fits=[panel,root.querySelector('#nativeCartLines623'),root.querySelector('#checkoutForm')].every(el=>el.scrollWidth<=el.clientWidth+2);
   const overflow=doc.documentElement.scrollWidth-innerWidth;
   const cartSummary=panel.querySelector('[data-cart-title877]').textContent;
+  const total=panel.querySelector('#nativeCartTotal623'),scanner=root.querySelector('#cameraScan');
+  const legibleTotal=getComputedStyle(total.parentElement).backgroundColor==='rgb(33, 77, 60)'&&getComputedStyle(total).webkitTextFillColor==='rgb(255, 253, 245)';
+  const scanLabel=scanner.querySelector('span'),unbrokenScan=getComputedStyle(scanLabel).whiteSpace==='nowrap'&&scanLabel.scrollWidth<=scanLabel.clientWidth+1&&scanner.getBoundingClientRect().width>=84;
   delete d.dataset.jhbText;
-  return {addLabel,addPrice,addTarget,large,targets,labels,fits,overflow,cartSummary};
+  return {addLabel,addPrice,addTarget,large,targets,labels,fits,overflow,cartSummary,legibleTotal,unbrokenScan};
  },{theme,registerCards1022,registerLines1022});
  assert.equal(pos.addLabel,'Add');
  assert.equal(pos.addPrice,'₱123.45');
@@ -279,6 +282,7 @@ for(const theme of ['light','dark'])for(const [width,height] of [[320,640],[390,
  assert.ok(pos.large>=16.8&&pos.fits&&pos.overflow<=2,JSON.stringify(pos));
  assert.deepEqual(pos.labels,['Decrease Whole Wheat Sandwich Bread quantity','Increase Whole Wheat Sandwich Bread quantity','Payment method','Cash received (₱)']);
  assert.match(pos.cartSummary,/^Cart /);
+ assert.ok(pos.legibleTotal&&pos.unbrokenScan,JSON.stringify(pos));
 }
 console.log('V1022 POS readability: eight large-text viewport/theme cases passed');
 

@@ -796,3 +796,24 @@ bakery-rail1015[data-app-rail1015][data-rail-ready=true] {display:block;margin-b
   min-height:44px!important;
   font-size:1rem!important;
 }
+
+/* Keep the Scan label together and pair a solid total surface with readable ink. */
+:root[data-j450-theme][data-j450-theme] body #app .showroom911.studio910.atelier902 .store-cashier860 .cashier-search902 {
+  grid-template-columns:minmax(0,1fr) auto!important;
+}
+:root[data-j450-theme][data-j450-theme] body #app .showroom911.studio910.atelier902 .store-cashier860 #cameraScan {
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  gap:6px!important;min-width:84px!important;width:auto!important;padding-inline:10px!important;
+}
+:root[data-j450-theme][data-j450-theme] body #app .showroom911.studio910.atelier902 .store-cashier860 #cameraScan>span {
+  white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important;
+}
+:root[data-j450-theme][data-j450-theme] body #app .showroom911.studio910.atelier902 .store-cashier860 #cameraScan>svg {
+  width:17px!important;height:17px!important;flex:0 0 17px!important;
+}
+:root[data-j450-theme][data-j450-theme] body #app .showroom911.studio910.atelier902 .store-cashier860 .cart-panel860 .j410-cart-total {
+  background:#214d3c!important;color:#fffdf5!important;
+}
+:root[data-j450-theme][data-j450-theme] body #app .showroom911.studio910.atelier902 .store-cashier860 .cart-panel860 .j410-cart-total>span {
+  color:#fffdf5!important;-webkit-text-fill-color:currentColor!important;
+}
