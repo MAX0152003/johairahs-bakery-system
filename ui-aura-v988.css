@@ -708,3 +708,19 @@ bakery-rail1015[data-app-rail1015][data-rail-ready=true] {display:block;margin-b
 :root[data-j450-theme=dark] #gcResultDialog.j331-result #gcDialogContent>.gc-popup-note{color:#ccd8cf!important}
 /* The receipt evidence sheet is dark in either theme. */
 #gcResultDialog.j331-result .j331-receipt-sheet .aura-evidence-row small{color:#ccd8cf!important}
+
+/* V1020 light-mode refinement: restore ink on pale panels without
+   recoloring dark surfaces or using color alone to convey a status. */
+:root[data-j450-theme=light][data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988 .signature-command951 .j458-overview .ops-kpi > :is(.flow-metric-label710,strong) {
+  color:var(--rb-ink,#142e2a)!important;
+  -webkit-text-fill-color:currentColor!important;
+}
+:root[data-j450-theme=light][data-j450-theme] body #app .aura988 .signature-people951 :is(.op382-team-roster,.op382-team-invite,.op382-team-security) > .section-subtitle {
+  color:var(--rb-muted,#425f58)!important;
+  -webkit-text-fill-color:currentColor!important;
+}
+:root[data-j450-theme=light] #app .signature-journal951 .sale-card > .tag.warn {
+  color:#78450f!important;
+  background-color:#fff0d5!important;
+  -webkit-text-fill-color:currentColor!important;
+}

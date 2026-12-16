@@ -1,5 +1,48 @@
 // Real Chromium fixture test. No live database, accounts or payments.
 const {createServer}=require('node:http'),{readFileSync,statSync,existsSync,mkdtempSync,rmSync}=require('node:fs'),{resolve,extname,join}=require('node:path'),{tmpdir}=require('node:os'),{spawnSync}=require('node:child_process'),{createRequire}=require('node:module'),assert=require('node:assert/strict');
+
+// Sample computed foreground and the nearest solid backing after adding the
+// same presentation classes the production shell gives these renderers.
+async function expectLightContrast(page,selector,minimumCount){
+ const ratios=await page.evaluate(selector=>{
+  const shell=document.querySelector('#app > .showroom911'),main=shell?.firstElementChild;
+  if(!shell||!main)throw Error('Missing workspace shell');
+  const before=[shell.className,main.className,main.id,shell.hasAttribute('data-rails-workspace1015')];
+  shell.classList.add('j410-retail','j361-shell','flow-ui700','flow-repair710','interiors1014');
+  shell.setAttribute('data-rails-workspace1015','');
+  main.id='mainContent';
+  main.classList.add('signature-work951');
+  const color=value=>{
+   const match=/^rgba?\(([^)]+)\)$/.exec(value);
+   if(!match)throw Error('Expected RGB color: '+value);
+   return match[1].split(',').map(Number);
+  };
+  const light=rgb=>rgb.slice(0,3).map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4)
+   .reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);
+  try{return [...shell.querySelectorAll(selector)].filter(el=>el.getClientRects().length).map(el=>{
+   let bg;
+   for(let layer=el;layer;layer=layer.parentElement){
+    const style=getComputedStyle(layer);
+    if(style.backgroundImage!=='none')throw Error('Unexpected image behind '+el.textContent.trim());
+    const candidate=color(style.backgroundColor);
+    if(candidate.length===3||candidate[3]===1){bg=candidate;break;}
+    if(candidate[3]!==0)throw Error('Unexpected translucent backing behind '+el.textContent.trim());
+   }
+   if(!bg)throw Error('No solid background');
+   const fg=color(getComputedStyle(el).webkitTextFillColor);
+   if(fg.length===4&&fg[3]!==1)throw Error('Unexpected translucent text');
+   const levels=[light(fg),light(bg)].sort((a,b)=>b-a);
+   return {label:el.textContent.trim(),ratio:(levels[0]+.05)/(levels[1]+.05)};
+  });}finally{
+   shell.className=before[0];main.className=before[1];main.id=before[2];
+   if(!before[3])shell.removeAttribute('data-rails-workspace1015');
+  }
+ },selector);
+ assert.ok(ratios.length>=minimumCount,'Contrast fixtures missing: '+selector);
+ for(const {label,ratio} of ratios)assert.ok(ratio>=4.5,label+' contrast '+ratio.toFixed(2)+' below 4.5:1');
+ if(page.viewportSize()?.width===390)console.log('V1021 light contrast',ratios.map(({label,ratio})=>label+': '+ratio.toFixed(2)).join(', '));
+}
+
 const root=resolve(__dirname,'..'),pub=resolve(root,'public'),source=readFileSync(resolve(root,'app.js'),'utf8'),index=readFileSync(resolve(pub,'index.html'),'utf8');
 const css=index.replace(/<template id="retail-style-source-manifest">[\s\S]*?<\/template>/,'').match(/<link rel="stylesheet"[^>]*>/g).join('');
 const extract=name=>{const i=source.indexOf('function '+name+'('),n=source.slice(i+1).search(/\n(?:async )?function\s/);if(i<0||n<0)throw Error('Missing renderer '+name);return source.slice(i,i+n+1).trim()};
@@ -182,12 +225,15 @@ for(const theme of ['light','dark'])for(const [width,height] of [[320,568],[390,
  window.auraFinalFixture1000={shell,fixture,render};
  document.querySelector('#app').innerHTML=shell(render('adminDashboard'));
  },{theme,renderers:auraFinalRenderers});
+ if(theme==='light')await expectLightContrast(page,'.signature-command951 .j458-overview .ops-kpi > :is(.flow-metric-label710,strong)',8);
  assert.equal(await page.locator('#luxeMap980').count(),1);assert.equal(await page.locator('#nativeTiming630').count(),1);
  assert.ok(await page.locator('.signature-command951').evaluate(e=>getComputedStyle(e).gridTemplateAreas.includes('priorities')));assert.ok(await page.locator('.j458-worklist').evaluate(e=>!!(e.compareDocumentPosition(document.querySelector('.j458-overview'))&Node.DOCUMENT_POSITION_FOLLOWING)));assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'Admin overflow');
  await page.evaluate(()=>{const {shell,render}=window.auraFinalFixture1000;document.querySelector('#app').innerHTML=shell(render('ownerDashboard'))});assert.match(await page.locator('.owner-financial-cards').textContent(),/Cost evidence incomplete/);assert.ok(!(await page.locator('.owner-financial-cards').textContent()).includes('999'));
  await page.evaluate(async()=>{const {shell,render}=window.auraFinalFixture1000;const rows=[{id:'b',transaction_no:'Refunded',payment_method:'cash',total:20,created_at:'2026-12-11T09:00:00Z'},{id:'a',transaction_no:'Latest',payment_method:'gcash',total:100,created_at:'2026-12-11T17:00:00Z'}];document.querySelector('#app').innerHTML=shell('<div class="signature-journal951"><input id="j363SaleSearch"><select id="j363SaleFilter"><option value="all">All</option><option value="refunded">Refunded</option></select><span id="j363SaleCount"></span>'+render('salesTable',[rows])+'</div>');const {bindManagementFilters}=await import('/product-studio-v363.mjs?v=100600');bindManagementFilters(document)});
+ if(theme==='light')await expectLightContrast(page,'.signature-journal951 .sale-card > .tag.warn',1);
  assert.equal(await page.locator('[data-aura-day998]').count(),2);assert.match(await page.locator('[data-aura-day998]').first().textContent(),/Dec 12/);assert.equal(await page.locator('[data-saledetail]').first().getAttribute('data-saledetail'),'a');assert.equal(await page.locator('[data-refund=b]').count(),0);await page.locator('#j363SaleFilter').selectOption('refunded');assert.equal(await page.locator('[data-aura-day998]:visible').count(),1);assert.equal(await page.locator('#j363SaleCount').textContent(),'1 of 2');
- await page.evaluate(()=>{const {shell,render}=window.auraFinalFixture1000;document.querySelector('#app').innerHTML=shell(render('teamPage'))});assert.equal(await page.locator('[data-staffactive=u]').getAttribute('data-activeto'),'false');assert.equal(await page.locator('#refundCodeForm input[name=code]').getAttribute('type'),'password');assert.equal(await page.locator('#generateStaffCode').isVisible(),true);
+ await page.evaluate(()=>{const {shell,render}=window.auraFinalFixture1000;document.querySelector('#app').innerHTML=shell(render('teamPage'))});if(theme==='light')await expectLightContrast(page,'.signature-people951 :is(.op382-team-roster,.op382-team-invite,.op382-team-security) > .section-subtitle',3);
+ assert.equal(await page.locator('[data-staffactive=u]').getAttribute('data-activeto'),'false');assert.equal(await page.locator('#refundCodeForm input[name=code]').getAttribute('type'),'password');assert.equal(await page.locator('#generateStaffCode').isVisible(),true);
  await page.evaluate(()=>{const {shell,render}=window.auraFinalFixture1000;document.querySelector('#app').innerHTML=shell(render('receiptsPage'))});assert.equal(await page.locator('.aura-receipt-evidence995 [data-openreceipt=r]').count(),1);assert.equal(await page.locator('.aura-receipt-items995 #postPurchase').count(),1);assert.equal(await page.locator('#postPurchase').isEnabled(),true);assert.ok(await page.locator('.aura-receipt-review995').evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length)===(width>=1050?2:1));assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'Receipt overflow');
  await page.evaluate(()=>{const {shell,render,fixture}=window.auraFinalFixture1000;document.querySelector('#app').innerHTML=shell('<div class="signature-price951">'+render('pricingMobileCard',[fixture.products[0]])+'</div>')});assert.match(await page.locator('.pricing-mobile-card').textContent(),/Estimated margin: —/);assert.equal(await page.locator('[data-editprice=p]').count(),1);
  await page.evaluate(()=>{const {shell,render}=window.auraFinalFixture1000;document.querySelector('#app').innerHTML=shell(render('suppliersPage'))});assert.equal(await page.locator('[data-luxe-supplier980=s]').count(),1);assert.equal(await page.locator('#addSupplier').count(),1);
