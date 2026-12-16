@@ -227,6 +227,9 @@ for(const theme of ['light','dark'])for(const [width,height] of [[320,568],[390,
  },{theme,renderers:auraFinalRenderers});
  if(theme==='light')await expectLightContrast(page,'.signature-command951 .j458-overview .ops-kpi > :is(.flow-metric-label710,strong)',8);
  assert.equal(await page.locator('#luxeMap980').count(),1);assert.equal(await page.locator('#nativeTiming630').count(),1);
+ assert.equal(await page.locator('.j458-status button').count(),0);
+ assert.equal(await page.locator('#j450LocalHealth').count(),1);
+ assert.equal(await page.locator('.j311-launch-grid [data-page=checkout]').count(),1);
  assert.ok(await page.locator('.signature-command951').evaluate(e=>getComputedStyle(e).gridTemplateAreas.includes('priorities')));assert.ok(await page.locator('.j458-worklist').evaluate(e=>!!(e.compareDocumentPosition(document.querySelector('.j458-overview'))&Node.DOCUMENT_POSITION_FOLLOWING)));assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'Admin overflow');
  await page.evaluate(()=>{const {shell,render}=window.auraFinalFixture1000;document.querySelector('#app').innerHTML=shell(render('ownerDashboard'))});assert.match(await page.locator('.owner-financial-cards').textContent(),/Cost evidence incomplete/);assert.ok(!(await page.locator('.owner-financial-cards').textContent()).includes('999'));
  await page.evaluate(async()=>{const {shell,render}=window.auraFinalFixture1000;const rows=[{id:'b',transaction_no:'Refunded',payment_method:'cash',total:20,created_at:'2026-12-11T09:00:00Z'},{id:'a',transaction_no:'Latest',payment_method:'gcash',total:100,created_at:'2026-12-11T17:00:00Z'}];document.querySelector('#app').innerHTML=shell('<div class="signature-journal951"><input id="j363SaleSearch"><select id="j363SaleFilter"><option value="all">All</option><option value="refunded">Refunded</option></select><span id="j363SaleCount"></span>'+render('salesTable',[rows])+'</div>');const {bindManagementFilters}=await import('/product-studio-v363.mjs?v=100600');bindManagementFilters(document)});
@@ -239,10 +242,97 @@ for(const theme of ['light','dark'])for(const [width,height] of [[320,568],[390,
  await page.evaluate(()=>{const {shell,render}=window.auraFinalFixture1000;document.querySelector('#app').innerHTML=shell(render('suppliersPage'))});assert.equal(await page.locator('[data-luxe-supplier980=s]').count(),1);assert.equal(await page.locator('#addSupplier').count(),1);
  console.log('V994–V999 actual receipt, supplier, price, admin, owner, journal and staff renderers '+theme+' '+width+' passed');
 }
+// Actual product and cart-line renderers, including large-text mode.
+const registerCards1022=extract('resultCards'),registerLines1022=extract('cartLines623');
+for(const theme of ['light','dark'])for(const [width,height] of [[320,640],[390,844],[768,1024],[1280,800]]){
+ await page.setViewportSize({width,height});
+ await page.evaluate(cartFixture,{src:checkoutSource,browse:browseSource,lines:2});
+ const pos=await page.evaluate(({theme,registerCards1022,registerLines1022})=>{
+  const doc=document,d=doc.documentElement,root=doc.querySelector('.store-cashier860');
+  d.dataset.j450Theme=theme;d.dataset.jhbText='large';
+  const money=n=>'₱'+Number(n).toFixed(2),photo=()=>'',html=String;
+  const item={id:'senior-fixture',name:'Whole Wheat Sandwich Bread',selling_price:123.45,pack_size:'12 slices'};
+  const cards=new Function('html','peso','photo','catalogDisplayName',registerCards1022+';return resultCards')(html,money,photo,String);
+  const lines=new Function('state','productBy','photo','html','peso','empty',registerLines1022+';return cartLines623')({cart:[{id:item.id,qty:2}]},()=>item,photo,html,money,()=>'<p>Empty</p>');
+  root.querySelector('#lookupMatches').innerHTML=cards([item],'checkout');
+  root.querySelector('#nativeCartLines623').innerHTML=lines();
+  const add=root.querySelector('[data-addcart]');
+  add.focus();
+  const addLabel=add.querySelector('.result-chevron').textContent;
+  const addPrice=add.querySelector('.result-price').textContent;
+  const addTarget=Math.round(add.getBoundingClientRect().height);
+  const large=parseFloat(getComputedStyle(add.querySelector('.result-copy>strong')).fontSize);
+  root.dataset.cartOpen860='true';
+  const panel=root.querySelector('#cartPanel860');
+  const controls=[...panel.querySelectorAll('[data-cartminus],[data-cartplus],#paymentMethod,#checkoutReceived1022,#checkoutForm>.btn')];
+  const targets=controls.map(el=>el.getBoundingClientRect().height);
+  const labels=controls.slice(0,4).map(el=>el.getAttribute('aria-label')||el.labels?.[0]?.textContent);
+  const fits=[panel,root.querySelector('#nativeCartLines623'),root.querySelector('#checkoutForm')].every(el=>el.scrollWidth<=el.clientWidth+2);
+  const overflow=doc.documentElement.scrollWidth-innerWidth;
+  const cartSummary=panel.querySelector('[data-cart-title877]').textContent;
+  delete d.dataset.jhbText;
+  return {addLabel,addPrice,addTarget,large,targets,labels,fits,overflow,cartSummary};
+ },{theme,registerCards1022,registerLines1022});
+ assert.equal(pos.addLabel,'Add');
+ assert.equal(pos.addPrice,'₱123.45');
+ assert.ok(pos.addTarget>=44&&pos.targets.every(h=>h>=44),JSON.stringify(pos));
+ assert.ok(pos.large>=16.8&&pos.fits&&pos.overflow<=2,JSON.stringify(pos));
+ assert.deepEqual(pos.labels,['Decrease Whole Wheat Sandwich Bread quantity','Increase Whole Wheat Sandwich Bread quantity','Payment method','Cash received (₱)']);
+ assert.match(pos.cartSummary,/^Cart /);
+}
+console.log('V1022 POS readability: eight large-text viewport/theme cases passed');
+
+// V1022: real workspace, disclosure and mobile drawer motion remain optional.
+for(const [width,height] of [[390,844],[956,440],[1280,800]]){
+ await page.setViewportSize({width,height});
+ for(const preference of ['normal','system-reduced','off','adaptive']){
+  await page.emulateMedia({reducedMotion:preference==='system-reduced'?'reduce':'no-preference'});
+  const result=await page.evaluate(async preference=>{
+   const {enterWorkspace780}=await import('/interactive-v780.mjs?v=102200');
+   const {motionAllowed,installGenerationMotion}=await import('/ui-motion-v310.mjs?v=102200');
+   const doc=document,html=doc.documentElement,app=doc.querySelector('#app');
+   html.dataset.j450Theme='light';delete html.dataset.j450Effects;delete html.dataset.livingEffects891;
+   if(preference==='off'){localStorage.setItem('j27-motion','off');html.dataset.j27Motion='off';}
+   else{localStorage.removeItem('j27-motion');delete html.dataset.j27Motion;}
+   if(preference==='adaptive')html.dataset.livingEffects891='reduced';
+   app.innerHTML='<div class="aura988 atelier902"><main id="mainContent"><div class="sectiontop"><h2>Find products</h2></div><input aria-label="Barcode"><div class="store-cashier860" data-cart-open860="false"><div class="cart-panel860"><button>Close</button></div><div class="cart-scrim860"></div></div></main></div>';
+   const main=doc.querySelector('#mainContent'),input=main.querySelector('input'),cart=main.querySelector('.cart-panel860');
+   input.focus();
+   const speed=enterWorkspace780(app,motionAllowed,'checkout')?.effect?.getTiming().duration??0;
+   const heading=main.querySelector('h2');
+   const contentMoving=main.getAnimations().length+input.getAnimations().length;
+   installGenerationMotion(doc);
+   const dialog=doc.createElement('dialog');
+   dialog.innerHTML='<button>Close</button>';doc.body.append(dialog);dialog.showModal();
+   await Promise.resolve();
+   const sheet=dialog.getAnimations().some(a=>a.effect?.getTiming().duration===155);
+   dialog.close();dialog.remove();
+   const scanner=doc.createElement('dialog');scanner.className='j410-scanner';doc.body.append(scanner);scanner.showModal();
+   await Promise.resolve();
+   const scannerMotion=scanner.getAnimations().length;scanner.close();scanner.remove();
+   cart.closest('.store-cashier860').dataset.cartOpen860='true';
+   const cartMotion=cart.getAnimations().some(a=>a.animationName==='jhb-cart-sheet1022');
+   const opened=getComputedStyle(cart).display!=='none';
+   cart.closest('.store-cashier860').dataset.cartOpen860='false';
+   const closes=getComputedStyle(cart).display==='none';
+   heading.getAnimations().forEach(a=>a.cancel());localStorage.removeItem('j27-motion');
+   delete html.dataset.j27Motion;delete html.dataset.livingEffects891;
+   return {speed,contentMoving,sheet,scannerMotion,cartMotion,opened,closes};
+  },preference);
+  const normal=preference==='normal',mobile=width<=820||height<=619;
+  assert.deepEqual(result,{speed:normal?90:0,contentMoving:0,sheet:normal,scannerMotion:0,cartMotion:normal&&mobile,opened:true,closes:mobile},preference+' '+width+'x'+height);
+ }
+}
+await page.emulateMedia({reducedMotion:'reduce'});
+console.log('V1022 motion: 12 desktop, phone and landscape preference scenarios passed');
+
 assert.ok(source.includes('aura-auth999')&&source.includes('aura-smart-label997'));
+assert.ok(!source.includes('<h3>Smart receipt converter</h3>'));
+assert.ok(!source.includes("['Products without photos','Missing photos']"));
+assert.ok(source.includes('id="postPurchase"'));
 console.log('AURA cross-module actual renderer checks: 126 module/viewport/theme combinations; authenticated and physical-device acceptance remain separate');
 
 
 
 await page.route('**/*',async route=>{const u=new URL(route.request().url());if(u.origin===origin){if(u.pathname==='/config.js')return route.fulfill({contentType:'text/javascript',body:"window.JOHAIRAH_CONFIG={url:'https://qa.invalid',publishableKey:'qa-public-key'};"});return route.continue()}if(u.hostname==='esm.sh'&&['/@supabase/supabase-js@2.90.1','/@supabase/supabase-js@2.95.0'].includes(u.pathname))return route.fulfill({contentType:'text/javascript',body:"export function createClient(){const q={select(){return this},eq(){return this},single:async()=>({data:{owner_registration_open:false},error:null})};return {auth:{getSession:async()=>({data:{session:null}}),getUser:async()=>({data:{user:null},error:null}),onAuthStateChange(){},startAutoRefresh(){},stopAutoRefresh(){}},from(){return q},channel(){return {on(){return this},subscribe(){return this}}}}}"});return route.abort()});
-await page.setViewportSize({width:390,height:844});await page.goto(origin+'/index.html');await page.locator('#loginform').waitFor({state:'visible',timeout:20000});assert.equal(await page.locator('input[name="email"]').count(),1);assert.equal(await page.locator('input[name="password"]').getAttribute('type'),'password');assert.equal(await page.locator('[data-j450-theme-choice]').count(),3);await page.locator('[data-j450-theme-choice="dark"]').click();assert.equal(await page.evaluate(()=>document.documentElement.dataset.j450Theme),'dark');assert.equal(await page.locator('[data-j450-theme-choice="dark"]').getAttribute('aria-pressed'),'true');assert.equal(await page.locator('.auth-card').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(32, 44, 37)');await page.reload();await page.locator('#loginform').waitFor({state:'visible'});assert.equal(await page.evaluate(()=>document.documentElement.dataset.j450Theme),'dark');await page.locator('[data-j450-theme-choice="system"]').click();await page.emulateMedia({colorScheme:'light'});await page.waitForFunction(()=>document.documentElement.dataset.j450Theme==='light');await page.emulateMedia({colorScheme:'dark'});await page.waitForFunction(()=>document.documentElement.dataset.j450Theme==='dark');await page.locator('[data-j450-theme-choice="light"]').click();assert.equal(await page.evaluate(()=>document.documentElement.dataset.j450Theme),'light');assert.equal(await page.locator('.auth-card').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(253, 251, 245)');console.log('V913 login theme switching, persistence and automatic device appearance passed');assert.equal(await page.getByLabel('Email address',{exact:true}).count(),1);await page.locator('[data-authtab="staff"]').click();await page.locator('#signupStaffForm').waitFor({state:'visible'});await page.locator('[data-authtab="login"]').click();await page.locator('#loginform').waitFor({state:'visible'});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'login overflow');await page.waitForTimeout(250);assert.deepEqual(pageErrors,[],'unexpected browser exceptions');console.log('V900 real app entry, labeled login and Staff registration navigation passed with mocked unauthenticated backend; zero browser exceptions');await page.close();}finally{await browser?.close();server.close();if(dir)rmSync(dir,{recursive:true,force:true})}})().catch(e=>{console.error(e);process.exitCode=1});
+await page.setViewportSize({width:390,height:844});await page.goto(origin+'/index.html');await page.locator('#loginform').waitFor({state:'visible',timeout:20000});assert.equal(await page.locator('.story-points,.story-footer,.auth-privacy').count(),0);assert.equal(await page.locator('input[name="email"]').count(),1);assert.equal(await page.locator('input[name="password"]').getAttribute('type'),'password');assert.equal(await page.locator('[data-j450-theme-choice]').count(),3);await page.locator('[data-j450-theme-choice="dark"]').click();assert.equal(await page.evaluate(()=>document.documentElement.dataset.j450Theme),'dark');assert.equal(await page.locator('[data-j450-theme-choice="dark"]').getAttribute('aria-pressed'),'true');assert.equal(await page.locator('.auth-card').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(32, 44, 37)');await page.reload();await page.locator('#loginform').waitFor({state:'visible'});assert.equal(await page.evaluate(()=>document.documentElement.dataset.j450Theme),'dark');await page.locator('[data-j450-theme-choice="system"]').click();await page.emulateMedia({colorScheme:'light'});await page.waitForFunction(()=>document.documentElement.dataset.j450Theme==='light');await page.emulateMedia({colorScheme:'dark'});await page.waitForFunction(()=>document.documentElement.dataset.j450Theme==='dark');await page.locator('[data-j450-theme-choice="light"]').click();assert.equal(await page.evaluate(()=>document.documentElement.dataset.j450Theme),'light');assert.equal(await page.locator('.auth-card').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(253, 251, 245)');console.log('V913 login theme switching, persistence and automatic device appearance passed');assert.equal(await page.getByLabel('Email address',{exact:true}).count(),1);await page.locator('[data-authtab="staff"]').click();await page.locator('#signupStaffForm').waitFor({state:'visible'});await page.locator('[data-authtab="login"]').click();await page.locator('#loginform').waitFor({state:'visible'});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'login overflow');await page.waitForTimeout(250);assert.deepEqual(pageErrors,[],'unexpected browser exceptions');console.log('V900 real app entry, labeled login and Staff registration navigation passed with mocked unauthenticated backend; zero browser exceptions');await page.close();}finally{await browser?.close();server.close();if(dir)rmSync(dir,{recursive:true,force:true})}})().catch(e=>{console.error(e);process.exitCode=1});

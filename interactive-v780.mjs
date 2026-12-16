@@ -51,14 +51,20 @@ export function mountWorkspace780(shell,{page,canAnimate=()=>false}={}){
  observer?.observe(workspace,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});decorate();
  active=()=>{observer?.disconnect();if(frame)win.cancelAnimationFrame(frame);for(const el of marked){delete el.dataset.workspaceSection901;delete el.dataset.workspaceOrder901}marked.clear()};
 }
-// Motion only on deliberate page entry; never hide or transform the application shell.
-export function enterWorkspace780(root,canAnimate=()=>false){
- if(!root||!canAnimate()||root.ownerDocument.hidden)return;
- const nodes=[root.querySelector('.chapter-hero850 .chapter-art850'),root.querySelector('.flow-welcome700 h2,.immersive-stage750 h2,.op382-metrics .op382-metric strong,.j311-gc-capture h2,.j311-search-command .station-display870 strong,.profile-hero .j571-avatar-wrap')].filter(Boolean);
- nodes.forEach((node,i)=>{if(node.animate)node.animate([{opacity:.86,translate:'0 6px'},{opacity:1,translate:'0 -1px',offset:.7},{opacity:1,translate:'0 0'}],{duration:260+i*30,easing:'cubic-bezier(.22,.7,.28,1)',fill:'none'})});
+// Move one destination cue, not the form, fixed cart, or workspace.
+const fastWorkspaces780=new Set(['checkout','lookup','gcash','receipts','inventory']);
+const headings780='.flow-welcome-copy700>strong,.sectiontop h2,.j458-section-heading h2,.profile-hero .j571-profile-identity>strong,[data-rack864] h2';
+export function enterWorkspace780(root,canAnimate=()=>false,page){
+ if(!root||!canAnimate()||root.ownerDocument.hidden)return null;
+ const workspace=root.querySelector('#mainContent');
+ const target=workspace&&[...workspace.querySelectorAll(headings780)].find(el=>!el.closest('[hidden],[inert],dialog,.cart-panel860')&&el.getClientRects().length);
+ if(!target?.animate)return null;
+ const fast=fastWorkspaces780.has(page);
+ const animation=target.animate([{translate:fast?'0 0':'0 4px',opacity:fast ? .94 : .88},{translate:'0 0',opacity:1}],{duration:fast?90:155,easing:'cubic-bezier(.2,.75,.25,1)',fill:'none'});
+ return animation;
 }
 export function animateAuth780(root,canAnimate=()=>false){
  if(!root||!canAnimate()||root.ownerDocument.hidden)return;
  const logo=[...root.querySelectorAll('.auth-mobile-brand .brandmark,.story-brand .brandmark')].find(el=>el.getBoundingClientRect().width>0);
- if(logo?.animate)logo.animate([{transform:'scale(.88) rotate(-5deg)'},{transform:'none'}],{duration:360,easing:'cubic-bezier(.2,.8,.2,1)',fill:'none'});
+ if(logo?.animate)logo.animate([{scale:'.97',opacity:.9},{scale:'1',opacity:1}],{duration:170,easing:'cubic-bezier(.2,.75,.25,1)',fill:'none'});
 }

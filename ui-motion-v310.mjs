@@ -10,7 +10,7 @@ export function appearanceMarkup(){return '<section class="profile-security j27-
 export function bindAppearance(root=globalThis.document){if(!root)return;const motions=[...root.querySelectorAll('button[data-j27-motion]')];function update(){applyAppearance();motions.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.j27Motion===normalizeMotion(read('j27-motion','system')))))}motions.forEach(b=>b.onclick=()=>{write('j27-motion',normalizeMotion(b.dataset.j27Motion));update()});update()}
 export function motionAllowed(){return read('j27-motion','system')!=='off'&&globalThis.document?.documentElement?.dataset.j450Effects!=='reduced'&&globalThis.document?.documentElement?.dataset.livingEffects891!=='reduced'&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches}
 // Generation motion: bounded and cancellable; no business-state changes.
-export const motionTokens=Object.freeze({tap:90,selection:130,page:110,sheet:180,photo:200,ease:'cubic-bezier(.2,.8,.2,1)'});
+export const motionTokens=Object.freeze({tap:90,selection:130,page:110,sheet:155,photo:185,ease:'cubic-bezier(.2,.75,.25,1)'});
 // Adaptive motion: no delay or change to business state.
 export function auraMotionDuration(duration,node){const n=Number(duration);if(!Number.isFinite(n)||n<0)return 0;const route=node?.closest?.('[data-screen]')?.dataset?.screen;return ['checkout','lookup','gcash','receipts','inventory'].includes(route)?Math.min(n,100):Math.min(n,260)}
 const animations=new WeakMap();
@@ -113,5 +113,37 @@ let prefetchObserver=null;
 export function primeNearbyPhotos(doc=globalThis.document){prefetchObserver?.disconnect();if(!doc||!navigator.onLine||navigator.connection?.saveData||/2g/.test(navigator.connection?.effectiveType||'')||typeof IntersectionObserver!=='function')return;let budget=4;const imgs=[...doc.querySelectorAll('.j332-gallery img[loading="lazy"]')];prefetchObserver=new IntersectionObserver((entries,observer)=>{for(const e of entries){if(!e.isIntersecting)continue;observer.unobserve(e.target);if(budget<=0){observer.disconnect();break}if(!e.target.complete&&e.target.isConnected){e.target.loading='eager';budget--}}},{rootMargin:'180px 0px'});imgs.forEach(img=>prefetchObserver.observe(img))}
 
 let generationInstalled=false;
-export function installGenerationMotion(doc=globalThis.document){if(!doc?.body||generationInstalled)return;generationInstalled=true;doc.addEventListener('toggle',e=>{const d=e.target;if(!d?.matches?.('details.staff-estimate-expand,details.gc-receipt-extra,details.j330-public-group,details.j311-diagnostics')||!d.open)return;for(const n of [...d.children].filter(n=>n.tagName!=='SUMMARY'&&!n.hidden).slice(0,4))visualMotion(n,[{opacity:.5,transform:'translateY(-3px)'},{opacity:1,transform:'none'}],motionTokens.selection)},true);if(typeof MutationObserver==='function'){const seen=new WeakSet();const scan=node=>{if(node?.nodeType!==1)return;for(const d of [node,...node.querySelectorAll('dialog,.modalcover')]){if(!d.matches('dialog[open],.modalcover')||seen.has(d)||d.closest('.j410-scanner,.scan-cover'))continue;seen.add(d);if(d.matches('.j410-product-detail'))continue;visualMotion(d.matches('.modalcover')?d.firstElementChild:d,[{opacity:.65,transform:'translateY(8px)'},{opacity:1,transform:'none'}],motionTokens.sheet)}};new MutationObserver(records=>{for(const r of records){if(r.type==='attributes')scan(r.target);else for(const n of r.addedNodes)scan(n)}}).observe(doc.body,{childList:true,subtree:true,attributes:true,attributeFilter:['open']})}}
+export function installGenerationMotion(doc=globalThis.document){
+ if(!doc?.body||generationInstalled)return;
+ generationInstalled=true;
+ const disclosure='details.staff-estimate-expand,details.gc-receipt-extra,details.j330-public-group,details.j311-diagnostics,details.aura-secondary-disclosure';
+ doc.addEventListener('toggle',e=>{
+  const d=e.target;
+  if(!d?.matches?.(disclosure)||!d.open)return;
+  for(const el of [...d.children].filter(el=>el.tagName!=='SUMMARY'&&!el.hidden).slice(0,3)){
+   visualMotion(el,[{opacity:.9,translate:'0 -2px'},{opacity:1,translate:'0 0'}],motionTokens.selection);
+  }
+ },true);
+ if(typeof MutationObserver!=='function')return;
+ const opened=new WeakSet(),selector='dialog,.modalcover';
+ const inspect=d=>{
+  if(d.matches('dialog')&&!d.open){opened.delete(d);return}
+  if(opened.has(d)||d.closest('.j410-scanner,.scan-cover')||d.matches('.j410-product-detail'))return;
+  opened.add(d);
+  const panel=d.matches('.modalcover')?d.firstElementChild:d;
+  // The sheet is fully interactive the moment it opens. Only opacity moves;
+  // top-layer positioning, sticky buttons, and camera previews stay still.
+  visualMotion(panel,[{opacity:.9},{opacity:1}],motionTokens.sheet);
+ };
+ new MutationObserver(records=>{
+  for(const r of records){
+   if(r.type==='attributes'){if(r.target.matches(selector))inspect(r.target);continue}
+   for(const n of r.addedNodes){
+    if(n.nodeType!==1)continue;
+    if(n.matches(selector))inspect(n);
+    for(const d of n.querySelectorAll(selector))inspect(d);
+   }
+  }
+ }).observe(doc.body,{childList:true,subtree:true,attributes:true,attributeFilter:['open']});
+}
 export function animateOverview(doc=globalThis.document,changed=false){if(!changed||!motionAllowed())return;for(const n of [...(doc?.querySelectorAll('.j458-overview .ops-kpi>strong,.j311-finance-hero>strong,.smart-kpis b')||[])].slice(0,8))visualMotion(n,[{transform:'translateY(2px)'},{transform:'none'}],140)}

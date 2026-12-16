@@ -144,9 +144,10 @@ test('Audit and constrained merge cannot alter sale/receipt history or approved 
 test('All ten requested upgrade areas are accessible and PWA assets versioned',()=>{
  const app=read('app.js'),html=read('index.html'),sw=read('sw.js'),css=read('smart-operations-v62.css');
  for(const name of ['Duplicate audit','Predictive restocking','Supplier price tracker','Profit margin assistant',
-  'Sales intelligence','Product photo quality','Bulk catalog editor','Shelf label printer','Smart receipt converter']){
+  'Sales intelligence','Product photo quality','Bulk catalog editor','Shelf label printer']){
   assert.ok(app.includes(name),'Missing Owner hub: '+name);
  }
+ assert.doesNotMatch(app,/<h3>Smart receipt converter<\/h3>/);
  assert.ok(app.includes('keepScanningProducts'));
  assert.ok(app.includes('offline-sale-queue'));
  assert.ok(!app.includes('Expiry date monitor'));
