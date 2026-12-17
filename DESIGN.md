@@ -3,32 +3,32 @@ version: alpha
 name: Johairah's AURA Evolution 2027
 description: Futuristic spatial retail with adaptive density and purposeful 2.5D motion.
 colors:
-  primary: "#6E4833"
-  on-primary: "#FFF9F2"
-  secondary: "#5D5951"
-  tertiary: "#795335"
-  neutral: "#F5F4F1"
-  surface: "#FFFDF9"
-  on-surface: "#252421"
-  surface-well: "#ECEAE5"
-  border: "#C8C1B7"
-  selected: "#EEE2D7"
-  stage: "#E6D6C1"
-  stage-edge: "#A4866C"
-  navigation: "#F3F1EC"
-  dark-primary: "#E5BD9A"
-  dark-on-primary: "#271B15"
-  dark-secondary: "#C9C1B6"
-  dark-tertiary: "#D7AC88"
-  dark-neutral: "#181819"
-  dark-surface: "#232324"
-  dark-on-surface: "#F7F3ED"
-  dark-surface-well: "#2A2A2C"
-  dark-border: "#635C55"
-  dark-selected: "#3D3028"
-  dark-stage: "#49392E"
-  dark-stage-edge: "#9B7D65"
-  dark-navigation: "#202021"
+  primary: "#024950"
+  on-primary: "#F7FCFC"
+  secondary: "#365961"
+  tertiary: "#0A7075"
+  neutral: "#EDF6F7"
+  surface: "#F7FCFC"
+  on-surface: "#003135"
+  surface-well: "#DCEFF2"
+  border: "#7C9DA4"
+  selected: "#C9E8EC"
+  stage: "#AFDDE5"
+  stage-edge: "#6BA3BE"
+  navigation: "#E7F3F5"
+  dark-primary: "#AFDDE5"
+  dark-on-primary: "#031716"
+  dark-secondary: "#BBDCE0"
+  dark-tertiary: "#AFDDE5"
+  dark-neutral: "#031716"
+  dark-surface: "#032F30"
+  dark-on-surface: "#EFFAFB"
+  dark-surface-well: "#024950"
+  dark-border: "#557F87"
+  dark-selected: "#103C41"
+  dark-stage: "#024950"
+  dark-stage-edge: "#6BA3BE"
+  dark-navigation: "#092329"
 typography:
   headline-lg:
     fontFamily: system-ui
@@ -160,3 +160,7 @@ The reference palette is the common base, not an accent used only for product ph
 ### V1031 neutral foundation
 
 Paper and charcoal establish the app shell. Cognac is an accent, not a solid background on every operational surface. Warmth and depth remain in the merchandise stage and copper badge. Payment decisions retain their semantic colors.
+
+### V1032 Tidal theme
+
+The supplied teal references supersede the V1031 palette. Use deep teal for strong ink and focused actions, cool near-white for reading in Light, and layered petrol tones in Dark. Aqua belongs on active controls and focus indicators, not every surface. Copper is an identity detail on the portrait ID, not a second interface accent. Keep claim and duplicate colors, product packaging, and photo locks independent of the theme.

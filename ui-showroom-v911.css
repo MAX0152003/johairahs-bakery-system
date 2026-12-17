@@ -328,7 +328,7 @@
 :root[data-j450-theme] body #app .showroom911.studio910.atelier902 [data-room910=compare] .op382-cost-card{background:transparent!important}
 :root[data-j450-theme] body #app .showroom911.studio910.atelier902 [data-room910=lookup] .station-device870{background:#244d3d!important;border-color:#244d3d!important;box-shadow:none!important}
 :root[data-j450-theme] body #app .showroom911.studio910.atelier902 [data-room910=lookup] .station-device870 .station-display870{background:#1c3b30!important}
-:root[data-j450-theme] body #app .showroom911.studio910.atelier902 .store-cashier860 :is(.cashier-floor860,.cart-panel860){background:#fffdf9!important;border:1px solid #dce0d6!important;border-radius:14px!important;box-shadow:none!important}
+:root[data-j450-theme] body #app .showroom911.studio910.atelier902 .store-cashier860 :is(.cashier-floor860,.cart-panel860){background:#f7fcfc!important;border:1px solid #dce0d6!important;border-radius:14px!important;box-shadow:none!important}
 :root[data-j450-theme] body #app .showroom911.studio910.atelier902 .store-cashier860 .cashier-console870{background:#eef2e9!important;border-bottom:1px solid #c5d1c2!important}
 :root[data-j450-theme] body #app .showroom911.studio910.atelier902 .store-cashier860 .signature-register-item912 .signature-merch912{background:#f3f3ee!important;border-bottom:1px solid #c5d1c2!important}
 :root[data-j450-theme] body #app .showroom911.studio910.atelier902 .store-cashier860 .signature-register-item912 .result-chevron{background:#244d3d!important;color:#fffdf9!important}
@@ -390,7 +390,7 @@
 :root[data-j450-theme=dark] body #app .showroom911.studio910.atelier902 [data-room910] :is(.op382-metric,.ops-kpi,.kpi){background:#29392f!important;border-inline-start:3px solid #40564a!important}
 :root[data-j450-theme=dark] body #app .showroom911.studio910.atelier902 [data-room910] :is(.op382-capture,.receiving-desk860,.validation-counter860,.lookup-field901){background:#202b25!important;border:1px solid #40564a!important}
 :root[data-j450-theme=dark] body #app .showroom911.studio910.atelier902 [data-room910] :is(.op382-cost-card,.j363-supplier-card,.person-station860,.inspection-card902){border-bottom:1px solid #40564a!important}
-:root[data-j450-theme=dark] body #app .showroom911.studio910.atelier902 .store-cashier860 :is(.cashier-floor860,.cart-panel860){background:#202b25!important;border:1px solid #40564a!important}
+:root[data-j450-theme=dark] body #app .showroom911.studio910.atelier902 .store-cashier860 :is(.cashier-floor860,.cart-panel860){background:#032f30!important;border:1px solid #40564a!important}
 :root[data-j450-theme=dark] body #app .showroom911.studio910.atelier902 .store-cashier860 .cashier-console870{background:#29392f!important;border-bottom:4px solid #40564a!important}
 :root[data-j450-theme=dark] body #app .showroom911.studio910.atelier902 .store-cashier860 .cashier-products902 .result-item{border-bottom:1px solid #40564a!important}
 :root[data-j450-theme=dark] body #app .showroom911.studio910.atelier902 :is(button,input,select,textarea,a):focus-visible{outline:3px solid #a8d9b9!important}
@@ -500,7 +500,7 @@
 :root[data-j450-theme=dark] body #app .showroom911.studio910.atelier902 [data-room910] :is(.op382-restock,.company-front860){background:#29392f!important}
 :root[data-j450-theme=dark] body #app .showroom911.studio910.atelier902 [data-room910=lookup] .station-device870{background:#315443!important;border-color:#40564a!important}
 :root[data-j450-theme=dark] body #app .showroom911.studio910.atelier902 [data-room910=lookup] .station-device870 .station-display870{background:#315443!important}
-:root[data-j450-theme=dark] body #app .showroom911.studio910.atelier902 .store-cashier860 :is(.cashier-floor860,.cart-panel860){background:#202b25!important;border:1px solid #40564a!important}
+:root[data-j450-theme=dark] body #app .showroom911.studio910.atelier902 .store-cashier860 :is(.cashier-floor860,.cart-panel860){background:#032f30!important;border:1px solid #40564a!important}
 :root[data-j450-theme=dark] body #app .showroom911.studio910.atelier902 .store-cashier860 .cashier-console870{background:#29392f!important;border-bottom:1px solid #40564a!important}
 :root[data-j450-theme=dark] body #app .showroom911.studio910.atelier902 .store-cashier860 .signature-register-item912 .signature-merch912{background:#29392f!important;border-bottom:1px solid #40564a!important}
 :root[data-j450-theme=dark] body #app .showroom911.studio910.atelier902 .store-cashier860 .signature-register-item912 .result-chevron{background:#315443!important;color:#edf4ee!important}
@@ -535,12 +535,12 @@
 :root[data-j450-theme=dark] body #app .auth-layout.premiere-auth850 .auth-story{background:#284737!important;color:#edf4ee!important}
 :root[data-j450-theme=dark] body #app .auth-layout.premiere-auth850 .auth-story h1 em{color:#a8d9b9!important}
 :root[data-j450-theme=dark] body dialog[open]{color-scheme:dark;border-color:#40564a}
-:root[data-j450-theme] #app .signature-theme-options913{display:flex!important;flex-wrap:wrap;gap:5px;padding:4px;background:#eef1eb;border:1px solid #dce0d6;border-radius:12px;max-width:100%;width:max-content;box-sizing:border-box}
-:root[data-j450-theme] #app .signature-theme-options913 button{min-width:65px;min-height:44px;padding:6px 12px!important;background:transparent!important;color:#244d3d!important;border:1px solid transparent!important;box-shadow:none!important;border-radius:8px!important;font-weight:650!important}
-:root[data-j450-theme] #app .signature-theme-options913 button[aria-pressed=true]{background:#244d3d!important;color:#fffdf9!important}
-:root[data-j450-theme=dark] #app .signature-theme-options913{background:#26342c;border-color:#40564a}
-:root[data-j450-theme=dark] #app .signature-theme-options913 button{color:#b9cbbf!important}
-:root[data-j450-theme=dark] #app .signature-theme-options913 button[aria-pressed=true]{background:#a8d9b9!important;color:#15291f!important}
+:root[data-j450-theme] #app .signature-theme-options913{display:flex!important;flex-wrap:wrap;gap:5px;padding:4px;background:#dceff2;border:1px solid #7c9da4;border-radius:12px;max-width:100%;width:max-content;box-sizing:border-box}
+:root[data-j450-theme] #app .signature-theme-options913 button{min-width:65px;min-height:44px;padding:6px 12px!important;background:transparent!important;color:#024950!important;border:1px solid transparent!important;box-shadow:none!important;border-radius:8px!important;font-weight:650!important}
+:root[data-j450-theme] #app .signature-theme-options913 button[aria-pressed=true]{background:#024950!important;color:#f7fcfc!important}
+:root[data-j450-theme=dark] #app .signature-theme-options913{background:#024950;border-color:#557f87}
+:root[data-j450-theme=dark] #app .signature-theme-options913 button{color:#bbdce0!important}
+:root[data-j450-theme=dark] #app .signature-theme-options913 button[aria-pressed=true]{background:#afdde5!important;color:#031716!important}
 :root[data-j450-theme] #app .j551-auth-theme{display:flex!important;justify-content:center;margin:8px auto 12px;max-width:100%;position:static!important;transform:none!important}
 :root[data-j450-theme] #app .signature-theme912{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
 @media(forced-colors:active){:root[data-j450-theme] #app .signature-theme-options913 button[aria-pressed=true]{outline:2px solid Highlight!important}}
@@ -557,10 +557,10 @@
 :root[data-j450-theme] body #app .showroom911.studio910.atelier902.j410-retail.j361-shell .j331-settings.flow-profile700 .profile-main .profile-security.signature-theme912>div:first-child{min-width:0!important;width:100%!important}
 :root[data-j450-theme] body #app .showroom911.studio910.atelier902.j410-retail.j361-shell .j331-settings.flow-profile700 .profile-main .profile-security.signature-theme912 .signature-theme-options913{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-auto-flow:column!important;gap:4px!important;width:100%!important;max-width:100%!important;min-width:0!important;padding:4px!important;box-sizing:border-box;align-items:center!important;border:0!important;border-radius:16px!important;background:#e5ebe1!important}
 :root[data-j450-theme] body #app .showroom911.studio910.atelier902.j410-retail.j361-shell .j331-settings.flow-profile700 .profile-main .profile-security.signature-theme912 .signature-theme-options913 button{display:grid!important;place-items:center!important;width:100%!important;max-width:100%!important;min-width:0!important;min-height:44px!important;white-space:nowrap!important;font-size:.9rem!important;padding:8px 4px!important;border:0!important;border-radius:12px!important;box-shadow:none!important;color:#53655b!important;-webkit-text-fill-color:currentColor!important;background:transparent!important}
-:root[data-j450-theme] body #app .showroom911.studio910.atelier902.j410-retail.j361-shell .j331-settings.flow-profile700 .profile-main .profile-security.signature-theme912 .signature-theme-options913 button[aria-pressed=true]{background:#244d3d!important;color:#fffdf9!important;-webkit-text-fill-color:currentColor!important}
-:root[data-j450-theme=dark] body #app .showroom911.studio910.atelier902.j410-retail.j361-shell .j331-settings.flow-profile700 .profile-main .profile-security.signature-theme912 .signature-theme-options913{background:#29392f!important}
-:root[data-j450-theme=dark] body #app .showroom911.studio910.atelier902.j410-retail.j361-shell .j331-settings.flow-profile700 .profile-main .profile-security.signature-theme912 .signature-theme-options913 button{color:#b9cbbf!important}
-:root[data-j450-theme=dark] body #app .showroom911.studio910.atelier902.j410-retail.j361-shell .j331-settings.flow-profile700 .profile-main .profile-security.signature-theme912 .signature-theme-options913 button[aria-pressed=true]{background:#a8d9b9!important;color:#15291f!important;-webkit-text-fill-color:currentColor!important}
+:root[data-j450-theme] body #app .showroom911.studio910.atelier902.j410-retail.j361-shell .j331-settings.flow-profile700 .profile-main .profile-security.signature-theme912 .signature-theme-options913 button[aria-pressed=true]{background:#024950!important;color:#f7fcfc!important;-webkit-text-fill-color:currentColor!important}
+:root[data-j450-theme=dark] body #app .showroom911.studio910.atelier902.j410-retail.j361-shell .j331-settings.flow-profile700 .profile-main .profile-security.signature-theme912 .signature-theme-options913{background:#024950!important}
+:root[data-j450-theme=dark] body #app .showroom911.studio910.atelier902.j410-retail.j361-shell .j331-settings.flow-profile700 .profile-main .profile-security.signature-theme912 .signature-theme-options913 button{color:#bbdce0!important}
+:root[data-j450-theme=dark] body #app .showroom911.studio910.atelier902.j410-retail.j361-shell .j331-settings.flow-profile700 .profile-main .profile-security.signature-theme912 .signature-theme-options913 button[aria-pressed=true]{background:#afdde5!important;color:#031716!important;-webkit-text-fill-color:currentColor!important}
 @media(min-width:900px){:root[data-j450-theme] body #app .showroom911.studio910.atelier902.j410-retail.j361-shell .j331-settings.flow-profile700 .profile-main .profile-security.signature-theme912{grid-template-columns:minmax(0,1fr) minmax(220px,300px)!important;align-items:center!important}}
 @media(forced-colors:active){:root[data-j450-theme] body #app .showroom911.studio910.atelier902.j410-retail.j361-shell .j331-settings.flow-profile700 .profile-main .profile-security.signature-theme912 .signature-theme-options913 button[aria-pressed=true]{outline:2px solid Highlight!important;color:HighlightText!important;background:Highlight!important}}
 

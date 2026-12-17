@@ -1,0 +1,4 @@
+# V1032 · Tidal palette review
+Reference: two Owner-supplied palette images, December 18 Manila. Use #031716, #032F30, #003135 and #024950 as anchors; #0FA4AF and #AFDDE5 for signal and light, #964734 as a sparse copper identity accent.
+Map theme by semantic role at the existing shared shell and at separately styled sign-in, rails, catalog presentation, operational stations, dialogs and customer display. Light uses a cool, near-white working surface; Dark layers deep teal. Keep layout, product imagery, role permissions, storage, order and payment logic intact. Status colors are separate from the brand palette.
+Acceptance: minimum 4.5:1 for standard text and 3:1 for active/focus delineation; run build and signed-out and Owner/Staff fixtures across sizes and themes. Review before production; preserve the existing production URL.

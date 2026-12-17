@@ -25,3 +25,5 @@ Use this as durable context. Entries below summarize established project convers
 | F017 | Complete V1050 without false version labels | Verify actual model inference; implement remaining scoped features, synchronize preview version and maintain outstanding acceptance | Candidate |
 | F018 | Continue to V1050 | Live metadata/lock audit, actionable Owner photo evidence and broader cross-module test matrix | Candidate |
 | F019 | Production still V1000; photo cutouts, labels and backgrounds worsening | Quarantine unattended derivatives, retain locks and compare original against actual display; verify release target | Candidate |
+
+| F041 | Replace V1031 color combination with the supplied teal palette across the system | Use adaptive teal brand tokens, keep semantic status colors and copper portrait identity | V1032 review |
