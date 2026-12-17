@@ -1,0 +1,2 @@
+# V1034 · Bakery colors from the logo
+The dominant teal direction was rejected. The existing bread logo and its brown background are the authority: #714B2D crust, #D29A63 wheat, #F7D8A8 bread. Keep the artwork unchanged. Light mode uses flour paper and dark crust ink; Dark uses roast brown with cream text. Use a small number of shared colors, with warm category tinting and distinct payment statuses. No layout, business flow, data, or photo changes. Preview first.

@@ -1,0 +1,3 @@
+- Replace the runtime and documented theme colors, including the customer display and embedded rails.
+- Keep status colors, photos, and workflow logic unchanged.
+- Verify actual browser rendering across roles and widths and confirm offline upgrade before protected preview.

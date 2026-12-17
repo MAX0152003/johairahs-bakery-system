@@ -1,0 +1,1 @@
+Update shared surface, text, accent and state tokens. Apply the same palette to the rails, login, boot, customer screen, and product stage. Verify both modes, core page layouts and cached upgrades with fixtures. Check screenshots and publish a protected candidate only.

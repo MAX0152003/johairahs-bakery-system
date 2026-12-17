@@ -27,3 +27,5 @@ Use this as durable context. Entries below summarize established project convers
 | F019 | Production still V1000; photo cutouts, labels and backgrounds worsening | Quarantine unattended derivatives, retain locks and compare original against actual display; verify release target | Candidate |
 
 | F041 | Replace V1031 color combination with the supplied teal palette across the system | Use adaptive teal brand tokens, keep semantic status colors and copper portrait identity | V1032 review |
+
+| F043 | Replace teal with a modern, simple, elegant palette that matches the logo and its background | Derive both appearances from the installed bread logo; preserve semantic states, layouts and data | V1034 review |

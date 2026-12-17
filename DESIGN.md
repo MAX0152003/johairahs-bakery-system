@@ -3,32 +3,32 @@ version: alpha
 name: Johairah's AURA Evolution 2027
 description: Futuristic spatial retail with adaptive density and purposeful 2.5D motion.
 colors:
-  primary: "#AFDDE5"
-  on-primary: "#032F30"
-  secondary: "#D3EDF0"
-  tertiary: "#AFDDE5"
-  neutral: "#274D60"
-  surface: "#214656"
-  on-surface: "#F7FCFC"
-  surface-well: "#032F30"
-  border: "#6BA3BE"
-  selected: "#0A7075"
-  stage: "#0A7075"
-  stage-edge: "#6BA3BE"
-  navigation: "#032F30"
-  dark-primary: "#AFDDE5"
-  dark-on-primary: "#032F30"
-  dark-secondary: "#C8E7EB"
-  dark-tertiary: "#AFDDE5"
-  dark-neutral: "#032F30"
-  dark-surface: "#082629"
-  dark-on-surface: "#F7FCFC"
-  dark-surface-well: "#274D60"
-  dark-border: "#6BA3BE"
-  dark-selected: "#0A7075"
-  dark-stage: "#274D60"
-  dark-stage-edge: "#6BA3BE"
-  dark-navigation: "#082629"
+  primary: "#714B2D"
+  on-primary: "#FFF8ED"
+  secondary: "#695448"
+  tertiary: "#9A6036"
+  neutral: "#F7F3ED"
+  surface: "#FFFDF8"
+  on-surface: "#30231B"
+  surface-well: "#EFE6DA"
+  border: "#D9C8B7"
+  selected: "#EAD9C6"
+  stage: "#F2E4D2"
+  stage-edge: "#C8AC91"
+  navigation: "#F1E8DD"
+  dark-primary: "#F7D8A8"
+  dark-on-primary: "#2C1B12"
+  dark-secondary: "#D5BFA9"
+  dark-tertiary: "#D29A63"
+  dark-neutral: "#211A16"
+  dark-surface: "#2B221C"
+  dark-on-surface: "#FFF3E4"
+  dark-surface-well: "#382B23"
+  dark-border: "#665040"
+  dark-selected: "#513827"
+  dark-stage: "#38291F"
+  dark-stage-edge: "#8F684D"
+  dark-navigation: "#281E18"
 typography:
   headline-lg:
     fontFamily: system-ui
@@ -168,3 +168,7 @@ The supplied teal references supersede the V1031 palette. Use deep teal for stro
 ### V1033 three-color foundation
 
 The selected palette supersedes the pale V1032 Light preview. Slate teal (#274D60), deep teal (#032F30), and active teal (#0A7075) are physical surfaces in both modes. Use white and soft aqua for text or focus, with a separate high-contrast active control pair. Keep surface shapes, spacing and product identity intact; neither mode uses an icy page background.
+
+### V1034 logo-derived palette
+
+This replaces the rejected teal previews. The existing bread mark supplies crust brown #714B2D, wheat #D29A63 and bread cream #F7D8A8. Flour-paper Light and roasted-coffee Dark share that visual identity but use independent contrast pairs. Use warm off-white or deep brown for working surfaces, wheat for display highlights, and a single prominent action per group. GCash outcome colors remain semantic and independent. The photo, badge, layout and workflow stay intact.
