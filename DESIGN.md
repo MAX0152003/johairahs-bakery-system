@@ -3,32 +3,32 @@ version: alpha
 name: Johairah's AURA Evolution 2027
 description: Futuristic spatial retail with adaptive density and purposeful 2.5D motion.
 colors:
-  primary: "#024950"
-  on-primary: "#F7FCFC"
-  secondary: "#365961"
-  tertiary: "#0A7075"
-  neutral: "#EDF6F7"
-  surface: "#F7FCFC"
-  on-surface: "#003135"
-  surface-well: "#DCEFF2"
-  border: "#7C9DA4"
-  selected: "#C9E8EC"
-  stage: "#AFDDE5"
+  primary: "#AFDDE5"
+  on-primary: "#032F30"
+  secondary: "#D3EDF0"
+  tertiary: "#AFDDE5"
+  neutral: "#274D60"
+  surface: "#214656"
+  on-surface: "#F7FCFC"
+  surface-well: "#032F30"
+  border: "#6BA3BE"
+  selected: "#0A7075"
+  stage: "#0A7075"
   stage-edge: "#6BA3BE"
-  navigation: "#E7F3F5"
+  navigation: "#032F30"
   dark-primary: "#AFDDE5"
-  dark-on-primary: "#031716"
-  dark-secondary: "#BBDCE0"
+  dark-on-primary: "#032F30"
+  dark-secondary: "#C8E7EB"
   dark-tertiary: "#AFDDE5"
-  dark-neutral: "#031716"
-  dark-surface: "#032F30"
-  dark-on-surface: "#EFFAFB"
-  dark-surface-well: "#024950"
-  dark-border: "#557F87"
-  dark-selected: "#103C41"
-  dark-stage: "#024950"
+  dark-neutral: "#032F30"
+  dark-surface: "#082629"
+  dark-on-surface: "#F7FCFC"
+  dark-surface-well: "#274D60"
+  dark-border: "#6BA3BE"
+  dark-selected: "#0A7075"
+  dark-stage: "#274D60"
   dark-stage-edge: "#6BA3BE"
-  dark-navigation: "#092329"
+  dark-navigation: "#082629"
 typography:
   headline-lg:
     fontFamily: system-ui
@@ -164,3 +164,7 @@ Paper and charcoal establish the app shell. Cognac is an accent, not a solid bac
 ### V1032 Tidal theme
 
 The supplied teal references supersede the V1031 palette. Use deep teal for strong ink and focused actions, cool near-white for reading in Light, and layered petrol tones in Dark. Aqua belongs on active controls and focus indicators, not every surface. Copper is an identity detail on the portrait ID, not a second interface accent. Keep claim and duplicate colors, product packaging, and photo locks independent of the theme.
+
+### V1033 three-color foundation
+
+The selected palette supersedes the pale V1032 Light preview. Slate teal (#274D60), deep teal (#032F30), and active teal (#0A7075) are physical surfaces in both modes. Use white and soft aqua for text or focus, with a separate high-contrast active control pair. Keep surface shapes, spacing and product identity intact; neither mode uses an icy page background.

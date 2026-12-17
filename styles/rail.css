@@ -22,16 +22,16 @@
 
 :host { display:block; min-width:0; color:inherit; isolation:isolate; }
 .rail-theme {
-  --background:#edf6f7; --foreground:#003135; --muted:#dceff2; --muted-foreground:#365961;
-  --border:#6ba3be; --card:#f7fcfc; --ring:#024950;
+  --background:#274d60; --foreground:#f7fcfc; --muted:#032f30; --muted-foreground:#d3edf0;
+  --border:#6ba3be; --card:#214656; --ring:#afdde5;
   --chart-1:#024950; --chart-2:#0a7075; --chart-3:#274d60; --chart-4:#964734; --chart-5:#547e91;
   --color-background:var(--background); --color-foreground:var(--foreground); --color-muted-foreground:var(--muted-foreground);
   --color-card:var(--card); --color-border:var(--border);
   font:inherit; color:var(--foreground);
 }
 .rail-theme.dark {
-  --background:#031716; --foreground:#effafb; --muted:#024950; --muted-foreground:#bbdce0;
-  --border:#6ba3be; --card:#032f30; --ring:#afdde5;
+  --background:#032f30; --foreground:#f7fcfc; --muted:#274d60; --muted-foreground:#c8e7eb;
+  --border:#6ba3be; --card:#082629; --ring:#afdde5;
   --chart-1:#6ba3be; --chart-2:#0fa4af; --chart-3:#afdde5; --chart-4:#ca907d; --chart-5:#80b4c1;
   color-scheme:dark;
 }
@@ -50,14 +50,14 @@
 
 /* V1026 — editorial product showcase only; badge and team themes stay unchanged. */
 .rail-theme [data-presentation=floating] {
-  --gallery-cream1026:#e6f7f8;--gallery-sand1026:#afdde5;--gallery-ink1026:#003135;
-  --gallery-sub1026:#365961;--gallery-edge1026:#6ba3be;--gallery-shadow1026:#00313561;
+  --gallery-cream1026:#0a7075;--gallery-sand1026:#274d60;--gallery-ink1026:#f7fcfc;
+  --gallery-sub1026:#e2f4f5;--gallery-edge1026:#6ba3be;--gallery-shadow1026:#00313561;
   color:var(--gallery-ink1026);border:1px solid var(--gallery-edge1026)!important;border-radius:26px;
   background:radial-gradient(ellipse at 50% 33%,var(--gallery-cream1026),transparent 70%),
     linear-gradient(157deg,var(--gallery-cream1026),var(--gallery-sand1026))!important;
 }
 .rail-theme.dark [data-presentation=floating] {
-  --gallery-cream1026:#024950;--gallery-sand1026:#031716;--gallery-ink1026:#effafb;
+  --gallery-cream1026:#0a7075;--gallery-sand1026:#032f30;--gallery-ink1026:#effafb;
   --gallery-sub1026:#bbdce0;--gallery-edge1026:#6ba3be;--gallery-shadow1026:#0009;
 }
 .rail-theme [data-presentation=floating] h2 {color:var(--gallery-ink1026);font-weight:680;letter-spacing:-.045em;font-size:clamp(1.4rem,6vw,2rem)}
