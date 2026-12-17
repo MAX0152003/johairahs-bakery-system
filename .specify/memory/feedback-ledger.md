@@ -29,3 +29,5 @@ Use this as durable context. Entries below summarize established project convers
 | F041 | Replace V1031 color combination with the supplied teal palette across the system | Use adaptive teal brand tokens, keep semantic status colors and copper portrait identity | V1032 review |
 
 | F043 | Replace teal with a modern, simple, elegant palette that matches the logo and its background | Derive both appearances from the installed bread logo; preserve semantic states, layouts and data | V1034 review |
+
+| F044 | Match the red, charcoal and white retail reference | Replace the logo-brown palette with reference colors; artwork, layouts and business rules remain | V1035 review |

@@ -3,32 +3,32 @@ version: alpha
 name: Johairah's AURA Evolution 2027
 description: Futuristic spatial retail with adaptive density and purposeful 2.5D motion.
 colors:
-  primary: "#714B2D"
-  on-primary: "#FFF8ED"
-  secondary: "#695448"
-  tertiary: "#9A6036"
-  neutral: "#F7F3ED"
-  surface: "#FFFDF8"
-  on-surface: "#30231B"
-  surface-well: "#EFE6DA"
-  border: "#D9C8B7"
-  selected: "#EAD9C6"
-  stage: "#F2E4D2"
-  stage-edge: "#C8AC91"
-  navigation: "#F1E8DD"
-  dark-primary: "#F7D8A8"
-  dark-on-primary: "#2C1B12"
-  dark-secondary: "#D5BFA9"
-  dark-tertiary: "#D29A63"
-  dark-neutral: "#211A16"
-  dark-surface: "#2B221C"
-  dark-on-surface: "#FFF3E4"
-  dark-surface-well: "#382B23"
-  dark-border: "#665040"
-  dark-selected: "#513827"
-  dark-stage: "#38291F"
-  dark-stage-edge: "#8F684D"
-  dark-navigation: "#281E18"
+  primary: "#B21F2D"
+  on-primary: "#FFFFFE"
+  secondary: "#525459"
+  tertiary: "#841B27"
+  neutral: "#F7F7F7"
+  surface: "#FFFFFF"
+  on-surface: "#1D1F21"
+  surface-well: "#EDEDEF"
+  border: "#D4D5D8"
+  selected: "#F9E7E9"
+  stage: "#F0F0F2"
+  stage-edge: "#B1B2B7"
+  navigation: "#F1F1F3"
+  dark-primary: "#FF8792"
+  dark-on-primary: "#211316"
+  dark-secondary: "#CBCCD1"
+  dark-tertiary: "#FFADB6"
+  dark-neutral: "#18191B"
+  dark-surface: "#222326"
+  dark-on-surface: "#F6F6F7"
+  dark-surface-well: "#2E2F33"
+  dark-border: "#525357"
+  dark-selected: "#492B31"
+  dark-stage: "#292A2E"
+  dark-stage-edge: "#717278"
+  dark-navigation: "#1E1F21"
 typography:
   headline-lg:
     fontFamily: system-ui
@@ -171,4 +171,8 @@ The selected palette supersedes the pale V1032 Light preview. Slate teal (#274D6
 
 ### V1034 logo-derived palette
 
-This replaces the rejected teal previews. The existing bread mark supplies crust brown #714B2D, wheat #D29A63 and bread cream #F7D8A8. Flour-paper Light and roasted-coffee Dark share that visual identity but use independent contrast pairs. Use warm off-white or deep brown for working surfaces, wheat for display highlights, and a single prominent action per group. GCash outcome colors remain semantic and independent. The photo, badge, layout and workflow stay intact.
+This replaces the rejected teal previews. The existing bread mark supplies crust brown #B21F2D, wheat #FFADB6 and bread cream #FF8792. Flour-paper Light and roasted-coffee Dark share that visual identity but use independent contrast pairs. Use warm off-white or deep brown for working surfaces, wheat for display highlights, and a single prominent action per group. GCash outcome colors remain semantic and independent. The photo, badge, layout and workflow stay intact.
+
+### V1035 red and graphite
+
+The red campaign reference supersedes the brown theme. Keep white and near-white paper in Light and graphite layers in Dark. Use #B21F2D for important action fills, independent high-contrast text in both themes, and red lighting below the charcoal featured product stage. Product art, logo artwork, navigation and transaction status semantics retain their roles.

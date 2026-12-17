@@ -1,0 +1,2 @@
+# V1035 · Red, charcoal, white
+Latest owner reference is a red product campaign with charcoal hero and white retail views. Adopt the color system, not other branding or layout. Light is white and near-white; Dark is charcoal. Use deep red for key actions and a restrained red spotlight on a dark featured product stage. Keep identity artwork, photo assets, routes, roles, transaction rules and red/green GCash result indicators. Verify both modes and the worker upgrade before sending a protected review.
