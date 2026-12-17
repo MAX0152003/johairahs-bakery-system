@@ -47,3 +47,38 @@
     scroll-behavior:auto!important; animation-duration:0.001s!important; transition-duration:0.001s!important;
   }
 }
+
+/* V1026 — editorial product showcase only; badge and team themes stay unchanged. */
+.rail-theme [data-presentation=floating] {
+  --gallery-cream1026:#fff7e9;--gallery-sand1026:#e2c8aa;--gallery-ink1026:#38261a;
+  --gallery-sub1026:#674932;--gallery-edge1026:#cfb298;--gallery-shadow1026:#41231461;
+  color:var(--gallery-ink1026);border:1px solid var(--gallery-edge1026)!important;border-radius:26px;
+  background:radial-gradient(ellipse at 50% 33%,var(--gallery-cream1026),transparent 70%),
+    linear-gradient(157deg,var(--gallery-cream1026),var(--gallery-sand1026))!important;
+}
+.rail-theme.dark [data-presentation=floating] {
+  --gallery-cream1026:#574134;--gallery-sand1026:#281c18;--gallery-ink1026:#fff4e6;
+  --gallery-sub1026:#e1c9b1;--gallery-edge1026:#795e4d;--gallery-shadow1026:#0009;
+}
+.rail-theme [data-presentation=floating] h2 {color:var(--gallery-ink1026);font-weight:680;letter-spacing:-.045em;font-size:clamp(1.4rem,6vw,2rem)}
+.rail-theme [data-presentation=floating] [data-gallery-distance]:not([data-gallery-distance="0"]):not([data-gallery-distance="1"]) {opacity:0;pointer-events:none}
+.rail-theme [data-presentation=floating] [data-gallery-caption] {
+  align-content:start;gap:4px;min-block-size:calc(2 * 1.2em + 35px);color:var(--gallery-ink1026);
+}
+.rail-theme [data-gallery-name] {
+  font-size:clamp(1.02rem,4.7vw,1.35rem);font-weight:720;line-height:1.2;overflow-wrap:anywhere;
+  min-block-size:2lh;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;
+}
+.rail-theme [data-gallery-price] {color:var(--gallery-sub1026);font-size:1.06rem}
+.rail-theme [data-presentation=floating] [aria-current=true] > span {background:var(--gallery-ink1026)}
+.rail-theme [data-presentation=floating] [aria-current=false] > span {background:color-mix(in srgb,var(--gallery-ink1026) 46%,transparent)}
+.rail-theme [data-presentation=floating] button:focus-visible {outline-color:var(--gallery-ink1026)}
+.rail-theme dialog[data-gallery-detail] {border-radius:26px;color:var(--foreground)}
+.rail-theme [data-gallery-detail-art] {
+  border-radius:22px;isolation:isolate;background:radial-gradient(ellipse at 50% 42%,var(--gallery-cream1026),var(--gallery-sand1026));
+}
+.rail-theme [data-gallery-detail-art]::after {
+  position:absolute;inset:auto 22% 7%;height:10%;content:"";z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse,var(--gallery-shadow1026),transparent 70%);border-radius:50%;
+}
+.rail-theme [data-gallery-detail-art]>div {z-index:1;inset:10% 10% 13%}

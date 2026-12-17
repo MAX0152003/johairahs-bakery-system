@@ -138,3 +138,6 @@ Let camera and upload start receipt processing immediately. Keep Adjust crop as 
 
 ### V1025 keep the established forms
 Keep the GCash receipt result structure and red/green meaning; refine spacing, emphasis and contrast instead of replacing the receipt. On My Profile retain the visible portrait badge face and remove the rail, clip and strap, not the identity card design.
+
+### V1026 match the supplied reference compositions
+Use an editorial product display with existing merchandise, a centered GCash decision above a separate dark receipt panel, and the original portrait badge proportions. The reference is visual only: do not invent balances, third-party receipts, confirmations or product records. Keep confirmation facts, keyboard and checkout behavior intact.

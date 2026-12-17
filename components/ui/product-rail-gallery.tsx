@@ -78,9 +78,9 @@ const styles: Record<string, React.CSSProperties> = {
   },
   sheet: { border: "1px solid var(--color-border)", maxHeight: "calc(100dvh - 2rem)", width: "min(48rem,calc(100% - 2rem))", overscrollBehavior: "contain" },
 };
-function visibleMode(width: number, count: number) {
+function visibleMode(width: number, count: number, floating: boolean) {
   const mobile = count > 1 && (width < 650 || width / count < 102);
-  const box = mobile ? clamp(width * .5, 105, 218) : clamp(width / Math.max(2.3, count * .77), 92, 245);
+  const box = floating ? clamp(width * .66, 164, 262) : mobile ? clamp(width * .5, 105, 218) : clamp(width / Math.max(2.3, count * .77), 92, 245);
   return { mobile, box };
 }
 
@@ -109,7 +109,7 @@ export function ClothingRailHero({
   const from = React.useRef<DOMRect | null>(null);
   const restore = React.useRef("");
   const count = items.length;
-  const { mobile, box } = visibleMode(width || 390, count);
+  const { mobile, box } = visibleMode(width || 390, count, floating);
   const activeIndex = clamp(active, 0, Math.max(0, count - 1));
   const hero = items[activeIndex];
   const item = items.find((p) => p.id === opened);
@@ -149,13 +149,13 @@ export function ClothingRailHero({
     const g = gesture.current;
     const focus = m.activeIndex;
     const layer = bodies.current;
-    const basePitch = m.mobile ? m.box * .75 : Math.min(m.box * .77, m.width / Math.max(m.count, 1));
+    const basePitch = m.floating ? Math.min(m.box * .83, m.width * .38) : m.mobile ? m.box * .75 : Math.min(m.box * .77, m.width / Math.max(m.count, 1));
     const dt = clamp((now - prev) / 1000, .006, .033);
     let pending = false;
     for (let i = 0; i < m.count; i++) {
-      const position = m.width / 2 + (i - (m.mobile ? focus : (m.count - 1) / 2)) * basePitch;
+      const position = m.width / 2 + (i - (m.mobile || m.floating ? focus : (m.count - 1) / 2)) * basePitch;
       const offset = g?.dragging ? g.offset * (m.mobile ? .68 : i === g.index ? .65 : .24 * Math.exp(-Math.abs(i - g.index) * .58)) : 0;
-      const target = m.mobile ? position + offset : clamp(position + offset, m.box * .22, m.width - m.box * .22);
+      const target = m.mobile || m.floating ? position + offset : clamp(position + offset, m.box * .22, m.width - m.box * .22);
       const turn = i === focus ? 0 : m.floating ? (i < focus ? -17 : 17) : REST;
       const b = layer[i] ??= { x: target, vx: 0, a: turn, va: 0, swing: 0, vs: 0 };
       if (m.reduced) { b.x = target; b.vx = 0; b.va = 0; b.swing = 0; b.vs = 0; b.a = turn; }
@@ -279,7 +279,7 @@ export function ClothingRailHero({
       {heading && <h2 className="m-0 text-balance text-2xl font-semibold tracking-tight sm:text-3xl">{heading}</h2>}
     </header>}
     <div ref={stage} data-stage role="group" aria-label={heading ?? (floating ? "Featured products" : "Product rail")} className="relative w-full touch-pan-y select-none"
-      style={{ height: count ? Math.round(box * 1.13 + 35) : "auto", overflow: "clip" }}
+      style={{ height: count ? Math.round(box * (floating ? .98 : 1.13) + 35) : "auto", overflow: "clip" }}
       onPointerDown={down} onPointerMove={move} onPointerUp={(e) => finish(e)} onPointerCancel={(e) => finish(e, true)}
       onLostPointerCapture={(e) => { if (e.target === e.currentTarget) finish(e, true); }}
       onKeyDown={(event) => {
@@ -289,10 +289,10 @@ export function ClothingRailHero({
       }}>
       {count > 0 && !floating && <div aria-hidden="true" data-rail className="pointer-events-none absolute inset-x-3 top-3 h-[7px] rounded-full" style={styles.rail}/>}
       {items.map((entry, i) => {
-        const initialX = mobile ? 50 : (i + .5) / count * 100;
+        const initialX = mobile || floating ? 50 : (i + .5) / count * 100;
         const front = i === activeIndex;
         return <button key={entry.id} ref={(el) => { nodes.current[i] = el; }} type="button" aria-label={entry.name}
-          aria-describedby={`${id}-caption`} aria-pressed={front} tabIndex={front ? 0 : -1} data-garment={i} data-front={front || undefined}
+          aria-describedby={`${id}-caption`} aria-pressed={front} tabIndex={front ? 0 : -1} data-garment={i} data-gallery-distance={floating ? Math.abs(i-activeIndex) : undefined} data-front={front || undefined}
           className="absolute left-0 top-4 cursor-pointer rounded-xl border-0 bg-transparent p-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           style={{ width: box, height: box * 1.12, zIndex: front ? 20 : 10, transform: `translate3d(${(width || 390) * initialX / 100 - box / 2}px,0,0)` }}
           onPointerEnter={(event) => { if (event.pointerType === "mouse" && !mobile && !gesture.current) select(i); }}
@@ -303,14 +303,14 @@ export function ClothingRailHero({
             else show(i);
           }}>
           <span className={`pointer-events-none absolute inset-0 ${floating ? "origin-center" : "origin-top"}`} style={{ transform: floating ? "none" : "rotate(var(--rail-sway,0deg))" }}>
-            {floating && <span aria-hidden="true" data-floating-shadow className="absolute bottom-[5%] left-[18%] right-[18%] h-[13%]"
-              style={{borderRadius:"50%",background:"radial-gradient(ellipse,#07161285,transparent 72%)",opacity:front ? .75 : .32}}/>}
+            {floating && <span aria-hidden="true" data-floating-shadow className="absolute bottom-[10%] left-[22%] right-[22%] h-[9%]"
+              style={{borderRadius:"50%",background:"radial-gradient(ellipse,var(--gallery-shadow1026,#2f251b4d),transparent 72%)",opacity:front ? .9 : .32}}/>}
             {!floating && hanger === "none" && <span aria-hidden="true" className="absolute left-1/2 top-0 h-5 w-px -translate-x-1/2 bg-foreground/40" />}
-            <span data-rail-product data-floating-product={floating || undefined} className={`absolute inset-x-0 ${floating ? "inset-y-[14%] transition-[translate,scale,opacity] duration-[420ms] ease-out motion-reduce:transition-none" : "bottom-2 top-3"}`} style={{
+            <span data-rail-product data-floating-product={floating || undefined} className={`absolute inset-x-0 ${floating ? "inset-y-[12%] transition-[translate,scale,opacity] duration-[420ms] ease-out motion-reduce:transition-none" : "bottom-2 top-3"}`} style={{
               transform: "perspective(950px) rotateY(var(--rail-turn,0deg))",
-              translate: floating ? (front ? "0 -11px" : "0 6px") : undefined,
-              scale: floating ? (front ? "1.12" : ".81") : undefined,
-              opacity: floating ? (front ? 1 : .78) : undefined,
+              translate: floating ? (front ? "0 -12px" : "0 1px") : undefined,
+              scale: floating ? (front ? "1.12" : ".7") : undefined,
+              opacity: floating ? (front ? 1 : .76) : undefined,
             }}>
               <ProductArt item={entry} src={entry.image} hanger={displayHanger}/>
             </span>
@@ -333,9 +333,9 @@ export function ClothingRailHero({
       </button>)}
     </div>}
     <div className="px-5 pb-6 pt-1 text-center">
-      <div id={`${id}-caption`} aria-live={autoplay && !paused ? "off" : "polite"} className="mx-auto grid min-h-16 max-w-[44ch] content-start gap-1">
-        <p className="m-0 text-balance text-base font-semibold">{hero?.name ?? caption ?? "No products to show."}</p>
-        {hero?.tag && <p className="m-0 text-base font-semibold tabular-nums">{hero.tag}</p>}
+      <div id={`${id}-caption`} data-gallery-caption={floating || undefined} aria-live={autoplay && !paused ? "off" : "polite"} className="mx-auto grid min-h-16 max-w-[44ch] content-start gap-1">
+        <p data-gallery-name={floating || undefined} className="m-0 text-balance text-base font-semibold">{hero?.name ?? caption ?? "No products to show."}</p>
+        {hero?.tag && <p data-gallery-price={floating || undefined} className="m-0 text-base font-semibold tabular-nums">{hero.tag}</p>}
         {hero?.description && <p className="m-0 text-sm leading-relaxed text-muted-foreground">{hero.description}</p>}
       </div>
       {action}
@@ -344,7 +344,7 @@ export function ClothingRailHero({
         {paused ? "Resume rotation" : "Pause rotation"}
       </button>}
     </div>
-    {item && <dialog ref={dialog} onCancel={(event) => { event.preventDefault(); dismiss(); }}
+    {item && <dialog ref={dialog} data-gallery-detail={floating || undefined} onCancel={(event) => { event.preventDefault(); dismiss(); }}
       onClick={(event) => { if (event.target === event.currentTarget) dismiss(); }}
       onKeyDown={(event) => {
         if (hasBack && ["ArrowLeft", "ArrowRight"].includes(event.key)) {
@@ -364,7 +364,7 @@ export function ClothingRailHero({
         <button ref={close} type="button" onClick={dismiss}
           className="min-h-11 justify-self-end rounded-full border border-border bg-background px-4 text-sm focus-visible:outline-2 focus-visible:outline-ring">{labels.close}</button>
         <div className="grid items-center gap-5 sm:grid-cols-[1fr_1fr]">
-          <div ref={lift} aria-hidden="true" className="relative mx-auto aspect-square w-full max-w-60">
+          <div ref={lift} data-gallery-detail-art={floating || undefined} aria-hidden="true" className="relative mx-auto aspect-square w-full max-w-60">
             <div className="absolute inset-0 transition-transform duration-500 motion-reduce:transition-none [transform-style:preserve-3d]" style={{ transform: `perspective(1000px) rotateY(${isBack ? 180 : 0}deg)` }}>
               <div className="absolute inset-0 [backface-visibility:hidden]"><ProductArt item={item} src={item.image} hanger={displayHanger}/></div>
               {hasBack && <div className="absolute inset-0 [backface-visibility:hidden]" style={{ transform: "rotateY(180deg)" }}>
