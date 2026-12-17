@@ -132,3 +132,6 @@ Keep the HTML app-build, app-release-channel, root asset query versions, service
 
 ### V1023 receipt decisions
 Use a static, high-contrast green banner for a newly recorded claim and a red banner for a duplicate ("Already Claimed"). The label and instruction are required even without color. Keep payment verification separate, keep the receipt amount readable, and avoid decorative gates or flashing. The catalog groups owner photo actions under Photo tools and keeps the mobile rack compact without changing its size on swipe.
+
+### V1024 receipt and profile essentials
+Let camera and upload start receipt processing immediately. Keep Adjust crop as a recovery tool and preserve original receipt evidence. Use explicitly placed icon, text and close controls so historic grid rules cannot collapse the payment decision into a narrow column. Automated reading and checking do not record a new claim.

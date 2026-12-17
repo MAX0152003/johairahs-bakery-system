@@ -292,8 +292,8 @@ for(const [width,height] of [[390,844],[956,440],[1280,800]]){
  for(const preference of ['normal','system-reduced','off','adaptive']){
   await page.emulateMedia({reducedMotion:preference==='system-reduced'?'reduce':'no-preference'});
   const result=await page.evaluate(async preference=>{
-   const {enterWorkspace780}=await import('/interactive-v780.mjs?v=102300');
-   const {motionAllowed,installGenerationMotion}=await import('/ui-motion-v310.mjs?v=102300');
+   const {enterWorkspace780}=await import('/interactive-v780.mjs?v=102400');
+   const {motionAllowed,installGenerationMotion}=await import('/ui-motion-v310.mjs?v=102400');
    const doc=document,html=doc.documentElement,app=doc.querySelector('#app');
    html.dataset.j450Theme='light';delete html.dataset.j450Effects;delete html.dataset.livingEffects891;
    if(preference==='off'){localStorage.setItem('j27-motion','off');html.dataset.j27Motion='off';}
@@ -334,7 +334,7 @@ for(const theme of ['light','dark'])for(const [width,height] of [[320,568],[390,
  await page.setViewportSize({width,height});
  await page.evaluate(async t=>{
    document.documentElement.dataset.j450Theme=t;
-   const {gcashPage,mountGCash}=await import('/gcash-v103.js?v=102300');
+   const {gcashPage,mountGCash}=await import('/gcash-v103.js?v=102400');
    document.querySelector('#app').innerHTML='<div class="showroom911 studio910 atelier902 rebirth950 signature951 luxe980 aura988 interiors1014"><main id="mainContent" class="signature-work951">'+gcashPage(false)+'</main></div>';
    window.qaClaimCalls=[];window.qaClaimState='already_claimed';
    mountGCash({isOwner:false,userId:'fixture-1023',db:{from:()=>({select:()=>({single:async()=>({data:null})})}),rpc:async(name,args)=>{
@@ -359,6 +359,14 @@ for(const theme of ['light','dark'])for(const [width,height] of [[320,568],[390,
  assert.equal(await page.locator('.payment-terminal870').getAttribute('data-claim-outcome'),'duplicate');
  let contrast=await ratio('#gcResultTitle','.gc-outcome1023');assert.ok(contrast>=4.5,'Duplicate banner contrast '+theme+' '+contrast);
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'GCash horizontal overflow');
+ const geometry=await popup.evaluate(el=>{
+   const copy=el.querySelector('.gc-outcome-copy1023').getBoundingClientRect();
+   const icon=el.querySelector('.gc-outcome-symbol1024').getBoundingClientRect();
+   const dismiss=el.querySelector('#gcPopupClose').getBoundingClientRect();
+   const banner=el.querySelector('.gc-outcome1023').getBoundingClientRect();
+   return {copyWidth:copy.width,iconRight:icon.right,copyLeft:copy.left,copyRight:copy.right,dismissLeft:dismiss.left,bannerHeight:banner.height};
+ });
+ assert.ok(geometry.copyWidth>=125&&geometry.iconRight<=geometry.copyLeft&&geometry.copyRight<=geometry.dismissLeft&&geometry.bannerHeight<158,JSON.stringify(geometry));
  assert.equal(await popup.locator('.receipt-outcome860').count(),0);
  assert.ok((await popup.locator('#gcPopupClose').boundingBox()).width>=44);
  await popup.getByRole('button',{name:'Done'}).click();
@@ -376,6 +384,45 @@ for(const theme of ['light','dark'])for(const [width,height] of [[320,568],[390,
  await popup.getByRole('button',{name:'Done'}).click();
 }
 console.log('V1023 GCash synthetic duplicate, new and unclaimed states, date and banner contrast passed (6 viewport/theme cases)');
+// Auto processing enters the real GCash mount with a synthetic file and local OCR/RPC doubles.
+const receiptPage1024=await context.newPage();
+await receiptPage1024.setViewportSize({width:390,height:844});
+await receiptPage1024.route('**/receipt-media-v126.mjs?v=286',route=>route.fulfill({contentType:'text/javascript',body:`
+ export {receiptImage,captureReceipt} from '/receipt-media-v126.mjs';
+ export function receiptReader(){return {stop(){},async read(image,mode,opts){
+  window.qaReads1024.push({width:image.width,height:image.height});
+  const text='GCash\\nJO•••H M.\\n09171234567\\nSent via GCash\\nTotal Amount Sent ₱12.50\\nRef No. 1234567890123\\nDec 10, 2026 8:30 AM';
+  return opts?.layout?{text,blocks:[]}:text;
+ }}}
+`}));
+await receiptPage1024.goto('http://127.0.0.1:'+server.address().port+'/__living900');
+await receiptPage1024.waitForFunction(()=>document.querySelector('#result')?.textContent==='PASS');
+await receiptPage1024.evaluate(async()=>{
+ const {gcashPage,mountGCash}=await import('/gcash-v103.js?v=102400');
+ document.querySelector('#app').innerHTML='<div class="showroom911 studio910 atelier902 rebirth950 signature951 luxe980 aura988 interiors1014"><main id="mainContent">'+gcashPage(false)+'</main></div>';
+ window.qaReads1024=[];window.qaWrites1024=[];
+ mountGCash({isOwner:false,userId:'fixture-auto-1024',db:{from:()=>({select:()=>({single:async()=>({data:null})})}),rpc:async(name,args)=>{
+   window.qaWrites1024.push({name,commit:args.p_commit});
+   return {data:{status:'already_claimed',reference:args.p_ref,amount_cents:args.p_amount,receipt_at:args.p_time}};
+ }}});
+ const canvas=document.createElement('canvas');canvas.width=300;canvas.height=420;const ctx=canvas.getContext('2d');
+ ctx.fillStyle='#4b3e35';ctx.fillRect(0,0,300,420);ctx.fillStyle='#183786';ctx.fillRect(52,58,184,311);ctx.fillStyle='#e9e5cf';ctx.fillRect(65,85,158,240);
+ const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+ const transfer=new DataTransfer();transfer.items.add(new File([blob],'synthetic.png',{type:'image/png'}));
+ const input=document.querySelector('#gcUpload');input.files=transfer.files;input.dispatchEvent(new Event('change',{bubbles:true}));
+});
+await receiptPage1024.waitForFunction(()=>document.querySelector('#gcResultDialog')?.open);
+assert.equal(await receiptPage1024.locator('.gc-manual-editor').count(),0);
+assert.deepEqual(await receiptPage1024.evaluate(()=>qaWrites1024),[{name:'gcash_check_receipt_v168',commit:false}]);
+assert.deepEqual(await receiptPage1024.evaluate(()=>qaReads1024),[{width:300,height:420}]);
+await receiptPage1024.locator('#gcPopupClose').click();
+await receiptPage1024.getByRole('button',{name:'Adjust crop'}).click();
+assert.equal(await receiptPage1024.getByRole('dialog',{name:'Adjust receipt'}).isVisible(),true);
+await receiptPage1024.getByRole('button',{name:'Cancel',exact:true}).click();
+assert.deepEqual(await receiptPage1024.evaluate(()=>qaWrites1024),[{name:'gcash_check_receipt_v168',commit:false}]);
+await receiptPage1024.close();
+console.log('V1024 upload starts reading without opening an editor; original verified once, optional crop reachable, no claim recorded');
+
 
 assert.ok(source.includes('aura-auth999')&&source.includes('aura-smart-label997'));
 assert.ok(!source.includes('<h3>Smart receipt converter</h3>'));

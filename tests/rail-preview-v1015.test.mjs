@@ -35,6 +35,20 @@ test('private badge data stays inside existing role protection, and sample scree
  assert.match(catalog,/showModal\(\)/);
 });
 
+test('My Profile uses one static identity card and preserves account controls',async()=>{
+ const [app,css]=await Promise.all(['app.js','ui-aura-v988.css'].map(src));
+ const bridge=app.slice(app.indexOf('function mountReviewRail1015'),app.indexOf('function render(){',app.indexOf('function mountReviewRail1015')));
+ assert.doesNotMatch(bridge,/page==='profile'|dataset\.appRail1015='profile'/);
+ assert.match(bridge,/page==='team'&&owner\(\)&&pagesFor/);
+ const profile=app.slice(app.indexOf('function profilePage()'),app.indexOf('function pageBody()'));
+ assert.equal([...profile.matchAll(/profile-identity-card1024/g)].length,1);
+ assert.equal([...profile.matchAll(/<div class="profile-avatar/g)].length,1);
+ assert.doesNotMatch(profile,/lanyard|Flip your badge|bakery-rail/);
+ for (const control of ['avatarUpload','updateProfileForm','j331CheckUpdate','profileLogout']) assert.ok(profile.includes('id="'+control+'"'));
+ assert.match(css,/profile-photo-control1024:focus-within/);
+ assert.doesNotMatch(css,/data-app-rail1015=profile/);
+});
+
 test('Catalog opts into floating presentation while lanyards remain their own component',async()=>{
  const [host,gallery,style]=await Promise.all(['rails/entry.tsx','components/ui/product-rail-gallery.tsx','ui-aura-v988.css'].map(src));
  assert.match(host,/hanger="none" presentation="floating"/);
