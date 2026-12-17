@@ -15,6 +15,7 @@ export interface RailGarment {
   sideImage?: string;
   tag?: string;
   details?: string[];
+  galleryTone?: string;
 }
 export interface ClothingRailHeroLabels { front: string; back: string; close: string; show: string }
 export interface ClothingRailHeroProps extends React.ComponentProps<"section"> {
@@ -272,7 +273,7 @@ export function ClothingRailHero({
     }
   };
   return <section {...rest} data-slot="clothing-rail-hero" data-mode={mobile ? "carousel" : "rail"}
-    data-active={hero ? activeIndex : ""} data-presentation={presentation} aria-roledescription={floating ? "product gallery" : "product rail"}
+    data-active={hero ? activeIndex : ""} data-presentation={presentation} data-gallery-tone={floating ? hero?.galleryTone : undefined} aria-roledescription={floating ? "product gallery" : "product rail"}
     className={`relative isolate w-full overflow-hidden rounded-3xl bg-background text-foreground ${className}`} style={{ ...styles.room, ...(floating ? {border:0} : {}), ...rest.style }}>
     {(heading || eyebrow) && <header className="px-5 pb-3 pt-5 text-center sm:px-8 sm:pt-7">
       {eyebrow && <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">{eyebrow}</p>}
@@ -344,7 +345,7 @@ export function ClothingRailHero({
         {paused ? "Resume rotation" : "Pause rotation"}
       </button>}
     </div>
-    {item && <dialog ref={dialog} data-gallery-detail={floating || undefined} onCancel={(event) => { event.preventDefault(); dismiss(); }}
+    {item && <dialog ref={dialog} data-gallery-detail={floating || undefined} data-gallery-tone={floating ? item.galleryTone : undefined} onCancel={(event) => { event.preventDefault(); dismiss(); }}
       onClick={(event) => { if (event.target === event.currentTarget) dismiss(); }}
       onKeyDown={(event) => {
         if (hasBack && ["ArrowLeft", "ArrowRight"].includes(event.key)) {

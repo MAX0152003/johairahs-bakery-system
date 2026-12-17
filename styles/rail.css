@@ -82,3 +82,40 @@
   background:radial-gradient(ellipse,var(--gallery-shadow1026),transparent 70%);border-radius:50%;
 }
 .rail-theme [data-gallery-detail-art]>div {z-index:1;inset:10% 10% 13%}
+
+/* Keep the stage's height independent of the selected name, not the gap between name and price. */
+.rail-theme [data-presentation=floating] [data-gallery-caption] {gap:3px}
+.rail-theme [data-gallery-name] {min-block-size:0}
+.rail-theme [data-presentation=floating] [data-gallery-price] {font-weight:650;letter-spacing:-.015em}
+.rail-theme :is([data-presentation=floating],dialog[data-gallery-detail]) {
+  --gallery-beam1027:var(--gallery-cream1026);--gallery-floor1027:var(--gallery-sand1026);
+}
+.rail-theme :is([data-presentation=floating],dialog[data-gallery-detail])[data-gallery-tone=gold] {
+  --gallery-beam1027:color-mix(in srgb,var(--gallery-cream1026) 84%,#efd1a2);
+  --gallery-floor1027:color-mix(in srgb,var(--gallery-sand1026) 79%,#bf8d58);
+}
+.rail-theme :is([data-presentation=floating],dialog[data-gallery-detail])[data-gallery-tone=ocean] {
+  --gallery-beam1027:color-mix(in srgb,var(--gallery-cream1026) 86%,#d7e4e4);
+  --gallery-floor1027:color-mix(in srgb,var(--gallery-sand1026) 80%,#9aafaa);
+}
+.rail-theme :is([data-presentation=floating],dialog[data-gallery-detail])[data-gallery-tone=berry] {
+  --gallery-beam1027:color-mix(in srgb,var(--gallery-cream1026) 87%,#ead6e3);
+  --gallery-floor1027:color-mix(in srgb,var(--gallery-sand1026) 83%,#bc9db2);
+}
+.rail-theme [data-presentation=floating] {
+  background:radial-gradient(ellipse at 50% 31%,var(--gallery-beam1027),transparent 67%),
+    linear-gradient(154deg,var(--gallery-cream1026),var(--gallery-floor1027))!important;
+}
+.rail-theme dialog[data-gallery-detail] {
+  color:var(--gallery-ink1026);border-color:var(--gallery-edge1026);
+  background:color-mix(in srgb,var(--gallery-cream1026) 88%,var(--gallery-floor1027));
+}
+.rail-theme dialog[data-gallery-detail] [data-gallery-detail-art] {
+  background:radial-gradient(ellipse at 50% 38%,var(--gallery-beam1027),var(--gallery-floor1027));
+}
+.rail-theme dialog[data-gallery-detail] h3 {color:var(--gallery-ink1026)}
+.rail-theme dialog[data-gallery-detail] h3+p {color:var(--gallery-sub1026);font-weight:650}
+.rail-theme :is([data-presentation=floating],dialog[data-gallery-detail])[data-gallery-tone=paprika] {
+  --gallery-beam1027:color-mix(in srgb,var(--gallery-cream1026) 87%,#ebc4b3);
+  --gallery-floor1027:color-mix(in srgb,var(--gallery-sand1026) 83%,#ce977f);
+}

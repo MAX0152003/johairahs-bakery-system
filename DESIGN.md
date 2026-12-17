@@ -141,3 +141,6 @@ Keep the GCash receipt result structure and red/green meaning; refine spacing, e
 
 ### V1026 match the supplied reference compositions
 Use an editorial product display with existing merchandise, a centered GCash decision above a separate dark receipt panel, and the original portrait badge proportions. The reference is visual only: do not invent balances, third-party receipts, confirmations or product records. Keep confirmation facts, keyboard and checkout behavior intact.
+
+### V1027 detail polish
+Keep the floating gallery, centered receipt result and portrait badge. Give receipt metadata compact aligned rows with icon anchors and retain the full evidence as an accessible disclosure. Keep new conflicts expanded. Preserve safety labels, all actions, focus order and the original profile silhouette.

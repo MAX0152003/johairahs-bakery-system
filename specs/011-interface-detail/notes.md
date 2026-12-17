@@ -1,0 +1,2 @@
+# V1027 interface detail
+Refine the existing reference-matched layout rather than redesigning screens again. Tighten Catalog name/price and the relation between showcase and product detail, align receipt reference/copy/date labels, and improve material shading on the portrait ID. Hide no new evidence: for duplicates that have only the already-visible stop and unverified-funds notices, keep explanations in an operable disclosure; new or different warnings stay expanded. No payment or catalog business logic, records, assets, or lock changes. Preview only.
