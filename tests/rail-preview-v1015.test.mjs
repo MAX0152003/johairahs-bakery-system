@@ -1,6 +1,7 @@
 import {readFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import {runInNewContext} from 'node:vm';
 const src=path=>readFile(new URL('../'+path,import.meta.url),'utf8');
 
 test('only builds and ships scoped client assets; signed-in mount does not require a preview link',async()=>{
@@ -59,4 +60,18 @@ test('Catalog opts into floating presentation while lanyards remain their own co
  assert.match(gallery,/data-floating-shadow/);
  assert.match(gallery,/motion-reduce:transition-none/);
  assert.match(style,/role-pill:not\(\.offline-pill\)/);
+});
+
+test('the deferred legacy decorator leaves the native Profile editor alone',async()=>{
+ const code=await src('workflow-ui-v27.js');
+ const form={id:'updateProfileForm',hidden:true};
+ const editor={getAttribute:key=>key==='aria-controls'?form.id:null};
+ const profile={dataset:{},querySelector:selector=>selector==='#profileEdit1025'?editor:null};
+ let mutation;
+ const doc={querySelector:selector=>({'.profile-main':profile,'#updateProfileForm':form,'#app':{}}[selector]??null),
+  createElement:()=>assert.fail('Legacy decorator inserted a second editor')};
+ runInNewContext(code,{document:doc,MutationObserver:class{constructor(callback){mutation=callback}observe(){}},setTimeout:fn=>fn()});
+ mutation();
+ assert.equal(profile.dataset.editPopup,undefined);
+ assert.equal(form.hidden,true);
 });

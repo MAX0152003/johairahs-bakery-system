@@ -1357,3 +1357,28 @@ bakery-rail1015[data-app-rail1015][data-rail-ready=true] {display:block;margin-b
 :root[data-j450-theme] #gcResultDialog.j331-result .j331-receipt-sheet .j360-gc-extra>summary {
   background:transparent!important;
 }
+
+/* V1029: restore an action-first capture area. The terminal is feedback, not
+   an idle instruction card; real reading, checking and result states remain. */
+:root[data-j450-theme][data-j450-theme] body #app #mainContent #gcashModule.signature-payment951 .j311-gc-capture.validation-counter860 {
+  background:var(--rb-paper)!important;color:var(--rb-ink)!important;border:1px solid var(--rb-rule)!important;
+  box-shadow:none!important;
+}
+:root[data-j450-theme][data-j450-theme] body #app #mainContent #gcashModule.signature-payment951 .j311-gc-capture.validation-counter860 h2 {
+  color:var(--rb-ink)!important;-webkit-text-fill-color:currentColor!important;
+}
+:root[data-j450-theme][data-j450-theme] body #app #mainContent #gcashModule.signature-payment951 :is(.j311-gc-capture.validation-counter860,#gcVerify) h2::before {
+  content:none!important;
+}
+:root[data-j450-theme][data-j450-theme] #app #gcashModule.signature-payment951 .gc-capture-feedback1029[data-phase876="ready"] {
+  display:none!important;
+}
+:root[data-j450-theme][data-j450-theme] #app #gcashModule.signature-payment951 .gc-capture-feedback1029:not([data-phase876="ready"]) {
+  width:100%!important;
+}
+:root[data-j450-theme][data-j450-theme] body #app #mainContent #gcashModule.signature-payment951 .gc-capture-feedback1029 .station-display870 {
+  margin:6px 0 0!important;
+}
+:root[data-j450-theme] #app #gcashModule .gc-capture-feedback1029 .station-display870 small {
+  display:none!important;
+}

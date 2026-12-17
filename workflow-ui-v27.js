@@ -14,7 +14,10 @@
    dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
   }
   const profile=$('.profile-main'),form=$('#updateProfileForm');
-  if(profile&&form&&!profile.dataset.editPopup){
+  // The modern profile owns its single editor and keeps it outside the ID.
+  const editor=profile?.querySelector('#profileEdit1025');
+  const hasNativeEditor=!!form&&editor?.getAttribute('aria-controls')===form.id;
+  if(profile&&form&&!hasNativeEditor&&!profile.dataset.editPopup){
    profile.dataset.editPopup='true';
    const dialog=document.createElement('dialog');dialog.className='compact-workflow-dialog profile-edit-dialog';dialog.setAttribute('aria-label','Edit profile');
    const head=document.createElement('div');head.className='workflow-dialog-header';head.innerHTML='<strong>Edit profile</strong><button type="button" aria-label="Close">✕</button>';

@@ -144,3 +144,7 @@ Use an editorial product display with existing merchandise, a centered GCash dec
 
 ### V1027 detail polish
 Keep the floating gallery, centered receipt result and portrait badge. Give receipt metadata compact aligned rows with icon anchors and retain the full evidence as an accessible disclosure. Keep new conflicts expanded. Preserve safety labels, all actions, focus order and the original profile silhouette.
+
+### Profile and receipt capture (V1029)
+
+The copper ID has no edit icon or interaction inside the card. Photo and profile editing stay adjacent, outside the card. The GCash Scan pane starts with capture actions, not a static ready banner. Receipt-specific progress and outcomes appear only after work starts, with existing verification and claim safeguards intact.

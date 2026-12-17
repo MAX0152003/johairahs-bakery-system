@@ -201,7 +201,7 @@ for(const theme of ['light','dark'])for(const width of [390,1280]){
  await page.evaluate(cartFixture,{src:checkoutSource,browse:browseSource,lines:24});await page.evaluate(()=>document.querySelector('#app>.shell').classList.add('signature951','luxe980','aura988'));
  assert.ok(await page.locator('.cashier-console870').evaluate(e=>getComputedStyle(e).backgroundImage.includes('radial-gradient')));assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'AURA checkout overflow');await page.locator('[data-addcart]').first().click();assert.equal(await page.locator('#nativeCartCount623').textContent(),'25 pcs');
  if(width<821)await page.locator('#cartDock860').click();assert.equal(await page.locator('#checkoutForm').isVisible(),true);assert.equal(await page.locator('#paymentMethod option').count(),2);
- await page.evaluate(gcSource=>{const gc=new Function('uiIcon','input','historyImportMarkup',gcSource+';return gcashPage(true)')(()=>'<svg></svg>',(name,label,attrs)=>'<label class="gc-field">'+label+'<input name="'+name+'" '+attrs+'></label>',()=>'<div></div>');document.querySelector('#app').innerHTML='<div class="showroom911 studio910 atelier902 rebirth950 signature951 luxe980 aura988"><div class="j361-workspace">'+gc+'</div></div>'},gcSource);assert.equal(await page.locator('.terminal-keypad870').isVisible(),false);assert.equal(await page.locator('[data-terminal-message876]').isVisible(),true);assert.equal(await page.locator('[data-pick=gcCamera]').isVisible(),true);assert.equal(await page.locator('[data-pick=gcUpload]').isVisible(),true);assert.equal(await page.locator('#gcVerify').isVisible(),true);assert.match(await page.locator('.gc-required-hint').textContent(),/not proof of payment/);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'AURA GCash overflow');
+ await page.evaluate(gcSource=>{const gc=new Function('uiIcon','input','historyImportMarkup',gcSource+';return gcashPage(true)')(()=>'<svg></svg>',(name,label,attrs)=>'<label class="gc-field">'+label+'<input name="'+name+'" '+attrs+'></label>',()=>'<div></div>');document.querySelector('#app').innerHTML='<div class="showroom911 studio910 atelier902 rebirth950 signature951 luxe980 aura988"><div class="j361-workspace">'+gc+'</div></div>'},gcSource);assert.equal(await page.locator('.terminal-keypad870').isVisible(),false);assert.equal(await page.locator('[data-terminal-message876]').isVisible(),false);await page.evaluate(async()=>{const {setTerminal876}=await import('/living-terminal-v876.mjs?v=102900');setTerminal876(document.querySelector('#gcashModule'),'reading')});assert.equal(await page.locator('[data-terminal-message876]').isVisible(),true);assert.match(await page.locator('[data-terminal-message876]').textContent(),/Reading receipt/);assert.equal(await page.locator('[data-pick=gcCamera]').isVisible(),true);assert.equal(await page.locator('[data-pick=gcUpload]').isVisible(),true);assert.equal(await page.locator('#gcVerify').isVisible(),true);assert.match(await page.locator('.gc-required-hint').textContent(),/not proof of payment/);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'AURA GCash overflow');
 }
 console.log('V991–V992 actual checkout and receipt verification controls, responsive layout and payment safeguards passed');
 await page.evaluate(async({luxeStockSource})=>{
@@ -292,8 +292,8 @@ for(const [width,height] of [[390,844],[956,440],[1280,800]]){
  for(const preference of ['normal','system-reduced','off','adaptive']){
   await page.emulateMedia({reducedMotion:preference==='system-reduced'?'reduce':'no-preference'});
   const result=await page.evaluate(async preference=>{
-   const {enterWorkspace780}=await import('/interactive-v780.mjs?v=102700');
-   const {motionAllowed,installGenerationMotion}=await import('/ui-motion-v310.mjs?v=102700');
+   const {enterWorkspace780}=await import('/interactive-v780.mjs?v=102900');
+   const {motionAllowed,installGenerationMotion}=await import('/ui-motion-v310.mjs?v=102900');
    const doc=document,html=doc.documentElement,app=doc.querySelector('#app');
    html.dataset.j450Theme='light';delete html.dataset.j450Effects;delete html.dataset.livingEffects891;
    if(preference==='off'){localStorage.setItem('j27-motion','off');html.dataset.j27Motion='off';}
@@ -334,7 +334,7 @@ for(const theme of ['light','dark'])for(const [width,height] of [[320,568],[390,
  await page.setViewportSize({width,height});
  await page.evaluate(async t=>{
    document.documentElement.dataset.j450Theme=t;
-   const {gcashPage,mountGCash}=await import('/gcash-v103.js?v=102700');
+   const {gcashPage,mountGCash}=await import('/gcash-v103.js?v=102900');
    document.querySelector('#app').innerHTML='<div class="showroom911 studio910 atelier902 rebirth950 signature951 luxe980 aura988 interiors1014"><main id="mainContent" class="signature-work951">'+gcashPage(false)+'</main></div>';
    window.qaClaimCalls=[];window.qaClaimState='already_claimed';
    mountGCash({isOwner:false,userId:'fixture-1023',db:{from:()=>({select:()=>({single:async()=>({data:null})})}),rpc:async(name,args)=>{
@@ -411,7 +411,7 @@ await receiptPage1024.route('**/receipt-media-v126.mjs?v=286',route=>route.fulfi
 await receiptPage1024.goto('http://127.0.0.1:'+server.address().port+'/__living900');
 await receiptPage1024.waitForFunction(()=>document.querySelector('#result')?.textContent==='PASS');
 await receiptPage1024.evaluate(async()=>{
- const {gcashPage,mountGCash}=await import('/gcash-v103.js?v=102700');
+ const {gcashPage,mountGCash}=await import('/gcash-v103.js?v=102900');
  document.querySelector('#app').innerHTML='<div class="showroom911 studio910 atelier902 rebirth950 signature951 luxe980 aura988 interiors1014"><main id="mainContent">'+gcashPage(false)+'</main></div>';
  window.qaReads1024=[];window.qaWrites1024=[];
  mountGCash({isOwner:false,userId:'fixture-auto-1024',db:{from:()=>({select:()=>({single:async()=>({data:null})})}),rpc:async(name,args)=>{
