@@ -129,3 +129,6 @@ One visible page title and one primary action per task; remove decorative subtit
 
 ## Release identity
 Keep the HTML app-build, app-release-channel, root asset query versions, service-worker APP_BUILD and shell cache namespace synchronized. Preview build IDs are not milestone completion claims. Product photo and offline business-data caches must not be cleared for a cosmetic release.
+
+### V1023 receipt decisions
+Use a static, high-contrast green banner for a newly recorded claim and a red banner for a duplicate ("Already Claimed"). The label and instruction are required even without color. Keep payment verification separate, keep the receipt amount readable, and avoid decorative gates or flashing. The catalog groups owner photo actions under Photo tools and keeps the mobile rack compact without changing its size on swipe.

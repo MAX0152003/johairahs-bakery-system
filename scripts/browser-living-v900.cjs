@@ -292,8 +292,8 @@ for(const [width,height] of [[390,844],[956,440],[1280,800]]){
  for(const preference of ['normal','system-reduced','off','adaptive']){
   await page.emulateMedia({reducedMotion:preference==='system-reduced'?'reduce':'no-preference'});
   const result=await page.evaluate(async preference=>{
-   const {enterWorkspace780}=await import('/interactive-v780.mjs?v=102200');
-   const {motionAllowed,installGenerationMotion}=await import('/ui-motion-v310.mjs?v=102200');
+   const {enterWorkspace780}=await import('/interactive-v780.mjs?v=102300');
+   const {motionAllowed,installGenerationMotion}=await import('/ui-motion-v310.mjs?v=102300');
    const doc=document,html=doc.documentElement,app=doc.querySelector('#app');
    html.dataset.j450Theme='light';delete html.dataset.j450Effects;delete html.dataset.livingEffects891;
    if(preference==='off'){localStorage.setItem('j27-motion','off');html.dataset.j27Motion='off';}
@@ -329,6 +329,53 @@ for(const [width,height] of [[390,844],[956,440],[1280,800]]){
 }
 await page.emulateMedia({reducedMotion:'reduce'});
 console.log('V1022 motion: 12 desktop, phone and landscape preference scenarios passed');
+// V1023 real receipt UI with a local RPC double; never contacts a live provider.
+for(const theme of ['light','dark'])for(const [width,height] of [[320,568],[390,844],[1280,800]]){
+ await page.setViewportSize({width,height});
+ await page.evaluate(async t=>{
+   document.documentElement.dataset.j450Theme=t;
+   const {gcashPage,mountGCash}=await import('/gcash-v103.js?v=102300');
+   document.querySelector('#app').innerHTML='<div class="showroom911 studio910 atelier902 rebirth950 signature951 luxe980 aura988 interiors1014"><main id="mainContent" class="signature-work951">'+gcashPage(false)+'</main></div>';
+   window.qaClaimCalls=[];window.qaClaimState='already_claimed';
+   mountGCash({isOwner:false,userId:'fixture-1023',db:{from:()=>({select:()=>({single:async()=>({data:null})})}),rpc:async(name,args)=>{
+     if(name!=='gcash_check_receipt_v168')throw Error('Unexpected RPC '+name);
+     qaClaimCalls.push(args.p_commit);
+     return {data:{status:args.p_commit?'recorded_claim':qaClaimState,verified_payment:!args.p_commit&&qaClaimState==='recorded',reference:args.p_ref,amount_cents:args.p_amount,receipt_at:args.p_time}};
+   }}});
+ },theme);
+ const form=page.locator('#gcVerify'), date=form.locator('[name=time]');
+ const ratio=async (foreground,background)=>page.evaluate(([fg,bg])=>{
+   const luminance=s=>(s.match(/[\d.]+/g)||[]).slice(0,3).map(n=>Number(n)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((a,x,i)=>a+x*[.2126,.7152,.0722][i],0);
+   const [hi,lo]=[luminance(getComputedStyle(document.querySelector(fg)).webkitTextFillColor),luminance(getComputedStyle(document.querySelector(bg)).backgroundColor)].sort((a,b)=>b-a);
+   return (hi+.05)/(lo+.05);
+ },[foreground,background]);
+ const dateRatio=await ratio('#gcVerify [name=time]','#gcVerify [name=time]');assert.ok(dateRatio>=4.5,'Receipt date contrast '+theme+' '+dateRatio);
+ const enter=async()=>{await form.locator('[name=ref]').fill('1234567890123');await form.locator('[name=amount]').fill('12.50');await date.fill('2026-12-10T08:30');await form.getByRole('button',{name:'Check receipt'}).click();};
+ await enter();
+ const popup=page.locator('#gcResultDialog'), title=popup.locator('#gcResultTitle');
+ assert.equal(await title.textContent(),'Already Claimed');
+ assert.equal(await popup.locator('#gcMarkClaimed').count(),0);
+ assert.match(await popup.locator('.gc-outcome1023').textContent(),/Do not release cash again/);
+ assert.equal(await page.locator('.payment-terminal870').getAttribute('data-claim-outcome'),'duplicate');
+ let contrast=await ratio('#gcResultTitle','.gc-outcome1023');assert.ok(contrast>=4.5,'Duplicate banner contrast '+theme+' '+contrast);
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'GCash horizontal overflow');
+ assert.equal(await popup.locator('.receipt-outcome860').count(),0);
+ assert.ok((await popup.locator('#gcPopupClose').boundingBox()).width>=44);
+ await popup.getByRole('button',{name:'Done'}).click();
+ await page.evaluate(()=>window.qaClaimState='recorded');await enter();
+ assert.match(await title.textContent(),/unclaimed/);
+ page.once('dialog',d=>d.accept());
+ await popup.getByRole('button',{name:'Record claim',exact:true}).click();
+ await page.waitForFunction(()=>document.querySelector('#gcResultTitle')?.textContent==='Claimed');
+ assert.equal(await title.textContent(),'Claimed');
+ assert.equal(await popup.getAttribute('data-claim-outcome'),'claimed');
+ assert.equal(await page.locator('.payment-terminal870').getAttribute('data-claim-outcome'),'claimed');
+ assert.match(await popup.locator('.gc-outcome1023').textContent(),/not been verified/);
+ contrast=await ratio('#gcResultTitle','.gc-outcome1023');assert.ok(contrast>=4.5,'Claimed banner contrast '+theme+' '+contrast);
+ assert.deepEqual(await page.evaluate(()=>window.qaClaimCalls),[false,false,true]);
+ await popup.getByRole('button',{name:'Done'}).click();
+}
+console.log('V1023 GCash synthetic duplicate, new and unclaimed states, date and banner contrast passed (6 viewport/theme cases)');
 
 assert.ok(source.includes('aura-auth999')&&source.includes('aura-smart-label997'));
 assert.ok(!source.includes('<h3>Smart receipt converter</h3>'));
