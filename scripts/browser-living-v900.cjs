@@ -292,8 +292,8 @@ for(const [width,height] of [[390,844],[956,440],[1280,800]]){
  for(const preference of ['normal','system-reduced','off','adaptive']){
   await page.emulateMedia({reducedMotion:preference==='system-reduced'?'reduce':'no-preference'});
   const result=await page.evaluate(async preference=>{
-   const {enterWorkspace780}=await import('/interactive-v780.mjs?v=102400');
-   const {motionAllowed,installGenerationMotion}=await import('/ui-motion-v310.mjs?v=102400');
+   const {enterWorkspace780}=await import('/interactive-v780.mjs?v=102500');
+   const {motionAllowed,installGenerationMotion}=await import('/ui-motion-v310.mjs?v=102500');
    const doc=document,html=doc.documentElement,app=doc.querySelector('#app');
    html.dataset.j450Theme='light';delete html.dataset.j450Effects;delete html.dataset.livingEffects891;
    if(preference==='off'){localStorage.setItem('j27-motion','off');html.dataset.j27Motion='off';}
@@ -334,7 +334,7 @@ for(const theme of ['light','dark'])for(const [width,height] of [[320,568],[390,
  await page.setViewportSize({width,height});
  await page.evaluate(async t=>{
    document.documentElement.dataset.j450Theme=t;
-   const {gcashPage,mountGCash}=await import('/gcash-v103.js?v=102400');
+   const {gcashPage,mountGCash}=await import('/gcash-v103.js?v=102500');
    document.querySelector('#app').innerHTML='<div class="showroom911 studio910 atelier902 rebirth950 signature951 luxe980 aura988 interiors1014"><main id="mainContent" class="signature-work951">'+gcashPage(false)+'</main></div>';
    window.qaClaimCalls=[];window.qaClaimState='already_claimed';
    mountGCash({isOwner:false,userId:'fixture-1023',db:{from:()=>({select:()=>({single:async()=>({data:null})})}),rpc:async(name,args)=>{
@@ -354,10 +354,13 @@ for(const theme of ['light','dark'])for(const [width,height] of [[320,568],[390,
  await enter();
  const popup=page.locator('#gcResultDialog'), title=popup.locator('#gcResultTitle');
  assert.equal(await title.textContent(),'Already Claimed');
+ assert.equal(await page.evaluate(()=>document.activeElement?.id),'gcResultTitle');
  assert.equal(await popup.locator('#gcMarkClaimed').count(),0);
  assert.match(await popup.locator('.gc-outcome1023').textContent(),/Do not release cash again/);
  assert.equal(await page.locator('.payment-terminal870').getAttribute('data-claim-outcome'),'duplicate');
  let contrast=await ratio('#gcResultTitle','.gc-outcome1023');assert.ok(contrast>=4.5,'Duplicate banner contrast '+theme+' '+contrast);
+ assert.equal(await popup.locator('#gcPopupClose').evaluate(el=>getComputedStyle(el).borderTopWidth),'0px');
+ if(theme==='dark'&&width===390&&process.env.JHB_QA_SCREENSHOT)await popup.screenshot({path:process.env.JHB_QA_SCREENSHOT,animations:'disabled'});
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'GCash horizontal overflow');
  const geometry=await popup.evaluate(el=>{
    const copy=el.querySelector('.gc-outcome-copy1023').getBoundingClientRect();
@@ -398,7 +401,7 @@ await receiptPage1024.route('**/receipt-media-v126.mjs?v=286',route=>route.fulfi
 await receiptPage1024.goto('http://127.0.0.1:'+server.address().port+'/__living900');
 await receiptPage1024.waitForFunction(()=>document.querySelector('#result')?.textContent==='PASS');
 await receiptPage1024.evaluate(async()=>{
- const {gcashPage,mountGCash}=await import('/gcash-v103.js?v=102400');
+ const {gcashPage,mountGCash}=await import('/gcash-v103.js?v=102500');
  document.querySelector('#app').innerHTML='<div class="showroom911 studio910 atelier902 rebirth950 signature951 luxe980 aura988 interiors1014"><main id="mainContent">'+gcashPage(false)+'</main></div>';
  window.qaReads1024=[];window.qaWrites1024=[];
  mountGCash({isOwner:false,userId:'fixture-auto-1024',db:{from:()=>({select:()=>({single:async()=>({data:null})})}),rpc:async(name,args)=>{

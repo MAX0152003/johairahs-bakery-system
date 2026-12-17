@@ -135,3 +135,6 @@ Use a static, high-contrast green banner for a newly recorded claim and a red ba
 
 ### V1024 receipt and profile essentials
 Let camera and upload start receipt processing immediately. Keep Adjust crop as a recovery tool and preserve original receipt evidence. Use explicitly placed icon, text and close controls so historic grid rules cannot collapse the payment decision into a narrow column. Automated reading and checking do not record a new claim.
+
+### V1025 keep the established forms
+Keep the GCash receipt result structure and red/green meaning; refine spacing, emphasis and contrast instead of replacing the receipt. On My Profile retain the visible portrait badge face and remove the rail, clip and strap, not the identity card design.

@@ -880,34 +880,63 @@ bakery-rail1015[data-app-rail1015][data-rail-ready=true] {display:block;margin-b
 
 
 
-/* My Profile: one static identity card, independent of the Team & Access rail. */
+/* My Profile: portrait identity face only, with separate account controls. */
 #app #mainContent .signature-account951 .profile-identity-card1024 {
-  --portrait-size:clamp(56px,10vw,76px);
-  display:grid!important;
-  grid-template-columns:var(--portrait-size) minmax(0,1fr) auto;
+  --portrait-size:76px;
+  --identity-paper:#fffaf4;
+  --identity-ink:#32251f;
+  --identity-muted:#77594e;
+  --identity-edge:#dfcbbd;
+  display:flex!important;
+  position:relative;
+  isolation:isolate;
+  overflow:hidden!important;
+  box-sizing:border-box;
+  flex-direction:column;
   align-items:center!important;
-  gap:12px 16px!important;
+  justify-content:flex-start;
+  gap:0!important;
+  width:min(218px,100%)!important;
   min-width:0;
-  min-height:0!important;
-  padding:clamp(12px,3vw,22px)!important;
-  border:1px solid var(--rb-rule,#bec9c1)!important;
-  border-radius:16px!important;
-  background:var(--rb-paper,#fffdf9)!important;
-  color:var(--rb-ink,#16322b)!important;
-  box-shadow:none!important;
+  min-height:293px!important;
+  margin:0 auto!important;
+  padding:44px 14px 0!important;
+  border:1px solid var(--identity-edge)!important;
+  border-radius:17px!important;
+  background:var(--identity-paper)!important;
+  color:var(--identity-ink)!important;
+  box-shadow:0 5px 14px #4024161c!important;
+}
+:root[data-j450-theme=dark] #app #mainContent .signature-account951 .profile-identity-card1024 {
+  --identity-paper:#24332e;
+  --identity-ink:#f8f1e8;
+  --identity-muted:#e3c2ad;
+  --identity-edge:#6d5a50;
+}
+#app #mainContent .profile-identity-card1024 .profile-copper1025 {
+  position:absolute;
+  z-index:-1;
+  inset:0 0 auto;
+  height:88px;
+  pointer-events:none;
+  border-block-end:1px solid #6e3e31;
+  background:repeating-linear-gradient(135deg,#fff0 0 8px,#fff0 8px 10px,#fff1 10px 11px),linear-gradient(152deg,#bd8064,#aa6951 55%,#864a39 100%);
 }
 #app #mainContent .profile-identity-card1024 .profile-portrait1024 {
   display:grid!important;
+  box-sizing:border-box;
+  flex:0 0 var(--portrait-size)!important;
   width:var(--portrait-size)!important;
   height:var(--portrait-size)!important;
   margin:0!important;
   place-items:center;
-  border:1px solid var(--rb-rule,#bec9c1)!important;
+  border:3px solid var(--identity-paper)!important;
   border-radius:50%!important;
   overflow:hidden;
   background:var(--rb-stage,#e4ece6)!important;
   color:var(--rb-ink,#16322b)!important;
-  font-size:clamp(1rem,4vw,1.35rem)!important;
+  box-shadow:0 2px 6px #38201636;
+  font-size:1.35rem!important;
 }
 #app #mainContent .profile-identity-card1024 .profile-portrait1024 img {
   display:block;
@@ -918,59 +947,80 @@ bakery-rail1015[data-app-rail1015][data-rail-ready=true] {display:block;margin-b
 }
 #app #mainContent .profile-identity-card1024 .j571-profile-identity {
   display:grid!important;
+  width:100%;
   min-width:0!important;
-  align-content:center;
-  justify-items:start;
-  gap:2px;
+  justify-items:center!important;
+  gap:9px;
+  padding:16px 0 18px;
+  text-align:center;
 }
 #app #mainContent .profile-identity-card1024 .j571-profile-identity strong {
   max-width:100%;
-  color:var(--rb-ink,#16322b)!important;
+  color:var(--identity-ink)!important;
   -webkit-text-fill-color:currentColor!important;
-  font-size:clamp(1rem,3.8vw,1.35rem)!important;
+  font-size:1.125rem!important;
   line-height:1.25!important;
-  overflow-wrap:anywhere;
-}
-#app #mainContent .profile-identity-card1024 .j571-profile-identity small {
-  max-width:100%;
-  color:var(--rb-muted,#425f54)!important;
-  -webkit-text-fill-color:currentColor!important;
-  font-size:.8125rem!important;
-  line-height:1.4!important;
+  font-weight:720!important;
+  white-space:normal!important;
   overflow-wrap:anywhere;
 }
 #app #mainContent .profile-identity-card1024 .j571-role {
+  justify-self:center!important;
   width:auto!important;
-  padding:2px 8px!important;
-  margin:3px 0 0!important;
-  border:1px solid var(--rb-rule,#bec9c1)!important;
+  padding:2px 9px!important;
+  margin:0!important;
+  border:1px solid var(--identity-edge)!important;
   border-radius:7px!important;
-  background:var(--rb-stage,#e4ece6)!important;
-  color:var(--rb-ink,#16322b)!important;
+  background:transparent!important;
+  color:var(--identity-muted)!important;
+  -webkit-text-fill-color:currentColor!important;
+  font-size:.75rem!important;
+  line-height:1.35;
+}
+#app #mainContent .profile-brand1025 {
+  width:100%;
+  margin-block-start:auto;
+  padding:13px 2px 16px;
+  border-top:1px solid var(--identity-edge);
+  color:var(--identity-muted);
+  font-size:.71rem;
+  line-height:1.35;
+  font-weight:700;
+  letter-spacing:.16em;
+  text-align:center!important;
+  text-transform:uppercase;
+}
+#app #mainContent .profile-controls1025 {
+  display:flex;
+  flex-wrap:nowrap;
+  justify-content:center;
+  gap:7px;
+  margin:11px auto 6px;
 }
 #app #mainContent .profile-photo-control1024 {
   position:relative;
-  display:inline-flex;
+  display:inline-flex!important;
   box-sizing:border-box;
+  flex:0 1 auto;
   min-height:44px;
   min-width:44px;
-  padding:0 10px;
-  gap:7px;
+  padding:0 9px!important;
+  gap:6px;
   align-items:center;
   justify-content:center;
-  border:1px solid var(--rb-rule,#bec9c1);
-  border-radius:9px;
-  background:var(--rb-paper,#fffdf9);
-  color:var(--rb-ink,#16322b);
+  border:1px solid var(--rb-rule,#bec9c1)!important;
+  border-radius:9px!important;
+  background:var(--rb-paper,#fffdf9)!important;
+  color:var(--rb-ink,#16322b)!important;
   cursor:pointer;
-  font-size:.8125rem;
-  font-weight:650;
+  font:650 .8125rem/1.1 system-ui,sans-serif;
+  white-space:nowrap;
 }
 #app #mainContent .profile-photo-control1024:focus-within {
   outline:2px solid var(--rb-ink,#16322b);
   outline-offset:2px;
 }
-#app #mainContent .profile-photo-control1024 svg {width:18px;height:18px;flex:none}
+#app #mainContent .profile-photo-control1024 svg {width:16px;height:16px;flex:none}
 #app #mainContent .profile-photo-control1024 input {
   position:absolute!important;
   inset:0;
@@ -981,9 +1031,39 @@ bakery-rail1015[data-app-rail1015][data-rail-ready=true] {display:block;margin-b
   margin:0!important;
   cursor:pointer;
 }
-@media(max-width:550px) {
-  #app #mainContent .signature-account951 .profile-identity-card1024 {
-    grid-template-columns:var(--portrait-size) minmax(0,1fr);
-  }
-  #app #mainContent .profile-photo-control1024 {grid-column:1 / -1;justify-self:start}
+#app #mainContent .signature-account951 #updateProfileForm[hidden] {display:none!important}
+#app #mainContent .profile-account-email1025 {overflow-wrap:anywhere}
+
+/* V1025: keep the receipt sheet and decision colors; soften the chrome. */
+#gcResultDialog.j331-result #gcDialogContent .gc-outcome1023 {
+  align-items:center;gap:10px;grid-template-columns:36px minmax(0,1fr) 44px;
+  padding:10px 10px 10px 12px;border-width:0 0 0 3px;
+  border-radius:14px;
+  background:var(--gc-outcome-sheet1025,var(--gc-outcome-fill1023,var(--rb-well,#e9f1ed)));
+}
+#gcResultDialog[data-claim-outcome=duplicate]{--gc-outcome-sheet1025:#faedef}
+#gcResultDialog[data-claim-outcome=claimed]{--gc-outcome-sheet1025:#e8f5ec}
+:root[data-j450-theme=dark] #gcResultDialog[data-claim-outcome=duplicate]{--gc-outcome-sheet1025:#432129}
+:root[data-j450-theme=dark] #gcResultDialog[data-claim-outcome=claimed]{--gc-outcome-sheet1025:#193a2a}
+:root[data-j450-theme] #gcResultDialog.j331-result #gcDialogContent .gc-outcome1023 #gcResultTitle {
+  padding:0!important;margin:0!important;font-size:clamp(17px,5vw,22px)!important;
+  line-height:1.18!important;letter-spacing:-.015em;overflow-wrap:break-word;
+}
+#gcResultDialog.j331-result #gcDialogContent .gc-outcome1023 #gcResultTitle:focus {outline:none}
+#gcResultDialog.j331-result #gcDialogContent .gc-outcome1023 .gc-popup-note {padding:0!important;margin:4px 0 0!important;line-height:1.32!important}
+#gcResultDialog.j331-result #gcDialogContent .gc-outcome1023 .gc-outcome-symbol1024 {
+  width:36px;height:36px;border-radius:50%;
+  background:color-mix(in srgb,currentColor 14%,transparent);
+}
+#gcResultDialog.j331-result #gcDialogContent .gc-outcome1023 .gc-outcome-symbol1024 svg {width:21px;height:21px}
+#gcResultDialog.j331-result #gcDialogContent .gc-outcome1023 .gc-outcome-dismiss1024 {
+  border:0;border-radius:50%;background:color-mix(in srgb,currentColor 10%,transparent);
+}
+#gcResultDialog.j331-result #gcDialogContent .gc-outcome-dismiss1024:focus-visible {
+  outline:2px solid currentColor;outline-offset:2px
+}
+#gcResultDialog.j331-result #gcDialogContent>.gc-popup-amount {margin:14px 0 16px!important}
+#gcResultDialog.j331-result #gcDialogContent>.gc-popup-amount small {font-size:12px!important;margin-bottom:4px}
+#gcResultDialog.j331-result .j331-receipt-sheet .aura-evidence-row {
+  border-color:color-mix(in srgb,currentColor 22%,transparent)!important;
 }
