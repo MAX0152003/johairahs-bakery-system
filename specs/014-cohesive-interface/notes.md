@@ -1,0 +1,5 @@
+# V1030: cohesive palette and marked controls
+
+Apply the previously reviewed warm cream and espresso palette on top of V1029 without restoring the V27 duplicate profile editor. Remove the separate featured rack magnifier and range slider; opening the selected product, accessibility labels, swiping, arrow keys and Home/End remain. Remove the GCash capture frame and non-actionable terminal cards. Keep Scan and Upload, move optional Adjust crop to Receipt details after a file has been read, and retain meaningful warnings and the checked/claimed dialog. No receipts, prices, photos, identities, or claim logic are modified by this presentation update.
+
+Verified with the full build, including checks for keyboard product browsing and product-detail activation, automatic receipt reading, optional crop adjustment, and distinct claim outcomes. Mock Owner browser sessions at 320, 390 and 1366 pixels in both themes exercised the actual Catalog, GCash and Profile screens; receipt/store writes were not made. The service worker upgraded V1029 to V1030 at the original bookmark while preserving cached photos and a saved fixture value.

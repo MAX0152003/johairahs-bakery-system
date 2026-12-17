@@ -3,32 +3,32 @@ version: alpha
 name: Johairah's AURA Evolution 2027
 description: Futuristic spatial retail with adaptive density and purposeful 2.5D motion.
 colors:
-  primary: "#00665B"
-  on-primary: "#FFFFFF"
-  secondary: "#425F58"
-  tertiary: "#8D6536"
-  neutral: "#F1F5F3"
-  surface: "#FBFDFC"
-  on-surface: "#142E2A"
-  surface-well: "#E1EBE7"
-  border: "#C4D6CF"
-  selected: "#D6EBE4"
-  stage: "#DBECE5"
-  stage-edge: "#8BAEA1"
-  navigation: "#EDF4F0"
-  dark-primary: "#9CE5D3"
-  dark-on-primary: "#142E2A"
-  dark-secondary: "#B4CDC6"
-  dark-tertiary: "#D4B58B"
-  dark-neutral: "#101B1C"
-  dark-surface: "#192A2B"
-  dark-on-surface: "#EEF8F4"
-  dark-surface-well: "#233738"
-  dark-border: "#3B5754"
-  dark-selected: "#284541"
-  dark-stage: "#203D37"
-  dark-stage-edge: "#608E80"
-  dark-navigation: "#152725"
+  primary: "#69462D"
+  on-primary: "#FFF7E8"
+  secondary: "#644B38"
+  tertiary: "#755131"
+  neutral: "#EFE3D0"
+  surface: "#FFF8EB"
+  on-surface: "#342219"
+  surface-well: "#E5D4B9"
+  border: "#B99C79"
+  selected: "#E2CEB0"
+  stage: "#DAC3A0"
+  stage-edge: "#987451"
+  navigation: "#EADDC7"
+  dark-primary: "#E7BD8B"
+  dark-on-primary: "#2C1B12"
+  dark-secondary: "#DBC1A4"
+  dark-tertiary: "#D4AE83"
+  dark-neutral: "#211713"
+  dark-surface: "#30221B"
+  dark-on-surface: "#FFF1DB"
+  dark-surface-well: "#3A2A21"
+  dark-border: "#7D6049"
+  dark-selected: "#503929"
+  dark-stage: "#432D22"
+  dark-stage-edge: "#A47D5D"
+  dark-navigation: "#291C16"
 typography:
   headline-lg:
     fontFamily: system-ui
@@ -145,6 +145,14 @@ Use an editorial product display with existing merchandise, a centered GCash dec
 ### V1027 detail polish
 Keep the floating gallery, centered receipt result and portrait badge. Give receipt metadata compact aligned rows with icon anchors and retain the full evidence as an accessible disclosure. Keep new conflicts expanded. Preserve safety labels, all actions, focus order and the original profile silhouette.
 
+### Latte palette (V1028)
+
+Oat and cream support the work surfaces; espresso carries type, navigation accents, and the register total. Dark appearance uses roasted-coffee surfaces rather than green-gray. The profile badge retains its copper finish; account and payment status colors keep their distinct meanings.
+
 ### Profile and receipt capture (V1029)
 
 The copper ID has no edit icon or interaction inside the card. Photo and profile editing stay adjacent, outside the card. The GCash Scan pane starts with capture actions, not a static ready banner. Receipt-specific progress and outcomes appear only after work starts, with existing verification and claim safeguards intact.
+
+### Matching Catalog and GCash surfaces (V1030)
+
+The reference palette is the common base, not an accent used only for product photos. In GCash, cream or espresso surfaces carry ordinary actions. Green and red are reserved for receipt outcomes. Scan and Upload are the top actions, with adjustment as an optional receipt detail. The Catalog inspector opens from the product itself and the gallery does not show a second browse control.

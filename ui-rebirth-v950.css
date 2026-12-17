@@ -2,8 +2,8 @@
 /* REBIRTH / V950 — Original retail atelier.
    A separately owned component layer; legacy operational contracts remain intact.
    All colors come from theme tokens. No external fonts, assets or runtimes. */
-:root[data-j450-theme=light]{--rb-canvas:#f3f1e9;--rb-paper:#fdfbf5;--rb-well:#e9ece2;--rb-ink:#22352b;--rb-muted:#54665a;--rb-rule:#d3d9ca;--rb-accent:#245440;--rb-on:#fffdf5;--rb-active:#dce8d8;--rb-stage:#e7ecdc;--rb-stage-edge:#b7c7af;--rb-shadow:#20392a16;--rb-nav:#eef1e8}
-:root[data-j450-theme=dark]{--rb-canvas:#151d19;--rb-paper:#202c25;--rb-well:#29382f;--rb-ink:#edf4ec;--rb-muted:#b7c9bb;--rb-rule:#42584b;--rb-accent:#aeddbd;--rb-on:#14271c;--rb-active:#344c3d;--rb-stage:#293f32;--rb-stage-edge:#586e5d;--rb-shadow:#00000035;--rb-nav:#1d2922}
+:root[data-j450-theme=light]{--rb-canvas:#efe3d0;--rb-paper:#fff8eb;--rb-well:#e5d4b9;--rb-ink:#342219;--rb-muted:#644b38;--rb-rule:#b99c79;--rb-accent:#69462d;--rb-on:#fff7e8;--rb-active:#e2ceb0;--rb-stage:#dac3a0;--rb-stage-edge:#987451;--rb-shadow:#4e311f25;--rb-nav:#eaddc7}
+:root[data-j450-theme=dark]{--rb-canvas:#211713;--rb-paper:#30221b;--rb-well:#3a2a21;--rb-ink:#fff1db;--rb-muted:#dbc1a4;--rb-rule:#7d6049;--rb-accent:#e7bd8b;--rb-on:#2c1b12;--rb-active:#503929;--rb-stage:#432d22;--rb-stage-edge:#a47d5d;--rb-shadow:#00000055;--rb-nav:#291c16}
 :root[data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950{--a-bg:var(--rb-canvas);--a-panel:var(--rb-paper);--a-raised:var(--rb-paper);--a-inset:var(--rb-well);--a-ink:var(--rb-ink);--a-muted:var(--rb-muted);--a-line:var(--rb-rule);--a-accent:var(--rb-accent);--a-on:var(--rb-on);--a-active:var(--rb-active);--a-shadow:var(--rb-shadow);--rb-space:clamp(14px,2.3vw,28px);background:var(--rb-canvas)!important;color:var(--rb-ink)!important}
 :root[data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950 .content{background:var(--rb-canvas)!important;min-width:0}
 :root[data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950 .j361-workspace{min-width:0;max-width:100%;box-sizing:border-box}
