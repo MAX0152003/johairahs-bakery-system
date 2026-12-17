@@ -977,7 +977,9 @@ bakery-rail1015[data-app-rail1015][data-rail-ready=true] {display:block;margin-b
   font-size:.75rem!important;
   line-height:1.35;
 }
-#app #mainContent .profile-brand1025 {
+#app #mainContent .signature-account951 .profile-identity-card1024 > .profile-brand1025 {
+  display:flex!important;
+  justify-content:center!important;
   width:100%;
   margin-block-start:auto;
   padding:13px 2px 16px;
