@@ -22,16 +22,16 @@
 
 :host { display:block; min-width:0; color:inherit; isolation:isolate; }
 .rail-theme {
-  --background:#efe3d0; --foreground:#342219; --muted:#e5d4b9; --muted-foreground:#644b38;
-  --border:#987451; --card:#fff8eb; --ring:#69462d;
+  --background:#f5f4f1; --foreground:#252421; --muted:#eceae5; --muted-foreground:#5d5951;
+  --border:#a4866c; --card:#fffdf9; --ring:#6e4833;
   --chart-1:#59766a; --chart-2:#246454; --chart-3:#4c7280; --chart-4:#715c73; --chart-5:#666e59;
   --color-background:var(--background); --color-foreground:var(--foreground); --color-muted-foreground:var(--muted-foreground);
   --color-card:var(--card); --color-border:var(--border);
   font:inherit; color:var(--foreground);
 }
 .rail-theme.dark {
-  --background:#211713; --foreground:#fff1db; --muted:#3a2a21; --muted-foreground:#dbc1a4;
-  --border:#a47d5d; --card:#30221b; --ring:#e7bd8b;
+  --background:#181819; --foreground:#f7f3ed; --muted:#2a2a2c; --muted-foreground:#c9c1b6;
+  --border:#9b7d65; --card:#232324; --ring:#e5bd9a;
   --chart-1:#78998b; --chart-2:#61ab90; --chart-3:#7ba1ad; --chart-4:#a992ab; --chart-5:#a4aa82;
   color-scheme:dark;
 }

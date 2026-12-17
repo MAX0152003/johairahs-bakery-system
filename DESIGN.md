@@ -3,32 +3,32 @@ version: alpha
 name: Johairah's AURA Evolution 2027
 description: Futuristic spatial retail with adaptive density and purposeful 2.5D motion.
 colors:
-  primary: "#69462D"
-  on-primary: "#FFF7E8"
-  secondary: "#644B38"
-  tertiary: "#755131"
-  neutral: "#EFE3D0"
-  surface: "#FFF8EB"
-  on-surface: "#342219"
-  surface-well: "#E5D4B9"
-  border: "#B99C79"
-  selected: "#E2CEB0"
-  stage: "#DAC3A0"
-  stage-edge: "#987451"
-  navigation: "#EADDC7"
-  dark-primary: "#E7BD8B"
-  dark-on-primary: "#2C1B12"
-  dark-secondary: "#DBC1A4"
-  dark-tertiary: "#D4AE83"
-  dark-neutral: "#211713"
-  dark-surface: "#30221B"
-  dark-on-surface: "#FFF1DB"
-  dark-surface-well: "#3A2A21"
-  dark-border: "#7D6049"
-  dark-selected: "#503929"
-  dark-stage: "#432D22"
-  dark-stage-edge: "#A47D5D"
-  dark-navigation: "#291C16"
+  primary: "#6E4833"
+  on-primary: "#FFF9F2"
+  secondary: "#5D5951"
+  tertiary: "#795335"
+  neutral: "#F5F4F1"
+  surface: "#FFFDF9"
+  on-surface: "#252421"
+  surface-well: "#ECEAE5"
+  border: "#C8C1B7"
+  selected: "#EEE2D7"
+  stage: "#E6D6C1"
+  stage-edge: "#A4866C"
+  navigation: "#F3F1EC"
+  dark-primary: "#E5BD9A"
+  dark-on-primary: "#271B15"
+  dark-secondary: "#C9C1B6"
+  dark-tertiary: "#D7AC88"
+  dark-neutral: "#181819"
+  dark-surface: "#232324"
+  dark-on-surface: "#F7F3ED"
+  dark-surface-well: "#2A2A2C"
+  dark-border: "#635C55"
+  dark-selected: "#3D3028"
+  dark-stage: "#49392E"
+  dark-stage-edge: "#9B7D65"
+  dark-navigation: "#202021"
 typography:
   headline-lg:
     fontFamily: system-ui
@@ -156,3 +156,7 @@ The copper ID has no edit icon or interaction inside the card. Photo and profile
 ### Matching Catalog and GCash surfaces (V1030)
 
 The reference palette is the common base, not an accent used only for product photos. In GCash, cream or espresso surfaces carry ordinary actions. Green and red are reserved for receipt outcomes. Scan and Upload are the top actions, with adjustment as an optional receipt detail. The Catalog inspector opens from the product itself and the gallery does not show a second browse control.
+
+### V1031 neutral foundation
+
+Paper and charcoal establish the app shell. Cognac is an accent, not a solid background on every operational surface. Warmth and depth remain in the merchandise stage and copper badge. Payment decisions retain their semantic colors.
