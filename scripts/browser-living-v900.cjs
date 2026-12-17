@@ -417,7 +417,7 @@ assert.deepEqual(await receiptPage1024.evaluate(()=>qaWrites1024),[{name:'gcash_
 assert.deepEqual(await receiptPage1024.evaluate(()=>qaReads1024),[{width:300,height:420}]);
 await receiptPage1024.locator('#gcPopupClose').click();
 await receiptPage1024.getByRole('button',{name:'Adjust crop'}).click();
-assert.equal(await receiptPage1024.getByRole('dialog',{name:'Adjust receipt'}).isVisible(),true);
+await receiptPage1024.getByRole('dialog',{name:'Adjust receipt'}).waitFor({state:'visible'});
 await receiptPage1024.getByRole('button',{name:'Cancel',exact:true}).click();
 assert.deepEqual(await receiptPage1024.evaluate(()=>qaWrites1024),[{name:'gcash_check_receipt_v168',commit:false}]);
 await receiptPage1024.close();
