@@ -21,7 +21,8 @@ export function findMatchingReceiptLine(ocr='',product={}){
  const match=ranked[0];
  if(!match||(match.confidence<.6&&match.hits<2))return '';
  if(ranked[1]&&ranked[1].confidence===match.confidence&&ranked[1].hits===match.hits&&lines[ranked[1].i]!==lines[match.i])return '';
- return [lines[match.i],lines[match.i+1]||''].join(' ').slice(0,350);
+ // OCR line breaks do not prove that the next row belongs to this product.
+ return lines[match.i].slice(0,350);
 }
 export function extractPackageMultipliers(text,outerName){
  const outer=canonical(outerName),raw=String(text||'');
