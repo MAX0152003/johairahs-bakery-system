@@ -16,6 +16,14 @@ const assets=[
   "ai-workforce-ui.css",
   "ai-workforce-ui.js",
   "app.js",
+  "ui-night-market.css",
+  "ui-night-catalog.css",
+  "night-market-counter.css",
+  "ui-night-receipts.css",
+  "night-market-operations.css",
+  "night-market-operations.mjs",
+  "night-market-home.webp",
+  "night-review-fixture.mjs",
   "rail-preview.html",
   "rail-preview.css",
   "rail-preview.mjs",
@@ -316,3 +324,9 @@ const railBundle=path.join(root,'.rail-build','bakery-rails.mjs');
 if(!fs.existsSync(railBundle))throw Error('Run npm run rails:build before copying public assets');
 fs.mkdirSync(path.join(out,'react-rails'),{recursive:true});
 fs.copyFileSync(railBundle,path.join(out,'react-rails','bakery-rails.mjs'));
+
+// The protected review endpoint reuses the real renderers with an isolated fixture adapter.
+const designIndex=fs.readFileSync(path.join(out,'index.html'),'utf8');
+if(designIndex.includes('name="app-release-channel" content="preview"')){
+ fs.writeFileSync(path.join(out,'night-review.html'),designIndex.replace('<head>',`<head><meta name="night-review" content="synthetic"><meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="connect-src 'none'; worker-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; script-src 'self' 'unsafe-inline'"><script type="importmap">{"imports":{"https://esm.sh/@supabase/supabase-js@2.90.1":"/night-review-fixture.mjs","https://esm.sh/@supabase/supabase-js@2.95.0":"/night-review-fixture.mjs"}}</script><script>try{if(!localStorage.getItem("j450-theme"))localStorage.setItem("j450-theme","dark")}catch{}</script>`).replace(/<script [^>]*src="\/config\.js[^"]*"[^>]*><\/script>/gi,''));
+}

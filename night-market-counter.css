@@ -1,0 +1,207 @@
+/* Counter workspaces. The repeated app ID deliberately outranks the legacy
+   versioned skin rules while keeping every override inside the new theme. */
+#app#app .night-market :is(.nm-lookup-workspace,.nm-register .cashier-floor860,.nm-register .cart-panel860,.nm-price-inspector .price-panel) {
+  min-width:0!important;
+  background:var(--nm-surface,#202124)!important;
+  color:var(--nm-fg,#f8f5ee)!important;
+  border:1px solid var(--nm-line,#585151)!important;
+  border-radius:18px!important;
+  box-shadow:none!important;
+}
+#app#app .night-market :is(.nm-lookup-workspace,.nm-register .cashier-floor860) {
+  padding:clamp(14px,2.4vw,26px)!important;
+}
+#app#app .night-market .nm-counter-header {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px 16px;
+  margin:0 0 12px;
+}
+#app#app .night-market .nm-counter-header h2 {
+  margin:0!important;
+  color:var(--nm-fg,#f8f5ee)!important;
+  font-size:clamp(22px,2.2vw,31px)!important;
+  letter-spacing:-.04em;
+  line-height:1.13;
+}
+#app#app .night-market .nm-counter-header p {
+  margin:5px 0 0;
+  color:var(--nm-muted,#c7bdb5)!important;
+  font-size:.95rem;
+  line-height:1.35;
+}
+#app#app .night-market :is(.nm-scan-workbench,.nm-cashier-entry) {
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto!important;
+  align-items:end!important;
+  gap:12px!important;
+  min-width:0!important;
+  padding:clamp(12px,1.8vw,20px)!important;
+  background:var(--nm-well,#161619)!important;
+  color:var(--nm-fg,#f8f5ee)!important;
+  border:1px solid var(--nm-line,#585151)!important;
+  border-radius:14px!important;
+  box-shadow:none!important;
+}
+#app#app .night-market .nm-scan-workbench {
+  grid-template-columns:minmax(108px, .23fr) minmax(0,1fr)!important;
+  align-items:center!important;
+}
+#app#app .night-market .nm-scan-workbench .station-device870 {
+  min-width:0!important;
+  width:auto!important;
+  max-width:100%!important;
+  margin:0!important;
+  border-radius:12px!important;
+}
+#app#app .night-market .nm-workbench-entry {
+  grid-template-columns:minmax(0,1fr);
+  display:grid;
+  gap:7px;
+  min-width:0;
+}
+#app#app .night-market :is(.nm-scan-workbench,.nm-cashier-entry) :is(.field,.lookup-field901) {
+  margin:0!important;
+  min-width:0!important;
+  width:100%!important;
+}
+#app#app .night-market .nm-field-label {
+  display:block;
+  color:var(--nm-fg,#f8f5ee)!important;
+  margin:0 0 4px;
+  font-size:.91rem!important;
+  font-weight:650;
+}
+#app#app .night-market :is(.nm-lookup-workspace,.nm-register) :is(#scanInput,#checkoutReceived1022,#paymentMethod) {
+  min-height:48px!important;
+  width:100%!important;
+  min-width:0!important;
+  box-sizing:border-box;
+  background:var(--nm-surface,#202124)!important;
+  color:var(--nm-fg,#f8f5ee)!important;
+  border:1px solid var(--nm-line,#585151)!important;
+  border-radius:9px!important;
+  font-size:max(16px,1rem)!important;
+}
+#app#app .night-market :is(.nm-lookup-workspace,.nm-register) #scanInput::placeholder {
+  color:var(--nm-muted,#c7bdb5)!important;
+  opacity:1!important;
+}
+#app#app .night-market .nm-workbench-entry .lookup-controls {
+  display:flex!important;
+  flex-wrap:wrap!important;
+  justify-content:flex-start!important;
+  gap:8px!important;
+}
+#app#app .night-market :is(.nm-lookup-workspace,.nm-register) :is(#cameraScan,#lookupSubmit,#checkoutForm button[type=submit],#checkoutForm button:not([type])) {
+  min-height:48px!important;
+  padding-inline:16px!important;
+  border-radius:9px!important;
+  font-size:.97rem!important;
+  font-weight:700!important;
+}
+#app#app .night-market :is(.nm-lookup-workspace,.nm-register) :is(#cameraScan,#checkoutForm button[type=submit],#checkoutForm button:not([type])) {
+  background:var(--nm-action,#eebc83)!important;
+  color:var(--nm-on-action,#25180e)!important;
+  border-color:transparent!important;
+}
+#app#app .night-market :is(.nm-lookup-workspace,.nm-register) :is(#cameraScan,#lookupSubmit) :is(span,svg) {color:inherit!important}
+#app#app .night-market .nm-lookup-workspace #lookupSubmit {
+  background:var(--nm-surface,#202124)!important;
+  color:var(--nm-fg,#f8f5ee)!important;
+  border:1px solid var(--nm-line,#585151)!important;
+}
+#app#app .night-market .nm-lookup-workspace .combined-results {
+  margin-top:18px!important;
+  border-top:1px solid var(--nm-line,#585151)!important;
+}
+#app#app .night-market .nm-register .nm-register-status {
+  display:flex!important;
+  align-items:center;
+  flex-wrap:wrap;
+  min-height:0!important;
+  gap:5px 10px!important;
+  margin:0!important;
+  padding:5px 2px!important;
+  border:none!important;
+  background:none!important;
+  box-shadow:none!important;
+  color:var(--nm-muted,#c7bdb5)!important;
+}
+#app#app .night-market .nm-register .nm-register-status > :is(strong,span) {
+  color:var(--nm-muted,#c7bdb5)!important;
+  margin:0!important;
+  font-size:.9rem!important;
+}
+#app#app .night-market .nm-register .nm-register-status > [data-belt-product877] {
+  flex:0 0 auto;
+  width:32px;
+  height:30px;
+}
+#app#app .night-market .nm-register .nm-register-status > [data-belt-product877]:empty {display:none}
+#app#app .night-market .nm-register .nm-register-status > [data-belt-product877] img {
+  object-fit:contain;
+  width:100%;
+  height:100%;
+}
+#app#app .night-market .nm-register :is(.nm-cart-heading,#checkoutForm label,#checkoutBalance) {
+  color:var(--nm-fg,#f8f5ee)!important;
+}
+#app#app .night-market .nm-register .cashier-payment902 .total {
+  background:var(--nm-well,#161619)!important;
+  margin-block:8px 13px!important;
+  padding:12px!important;
+  border-radius:10px!important;
+}
+#app#app .night-market .nm-register .cashier-payment902 .total > span {color:var(--nm-fg,#f8f5ee)!important}
+#app#app .night-market .nm-register #nativeCartTotal623 {
+  font-size:clamp(22px,2vw,30px)!important;
+  font-variant-numeric:tabular-nums;
+  font-weight:750!important;
+}
+#app#app .night-market :is(.nm-lookup-workspace,.nm-register,.nm-price-inspector) :is(a,button,input,select,summary):focus-visible {
+  outline:2px solid var(--nm-accent,#ffbe8d)!important;
+  outline-offset:2px!important;
+}
+@media (min-width:821px) and (min-height:620px) {
+  #app#app .night-market .nm-register {
+    grid-template-columns:minmax(0,1fr) minmax(300px, .56fr)!important;
+    align-items:stretch!important;
+    gap:clamp(12px,2vw,24px)!important;
+  }
+  #app#app .night-market .nm-register .cart-panel860 {
+    align-self:stretch;
+    position:sticky!important;
+    top:var(--nm-sticky-top,16px)!important;
+  }
+}
+@media (max-width:560px) {
+  #app#app .night-market .nm-scan-workbench {grid-template-columns:minmax(0,1fr)!important}
+  #app#app .night-market .nm-scan-workbench .station-device870 {display:none!important}
+  #app#app .night-market .nm-cashier-entry {grid-template-columns:minmax(0,1fr)!important}
+  #app#app .night-market .nm-cashier-entry #cameraScan {width:100%!important}
+}
+@media (forced-colors:active) {
+  #app#app .night-market :is(.nm-lookup-workspace,.nm-register,.nm-price-inspector) :is(a,button,input,select,summary):focus-visible {outline-color:Highlight!important}
+}
+#app#app .night-market .nm-register #cartDock860,
+#app#app .night-market .nm-register #cartClose860 {
+  background:var(--nm-action,#eebc83)!important;
+  color:var(--nm-on-action,#25180e)!important;
+}
+#app#app .night-market .nm-register #cartDock860 :is(strong,b,span,svg) {color:inherit!important}
+/* Camera is a body-level dialog so its viewport and focus trapping are unaltered. */
+body:has(#app .night-market) > .scan-cover.flow-scanner700 .camera-modal .camera-stage {
+  border-radius:14px!important;
+  isolation:isolate;
+}
+body:has(#app .night-market) > .scan-cover.flow-scanner700 .camera-modal .camera-stage .j27-camera-frame {
+  border-color:#fff3e4!important;
+  box-shadow:0 0 0 1px #26180d,inset 0 0 0 1px #26180d!important;
+}
+body:has(#app .night-market) > .scan-cover.flow-scanner700 .camera-modal :is(button,input,label):focus-visible {
+  outline:3px solid #ffc594!important;
+  outline-offset:2px!important;
+}

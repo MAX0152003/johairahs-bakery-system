@@ -1,0 +1,141 @@
+/* Night Market Cinema payment desk and receiving journal. Business actions are unchanged. */
+.night-market :is(.night-payment-desk,.night-receiving) {
+  --receipt-surface: #171a20;
+  --receipt-line: #3c4654;
+  --receipt-text: #f3f5f8;
+  --receipt-muted: #b9c4d3;
+  --receipt-active: #f2cd91;
+  --receipt-ink: #201607;
+}
+:root[data-j450-theme="light"] .night-market :is(.night-payment-desk,.night-receiving) {
+  --receipt-surface: #fbf8f2;
+  --receipt-line: #a39a8c;
+  --receipt-text: #211b16;
+  --receipt-muted: #50473c;
+  --receipt-active: #754514;
+  --receipt-ink: #fff9ee;
+}
+:root[data-j450-theme][data-j450-theme] body #app .night-market .night-receiving[data-atelier986] .atelier-overview986 {
+  color: var(--receipt-text) !important;
+  background: var(--receipt-surface) !important;
+  border: 1px solid var(--receipt-line);
+  border-radius: 18px !important;
+  padding: 14px 16px !important;
+}
+:root[data-j450-theme][data-j450-theme] body #app .night-market .night-receiving[data-atelier986] .atelier-overview986::before {content: none !important}
+:root[data-j450-theme][data-j450-theme] body #app .night-market .night-receiving[data-atelier986] .atelier-overview986 .atelier-hero-copy986 strong,
+:root[data-j450-theme][data-j450-theme] body #app .night-market .night-receiving[data-atelier986] .atelier-overview986 .atelier-facts986 b {
+  color: var(--receipt-text) !important;
+}
+:root[data-j450-theme][data-j450-theme] body #app .night-market .night-receiving[data-atelier986] .atelier-overview986 .atelier-facts986 > div {
+  background: transparent !important;
+  border: 0 !important;
+  border-inline-start: 1px solid var(--receipt-line) !important;
+}
+:root[data-j450-theme][data-j450-theme] body #app .night-market .night-receiving[data-atelier986] .atelier-overview986 .atelier-hero-copy986 small,
+:root[data-j450-theme][data-j450-theme] body #app .night-market .night-receiving[data-atelier986] .atelier-overview986 .atelier-facts986 span {
+  color: var(--receipt-muted) !important;
+}
+:root[data-j450-theme][data-j450-theme] body #app .night-market.showroom911.studio910.atelier902.rebirth950.signature951 .night-receiving[data-atelier986] > .atelier-nav986,
+:root[data-j450-theme][data-j450-theme] body #app .night-market #mainContent #gcashModule.night-payment-desk > .gc-tabs {
+  display: flex !important;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+  padding: 5px;
+  background: var(--receipt-surface) !important;
+  border: 1px solid var(--receipt-line);
+  border-radius: 13px !important;
+}
+:root[data-j450-theme][data-j450-theme] body #app .night-market.showroom911.studio910.atelier902.rebirth950.signature951 .night-receiving[data-atelier986] > .atelier-nav986 button,
+:root[data-j450-theme][data-j450-theme] body #app .night-market #mainContent #gcashModule.night-payment-desk > .gc-tabs button {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 44px;
+  padding-inline: 10px;
+  color: var(--receipt-text) !important;
+  background: transparent !important;
+  border-radius: 8px !important;
+}
+:root[data-j450-theme][data-j450-theme] body #app .night-market.showroom911.studio910.atelier902.rebirth950.signature951 .night-receiving[data-atelier986] > .atelier-nav986 button[aria-pressed="true"],
+:root[data-j450-theme][data-j450-theme] body #app .night-market #mainContent #gcashModule.night-payment-desk > .gc-tabs button[aria-pressed="true"] {
+  color: var(--receipt-ink) !important;
+  background: var(--receipt-active) !important;
+}
+.night-market .night-receiving .atelier-nav986 button[aria-pressed="true"] small {
+  color: inherit;
+}
+.night-market #gcashModule.night-payment-desk .gc-receipt-actions button,
+.night-market .night-receiving :is(.jhb-receipt-capture button,#addReceipt button,[data-purchase]) {
+  min-height: 46px;
+}
+:root[data-j450-theme][data-j450-theme] body .night-market #gcashModule.night-payment-desk .j311-gc-capture {
+  border-block-start: 2px solid var(--receipt-active);
+}
+.night-market .night-payment-desk #gcResultDialog [data-funds-verified] {
+  border-block-end: 1px solid var(--receipt-line);
+}
+:root[data-j450-theme] .night-market #gcResultDialog.j331-result[data-claim-outcome="duplicate"] #gcDialogContent .gc-outcome1023 {
+  --gc-outcome-edge1023: #e77979;
+  background: #741f2e !important;
+  color: #fff5f5 !important;
+  border-inline-start: 5px solid #fb9f9f;
+}
+:root[data-j450-theme] .night-market #gcResultDialog.j331-result[data-claim-outcome="claimed"] #gcDialogContent .gc-outcome1023 {
+  --gc-outcome-edge1023: #6eb89a;
+  background: #14513e !important;
+  color: #f2fff5 !important;
+  border-inline-start: 5px solid #8be9b2;
+}
+:root[data-j450-theme] .night-market #gcResultDialog.j331-result:is([data-claim-outcome="duplicate"],[data-claim-outcome="claimed"]) #gcDialogContent .gc-outcome1023 {
+  display: grid;
+  grid-template-columns: 32px minmax(0,1fr) 44px;
+  grid-template-areas: "icon copy close";
+  gap: 8px;
+  padding: 10px 8px 10px 10px;
+  border-radius: 12px;
+}
+:root[data-j450-theme] .night-market #gcResultDialog.j331-result:is([data-claim-outcome="duplicate"],[data-claim-outcome="claimed"]) #gcDialogContent .gc-outcome1023 :is(#gcResultTitle,.gc-popup-note) {
+  color: inherit !important;
+  -webkit-text-fill-color: currentColor !important;
+  text-align: start;
+}
+.night-market #gcResultDialog.j331-result:is([data-claim-outcome="duplicate"],[data-claim-outcome="claimed"]) #gcDialogContent .gc-outcome-symbol1024 {
+  width: 32px;
+  height: 32px;
+  grid-area: icon;
+}
+.night-market #gcResultDialog.j331-result:is([data-claim-outcome="duplicate"],[data-claim-outcome="claimed"]) #gcDialogContent .gc-outcome-dismiss1024 {
+  position: static;
+  width: 44px;
+  height: 44px;
+  grid-area: close;
+  color: inherit;
+}
+.night-market .gc-manual-editor::backdrop {background: rgb(4 8 14 / .75)}
+.night-market .gc-manual-editor .gc-crop-fine {
+  margin-block: 12px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--receipt-line);
+}
+.night-market .gc-manual-editor .gc-crop-fine summary {
+  align-content: center;
+  min-height: 44px;
+  cursor: pointer;
+  font-weight: 700;
+}
+.night-market .gc-manual-editor .gc-crop-fine > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,150px),1fr));
+  column-gap: 16px;
+}
+.night-market .gc-manual-editor .gc-crop-fine label {display: grid; font-size: .875rem}
+.night-market .gc-manual-editor .gc-crop-fine input[type=range] {width: 100%; min-height: 44px; margin: 0}
+.night-market :is(.night-receiving,.night-payment-desk) :is(button,summary,input):focus-visible {
+  outline: 2px solid var(--receipt-active);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .night-market .night-payment-desk :is(.station-sweep870,.gc-outcome-symbol1024) {animation: none !important}
+}

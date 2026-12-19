@@ -1,0 +1,85 @@
+/* Operational screens stay quiet. The showroom gets cinematic motion; these
+   screens use the same colors but prioritize legible evidence and forms. */
+.night-market {
+  --night-ops-accent: var(--nm-accent, #2147a2);
+  --night-ops-surface: var(--nm-well, #e8f0ff);
+  --night-ops-ink: var(--nm-fg, #172648);
+  --night-ops-line: var(--nm-line, #a0b5df);
+}
+:is(#app.night-market, #app .night-market) .night-ops-switch {
+  display:flex; flex-wrap:wrap; gap:.33rem; margin:0 0 1rem;
+  padding:.3rem .4rem 0; border-bottom:1px solid var(--night-ops-line);
+}
+:is(#app.night-market, #app .night-market) .night-ops-tab {
+  cursor:pointer; min-height:44px; flex:0 1 auto; border:0;
+  border-bottom:3px solid transparent; border-radius:0; padding:.25rem clamp(.65rem, 2vw, 1.4rem);
+  background:transparent; color:var(--night-ops-ink); font:inherit; font-weight:640;
+}
+:is(#app.night-market, #app .night-market) .night-ops-tab[aria-selected="true"] {
+  color:var(--night-ops-accent); border-bottom-color:currentColor;
+  background:var(--night-ops-surface);
+}
+:is(#app.night-market, #app .night-market) :is(.night-ops-tab,[data-night-ops-panel]):focus-visible {
+  outline:2px solid var(--night-ops-accent); outline-offset:2px;
+}
+:is(#app.night-market, #app .night-market) [data-night-ops-panel] { min-width:0; }
+:is(#app.night-market, #app .night-market) [data-night-ops-inactive] { display:none !important; }
+:is(#app.night-market, #app .night-market) [data-night-ops-stage]:is(.op382-supplier,.op382-team,.op382-sales) > [data-night-ops-panel] {
+  grid-column:1/-1;
+}
+:is(#app.night-market, #app .night-market) [data-night-ops-stage] :is(.op382-add-supplier,.op382-team-invite,.op382-team-security) {
+  max-inline-size:50rem; inline-size:100%; margin-inline:auto;
+}
+:is(#app.night-market, #app .night-market) [data-night-ops-stage="discoveries"] :is(.staff-estimate-row,.staff-estimate-expanded) {
+  border-radius:0; box-shadow:none; border-inline:0; margin-block:0;
+}
+:is(#app.night-market, #app .night-market) [data-night-ops-stage="discoveries"] :is(.estimate-approve,.estimate-reject,.estimate-save) {
+  min-block-size:44px;
+}
+:is(#app.night-market, #app .night-market) [data-night-ops-stage="smart"] .smart-kpis {
+  border-block:1px solid var(--night-ops-line); gap:0;
+}
+:is(#app.night-market, #app .night-market) [data-night-ops-stage="smart"] .smart-kpis > div {
+  box-shadow:none; border:none; border-radius:0; background:transparent;
+}
+:is(#app.night-market, #app .night-market) [data-night-ops-stage="profile"] .profile-controls1025 {
+  display:flex; flex-wrap:wrap; justify-content:center; gap:.6rem;
+}
+:is(#app.night-market, #app .night-market) [data-night-ops-stage="profile"] .profile-controls1025 > * {
+  min-block-size:44px;
+}
+:is(#app.night-market, #app .night-market) [data-night-ops-stage="discoveries"] #staffEstimateQueue {
+  background:transparent; box-shadow:none; border:0; padding-inline:0;
+}
+:is(#app.night-market, #app .night-market) [data-night-ops-stage="discoveries"] .staff-estimate-header {
+  padding-block:0 .75rem; border-bottom:1px solid var(--night-ops-line);
+}
+:is(#app.night-market, #app .night-market) [data-night-ops-stage="discoveries"] #refreshStaffEstimates {
+  min-block-size:44px;
+}
+:is(#app.night-market, #app .night-market) [data-night-ops-stage] :is(.op382-filter, .j363-stock-controls) > :is(input, label > input, select) {
+  min-block-size:44px; min-inline-size:0;
+}
+:is(#app.night-market, #app .night-market) [data-night-ops-stage] :is(.op382-stock-table,.pricing-desktop-table,.op382-sales-ledger .table-wrap) {
+  overflow-x:auto; overscroll-behavior-inline:contain;
+}
+@media (max-width:36rem) {
+  :is(#app.night-market, #app .night-market) .night-ops-switch { padding-inline:0; }
+  :is(#app.night-market, #app .night-market) .night-ops-tab { flex:1 1 auto; }
+}
+/* Supplier Directory already has a real switch with persisted state. Preserve it. */
+:is(#app.night-market, #app .night-market) [data-night-ops-stage="suppliers"] > .atelier-nav986 {
+  border-bottom:1px solid var(--night-ops-line); grid-column:1/-1;
+}
+:is(#app.night-market, #app .night-market) [data-night-ops-stage="suppliers"] > .atelier-nav986 [data-atelier-choice986] {
+  min-block-size:44px; font-weight:640;
+}
+:is(#app.night-market, #app .night-market) [data-night-ops-stage="suppliers"] > :is(.op382-directory,.op382-add-supplier) {
+  grid-column:1/-1; min-width:0;
+}
+:is(#app.night-market, #app .night-market) [data-night-ops-stage="compare"] .op382-cost-grid {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr)); gap:clamp(.7rem,2vw,1.2rem);
+}
+:is(#app.night-market, #app .night-market) [data-night-ops-stage="transactions"] .table-wrap {
+  overflow-x:auto; overscroll-behavior-inline:contain;
+}

@@ -1,0 +1,68 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<link href="../../night-market-operations.css" rel="stylesheet">
+<style>body{margin:0} input{max-width:100%;box-sizing:border-box}</style>
+<main id="app"><div class="night-market" id="fixture"></div></main>
+<output>NOT RUN</output>
+<script type="module">
+import { mountNightOperations } from '../../night-market-operations.mjs';
+const root = document.querySelector('#fixture');
+const show = name => document.querySelector(name).getClientRects().length > 0;
+const need = (checks, message) => { if(!checks) throw new Error(message); };
+let checks=0;
+const assert = (c,m) => {need(c,m);checks++;};
+const inventory = '<div class="op382-inventory"><section class="op382-stock-ledger"><h2>Stockroom</h2><input type="search"></section></div>';
+const count = '<section class="panel"><h2>Physical stock count</h2><form id="stockCountForm"><input name="quantity" type="number"><button type="submit">Save</button></form></section>';
+const pairs = {
+  pricing:['<section class="owner-pricing-page"><button>Set price</button></section>','<section><h2>Recent price adjustments</h2></section>'],
+  sales:['<section class="op382-revenue"><b>₱10</b></section>','<section class="op382-sales-ledger"><table><tr><td>Sale</td></tr></table></section>'],
+  team:['<section class="op382-team-roster"><button>Staff record</button></section>','<section class="op382-team-invite"><button>New invite</button></section>','<section class="op382-team-security"><form><input name="code"></form></section>'],
+};
+try {
+  root.innerHTML = inventory + count;
+  const form = root.querySelector('form');
+  let submitted = false;
+  form.addEventListener('submit', e => { e.preventDefault(); submitted = new FormData(form).get('quantity') === '7'; });
+  mountNightOperations(root,'inventory','owner-a');
+  assert(show('.op382-stock-ledger') && !show('#stockCountForm'), 'owner stock initial view');
+  const first = root.querySelector('[role="tab"]');
+  first.focus();
+  first.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight'}));
+  assert(document.activeElement.textContent==='Count stock' && show('#stockCountForm'), 'arrow keyboard and panel activation');
+  form.querySelector('input').value='7';
+  form.requestSubmit();
+  assert(submitted && form === root.querySelector('form'), 'native form still submits via original handler');
+  root.innerHTML=inventory+count;
+  mountNightOperations(root,'inventory','owner-a');
+  assert(show('#stockCountForm'), 'same session rerender retains view');
+  root.innerHTML=inventory+count;
+  mountNightOperations(root,'inventory','owner-b');
+  assert(!show('#stockCountForm'), 'role/user scope resets tab');
+  root.innerHTML=inventory;
+  mountNightOperations(root,'inventory','staff-a');
+  assert(!root.querySelector('[role="tablist"]') && !root.querySelector('#stockCountForm'), 'staff cannot see absent owner-only count controls');
+  for (const [page, panels] of Object.entries(pairs)) {
+    root.innerHTML='<div class="op382-'+page+'">'+panels.join('')+'</div>';
+    mountNightOperations(root,page,'owner-a');
+    const tabs = Array.from(root.querySelectorAll('[role="tab"]'));
+    assert(tabs.length===panels.length && tabs[0].getAttribute('aria-selected')==='true', page+' controls');
+    for (const tab of tabs) {
+      tab.click();
+      const selected = document.getElementById(tab.getAttribute('aria-controls'));
+      assert(selected?.getClientRects().length && root.querySelectorAll('[role="tabpanel"]:not([data-night-ops-inactive])').length===1, page+' single visible pane');
+      assert(tab.getBoundingClientRect().height >= 44, page+' target size');
+    }
+  }
+  root.innerHTML='<div class="op382-supplier"><div class="atelier-nav986"><button data-atelier-choice986="directory" aria-pressed="true">Directory</button><button data-atelier-choice986="create" aria-pressed="false">Add supplier</button></div><section class="op382-directory">Directory</section><section class="op382-add-supplier" hidden>Add supplier</section></div>';
+  mountNightOperations(root,'suppliers','owner-a');
+  assert(!root.querySelector('[role="tablist"]') && show('.op382-directory') && !show('.op382-add-supplier'),'existing supplier switch owns visibility without duplicate controls');
+  root.innerHTML='<div class="profile-layout"><div class="profile-identity-card1024"><b>ID card</b></div><div class="profile-controls1025"><button>Edit profile</button></div></div>';
+  mountNightOperations(root,'profile','staff-a');
+  assert(show('.profile-identity-card1024')&&!root.querySelector('[role="tablist"]'), 'portrait ID remains visible');
+  assert(document.documentElement.scrollWidth===innerWidth,'no horizontal page overflow');
+  document.querySelector('output').textContent='PASSED '+checks;
+} catch(err) {
+  document.querySelector('output').textContent='FAILED: '+err.message;
+}
+</script>
