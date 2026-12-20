@@ -67,7 +67,7 @@ test('Receipt OCR may only fill editable draft form, not write stock or a sellin
  assert.ok(app.includes("function receiptOcrSuggestions(receipt)"));
  assert.ok(app.includes("data-ocr-suggest"));
  assert.ok(app.includes("const form=document.querySelector('#addPurchaseItem')"));
- assert.ok(app.includes("form.dispatchEvent(new Event('jhb:packaging-infer'))"));
+ assert.ok(app.includes("form.addEventListener('jhb:packaging-infer'"));\n assert.ok(app.includes("form.dispatchEvent(new CustomEvent('jhb:packaging-infer'"));
  assert.ok(app.includes("Receipt product matched.")&&app.includes("Check the original supplier receipt"));
  assert.ok(app.includes("db.rpc('post_purchase'"));
  assert.ok(!load('receipt-cost-assist.js').includes("db.from('purchase_items')"));
