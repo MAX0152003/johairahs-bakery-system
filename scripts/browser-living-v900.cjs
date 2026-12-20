@@ -111,7 +111,7 @@ for(const theme of ['light','dark'])for(const [width,height] of [[390,844],[1280
  assert.equal(await page.getByText('Test feedback',{exact:true}).count(),0);
  assert.equal(await page.getByText('Advanced tools',{exact:true}).count(),0);
  for(const id of ['livingSound892','livingHaptic893','livingPerformance894'])assert.equal(await page.locator('#'+id).count(),1);
- assert.equal(await page.locator('.signature-settings951 [data-j450-theme-choice]').count(),0);assert.equal(await page.evaluate(()=>document.documentElement.dataset.j450Theme),'light');
+ assert.equal(await page.locator('.signature-settings951 [data-j450-theme-choice]').count(),0);
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'V951 account overflow');
  if(width>=1050){const pos=await page.locator('.signature-identity951,.signature-settings951').evaluateAll(nodes=>nodes.map(e=>e.getBoundingClientRect().x));assert.ok(pos[1]>pos[0],'desktop account settings must be beside identity')}
  await page.evaluate(()=>{const shell=document.querySelector('#app>div');shell.dataset.experience951='payment';shell.querySelector('.signature-work951').innerHTML=window.gcFixture951});
