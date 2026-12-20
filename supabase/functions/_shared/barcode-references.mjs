@@ -1,4 +1,16 @@
 const gtin = /^(?:\d{8}|\d{12,14})$/;
+function validGtin(value) {
+  const code = String(value ?? '').trim();
+  if (!gtin.test(code)) return false;
+  const digits = [...code].map(Number);
+  const check = digits.pop();
+  let sum = 0, weight = 3;
+  for (let index = digits.length - 1; index >= 0; index--) {
+    sum += digits[index] * weight;
+    weight = weight === 3 ? 1 : 3;
+  }
+  return (10 - sum % 10) % 10 === check;
+}
 const text = (value, limit = 130) => String(value ?? '').replace(/[\x00-\x1f\x7f]/g, '').trim().slice(0, limit);
 const label = value => text(value, 240).normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 const packPattern = /\b(?:(\d+)\s*[x×]\s*)?(\d+(?:[.,/]\d+)?)\s*(kg|mg|g|ml|l|oz|lbs?|pcs?|pieces?|sachets?)\b(?:\s*[x×]\s*(\d+)\b|\s+(\d+)\s*['’]?s\b)?/i;
@@ -10,7 +22,7 @@ const facts = [
 ];
 
 export function barcodeForms(code) {
-  if (!gtin.test(code)) return [];
+  if (!validGtin(code)) return [];
   if (code.length === 8) return [code];
   const canonical = code.padStart(14, '0');
   return [...new Set([code, ...[12, 13, 14].map(length => canonical.slice(-length))
@@ -45,7 +57,7 @@ const coverage = (wanted, actual) => wanted.filter(word => actual.includes(word)
 function factsReference(product, source, domain) {
   const code = text(product?.code, 14);
   const product_name = text(product?.product_name_en) || text(product?.product_name);
-  if (!gtin.test(code) || !product_name) return null;
+  if (!validGtin(code) || !product_name) return null;
   const source_url = `https://world.${domain}/product/${code}`;
   let image_url = '';
   for (const image of [product.image_front_url, product.image_front_small_url]) {
