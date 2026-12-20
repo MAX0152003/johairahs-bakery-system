@@ -25,7 +25,7 @@ test('release assets and offline shell stay synchronized', () => {
   const html = read('index.html');
   const worker = read('sw.js');
   assert.match(html, /name="app-build" content="1040"/);
-  assert.match(html, /\/app\.js\?v=103900/);
+  assert.match(html, /\/app\.js\?v=104000/);
   assert.match(worker, /APP_BUILD='1040'/);
   assert.match(worker, /johairahs-shell-v1040-catalog-identity/);
   assert.ok(worker.includes('/gcash-v103.js?v=104000'));
