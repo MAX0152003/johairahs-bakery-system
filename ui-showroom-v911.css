@@ -347,7 +347,7 @@
 @media(forced-colors:active){:root[data-j450-theme] body #app .showroom911.studio910.atelier902 :is(button,a,input,select):focus-visible{outline:2px solid Highlight!important}}
 
 
-/* V913 — dual theme palette. No photo filtering, layout or business data changes. */
+/* V913 — light-only palette. No photo filtering, layout or business data changes. */
 :root[data-j450-theme=dark] body #app .showroom911.studio910.atelier902{--a-bg:#161f1b;--a-panel:#202b25;--a-inset:#26342c;--a-ink:#edf4ee;--a-muted:#b9cbbf;--a-accent:#a8d9b9;--a-on:#15291f;--a-active:#334a3d;--a-line:#40564a;--a-metal:#9aada0;--a-shadow:#00000035;--signature-honey:#d7b57c}
 :root[data-j450-theme=dark] body #app .showroom911.studio910.atelier902 .topbar.j311-topbar{background:#315443!important;color:#edf4ee!important;border-bottom:1px solid #40564a!important}
 :root[data-j450-theme=dark] body #app .showroom911.studio910.atelier902 .topbar .top-title h1{color:#edf4ee!important}
