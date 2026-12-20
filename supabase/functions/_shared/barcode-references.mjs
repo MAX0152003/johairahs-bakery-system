@@ -1,7 +1,7 @@
 const gtin = /^(?:\d{8}|\d{12,14})$/;
 function validGtin(value) {
   const code = String(value ?? '').trim();
-  if (!gtin.test(code)) return false;
+  if (!gtin.test(code) || /^0+$/.test(code)) return false;
   const digits = [...code].map(Number);
   const check = digits.pop();
   let sum = 0, weight = 3;
