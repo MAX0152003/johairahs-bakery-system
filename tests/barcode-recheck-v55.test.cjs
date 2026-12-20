@@ -8,6 +8,13 @@ const variant = '0036000291452';
 const row = (product_name, quantity, details = {}) => ({ product_name, quantity,
   code: variant, brands: 'Sample', source: 'Open Food Facts', ...details });
 
+test('public reference lookup rejects malformed GTIN check digits before network access', async () => {
+  const {barcodeForms} = await refs;
+  assert.deepEqual(barcodeForms('036000291453'), []);
+  assert.deepEqual(barcodeForms('00000000'), []);
+  assert.deepEqual(barcodeForms('73513537'), ['73513537']);
+});
+
 test('saved scans accept valid leading-zero variants while preserving EAN-8', async () => {
   const {savedBarcodeKey} = await import('../saved-barcode-scans.js');
   assert.equal(savedBarcodeKey(barcode), '00036000291452');
