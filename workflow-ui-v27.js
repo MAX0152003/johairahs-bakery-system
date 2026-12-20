@@ -8,7 +8,7 @@
    const dialog=document.createElement('dialog');dialog.className='compact-workflow-dialog owner-product-dialog';dialog.setAttribute('aria-label','Add catalog product');
    const head=document.createElement('div');head.className='workflow-dialog-header';head.innerHTML='<strong>Add catalog product</strong><button type="button" aria-label="Close">✕</button>';
    add.parentNode.insertBefore(dialog,add);dialog.append(head,add);add.hidden=false;
-   toggle.textContent='＋';toggle.setAttribute('aria-label','Add product');toggle.title='Add catalog product';toggle.classList.add('compact-add-action');
+   toggle.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';toggle.setAttribute('aria-label','Add product');toggle.title='Add catalog product';toggle.classList.add('compact-add-action');
    toggle.addEventListener('click',e=>{e.stopImmediatePropagation();dialog.showModal()},true);
    head.querySelector('button').onclick=()=>dialog.close();
    dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});

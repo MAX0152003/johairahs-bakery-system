@@ -119,3 +119,19 @@
   --gallery-beam1027:color-mix(in srgb,var(--gallery-cream1026) 87%,#ebc4b3);
   --gallery-floor1027:color-mix(in srgb,var(--gallery-sand1026) 83%,#ce977f);
 }
+
+/* Inherit the store's local fonts across the shadow boundary. */
+.rail-theme, .rail-theme button { font-family:var(--text,system-ui,sans-serif) }
+.rail-theme [data-slot] h2, .rail-theme [data-gallery-detail] h3 {
+  font-family:var(--display,Georgia,serif); font-weight:500; letter-spacing:-.04em;
+}
+.rail-theme [data-slot] { border-radius:22px; border-color:var(--light-rule,var(--border)) }
+:host([data-app-rail1015=catalog]) .rail-theme [data-presentation=floating] {
+  --gallery-cream1026:var(--card);
+  --gallery-sand1026:color-mix(in srgb,var(--card) 57%,var(--aisle,#c8a276));
+  --gallery-ink1026:var(--foreground);
+  --gallery-sub1026:var(--foreground);
+  --gallery-edge1026:var(--light-rule,var(--border));
+}
+.rail-theme [data-presentation=floating] [data-gallery-price]{font-size:1.18rem; font-weight:700}
+.rail-theme [data-mode=carousel] [aria-current] {min-height:44px}

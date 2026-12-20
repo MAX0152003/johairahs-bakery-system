@@ -19,9 +19,9 @@ export function workflowPriorities({products=[],stock=[],purchases=[],staffEstim
  const audit=consistencyAudit(products,stock),ids=new Set(products.filter(active).map(p=>String(p.id))),low=stock.filter(s=>ids.has(String(s.product_id))&&s.on_hand!==null&&s.on_hand!==''&&Number.isFinite(Number(s.on_hand))&&Number(s.on_hand)>=0&&Number(s.on_hand)<5).length;
  const out=[],reviews=staffEstimateRecords.filter(r=>r.status==='pending').length,drafts=purchases.filter(p=>p.status==='draft').length;
  if(audit.affected||audit.stockIssues)out.push({page:'smart',title:'Review catalog consistency',detail:audit.affected+' affected products · '+audit.stockIssues+' stock warnings'});
- if(drafts)out.push({page:'receipts',title:'Review supplier receipts',detail:drafts+' drafts · verify before posting'});
+ if(drafts)out.push({page:'receipts',title:'Review supplier receipts',detail:drafts+(drafts===1?' draft':' drafts')+' · verify before posting'});
  if(reviews)out.push({page:'discoveries',title:'Review staff estimates',detail:reviews+' awaiting owner decision'});
- if(low)out.push({page:'inventory',title:'Check stock',detail:low+' recorded balances below five'});const missingImages=products.filter(p=>active(p)&&!text(p.image_url)).length;if(missingImages)out.push({page:'products',title:'Review product images',detail:missingImages+' products without a source image'});
+ if(low)out.push({page:'inventory',title:'Check stock',detail:low+(low===1?' recorded balance':' recorded balances')+' below five'});const missingImages=products.filter(p=>active(p)&&!text(p.image_url)).length;if(missingImages)out.push({page:'products',title:'Review product images',detail:missingImages+' products without a source image'});
  return out.length?out:[{page:'lookup',title:'Ready for lookup',detail:'No priority warnings in loaded records.'}];
 }
 // Simple correctness fixture metrics; no production accuracy claim.

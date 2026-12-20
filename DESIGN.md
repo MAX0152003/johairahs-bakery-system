@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: Johairah's AURA Evolution 2027
-description: Futuristic spatial retail with adaptive density and purposeful 2.5D motion.
+description: Cinematic bakery retail with warm light, local typography and adaptive 2.5D motion.
 colors:
   primary: "#6E4833"
   on-primary: "#FFF9F2"
@@ -29,30 +29,35 @@ colors:
   dark-stage: "#49392E"
   dark-stage-edge: "#9B7D65"
   dark-navigation: "#202021"
+  espresso: "#211E1B"
+  cream: "#FFF8ED"
+  honey: "#F3C890"
+  entrance-action: "#35271F"
+  dark-entrance-action: "#EDC49D"
 typography:
   headline-lg:
-    fontFamily: system-ui
+    fontFamily: Fraunces
     fontSize: 2rem
-    fontWeight: 760
+    fontWeight: 520
     lineHeight: 1.1
     letterSpacing: -0.045em
   headline-md:
-    fontFamily: system-ui
+    fontFamily: Fraunces
     fontSize: 1.5rem
-    fontWeight: 700
+    fontWeight: 520
     lineHeight: 1.2
   body-md:
-    fontFamily: system-ui
+    fontFamily: DM Sans
     fontSize: 1rem
     fontWeight: 400
     lineHeight: 1.5
   label-md:
-    fontFamily: system-ui
+    fontFamily: DM Sans
     fontSize: 0.875rem
     fontWeight: 600
     lineHeight: 1.3
   label-sm:
-    fontFamily: system-ui
+    fontFamily: DM Sans
     fontSize: 0.75rem
     fontWeight: 500
     lineHeight: 1.3
@@ -91,17 +96,64 @@ components:
   product-stage:
     backgroundColor: "{colors.stage}"
     rounded: "{rounded.xl}"
+  entrance:
+    backgroundColor: "{colors.entrance-action}"
+    textColor: "{colors.on-primary}"
+  entrance-dark:
+    backgroundColor: "{colors.dark-entrance-action}"
+    textColor: "{colors.dark-on-primary}"
+  workspace-dark:
+    backgroundColor: "{colors.dark-neutral}"
+    textColor: "{colors.dark-on-surface}"
+  workspace-nav:
+    backgroundColor: "{colors.navigation}"
+    textColor: "{colors.secondary}"
+  workspace-nav-dark:
+    backgroundColor: "{colors.dark-navigation}"
+    textColor: "{colors.dark-secondary}"
+  navigation-selected-dark:
+    backgroundColor: "{colors.dark-selected}"
+    textColor: "{colors.dark-primary}"
+  register-total:
+    backgroundColor: "{colors.espresso}"
+    textColor: "{colors.cream}"
+  register-amount:
+    backgroundColor: "{colors.espresso}"
+    textColor: "{colors.honey}"
+  panel-dark:
+    backgroundColor: "{colors.dark-surface}"
+    textColor: "{colors.dark-on-surface}"
+  secondary-action:
+    backgroundColor: "{colors.surface-well}"
+    textColor: "{colors.on-surface}"
+  secondary-action-dark:
+    backgroundColor: "{colors.dark-surface-well}"
+    textColor: "{colors.dark-on-surface}"
+  product-stage-dark:
+    backgroundColor: "{colors.dark-stage}"
+    textColor: "{colors.dark-on-surface}"
+  product-edge:
+    backgroundColor: "{colors.stage-edge}"
+  product-edge-dark:
+    backgroundColor: "{colors.dark-stage-edge}"
+  divider:
+    backgroundColor: "{colors.border}"
+  divider-dark:
+    backgroundColor: "{colors.dark-border}"
+  cost-label-dark:
+    backgroundColor: "{colors.dark-surface}"
+    textColor: "{colors.dark-tertiary}"
 ---
 # AURA Evolution 2027
 
 ## Overview
-A cohesive futuristic retail environment, not a generic dashboard. Owner and Staff perform real tasks with authentic product photography, restrained spatial depth and a clear primary action. The approved visual direction is futuristic, adaptive motion and density, realistic 2.5D. This file is the durable design source for new UI work, not evidence that all V1050 milestones are done.
+The entrance and daily overview establish the bakery identity. On working screens, prioritize an unobstructed product, the correct price and one clear action. Keep the approved adaptive density, restrained 2.5D depth and role separation. Track milestone acceptance separately.
 
 ## Colors
-Use ice and obsidian as light/dark canvases; teal and aurora for active controls. Champagne accents are sparse. Preserve category-specific atmospheres such as Baby Care, Coffee and Drinks. Semantic warning, fraud, low-stock and success states need explicit labels rather than color alone. Use the matching on-color; normal text contrast target 4.5:1. Runtime shell tokens map to --rb-canvas, --rb-paper, --rb-well, --rb-ink, --rb-muted, --rb-rule, --rb-accent, --rb-on, --rb-active, --rb-stage, --rb-stage-edge and --rb-nav.
+Use oat, cream and espresso for the two work surfaces and navigation. Reserve honey for highlights and use copper for selected controls. The cinema layer maps espresso, cream, honey and the entrance actions to --night, --cream, --honey and --entry-action. Preserve category-specific atmospheres such as Baby Care, Coffee and Drinks. Semantic warning, fraud, low-stock and success states need explicit labels rather than color alone. Use the matching on-color; normal text contrast target 4.5:1. Runtime shell tokens map to --rb-canvas, --rb-paper, --rb-well, --rb-ink, --rb-muted, --rb-rule, --rb-accent, --rb-on, --rb-active, --rb-stage, --rb-stage-edge and --rb-nav.
 
 ## Typography
-Use the native system font stack, clear headings and tabular figures for prices, totals and quantities. Scale headings with viewport width; wrap long product names instead of clipping controls. Never hide critical prices or payment states.
+Serve Fraunces locally for large headings, DM Sans for controls and body copy, and the Inter symbol subset for the peso sign. Use native fallbacks during loading. Use tabular figures for prices, totals and quantities. Scale headings with viewport width and wrap long product names. Never hide critical prices or payment states.
 
 ## Layout
 Use full available workstation width with bounded task-specific columns, not a fixed global desktop max-width. Test 320, 360, 390, 440, 768, 820, 1024, 1280, 1366, 1440, 1920 and 2560 CSS px and landscape 844x390 and 956x440. Desktop sidebar, mobile dock, tablet adaptive workspace. Keep one safe-area reservation, local table scroll, visible focus and 44px targets where feasible. Avoid empty placeholder cards and duplicate navigation. Do not stretch sparse content or manufacture records just to fill space.
@@ -160,3 +212,11 @@ The reference palette is the common base, not an accent used only for product ph
 ### V1031 neutral foundation
 
 Paper and charcoal establish the app shell. Cognac is an accent, not a solid background on every operational surface. Warmth and depth remain in the merchandise stage and copper badge. Payment decisions retain their semantic colors.
+
+### V1037 cinematic store preview
+
+Use the original bakery still life for the entrance and daily summaries. Keep merchandise and user photos in their existing approved sources. Never use the entrance artwork as a product image. Use the named bakery layer for the new shell, with deliberate precedence over legacy rules. Keep the customer display independently readable in either appearance.
+
+Group the Admin work queue beside common actions. Owner opens on sales and evidence. Staff can inspect an approved item directly from Price lookup. Put capture, review and history above the receipt form and keep its inputs mounted when switching views. Keep Staff estimates in Product review, with the pending count reachable from the catalog. Orient the customer screen around the unpaid total and a visible payment disclaimer.
+
+Motion is optional. Leave swipe gestures with the existing rails. Limit the one-time entrance movement to 260 ms and pointer responses to 100 ms. Honor system and in-app motion preferences, reduced effects and touch-only devices.

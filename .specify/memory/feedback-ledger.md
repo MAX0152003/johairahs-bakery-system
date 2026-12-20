@@ -25,3 +25,4 @@ Use this as durable context. Entries below summarize established project convers
 | F017 | Complete V1050 without false version labels | Verify actual model inference; implement remaining scoped features, synchronize preview version and maintain outstanding acceptance | Candidate |
 | F018 | Continue to V1050 | Live metadata/lock audit, actionable Owner photo evidence and broader cross-module test matrix | Candidate |
 | F019 | Production still V1000; photo cutouts, labels and backgrounds worsening | Quarantine unattended derivatives, retain locks and compare original against actual display; verify release target | Candidate |
+| F020 | 2026-12-20 · Redesign the whole structure in a modern cinematic style | Redesign entry, workspaces and customer display. Reserve fixed gallery space for wrapping product names | V1037 candidate |

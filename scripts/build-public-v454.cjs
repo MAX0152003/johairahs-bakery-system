@@ -5,6 +5,9 @@ require('./build-retail-css-v410.cjs').buildRetailCss();
 const out=path.join(root,'public');
 // Explicit client asset allowlist. Never publish server, API, database, test or secret files.
 const assets=[
+  "cinema.css", "bakery-dawn.webp",
+  "dm-sans.woff2", "fraunces.woff2", "fraunces-italic.woff2",
+  "dm-sans-OFL.txt", "fraunces-OFL.txt", "store-symbols.ttf", "inter-OFL.txt",
   "advanced-ai-core-v205.mjs",
   "advanced-ai-ui-v205.mjs",
   "advanced-ai-v205.css",

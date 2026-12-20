@@ -1,1 +1,36 @@
-:root{color-scheme:light dark;--bg:#f1f5f3;--paper:#fbfdfc;--ink:#142e2a;--muted:#425f58;--accent:#00665b;--rule:#c4d6cf;font-family:system-ui,sans-serif}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}main{min-height:100dvh;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:clamp(12px,2vw,24px);padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}header{display:flex;gap:12px;align-items:center;flex-wrap:wrap}h1{font-size:clamp(1.1rem,3vw,2.4rem);margin:0;flex:1}button{font:inherit;min-height:44px;border:1px solid var(--rule);border-radius:12px;background:var(--paper);color:var(--ink);padding:8px 14px;cursor:pointer}button:focus-visible{outline:3px solid var(--accent)}#state{margin:0;color:var(--muted)}ul{margin:0;padding:0;list-style:none;min-width:0}li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:clamp(10px,2vw,20px) 0;border-bottom:1px solid var(--rule);font-size:clamp(1rem,2.5vw,1.8rem);overflow-wrap:anywhere}li b,footer strong{font-variant-numeric:tabular-nums}li small{display:block;font-size:.75em;color:var(--muted)}footer{display:grid;gap:4px;padding:clamp(12px,3vw,32px);border-radius:18px;background:var(--paper);border:1px solid var(--rule)}footer strong{font-size:clamp(2rem,8vw,6rem);color:var(--accent);overflow-wrap:anywhere}footer small{color:var(--muted)}@media(prefers-color-scheme:dark){:root{--bg:#101b1c;--paper:#192a2b;--ink:#eef8f4;--muted:#b4cdc6;--accent:#9ce5d3;--rule:#3b5754}}
+@font-face{font-family:"DM Sans";font-weight:100 1000;font-display:swap;src:url("/dm-sans.woff2") format("woff2")}
+@font-face{font-family:"Store symbols";font-display:swap;src:url("/store-symbols.ttf") format("truetype")}
+@font-face{font-family:Fraunces;font-weight:100 900;font-display:swap;src:url("/fraunces.woff2") format("woff2")}
+:root{
+ color-scheme:light dark;--bg:#f5f4f1;--paper:#fffdf9;--ink:#252421;--muted:#5d5951;--accent:#6e4833;--rule:#d5cfc5;
+ font-family:"DM Sans","Store symbols",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink)}
+main{
+ min-height:100dvh;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:clamp(12px,2vw,24px);
+ --pad:clamp(16px,3.3vw,60px);
+ padding:max(var(--pad),env(safe-area-inset-top)) max(var(--pad),env(safe-area-inset-right)) max(var(--pad),env(safe-area-inset-bottom)) max(var(--pad),env(safe-area-inset-left));
+}
+header{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+header img{border-radius:14px}
+h1{font:530 clamp(1.25rem,3vw,3.2rem)/1.1 Fraunces,Georgia,serif;letter-spacing:-.045em;margin:0;flex:1}
+button{font:inherit;font-weight:600;min-height:44px;border:1px solid var(--rule);border-radius:13px;background:var(--paper);color:var(--ink);padding:8px 16px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+#state{margin:0;color:var(--muted);font-size:clamp(1rem,1.45vw,1.55rem)}
+ul{margin:0;padding:0;list-style:none;min-width:0}
+li{
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(0,max-content);gap:14px;
+ padding:clamp(14px,2vw,26px) 0;border-top:1px solid var(--rule);font-size:clamp(1.05rem,2.5vw,2rem);overflow-wrap:anywhere;
+}
+li b,footer strong{font-variant-numeric:tabular-nums;letter-spacing:-.035em;font-weight:600}
+li b{max-width:42vw;text-align:right}
+li small{display:block;font-size:.77em;color:var(--muted);margin-top:4px}
+footer{display:grid;gap:4px;padding:clamp(18px,3.1vw,44px);border-radius:22px;color:#fff8ed;background:linear-gradient(115deg,#261f1a,#473329)}
+footer span{font-weight:530;font-size:clamp(1rem,1.8vw,1.75rem)}
+footer strong{font-size:clamp(2.25rem,8vw,7.5rem);line-height:1.14;color:#f3c890;overflow-wrap:anywhere}
+footer small{font-size:clamp(.92rem,1.45vw,1.45rem);color:#edddce}
+@media(prefers-color-scheme:dark){
+ :root{--bg:#181819;--paper:#232324;--ink:#f7f3ed;--muted:#c9c1b6;--accent:#e5bd9a;--rule:#514e4a}
+}
+@media(max-width:380px){header img{width:36px;height:36px}header{gap:9px}button{padding-inline:10px}}

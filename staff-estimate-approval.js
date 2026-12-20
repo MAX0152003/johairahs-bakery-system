@@ -477,7 +477,8 @@
    if(document.querySelector('#staffEstimateItems'))void loadQueue();
   },650);
  });
- const mountTarget='#productform, [data-staff-estimate-mount]';
+ // The owner review queue has its own destination. Never inject it into the add-product dialog.
+ const mountTarget='[data-staff-estimate-mount]';
  async function mount(){
   const anchor=document.querySelector(mountTarget),parent=anchor?.parentElement;
   if(!anchor||!parent||document.querySelector('#staffEstimateQueue'))return;
