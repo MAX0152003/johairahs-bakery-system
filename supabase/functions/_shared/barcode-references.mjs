@@ -21,7 +21,8 @@ const facts = [
   ['Open Products Facts', 'openproductsfacts.org'], ['Open Pet Food Facts', 'openpetfoodfacts.org'],
 ];
 
-export function barcodeForms(code) {
+export function barcodeForms(value) {
+  const code = String(value ?? '').trim();
   if (!validGtin(code)) return [];
   if (code.length === 8) return [code];
   const canonical = code.padStart(14, '0');
