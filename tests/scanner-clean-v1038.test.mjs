@@ -21,12 +21,12 @@ test('scanner camera stage uses the restrained legacy camera color', () => {
   assert.match(css, /\.j410-scanner \.camera-stage\{[^}]*background:#141817!important/);
 });
 
-test('V1038 release assets and offline shell are synchronized', () => {
+test('release assets and offline shell stay synchronized', () => {
   const html = read('index.html');
   const worker = read('sw.js');
-  assert.match(html, /name="app-build" content="1038"/);
+  assert.match(html, /name="app-build" content="1039"/);
   assert.match(html, /\/app\.js\?v=103800/);
-  assert.match(worker, /APP_BUILD='1038'/);
-  assert.match(worker, /johairahs-shell-v1038-scanner-clean/);
-  assert.ok(worker.includes('/gcash-v103.js?v=103800'));
+  assert.match(worker, /APP_BUILD='1039'/);
+  assert.match(worker, /johairahs-shell-v1039-owner-admin/);
+  assert.ok(worker.includes('/gcash-v103.js?v=103900'));
 });
