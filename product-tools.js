@@ -8,7 +8,7 @@ import {inspectCutout} from './cutout-integrity-v170.mjs';
 /** Shared product validation, matching, and on-device photo preparation. No AI service or secret key needed. */
 export const digitsOnly=value=>/^\d+$/.test(String(value||'').trim());
 export function validGtin(value){
- const digits=String(value||'').trim();if(!/^(\d{8}|\d{12}|\d{13}|\d{14})$/.test(digits))return false;
+ const digits=String(value||'').trim();if(!/^(\d{8}|\d{12}|\d{13}|\d{14})$/.test(digits)||/^0+$/.test(digits))return false;
  const nums=[...digits].map(Number),check=nums.pop();let sum=0,weight=3;
  for(let i=nums.length-1;i>=0;i--){sum+=nums[i]*weight;weight=weight===3?1:3}
  return (10-(sum%10))%10===check;
