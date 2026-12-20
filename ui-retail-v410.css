@@ -41,7 +41,7 @@
 .j410-scanner{background:#101a16!important}
 .j410-scanner .camera-modal{display:grid!important;grid-template-rows:auto minmax(150px,1fr) auto auto auto auto;gap:8px!important;max-height:calc(100dvh - 24px)!important;min-height:0!important;overflow-y:auto!important;background:#101a16!important;color:#fff!important;border-radius:20px!important;padding:12px!important}
 .j410-scanner .sectiontop h2,.j410-scanner .camera-status,.j410-scanner .scan-auto-option{color:white!important}
-.j410-scanner .camera-stage{min-height:150px!important;height:100%!important;max-height:56dvh!important;overflow:hidden;border-radius:16px!important;background:#050907!important}
+.j410-scanner .camera-stage{min-height:150px!important;height:100%!important;max-height:56dvh!important;overflow:hidden;border-radius:16px!important;background:#141817!important}
 .j410-scanner .camera-stage video{height:100%!important;width:100%!important;object-fit:cover!important}
 .j410-scanner .j311-scan-dock{display:flex!important;justify-content:center!important;align-items:center!important;gap:8px!important;flex-wrap:wrap!important;padding:4px!important;background:transparent!important}
 .j410-scanner .j311-scan-dock :is(button,label){min-height:44px!important}.j410-scanner .camera-manual-entry{margin:0!important}
