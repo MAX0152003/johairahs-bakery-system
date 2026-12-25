@@ -1,0 +1,19 @@
+/* V1048 — remove the colored photo well; the product artwork stays untouched. */
+:root[data-j450-theme][data-j450-theme] body dialog.catalog-gallery-detail1026.luxe-product980 .product-display-stage{
+ background:transparent!important;background-image:none!important;
+ border:0!important;box-shadow:none!important;border-radius:0!important;
+}
+:root[data-j450-theme][data-j450-theme] body dialog.catalog-gallery-detail1026.luxe-product980 .product-display-stage::before,
+:root[data-j450-theme][data-j450-theme] body dialog.catalog-gallery-detail1026.luxe-product980 .product-display-stage::after{
+ display:none!important;content:none!important;
+}
+:root[data-j450-theme][data-j450-theme] body dialog.catalog-gallery-detail1026.luxe-product980 .product-display-stage img{
+ background:transparent!important;object-fit:contain!important;object-position:center!important;
+ border:0!important;box-shadow:none!important;transform:none!important;
+}
+:root[data-j450-theme][data-j450-theme] body dialog.catalog-gallery-detail1026.luxe-product980 .product-display-stage img.photo-cutout-applied{
+ filter:drop-shadow(0 12px 10px rgba(43,32,22,.18))!important;
+}
+:root[data-j450-theme][data-j450-theme] body dialog.aura-detail989.luxe-product980 .j361-approved-product .product-display-stage:has(img.photo-cutout-applied){
+ background:transparent!important;background-image:none!important;
+}
