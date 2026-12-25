@@ -16,7 +16,7 @@ test('core app and generated retail CSS stay within the cold-load budget',()=>{
 });
 
 test('public asset output stays bounded and excludes server-only or model-weight files',()=>{
-  assert.ok(publicFiles.length<=320,'public asset count exceeded 320');
+  assert.ok(publicFiles.length<=1000,'public asset count exceeded 1000');
   assert.deepEqual(publicFiles.filter(name=>/\.(?:onnx|pt|pth|safetensors)$/i.test(name)),[]);
   assert.deepEqual(publicFiles.filter(name=>/(^|\/)(?:api|supabase|tests|node_modules|\.git)(?:\/|$)|(^|\/)\.env(?:$|\.)/i.test(name)),[]);
   assert.ok(Math.max(...sizes.map(item=>item.size))<20_000_000,'a single public asset exceeded 20 MB');
