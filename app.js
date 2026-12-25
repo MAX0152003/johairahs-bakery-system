@@ -972,7 +972,7 @@ function editorialCatalog863(groups,mode,query){
 function immersiveCatalog750(groups,mode,query){
  const editorial=editorialCatalog863(groups,mode,query);if(editorial)return editorial;
  if(String(query||'').trim())return '';
- const rows=[],seen=new Set();for(const g of groups||[])for(const p of g.products||[]){if(!p?.id||p.active===false||p.merged_into||seen.has(p.id))continue;seen.add(p.id);rows.push({id:p.id,name:catalogDisplayName(p.name),category:g.category,tone:immersiveTone750(g.category),price:peso(p.selling_price),size:catalogPackDisplay(p),photo:photo(p,'showcase-image810')})}
+ const rows=[],seen=new Set();for(const g of groups||[])for(const p of g.products||[]){if(!p?.id||p.active===false||p.merged_into||seen.has(p.id)||(mode!=='checkout'&&isBundleCatalogProduct(p)))continue;seen.add(p.id);rows.push({id:p.id,name:catalogDisplayName(p.name),category:g.category,tone:immersiveTone750(g.category),price:peso(p.selling_price),size:catalogPackDisplay(p),photo:photo(p,'showcase-image810')})}
  if(!rows.length)return '';
  return '<section class="store-stage860" data-store-stage860 data-mode860="'+html(mode)+'" data-tone="'+html(rows[0].tone)+'" data-store-rows860="'+html(JSON.stringify(rows))+'" aria-label="Interactive product gallery"><div class="store-stage-head860"><span>JOHAIRAH’S / PRODUCTS</span><span data-store-count860>1 / '+rows.length+'</span></div><div class="store-stage-word860" aria-hidden="true">'+html(rows[0].category)+'</div><div class="store-stage-arc860" data-store-arc860 tabindex="0" aria-label="Swipe products or use arrow keys"></div><div class="store-stage-caption860"><div><small data-store-category860>'+html(rows[0].category)+'</small><h2 data-store-name860>'+html(rows[0].name)+'</h2><strong data-store-price860>'+html(rows[0].price)+'</strong><small data-store-size860 hidden></small></div><button type="button" data-store-inspect860>Inspect ↗</button></div><div class="store-stage-detail860" hidden><button type="button" data-store-back860>← Browse</button><button type="button" data-arc-open853="'+html(rows[0].id)+'">View product</button>'+ (mode==='owner'?'<button type="button" data-store-manage860>Manage</button>':'')+'</div><span class="store-stage-hint860">Swipe to browse · Tap to inspect</span></section>';
 }
@@ -1000,6 +1000,10 @@ function categoryShelves866(rows){
 }
 function lineupMarkup867(rows){
  return '<section class="catalog-scene865 lineup867" data-panel865="lineup" hidden><header><button type="button" class="compare-back869" data-view865="shop">‹ Back to Shop</button><h2 data-compare-title904>Compare products</h2><p>Pin up to three products. Compare approved prices and package sizes; different sizes are not a like-for-like value comparison.</p></header><div class="luxe-compare-tools980"><label>Image zoom <input type="range" min="100" max="160" step="10" value="100" data-luxe-zoom980 aria-label="Zoom all comparison images"></label><output data-luxe-zoom-value980>100%</output></div><div class="compare-stage904" data-compare-stage904 role="region" aria-label="Pinned products"></div><p class="compare-status904" data-compare-status904 role="status"></p><div class="lineup-track867" data-lineup-track867 tabindex="0" role="region" aria-label="Swipe to compare products"></div></section>';
+}
+function isBundleCatalogProduct(p){
+ const label=[p?.name,p?.pack_size,p?.unit].filter(Boolean).join(' ');
+ return /\\bbundles?\\b/i.test(label);
 }
 function rackMarkup864(groups,mode,query=''){
  const rows=[],seen=new Set();for(const g of groups||[])for(const p of g.products||[]){if(!p?.id||p.active===false||p.merged_into||seen.has(p.id))continue;seen.add(p.id);rows.push({id:p.id,name:catalogDisplayName(p.name),category:g.category,tone:immersiveTone750(g.category),price:peso(p.selling_price),size:catalogPackDisplay(p),cents:Math.round(Number(p.selling_price||0)*100)})}
