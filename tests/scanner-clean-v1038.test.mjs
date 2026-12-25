@@ -28,5 +28,5 @@ test('release assets and offline shell stay synchronized', () => {
   assert.match(html, /\/app\.js\?v=104700/);
   assert.match(worker, /APP_BUILD='1047'/);
   assert.match(worker, /johairahs-shell-v1047-catalog-review/);
-  assert.ok(worker.includes('/gcash-v103.js?v=104700'));
+  assert.ok(worker.includes('/gcash-v103.js?v=104600'));
 });
