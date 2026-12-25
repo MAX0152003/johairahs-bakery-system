@@ -74,7 +74,7 @@ const STATIC=[
  '/catalog-locked-photo-v1007.mjs?v=104700',...lockedPhotoAssets,
  royalPreviewAsset,
  '/motion-v1001.js','/aura-evolution-previews.mjs','/aura-evolution-previews.mjs?v=104700','/customer-display.html','/customer-display.mjs','/customer-display.css',
- '/react-rails/bakery-rails.mjs?v=104700','/native-experience-v610.mjs?v=104700','/interactive-v780.mjs?v=104700','/app.js?v=104700','/retail-bundle-v410.css?v=104700','/rack-v864.mjs?v=104700','/stations-v870.mjs?v=104700','/premium-workspace-v450.mjs?v=104700','/ui-motion-v310.mjs?v=104700','/ui-showroom-v911.css?v=104700','/ui-rebirth-v950.css?v=104700','/ui-aura-v988.css?v=104700','/product-studio-v363.mjs?v=104700',
+ '/react-rails/bakery-rails.mjs?v=104600','/native-experience-v610.mjs?v=104700','/interactive-v780.mjs?v=104700','/app.js?v=104700','/retail-bundle-v410.css?v=104700','/rack-v864.mjs?v=104700','/stations-v870.mjs?v=104700','/premium-workspace-v450.mjs?v=104700','/ui-motion-v310.mjs?v=104700','/ui-showroom-v911.css?v=104700','/ui-rebirth-v950.css?v=104700','/ui-aura-v988.css?v=104700','/product-studio-v363.mjs?v=104700',
  '/app.js?v=91100','/retail-bundle-v410.css?v=91100','/rack-v864.mjs?v=91100','/stations-v870.mjs?v=91100','/ui-showroom-v911.css?v=91101',
  '/app.js?v=91000','/retail-bundle-v410.css?v=91000','/rack-v864.mjs?v=91000','/stations-v870.mjs?v=91000','/ui-studio-v910.css?v=91000',
  '/app.js?v=90200','/retail-bundle-v410.css?v=90200','/rack-v864.mjs?v=90200','/stations-v870.mjs?v=90200','/staff-estimate-approval.js?v=90200','/ui-atelier-v902.css?v=90200',
