@@ -1,0 +1,87 @@
+/* AURA 2027 — V1050 Price Lookup correction. This is deliberately last in the retail cascade. */
+:root[data-j450-theme="light"] body #app .interiors1014[data-rails-workspace1015] #mainContent .signature-scan951 .scanner-station860{
+  background:var(--aura-surface-soft)!important;
+  color:var(--aura-ink)!important;
+  border:1px solid var(--aura-line)!important;
+  border-radius:22px!important;
+  box-shadow:none!important;
+}
+:root[data-j450-theme="light"] body #app .interiors1014[data-rails-workspace1015] #mainContent .signature-scan951 .station-device870{
+  background:var(--aura-forest)!important;
+  color:#fffefa!important;
+  border:0!important;
+  border-radius:16px!important;
+  box-shadow:none!important;
+}
+:root[data-j450-theme="light"] body #app .interiors1014[data-rails-workspace1015] #mainContent .signature-scan951 .station-device870 :is(.station-display870,strong,small){
+  color:#fffefa!important;
+}
+:root[data-j450-theme="light"] body #app .interiors1014[data-rails-workspace1015] #mainContent .signature-scan951 .station-lens870{
+  background:rgba(255,255,255,.12)!important;
+  color:#e8f1e9!important;
+}
+:root[data-j450-theme="light"] body #app .interiors1014[data-rails-workspace1015] #mainContent .signature-scan951 .lookup-field901 .searchinput{
+  background:var(--aura-surface)!important;
+  color:var(--aura-ink)!important;
+  border:1px solid var(--aura-line)!important;
+}
+:root[data-j450-theme="light"] body #app .interiors1014[data-rails-workspace1015] #mainContent .signature-scan951 .lookup-controls #lookupSubmit{
+  background:var(--aura-surface)!important;
+  color:var(--aura-ink)!important;
+  border:1px solid var(--aura-line)!important;
+  -webkit-text-fill-color:var(--aura-ink)!important;
+}
+:root[data-j450-theme="light"] body #app .interiors1014[data-rails-workspace1015] #mainContent .signature-scan951 .lookup-controls #lookupSubmit svg{
+  color:var(--aura-ink)!important;
+  stroke:currentColor!important;
+  opacity:1!important;
+}
+:root[data-j450-theme="light"] body #app .interiors1014[data-rails-workspace1015] #mainContent .signature-scan951 .lookup-controls #lookupSubmit :is(span,b){
+  color:var(--aura-ink)!important;
+  -webkit-text-fill-color:var(--aura-ink)!important;
+}
+:root[data-j450-theme="light"] body #app .interiors1014[data-rails-workspace1015] #mainContent .signature-scan951 .lookup-controls .camera-cta{
+  background:var(--aura-forest)!important;
+  color:#fffefa!important;
+  border:1px solid var(--aura-forest)!important;
+}
+:root[data-j450-theme="light"] body #app .interiors1014[data-rails-workspace1015] #mainContent .signature-scan951 .j571-quick-find{
+  margin-top:14px!important;
+  padding:10px 0 0!important;
+}
+:root[data-j450-theme="light"] body #app .interiors1014[data-rails-workspace1015] #mainContent .signature-scan951 .j571-quick-find>summary{
+  color:var(--aura-ink)!important;
+  font-weight:700!important;
+}
+:root[data-j450-theme="light"] body #app .interiors1014[data-rails-workspace1015] #mainContent .signature-scan951 .j571-search-grid{
+  display:flex!important;
+  flex-wrap:wrap!important;
+  gap:8px!important;
+  margin-top:10px!important;
+}
+:root[data-j450-theme="light"] body #app .interiors1014[data-rails-workspace1015] #mainContent .signature-scan951 .grocery-search-chip{
+  background:var(--aura-forest-soft)!important;
+  color:var(--aura-forest-deep)!important;
+  border:1px solid #d5e1d7!important;
+  min-height:42px!important;
+}
+:root[data-j450-theme="dark"] body #app .interiors1014[data-rails-workspace1015] #mainContent .signature-scan951 .scanner-station860{
+  background:#202b25!important;color:#edf4ee!important;border:1px solid #40564a!important;
+}
+:root[data-j450-theme="dark"] body #app .interiors1014[data-rails-workspace1015] #mainContent .signature-scan951 .station-device870{
+  background:#245b47!important;color:#fffefa!important;
+}
+:root[data-j450-theme="dark"] body #app .interiors1014[data-rails-workspace1015] #mainContent .signature-scan951 .lookup-controls #lookupSubmit{
+  background:#29372f!important;color:#f3f5ef!important;border:1px solid #53685b!important;
+}
+:root[data-j450-theme="dark"] body #app .interiors1014[data-rails-workspace1015] #mainContent .signature-scan951 .lookup-controls #lookupSubmit svg{
+  color:#f3f5ef!important;stroke:currentColor!important;opacity:1!important;
+}
+@media(max-width:520px){
+  :root[data-j450-theme] body #app .interiors1014[data-rails-workspace1015] #mainContent .signature-scan951 .scanner-station860{padding:14px!important;gap:12px!important}
+  :root[data-j450-theme] body #app .interiors1014[data-rails-workspace1015] #mainContent .signature-scan951 .station-device870{min-height:72px!important}
+  :root[data-j450-theme] body #app .interiors1014[data-rails-workspace1015] #mainContent .signature-scan951 .lookup-controls{grid-template-columns:minmax(0,1fr)!important}
+}
+@media(prefers-reduced-motion:reduce){
+  :root[data-j450-theme] body #app .interiors1014[data-rails-workspace1015] #mainContent .signature-scan951 .station-sweep870{animation:none!important;display:none!important}
+}
