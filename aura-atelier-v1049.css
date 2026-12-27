@@ -1,0 +1,99 @@
+/* AURA 2027 — Modern Retail Atelier | V1049 system-wide visual language */
+:root[data-j450-theme="light"]{
+ --aura-canvas:#f5f3ee;--aura-surface:#fffefa;--aura-surface-soft:#eeece5;
+ --aura-ink:#202824;--aura-muted:#686b63;--aura-line:#d9d5ca;
+ --aura-forest:#245b47;--aura-forest-deep:#194636;--aura-forest-soft:#e7eee8;
+ --aura-brass:#b58a61;--aura-radius:20px;
+ color-scheme:light;
+}
+:root[data-j450-theme="light"] body,
+:root[data-j450-theme="light"] #app{background:var(--aura-canvas)!important;color:var(--aura-ink)!important}
+:root[data-j450-theme="light"] #app :is(h1,h2,h3,h4,strong,b){color:var(--aura-ink)}
+:root[data-j450-theme="light"] #app :is(.panel,.lookup-workspace,.price-panel,.lookup-side){
+ background:var(--aura-surface)!important;border-color:var(--aura-line)!important;
+ box-shadow:0 8px 26px rgba(32,40,36,.035)!important;border-radius:var(--aura-radius)!important;
+}
+:root[data-j450-theme="light"] #app :is(input,select,textarea,.searchinput){
+ background:#fffefa!important;color:var(--aura-ink)!important;border-color:var(--aura-line)!important;
+}
+:root[data-j450-theme="light"] #app :is(input,select,textarea,.searchinput)::placeholder{color:#85877f!important}
+:root[data-j450-theme="light"] #app :is(.btn:not(.outline):not(.light),button.primary,.primary-action){
+ background:var(--aura-forest)!important;border-color:var(--aura-forest)!important;color:#fffefa!important;
+}
+:root[data-j450-theme="light"] #app :is(.btn.outline,.btn.light,.btn.secondary){
+ background:var(--aura-surface-soft)!important;border-color:var(--aura-line)!important;color:var(--aura-ink)!important;
+}
+:root[data-j450-theme="light"] #app :is(.btn,.button,button){border-radius:999px}
+:root[data-j450-theme="light"] #app :is(.lookup-layout,.lookup-workspace,.price-panel){min-width:0}
+:root[data-j450-theme="light"] #app .lookup-v6 .lookup-workspace{
+ padding:clamp(16px,2.4vw,26px)!important;background:var(--aura-surface)!important;
+}
+:root[data-j450-theme="light"] #app .lookup-v6 .j311-lookup-head{margin-bottom:16px}
+:root[data-j450-theme="light"] #app .lookup-v6 .j360-search-title h2{letter-spacing:-.035em}
+:root[data-j450-theme="light"] #app .lookup-v6 .scanner-station860{
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:14px!important;
+ padding:16px!important;background:var(--aura-surface-soft)!important;
+ border:1px solid var(--aura-line)!important;border-radius:22px!important;box-shadow:none!important;
+}
+:root[data-j450-theme="light"] #app .lookup-v6 .station-device870{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;gap:16px!important;
+ min-height:82px!important;padding:16px 18px!important;border-radius:16px!important;
+ background:var(--aura-forest)!important;color:#f8f7f1!important;border:0!important;box-shadow:none!important;
+}
+:root[data-j450-theme="light"] #app .lookup-v6 .station-device870 :is(small,strong){color:#f8f7f1!important}
+:root[data-j450-theme="light"] #app .lookup-v6 .station-lens870{
+ background:rgba(255,255,255,.08)!important;color:#dce9df!important;border-radius:12px!important;
+}
+:root[data-j450-theme="light"] #app .lookup-v6 .station-sweep870{opacity:.45}
+:root[data-j450-theme="light"] #app .lookup-v6 .lookup-field901 .searchinput{
+ min-height:54px!important;border-radius:14px!important;background:var(--aura-surface)!important;
+}
+:root[data-j450-theme="light"] #app .lookup-v6 .lookup-controls{
+ display:grid!important;grid-template-columns:minmax(0,1.3fr) minmax(110px,.7fr)!important;gap:10px!important;
+}
+:root[data-j450-theme="light"] #app .lookup-v6 .lookup-controls .camera-cta{
+ min-height:54px!important;background:var(--aura-forest)!important;color:white!important;
+ border:1px solid var(--aura-forest)!important;font-weight:700!important;
+}
+:root[data-j450-theme="light"] #app .lookup-v6 .lookup-controls #lookupSubmit{
+ min-height:54px!important;background:var(--aura-surface)!important;color:var(--aura-ink)!important;
+ border:1px solid var(--aura-line)!important;
+}
+:root[data-j450-theme="light"] #app .lookup-v6 .combined-results{border-color:var(--aura-line)!important}
+:root[data-j450-theme="light"] #app .lookup-v6 .lookup-group-heading{
+ color:var(--aura-ink)!important;border-color:var(--aura-line)!important;
+}
+:root[data-j450-theme="light"] #app .lookup-v6 .approved-match-list{
+ background:transparent!important;border:0!important;
+}
+:root[data-j450-theme="light"] #app .lookup-v6 .approved-match-list :is(.approved-match,.lookup-result-row){
+ border-bottom:1px solid var(--aura-line)!important;background:transparent!important;
+}
+:root[data-j450-theme="light"] #app .lookup-v6 .approved-match-list :is(.price,.amount,.store-price){
+ color:var(--aura-forest)!important;font-variant-numeric:tabular-nums!important;
+}
+:root[data-j450-theme="light"] #app .lookup-v6 .unified-ai-match-summary{background:var(--aura-forest-soft)!important;border-color:#d4e1d6!important}
+:root[data-j450-theme="light"] #app .lookup-v6 .unified-ai-copy strong{color:var(--aura-ink)!important}
+:root[data-j450-theme="light"] #app .lookup-v6 .unified-view-identity{
+ background:var(--aura-surface)!important;color:var(--aura-forest)!important;border-color:var(--aura-line)!important;
+}
+:root[data-j450-theme="light"] .scan-cover .camera-modal{background:var(--aura-surface)!important;color:var(--aura-ink)!important;border:1px solid var(--aura-line)!important;box-shadow:0 24px 70px rgba(25,35,29,.18)!important}
+:root[data-j450-theme="light"] .scan-cover .camera-stage{background:#202824!important}
+:root[data-j450-theme="light"] .scan-cover .camera-status{color:var(--aura-ink)!important}
+:root[data-j450-theme="light"] .scan-cover .scan-shutter{background:var(--aura-forest)!important}
+:root[data-j450-theme="light"] #app :is(.bottom-nav,.mobile-dock,.floating-dock){
+ background:rgba(255,254,250,.94)!important;border:1px solid var(--aura-line)!important;
+ box-shadow:0 12px 38px rgba(32,40,36,.10)!important;backdrop-filter:blur(18px)!important;
+}
+:root[data-j450-theme="light"] #app :is(.bottom-nav,.mobile-dock,.floating-dock) :is(.active,[aria-current="page"]){
+ color:var(--aura-forest)!important;
+}
+@media(max-width:640px){
+ :root[data-j450-theme="light"] #app .lookup-v6 .lookup-workspace{padding:14px!important}
+ :root[data-j450-theme="light"] #app .lookup-v6 .scanner-station860{padding:12px!important;border-radius:18px!important}
+ :root[data-j450-theme="light"] #app .lookup-v6 .station-device870{min-height:72px!important;padding:12px 14px!important}
+ :root[data-j450-theme="light"] #app .lookup-v6 .lookup-controls{grid-template-columns:minmax(0,1fr) minmax(100px,.72fr)!important}
+}
+@media(prefers-reduced-motion:reduce){
+ :root[data-j450-theme="light"] #app *{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}
+}

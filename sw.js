@@ -1,7 +1,7 @@
 const lockedPhotoAssets=["/catalog-locked-photo-v1007-a527f2fb-7518-4a91-b3ca-2fdf1120c134.svg", "/catalog-locked-photo-v1007-a6bcf91a-8980-4ef4-b3a1-02cd5d019dac.svg", "/catalog-locked-photo-v1014-b5376cc1-4d9a-4f0f-9eea-f85a831dd7bd.svg", "/catalog-locked-photo-v1014-d229bdc8-cb61-43c9-8827-f297c5b2ac96.svg"];
 const royalPreviewAsset='/catalog-repaired-assets/f013c794-6d4a-4f7e-bd59-7ab4ec16a7a1-fda4e09bc46f.webp';
-const APP_BUILD='1048';
-const CACHE='johairahs-shell-v1048-product-stage';
+const APP_BUILD='1049';
+const CACHE='johairahs-shell-v1049-aura-atelier';
 const PRODUCT_CUTOUTS='johairahs-verified-product-cutouts-v575';
 const SCRIPTS='johairahs-scripts-v81';
 const PRODUCT_PHOTOS='johairahs-product-images-v81';
