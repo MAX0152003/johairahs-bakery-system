@@ -1,7 +1,7 @@
 const lockedPhotoAssets=["/catalog-locked-photo-v1007-a527f2fb-7518-4a91-b3ca-2fdf1120c134.svg", "/catalog-locked-photo-v1007-a6bcf91a-8980-4ef4-b3a1-02cd5d019dac.svg", "/catalog-locked-photo-v1014-b5376cc1-4d9a-4f0f-9eea-f85a831dd7bd.svg", "/catalog-locked-photo-v1014-d229bdc8-cb61-43c9-8827-f297c5b2ac96.svg"];
 const royalPreviewAsset='/catalog-repaired-assets/f013c794-6d4a-4f7e-bd59-7ab4ec16a7a1-fda4e09bc46f.webp';
 const APP_BUILD='1049';
-const AURA_ASSETS=['/app.js?v=104900','/retail-bundle-v410.css?v=104900','/workflow-ui-v27.js?v=104900','/motion-v1001.js?v=104900','/automatic-search-quality.js?v=104900','/automatic-public-images.js?v=104900','/staff-estimate-approval.js?v=104900','/product-image-ai-v37.js?v=104900','/living-terminal-v876.mjs?v=104900','/receipt-crop-v285.mjs?v=104900'];
+const AURA_ASSETS=['/ui-showroom-v911.css?v=104900','/ui-rebirth-v950.css?v=104900','/ui-aura-v988.css?v=104900','/app.js?v=104900','/retail-bundle-v410.css?v=104900','/workflow-ui-v27.js?v=104900','/motion-v1001.js?v=104900','/automatic-search-quality.js?v=104900','/automatic-public-images.js?v=104900','/staff-estimate-approval.js?v=104900','/product-image-ai-v37.js?v=104900','/living-terminal-v876.mjs?v=104900','/receipt-crop-v285.mjs?v=104900'];
 const CACHE='johairahs-shell-v1049-aura-atelier';
 const PRODUCT_CUTOUTS='johairahs-verified-product-cutouts-v575';
 const SCRIPTS='johairahs-scripts-v81';
