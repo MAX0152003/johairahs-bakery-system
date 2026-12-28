@@ -376,9 +376,9 @@ for(const theme of ['light','dark'])for(const [width,height] of [[320,568],[390,
    const icon=el.querySelector('.gc-outcome-symbol1024').getBoundingClientRect();
    const dismiss=el.querySelector('#gcPopupClose').getBoundingClientRect();
    const banner=el.querySelector('.gc-outcome1023').getBoundingClientRect();
-   return {copyWidth:copy.width,iconCenter:icon.left+icon.width/2,bannerCenter:banner.left+banner.width/2,dismissRight:dismiss.right,iconLeft:icon.left,iconBottom:icon.bottom,copyTop:copy.top,bannerHeight:banner.height};
+   return {copyWidth:copy.width,copyLeft:copy.left,copyRight:copy.right,copyCenterY:copy.top+copy.height/2,iconLeft:icon.left,iconRight:icon.right,iconCenterY:icon.top+icon.height/2,dismissLeft:dismiss.left,dismissRight:dismiss.right,bannerLeft:banner.left,bannerRight:banner.right,bannerHeight:banner.height};
  });
- assert.ok(geometry.copyWidth>=125&&Math.abs(geometry.iconCenter-geometry.bannerCenter)<3&&geometry.dismissRight<=geometry.iconLeft&&geometry.iconBottom<=geometry.copyTop&&geometry.bannerHeight<158,JSON.stringify(geometry));
+ assert.ok(geometry.copyWidth>=125&&geometry.iconRight+6<=geometry.copyLeft&&geometry.dismissLeft>=geometry.copyRight&&geometry.dismissRight<=geometry.bannerRight-8&&Math.abs(geometry.iconCenterY-geometry.copyCenterY)<18&&geometry.bannerHeight<158,JSON.stringify(geometry));
  assert.match(await popup.locator('.gc-funds-proof1026').textContent(),/Incoming funds not verified/);
  assert.equal(await popup.locator('.receipt-outcome860').count(),0);
  assert.ok((await popup.locator('#gcPopupClose').boundingBox()).width>=44);
