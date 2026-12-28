@@ -659,3 +659,23 @@
 @media(min-width:900px){:root[data-j450-theme][data-j450-theme] body #app .showroom911.studio910.atelier902 .minimal-categories925{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));overflow:visible!important}:root[data-j450-theme][data-j450-theme] body #app .showroom911.studio910.atelier902.native-world866 [data-view865-active=shop] .lane903 .shelf-product866,:root[data-j450-theme][data-j450-theme] body #app .showroom911.studio910.atelier902.native-world866 [data-view865-active=shop] .lane903 .shelf-product866:first-child{flex-basis:clamp(150px,15vw,205px)!important}}
 @media(max-width:370px){:root[data-j450-theme][data-j450-theme] body #app .showroom911.studio910.atelier902 .bundle-scene865 .bundle-result865 .bundle-slots864{grid-template-columns:repeat(2,minmax(0,1fr))!important}:root[data-j450-theme][data-j450-theme] body #app .showroom911.studio910.atelier902 .minimal-categories925 button{flex-basis:150px}}
 @media(prefers-reduced-motion:reduce){:root[data-j450-theme][data-j450-theme] body #app .showroom911.studio910.atelier902 .minimal-categories925,:root[data-j450-theme][data-j450-theme] body #app .showroom911.studio910.atelier902 .minimal-categories925 button{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+
+/* V1051 catalog refinement: remove the large square panel behind the rack controls and hero. Keep individual product cards intact. */
+:root[data-j450-theme] body #app .showroom911.studio910 .rack-main865{
+  background:transparent!important;
+  background-image:none!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  padding:0!important;
+  margin:12px 0 26px!important;
+  overflow:visible!important;
+}
+:root[data-j450-theme] body #app .showroom911.studio910 .rack-main865::before,
+:root[data-j450-theme] body #app .showroom911.studio910 .rack-main865::after{
+  content:none!important;
+  display:none!important;
+  background:none!important;
+  box-shadow:none!important;
+}
