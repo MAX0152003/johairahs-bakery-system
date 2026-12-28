@@ -68,3 +68,161 @@
 .gcash-panel .gc-receipt-icon svg{display:block;width:25px;height:25px;pointer-events:none}
 .gcash-panel .gc-receipt-icon:focus-visible{outline:2px solid #276547;outline-offset:3px}
 .gcash-panel .gc-receipt-actions #gcRetry{flex:0 1 auto}
+
+
+/* V1051.2 — GCash result dialog redesign: clear hierarchy, compact receipt card,
+   calmer status treatment, accessible touch targets and mobile-safe sizing. */
+.gc-result-dialog{
+  width:min(520px,calc(100vw - 28px))!important;
+  max-width:calc(100vw - 28px)!important;
+  max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 28px)!important;
+  padding:clamp(16px,3.5vw,24px)!important;
+  border:1px solid #e8ddce!important;
+  border-radius:26px!important;
+  background:#fbf7f0!important;
+  color:#30251d!important;
+  text-align:left!important;
+  box-shadow:0 28px 90px rgba(29,20,13,.28)!important;
+}
+.gc-result-dialog::backdrop{background:rgba(27,22,18,.58)!important;backdrop-filter:blur(7px)!important}
+.gc-result-dialog .gc-outcome1023{
+  display:grid!important;
+  grid-template-columns:52px minmax(0,1fr) 40px!important;
+  align-items:center!important;
+  gap:12px!important;
+  padding:16px!important;
+  margin:0 0 18px!important;
+  border:1px solid var(--gc-border,#e9b3af)!important;
+  border-left:5px solid var(--gc-status,#ad302c)!important;
+  border-radius:19px!important;
+  background:var(--gc-tint,#fce6e4)!important;
+  color:var(--gc-status,#ad302c)!important;
+}
+.gc-result-dialog .gc-outcome-symbol1024{
+  display:grid!important;place-items:center!important;
+  width:48px!important;height:48px!important;
+  border:0!important;border-radius:15px!important;
+  background:rgba(255,255,255,.62)!important;
+  color:var(--gc-status,#ad302c)!important;
+  box-shadow:none!important;
+}
+.gc-result-dialog .gc-outcome-symbol1024 svg{width:26px!important;height:26px!important}
+.gc-result-dialog .gc-outcome-copy1023{min-width:0!important;text-align:left!important}
+.gc-result-dialog .gc-outcome-copy1023 h2{
+  margin:0!important;padding:0!important;border:0!important;
+  color:var(--gc-status,#ad302c)!important;
+  font-size:clamp(19px,4.8vw,25px)!important;
+  line-height:1.15!important;letter-spacing:-.035em!important;
+  overflow-wrap:anywhere!important;
+}
+.gc-result-dialog .gc-outcome-copy1023 .gc-popup-note{
+  margin:5px 0 0!important;color:#765c50!important;
+  font-size:13px!important;line-height:1.4!important;
+}
+.gc-result-dialog .gc-outcome-dismiss1024{
+  display:grid!important;place-items:center!important;
+  width:40px!important;height:40px!important;
+  padding:0!important;border:1px solid rgba(76,49,34,.14)!important;
+  border-radius:13px!important;background:rgba(255,255,255,.65)!important;
+  color:#4b392c!important;
+}
+.gc-result-dialog .gc-popup-amount{
+  margin:0!important;padding:4px 2px 0!important;
+  color:#30251d!important;text-align:center!important;
+  font-size:clamp(34px,9vw,48px)!important;
+  line-height:1.05!important;letter-spacing:-.045em!important;
+  font-weight:800!important;font-variant-numeric:tabular-nums!important;
+}
+.gc-result-dialog .gc-popup-amount-label{
+  margin:0!important;color:#806c5c!important;
+  text-align:center!important;font-size:12px!important;
+  font-weight:700!important;letter-spacing:.07em!important;text-transform:uppercase!important;
+}
+.gc-result-dialog .gc-funds-proof1026{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  gap:8px!important;width:max-content!important;max-width:100%!important;
+  margin:12px auto 18px!important;padding:9px 14px!important;
+  border:1px solid #ded2c3!important;border-radius:999px!important;
+  background:#eee5d9!important;color:#5e4938!important;
+  font-size:13px!important;font-weight:700!important;line-height:1.3!important;
+}
+.gc-result-dialog .gc-funds-proof1026[data-funds-verified="true"]{
+  border-color:#b9d7c2!important;background:#e7f2e9!important;color:#24613d!important;
+}
+.gc-result-dialog .j331-receipt-sheet{
+  margin:0!important;padding:18px!important;
+  border:1px solid #e5d9ca!important;border-radius:20px!important;
+  background:#fffdfa!important;color:#30251d!important;
+  box-shadow:0 5px 18px rgba(69,48,31,.055)!important;
+}
+.gc-result-dialog .j331-sheet-handle{display:none!important}
+.gc-result-dialog .j331-receipt-sheet h3{
+  margin:0 0 12px!important;color:#30251d!important;
+  font-size:18px!important;font-weight:750!important;letter-spacing:-.02em!important;
+}
+.gc-result-dialog .gc-receipt-meta1027{
+  display:grid!important;gap:0!important;
+  margin:0!important;padding:0!important;
+  border:0!important;
+}
+.gc-result-dialog .gc-receipt-meta1027>div,
+.gc-result-dialog .gc-receipt-meta1027 .j331-ref-row{
+  display:grid!important;grid-template-columns:38px minmax(0,1fr) auto!important;
+  align-items:center!important;gap:10px!important;
+  padding:13px 0!important;border-bottom:1px solid #eee6dc!important;
+  text-align:left!important;
+}
+.gc-result-dialog .gc-receipt-meta1027>div:not(.j331-ref-row){
+  grid-template-columns:38px minmax(0,1fr)!important;
+}
+.gc-result-dialog .gc-meta-icon1027{
+  display:grid!important;place-items:center!important;
+  width:38px!important;height:38px!important;
+  border-radius:12px!important;background:#f2ebe2!important;color:#73543a!important;
+}
+.gc-result-dialog .gc-meta-copy1027{display:grid!important;gap:4px!important;min-width:0!important}
+.gc-result-dialog .gc-meta-copy1027>span{
+  color:#8a7968!important;font-size:12px!important;font-weight:600!important;
+}
+.gc-result-dialog .gc-meta-copy1027 b{
+  color:#30251d!important;text-align:left!important;
+  font-size:15px!important;line-height:1.35!important;
+  overflow-wrap:anywhere!important;font-variant-numeric:tabular-nums!important;
+}
+.gc-result-dialog .j331-copy-ref{
+  min-height:40px!important;padding:0 11px!important;
+  border:1px solid #e4d8c9!important;border-radius:12px!important;
+  background:#f7f1e9!important;color:#60472f!important;
+  font-size:13px!important;font-weight:700!important;
+}
+.gc-result-dialog .j360-gc-extra{
+  margin:12px 0 0!important;border:1px solid #e9dfd3!important;
+  border-radius:13px!important;background:#faf6f0!important;overflow:hidden!important;
+}
+.gc-result-dialog .j360-gc-extra summary{
+  min-height:46px!important;display:flex!important;align-items:center!important;
+  padding:0 13px!important;color:#554333!important;font-size:14px!important;font-weight:700!important;
+}
+.gc-result-dialog .j360-gc-extra .gc-popup-breakdown{
+  margin:0!important;padding:10px 13px!important;border-top:1px solid #e9dfd3!important;
+}
+.gc-result-dialog .gc-popup-reasons{border-radius:14px!important;font-size:13px!important}
+.gc-result-dialog .gc-popup-actions{display:grid!important;grid-template-columns:1fr!important;gap:9px!important;margin-top:16px!important}
+.gc-result-dialog .gc-popup-actions .btn{
+  min-height:50px!important;border-radius:15px!important;
+  font-size:15px!important;font-weight:750!important;
+}
+.gc-result-dialog .gc-popup-actions #gcPopupDone{
+  background:#ead0aa!important;border:1px solid #dfbf92!important;color:#342316!important;
+}
+.gc-result-dialog #gcPopupError:not(:empty){margin-top:10px!important;border-radius:12px!important;background:#fff0ed!important;color:#9c342d!important}
+@media(max-width:480px){
+  .gc-result-dialog{width:calc(100vw - 24px)!important;max-width:calc(100vw - 24px)!important;border-radius:22px!important}
+  .gc-result-dialog .gc-outcome1023{grid-template-columns:44px minmax(0,1fr) 36px!important;gap:9px!important;padding:12px!important;border-radius:16px!important}
+  .gc-result-dialog .gc-outcome-symbol1024{width:42px!important;height:42px!important;border-radius:13px!important}
+  .gc-result-dialog .gc-outcome-dismiss1024{width:36px!important;height:36px!important}
+  .gc-result-dialog .j331-receipt-sheet{padding:14px!important;border-radius:17px!important}
+  .gc-result-dialog .gc-receipt-meta1027 .j331-ref-row{grid-template-columns:34px minmax(0,1fr)!important}
+  .gc-result-dialog .gc-receipt-meta1027 .j331-ref-row .j331-copy-ref{grid-column:2;justify-self:start}
+  .gc-result-dialog .gc-meta-icon1027{width:34px!important;height:34px!important}
+}
