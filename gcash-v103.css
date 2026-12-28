@@ -220,7 +220,7 @@
 .gc-result-dialog #gcPopupError:not(:empty){margin-top:10px!important;border-radius:12px!important;background:#fff0ed!important;color:#9c342d!important}
 @media(max-width:480px){
   .gc-result-dialog{width:calc(100vw - 24px)!important;max-width:calc(100vw - 24px)!important;border-radius:22px!important}
-  .gc-result-dialog .gc-outcome1023{grid-template-columns:44px minmax(0,1fr) 36px!important;gap:9px!important;padding:12px!important;border-radius:16px!important}
+  .gc-result-dialog .gc-outcome1023{grid-template-columns:44px minmax(0,1fr)!important;gap:9px!important;padding:12px 60px 12px 12px!important;border-radius:16px!important}
   .gc-result-dialog .gc-outcome-symbol1024{width:42px!important;height:42px!important;border-radius:13px!important}
   .gc-result-dialog .gc-outcome-dismiss1024{width:44px!important;height:44px!important}
   .gc-result-dialog .j331-receipt-sheet{padding:14px!important;border-radius:17px!important}
@@ -228,3 +228,7 @@
   .gc-result-dialog .gc-receipt-meta1027 .j331-ref-row .j331-copy-ref{grid-column:2;justify-self:start}
   .gc-result-dialog .gc-meta-icon1027{width:34px!important;height:34px!important}
 }
+
+/* Keep the duplicate/review warning readable in both app themes. */
+.gc-result-dialog[data-tone=red] .gc-outcome1023{background:#fce6e4!important;color:#7b211d!important}
+.gc-result-dialog[data-tone=red] .gc-outcome-copy1023 h2{color:#7b211d!important}
