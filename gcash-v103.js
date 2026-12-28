@@ -332,7 +332,7 @@ export function gcashTransactionDetails(text){
  const phonePattern=/(?:\+?63[ \t-]*9|09)(?:[ \t-]*\d){9}(?!\d)/;
  const fromNumber=(fromLine.match(phonePattern)||[])[0]||'';
  const fromAccount=(fromLine.match(/\b(?:SA|Savings\s+Account|Account)\s*[:：#-]?\s*(\d{6,20})\b/i)||[])[1]||'';
- const toNumber=(toLine.match(phonePattern)||[])[0]||'';
+ const toNumber=(toLine.match(phonePattern)||[])[0]||(s.match(/\bto\s*(?:\n\s*)?((?:\+?63[ \t-]*9|09)(?:[ \t-]*\d){9})(?!\d)/i)||[])[1]||'';
  const normalizePhone=value=>{const digits=String(value||'').replace(/\D/g,'');const local=digits.startsWith('63')?'0'+digits.slice(2):digits;return /^09\d{9}$/.test(local)?local:''};
  const recipientLine=valueAfter(/^recipient\s+name\s*[:：]?\s*/i);
  const recipientName=/^[\p{L}][\p{L}\p{M} .’'-]{1,79}$/u.test(recipientLine)?recipientLine:'';
