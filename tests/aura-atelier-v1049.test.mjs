@@ -14,9 +14,9 @@ test('AURA 2027 stylesheet is loaded by the retail bundle manifest',async()=>{
  const manifest=JSON.parse(await read('retail-style-sources-v410.json'));
  assert.ok(manifest.includes('/aura-atelier-v1049.css?v=1049'));
  const index=await read('index.html');
- assert.match(index,/app-build" content="1051"/);
- assert.match(index,/retail-bundle-v410\.css\?v=105100/);
+ assert.match(index,/app-build" content="1053"/);
+ assert.match(index,/retail-bundle-v410\.css\?v=105300/);
  const worker=await read('sw.js');
- assert.match(worker,/APP_BUILD='1051'/);
- assert.match(worker,/johairahs-shell-v1051-aura-atelier/);
+ assert.match(worker,/APP_BUILD='1053'/);
+ assert.match(worker,/johairahs-shell-v1053-unified-aura/);
 });
