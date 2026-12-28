@@ -25,3 +25,5 @@ Use this as durable context. Entries below summarize established project convers
 | F017 | Complete V1050 without false version labels | Verify actual model inference; implement remaining scoped features, synchronize preview version and maintain outstanding acceptance | Candidate |
 | F018 | Continue to V1050 | Live metadata/lock audit, actionable Owner photo evidence and broader cross-module test matrix | Candidate |
 | F019 | Production still V1000; photo cutouts, labels and backgrounds worsening | Quarantine unattended derivatives, retain locks and compare original against actual display; verify release target | Candidate |
+
+| F020 | Remove the catalog Bundle experience and improve persistent product-photo cleanup | Remove the Bundle tab/panel from the live catalog; try the authenticated CPU background-removal candidate before the conservative local fallback; preserve original approved sources, packaging print, white/light components and locked photos; never claim unverified cutouts | Candidate branch; automated and production QA pending |
