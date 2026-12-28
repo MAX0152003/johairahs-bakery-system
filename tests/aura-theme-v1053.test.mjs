@@ -10,6 +10,7 @@ test('light, dark and system appearance preferences persist and resolve',()=>{
  assert.match(source,/data-j450-theme-choice="dark"/);
  assert.match(source,/data-j450-theme-choice="system"/);
  assert.match(source,/root\.dataset\.j450Theme=theme/);
+ assert.match(read('app.js'),/installPremiumAppearance\(\);/);
  const html=read('index.html');
  assert.match(html,/content="1053"/);
  assert.match(html,/\["light","dark","system"\]\.includes\(saved\)/);
