@@ -31,7 +31,7 @@ test('receipt history, cached snapshots and offline drafts expire after four day
 test('GCash mobile receipt processing uses a lower pixel budget and retains partial OCR fields on failure', () => {
   const page = read('gcash-v103.js');
   const fast = read('receipt-fast-v282.mjs');
-  assert.match(fast, /maxSide=1800,maxPixels=1400000,minWidth=800/);
+  assert.match(fast, /maxSide=2100,maxPixels=2400000,minWidth=850/);
   assert.match(fast, /receiptZoomSize\(w,h,\{maxSide,maxPixels,minWidth\}\)/);
   assert.match(page, /maxSide:mobile\?1350:1750,maxPixels:mobile\?950000:1450000/);
   assert.match(page, /maxSide:1050,maxPixels:850000/);
