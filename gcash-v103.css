@@ -230,5 +230,5 @@
 }
 
 /* Keep the duplicate/review warning readable in both app themes. */
-.gc-result-dialog[data-tone=red] .gc-outcome1023{background:#fce6e4!important;color:#7b211d!important}
-.gc-result-dialog[data-tone=red] .gc-outcome-copy1023 h2{color:#7b211d!important}
+.gc-result-dialog[data-tone=red] .gc-outcome1023{background:#fce6e4!important;background-color:#fce6e4!important;color:#7b211d!important}
+.gc-result-dialog[data-tone=red] .gc-outcome-copy1023 h2{color:#7b211d!important;-webkit-text-fill-color:#7b211d!important}
