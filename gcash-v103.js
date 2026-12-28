@@ -873,7 +873,7 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
   get('gcResultTitle')?.focus({preventScroll:true});
  }
 
- let verifySequence=0,scanSequence=0,activeReader=null,lastFile=null,lastOriginal=null,receivingAccount=null,receiptFingerprint={p_image_hash:'',p_image_signature:''};
+ let verifySequence=0,scanSequence=0,activeReader=null,lastFile=null,lastOriginal=null,receivingAccount=null,receivingAccountReady=Promise.resolve(),receiptFingerprint={p_image_hash:'',p_image_signature:''};
  const verify=get('gcVerify');
  function validateDestination(){
   const field=verify?.elements?.recipientNumber;if(!field)return 'unknown';
@@ -1021,6 +1021,7 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
   closeCropEditor=close;root.append(dialog);dialog.showModal();render();requestAnimationFrame(()=>{if(!closed)void autoCrop().catch(()=>{if(!closed){box=[0,0,1,1];render()}})});
  }
  async function scan(file,original=file){
+  await receivingAccountReady;
   terminal876('reading');activeReader?.stop();
   lastFile=file;lastOriginal=original;receiptFingerprint={p_image_hash:'',p_image_signature:''};
   get('gcRetry').hidden=true;
@@ -1268,7 +1269,7 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
   get('gcReceivingAccount').textContent=label?'Receiving account: '+label:'Receiving account not configured';
 
  }
- if(!offline)loadReceivingAccount().catch(()=>{});
+ if(!offline)receivingAccountReady=loadReceivingAccount().catch(()=>{});
  function clearConnectionKey(){if(!isOwner)return;const k=get('gcConnectionKey'),g=get('gcGeneratedKey'),n=get('gcNewKey');if(k)k.value='';if(g)g.value='';if(n)n.hidden=true;}
  async function loadConnection(){
   const h=get('gcImportHealth');if(!h||!root.isConnected)return;
