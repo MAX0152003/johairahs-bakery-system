@@ -328,7 +328,7 @@ export function gcashTransactionDetails(text){
  const recipientLine=valueAfter(/^recipient\s+name\s*[:：]?\s*/i);
  const recipientName=/^[\p{L}][\p{L}\p{M} .’'-]{1,79}$/u.test(recipientLine)?recipientLine:'';
  const recipientNumber=normalizePhone(toNumber);
- const debit=amount.startsWith('-'),time=receiptTimestamp(s);
+ const debit=amount.startsWith('-'),time=receiptTimestamp(s,{seconds:true});
  const direction=debit?'outgoing':amount?'incoming':'unknown';
  return {ref,amount:debit?'':amount.replace(/^\+/,'') ,time,recipientName,recipientNumber,direction,fromAccount:fromNumber?fromNumber.replace(/\D/g,''):'',transactionName:valueAfter(/^transaction\s+name\s*[:：]?\s*/i)};
 }
