@@ -33,11 +33,16 @@ export async function receiptImage(file,{maxSide=1800,maxPixels=2200000}={}) {
     throw Error('Unrecognized receipt image. Export a JPEG or PNG, or use a screenshot.');
   let picture;
   if (typeof createImageBitmap === 'function') {
-    try {
-      picture = await createImageBitmap(file, {imageOrientation:'from-image',resizeWidth:1400,resizeQuality:'high'});
-    } catch {
-      try { picture = await createImageBitmap(file, {imageOrientation:'from-image',resizeWidth:1400}); }
-      catch { picture = null; }
+    const options = {imageOrientation:'from-image'};
+    // Tiny screenshots and QA fixtures must not be upscaled; large originals
+    // are downsampled inside the decoder before a full-size bitmap is retained.
+    if (file.size > 256 * 1024) { options.resizeWidth=1400; options.resizeQuality='high'; }
+    try { picture = await createImageBitmap(file, options); }
+    catch {
+      if (file.size > 256 * 1024) {
+        try { picture = await createImageBitmap(file, {imageOrientation:'from-image',resizeWidth:1400}); }
+        catch { picture = null; }
+      }
     }
   }
   if (!picture) {
