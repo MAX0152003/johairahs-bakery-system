@@ -1533,3 +1533,70 @@ bakery-rail1015[data-app-rail1015][data-rail-ready=true] {display:block;margin-b
 @media(forced-colors:active){
   #gcashModule .gc-tab[aria-pressed=true]{outline:1px solid Highlight;outline-offset:-2px}
 }
+
+
+/* V1051 — GCash outcome panel: clearer status hierarchy, calmer surfaces and compact status glyph. */
+#gcResultDialog.j331-result #gcDialogContent .gc-outcome1023{
+  grid-template-columns:38px minmax(0,1fr) 40px!important;
+  gap:11px!important;
+  padding:14px!important;
+  border:0!important;
+  border-inline-start:4px solid var(--gc-outcome-edge1023,var(--rb-line,#8a9b8e))!important;
+  border-radius:16px!important;
+  background:var(--gc-outcome-fill1023,var(--rb-well,#edf1ed))!important;
+}
+#gcResultDialog.j331-result #gcDialogContent .gc-outcome1023 .gc-outcome-symbol1024{
+  width:38px!important;height:38px!important;border-radius:12px!important;
+  background:color-mix(in srgb,currentColor 11%,transparent)!important;
+}
+#gcResultDialog.j331-result #gcDialogContent .gc-outcome1023 .gc-outcome-symbol1024 svg{
+  width:23px!important;height:23px!important;stroke-width:2.2!important;
+}
+#gcResultDialog.j331-result #gcDialogContent>.gc-popup-amount{
+  margin:17px 0 7px!important;font-size:clamp(30px,8vw,42px)!important;
+  letter-spacing:-.045em!important;font-weight:780!important;
+}
+#gcResultDialog.j331-result .gc-funds-proof1026{
+  margin:0 auto 16px!important;padding:7px 12px!important;
+  border:1px solid color-mix(in srgb,currentColor 13%,transparent)!important;
+}
+#gcResultDialog.j331-result .j331-receipt-sheet{
+  background:var(--rb-well,#f1eee8)!important;
+  color:var(--rb-ink,#282923)!important;
+  border:1px solid var(--rb-line,#d8d1c5)!important;
+  border-radius:18px!important;padding:15px!important;
+}
+#gcResultDialog.j331-result .j331-receipt-sheet :is(h3,summary,.aura-evidence-row strong,.gc-popup-breakdown b){
+  color:var(--rb-ink,#282923)!important;
+}
+#gcResultDialog.j331-result .j331-receipt-sheet :is(.gc-popup-breakdown span,.aura-evidence-row small,.aura-payment-evidence p){
+  color:var(--rb-muted,#655f55)!important;
+}
+#gcResultDialog.j331-result .j331-receipt-sheet .gc-popup-breakdown{
+  border-color:var(--rb-line,#d8d1c5)!important;
+}
+#gcResultDialog.j331-result .j331-receipt-sheet .j331-copy-ref{
+  background:var(--rb-stage,#e8e2d8)!important;color:var(--rb-ink,#282923)!important;
+}
+#gcResultDialog.j331-result .gc-popup-actions #gcPopupDone{
+  border:0!important;border-radius:999px!important;min-height:48px!important;
+  background:var(--rb-ink,#282923)!important;color:var(--rb-stage,#f4efe6)!important;
+}
+.gc-field[data-destination-state=mismatch] input{
+  border-color:#d96a62!important;
+  background:#fff3f1!important;
+  box-shadow:0 0 0 2px #d96a621c!important;
+}
+.gc-field[data-destination-state=mismatch] .gc-destination-status{
+  color:#a63c35!important;font-size:12px!important;font-weight:650!important;line-height:1.4;
+}
+@media(max-width:480px){
+ #gcResultDialog.j331-result{padding:14px!important}
+ #gcResultDialog.j331-result #gcDialogContent .gc-outcome1023{padding:12px!important;gap:9px!important}
+}
+:root[data-j450-theme=dark] #gcResultDialog.j331-result .j331-receipt-sheet{
+ background:var(--rb-stage,#25342c)!important;color:var(--rb-ink,#f3f2e9)!important;
+ border-color:var(--rb-line,#526256)!important;
+}
+:root[data-j450-theme=dark] #gcResultDialog.j331-result .j331-receipt-sheet :is(h3,summary,.aura-evidence-row strong,.gc-popup-breakdown b){color:var(--rb-ink,#f3f2e9)!important}
+:root[data-j450-theme=dark] #gcResultDialog.j331-result .j331-receipt-sheet :is(.gc-popup-breakdown span,.aura-evidence-row small,.aura-payment-evidence p){color:var(--rb-muted,#c3c9bf)!important}
