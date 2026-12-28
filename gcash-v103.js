@@ -247,6 +247,23 @@ export function receivingComparison(receipt,configured,label=''){
  const actual=normalizeGCashNumber(receipt),expected=normalizeGCashNumber(configured)||normalizeGCashNumber(label);
  return !actual||!expected?'unknown':actual===expected?'match':'mismatch';
 }
+export function extractTransactionReference(text){
+ const source=String(text||'').normalize('NFKC').replace(/\\r/g,'').replace(/[–—]/g,'-');
+ const lines=source.split('\\n').map(v=>v.replace(/\\s+/g,' ').trim()).filter(Boolean);
+ const values=new Set();
+ const valid=v=>/^[A-Z]{2,8}\\d{8,32}$/i.test(v)||/^\\d{13}$/.test(v);
+ for(let i=0;i<lines.length;i++){
+  const line=lines[i];
+  const label=line.match(/(?:transaction\\s+)?reference\\s+(?:number|no\\.?|#)\\s*[:：-]*/i);
+  if(!label)continue;
+  let value=line.slice(label.index+label[0].length).trim(),j=i+1;
+  if(!value)value=lines[j++]||'';
+  value=value.replace(/[\\s-]/g,'').replace(/[©®]$/,'');
+  while(j<lines.length&&/^\\d{1,8}$/.test(lines[j])&&value.length>=10&&value.length<40)value+=lines[j++];
+  if(valid(value))values.add(value.toUpperCase());
+ }
+ return values.size===1?[...values][0]:'';
+}
 
 export function receiptIdentity(text,dotGroups=[]){
  const raw=String(text||'').normalize('NFKC').replace(/\r/g,'');
@@ -297,20 +314,7 @@ export function gcashTransactionDetails(text){
   const inline=lines[i].replace(label,'').replace(/^[:：\s-]+/,'').trim();
   return inline||lines[i+1]||'';
  };
- const readReference=()=>{
-  const values=new Set();
-  for(let i=0;i<lines.length;i++){
-   const m=lines[i].match(/transaction\s+reference\s+(?:number|no\.?|#)\s*[:：-]*/i);if(!m)continue;
-   let value=lines[i].slice(m.index+m[0].length).trim(),j=i+1;
-   if(!value)value=lines[j++]||'';
-   value=value.replace(/[\s-]/g,'').replace(/[©®]$/,'');
-   while(j<lines.length&&/^\d{1,2}$/.test(lines[j])&&value.length>=12&&value.length<40)value+=lines[j++];
-   if(/^[A-Z]{2,8}\d{8,32}$/i.test(value)||/^\d{13}$/.test(value))values.add(value.toUpperCase());
-  }
-  return values.size===1?[...values][0]:'';
- };
- let ref=readReference();
- const amountValues=new Set();
+ const ref=extractTransactionReference(s);\n const amountValues=new Set();
  for(let i=0;i<lines.length;i++){
   const line=lines[i],next=lines[i+1]||'';
   const labeled=/^amount\s*[:：]?\s*/i.test(line);
@@ -872,11 +876,28 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
 
  let verifySequence=0,scanSequence=0,activeReader=null,lastFile=null,lastOriginal=null,receivingAccount=null,receiptFingerprint={p_image_hash:'',p_image_signature:''};
  const verify=get('gcVerify');
+ function validateDestination(){
+  const field=verify?.elements?.recipientNumber;if(!field)return 'unknown';
+  const state=receivingComparison(field.value,receivingAccount?.receiving_number);
+  const wrapper=field.closest('.gc-field');
+  if(wrapper){
+   wrapper.dataset.destinationState=state;
+   let note=wrapper.querySelector('.gc-destination-status');
+   if(state==='mismatch'){
+    if(!note){note=document.createElement('small');note.className='gc-destination-status';note.setAttribute('role','alert');wrapper.append(note);}
+    note.textContent='Wrong destination number — does not match the registered receiving account.';
+   }else if(note)note.remove();
+  }
+  if(state==='mismatch')field.setAttribute('aria-invalid','true');
+  else if(field.dataset.ocrManual!=='1')field.removeAttribute('aria-invalid');
+  return state;
+ }
  const pending=document.createElement('section');pending.className='gc-local-drafts';pending.hidden=true;pending.innerHTML='<h3>Pending device drafts</h3><p class="muted">Only save on a trusted device. These are unverified receipt details, not received money. Recipient names, phone numbers and images are not stored.</p><div data-local-gcash-list aria-live="polite"></div>';verify.after(pending);
  const renderPending=async()=>{try{const drafts=(await listGCashDrafts(userId)).filter(r=>!r.test);if(!root.isConnected)return;pending.hidden=!drafts.length;const host=pending.querySelector('[data-local-gcash-list]');host.innerHTML=drafts.length?drafts.map(r=>'<div class="gc-row"><div><b>'+esc(r.ref)+'</b><small>'+esc(r.time||'No receipt time')+' · Pending verification'+'</small></div><strong>'+peso(r.amountCents)+'</strong><button type="button" class="btn outline small" data-resume-draft="'+esc(r.id)+'">Open</button><button type="button" class="btn outline small" data-remove-draft="'+esc(r.id)+'">Discard</button></div>').join(''):'<p class="muted">No unverified drafts saved.</p>';host.querySelectorAll('[data-resume-draft]').forEach(b=>b.onclick=()=>{const r=drafts.find(d=>d.id===b.dataset.resumeDraft);if(!r)return;terminal876('review');verify.reset();receiptFingerprint={p_image_hash:'',p_image_signature:''};for(const [key,value] of Object.entries({ref:r.ref,amount:(r.amountCents/100).toFixed(2),time:r.time,bank:r.bank}))verify.elements[key].value=value||'';get('gcReceiptDetails').open=Boolean(r.bank);status(offline?'Draft opened. No payment verified.':'Review the original receipt and reenter any recipient details before verification.');});host.querySelectorAll('[data-remove-draft]').forEach(b=>b.onclick=async()=>{if(!confirm('Discard this local draft? No payment or server record will be changed.'))return;await removeGCashDraft(userId,b.dataset.removeDraft);void renderPending()});}catch{status('Device storage unavailable. Keep the original receipt.')}};
  if(offline){terminal876('offline');verify.querySelector('button[type=submit]').textContent='Save unverified draft';get('gcReceivingAccount').textContent='Offline · Payment verification and claims unavailable';root.querySelector('[data-gc-tab="settings"]')?.setAttribute('hidden','');get('gcRefresh')?.setAttribute('disabled','');}
  void renderPending();
- verify.addEventListener('input',()=>{
+ verify.addEventListener('input',e=>{
+  if(e.target?.name==='recipientNumber')validateDestination();
   verifySequence++;terminal876('review');get('gcResult').replaceChildren();closeResult();
   if(activeReader){scanSequence++;activeReader.stop();activeReader=null;verify.querySelector('button[type=submit]').disabled=false;status('Review your entries before verification.')}
  });
@@ -1162,6 +1183,8 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
     if(corrected!==f.recipientName)f.recipientName=corrected;
    }
    applyReceiptSuggestions(verify,f,fields,{final:true});
+   const destinationState=validateDestination();
+   if(destinationState==='mismatch')status('Destination number does not match the registered receiving account. Correct it before checking this receipt.');
    
    // Keep optional details compact after scanning; staff can expand whenever needed.
    get('gcReceiptDetails').open=Boolean(f.bank);
@@ -1241,6 +1264,7 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
   if(error){get('gcReceivingAccount').textContent='Receiving account unavailable';return;}
   
   receivingAccount=data||null;
+  validateDestination();
   const label=[...new Set([data?.recipient_label,data?.receiving_number].filter(Boolean))].join(' · ');
   get('gcReceivingAccount').textContent=label?'Receiving account: '+label:'Receiving account not configured';
 
