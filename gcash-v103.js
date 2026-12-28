@@ -5,12 +5,12 @@ import {applyReceiptSuggestions,prioritizeReceiptRecovery} from './receipt-progr
 import {labelRegions,labelCrop,labeledReferenceCandidates,reconcileLabeledReference} from './receipt-label-v286.mjs';
 import {cropReceiptCard,receiptRecoveryPlan,receiptFrameBounds,receiptEditorCrop} from './receipt-crop-v285.mjs?v=105300';
 import {claimUiGuard,claimPresentation,receiptReviewEvidence} from './gcash-claim-guard-v254.mjs';
-import {prepareReceiptOCRCanvas,boundedReceiptReader} from './receipt-fast-v282.mjs?v=286';
+import {prepareReceiptOCRCanvas,boundedReceiptReader} from './receipt-fast-v282.mjs?v=288';
 import {automaticReceiptOCR} from './advanced-ai-ui-v205.mjs?v=211';
 import {saveReceiptSnapshot,readReceiptSnapshot} from './offline-resilience-v184.mjs';
 import {uiIcon} from './ui-icons-v182.mjs';
 import {receiptVisualSignature} from './business-intelligence-v168.mjs';
-import {captureReceipt, receiptImage, receiptReader} from './receipt-media-v127.mjs?v=287';
+import {captureReceipt, checkReceiptSize, receiptImage, receiptReader} from './receipt-media-v127.mjs?v=288';
 import {saveGCashDraft,listGCashDrafts,removeGCashDraft,minimalGCashDraft} from './offline-gcash-v134.mjs';
 
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -922,8 +922,9 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
   }else get(button.dataset.pick).click();
  });
  // Recognize the blue GCash confirmation layout and ignore its footer and blank space.
- async function receiptCanvases(file){
-  const originalRaw=await receiptImage(file,{maxSide:1400,maxPixels:1200000}),bmp=originalRaw;
+ async function receiptCanvases(file,{mobile=false}={}){
+  const decodeBudget=mobile?{maxSide:1050,maxPixels:850000}:{maxSide:1400,maxPixels:1200000};
+  const originalRaw=await receiptImage(file,decodeBudget),bmp=originalRaw;
   const allocated=new Set();const w=bmp.width,h=bmp.height,probe=document.createElement('canvas');probe.width=60;probe.height=100;const pc=probe.getContext('2d',{willReadFrequently:true});pc.drawImage(bmp,0,0,60,100);const pixels=pc.getImageData(0,0,60,100).data;
   const bounds=gcashCardBounds(pixels,60,100);const layout=h>w*1.1&&Boolean(bounds);
   let photo=null;if(!layout){const p=document.createElement('canvas');p.width=120;p.height=200;const ctx=p.getContext('2d',{willReadFrequently:true});ctx.drawImage(bmp,0,0,120,200);photo=photographedReceiptBounds(ctx.getImageData(0,0,120,200).data,120,200)}
@@ -932,12 +933,12 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
   const fullFrame=receiptFrameBounds(frameCtx.getImageData(0,0,frameProbe.width,frameProbe.height).data,frameProbe.width,frameProbe.height);
   frameProbe.width=frameProbe.height=1;
   const cardCrop=fullFrame?cropReceiptCard(originalRaw,fullFrame):photo?cropReceiptCard(originalRaw,photo):null;
-  const prepared=prepareReceiptOCRCanvas(cardCrop||originalRaw,{crop:!cardCrop}),adjusted=prepared.canvas;
+  const prepared=prepareReceiptOCRCanvas(cardCrop||originalRaw,{crop:!cardCrop,maxSide:mobile?1350:1750,maxPixels:mobile?950000:1450000,minWidth:mobile?720:820}),adjusted=prepared.canvas;
   if(cardCrop)allocated.add(cardCrop);if(adjusted!==originalRaw)allocated.add(adjusted);
   const cropped=Boolean(cardCrop||prepared.cropped);
   const focusReference=(region,sharp=false)=>{
    const [l,t,r,b]=region,x=Math.floor(w*l),y=Math.floor(h*t),cw=Math.max(1,Math.ceil(w*r)-x),ch=Math.max(1,Math.ceil(h*b)-y);
-   const scale=Math.min(2,1300/cw,760/ch),ww=Math.max(1,Math.round(cw*scale)),hh=Math.max(1,Math.round(ch*scale));
+   const scale=Math.min(mobile?1.35:2,(mobile?900:1300)/cw,(mobile?520:760)/ch),ww=Math.max(1,Math.round(cw*scale)),hh=Math.max(1,Math.round(ch*scale));
    const canvas=document.createElement('canvas');allocated.add(canvas);canvas.width=ww+24;canvas.height=hh+24;
    const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.imageSmoothingQuality='high';ctx.drawImage(bmp,x,y,cw,ch,12,12,ww,hh);
    const d=ctx.getImageData(12,12,ww,hh),hist=new Uint32Array(256),cutoff=sharp?.01:.02;
@@ -948,7 +949,7 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
   };
   const referenceRegions=referenceRecoveryRegions(photo,layout?bounds:null);
   const lazy=fn=>{let value;return ()=>value??(value=fn())};
-  const canvasFor=(region,boost=true)=>{const [l,t,r,b]=region,x=Math.floor(w*l),y=Math.floor(h*t),cw=Math.max(1,Math.ceil(w*r)-x),ch=Math.max(1,Math.ceil(h*b)-y);const scale=Math.min(1.6,(boost?1600:900)/Math.max(cw,ch));const canvas=document.createElement('canvas');allocated.add(canvas);canvas.width=Math.max(1,Math.round(cw*scale));canvas.height=Math.max(1,Math.round(ch*scale));const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bmp,x,y,cw,ch,0,0,canvas.width,canvas.height);if(boost){const d=ctx.getImageData(0,0,canvas.width,canvas.height);for(let i=0;i<d.data.length;i+=4){const v=.299*d.data[i]+.587*d.data[i+1]+.114*d.data[i+2];const c=Math.max(0,Math.min(255,(v-128)*1.4+128));d.data[i]=d.data[i+1]=d.data[i+2]=c}ctx.putImageData(d,0,0)}return canvas};
+  const canvasFor=(region,boost=true)=>{const [l,t,r,b]=region,x=Math.floor(w*l),y=Math.floor(h*t),cw=Math.max(1,Math.ceil(w*r)-x),ch=Math.max(1,Math.ceil(h*b)-y);const scale=Math.min(mobile?1.2:1.6,(mobile?(boost?1050:720):(boost?1600:900))/Math.max(cw,ch));const canvas=document.createElement('canvas');allocated.add(canvas);canvas.width=Math.max(1,Math.round(cw*scale));canvas.height=Math.max(1,Math.round(ch*scale));const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bmp,x,y,cw,ch,0,0,canvas.width,canvas.height);if(boost){const d=ctx.getImageData(0,0,canvas.width,canvas.height);for(let i=0;i<d.data.length;i+=4){const v=.299*d.data[i]+.587*d.data[i+1]+.114*d.data[i+2];const c=Math.max(0,Math.min(255,(v-128)*1.4+128));d.data[i]=d.data[i+1]=d.data[i+2]=c}ctx.putImageData(d,0,0)}return canvas};
   try{
    if(!layout&&photo){
     const {left,right,top,bottom}=photo,H=bottom-top,W=right-left;
@@ -1032,13 +1033,13 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
   for(const key of fields){verify.elements[key].value='';verify.elements[key].removeAttribute('data-ocr-filled');verify.elements[key].removeAttribute('data-ocr-manual');verify.elements[key].removeAttribute('aria-invalid')}
   verify.elements.time.required=true;
   get('gcResult').replaceChildren();closeResult();get('gcReceiptDetails').open=false;
-  const mobileReceipt=matchMedia('(pointer: coarse)').matches||Number(navigator.deviceMemory||8)<=4;const reader=boundedReceiptReader(receiptReader(),{maxPasses:mobileReceipt?3:7,timeoutMs:mobileReceipt?14000:24000});activeReader=reader;submit.disabled=true;let images,originalChecked=false,scanComplete=false;const watch=new MutationObserver(()=>{if(!root.isConnected){reader.stop();watch.disconnect()}});watch.observe(document.body,{childList:true,subtree:true});
+  const mobileReceipt=matchMedia('(pointer: coarse)').matches||Number(navigator.deviceMemory||8)<=4;const reader=boundedReceiptReader(receiptReader(),{maxPasses:mobileReceipt?4:7,timeoutMs:mobileReceipt?18000:24000});activeReader=reader;submit.disabled=true;let images,originalChecked=false,scanComplete=false,partialReadings=[];const watch=new MutationObserver(()=>{if(!root.isConnected){reader.stop();watch.disconnect()}});watch.observe(document.body,{childList:true,subtree:true});
   try{
    status('Preparing receipt…');
-   images=await receiptCanvases(file);
+   checkReceiptSize(file);images=await receiptCanvases(file,{mobile:mobileReceipt});
    if(!current())return;
    try{if(globalThis.crypto?.subtle&&images?.raw){const thumb=document.createElement('canvas');thumb.width=9;thumb.height=8;const ctx=thumb.getContext('2d',{willReadFrequently:true});ctx.drawImage(images.raw,0,0,9,8);const normalized=await new Promise(resolve=>images.raw.toBlob(resolve,'image/jpeg',0.82));if(normalized){const hash=await crypto.subtle.digest('SHA-256',await normalized.arrayBuffer());if(!current())return;receiptFingerprint={p_image_hash:Array.from(new Uint8Array(hash),v=>v.toString(16).padStart(2,'0')).join(''),p_image_signature:receiptVisualSignature(ctx.getImageData(0,0,9,8).data)};}thumb.width=thumb.height=1;}}catch{}
-   const readings=[],rawReadings=[];let prefixReview=false,ocrBlocks=[];
+   const readings=partialReadings,rawReadings=[];let prefixReview=false,ocrBlocks=[];
    const publish=()=>{if(!current())return;const merged=mergeReceiptReadings(readings,fields);applyReceiptSuggestions(verify,merged,fields,{final:true});const n=['ref','amount','time'].filter(k=>Boolean(merged[k])).length;verify.dataset.j360Reading='true';status('Reading receipt · '+n+'/3 fields');};
    const collect=async(image,mode,keys,layout=false)=>{
     const result=await reader.read(image,mode,{layout});const raw=typeof result==='string'?result:result.text;if(layout)ocrBlocks=result.blocks||[];rawReadings.push(raw);
@@ -1194,7 +1195,7 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
    const unfamiliarBank=!f.bank&&(/^[A-Z]/i.test(f.ref||'')||rawReadings.some(t=>Boolean(photographedBankTransfer(t))));
    scanComplete=!missing.length&&!prefixReview&&!unfamiliarBank;terminal876('review');
    status(missing.length?'Check '+missing.join(', ')+'. Recognized details retained.':unfamiliarBank?'Bank transfer details read. Check the original reference and receiving-account history before verification.':prefixReview?'GoTyme reference suggested from repeated OCR. Compare the ITO prefix with the original before verification.':!verify.elements.time.value?'Reference and amount ready. Date/time unreadable or conflicting; check the receipt and enter it.':offline?'Reference, amount and date/time ready. Save an unverified draft.':'Receipt details ready. Checking duplicate claim…');
-  }catch(error){if(current()){terminal876('error');applyReceiptSuggestions(verify,{},fields,{final:true});status((error.message||'Unable to read image.')+' Retry or enter details.')}}
+  }catch(error){if(current()){terminal876('error');const partial=mergeReceiptReadings(partialReadings,fields);applyReceiptSuggestions(verify,partial,fields,{final:true});const retained=['ref','amount','time'].filter(k=>partial[k]).length;status((error.message||'Unable to read image.')+(retained?' · '+retained+'/3 recognized fields retained.':'')+' Retry or enter missing details.')}}
   finally{watch.disconnect();reader.stop();if(images){images.originalRaw.width=images.originalRaw.height=1;images.raw.width=images.raw.height=1;for(const canvas of images.allocated)canvas.width=canvas.height=1}if(current()){delete verify.dataset.j360Reading;activeReader=null;submit.disabled=Boolean(verify.dataset.busy);get('gcRetry').hidden=false;if(originalChecked&&scanComplete&&verify.checkValidity()&&verify.elements.ref.value&&verify.elements.amount.value&&verify.elements.time.value&&!fields.some(k=>verify.elements[k].dataset.ocrManual==='1')&&verify.elements.ref.dataset.ocrFilled==='1'&&!offline&&navigator.onLine)verify.requestSubmit();else{markRequiredFields(verify);if(!originalChecked&&verify.checkValidity())status('Confirm the details against the original before checking.');}}}
  }
 
