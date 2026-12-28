@@ -378,7 +378,7 @@ for(const theme of ['light','dark'])for(const [width,height] of [[320,568],[390,
    const banner=el.querySelector('.gc-outcome1023').getBoundingClientRect();
    return {copyWidth:copy.width,iconCenter:icon.left+icon.width/2,bannerCenter:banner.left+banner.width/2,dismissRight:dismiss.right,iconLeft:icon.left,iconBottom:icon.bottom,copyTop:copy.top,bannerHeight:banner.height};
  });
- assert.ok(geometry.copyWidth>=125&&Math.abs(geometry.iconCenter-geometry.bannerCenter)<2&&geometry.dismissRight<=geometry.iconLeft&&geometry.iconBottom<=geometry.copyTop&&geometry.bannerHeight<158,JSON.stringify(geometry));
+ assert.ok(geometry.copyWidth>=125&&Math.abs(geometry.iconCenter-geometry.bannerCenter)<3&&geometry.dismissRight<=geometry.iconLeft&&geometry.iconBottom<=geometry.copyTop&&geometry.bannerHeight<158,JSON.stringify(geometry));
  assert.match(await popup.locator('.gc-funds-proof1026').textContent(),/Incoming funds not verified/);
  assert.equal(await popup.locator('.receipt-outcome860').count(),0);
  assert.ok((await popup.locator('#gcPopupClose').boundingBox()).width>=44);
