@@ -19,7 +19,7 @@ test('light, dark and system appearance preferences persist and resolve',()=>{
  assert.match(css,/data-j450-theme="light"/);
  assert.match(css,/data-j450-theme="dark"/);
 });
-test('unified stylesheet is the final bundled layer and is included in the public build',()=>{
+test('unified stylesheet loads after legacy styles and is included in the public build',()=>{
  const list=JSON.parse(read('retail-style-sources-v410.json'));
  assert.ok(list.includes('/aura-atelier-v1050.css?v=1050'));
  assert.match(read('scripts/build-retail-css-v410.cjs'),/retail-style-sources-v410\.json/);
