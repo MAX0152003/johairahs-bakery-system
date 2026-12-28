@@ -13,10 +13,10 @@ test('V1050 Price Lookup overrides the stale brown scanner and restores accessib
  assert.match(css,/@media\(max-width:520px\)/);
  assert.match(css,/@media\(prefers-reduced-motion:reduce\)/);
 });
-test('V1050 release identity, asset URLs and service-worker cache are synchronized',()=>{
- assert.match(html,/app-build" content="1050"/);
- assert.match(html,/retail-bundle-v410\.css\?v=105000/);
- assert.match(worker,/const APP_BUILD='1050'/);
- assert.match(worker,/johairahs-shell-v1050-aura-atelier/);
- for(const path of [...html.matchAll(/(?:href|src)="(\/[^"]+\?v=105000)"/g)].map(x=>x[1]))assert.ok(worker.includes("'"+path+"'"),path);
+test('V1051 release identity, asset URLs and service-worker cache are synchronized',()=>{
+ assert.match(html,/app-build" content="1051"/);
+ assert.match(html,/retail-bundle-v410\.css\?v=105100/);
+ assert.match(worker,/const APP_BUILD='1051'/);
+ assert.match(worker,/johairahs-shell-v1051-aura-atelier/);
+ for(const path of [...html.matchAll(/(?:href|src)="(\/[^"]+\?v=105100)"/g)].map(x=>x[1]))assert.ok(worker.includes("'"+path+"'"),path);
 });
