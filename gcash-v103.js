@@ -289,50 +289,48 @@ export function bankReceiptFields(text,providerHint=''){
 }
 
 export function gcashTransactionDetails(text){
- const s=String(text||'').normalize('NFKC').replace(/\\r/g,'').replace(/[–—]/g,'-');
- if(!/\\btransaction\\s+details\\b/i.test(s))return null;
- const lines=s.split('\\n').map(v=>v.replace(/\\s+/g,' ').trim()).filter(Boolean);
+ const s=String(text||'').normalize('NFKC').replace(/\r/g,'').replace(/[–—]/g,'-');
+ if(!/\btransaction\s+details\b/i.test(s))return null;
+ const lines=s.split('\n').map(v=>v.replace(/\s+/g,' ').trim()).filter(Boolean);
  const valueAfter=(label)=>{
   const i=lines.findIndex(line=>label.test(line));if(i<0)return '';
-  const inline=lines[i].replace(label,'').replace(/^[:：\\s-]+/,'').trim();
+  const inline=lines[i].replace(label,'').replace(/^[:：\s-]+/,'').trim();
   return inline||lines[i+1]||'';
  };
  const readReference=()=>{
   const values=new Set();
   for(let i=0;i<lines.length;i++){
-   const m=lines[i].match(/transaction\\s+reference\\s+(?:number|no\\.?|#)\\s*[:：-]*/i);if(!m)continue;
+   const m=lines[i].match(/transaction\s+reference\s+(?:number|no\.?|#)\s*[:：-]*/i);if(!m)continue;
    let value=lines[i].slice(m.index+m[0].length).trim(),j=i+1;
    if(!value)value=lines[j++]||'';
-   value=value.replace(/[\\s-]/g,'').replace(/[©®]$/,'');
-   // OCR may wrap the final one or two digits onto the next visual line.
-   while(j<lines.length&&/^\\d{1,2}$/.test(lines[j])&&value.length>=12&&value.length<40)value+=lines[j++];
-   if(/^[A-Z]{2,8}\\d{8,32}$/i.test(value)||/^\\d{13}$/.test(value))values.add(value.toUpperCase());
+   value=value.replace(/[\s-]/g,'').replace(/[©®]$/,'');
+   while(j<lines.length&&/^\d{1,2}$/.test(lines[j])&&value.length>=12&&value.length<40)value+=lines[j++];
+   if(/^[A-Z]{2,8}\d{8,32}$/i.test(value)||/^\d{13}$/.test(value))values.add(value.toUpperCase());
   }
   return values.size===1?[...values][0]:'';
  };
- const ref=readReference();
- const amountValues=new Set();
+ const ref=readReference(),amountValues=new Set();
  for(let i=0;i<lines.length;i++){
   const line=lines[i],next=lines[i+1]||'';
-  const labeled=/^amount\\s*[:：]?\\s*/i.test(line);
-  const candidate=labeled?line.replace(/^amount\\s*[:：]?\\s*/i,'')||next:line;
-  const m=candidate.match(/^(?:PHP|₱|P)?\\s*([+-]?)\\s*([0-9][0-9,]*\\.\\d{2})$/i);if(!labeled||!m)continue;
+  const labeled=/^amount\s*[:：]?\s*/i.test(line);
+  const candidate=labeled?line.replace(/^amount\s*[:：]?\s*/i,'')||next:line;
+  const m=candidate.match(/^(?:PHP|₱|P)?\s*([+-]?)\s*([0-9][0-9,]*\.\d{2})$/i);
+  if(!labeled||!m)continue;
   const n=Number(m[2].replace(/,/g,''));if(n>0&&n<=1000000)amountValues.add((m[1]==='-'?'-':'')+n.toFixed(2));
  }
  const amount=amountValues.size===1?[...amountValues][0]:'';
- const transferLine=kind=>{const i=lines.findIndex(line=>new RegExp('^transfer\\\\s+'+kind+'\\\\b','i').test(line));return i<0?'':[lines[i],lines[i+1]||''].join(' ')};
+ const transferLine=kind=>{const i=lines.findIndex(line=>new RegExp('^transfer\\s+'+kind+'\\b','i').test(line));return i<0?'':[lines[i],lines[i+1]||''].join(' ')};
  const fromLine=transferLine('from'),toLine=transferLine('to');
- const phonePattern=/(?:\\+?63[ \\t-]*9|09)(?:[ \\t-]*\\d){9}(?!\\d)/;
+ const phonePattern=/(?:\+?63[ \t-]*9|09)(?:[ \t-]*\d){9}(?!\d)/;
  const fromNumber=(fromLine.match(phonePattern)||[])[0]||'';
  const toNumber=(toLine.match(phonePattern)||[])[0]||'';
- const normalizePhone=value=>{const digits=String(value||'').replace(/\\D/g,'');const local=digits.startsWith('63')?'0'+digits.slice(2):digits;return /^09\\d{9}$/.test(local)?local:''};
- const recipientLine=valueAfter(/^recipient\\s+name\\s*[:：]?\\s*/i);
- const recipientName=/^[\\p{L}][\\p{L}\\p{M} .’'-]{1,79}$/u.test(recipientLine)?recipientLine:'';
+ const normalizePhone=value=>{const digits=String(value||'').replace(/\D/g,'');const local=digits.startsWith('63')?'0'+digits.slice(2):digits;return /^09\d{9}$/.test(local)?local:''};
+ const recipientLine=valueAfter(/^recipient\s+name\s*[:：]?\s*/i);
+ const recipientName=/^[\p{L}][\p{L}\p{M} .’'-]{1,79}$/u.test(recipientLine)?recipientLine:'';
  const recipientNumber=normalizePhone(toNumber);
- const debit=amount.startsWith('-');
- const time=receiptTimestamp(s);
+ const debit=amount.startsWith('-'),time=receiptTimestamp(s);
  const direction=debit?'outgoing':amount?'incoming':'unknown';
- return {ref,amount:debit?'':amount.replace(/^\\+/,'') ,time,recipientName,recipientNumber,direction,fromAccount:fromNumber?fromNumber.replace(/\\D/g,''):'',transactionName:valueAfter(/^transaction\\s+name\\s*[:：]?\\s*/i)};
+ return {ref,amount:debit?'':amount.replace(/^\+/,'') ,time,recipientName,recipientNumber,direction,fromAccount:fromNumber?fromNumber.replace(/\D/g,''):'',transactionName:valueAfter(/^transaction\s+name\s*[:：]?\s*/i)};
 }
 // Read unfamiliar bank layouts without guessing the bank or approving a payment.
 export function photographedBankReference(raw){
