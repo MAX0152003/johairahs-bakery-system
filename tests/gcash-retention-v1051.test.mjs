@@ -13,7 +13,9 @@ test('GCash receipt image decoding is bounded for mobile Safari', () => {
   assert.match(page, /receipt-media-v127\.mjs/);
   assert.match(page, /maxSide:1400,maxPixels:1200000/);
   assert.match(page, /maxPasses:mobileReceipt\?3:7/);
-  assert.match(page, /Math\.min\(2,1300\/cw,760\/ch\)/);\n  assert.match(page, /Math\.min\(1\.6,\(boost\?1600:900\)\/Math\.max\(cw,ch\)\)/);\n  assert.doesNotMatch(page, /automaticReceiptOCR\(file,/);
+  assert.match(page, /Math\.min\(2,1300\/cw,760\/ch\)/);
+  assert.match(page, /Math\.min\(1\.6,\(boost\?1600:900\)\/Math\.max\(cw,ch\)\)/);
+  assert.doesNotMatch(page, /automaticReceiptOCR\(file,/);
 });
 
 test('receipt history, cached snapshots and offline drafts expire after four days', () => {
