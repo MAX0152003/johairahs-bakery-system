@@ -367,7 +367,7 @@ for(const theme of ['light','dark'])for(const [width,height] of [[320,568],[390,
 
  assert.match(await popup.locator('.gc-outcome1023').textContent(),/Do not release cash again/);
  assert.equal(await page.locator('.payment-terminal870').getAttribute('data-claim-outcome'),'duplicate');
- let contrast=await ratio('#gcResultTitle','.gc-outcome1023');assert.ok(contrast>=4.5,'Duplicate banner contrast '+theme+' '+contrast);
+ let contrast=await ratio('#gcResultTitle','.gc-outcome1023');const contrastStyle=await page.evaluate(()=>({tone:document.querySelector('#gcResultDialog')?.dataset.tone,fg:getComputedStyle(document.querySelector('#gcResultTitle')).webkitTextFillColor,color:getComputedStyle(document.querySelector('#gcResultTitle')).color,bg:getComputedStyle(document.querySelector('.gc-outcome1023')).backgroundColor,fill:getComputedStyle(document.querySelector('.gc-outcome1023')).backgroundImage}));assert.ok(contrast>=4.5,'Duplicate banner contrast '+theme+' '+contrast+' '+JSON.stringify(contrastStyle));
  assert.equal(await popup.locator('#gcPopupClose').evaluate(el=>getComputedStyle(el).borderTopWidth),'0px');
  if(theme==='dark'&&width===390&&process.env.JHB_QA_SCREENSHOT)await popup.screenshot({path:process.env.JHB_QA_SCREENSHOT,animations:'disabled'});
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'GCash horizontal overflow');
