@@ -20,8 +20,8 @@ test('light, dark and system appearance preferences persist and resolve',()=>{
  assert.match(css,/data-j450-theme="dark"/);
 });
 test('unified stylesheet loads after legacy styles and is included in the public build',()=>{
- const list=JSON.parse(read('retail-style-sources-v410.json'));
- assert.ok(list.includes('/aura-atelier-v1050.css?v=1050'));
- assert.match(read('scripts/build-retail-css-v410.cjs'),/retail-style-sources-v410\.json/);
- assert.match(read('index.html'),/retail-bundle-v410\.css\?v=105300/);
+ const html=read('index.html');
+ assert.match(html,/ui-aura-v988\.css[\s\S]*aura-unified-v1053\.css\?v=105300/);
+ assert.match(read('scripts/build-public-v454.cjs'),/"aura-unified-v1053\.css"/);
+ assert.match(read('sw.js'),/aura-unified-v1053\.css\?v=105300/);
 });
