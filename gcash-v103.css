@@ -87,10 +87,11 @@
 .gc-result-dialog::backdrop{background:rgba(27,22,18,.58)!important;backdrop-filter:blur(7px)!important}
 .gc-result-dialog .gc-outcome1023{
   display:grid!important;
-  grid-template-columns:52px minmax(0,1fr) 40px!important;
+  position:relative!important;
+  grid-template-columns:52px minmax(0,1fr)!important;
   align-items:center!important;
   gap:12px!important;
-  padding:16px!important;
+  padding:16px 62px 16px 16px!important;
   margin:0 0 18px!important;
   border:1px solid var(--gc-border,#e9b3af)!important;
   border-left:5px solid var(--gc-status,#ad302c)!important;
@@ -120,6 +121,7 @@
   font-size:13px!important;line-height:1.4!important;
 }
 .gc-result-dialog .gc-outcome-dismiss1024{
+  position:absolute!important;right:12px!important;top:12px!important;
   display:grid!important;place-items:center!important;
   width:40px!important;height:40px!important;
   padding:0!important;border:0!important;
