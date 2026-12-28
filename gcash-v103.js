@@ -313,7 +313,7 @@ export function gcashTransactionDetails(text){
   const inline=lines[i].replace(label,'').replace(/^[:：\s-]+/,'').trim();
   return inline||lines[i+1]||'';
  };
- const ref=extractTransactionReference(s);
+ let ref=extractTransactionReference(s);
  const amountValues=new Set();
  for(let i=0;i<lines.length;i++){
   const line=lines[i],next=lines[i+1]||'';
