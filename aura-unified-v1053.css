@@ -5,6 +5,9 @@
   --aura-ink:#242B26;--aura-muted:#5D665F;--aura-line:#D8D4C8;
   --aura-forest:#315B49;--aura-forest-deep:#254838;--aura-forest-soft:#E3ECE5;
   --aura-brass:#A77A50;--aura-stage:#EDE6DA;--aura-stage-edge:#B5A58F;
+  --aura-primary:var(--aura-forest);--aura-on-primary:#FFFFFF;--aura-secondary:var(--aura-muted);--aura-tertiary:var(--aura-brass);
+  --aura-neutral:var(--aura-canvas);--aura-on-surface:var(--aura-ink);--aura-surface-well:var(--aura-surface-soft);
+  --aura-border:var(--aura-line);--aura-selected:var(--aura-forest-soft);--aura-navigation:var(--aura-surface-soft);
   --aura-shadow:0 8px 24px rgba(35,43,37,.055);
   --aura-shadow-raised:0 14px 36px rgba(35,43,37,.09);
   --aura-radius-sm:9px;--aura-radius-md:13px;--aura-radius-lg:18px;--aura-radius-xl:24px;
@@ -16,6 +19,9 @@
   --aura-ink:#F2F2EA;--aura-muted:#B9C2BA;--aura-line:#465248;
   --aura-forest:#9BC5A8;--aura-forest-deep:#345C48;--aura-forest-soft:#2E4034;
   --aura-brass:#D4AF88;--aura-stage:#2B342D;--aura-stage-edge:#687C6B;
+  --aura-primary:var(--aura-forest);--aura-on-primary:#14271C;--aura-secondary:var(--aura-muted);--aura-tertiary:var(--aura-brass);
+  --aura-neutral:var(--aura-canvas);--aura-on-surface:var(--aura-ink);--aura-surface-well:var(--aura-surface-soft);
+  --aura-border:var(--aura-line);--aura-selected:var(--aura-forest-soft);--aura-navigation:var(--aura-surface-soft);
   --aura-shadow:0 8px 24px rgba(0,0,0,.18);
   --aura-shadow-raised:0 16px 42px rgba(0,0,0,.28);
   --aura-radius-sm:9px;--aura-radius-md:13px;--aura-radius-lg:18px;--aura-radius-xl:24px;
