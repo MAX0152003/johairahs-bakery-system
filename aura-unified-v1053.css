@@ -203,3 +203,94 @@
 @media(forced-colors:active){
   :root[data-j450-theme][data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988.interiors1014 :is(.panel,.btn,.nav-link,.flow-dock700){border:1px solid CanvasText!important}
 }
+
+
+/* GCash Validator result — AURA 2027 compact verification sheet */
+:root[data-j450-theme] body #app dialog.gc-result-dialog.j331-result{
+  width:min(560px,calc(100vw - 28px))!important;max-width:560px!important;
+  max-height:min(88dvh,820px)!important;margin:auto!important;padding:0!important;
+  overflow:auto!important;overscroll-behavior:contain!important;
+  background:var(--aura-surface)!important;color:var(--aura-ink)!important;
+  border:1px solid var(--aura-line)!important;border-radius:26px!important;
+  box-shadow:0 28px 90px rgba(10,18,13,.28)!important;
+}
+:root[data-j450-theme] body #app dialog.gc-result-dialog.j331-result::backdrop{background:rgba(13,20,16,.62)!important;backdrop-filter:blur(5px)}
+:root[data-j450-theme] body #app .gc-result-dialog #gcDialogContent{padding:18px!important;display:grid!important;gap:12px!important;min-width:0}
+:root[data-j450-theme] body #app .gc-result-dialog .gc-outcome1023{
+  display:grid!important;grid-template-columns:46px minmax(0,1fr) 36px!important;align-items:center!important;
+  gap:12px!important;padding:17px!important;border:1px solid color-mix(in srgb,currentColor 13%,transparent)!important;
+  border-radius:19px!important;box-shadow:none!important;
+}
+:root[data-j450-theme] body #app .gc-result-dialog .gc-outcome-symbol1024{
+  width:44px!important;height:44px!important;display:grid!important;place-items:center!important;
+  border-radius:15px!important;background:rgba(255,255,255,.48)!important;font-size:21px!important;
+}
+:root[data-j450-theme] body #app .gc-result-dialog .gc-outcome-copy1023{min-width:0!important}
+:root[data-j450-theme] body #app .gc-result-dialog #gcResultTitle{font-size:clamp(18px,3vw,22px)!important;line-height:1.18!important;letter-spacing:-.035em!important;margin:0 0 5px!important}
+:root[data-j450-theme] body #app .gc-result-dialog .gc-popup-note{font-size:13px!important;line-height:1.5!important;margin:0!important;opacity:.88}
+:root[data-j450-theme] body #app .gc-result-dialog .gc-outcome-dismiss1024{
+  width:36px!important;height:36px!important;display:grid!important;place-items:center!important;
+  padding:0!important;border:0!important;border-radius:50%!important;background:rgba(255,255,255,.5)!important;color:inherit!important;
+}
+:root[data-j450-theme] body #app .gc-result-dialog .gc-popup-amount{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;
+  padding:13px 16px!important;border-radius:16px!important;background:var(--aura-surface-soft)!important;
+  color:var(--aura-ink)!important;font-size:clamp(20px,4vw,27px)!important;font-weight:750!important;letter-spacing:-.035em!important;
+}
+:root[data-j450-theme] body #app .gc-result-dialog .gc-popup-amount small{font-size:12px!important;font-weight:600!important;letter-spacing:0!important;color:var(--aura-muted)!important}
+:root[data-j450-theme] body #app .gc-result-dialog .gc-funds-proof1026{
+  display:flex!important;align-items:center!important;gap:9px!important;padding:11px 14px!important;
+  border:1px solid var(--aura-line)!important;border-radius:13px!important;background:transparent!important;
+  color:var(--aura-ink)!important;font-size:13px!important;font-weight:650!important;
+}
+:root[data-j450-theme] body #app .gc-result-dialog .j331-receipt-sheet{
+  display:grid!important;gap:12px!important;padding:15px!important;
+  background:var(--aura-surface-soft)!important;border:1px solid var(--aura-line)!important;
+  border-radius:18px!important;box-shadow:none!important;
+}
+:root[data-j450-theme] body #app .gc-result-dialog .j331-sheet-handle{display:none!important}
+:root[data-j450-theme] body #app .gc-result-dialog .j331-receipt-sheet>h3{
+  margin:0!important;font-size:14px!important;letter-spacing:-.01em!important;color:var(--aura-muted)!important;
+}
+:root[data-j450-theme] body #app .gc-result-dialog .gc-popup-breakdown{display:grid!important;gap:0!important}
+:root[data-j450-theme] body #app .gc-result-dialog .gc-receipt-meta1027>div,
+:root[data-j450-theme] body #app .gc-result-dialog .j331-ref-row{
+  display:flex!important;align-items:center!important;gap:11px!important;min-width:0!important;
+  padding:11px 0!important;border-bottom:1px solid var(--aura-line)!important;
+}
+:root[data-j450-theme] body #app .gc-result-dialog .gc-meta-icon1027{
+  flex:0 0 34px!important;width:34px!important;height:34px!important;display:grid!important;place-items:center!important;
+  border-radius:11px!important;background:var(--aura-surface)!important;color:var(--aura-forest)!important;
+}
+:root[data-j450-theme] body #app .gc-result-dialog .gc-meta-copy1027{display:grid!important;gap:3px!important;min-width:0!important;flex:1!important}
+:root[data-j450-theme] body #app .gc-result-dialog .gc-meta-copy1027>span{font-size:11px!important;color:var(--aura-muted)!important}
+:root[data-j450-theme] body #app .gc-result-dialog .gc-meta-copy1027>b{font-size:13px!important;overflow-wrap:anywhere!important;color:var(--aura-ink)!important}
+:root[data-j450-theme] body #app .gc-result-dialog .j331-copy-ref{
+  flex:0 0 auto!important;display:flex!important;align-items:center!important;gap:5px!important;
+  padding:8px 10px!important;border:1px solid var(--aura-line)!important;border-radius:10px!important;
+  background:var(--aura-surface)!important;color:var(--aura-ink)!important;font-size:11px!important;
+}
+:root[data-j450-theme] body #app .gc-result-dialog .aura-payment-evidence,
+:root[data-j450-theme] body #app .gc-result-dialog .j360-gc-extra{
+  border:1px solid var(--aura-line)!important;border-radius:13px!important;background:var(--aura-surface)!important;
+  padding:11px 12px!important;color:var(--aura-ink)!important;
+}
+:root[data-j450-theme] body #app .gc-result-dialog :is(.aura-payment-evidence,j360-gc-extra)>summary{
+  cursor:pointer!important;font-size:12px!important;font-weight:650!important;color:var(--aura-ink)!important;
+}
+:root[data-j450-theme] body #app .gc-result-dialog .aura-evidence-row{display:grid!important;gap:3px!important;padding:9px 0!important;border-top:1px solid var(--aura-line)!important}
+:root[data-j450-theme] body #app .gc-result-dialog .aura-evidence-row strong{font-size:12px!important;color:var(--aura-ink)!important}
+:root[data-j450-theme] body #app .gc-result-dialog .aura-evidence-row small{font-size:11px!important;line-height:1.45!important;color:var(--aura-muted)!important}
+:root[data-j450-theme] body #app .gc-result-dialog #gcPopupError{color:#B33D36!important;font-size:12px!important;font-weight:600!important}
+:root[data-j450-theme] body #app .gc-result-dialog .gc-popup-actions{display:flex!important;gap:9px!important;align-items:center!important;flex-wrap:wrap!important;padding-top:4px!important}
+:root[data-j450-theme] body #app .gc-result-dialog .gc-popup-actions>.btn{min-height:42px!important;border-radius:12px!important;padding:10px 15px!important}
+:root[data-j450-theme] body #app .gc-result-dialog .gc-popup-actions .gc-claim-button{flex:1 1 210px!important}
+:root[data-j450-theme] body #app .gc-result-dialog .gc-popup-actions #gcPopupDone{flex:0 0 auto!important}
+@media(max-width:520px){
+ :root[data-j450-theme] body #app dialog.gc-result-dialog.j331-result{width:calc(100vw - 16px)!important;max-height:91dvh!important;border-radius:22px!important}
+ :root[data-j450-theme] body #app .gc-result-dialog #gcDialogContent{padding:11px!important;gap:9px!important}
+ :root[data-j450-theme] body #app .gc-result-dialog .gc-outcome1023{grid-template-columns:38px minmax(0,1fr) 30px!important;padding:12px!important;gap:9px!important;border-radius:15px!important}
+ :root[data-j450-theme] body #app .gc-result-dialog .gc-outcome-symbol1024{width:38px!important;height:38px!important;border-radius:12px!important}
+ :root[data-j450-theme] body #app .gc-result-dialog .gc-popup-actions{display:grid!important;grid-template-columns:1fr!important}
+ :root[data-j450-theme] body #app .gc-result-dialog .gc-popup-actions>.btn{width:100%!important}
+}
