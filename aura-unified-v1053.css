@@ -15,6 +15,7 @@
   color-scheme:light;
 }
 :root[data-j450-theme="dark"]{
+  --rb-on:#14271C;--a-on:#14271C;
   --aura-canvas:#171C19;--aura-surface:#202722;--aura-surface-soft:#29332C;
   --aura-ink:#F2F2EA;--aura-muted:#B9C2BA;--aura-line:#465248;
   --aura-forest:#9BC5A8;--aura-forest-deep:#345C48;--aura-forest-soft:#2E4034;
