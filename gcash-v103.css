@@ -123,7 +123,7 @@
 .gc-result-dialog .gc-outcome-dismiss1024{
   position:absolute!important;right:12px!important;top:12px!important;
   display:grid!important;place-items:center!important;
-  width:40px!important;height:40px!important;
+  width:44px!important;height:44px!important;
   padding:0!important;border:0!important;
   border-radius:13px!important;background:rgba(255,255,255,.65)!important;
   color:#4b392c!important;
@@ -222,7 +222,7 @@
   .gc-result-dialog{width:calc(100vw - 24px)!important;max-width:calc(100vw - 24px)!important;border-radius:22px!important}
   .gc-result-dialog .gc-outcome1023{grid-template-columns:44px minmax(0,1fr) 36px!important;gap:9px!important;padding:12px!important;border-radius:16px!important}
   .gc-result-dialog .gc-outcome-symbol1024{width:42px!important;height:42px!important;border-radius:13px!important}
-  .gc-result-dialog .gc-outcome-dismiss1024{width:36px!important;height:36px!important}
+  .gc-result-dialog .gc-outcome-dismiss1024{width:44px!important;height:44px!important}
   .gc-result-dialog .j331-receipt-sheet{padding:14px!important;border-radius:17px!important}
   .gc-result-dialog .gc-receipt-meta1027 .j331-ref-row{grid-template-columns:34px minmax(0,1fr)!important}
   .gc-result-dialog .gc-receipt-meta1027 .j331-ref-row .j331-copy-ref{grid-column:2;justify-self:start}
