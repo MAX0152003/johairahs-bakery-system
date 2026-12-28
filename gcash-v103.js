@@ -248,23 +248,22 @@ export function receivingComparison(receipt,configured,label=''){
  return !actual||!expected?'unknown':actual===expected?'match':'mismatch';
 }
 export function extractTransactionReference(text){
- const source=String(text||'').normalize('NFKC').replace(/\\r/g,'').replace(/[–—]/g,'-');
- const lines=source.split('\\n').map(v=>v.replace(/\\s+/g,' ').trim()).filter(Boolean);
+ const source=String(text||'').normalize('NFKC').replace(/\r/g,'').replace(/[–—]/g,'-');
+ const lines=source.split('\n').map(v=>v.replace(/\s+/g,' ').trim()).filter(Boolean);
  const values=new Set();
- const valid=v=>/^[A-Z]{2,8}\\d{8,32}$/i.test(v)||/^\\d{13}$/.test(v);
+ const valid=v=>/^[A-Z]{2,8}\d{8,32}$/i.test(v)||/^\d{13}$/.test(v);
  for(let i=0;i<lines.length;i++){
   const line=lines[i];
-  const label=line.match(/(?:transaction\\s+)?reference\\s+(?:number|no\\.?|#)\\s*[:：-]*/i);
+  const label=line.match(/(?:transaction\s+)?reference\s+(?:number|no\.?|#)\s*[:：-]*/i);
   if(!label)continue;
   let value=line.slice(label.index+label[0].length).trim(),j=i+1;
   if(!value)value=lines[j++]||'';
-  value=value.replace(/[\\s-]/g,'').replace(/[©®]$/,'');
-  while(j<lines.length&&/^\\d{1,8}$/.test(lines[j])&&value.length>=10&&value.length<40)value+=lines[j++];
+  value=value.replace(/[\s-]/g,'').replace(/[©®]$/,'');
+  while(j<lines.length&&/^\d{1,8}$/.test(lines[j])&&value.length>=10&&value.length<40)value+=lines[j++];
   if(valid(value))values.add(value.toUpperCase());
  }
  return values.size===1?[...values][0]:'';
 }
-
 export function receiptIdentity(text,dotGroups=[]){
  const raw=String(text||'').normalize('NFKC').replace(/\r/g,'');
  const inline=[...raw.matchAll(/\byou\s+(?:have\s+)?sent\s+(?:PHP|₱)\s*[\d,.]+\s+to\s+([^\d\n]{2,80}(?:\n[^\d\n]{0,40})?)\s*(\+?63[ \t-]*9(?:[ \t-]*\d){9}|09(?:[ \t-]*\d){9})(?!\d)/gi)];
