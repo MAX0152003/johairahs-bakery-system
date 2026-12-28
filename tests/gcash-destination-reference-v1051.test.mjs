@@ -3,7 +3,22 @@ import assert from 'node:assert/strict';
 import {extractTransactionReference,gcashTransactionDetails,receivingComparison} from '../gcash-v103.js';
 
 test('reassembles an alphanumeric InstaPay reference wrapped across OCR lines',()=>{
- const text='Transaction Details\\nTransaction Reference Number\\nMBACC26122101079333452\\n3\\nTransaction Name\\nFund Transfer to Other Bank via InstaPay\\nTransaction Date and Time\\nMonday, December 28, 2026 12:01:07 PM\\nTransfer From\\nSA : 0376660150\\nTransfer To\\nGCASH : 09562976775\\nRecipient Name\\njohaira h mariano\\nAmount\\nPHP 1,000.00';
+ const text=`Transaction Details
+Transaction Reference Number
+MBACC26122101079333452
+3
+Transaction Name
+Fund Transfer to Other Bank via InstaPay
+Transaction Date and Time
+Monday, December 28, 2026 12:01:07 PM
+Transfer From
+SA : 0376660150
+Transfer To
+GCASH : 09562976775
+Recipient Name
+johaira h mariano
+Amount
+PHP 1,000.00`;
  assert.equal(extractTransactionReference(text),'MBACC261221010793334523');
  const parsed=gcashTransactionDetails(text);
  assert.equal(parsed.ref,'MBACC261221010793334523');
@@ -12,7 +27,10 @@ test('reassembles an alphanumeric InstaPay reference wrapped across OCR lines',(
 });
 
 test('does not guess a reference when complete OCR candidates conflict',()=>{
- const text='Transaction Reference Number\\nMBACC261221010793334523\\nTransaction Reference Number\\nMBACC261221010793334524';
+ const text=`Transaction Reference Number
+MBACC261221010793334523
+Transaction Reference Number
+MBACC261221010793334524`;
  assert.equal(extractTransactionReference(text),'');
 });
 
