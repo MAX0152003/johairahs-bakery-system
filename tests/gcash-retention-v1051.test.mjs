@@ -10,11 +10,11 @@ test('GCash receipt image decoding is bounded for mobile Safari', () => {
   assert.match(media, /resizeWidth=1100; options\.resizeHeight=1100/);
   assert.match(media, /maxSide=1400,maxPixels=1200000/);
   assert.match(media, /file\.size > 5 \* 1024 \* 1024/);
-  assert.match(page, /receipt-media-v127\.mjs/);
+  assert.match(page, /receipt-media-v127\.mjs\?v=288/);
   assert.match(page, /maxSide:1400,maxPixels:1200000/);
-  assert.match(page, /maxPasses:mobileReceipt\?3:7/);
-  assert.match(page, /Math\.min\(2,1300\/cw,760\/ch\)/);
-  assert.match(page, /Math\.min\(1\.6,\(boost\?1600:900\)\/Math\.max\(cw,ch\)\)/);
+  assert.match(page, /maxPasses:mobileReceipt\?4:7/);
+  assert.match(page, /mobile\?1\.35:2/);
+  assert.match(page, /mobile\?1\.2:1\.6/);
   assert.doesNotMatch(page, /automaticReceiptOCR\(file,/);
 });
 
@@ -25,4 +25,16 @@ test('receipt history, cached snapshots and offline drafts expire after four day
   assert.match(sql, /gcash_receipt_log[\s\S]*?interval '4 days'/);
   assert.match(sql, /gcash_incidents_v168[\s\S]*?interval '4 days'/);
   assert.match(sql, /gcash_receipt_keys/);
+});
+
+
+test('GCash mobile receipt processing uses a lower pixel budget and retains partial OCR fields on failure', () => {
+  const fast = read('receipt-fast-v282.mjs');
+  assert.match(fast, /maxSide=1800,maxPixels=1400000,minWidth=800/);
+  assert.match(fast, /receiptZoomSize\(w,h,\{maxSide,maxPixels,minWidth\}\)/);
+  assert.match(page, /maxSide:mobile\?1350:1750,maxPixels:mobile\?950000:1450000/);
+  assert.match(page, /maxSide:1050,maxPixels:850000/);
+  assert.match(page, /checkReceiptSize\(file\);images=await receiptCanvases/);
+  assert.match(page, /const readings=partialReadings/);
+  assert.match(page, /recognized fields retained/);
 });
