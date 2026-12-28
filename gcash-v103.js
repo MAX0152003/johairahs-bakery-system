@@ -331,6 +331,7 @@ export function gcashTransactionDetails(text){
  const fromLine=transferLine('from'),toLine=transferLine('to');
  const phonePattern=/(?:\+?63[ \t-]*9|09)(?:[ \t-]*\d){9}(?!\d)/;
  const fromNumber=(fromLine.match(phonePattern)||[])[0]||'';
+ const fromAccount=(fromLine.match(/\b(?:SA|Savings\s+Account|Account)\s*[:：#-]?\s*(\d{6,20})\b/i)||[])[1]||'';
  const toNumber=(toLine.match(phonePattern)||[])[0]||'';
  const normalizePhone=value=>{const digits=String(value||'').replace(/\D/g,'');const local=digits.startsWith('63')?'0'+digits.slice(2):digits;return /^09\d{9}$/.test(local)?local:''};
  const recipientLine=valueAfter(/^recipient\s+name\s*[:：]?\s*/i);
@@ -338,7 +339,7 @@ export function gcashTransactionDetails(text){
  const recipientNumber=normalizePhone(toNumber);
  const debit=amount.startsWith('-'),time=receiptTimestamp(s,{seconds:true});
  const direction=debit?'outgoing':amount?'incoming':'unknown';
- return {ref,amount:debit?'':amount.replace(/^\+/,'') ,time,recipientName,recipientNumber,direction,fromAccount:fromNumber?fromNumber.replace(/\D/g,''):'',transactionName:valueAfter(/^transaction\s+name\s*[:：]?\s*/i)};
+ return {ref,amount:debit?'':amount.replace(/^\+/,'') ,time,recipientName,recipientNumber,direction,fromAccount:fromAccount|| (fromNumber?fromNumber.replace(/\D/g,''):''),transactionName:valueAfter(/^transaction\s+name\s*[:：]?\s*/i)};
 }
 // Read unfamiliar bank layouts without guessing the bank or approving a payment.
 export function photographedBankReference(raw){
@@ -369,7 +370,10 @@ function photographedBankTransfer(raw){
 export function receiptScanFields(text,dotGroups=[],providerHint=''){
  const bank=bankReceiptFields(text,providerHint);if(bank)return bank;
  const ordinary={...receiptFields(text),...receiptIdentity(text,dotGroups)},externalRef=photographedBankReference(text),external=photographedBankTransfer(text),details=gcashTransactionDetails(text);
- if(externalRef||external)return {...ordinary,...(external||{}),ref:externalRef,externalBank:true};
+ if(externalRef||external){
+  if(!details)return {...ordinary,...(external||{}),ref:externalRef||external?.ref||ordinary.ref,externalBank:true};
+  return {...ordinary,...(external||{}),ref:details.ref||externalRef||ordinary.ref,amount:details.amount||external?.amount||ordinary.amount,time:details.time||external?.time||ordinary.time,recipientName:details.recipientName||external?.recipientName||ordinary.recipientName,recipientNumber:details.recipientNumber||external?.recipientNumber||ordinary.recipientNumber,fromAccount:details.fromAccount,transactionDetails:true,direction:details.direction,externalBank:true};
+ }
  if(!details)return ordinary;
  const ref=details.ref&&ordinary.ref&&details.ref!==ordinary.ref?'':details.ref||ordinary.ref;
  return {...ordinary,ref,amount:details.direction==='outgoing'?'':details.amount||ordinary.amount,time:details.time||ordinary.time,recipientName:details.recipientName||ordinary.recipientName,recipientNumber:details.recipientNumber||ordinary.recipientNumber,transactionDetails:true,direction:details.direction};
