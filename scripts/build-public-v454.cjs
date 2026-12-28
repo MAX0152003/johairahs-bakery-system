@@ -198,6 +198,7 @@ const assets=[
   "receipt-intelligence-v186.mjs",
   "receipt-label-v286.mjs",
   "receipt-media-v126.mjs",
+  "receipt-media-v127.mjs",
   "receipt-pricing-v49.css",
   "receipt-progress-v284.mjs",
   "receipt-reconcile-v216.mjs",
