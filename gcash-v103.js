@@ -312,13 +312,16 @@ export function gcashTransactionDetails(text){
  };
  const ref=readReference();
  const amountValues=new Set();
- for(const line of lines){
-  const m=line.match(/^amount\\s*[:：]?\\s*(?:PHP|₱|P)?\\s*([+-]?)\\s*([0-9][0-9,]*\\.\\d{2})$/i);if(!m)continue;
+ for(let i=0;i<lines.length;i++){
+  const line=lines[i],next=lines[i+1]||'';
+  const labeled=/^amount\\s*[:：]?\\s*/i.test(line);
+  const candidate=labeled?line.replace(/^amount\\s*[:：]?\\s*/i,'')||next:line;
+  const m=candidate.match(/^(?:PHP|₱|P)?\\s*([+-]?)\\s*([0-9][0-9,]*\\.\\d{2})$/i);if(!labeled||!m)continue;
   const n=Number(m[2].replace(/,/g,''));if(n>0&&n<=1000000)amountValues.add((m[1]==='-'?'-':'')+n.toFixed(2));
  }
  const amount=amountValues.size===1?[...amountValues][0]:'';
- const fromLine=lines.find(line=>/^transfer\\s+from\\b/i.test(line))||'';
- const toLine=lines.find(line=>/^transfer\\s+to\\b/i.test(line))||'';
+ const transferLine=kind=>{const i=lines.findIndex(line=>new RegExp('^transfer\\\\s+'+kind+'\\\\b','i').test(line));return i<0?'':[lines[i],lines[i+1]||''].join(' ')};
+ const fromLine=transferLine('from'),toLine=transferLine('to');
  const phonePattern=/(?:\\+?63[ \\t-]*9|09)(?:[ \\t-]*\\d){9}(?!\\d)/;
  const fromNumber=(fromLine.match(phonePattern)||[])[0]||'';
  const toNumber=(toLine.match(phonePattern)||[])[0]||'';
