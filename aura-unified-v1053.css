@@ -37,11 +37,11 @@
 :root[data-j450-theme][data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988.interiors1014{
   --rb-canvas:var(--aura-canvas);--rb-paper:var(--aura-surface);--rb-well:var(--aura-surface-soft);
   --rb-ink:var(--aura-ink);--rb-muted:var(--aura-muted);--rb-rule:var(--aura-line);
-  --rb-accent:var(--aura-forest);--rb-on:#fffefa;--rb-active:var(--aura-forest-soft);
+  --rb-accent:var(--aura-forest);--rb-on:var(--aura-on-primary);--rb-active:var(--aura-forest-soft);
   --rb-stage:var(--aura-stage);--rb-stage-edge:var(--aura-stage-edge);--rb-nav:var(--aura-surface-soft);
   --a-bg:var(--aura-canvas);--a-panel:var(--aura-surface);--a-raised:var(--aura-surface);
   --a-inset:var(--aura-surface-soft);--a-ink:var(--aura-ink);--a-muted:var(--aura-muted);
-  --a-line:var(--aura-line);--a-accent:var(--aura-forest);--a-on:#fffefa;
+  --a-line:var(--aura-line);--a-accent:var(--aura-forest);--a-on:var(--aura-on-primary);
   --a-active:var(--aura-forest-soft);--a-shadow:var(--aura-shadow);
   min-width:0;
 }
