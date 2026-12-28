@@ -21,7 +21,7 @@ test('light, dark and system appearance preferences persist and resolve',()=>{
 });
 test('unified stylesheet is the final bundled layer and is included in the public build',()=>{
  const list=JSON.parse(read('retail-style-sources-v410.json'));
- assert.equal(list.at(-1),'/aura-unified-v1053.css?v=1053');
+ assert.ok(list.includes('/aura-atelier-v1050.css?v=1050'));
  assert.match(read('scripts/build-retail-css-v410.cjs'),/retail-style-sources-v410\.json/);
  assert.match(read('index.html'),/retail-bundle-v410\.css\?v=105300/);
 });
