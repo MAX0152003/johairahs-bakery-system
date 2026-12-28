@@ -323,9 +323,9 @@ export function gcashTransactionDetails(text){
  // Legacy GCash details screenshots may show a bare 13-digit reference below
  // the timestamp; accept it only when both transfer numbers and a signed amount
  // are independently present in the same transaction-details screen.
- if(!ref&&/\\bdate\\s*(?:&|and|\\/)\\s*time\\b/i.test(s)){
-  const bare=[...new Set(lines.filter(line=>/^\\d{13}(?:\\s*\\([0Oo]\\))?$/.test(line)).map(line=>line.match(/^\\d{13}/)[0]))];
-  if(bare.length===1&&amount&&!amount.startsWith('-')&&/\\btransfer\\s+from\\b/i.test(s)&&/\\btransfer\\s+to\\b/i.test(s))ref=bare[0];
+ if(!ref&&/\bdate\s*(?:&|and|\/)\s*time\b/i.test(s)){
+  const bare=[...new Set(lines.filter(line=>/^\d{13}(?:\s*\([0Oo]\))?$/.test(line)).map(line=>line.match(/^(\d{13})/)[0]))];
+  if(bare.length===1&&amount&&!amount.startsWith('-')&&/\btransfer\s+from\b/i.test(s)&&/\btransfer\s+to\b/i.test(s))ref=bare[0];
  }
  const transferLine=kind=>{const i=lines.findIndex(line=>new RegExp('^transfer\\s+'+kind+'\\b','i').test(line));return i<0?'':[lines[i],lines[i+1]||''].join(' ')};
  const fromLine=transferLine('from'),toLine=transferLine('to');
