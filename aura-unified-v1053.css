@@ -150,6 +150,25 @@
 :root[data-j450-theme] body #app .interiors1014 :is(.j311-product-visual,.store-product-visual,.shelf-photo866,.product-display-stage) img{
   background:transparent!important;border:0!important;box-shadow:none!important;object-fit:contain!important;
 }
+
+:root[data-j450-theme] body #app .interiors1014 :is(.signature-mast951,.j311-topbar,.topbar){
+  background:var(--aura-surface)!important;color:var(--aura-ink)!important;
+  border-color:var(--aura-line)!important;box-shadow:none!important;
+}
+:root[data-j450-theme] body #app .interiors1014 .cart-panel860 .j410-cart-total{
+  background:var(--aura-forest)!important;color:var(--aura-on-primary)!important;
+  border-radius:var(--aura-radius-md)!important;box-shadow:none!important;
+}
+:root[data-j450-theme] body :is(dialog,.modal,.modal-content,.product-manager-modal,.camera-modal,.j450-command-dialog,.gc-result-dialog){
+  background:var(--aura-surface)!important;color:var(--aura-ink)!important;
+  border-color:var(--aura-line)!important;border-radius:var(--aura-radius-xl)!important;
+}
+:root[data-j450-theme] body :is(dialog,.modal,.modal-content,.product-manager-modal,.camera-modal,.j450-command-dialog,.gc-result-dialog) :is(h1,h2,h3,p,small,strong,label){
+  color:inherit;
+}
+:root[data-j450-theme] body :is(dialog,.modal,.modal-content,.product-manager-modal,.camera-modal,.j450-command-dialog,.gc-result-dialog)::backdrop{
+  background:rgba(18,24,20,.52);
+}
 @media(max-width:820px){
   :root[data-j450-theme] body #app .interiors1014 .signature-work951{padding-inline:var(--aura-space-3)!important}
   :root[data-j450-theme] body #app .interiors1014 :is(.panel,.lookup-workspace,.lookup-side,.price-panel,.scanner-station860,.cashier-floor860,.cart-panel860){
