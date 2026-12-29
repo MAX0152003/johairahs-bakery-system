@@ -216,3 +216,8 @@
     align-items:flex-start!important;flex-direction:column!important;gap:3px!important;
   }
 }
+
+/* Keep the close control comfortably tappable after the compact outcome layout. */
+:root[data-j450-theme] body #app .gc-result-dialog .gc-outcome-dismiss1024{
+  width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
+}
