@@ -14,9 +14,9 @@ test('V1050 Price Lookup overrides the stale brown scanner and restores accessib
  assert.match(css,/@media\(prefers-reduced-motion:reduce\)/);
 });
 test('V1051 release identity, asset URLs and service-worker cache are synchronized',()=>{
- assert.match(html,/app-build" content="1055"/);
- assert.match(html,/retail-bundle-v410\.css\?v=105500/);
- assert.match(worker,/const APP_BUILD='1055'/);
- assert.match(worker,/johairahs-shell-v1055-aura-refinement/);
+ assert.match(html,/app-build" content="1056"/);
+ assert.match(html,/retail-bundle-v410\.css\?v=105600/);
+ assert.match(worker,/const APP_BUILD='1056'/);
+ assert.match(worker,/johairahs-shell-v1056-borderless-aura/);
  for(const path of [...html.matchAll(/(?:href|src)="(\/[^"]+\?v=105300)"/g)].map(x=>x[1]))assert.ok(worker.includes("'"+path+"'"),path);
 });
