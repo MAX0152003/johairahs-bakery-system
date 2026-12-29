@@ -3,32 +3,32 @@ version: alpha
 name: Johairah's AURA Evolution 2027
 description: Futuristic spatial retail with adaptive density and purposeful 2.5D motion.
 colors:
-  primary: "#6E4833"
-  on-primary: "#FFF9F2"
-  secondary: "#5D5951"
-  tertiary: "#795335"
-  neutral: "#F5F4F1"
-  surface: "#FFFDF9"
-  on-surface: "#252421"
-  surface-well: "#ECEAE5"
-  border: "#C8C1B7"
-  selected: "#EEE2D7"
-  stage: "#E6D6C1"
-  stage-edge: "#A4866C"
-  navigation: "#F3F1EC"
-  dark-primary: "#E5BD9A"
-  dark-on-primary: "#271B15"
-  dark-secondary: "#C9C1B6"
-  dark-tertiary: "#D7AC88"
-  dark-neutral: "#181819"
-  dark-surface: "#232324"
-  dark-on-surface: "#F7F3ED"
-  dark-surface-well: "#2A2A2C"
-  dark-border: "#635C55"
-  dark-selected: "#3D3028"
-  dark-stage: "#49392E"
-  dark-stage-edge: "#9B7D65"
-  dark-navigation: "#202021"
+  primary: "#315B49"
+  on-primary: "#FFFFFF"
+  secondary: "#5D665F"
+  tertiary: "#A77A50"
+  neutral: "#F4F2EC"
+  surface: "#FFFEFA"
+  on-surface: "#242B26"
+  surface-well: "#EAE8E0"
+  border: "#D8D4C8"
+  selected: "#E3ECE5"
+  stage: "#EDE6DA"
+  stage-edge: "#B5A58F"
+  navigation: "#EAE8E0"
+  dark-primary: "#9BC5A8"
+  dark-on-primary: "#14271C"
+  dark-secondary: "#B9C2BA"
+  dark-tertiary: "#D4AF88"
+  dark-neutral: "#171C19"
+  dark-surface: "#202722"
+  dark-on-surface: "#F2F2EA"
+  dark-surface-well: "#29332C"
+  dark-border: "#465248"
+  dark-selected: "#2E4034"
+  dark-stage: "#2B342D"
+  dark-stage-edge: "#687C6B"
+  dark-navigation: "#29332C"
 typography:
   headline-lg:
     fontFamily: system-ui
@@ -98,7 +98,7 @@ components:
 A cohesive futuristic retail environment, not a generic dashboard. Owner and Staff perform real tasks with authentic product photography, restrained spatial depth and a clear primary action. The approved visual direction is futuristic, adaptive motion and density, realistic 2.5D. This file is the durable design source for new UI work, not evidence that all V1050 milestones are done.
 
 ## Colors
-Use ice and obsidian as light/dark canvases; teal and aurora for active controls. Champagne accents are sparse. Preserve category-specific atmospheres such as Baby Care, Coffee and Drinks. Semantic warning, fraud, low-stock and success states need explicit labels rather than color alone. Use the matching on-color; normal text contrast target 4.5:1. Runtime shell tokens map to --rb-canvas, --rb-paper, --rb-well, --rb-ink, --rb-muted, --rb-rule, --rb-accent, --rb-on, --rb-active, --rb-stage, --rb-stage-edge and --rb-nav.
+Use warm ivory and stone for light surfaces, charcoal and deep graphite for dark surfaces, and one restrained pine-green primary accent. Champagne is a small tertiary accent only. Keep category-specific atmospheres subtle and consistent. Semantic warning, fraud, low-stock and success states retain their own explicit labels and colors. Use the matching on-color; normal text contrast target is 4.5:1. Runtime tokens are defined in aura-unified-v1053.css.
 
 ## Typography
 Use the native system font stack, clear headings and tabular figures for prices, totals and quantities. Scale headings with viewport width; wrap long product names instead of clipping controls. Never hide critical prices or payment states.
@@ -110,7 +110,7 @@ Use full available workstation width with bounded task-specific columns, not a f
 Use tonal layers, soft shadows only for real hierarchy and merchandise with verified transparency. Keep product stage geometry fixed during swipes; center photograph appears larger, side photographs smaller. Retain original aspect ratio and category backdrops. No heavy WebGL or invented packaging. Motion is adaptive: shared operational accents <=100ms, browsing accents <=260ms, existing gesture handling authoritative. Honor reduced motion, hidden documents, low-power modes and Rush Mode.
 
 ## Shapes
-Use the shared radius scale. Avoid unnecessary boxes; tables and rows should be compact, with separators only for useful grouping. No square photo frames over genuine transparent product images.
+Use one shared radius scale: 9px controls, 13px fields and buttons, 18px cards, 24px hero/dialog surfaces, and full pills only for chips. Use tonal surface changes before borders; reserve a fine border for boundaries that aid scanning. Shadows are soft and consistent. Avoid nested cards and square dividers. Keep rows compact and photo stages transparent; never add a frame behind verified transparent product images.
 
 ## Components
 Catalog: unified featured rack and swipeable aisles, inspector with actual photos, comparison and preview-only bundles. Cashier: fast scan/search, stable merchandise stage, cart and explicit checkout. Price lookup: barcode-first console. GCash: capture, extract, compare, then explicit claim; no simulated success. Inventory: visual shelf and precise stock ledger; unknown is not zero. Receiving: capture, review, post only after authorized verification. Supplier directory and comparison: actual posted unit costs. Pricing: only owner-approved final prices. Product review/photo lab: preserve approved originals, separate derivatives and safe rejection. Owner, Admin, Smart Operations and journals: actionable priorities and real data. Team: actual profile identity with role controls. Profile and login: accessible, secure, coherent themes. All interfaces must preserve offline, keyboard and touch interactions.
@@ -160,3 +160,8 @@ The reference palette is the common base, not an accent used only for product ph
 ### V1031 neutral foundation
 
 Paper and charcoal establish the app shell. Cognac is an accent, not a solid background on every operational surface. Warmth and depth remain in the merchandise stage and copper badge. Payment decisions retain their semantic colors.
+
+
+### V1053 unified palette and component geometry
+
+The V1053 visual layer is the final shared surface system across Owner, Admin and Staff modules. It replaces conflicting legacy colors at the application shell while preserving semantic receipt outcomes, stock states, approved photo assets and all operational behavior. The light palette uses ivory, stone, graphite and pine; dark appearance uses charcoal, softened graphite and a readable light pine accent. Use the same geometry, spacing rhythm, focus treatment and control hierarchy in every module. Product artwork and its original transparent pixels are excluded from surface styling.

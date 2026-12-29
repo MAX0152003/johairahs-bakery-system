@@ -1,0 +1,127 @@
+/* AURA 2027 / V1055 — cross-module interaction, density and responsive polish.
+   Presentation-only layer: preserves workflows, data, product pixels and theme preference. */
+:root[data-j450-theme]{
+  --aura-ease:cubic-bezier(.2,.72,.24,1);
+  --aura-duration:180ms;
+  --aura-focus:0 0 0 3px color-mix(in srgb,var(--aura-forest) 22%,transparent);
+}
+:root[data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988.interiors1014{
+  min-height:100svh;
+  text-rendering:optimizeLegibility;
+  -webkit-font-smoothing:antialiased;
+}
+:root[data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988.interiors1014 :is(.signature-work951,.content,.workspace,.module-content,.lookup-workspace,.cashier-floor860){
+  min-width:0;
+}
+:root[data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988.interiors1014 :is(.signature-mast951,.j311-topbar,.topbar,.sectiontop){
+  position:relative;
+  isolation:isolate;
+}
+:root[data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988.interiors1014 :is(.sectiontop,.j458-section-heading){
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
+  min-width:0;padding-block:clamp(8px,1.2vw,14px);
+}
+:root[data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988.interiors1014 :is(.sectiontop h1,.sectiontop h2,.j458-section-heading h1,.j458-section-heading h2){
+  font-size:clamp(1.18rem,1.5vw,1.62rem);line-height:1.18;letter-spacing:-.04em;
+  margin:0;max-width:100%;overflow-wrap:anywhere;
+}
+:root[data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988.interiors1014 :is(.panel,.workspace-card,.metric-card,.stat-card,.workflow-card,.inventory-card,.supplier-card,.team-card,.profile-card,.receipt-card,.ops-kpi){
+  min-width:0;transition:box-shadow var(--aura-duration) var(--aura-ease),border-color var(--aura-duration) var(--aura-ease),transform var(--aura-duration) var(--aura-ease);
+}
+:root[data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988.interiors1014 :is(button,.btn,[role=button],a.nav-link,.quick-nav-item){
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+}
+:root[data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988.interiors1014 :is(button,.btn,[role=button],.nav-link,.quick-nav-item):focus-visible,
+:root[data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988.interiors1014 :is(input,select,textarea,a,[tabindex]):focus-visible{
+  outline:2px solid var(--aura-forest)!important;outline-offset:2px!important;box-shadow:var(--aura-focus)!important;
+}
+:root[data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988.interiors1014 :is(button,.btn,.primary-action){
+  min-height:40px;transition:background-color var(--aura-duration) var(--aura-ease),border-color var(--aura-duration) var(--aura-ease),transform var(--aura-duration) var(--aura-ease);
+}
+:root[data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988.interiors1014 :is(input,select,textarea){
+  min-height:42px;max-width:100%;font:inherit;
+}
+:root[data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988.interiors1014 textarea{min-height:92px;resize:vertical}
+:root[data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988.interiors1014 :is(.table-wrap,.table-responsive){
+  overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--aura-line) transparent;
+}
+:root[data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988.interiors1014 table :is(td,th){
+  padding:11px 13px;vertical-align:middle;overflow-wrap:anywhere;
+}
+:root[data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988.interiors1014 table tbody tr{
+  transition:background-color 140ms ease;
+}
+:root[data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988.interiors1014 :is(.j311-product-open,.staff-product-tile,.shelf-product866,.catalog-product-card,.product-card){
+  min-width:0;overflow:hidden;
+}
+:root[data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988.interiors1014 :is(.j311-product-visual,.store-product-visual,.shelf-photo866,.product-display-stage,.product-image-wrap){
+  display:grid;place-items:center;min-width:0;overflow:hidden;
+}
+:root[data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988.interiors1014 :is(.j311-product-visual,.store-product-visual,.shelf-photo866,.product-display-stage,.product-image-wrap) img{
+  max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;mix-blend-mode:normal;
+}
+:root[data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988.interiors1014 :is(.metric-card,.stat-card,.ops-kpi) :is(strong,.value,.metric-value){
+  font-variant-numeric:tabular-nums;letter-spacing:-.035em;
+}
+:root[data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988.interiors1014 :is(.notice,.hint-card,.empty,.inline-note){
+  min-width:0;overflow-wrap:anywhere;
+}
+@media(hover:hover) and (pointer:fine){
+  :root[data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988.interiors1014 :is(.panel,.workspace-card,.metric-card,.workflow-card,.inventory-card,.supplier-card,.team-card,.profile-card):hover{
+    border-color:color-mix(in srgb,var(--aura-forest) 32%,var(--aura-line))!important;
+    box-shadow:var(--aura-shadow-raised)!important;
+  }
+  :root[data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988.interiors1014 :is(button,.btn):not(:disabled):active{
+    transform:translateY(1px);
+  }
+}
+@media(max-width:820px){
+  :root[data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988.interiors1014{
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  :root[data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988.interiors1014 .signature-work951{
+    width:100%;max-width:100%;padding-inline:clamp(10px,3vw,18px)!important;
+  }
+  :root[data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988.interiors1014 :is(.panel,.lookup-workspace,.lookup-side,.price-panel,.scanner-station860,.cashier-floor860,.cart-panel860,.workspace-card){
+    min-width:0;max-width:100%;
+  }
+  :root[data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988.interiors1014 :is(.sectiontop,.j458-section-heading){
+    align-items:flex-start;gap:8px;
+  }
+  :root[data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988.interiors1014 .flow-dock700.bottom-nav.j361-glass-dock{
+    padding-bottom:max(7px,env(safe-area-inset-bottom))!important;
+  }
+  :root[data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988.interiors1014 :is(.table-wrap,.table-responsive){
+    max-width:100%;-webkit-overflow-scrolling:touch;
+  }
+}
+@media(max-width:420px){
+  :root[data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988.interiors1014 .signature-work951{
+    padding-inline:10px!important;
+  }
+  :root[data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988.interiors1014 :is(.sectiontop h1,.sectiontop h2,.j458-section-heading h1,.j458-section-heading h2){
+    font-size:1.15rem;
+  }
+  :root[data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988.interiors1014 :is(.btn,button):not(.quick-nav-item){
+    max-width:100%;white-space:normal;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  :root[data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988.interiors1014 *,
+  :root[data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988.interiors1014 *::before,
+  :root[data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988.interiors1014 *::after{
+    scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;
+  }
+}
+@media(forced-colors:active){
+  :root[data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988.interiors1014 :is(.panel,.btn,.nav-link,.flow-dock700,button,input,select,textarea){
+    border:1px solid ButtonText!important;
+  }
+}
+
+/* Verification sheets keep the close affordance comfortably tappable on phones. */
+:root[data-j450-theme] body :is(#gcPopupClose,.gc-result-dialog .gc-popup-close){
+  display:grid!important;place-items:center!important;
+  width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
+  flex:0 0 44px!important;border-radius:12px!important;
+}

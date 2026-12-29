@@ -16,9 +16,9 @@ test('product detail uses a transparent stage without modifying package pixels',
 test('transparent stage is bundled and release cache identity is synchronized',async()=>{
  const [sources,index,worker,app]=await Promise.all(['retail-style-sources-v410.json','index.html','sw.js','app.js'].map(read));
  assert.ok(JSON.parse(sources).includes('/product-stage-v1048.css?v=1048'));
- assert.match(index,/name="app-build" content="1050"/);
- assert.match(index,/retail-bundle-v410\.css\?v=105000/);
- assert.match(worker,/APP_BUILD='1050'/);
- assert.match(worker,/johairahs-shell-v1050-aura-atelier/);
+ assert.match(index,/name="app-build" content="1055"/);
+ assert.match(index,/retail-bundle-v410\.css\?v=105500/);
+ assert.match(worker,/APP_BUILD='1055'/);
+ assert.match(worker,/johairahs-shell-v1055-aura-refinement/);
  assert.match(app,/function isBundleCatalogProduct\(p\)/);
 });

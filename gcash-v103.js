@@ -1,16 +1,16 @@
-import {setTerminal876} from './living-terminal-v876.mjs?v=105000';
+import {setTerminal876} from './living-terminal-v876.mjs?v=105300';
 import {receiptEvidenceAlerts,receiptLightingCanvas} from './retail-evidence-v450.mjs';
 import {bindReceiptLogFilters,markRequiredFields} from './retail-interactions-v410.mjs';
 import {applyReceiptSuggestions,prioritizeReceiptRecovery} from './receipt-progress-v284.mjs';
 import {labelRegions,labelCrop,labeledReferenceCandidates,reconcileLabeledReference} from './receipt-label-v286.mjs';
-import {cropReceiptCard,receiptRecoveryPlan,receiptFrameBounds,receiptEditorCrop} from './receipt-crop-v285.mjs?v=105000';
+import {cropReceiptCard,receiptRecoveryPlan,receiptFrameBounds,receiptEditorCrop} from './receipt-crop-v285.mjs?v=105300';
 import {claimUiGuard,claimPresentation,receiptReviewEvidence} from './gcash-claim-guard-v254.mjs';
-import {prepareReceiptOCRCanvas,boundedReceiptReader} from './receipt-fast-v282.mjs?v=286';
+import {prepareReceiptOCRCanvas,boundedReceiptReader} from './receipt-fast-v282.mjs?v=288';
 import {automaticReceiptOCR} from './advanced-ai-ui-v205.mjs?v=211';
 import {saveReceiptSnapshot,readReceiptSnapshot} from './offline-resilience-v184.mjs';
 import {uiIcon} from './ui-icons-v182.mjs';
 import {receiptVisualSignature} from './business-intelligence-v168.mjs';
-import {captureReceipt, receiptImage, receiptReader} from './receipt-media-v126.mjs?v=286';
+import {captureReceipt, checkReceiptSize, receiptImage, receiptReader} from './receipt-media-v127.mjs?v=288';
 import {saveGCashDraft,listGCashDrafts,removeGCashDraft,minimalGCashDraft} from './offline-gcash-v134.mjs';
 
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -247,7 +247,23 @@ export function receivingComparison(receipt,configured,label=''){
  const actual=normalizeGCashNumber(receipt),expected=normalizeGCashNumber(configured)||normalizeGCashNumber(label);
  return !actual||!expected?'unknown':actual===expected?'match':'mismatch';
 }
-
+export function extractTransactionReference(text){
+ const source=String(text||'').normalize('NFKC').replace(/\r/g,'').replace(/[–—]/g,'-');
+ const lines=source.split('\n').map(v=>v.replace(/\s+/g,' ').trim()).filter(Boolean);
+ const values=new Set();
+ const valid=v=>/^[A-Z]{2,8}\d{8,32}$/i.test(v)||/^\d{13}$/.test(v);
+ for(let i=0;i<lines.length;i++){
+  const line=lines[i];
+  const label=line.match(/(?:transaction\s+)?reference\s+(?:number|no\.?|#)\s*[:：-]*/i);
+  if(!label)continue;
+  let value=line.slice(label.index+label[0].length).trim(),j=i+1;
+  if(!value)value=lines[j++]||'';
+  value=value.replace(/[\s-]/g,'').replace(/[©®]$/,'');
+  while(j<lines.length&&/^\d{1,8}$/.test(lines[j])&&value.length>=10&&value.length<40)value+=lines[j++];
+  if(valid(value))values.add(value.toUpperCase());
+ }
+ return values.size===1?[...values][0]:'';
+}
 export function receiptIdentity(text,dotGroups=[]){
  const raw=String(text||'').normalize('NFKC').replace(/\r/g,'');
  const inline=[...raw.matchAll(/\byou\s+(?:have\s+)?sent\s+(?:PHP|₱)\s*[\d,.]+\s+to\s+([^\d\n]{2,80}(?:\n[^\d\n]{0,40})?)\s*(\+?63[ \t-]*9(?:[ \t-]*\d){9}|09(?:[ \t-]*\d){9})(?!\d)/gi)];
@@ -291,27 +307,43 @@ export function bankReceiptFields(text,providerHint=''){
 export function gcashTransactionDetails(text){
  const s=String(text||'').normalize('NFKC').replace(/\r/g,'').replace(/[–—]/g,'-');
  if(!/\btransaction\s+details\b/i.test(s))return null;
- const pair=[...s.matchAll(/\btransfer\s+from\s+(09\d{9})\s+to\s+(09\d{9})(?!\d)/gi)];
- const dests=[...new Set(pair.map(m=>m[2]))];
- const refs=new Set();
- for(const m of s.matchAll(/\bref(?:erence)?\s*(?:number|no\.?|#)\s*[:.#-]*\s*((?:\d[ \t-]*){12}\d)(?![ \t-]*\d)/gi))refs.add(m[1].replace(/\D/g,''));
- // This specific transaction-details screen contains a single 13-digit reference.
- // Sparse OCR can omit its light-gray label; require the full title, two transfer
- // account numbers, a signed amount, and a date/time label before accepting an
- // isolated candidate. Never synthesize digits or select between conflicting IDs.
- const amounts=new Set();
- for(const m of s.matchAll(/(?:^|\n)[ \t]*amount[ \t:]*\n?[ \t]*(?:PHP|₱|P)?[ \t]*\+[ \t]*([0-9][0-9,]*\.\d{2})(?![\d.,])/gi)){
-  const v=Number(m[1].replace(/,/g,''));if(v>0&&v<=1000000)amounts.add(v.toFixed(2));
+ const lines=s.split('\n').map(v=>v.replace(/\s+/g,' ').trim()).filter(Boolean);
+ const valueAfter=(label)=>{
+  const i=lines.findIndex(line=>label.test(line));if(i<0)return '';
+  const inline=lines[i].replace(label,'').replace(/^[:：\s-]+/,'').trim();
+  return inline||lines[i+1]||'';
+ };
+ let ref=extractTransactionReference(s);
+ const amountValues=new Set();
+ for(let i=0;i<lines.length;i++){
+  const line=lines[i],next=lines[i+1]||'';
+  const labeled=/^amount\s*[:：]?\s*/i.test(line);
+  const candidate=labeled?line.replace(/^amount\s*[:：]?\s*/i,'')||next:line;
+  const m=candidate.match(/^(?:PHP|₱|P)?\s*([+-]?)\s*([0-9][0-9,]*\.\d{2})$/i);
+  if(!labeled||!m)continue;
+  const n=Number(m[2].replace(/,/g,''));if(n>0&&n<=1000000)amountValues.add((m[1]==='-'?'-':'')+n.toFixed(2));
  }
- const signed=amounts.size===1?[...amounts][0]:'';
- const debit=/(?:^|\n)[ \t]*amount[ \t:]*\n?[ \t]*(?:PHP|₱|P)?[ \t]*-[ \t]*\d/i.test(s);
- if(dests.length===1&&signed&&!debit&&/\bdate\s*(?:&|and|\/)\s*time\b/i.test(s)){
-  for(const line of s.split('\n')){
-   const m=line.match(/^[ \t]*((?:\d[ \t-]*){12}\d)[ \t]*(?:\([0Oo]\)|[©®])?[ \t]*$/);
-   if(m)refs.add(m[1].replace(/\D/g,''));
-  }
+ const amount=amountValues.size===1?[...amountValues][0]:'';
+ // Legacy GCash details screenshots may show a bare 13-digit reference below
+ // the timestamp; accept it only when both transfer numbers and a signed amount
+ // are independently present in the same transaction-details screen.
+ if(!ref&&/\bdate\s*(?:&|and|\/)\s*time\b/i.test(s)){
+  const bare=[...new Set(lines.filter(line=>/^\d{13}(?:\s*\([0Oo]\))?$/.test(line)).map(line=>line.match(/^(\d{13})/)[0]))];
+  if(bare.length===1&&amount&&!amount.startsWith('-')&&/\btransfer\s+from\b/i.test(s)&&(/\btransfer\s+to\b/i.test(s)||/\bto\s*(?:\n\s*)?(?:\+?63[ \t-]*9|09)(?:[ \t-]*\d){9}(?!\d)/i.test(s)))ref=bare[0];
  }
- return {ref:refs.size===1?[...refs][0]:'',amount:debit?'':signed,recipientName:'',recipientNumber:dests.length===1?dests[0]:'',direction:debit?'outgoing':signed?'incoming':'unknown'};
+ const transferLine=kind=>{const i=lines.findIndex(line=>new RegExp('^transfer\\s+'+kind+'\\b','i').test(line));return i<0?'':[lines[i],lines[i+1]||''].join(' ')};
+ const fromLine=transferLine('from'),toLine=transferLine('to');
+ const phonePattern=/(?:\+?63[ \t-]*9|09)(?:[ \t-]*\d){9}(?!\d)/;
+ const fromNumber=(fromLine.match(phonePattern)||[])[0]||'';
+ const fromAccount=(fromLine.match(/\b(?:SA|Savings\s+Account|Account)\s*[:：#-]?\s*(\d{6,20})\b/i)||[])[1]||'';
+ const toNumber=(toLine.match(phonePattern)||[])[0]||(s.match(/\bto\s*(?:\n\s*)?((?:\+?63[ \t-]*9|09)(?:[ \t-]*\d){9})(?!\d)/i)||[])[1]||'';
+ const normalizePhone=value=>{const digits=String(value||'').replace(/\D/g,'');const local=digits.startsWith('63')?'0'+digits.slice(2):digits;return /^09\d{9}$/.test(local)?local:''};
+ const recipientLine=valueAfter(/^recipient\s+name\s*[:：]?\s*/i);
+ const recipientName=/^[\p{L}][\p{L}\p{M} .’'-]{1,79}$/u.test(recipientLine)?recipientLine:'';
+ const recipientNumber=normalizePhone(toNumber);
+ const debit=amount.startsWith('-'),time=receiptTimestamp(s,{seconds:true});
+ const direction=debit?'outgoing':amount?'incoming':'unknown';
+ return {ref,amount:debit?'':amount.replace(/^\+/,'') ,time,recipientName,recipientNumber,direction,fromAccount:fromAccount|| (fromNumber?fromNumber.replace(/\D/g,''):''),transactionName:valueAfter(/^transaction\s+name\s*[:：]?\s*/i)};
 }
 // Read unfamiliar bank layouts without guessing the bank or approving a payment.
 export function photographedBankReference(raw){
@@ -342,10 +374,13 @@ function photographedBankTransfer(raw){
 export function receiptScanFields(text,dotGroups=[],providerHint=''){
  const bank=bankReceiptFields(text,providerHint);if(bank)return bank;
  const ordinary={...receiptFields(text),...receiptIdentity(text,dotGroups)},externalRef=photographedBankReference(text),external=photographedBankTransfer(text),details=gcashTransactionDetails(text);
- if(externalRef||external)return {...ordinary,...(external||{}),ref:externalRef,externalBank:true};
+ if(externalRef||external){
+  if(!details)return {...ordinary,...(external||{}),ref:externalRef||external?.ref||ordinary.ref,externalBank:true};
+  return {...ordinary,...(external||{}),ref:details.ref||externalRef||ordinary.ref,amount:details.amount||external?.amount||ordinary.amount,time:details.time||external?.time||ordinary.time,recipientName:details.recipientName||external?.recipientName||ordinary.recipientName,recipientNumber:details.recipientNumber||external?.recipientNumber||ordinary.recipientNumber,fromAccount:details.fromAccount,transactionDetails:true,direction:details.direction,externalBank:true};
+ }
  if(!details)return ordinary;
  const ref=details.ref&&ordinary.ref&&details.ref!==ordinary.ref?'':details.ref||ordinary.ref;
- return {...ordinary,ref,amount:details.direction==='outgoing'?'':details.amount||ordinary.amount,recipientName:'',recipientNumber:details.recipientNumber||ordinary.recipientNumber,transactionDetails:true,direction:details.direction};
+ return {...ordinary,ref,amount:details.direction==='outgoing'?'':details.amount||ordinary.amount,time:details.time||ordinary.time,recipientName:details.recipientName||ordinary.recipientName,recipientNumber:details.recipientNumber||ordinary.recipientNumber,transactionDetails:true,direction:details.direction};
 }
 
 export function mergeReceiptReadings(readings,fields){
@@ -823,7 +858,7 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
   const title=duplicate?'Already Claimed':claimed?'Claimed':saved?(result.verified_payment===true?'Verified received · unclaimed':'Unclaimed · payment not verified'):suspicious?'Suspicious receipt':'Claim in progress';
   const note=duplicate?'Do not release cash again.':claimed?(result.verified_payment===true?'The claim has been recorded against verified funds. This is not a payment authorization.':'Claim recorded manually. Receipt of funds has not been verified by the system.'):saved?(result.verified_payment===true?'Matches a previously verified incoming record.':'New or unclaimed reference. Funds have not been verified. Check the actual payment before releasing cash.'):suspicious?(result.reason||'The same reference has different saved details. Review the original receipt.'):'Another claim is being processed.';
   const presentation=claimPresentation(result);dialog.dataset.tone=presentation.tone;dialog.dataset.lane860=suspicious||duplicate?'hold':result.verified_payment===true?'verified':'pending';dialog.classList.add('j331-result');dialog.dataset.claimOutcome=duplicate?'duplicate':claimed?'claimed':suspicious?'review':saved?'unclaimed':'pending';if(duplicate||claimed)status('');
-  content.innerHTML='<div class="gc-outcome1023"><span class="gc-outcome-symbol1024" aria-hidden="true">'+uiIcon(presentation.icon)+'</span><div class="gc-outcome-copy1023"><h2 id="gcResultTitle" tabindex="-1">'+esc(title)+'</h2><p class="gc-popup-note">'+esc(note)+(result.visual_warning?' Similar image found under another reference. Compare actual payment before recording a claim.':'')+'</p></div><button class="gc-outcome-dismiss1024" type="button" id="gcPopupClose" aria-label="Close result">'+uiIcon('close')+'</button></div><div class="gc-popup-amount"><small>Receipt amount</small>'+peso(result.amount_cents??p.p_amount)+'</div><div class="gc-funds-proof1026" data-funds-verified="'+(result.verified_payment===true?'true':'false')+'">'+uiIcon(result.verified_payment===true?'checkCircle':'status')+'<span>'+(result.verified_payment===true?'Incoming funds verified':'Incoming funds not verified')+'</span></div><div class="j331-receipt-sheet"><div class="j331-sheet-handle" aria-hidden="true"></div><h3>Receipt details</h3><div class="gc-popup-breakdown gc-receipt-meta1027"><div class="j331-ref-row"><span class="gc-meta-icon1027">'+uiIcon('receipts')+'</span><div class="gc-meta-copy1027"><span>Reference number</span><b class="gc-popup-ref">'+esc(result.reference||p.p_ref)+'</b></div><button type="button" class="j331-copy-ref" id="gcCopyReference" aria-label="Copy reference number"><svg class="jhb-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg> Copy</button></div><div><span class="gc-meta-icon1027">'+uiIcon('transactions')+'</span><div class="gc-meta-copy1027"><span>Receipt date &amp; time</span><b>'+esc(receiptDate(result.receipt_at||p.p_time))+'</b></div></div></div>'+reviewMarkup+'<details class="j360-gc-extra"><summary>Transaction history</summary><div class="gc-popup-breakdown"><div><span>First saved</span><b>'+esc(receiptDate(result.first_scan_at))+'</b></div><div><span>Claimed</span><b>'+esc(result.archived?'Previously claimed · date unavailable':receiptDate(result.claim_at))+'</b></div></div></details><div id="gcPopupError" role="alert"></div><div class="gc-popup-actions">'+(saved&&guard.allowed?'<button type="button" class="btn gc-claim-button" id="gcMarkClaimed">'+(guard.verified?'Record claim':'Record manually verified claim')+'</button>':saved?'<p class="gc-popup-note">'+esc(guard.reason)+'</p>':'')+'<button type="button" class="btn outline" id="gcPopupDone">Done</button></div></div>';
+  content.innerHTML='<div class="gc-outcome1023" '+(presentation.tone==='red'?'style="background:#fce6e4!important;background-color:#fce6e4!important;color:#7b211d!important"':presentation.tone==='yellow'?'style="background:#fff1be!important;background-color:#fff1be!important;color:#614500!important"':presentation.tone==='green'?'style="background:#e4f4e9!important;background-color:#e4f4e9!important;color:#14532d!important"':'')+'><span class="gc-outcome-symbol1024" aria-hidden="true">'+uiIcon(presentation.icon)+'</span><div class="gc-outcome-copy1023"><h2 id="gcResultTitle" tabindex="-1" '+(presentation.tone==='red'?'style="color:#7b211d!important;-webkit-text-fill-color:#7b211d!important"':presentation.tone==='yellow'?'style="color:#614500!important;-webkit-text-fill-color:#614500!important"':presentation.tone==='green'?'style="color:#14532d!important;-webkit-text-fill-color:#14532d!important"':'')+'>'+esc(title)+'</h2><p class="gc-popup-note">'+esc(note)+(result.visual_warning?' Similar image found under another reference. Compare actual payment before recording a claim.':'')+'</p></div><button class="gc-outcome-dismiss1024" type="button" id="gcPopupClose" aria-label="Close result">'+uiIcon('close')+'</button></div><div class="gc-popup-amount"><small>Receipt amount</small>'+peso(result.amount_cents??p.p_amount)+'</div><div class="gc-funds-proof1026" data-funds-verified="'+(result.verified_payment===true?'true':'false')+'">'+uiIcon(result.verified_payment===true?'checkCircle':'status')+'<span>'+(result.verified_payment===true?'Incoming funds verified':'Incoming funds not verified')+'</span></div><div class="j331-receipt-sheet"><div class="j331-sheet-handle" aria-hidden="true"></div><h3>Receipt details</h3><div class="gc-popup-breakdown gc-receipt-meta1027"><div class="j331-ref-row"><span class="gc-meta-icon1027">'+uiIcon('receipts')+'</span><div class="gc-meta-copy1027"><span>Reference number</span><b class="gc-popup-ref">'+esc(result.reference||p.p_ref)+'</b></div><button type="button" class="j331-copy-ref" id="gcCopyReference" aria-label="Copy reference number"><svg class="jhb-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg> Copy</button></div><div><span class="gc-meta-icon1027">'+uiIcon('transactions')+'</span><div class="gc-meta-copy1027"><span>Receipt date &amp; time</span><b>'+esc(receiptDate(result.receipt_at||p.p_time))+'</b></div></div></div>'+reviewMarkup+'<details class="j360-gc-extra"><summary>Transaction history</summary><div class="gc-popup-breakdown"><div><span>First saved</span><b>'+esc(receiptDate(result.first_scan_at))+'</b></div><div><span>Claimed</span><b>'+esc(result.archived?'Previously claimed · date unavailable':receiptDate(result.claim_at))+'</b></div></div></details><div id="gcPopupError" role="alert"></div><div class="gc-popup-actions">'+(saved&&guard.allowed?'<button type="button" class="btn gc-claim-button" id="gcMarkClaimed">'+(guard.verified?'Record claim':'Record manually verified claim')+'</button>':saved?'<p class="gc-popup-note">'+esc(guard.reason)+'</p>':'')+'<button type="button" class="btn outline" id="gcPopupDone">Done</button></div></div>';
   const copy=get('gcCopyReference');copy.onclick=async()=>{try{await navigator.clipboard.writeText(String(result.reference||p.p_ref));copy.textContent='Copied'}catch{resultError('Copy unavailable. Select the reference number manually.')}};
   get('gcPopupClose').onclick=closeResult;get('gcPopupDone').onclick=()=>{closeResult();if(claimed||duplicate){verify.reset();terminal876('ready');receiptFingerprint={p_image_hash:'',p_image_signature:''};}};
   const mark=get('gcMarkClaimed');
@@ -839,13 +874,30 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
   get('gcResultTitle')?.focus({preventScroll:true});
  }
 
- let verifySequence=0,scanSequence=0,activeReader=null,lastFile=null,lastOriginal=null,receivingAccount=null,receiptFingerprint={p_image_hash:'',p_image_signature:''};
+ let verifySequence=0,scanSequence=0,activeReader=null,lastFile=null,lastOriginal=null,receivingAccount=null,receivingAccountReady=Promise.resolve(),receiptFingerprint={p_image_hash:'',p_image_signature:''};
  const verify=get('gcVerify');
+ function validateDestination(){
+  const field=verify?.elements?.recipientNumber;if(!field)return 'unknown';
+  const state=receivingComparison(field.value,receivingAccount?.receiving_number);
+  const wrapper=field.closest('.gc-field');
+  if(wrapper){
+   wrapper.dataset.destinationState=state;
+   let note=wrapper.querySelector('.gc-destination-status');
+   if(state==='mismatch'){
+    if(!note){note=document.createElement('small');note.className='gc-destination-status';note.setAttribute('role','alert');wrapper.append(note);}
+    note.textContent='Wrong destination number — does not match the registered receiving account.';
+   }else if(note)note.remove();
+  }
+  if(state==='mismatch')field.setAttribute('aria-invalid','true');
+  else if(field.dataset.ocrManual!=='1')field.removeAttribute('aria-invalid');
+  return state;
+ }
  const pending=document.createElement('section');pending.className='gc-local-drafts';pending.hidden=true;pending.innerHTML='<h3>Pending device drafts</h3><p class="muted">Only save on a trusted device. These are unverified receipt details, not received money. Recipient names, phone numbers and images are not stored.</p><div data-local-gcash-list aria-live="polite"></div>';verify.after(pending);
  const renderPending=async()=>{try{const drafts=(await listGCashDrafts(userId)).filter(r=>!r.test);if(!root.isConnected)return;pending.hidden=!drafts.length;const host=pending.querySelector('[data-local-gcash-list]');host.innerHTML=drafts.length?drafts.map(r=>'<div class="gc-row"><div><b>'+esc(r.ref)+'</b><small>'+esc(r.time||'No receipt time')+' · Pending verification'+'</small></div><strong>'+peso(r.amountCents)+'</strong><button type="button" class="btn outline small" data-resume-draft="'+esc(r.id)+'">Open</button><button type="button" class="btn outline small" data-remove-draft="'+esc(r.id)+'">Discard</button></div>').join(''):'<p class="muted">No unverified drafts saved.</p>';host.querySelectorAll('[data-resume-draft]').forEach(b=>b.onclick=()=>{const r=drafts.find(d=>d.id===b.dataset.resumeDraft);if(!r)return;terminal876('review');verify.reset();receiptFingerprint={p_image_hash:'',p_image_signature:''};for(const [key,value] of Object.entries({ref:r.ref,amount:(r.amountCents/100).toFixed(2),time:r.time,bank:r.bank}))verify.elements[key].value=value||'';get('gcReceiptDetails').open=Boolean(r.bank);status(offline?'Draft opened. No payment verified.':'Review the original receipt and reenter any recipient details before verification.');});host.querySelectorAll('[data-remove-draft]').forEach(b=>b.onclick=async()=>{if(!confirm('Discard this local draft? No payment or server record will be changed.'))return;await removeGCashDraft(userId,b.dataset.removeDraft);void renderPending()});}catch{status('Device storage unavailable. Keep the original receipt.')}};
  if(offline){terminal876('offline');verify.querySelector('button[type=submit]').textContent='Save unverified draft';get('gcReceivingAccount').textContent='Offline · Payment verification and claims unavailable';root.querySelector('[data-gc-tab="settings"]')?.setAttribute('hidden','');get('gcRefresh')?.setAttribute('disabled','');}
  void renderPending();
- verify.addEventListener('input',()=>{
+ verify.addEventListener('input',e=>{
+  if(e.target?.name==='recipientNumber')validateDestination();
   verifySequence++;terminal876('review');get('gcResult').replaceChildren();closeResult();
   if(activeReader){scanSequence++;activeReader.stop();activeReader=null;verify.querySelector('button[type=submit]').disabled=false;status('Review your entries before verification.')}
  });
@@ -870,8 +922,9 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
   }else get(button.dataset.pick).click();
  });
  // Recognize the blue GCash confirmation layout and ignore its footer and blank space.
- async function receiptCanvases(file){
-  const originalRaw=await receiptImage(file,{maxSide:3200,maxPixels:4800000}),bmp=originalRaw;
+ async function receiptCanvases(file,{mobile=false}={}){
+  const decodeBudget=mobile?{maxSide:1050,maxPixels:850000}:{maxSide:1400,maxPixels:1200000};
+  const originalRaw=await receiptImage(file,decodeBudget),bmp=originalRaw;
   const allocated=new Set();const w=bmp.width,h=bmp.height,probe=document.createElement('canvas');probe.width=60;probe.height=100;const pc=probe.getContext('2d',{willReadFrequently:true});pc.drawImage(bmp,0,0,60,100);const pixels=pc.getImageData(0,0,60,100).data;
   const bounds=gcashCardBounds(pixels,60,100);const layout=h>w*1.1&&Boolean(bounds);
   let photo=null;if(!layout){const p=document.createElement('canvas');p.width=120;p.height=200;const ctx=p.getContext('2d',{willReadFrequently:true});ctx.drawImage(bmp,0,0,120,200);photo=photographedReceiptBounds(ctx.getImageData(0,0,120,200).data,120,200)}
@@ -880,12 +933,12 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
   const fullFrame=receiptFrameBounds(frameCtx.getImageData(0,0,frameProbe.width,frameProbe.height).data,frameProbe.width,frameProbe.height);
   frameProbe.width=frameProbe.height=1;
   const cardCrop=fullFrame?cropReceiptCard(originalRaw,fullFrame):photo?cropReceiptCard(originalRaw,photo):null;
-  const prepared=prepareReceiptOCRCanvas(cardCrop||originalRaw,{crop:!cardCrop}),adjusted=prepared.canvas;
+  const prepared=prepareReceiptOCRCanvas(cardCrop||originalRaw,{crop:!cardCrop,maxSide:mobile?1350:1750,maxPixels:mobile?950000:1450000,minWidth:mobile?720:820}),adjusted=prepared.canvas;
   if(cardCrop)allocated.add(cardCrop);if(adjusted!==originalRaw)allocated.add(adjusted);
   const cropped=Boolean(cardCrop||prepared.cropped);
   const focusReference=(region,sharp=false)=>{
    const [l,t,r,b]=region,x=Math.floor(w*l),y=Math.floor(h*t),cw=Math.max(1,Math.ceil(w*r)-x),ch=Math.max(1,Math.ceil(h*b)-y);
-   const scale=Math.min(4,1800/cw,1000/ch),ww=Math.max(1,Math.round(cw*scale)),hh=Math.max(1,Math.round(ch*scale));
+   const scale=Math.min(mobile?1.35:2,(mobile?900:1300)/cw,(mobile?520:760)/ch),ww=Math.max(1,Math.round(cw*scale)),hh=Math.max(1,Math.round(ch*scale));
    const canvas=document.createElement('canvas');allocated.add(canvas);canvas.width=ww+24;canvas.height=hh+24;
    const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.imageSmoothingQuality='high';ctx.drawImage(bmp,x,y,cw,ch,12,12,ww,hh);
    const d=ctx.getImageData(12,12,ww,hh),hist=new Uint32Array(256),cutoff=sharp?.01:.02;
@@ -896,7 +949,7 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
   };
   const referenceRegions=referenceRecoveryRegions(photo,layout?bounds:null);
   const lazy=fn=>{let value;return ()=>value??(value=fn())};
-  const canvasFor=(region,boost=true)=>{const [l,t,r,b]=region,x=Math.floor(w*l),y=Math.floor(h*t),cw=Math.max(1,Math.ceil(w*r)-x),ch=Math.max(1,Math.ceil(h*b)-y);const scale=Math.min(2.5,(boost?2800:1000)/Math.max(cw,ch));const canvas=document.createElement('canvas');allocated.add(canvas);canvas.width=Math.max(1,Math.round(cw*scale));canvas.height=Math.max(1,Math.round(ch*scale));const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bmp,x,y,cw,ch,0,0,canvas.width,canvas.height);if(boost){const d=ctx.getImageData(0,0,canvas.width,canvas.height);for(let i=0;i<d.data.length;i+=4){const v=.299*d.data[i]+.587*d.data[i+1]+.114*d.data[i+2];const c=Math.max(0,Math.min(255,(v-128)*1.4+128));d.data[i]=d.data[i+1]=d.data[i+2]=c}ctx.putImageData(d,0,0)}return canvas};
+  const canvasFor=(region,boost=true)=>{const [l,t,r,b]=region,x=Math.floor(w*l),y=Math.floor(h*t),cw=Math.max(1,Math.ceil(w*r)-x),ch=Math.max(1,Math.ceil(h*b)-y);const scale=Math.min(mobile?1.2:1.6,(mobile?(boost?1050:720):(boost?1600:900))/Math.max(cw,ch));const canvas=document.createElement('canvas');allocated.add(canvas);canvas.width=Math.max(1,Math.round(cw*scale));canvas.height=Math.max(1,Math.round(ch*scale));const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bmp,x,y,cw,ch,0,0,canvas.width,canvas.height);if(boost){const d=ctx.getImageData(0,0,canvas.width,canvas.height);for(let i=0;i<d.data.length;i+=4){const v=.299*d.data[i]+.587*d.data[i+1]+.114*d.data[i+2];const c=Math.max(0,Math.min(255,(v-128)*1.4+128));d.data[i]=d.data[i+1]=d.data[i+2]=c}ctx.putImageData(d,0,0)}return canvas};
   try{
    if(!layout&&photo){
     const {left,right,top,bottom}=photo,H=bottom-top,W=right-left;
@@ -929,7 +982,7 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
   const seq=++editSequence;
   closeCropEditor?.();
   let source;
-  try{source=await receiptImage(file,{maxSide:3200,maxPixels:4800000});}catch{if(seq===editSequence&&root.isConnected)void scan(file,file);return;}
+  try{source=await receiptImage(file,{maxSide:1800,maxPixels:2200000});}catch{if(seq===editSequence&&root.isConnected)void scan(file,file);return;}
   if(seq!==editSequence||!root.isConnected){source.width=source.height=1;return;}
   const dialog=document.createElement('dialog');dialog.className='gc-manual-editor';
   dialog.setAttribute('aria-label','Adjust receipt');
@@ -970,6 +1023,7 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
   closeCropEditor=close;root.append(dialog);dialog.showModal();render();requestAnimationFrame(()=>{if(!closed)void autoCrop().catch(()=>{if(!closed){box=[0,0,1,1];render()}})});
  }
  async function scan(file,original=file){
+  await receivingAccountReady;
   terminal876('reading');activeReader?.stop();
   lastFile=file;lastOriginal=original;receiptFingerprint={p_image_hash:'',p_image_signature:''};
   get('gcRetry').hidden=true;
@@ -979,13 +1033,13 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
   for(const key of fields){verify.elements[key].value='';verify.elements[key].removeAttribute('data-ocr-filled');verify.elements[key].removeAttribute('data-ocr-manual');verify.elements[key].removeAttribute('aria-invalid')}
   verify.elements.time.required=true;
   get('gcResult').replaceChildren();closeResult();get('gcReceiptDetails').open=false;
-  const reader=boundedReceiptReader(receiptReader(),{maxPasses:7,timeoutMs:24000});activeReader=reader;submit.disabled=true;let images,originalChecked=false,scanComplete=false;const watch=new MutationObserver(()=>{if(!root.isConnected){reader.stop();watch.disconnect()}});watch.observe(document.body,{childList:true,subtree:true});
+  const mobileReceipt=matchMedia('(pointer: coarse)').matches||Number(navigator.deviceMemory||8)<=4;const reader=boundedReceiptReader(receiptReader(),{maxPasses:mobileReceipt?4:7,timeoutMs:mobileReceipt?18000:24000});activeReader=reader;submit.disabled=true;let images,originalChecked=false,scanComplete=false,partialReadings=[];const watch=new MutationObserver(()=>{if(!root.isConnected){reader.stop();watch.disconnect()}});watch.observe(document.body,{childList:true,subtree:true});
   try{
    status('Preparing receipt…');
-   images=await receiptCanvases(file);
+   checkReceiptSize(file);images=await receiptCanvases(file,{mobile:mobileReceipt});
    if(!current())return;
-   try{if(globalThis.crypto?.subtle&&original?.size<=24*1024*1024){const hash=await crypto.subtle.digest('SHA-256',await original.arrayBuffer());if(!current())return;const thumb=document.createElement('canvas');thumb.width=9;thumb.height=8;const ctx=thumb.getContext('2d',{willReadFrequently:true});let originalCanvas;try{originalCanvas=original===file?images.originalRaw:await receiptImage(original);ctx.drawImage(originalCanvas,0,0,9,8);}finally{if(originalCanvas&&originalCanvas!==images.originalRaw)originalCanvas.width=originalCanvas.height=1;}receiptFingerprint={p_image_hash:Array.from(new Uint8Array(hash),v=>v.toString(16).padStart(2,'0')).join(''),p_image_signature:receiptVisualSignature(ctx.getImageData(0,0,9,8).data)};thumb.width=thumb.height=1;}}catch{}
-   const readings=[],rawReadings=[];let prefixReview=false,ocrBlocks=[];
+   try{if(globalThis.crypto?.subtle&&images?.raw){const thumb=document.createElement('canvas');thumb.width=9;thumb.height=8;const ctx=thumb.getContext('2d',{willReadFrequently:true});ctx.drawImage(images.raw,0,0,9,8);const normalized=await new Promise(resolve=>images.raw.toBlob(resolve,'image/jpeg',0.82));if(normalized){const hash=await crypto.subtle.digest('SHA-256',await normalized.arrayBuffer());if(!current())return;receiptFingerprint={p_image_hash:Array.from(new Uint8Array(hash),v=>v.toString(16).padStart(2,'0')).join(''),p_image_signature:receiptVisualSignature(ctx.getImageData(0,0,9,8).data)};}thumb.width=thumb.height=1;}}catch{}
+   const readings=partialReadings,rawReadings=[];let prefixReview=false,ocrBlocks=[];
    const publish=()=>{if(!current())return;const merged=mergeReceiptReadings(readings,fields);applyReceiptSuggestions(verify,merged,fields,{final:true});const n=['ref','amount','time'].filter(k=>Boolean(merged[k])).length;verify.dataset.j360Reading='true';status('Reading receipt · '+n+'/3 fields');};
    const collect=async(image,mode,keys,layout=false)=>{
     const result=await reader.read(image,mode,{layout});const raw=typeof result==='string'?result:result.text;if(layout)ocrBlocks=result.blocks||[];rawReadings.push(raw);
@@ -1018,8 +1072,8 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
    if(!originalChecked&&images.adjusted!==images.raw&&reader.canRead())try{const full=await collect(images.raw,'11');originalChecked=original===file&&(!images.cropped||Boolean(full.ref&&full.amount&&full.time))}catch{}
    if(!current())return;
    initial=mergeReceiptReadings(readings,fields);
-   if((!initial.ref||!initial.amount||!initial.time)&&reader.remaining()>3500&&reader.passes()<6){const raw=await automaticReceiptOCR(file,{timeoutMs:Math.min(6500,Math.floor(reader.remaining()/2))});if(!current())return;if(raw){rawReadings.push(raw);readings.push(receiptScanFields(raw,images.dots||[],initial.bank));initial=mergeReceiptReadings(readings,fields)}}
-   if(original!==file&&reader.canRead()&&reader.remaining()>2500){let fullOriginal;try{fullOriginal=await receiptImage(original,{maxSide:2200,maxPixels:2800000});const full=await collect(fullOriginal,'6');originalChecked=Boolean(full.ref&&full.amount&&full.time);initial=mergeReceiptReadings(readings,fields);}catch{}finally{if(fullOriginal)fullOriginal.width=fullOriginal.height=1;}}
+   if((!initial.ref||!initial.amount||!initial.time)&&reader.remaining()>3500&&reader.passes()<6){const compact=await new Promise(resolve=>images.raw.toBlob(resolve,'image/jpeg',0.86));const raw=compact?await automaticReceiptOCR(compact,{timeoutMs:Math.min(6500,Math.floor(reader.remaining()/2))}):'';if(!current())return;if(raw){rawReadings.push(raw);readings.push(receiptScanFields(raw,images.dots||[],initial.bank));initial=mergeReceiptReadings(readings,fields)}}
+   if(original!==file&&reader.canRead()&&reader.remaining()>2500){let fullOriginal;try{fullOriginal=await receiptImage(original,{maxSide:1200,maxPixels:900000});const full=await collect(fullOriginal,'6');originalChecked=Boolean(full.ref&&full.amount&&full.time);initial=mergeReceiptReadings(readings,fields);}catch{}finally{if(fullOriginal)fullOriginal.width=fullOriginal.height=1;}}
    const detailLayout=rawReadings.some(t=>/\btransaction\s+details\b/i.test(t));
    // Recover the missing field first, rather than exhausting the budget on whole-image retries.
    for(const plan of prioritizeReceiptRecovery(initial,detailLayout,{ref:images.refStrip,time:images.timeStrip,main:images.first,broad:images.fallback})){
@@ -1131,6 +1185,8 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
     if(corrected!==f.recipientName)f.recipientName=corrected;
    }
    applyReceiptSuggestions(verify,f,fields,{final:true});
+   const destinationState=validateDestination();
+   if(destinationState==='mismatch')status('Destination number does not match the registered receiving account. Correct it before checking this receipt.');
    
    // Keep optional details compact after scanning; staff can expand whenever needed.
    get('gcReceiptDetails').open=Boolean(f.bank);
@@ -1139,7 +1195,7 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
    const unfamiliarBank=!f.bank&&(/^[A-Z]/i.test(f.ref||'')||rawReadings.some(t=>Boolean(photographedBankTransfer(t))));
    scanComplete=!missing.length&&!prefixReview&&!unfamiliarBank;terminal876('review');
    status(missing.length?'Check '+missing.join(', ')+'. Recognized details retained.':unfamiliarBank?'Bank transfer details read. Check the original reference and receiving-account history before verification.':prefixReview?'GoTyme reference suggested from repeated OCR. Compare the ITO prefix with the original before verification.':!verify.elements.time.value?'Reference and amount ready. Date/time unreadable or conflicting; check the receipt and enter it.':offline?'Reference, amount and date/time ready. Save an unverified draft.':'Receipt details ready. Checking duplicate claim…');
-  }catch(error){if(current()){terminal876('error');applyReceiptSuggestions(verify,{},fields,{final:true});status((error.message||'Unable to read image.')+' Retry or enter details.')}}
+  }catch(error){if(current()){terminal876('error');const partial=mergeReceiptReadings(partialReadings,fields);applyReceiptSuggestions(verify,partial,fields,{final:true});const retained=['ref','amount','time'].filter(k=>partial[k]).length;status((error.message||'Unable to read image.')+(retained?' · '+retained+'/3 recognized fields retained.':'')+' Retry or enter missing details.')}}
   finally{watch.disconnect();reader.stop();if(images){images.originalRaw.width=images.originalRaw.height=1;images.raw.width=images.raw.height=1;for(const canvas of images.allocated)canvas.width=canvas.height=1}if(current()){delete verify.dataset.j360Reading;activeReader=null;submit.disabled=Boolean(verify.dataset.busy);get('gcRetry').hidden=false;if(originalChecked&&scanComplete&&verify.checkValidity()&&verify.elements.ref.value&&verify.elements.amount.value&&verify.elements.time.value&&!fields.some(k=>verify.elements[k].dataset.ocrManual==='1')&&verify.elements.ref.dataset.ocrFilled==='1'&&!offline&&navigator.onLine)verify.requestSubmit();else{markRequiredFields(verify);if(!originalChecked&&verify.checkValidity())status('Confirm the details against the original before checking.');}}}
  }
 
@@ -1210,11 +1266,12 @@ export function mountGCash({db,isOwner,userId,workspace='admin',offline=false}){
   if(error){get('gcReceivingAccount').textContent='Receiving account unavailable';return;}
   
   receivingAccount=data||null;
+  validateDestination();
   const label=[...new Set([data?.recipient_label,data?.receiving_number].filter(Boolean))].join(' · ');
   get('gcReceivingAccount').textContent=label?'Receiving account: '+label:'Receiving account not configured';
 
  }
- if(!offline)loadReceivingAccount().catch(()=>{});
+ if(!offline)receivingAccountReady=loadReceivingAccount().catch(()=>{});
  function clearConnectionKey(){if(!isOwner)return;const k=get('gcConnectionKey'),g=get('gcGeneratedKey'),n=get('gcNewKey');if(k)k.value='';if(g)g.value='';if(n)n.hidden=true;}
  async function loadConnection(){
   const h=get('gcImportHealth');if(!h||!root.isConnected)return;

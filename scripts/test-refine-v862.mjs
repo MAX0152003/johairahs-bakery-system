@@ -3,11 +3,11 @@ const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8'),c=read('u
 const root={dataset:{},style:{}},meta={setAttribute(k,v){this[k]=v}},doc={documentElement:root,querySelector:()=>meta};
 Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem:()=>JSON.stringify('dark')}});
 globalThis.matchMedia=q=>({matches:q==='(prefers-color-scheme: dark)'});
-assert.equal(applyPremiumAppearance(doc),'light');
-assert.equal(root.dataset.j450Theme,'light');
-assert.equal(root.style.colorScheme,'light');
-assert.equal(meta.content,'#f5f4f1');
-assert.equal(themePreference('dark'),'light');
-assert.equal(resolvedTheme('system',true),'light');
+assert.equal(applyPremiumAppearance(doc),'dark');
+assert.equal(root.dataset.j450Theme,'dark');
+assert.equal(root.style.colorScheme,'dark');
+assert.equal(meta.content,'#171C19');
+assert.equal(themePreference('dark'),'dark');
+assert.equal(resolvedTheme('system',true),'dark');
 for(const t of ['.catalog-owner-group,.staff-category-group','contain-intrinsic-size:none!important','grid-template-rows:var(--shelf-height840)!important','min-height:0!important','[data-j450-theme=dark]','@media(min-width:850px)','[hidden]{display:none!important}'])assert.ok(c.includes(t),t);
-const build=Number(h.match(/name="app-build" content="(\d+)"/)?.[1]);assert.ok(build>=862);assert.ok(s.includes("APP_BUILD='"+build+"'"));for(const a of ['/ui-refine-v862.css?v=86200',h.match(/\/app\.js\?v=\d+/)?.[0],h.match(/\/retail-bundle-v410\.css\?v=\d+/)?.[0]]){assert.ok(a&&h.includes(a),a);assert.ok(s.includes(a),a)}assert.ok(b.includes('"ui-refine-v862.css"'));assert.ok(read('app.js').includes('premium-workspace-v450.mjs?v='+build+'00'));console.log('V913 light-only appearance, compact geometry and offline release wiring passed');
+const build=Number(h.match(/name="app-build" content="(\d+)"/)?.[1]);assert.ok(build>=862);assert.ok(s.includes("APP_BUILD='"+build+"'"));for(const a of ['/ui-refine-v862.css?v=86200',h.match(/\/app\.js\?v=\d+/)?.[0],h.match(/\/retail-bundle-v410\.css\?v=\d+/)?.[0]]){assert.ok(a&&h.includes(a),a);assert.ok(s.includes(a),a)}assert.ok(b.includes('"ui-refine-v862.css"'));assert.ok(read('app.js').includes('premium-workspace-v450.mjs?v='+build+'00'));console.log('V1055 dual-theme appearance, compact geometry and offline release wiring passed');

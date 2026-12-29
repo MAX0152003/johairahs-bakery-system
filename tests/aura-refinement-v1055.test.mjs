@@ -1,0 +1,20 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
+const css=read('aura-refinement-v1055.css'),html=read('index.html'),worker=read('sw.js'),build=read('scripts/build-public-v454.cjs');
+test('AURA V1055 is presentation-only and loaded by the production shell',()=>{
+ assert.match(css,/Presentation-only layer/);
+ assert.match(css,/@media\(max-width:820px\)/);
+ assert.match(css,/@media\(max-width:420px\)/);
+ assert.match(css,/@media\(prefers-reduced-motion:reduce\)/);
+ assert.match(css,/@media\(forced-colors:active\)/);
+ assert.match(css,/env\(safe-area-inset-bottom\)/);
+ assert.match(css,/object-fit:contain/);
+ assert.match(html,/app-build" content="1055"/);
+ assert.match(html,/aura-refinement-v1055\.css\?v=105500/);
+ assert.match(worker,/const APP_BUILD='1055'/);
+ assert.match(worker,/johairahs-shell-v1055-aura-refinement/);
+ assert.match(worker,/aura-refinement-v1055\.css\?v=105500/);
+ assert.match(build,/"aura-refinement-v1055\.css"/);
+});

@@ -56,3 +56,41 @@
 @media(max-width:720px){:root[data-j450-theme] #app .rack-world864 .shop-cards865{grid-template-columns:repeat(2,minmax(0,1fr))}:root[data-j450-theme] #app .rack-world864 .bundle-layout865{grid-template-columns:minmax(0,1fr)}:root[data-j450-theme] #app .rack-world864 .bundle-choices865{grid-template-columns:repeat(4,minmax(0,1fr))}:root[data-j450-theme] #app .rack-world864 .bundle-result865 .bundle-slots864{max-width:290px}}
 @media(prefers-reduced-motion:reduce){:root[data-j450-theme] #app .rack-world864 .spin-photo865 img{transition:none!important}}
 :root[data-j27-motion=off] #app .rack-world864 .spin-photo865 img{transition:none!important}
+
+/* V1051: remove the unwanted right-edge decorative/overlay layer from the mobile catalog. */
+:root[data-j450-theme] body #app .rack-world864,
+:root[data-j450-theme] body #app .rack-world864 .rack864,
+:root[data-j450-theme] body #app .rack-world864 .rack-main865,
+:root[data-j450-theme] body #app .rack-world864 .catalog-shelves866,
+:root[data-j450-theme] body #app .rack-world864 .category-shelf866{
+  min-width:0!important;
+  max-width:100%!important;
+  box-shadow:none!important;
+}
+:root[data-j450-theme] body #app .rack-world864 .rack864::before,
+:root[data-j450-theme] body #app .rack-world864 .rack864::after,
+:root[data-j450-theme] body #app .rack-world864 .rack-main865::before,
+:root[data-j450-theme] body #app .rack-world864 .rack-main865::after,
+:root[data-j450-theme] body #app .rack-world864 .catalog-shelves866::before,
+:root[data-j450-theme] body #app .rack-world864 .catalog-shelves866::after,
+:root[data-j450-theme] body #app .rack-world864 .shelves-title866::before,
+:root[data-j450-theme] body #app .rack-world864 .shelves-title866::after{
+  content:none!important;
+  display:none!important;
+  background:none!important;
+  box-shadow:none!important;
+}
+:root[data-j450-theme] body #app .rack-world864 .catalog-views865{
+  overflow:visible!important;
+  padding-right:0!important;
+  margin-right:0!important;
+}
+@media(max-width:720px){
+  :root[data-j450-theme] body #app .rack-world864 .rack864,
+  :root[data-j450-theme] body #app .rack-world864 .rack-main865,
+  :root[data-j450-theme] body #app .rack-world864 .catalog-shelves866{
+    width:100%!important;
+    overflow-x:clip!important;
+    border-radius:0!important;
+  }
+}

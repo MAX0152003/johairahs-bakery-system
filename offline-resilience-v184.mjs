@@ -8,7 +8,7 @@ export function offlineAccount(){try{const id=localStorage.getItem(accountKey);r
 export function rememberOfflinePage(id,page){if(validId(id))try{localStorage.setItem('jhb-offline-page-v184:'+id,page)}catch{}}
 export function offlinePage(id){try{return validId(id)?localStorage.getItem('jhb-offline-page-v184:'+id)||'lookup':'lookup'}catch{return 'lookup'}}
 const key=id=>'jhb-gcash-readonly-v184:'+id;
-const maxAge=5*86400000;
+const maxAge=4*86400000;
 const amount=v=>Number.isSafeInteger(Number(v))&&Number(v)>=0?Number(v):0;
 const date=v=>Number.isFinite(Date.parse(v))?new Date(v).toISOString():null;
 export function redactedReceiptSnapshot(log,now=Date.now()){
