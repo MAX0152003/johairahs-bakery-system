@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const css=read('aura-refinement-v1055.css'),html=read('index.html'),worker=read('sw.js'),build=read('scripts/build-public-v454.cjs');
-test('AURA V1057 is presentation-only and loaded by the production shell',()=>{
+test('AURA V1058 is presentation-only and loaded by the production shell',()=>{
  assert.match(css,/Presentation-only layer/);
  assert.match(css,/@media\(max-width:820px\)/);
  assert.match(css,/@media\(max-width:420px\)/);
@@ -15,12 +15,16 @@ test('AURA V1057 is presentation-only and loaded by the production shell',()=>{
  assert.match(css,/#gcResultDialog\.j331-result/);
  assert.match(css,/grid-template-columns:40px minmax\(0,1fr\)!important/);
  assert.match(css,/profile-main/);
+ assert.match(css,/staff-catalog-page/);
+ assert.match(css,/lookup-workspace/);
+ assert.match(css,/j331-receipt-sheet/);
+ assert.match(css,/scroll-padding-block:18px/);
  assert.match(css,/gc-outcome-dismiss1024/);
  assert.match(css,/width:44px!important/);
- assert.match(html,/app-build" content="1057"/);
- assert.match(html,/aura-refinement-v1055\.css\?v=105700/);
- assert.match(worker,/const APP_BUILD='1057'/);
- assert.match(worker,/johairahs-shell-v1057-borderless-gcash/);
- assert.match(worker,/aura-refinement-v1055\.css\?v=105700/);
+ assert.match(html,/app-build" content="1058"/);
+ assert.match(html,/aura-refinement-v1055\.css\?v=105800/);
+ assert.match(worker,/const APP_BUILD='1058'/);
+ assert.match(worker,/johairahs-shell-v1058-aura-system-polish/);
+ assert.match(worker,/aura-refinement-v1055\.css\?v=105800/);
  assert.match(build,/"aura-refinement-v1055\.css"/);
 });
