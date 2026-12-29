@@ -1,0 +1,134 @@
+/* AURA V1060 — system-wide color and visual language synchronization.
+   Tokens are shared across modules; status colors remain semantic and consistent. */
+:root[data-j450-theme]{
+  color-scheme:light;
+  --aura-forest:#315C49;
+  --aura-forest-deep:#234535;
+  --aura-forest-soft:#E5EEE7;
+  --aura-on-primary:#FFFFFF;
+  --aura-ink:#26312B;
+  --aura-muted:#707A72;
+  --aura-line:#E2E5DE;
+  --aura-surface:#FFFEFA;
+  --aura-surface-soft:#F1F2EC;
+  --aura-canvas:#F5F5EF;
+  --aura-shadow-raised:0 14px 38px rgba(31,48,37,.10);
+  --aura-accent:#B58A56;
+  --aura-accent-soft:#F2E9DC;
+  --aura-success:#397653;
+  --aura-success-soft:#E7F1E9;
+  --aura-warning:#A66A24;
+  --aura-warning-soft:#F7EEDD;
+  --aura-danger:#B64C48;
+  --aura-danger-soft:#F8E9E7;
+  --aura-info:#426D91;
+  --aura-info-soft:#E8EFF5;
+  --aura-focus:0 0 0 3px rgba(49,92,73,.20);
+}
+:root[data-j450-theme=dark]{
+  color-scheme:dark;
+  --aura-forest:#9ABBA4;
+  --aura-forest-deep:#C2D9C8;
+  --aura-forest-soft:#293B30;
+  --aura-on-primary:#17231B;
+  --aura-ink:#EDF1EA;
+  --aura-muted:#A5AEA5;
+  --aura-line:#39443C;
+  --aura-surface:#222A24;
+  --aura-surface-soft:#2B342D;
+  --aura-canvas:#171E19;
+  --aura-shadow-raised:0 16px 42px rgba(0,0,0,.28);
+  --aura-accent:#D1AC7D;
+  --aura-accent-soft:#403629;
+  --aura-success:#91C5A0;
+  --aura-success-soft:#263B2D;
+  --aura-warning:#E2B775;
+  --aura-warning-soft:#403522;
+  --aura-danger:#E59A94;
+  --aura-danger-soft:#432B2A;
+  --aura-info:#9BBEDB;
+  --aura-info-soft:#293947;
+  --aura-focus:0 0 0 3px rgba(154,187,164,.24);
+}
+:root[data-j450-theme] body,
+:root[data-j450-theme] #app,
+:root[data-j450-theme] .shell.store-world860{
+  background:var(--aura-canvas);
+  color:var(--aura-ink);
+}
+:root[data-j450-theme] body #app .shell.store-world860 #mainContent :is(
+  .panel,.workspace-card,.workspace-panel,.module-panel,.content-panel,.settings-panel,
+  .lookup-panel,.catalog-panel,.metric-card,.stat-card,.workflow-card,.inventory-card,
+  .supplier-card,.team-card,.profile-card,.receipt-card,.ops-kpi,.station-card870
+){
+  background:var(--aura-surface);
+  color:var(--aura-ink);
+  border-color:var(--aura-line);
+}
+:root[data-j450-theme] body #app .shell.store-world860 #mainContent :is(
+  .muted,.hint,.help-text,.field-hint,.subtle,.secondary-text
+){color:var(--aura-muted)}
+:root[data-j450-theme] body #app .shell.store-world860 #mainContent :is(
+  input,select,textarea,.form-control
+){
+  background:var(--aura-surface-soft);
+  color:var(--aura-ink);
+  border-color:var(--aura-line);
+}
+:root[data-j450-theme] body #app .shell.store-world860 #mainContent :is(
+  button,.btn,.primary-action,.button-primary
+){
+  border-radius:13px;
+}
+:root[data-j450-theme] body #app .shell.store-world860 #mainContent :is(
+  .btn-primary,.button-primary,.primary-action,[data-variant=primary]
+){
+  background:var(--aura-forest);
+  color:var(--aura-on-primary);
+  border-color:transparent;
+}
+:root[data-j450-theme] body #app .shell.store-world860 #mainContent :is(
+  .btn-secondary,.button-secondary,[data-variant=secondary]
+){
+  background:var(--aura-surface-soft);
+  color:var(--aura-ink);
+  border-color:var(--aura-line);
+}
+/* Semantic statuses: green = success, amber = attention, red = failure, blue = information. */
+:root[data-j450-theme] body #app .shell.store-world860 #mainContent :is(
+  .status-success,.badge-success,.text-success,.is-success
+){color:var(--aura-success)}
+:root[data-j450-theme] body #app .shell.store-world860 #mainContent :is(
+  .status-warning,.badge-warning,.text-warning,.is-warning
+){color:var(--aura-warning)}
+:root[data-j450-theme] body #app .shell.store-world860 #mainContent :is(
+  .status-danger,.badge-danger,.text-danger,.is-danger,.status-error
+){color:var(--aura-danger)}
+:root[data-j450-theme] body #app .shell.store-world860 #mainContent :is(
+  .status-info,.badge-info,.text-info,.is-info
+){color:var(--aura-info)}
+:root[data-j450-theme] body #app .shell.store-world860 #mainContent :is(
+  .badge-success,.status-success,.is-success
+){background-color:var(--aura-success-soft)}
+:root[data-j450-theme] body #app .shell.store-world860 #mainContent :is(
+  .badge-warning,.status-warning,.is-warning
+){background-color:var(--aura-warning-soft)}
+:root[data-j450-theme] body #app .shell.store-world860 #mainContent :is(
+  .badge-danger,.status-danger,.is-danger,.status-error
+){background-color:var(--aura-danger-soft)}
+:root[data-j450-theme] body #app .shell.store-world860 #mainContent :is(
+  .badge-info,.status-info,.is-info
+){background-color:var(--aura-info-soft)}
+:root[data-j450-theme] body #app .shell.store-world860 #mainContent :is(
+  .nav-link.active,.quick-nav-item.active,[aria-current=page]
+){
+  color:var(--aura-forest);
+}
+:root[data-j450-theme=dark] body #app .shell.store-world860 #mainContent :is(
+  .panel,.workspace-card,.workspace-panel,.module-panel,.content-panel,.settings-panel,
+  .lookup-panel,.catalog-panel,.metric-card,.stat-card,.workflow-card,.inventory-card,
+  .supplier-card,.team-card,.profile-card,.receipt-card,.ops-kpi,.station-card870
+){box-shadow:var(--aura-shadow-raised)}
+@media(prefers-reduced-motion:reduce){
+  :root[data-j450-theme] body #app .shell.store-world860 *{transition:none!important}
+}
