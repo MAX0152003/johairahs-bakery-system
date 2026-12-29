@@ -401,7 +401,7 @@ console.log('V1023 GCash synthetic duplicate, new and unclaimed states, date and
 // Auto processing enters the real GCash mount with a synthetic file and local OCR/RPC doubles.
 const receiptPage1024=await context.newPage();
 await receiptPage1024.setViewportSize({width:390,height:844});
-await receiptPage1024.route('**/receipt-media-v127.mjs?v=287',route=>route.fulfill({contentType:'text/javascript',body:`
+await receiptPage1024.route('**/receipt-media-v127.mjs?v=288',route=>route.fulfill({contentType:'text/javascript',body:`
  export {receiptImage,captureReceipt} from '/receipt-media-v127.mjs';
  export function receiptReader(){return {stop(){},async read(image,mode,opts){
   window.qaReads1024.push({width:image.width,height:image.height});
