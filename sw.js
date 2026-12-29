@@ -1,8 +1,8 @@
 const lockedPhotoAssets=["/catalog-locked-photo-v1007-a527f2fb-7518-4a91-b3ca-2fdf1120c134.svg", "/catalog-locked-photo-v1007-a6bcf91a-8980-4ef4-b3a1-02cd5d019dac.svg", "/catalog-locked-photo-v1014-b5376cc1-4d9a-4f0f-9eea-f85a831dd7bd.svg", "/catalog-locked-photo-v1014-d229bdc8-cb61-43c9-8827-f297c5b2ac96.svg"];
 const royalPreviewAsset='/catalog-repaired-assets/f013c794-6d4a-4f7e-bd59-7ab4ec16a7a1-fda4e09bc46f.webp';
-const APP_BUILD='1058';
-const AURA_ASSETS=['/premium-workspace-v450.mjs?v=105800','/ui-motion-v310.mjs?v=105300','/gcash-v103.js?v=105400','/receipt-media-v127.mjs?v=288','/receipt-fast-v282.mjs?v=288','/ui-showroom-v911.css?v=105600','/ui-rebirth-v950.css?v=105600','/ui-aura-v988.css?v=105600','/aura-unified-v1053.css?v=105300','/aura-refinement-v1055.css?v=105800','/app.js?v=105800','/retail-bundle-v410.css?v=105800','/workflow-ui-v27.js?v=105300','/automatic-search-quality.js?v=105300','/automatic-public-images.js?v=105300','/staff-estimate-approval.js?v=105300','/product-image-ai-v37.js?v=105300','/living-terminal-v876.mjs?v=105300','/receipt-crop-v285.mjs?v=105300'];
-const CACHE='johairahs-shell-v1058-aura-system-polish';
+const APP_BUILD='1059';
+const AURA_ASSETS=['/premium-workspace-v450.mjs?v=105800','/ui-motion-v310.mjs?v=105300','/gcash-v103.js?v=105400','/receipt-media-v127.mjs?v=288','/receipt-fast-v282.mjs?v=288','/ui-showroom-v911.css?v=105600','/ui-rebirth-v950.css?v=105600','/ui-aura-v988.css?v=105600','/aura-unified-v1053.css?v=105300','/aura-refinement-v1055.css?v=105900','/app.js?v=105800','/retail-bundle-v410.css?v=105800','/workflow-ui-v27.js?v=105300','/automatic-search-quality.js?v=105300','/automatic-public-images.js?v=105300','/staff-estimate-approval.js?v=105300','/product-image-ai-v37.js?v=105300','/living-terminal-v876.mjs?v=105300','/receipt-crop-v285.mjs?v=105300'];
+const CACHE='johairahs-shell-v1059-aura-system-polish';
 const PRODUCT_CUTOUTS='johairahs-verified-product-cutouts-v575';
 const SCRIPTS='johairahs-scripts-v81';
 const PRODUCT_PHOTOS='johairahs-product-images-v81';
