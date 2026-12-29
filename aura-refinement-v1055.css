@@ -125,3 +125,94 @@
   width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
   flex:0 0 44px!important;border-radius:12px!important;
 }
+
+
+/* AURA V1056 — borderless surfaces and corrected mobile profile / GCash hierarchy.
+   Separation comes from tonal layering, spacing and restrained elevation, not outlines. */
+:root[data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988.interiors1014
+:is(.panel,.workspace-card,.metric-card,.stat-card,.workflow-card,.inventory-card,.supplier-card,.team-card,.profile-card,.receipt-card,.ops-kpi,.j311-command,.j311-management){
+  border:0!important;
+  outline:0!important;
+  box-shadow:0 8px 26px rgba(28,38,30,.045)!important;
+}
+:root[data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988.interiors1014
+:is(.profile-card,.signature-settings951,.signature-profile951,.profile-workspace951){
+  border-inline:0!important;
+}
+:root[data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988.interiors1014
+:is(.profile-card,.signature-settings951) :is(.profile-section,.settings-section,.profile-row){
+  border-inline:0!important;
+}
+:root[data-j450-theme] body #app dialog.gc-result-dialog.j331-result{
+  border:0!important;outline:0!important;
+  box-shadow:0 30px 90px rgba(10,18,13,.24)!important;
+}
+:root[data-j450-theme] body #app .gc-result-dialog .gc-outcome1023{
+  border:0!important;outline:0!important;box-shadow:none!important;
+  border-radius:20px!important;padding:20px 58px 20px 18px!important;
+  grid-template-columns:42px minmax(0,1fr)!important;
+  position:relative!important;
+}
+:root[data-j450-theme] body #app .gc-result-dialog .gc-outcome-copy1023{min-width:0!important;text-align:left!important}
+:root[data-j450-theme] body #app .gc-result-dialog #gcResultTitle{
+  max-width:100%!important;overflow-wrap:anywhere!important;
+  font-size:clamp(18px,4.6vw,23px)!important;line-height:1.2!important;
+}
+:root[data-j450-theme] body #app .gc-result-dialog .gc-outcome-dismiss1024{
+  position:absolute!important;right:12px!important;top:12px!important;
+  width:40px!important;height:40px!important;min-width:40px!important;
+}
+:root[data-j450-theme] body #app .gc-result-dialog .gc-funds-proof1026{
+  align-self:center!important;width:max-content!important;max-width:100%!important;
+  border:0!important;border-radius:999px!important;
+  background:var(--aura-surface-soft)!important;
+}
+:root[data-j450-theme] body #app .gc-result-dialog .j331-receipt-sheet{
+  border:0!important;outline:0!important;box-shadow:none!important;
+  background:var(--aura-surface-soft)!important;border-radius:20px!important;
+  padding:18px!important;
+}
+:root[data-j450-theme] body #app .gc-result-dialog .gc-receipt-meta1027>div,
+:root[data-j450-theme] body #app .gc-result-dialog .j331-ref-row{
+  border-bottom:1px solid color-mix(in srgb,var(--aura-ink) 10%,transparent)!important;
+}
+:root[data-j450-theme] body #app .gc-result-dialog .gc-meta-copy1027>span{color:var(--aura-muted)!important}
+:root[data-j450-theme] body #app .gc-result-dialog .gc-meta-copy1027>b{color:var(--aura-ink)!important}
+:root[data-j450-theme] body #app .gc-result-dialog .gc-meta-icon1027{
+  color:var(--aura-forest)!important;background:var(--aura-surface)!important;
+}
+:root[data-j450-theme] body #app .gc-result-dialog .j331-copy-ref{
+  border:0!important;background:var(--aura-surface)!important;
+  box-shadow:0 2px 8px rgba(25,32,26,.06)!important;
+}
+:root[data-j450-theme] body #app .gc-result-dialog .aura-payment-evidence,
+:root[data-j450-theme] body #app .gc-result-dialog .j360-gc-extra{
+  border:0!important;outline:0!important;box-shadow:none!important;
+  background:var(--aura-surface)!important;border-radius:14px!important;
+}
+:root[data-j450-theme] body #app .gc-result-dialog :is(.aura-payment-evidence,j360-gc-extra)>summary{
+  min-height:44px!important;display:flex!important;align-items:center!important;
+  color:var(--aura-ink)!important;
+}
+:root[data-j450-theme] body #app .gc-result-dialog .aura-evidence-row{
+  border-top:1px solid color-mix(in srgb,var(--aura-ink) 9%,transparent)!important;
+}
+:root[data-j450-theme] body #app .gc-result-dialog .aura-evidence-row strong{color:var(--aura-ink)!important}
+:root[data-j450-theme] body #app .gc-result-dialog .aura-evidence-row small{color:var(--aura-muted)!important}
+:root[data-j450-theme] body #app .gc-result-dialog .j360-gc-extra>summary{
+  background:var(--aura-forest)!important;color:var(--aura-on-primary)!important;
+  border:0!important;border-radius:12px!important;padding:13px 14px!important;
+}
+:root[data-j450-theme] body #app .gc-result-dialog .gc-popup-actions{gap:10px!important}
+@media(max-width:520px){
+  :root[data-j450-theme] body #app .gc-result-dialog .gc-outcome1023{
+    grid-template-columns:34px minmax(0,1fr)!important;padding:15px 52px 15px 13px!important;gap:9px!important;
+  }
+  :root[data-j450-theme] body #app .gc-result-dialog .gc-outcome-symbol1024{
+    width:34px!important;height:34px!important;
+  }
+  :root[data-j450-theme] body #app .gc-result-dialog .j331-receipt-sheet{padding:14px!important}
+  :root[data-j450-theme] body #app .gc-result-dialog .gc-popup-amount{
+    align-items:flex-start!important;flex-direction:column!important;gap:3px!important;
+  }
+}
