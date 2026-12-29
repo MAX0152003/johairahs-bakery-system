@@ -221,3 +221,211 @@
 :root[data-j450-theme] body #app .gc-result-dialog .gc-outcome-dismiss1024{
   width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
 }
+
+
+/* AURA V1057 — real borderless pass.
+   Earlier V1056 rules were scoped to the showroom wrapper, while the
+   profile/workspace and native dialog are rendered outside that scope. */
+:root[data-j450-theme] #app .shell.store-world860 #mainContent :is(
+  .j361-workspace,.profile-main,.profile-form,.j331-settings,.flow-profile700,
+  .catalog-owner-page,.rack-stable984,.flow-lookup700,.lookup-controls,
+  .j311-gc-workspace,.j311-gc-capture,.j311-gc-form,.gcash-panel,
+  .gc-owner,.gc-receipt-extra,.j458-overview,.j458-actions,.j458-worklist,
+  .j458-manage,.op382-revenue,.op382-sales-ledger,.op382-stock-ledger,
+  .op382-team-roster,.j330-review-workspace,.scanner-station860,
+  .cashier-floor860,.cart-panel860,.receiving-desk860,.tag-desk860,
+  .register-desk860,.company-front860,.person-station860,.package-review860,
+  .profile-hero,.profile-card,.workspace-card,.workspace-panel,.module-panel,
+  .content-panel,.settings-panel,.lookup-panel,.catalog-panel
+){
+  border:0!important;outline:0!important;box-shadow:none!important;
+}
+:root[data-j450-theme] #app .shell.store-world860 #mainContent :is(
+  .j361-workspace,.profile-main,.profile-form,.j331-settings,.flow-profile700,
+  .catalog-owner-page,.flow-lookup700,.j311-gc-workspace,.gcash-panel
+)::before,
+:root[data-j450-theme] #app .shell.store-world860 #mainContent :is(
+  .j361-workspace,.profile-main,.profile-form,.j331-settings,.flow-profile700,
+  .catalog-owner-page,.flow-lookup700,.j311-gc-workspace,.gcash-panel
+)::after{border:0!important;box-shadow:none!important}
+:root[data-j450-theme] #app .shell.store-world860 #mainContent :is(
+  .profile-main,.profile-form,.j331-settings,.flow-profile700
+) :is(.profile-security,.profile-row,.settings-row,.profile-section,.settings-section){
+  border-inline:0!important;
+}
+:root[data-j450-theme] #app .shell.store-world860 #mainContent :is(
+  .profile-security,.profile-row,.settings-row,.profile-section,.settings-section
+)::before{border:0!important}
+:root[data-j450-theme] #gcResultDialog.j331-result{
+  width:min(560px,calc(100vw - 24px))!important;
+  max-width:calc(100vw - 24px)!important;
+  max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 24px)!important;
+  padding:14px!important;margin:auto!important;
+  border:0!important;outline:0!important;border-radius:24px!important;
+  background:var(--aura-surface,#fffefa)!important;color:var(--aura-ink,#242b26)!important;
+  box-shadow:0 24px 80px rgba(20,28,22,.22)!important;
+  text-align:left!important;overscroll-behavior:contain!important;
+}
+:root[data-j450-theme] #gcResultDialog.j331-result #gcDialogContent{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+  gap:12px!important;min-width:0!important;
+}
+:root[data-j450-theme] #gcResultDialog.j331-result #gcDialogContent .gc-outcome1023{
+  display:grid!important;grid-template-columns:40px minmax(0,1fr)!important;
+  align-items:start!important;gap:11px!important;
+  min-width:0!important;margin:0!important;padding:17px 54px 17px 15px!important;
+  border:0!important;border-inline-start:4px solid var(--gc-outcome-edge1023,#9a9b78)!important;
+  border-radius:18px!important;box-shadow:none!important;
+  position:relative!important;
+}
+:root[data-j450-theme] #gcResultDialog.j331-result .gc-outcome-symbol1024{
+  width:40px!important;height:40px!important;min-width:40px!important;
+  border:0!important;border-radius:13px!important;
+}
+:root[data-j450-theme] #gcResultDialog.j331-result .gc-outcome-copy1023{
+  min-width:0!important;text-align:left!important;
+}
+:root[data-j450-theme] #gcResultDialog.j331-result #gcResultTitle{
+  margin:0 0 6px!important;padding:0!important;border:0!important;
+  font-size:clamp(19px,5vw,25px)!important;line-height:1.16!important;
+  letter-spacing:-.025em!important;overflow-wrap:anywhere!important;
+}
+:root[data-j450-theme] #gcResultDialog.j331-result .gc-popup-note{
+  margin:0!important;font-size:14px!important;line-height:1.45!important;
+  color:color-mix(in srgb,currentColor 76%,transparent)!important;
+}
+:root[data-j450-theme] #gcResultDialog.j331-result .gc-outcome-dismiss1024{
+  position:absolute!important;right:9px!important;top:9px!important;
+  display:grid!important;place-items:center!important;
+  width:44px!important;height:44px!important;min-width:44px!important;
+  border:0!important;border-radius:50%!important;
+  background:rgba(255,255,255,.48)!important;color:inherit!important;
+}
+:root[data-j450-theme] #gcResultDialog.j331-result #gcDialogContent>.gc-popup-amount{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  flex-wrap:wrap!important;gap:6px 16px!important;
+  margin:0!important;padding:15px 17px!important;
+  border:0!important;border-radius:17px!important;
+  background:var(--aura-surface-soft,#eae8e0)!important;
+  color:var(--aura-ink,#242b26)!important;
+  font-size:clamp(27px,7vw,38px)!important;line-height:1.08!important;
+  font-weight:780!important;letter-spacing:-.035em!important;
+}
+:root[data-j450-theme] #gcResultDialog.j331-result .gc-popup-amount small{
+  display:block!important;font-size:13px!important;line-height:1.3!important;
+  font-weight:650!important;letter-spacing:0!important;
+  color:var(--aura-muted,#5d665f)!important;
+}
+:root[data-j450-theme] #gcResultDialog.j331-result .gc-funds-proof1026{
+  justify-self:center!important;display:flex!important;align-items:center!important;
+  justify-content:center!important;gap:9px!important;
+  width:max-content!important;max-width:100%!important;
+  min-height:42px!important;padding:9px 15px!important;margin:0!important;
+  border:0!important;border-radius:999px!important;
+  background:var(--aura-forest-soft,#e3ece5)!important;
+  color:var(--aura-forest-deep,#254838)!important;
+  font-size:14px!important;font-weight:700!important;text-align:center!important;
+}
+:root[data-j450-theme] #gcResultDialog.j331-result .j331-receipt-sheet{
+  display:grid!important;gap:12px!important;
+  margin:0!important;padding:16px!important;
+  border:0!important;outline:0!important;border-radius:18px!important;
+  background:var(--aura-surface-soft,#eae8e0)!important;
+  box-shadow:none!important;
+}
+:root[data-j450-theme] #gcResultDialog.j331-result .j331-receipt-sheet h3{
+  margin:0!important;padding:0!important;border:0!important;
+  color:var(--aura-ink,#242b26)!important;font-size:18px!important;
+}
+:root[data-j450-theme] #gcResultDialog.j331-result .gc-receipt-meta1027{
+  display:grid!important;gap:0!important;margin:0!important;padding:0!important;
+  border:0!important;
+}
+:root[data-j450-theme] #gcResultDialog.j331-result .gc-receipt-meta1027>div{
+  display:grid!important;grid-template-columns:38px minmax(0,1fr) auto!important;
+  align-items:center!important;gap:10px!important;
+  min-width:0!important;padding:12px 0!important;
+  border:0!important;border-bottom:1px solid color-mix(in srgb,var(--aura-ink,#242b26) 12%,transparent)!important;
+}
+:root[data-j450-theme] #gcResultDialog.j331-result .gc-receipt-meta1027>div:not(.j331-ref-row){
+  grid-template-columns:38px minmax(0,1fr)!important;
+}
+:root[data-j450-theme] #gcResultDialog.j331-result .gc-meta-icon1027{
+  display:grid!important;place-items:center!important;
+  width:38px!important;height:38px!important;border:0!important;border-radius:12px!important;
+  background:var(--aura-surface,#fffefa)!important;color:var(--aura-forest,#315b49)!important;
+}
+:root[data-j450-theme] #gcResultDialog.j331-result .gc-meta-copy1027{
+  display:grid!important;gap:4px!important;min-width:0!important;
+}
+:root[data-j450-theme] #gcResultDialog.j331-result .gc-meta-copy1027>span{
+  color:var(--aura-muted,#5d665f)!important;font-size:12px!important;font-weight:650!important;
+}
+:root[data-j450-theme] #gcResultDialog.j331-result .gc-meta-copy1027>b{
+  color:var(--aura-ink,#242b26)!important;-webkit-text-fill-color:currentColor!important;
+  font-size:15px!important;line-height:1.35!important;overflow-wrap:anywhere!important;
+}
+:root[data-j450-theme] #gcResultDialog.j331-result .j331-copy-ref{
+  border:0!important;border-radius:12px!important;
+  background:var(--aura-surface,#fffefa)!important;color:var(--aura-ink,#242b26)!important;
+  box-shadow:none!important;min-height:42px!important;
+}
+:root[data-j450-theme] #gcResultDialog.j331-result .aura-payment-evidence{
+  border:0!important;border-radius:15px!important;background:var(--aura-surface,#fffefa)!important;
+}
+:root[data-j450-theme] #gcResultDialog.j331-result .aura-payment-evidence summary{
+  min-height:44px!important;color:var(--aura-ink,#242b26)!important;
+}
+:root[data-j450-theme] #gcResultDialog.j331-result .aura-evidence-row{
+  border:0!important;border-top:1px solid color-mix(in srgb,var(--aura-ink,#242b26) 10%,transparent)!important;
+}
+:root[data-j450-theme] #gcResultDialog.j331-result .aura-evidence-row strong{color:var(--aura-ink,#242b26)!important}
+:root[data-j450-theme] #gcResultDialog.j331-result .aura-evidence-row small{color:var(--aura-muted,#5d665f)!important}
+:root[data-j450-theme] #gcResultDialog.j331-result .j360-gc-extra{
+  margin:0!important;border:0!important;border-radius:14px!important;
+  background:var(--aura-surface,#fffefa)!important;overflow:hidden!important;
+}
+:root[data-j450-theme] #gcResultDialog.j331-result .j360-gc-extra>summary{
+  min-height:46px!important;padding:12px 14px!important;
+  border:0!important;border-radius:12px!important;
+  background:var(--aura-forest,#315b49)!important;color:#fff!important;
+  font-weight:700!important;
+}
+:root[data-j450-theme] #gcResultDialog.j331-result .gc-popup-actions{
+  display:grid!important;gap:9px!important;margin:0!important;
+}
+:root[data-j450-theme] #gcResultDialog.j331-result .gc-popup-actions .btn{
+  min-height:48px!important;border:0!important;border-radius:14px!important;
+  box-shadow:none!important;font-weight:700!important;
+}
+:root[data-j450-theme] #gcResultDialog.j331-result .gc-popup-actions #gcPopupDone{
+  background:#e8bd88!important;color:#352619!important;
+}
+:root[data-j450-theme=dark] #gcResultDialog.j331-result{
+  background:var(--aura-surface,#202722)!important;color:var(--aura-ink,#f2f2ea)!important;
+}
+:root[data-j450-theme=dark] #gcResultDialog.j331-result .gc-popup-amount{
+  background:var(--aura-surface-soft,#29332c)!important;color:var(--aura-ink,#f2f2ea)!important;
+}
+:root[data-j450-theme=dark] #gcResultDialog.j331-result .gc-meta-copy1027>b{color:var(--aura-ink,#f2f2ea)!important}
+:root[data-j450-theme=dark] #gcResultDialog.j331-result .j331-receipt-sheet{background:var(--aura-surface-soft,#29332c)!important}
+:root[data-j450-theme=dark] #gcResultDialog.j331-result .j331-copy-ref{background:var(--aura-surface,#202722)!important;color:var(--aura-ink,#f2f2ea)!important}
+@media(max-width:520px){
+  :root[data-j450-theme] #gcResultDialog.j331-result{padding:12px!important;border-radius:22px!important}
+  :root[data-j450-theme] #gcResultDialog.j331-result #gcDialogContent{gap:10px!important}
+  :root[data-j450-theme] #gcResultDialog.j331-result .gc-outcome1023{
+    grid-template-columns:34px minmax(0,1fr)!important;gap:9px!important;
+    padding:14px 48px 14px 12px!important;border-radius:16px!important;
+  }
+  :root[data-j450-theme] #gcResultDialog.j331-result .gc-outcome-symbol1024{width:34px!important;height:34px!important;min-width:34px!important}
+  :root[data-j450-theme] #gcResultDialog.j331-result #gcResultTitle{font-size:20px!important}
+  :root[data-j450-theme] #gcResultDialog.j331-result .gc-popup-amount{
+    align-items:flex-start!important;flex-direction:column!important;
+    gap:5px!important;font-size:31px!important;padding:13px 15px!important;
+  }
+  :root[data-j450-theme] #gcResultDialog.j331-result .gc-receipt-meta1027>div{grid-template-columns:34px minmax(0,1fr) auto!important;gap:8px!important}
+  :root[data-j450-theme] #gcResultDialog.j331-result .gc-meta-icon1027{width:34px!important;height:34px!important}
+}
+@media(forced-colors:active){
+  :root[data-j450-theme] #app :is(button,input,select,textarea):focus-visible{outline:2px solid Highlight!important}
+}
