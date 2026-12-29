@@ -12,8 +12,8 @@ test('AURA V1057 is presentation-only and loaded by the production shell',()=>{
  assert.match(css,/env\(safe-area-inset-bottom\)/);
  assert.match(css,/object-fit:contain/);
  assert.match(css,/border:0!important/);
- assert.match(css,/#gcResultDialog\\.j331-result/);
- assert.match(css,/grid-template-columns:40px minmax\\(0,1fr\\)!important/);
+ assert.match(css,/#gcResultDialog\.j331-result/);
+ assert.match(css,/grid-template-columns:40px minmax\(0,1fr\)!important/);
  assert.match(css,/profile-main/);
  assert.match(css,/gc-outcome-dismiss1024/);
  assert.match(css,/width:44px!important/);
