@@ -17,7 +17,7 @@ test('transparent stage is bundled and release cache identity is synchronized',a
  const [sources,index,worker,app]=await Promise.all(['retail-style-sources-v410.json','index.html','sw.js','app.js'].map(read));
  assert.ok(JSON.parse(sources).includes('/product-stage-v1048.css?v=1048'));
  assert.match(index,/name="app-build" content="1057"/);
- assert.match(index,/retail-bundle-v410\.css\?v=105600/);
+ assert.match(index,/retail-bundle-v410\.css\?v=105700/);
  assert.match(worker,/APP_BUILD='1057'/);
  assert.match(worker,/johairahs-shell-v1057-borderless-gcash/);
  assert.match(app,/function isBundleCatalogProduct\(p\)/);
