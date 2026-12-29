@@ -118,3 +118,10 @@
     border:1px solid ButtonText!important;
   }
 }
+
+/* Verification sheets keep the close affordance comfortably tappable on phones. */
+:root[data-j450-theme] body :is(#gcPopupClose,.gc-result-dialog .gc-popup-close){
+  display:grid!important;place-items:center!important;
+  width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
+  flex:0 0 44px!important;border-radius:12px!important;
+}
