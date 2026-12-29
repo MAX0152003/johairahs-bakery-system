@@ -402,7 +402,7 @@ console.log('V1023 GCash synthetic duplicate, new and unclaimed states, date and
 const receiptPage1024=await context.newPage();
 await receiptPage1024.setViewportSize({width:390,height:844});
 await receiptPage1024.route('**/receipt-media-v127.mjs?v=288',route=>route.fulfill({contentType:'text/javascript',body:`
- export {receiptImage,captureReceipt} from '/receipt-media-v127.mjs';
+ export {receiptImage,captureReceipt,checkReceiptSize} from '/receipt-media-v127.mjs';
  export function receiptReader(){return {stop(){},async read(image,mode,opts){
   window.qaReads1024.push({width:image.width,height:image.height});
   const text='GCash\\nJO•••H M.\\n09171234567\\nSent via GCash\\nTotal Amount Sent ₱12.50\\nRef No. 1234567890123\\nDec 10, 2026 8:30 AM';
