@@ -737,3 +737,68 @@
   :root[data-j450-theme] body #gcResultDialog .j331-receipt-sheet{padding:8px 1px 1px!important}
   :root[data-j450-theme] body #gcResultDialog .gc-popup-actions{gap:8px!important}
 }
+
+
+/* V1059 — Project AURA: unified interaction and responsive refinement.
+   UI-only layer. No workflow, storage, catalog data or image assets are modified. */
+:root[data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988.interiors1014{
+  --aura-control-radius:13px;
+  --aura-card-radius:20px;
+  --aura-control-height:44px;
+  --aura-motion:cubic-bezier(.2,.72,.24,1);
+}
+:root[data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988.interiors1014 :is(button,.btn,[role=button],input,select,textarea){
+  font:inherit;
+}
+:root[data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988.interiors1014 :is(button,.btn,[role=button]){
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+  transition:background-color 160ms var(--aura-motion),color 160ms var(--aura-motion),border-color 160ms var(--aura-motion),box-shadow 160ms var(--aura-motion),transform 160ms var(--aura-motion);
+}
+:root[data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988.interiors1014 :is(button,.btn,[role=button]):focus-visible,
+:root[data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988.interiors1014 :is(input,select,textarea):focus-visible{
+  outline:0!important;box-shadow:var(--aura-focus)!important;
+}
+:root[data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988.interiors1014 :is(input,select,textarea){
+  min-height:var(--aura-control-height);
+  min-width:0;
+  border-radius:var(--aura-control-radius);
+  color:var(--aura-ink);
+  background:var(--aura-surface);
+}
+:root[data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988.interiors1014 :is(.panel,.lookup-workspace,.lookup-side,.price-panel,.cashier-floor860,.cart-panel860,.station-card870,.workspace-card){
+  min-width:0;
+  border-radius:var(--aura-card-radius);
+}
+:root[data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988.interiors1014 :is(.panel,.lookup-workspace,.lookup-side,.price-panel,.cashier-floor860,.cart-panel860,.station-card870,.workspace-card){
+  box-shadow:0 10px 30px -25px rgba(20,30,23,.34);
+}
+:root[data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988.interiors1014 :is(.sectiontop,.j458-section-heading){
+  gap:10px 16px;
+}
+:root[data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988.interiors1014 :is(.sectiontop h1,.sectiontop h2,.j458-section-heading h1,.j458-section-heading h2){
+  min-width:0;letter-spacing:-.035em;text-wrap:balance;
+}
+:root[data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988.interiors1014 :is(.muted,.hint,.help-text,.field-hint){
+  color:var(--aura-muted);
+}
+:root[data-j450-theme=dark] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988.interiors1014 :is(input,select,textarea){
+  color:var(--aura-ink);background:var(--aura-surface-soft);border-color:var(--aura-line);
+}
+:root[data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988.interiors1014 :is(.btn,.button-primary,.primary-action){
+  min-height:var(--aura-control-height);border-radius:var(--aura-control-radius);
+}
+@media(hover:hover) and (pointer:fine){
+ :root[data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988.interiors1014 :is(button,.btn,[role=button]):not(:disabled):hover{transform:translateY(-1px)}
+}
+@media(max-width:760px){
+ :root[data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988.interiors1014 :is(.panel,.lookup-workspace,.lookup-side,.price-panel,.cashier-floor860,.cart-panel860,.station-card870,.workspace-card){border-radius:17px}
+ :root[data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988.interiors1014 :is(.sectiontop,.j458-section-heading){align-items:flex-start}
+ :root[data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988.interiors1014 :is(input,select,textarea){font-size:16px}
+}
+@media(max-width:420px){
+ :root[data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988.interiors1014 :is(.panel,.lookup-workspace,.lookup-side,.price-panel){padding:clamp(11px,3.5vw,15px)}
+}
+@media(prefers-reduced-motion:reduce){
+ :root[data-j450-theme] body #app .showroom911.studio910.atelier902.rebirth950.signature951.luxe980.aura988.interiors1014 *{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
