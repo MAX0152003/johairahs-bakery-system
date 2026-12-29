@@ -537,7 +537,7 @@
 
 /* GCash: a compact, scroll-safe verification sheet with a single clear hierarchy. */
 :root[data-j450-theme] body #gcResultDialog.gc-result-dialog{
-  display:block!important;box-sizing:border-box!important;
+  box-sizing:border-box!important;
   width:min(520px,calc(100vw - 24px))!important;max-width:calc(100vw - 24px)!important;
   max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 24px)!important;
   margin:auto!important;padding:16px!important;overflow-x:hidden!important;overflow-y:auto!important;
