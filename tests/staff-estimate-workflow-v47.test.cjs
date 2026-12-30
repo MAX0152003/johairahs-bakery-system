@@ -62,7 +62,9 @@ test('V47 release assets and PWA cache match',()=>{
  const html=source('index.html'),sw=source('sw.js');
  const version=html.match(/app-build" content="(\d+)"/)?.[1];
  assert.ok(Number(version)>=47);
- assert.ok(html.includes('/app.js?v='+version));
+ const appVersion=html.match(/\/app\.js\?v=(\d+)/)?.[1];
+ assert.ok(appVersion,'the app entry must be versioned');
+ assert.ok(sw.includes("'/app.js?v="+appVersion+"'"));
  const estimateAsset=html.match(/\/staff-estimate-approval\.js\?v=\d+/)?.[0];
  assert.ok(estimateAsset);
  assert.ok(html.includes('/catalog-workflow-v50.css?v=50'));

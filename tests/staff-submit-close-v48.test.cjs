@@ -34,7 +34,9 @@ test('V48 app and installed PWA both use new Staff module',()=>{
  assert.ok(proposalAsset);
  const version=html.match(/app-build" content="(\d+)"/)?.[1];
  assert.ok(Number(version)>=48);
- assert.ok(html.includes('/app.js?v='+version));
+ const appVersion=html.match(/\/app\.js\?v=(\d+)/)?.[1];
+ assert.ok(appVersion,'the app entry must be versioned');
+ assert.ok(sw.includes("'/app.js?v="+appVersion+"'"));
  assert.ok(sw.includes('johairahs-shell-v'+version));
  assert.ok(sw.includes("'"+read('index.html').match(/src="(\/app\.js\?v=\d+)"/)[1]+"'"));
  assert.ok(sw.includes("'/"+proposalAsset+"'"));
