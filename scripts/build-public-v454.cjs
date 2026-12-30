@@ -1,7 +1,8 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path');
 const root=path.resolve(__dirname,'..');
-require('./build-retail-css-v410.cjs').buildRetailCss();
+const retailBundle=path.join(root,'retail-bundle-v410.css');
+if(!fs.existsSync(retailBundle))throw Error('Retail CSS bundle missing; npm postinstall must build it before public packaging');
 const out=path.join(root,'public');
 // Explicit client asset allowlist. Never publish server, API, database, test or secret files.
 const assets=[
