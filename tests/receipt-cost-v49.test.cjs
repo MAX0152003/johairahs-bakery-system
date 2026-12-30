@@ -88,7 +88,9 @@ test('V49 CSS loads last and PWA resources are refreshed',()=>{
  const index=load('index.html'),sw=load('sw.js');
  const version=index.match(/app-build" content="(\d+)"/)?.[1];
  assert.ok(Number(version)>=49);
- assert.ok(index.includes('app.js?v='+version));
+ const appAsset=index.match(/app\.js\?v=(\d+)/)?.[1];
+ assert.ok(appAsset,'the app entry must be versioned');
+ assert.ok(sw.includes("'/app.js?v="+appAsset+"'"));
  assert.match(index,/staff-estimate-approval\.js\?v=\d+/);
  assert.ok(index.includes('staff-estimate-restored-v49.css?v=49'));
  assert.ok(index.includes('receipt-pricing-v49.css?v=49'));
