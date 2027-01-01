@@ -3704,7 +3704,7 @@ function scanCamera(event){
   const code=String(raw||'').trim();
   if(!scanCurrent897()){close();return}if(closed||document.hidden||document.activeElement===manual||!code||!validGtin(code)&&!known(code))return;
   const now=Date.now();reads=code===seen&&now-seenAt<2500?reads+1:1;seen=code;seenAt=now;
-  if(reads<2){updateTip('Confirming barcode…','ready');return;}
+  if(!validGtin(code)&&reads<2){updateTip('Confirming barcode…','ready');return;}
   const continuous=state.page==='checkout'&&modal.querySelector('#keepScanningProducts')?.checked;
   if(continuous){
    if(code===lastAccepted&&now-lastAcceptedAt<4200)return;
@@ -3755,9 +3755,11 @@ function scanCamera(event){
   const active=()=>!closed&&run===activeRun;
   stop();seen='';reads=0;seenAt=0;capturing=false;torchOn=false;
   torch.hidden=true;torch.setAttribute('aria-pressed','false');flip.disabled=true;captureButton.disabled=true;
+  const decoderWarmup=warmOfflineBarcodeReader();
   try{
    if(!navigator.mediaDevices?.getUserMedia)throw Error('Camera not supported');
-   const nextStream=await acquireCamera({mode:'product',facing,current:active});
+   const cameraRequest=acquireCamera({mode:'product',facing,current:active});
+   const nextStream=await cameraRequest;
    if(!nextStream||!active()){releaseCamera(nextStream);return;}
    stream=nextStream;video.srcObject=stream;await video.play();
    if(!active())return;
@@ -3794,9 +3796,11 @@ function scanCamera(event){
      void decode();return;
     }
    }
+   await decoderWarmup;
+   if(!active())return;
    const {BrowserMultiFormatReader}=await import('https://esm.sh/@zxing/browser@0.1.5');
    if(!active())return;
-   const reader=new BrowserMultiFormatReader();
+   const reader=new BrowserMultiFormatReader(undefined,160);
    const controller=await reader.decodeFromStream(stream,video,(result)=>{if(active()&&result)found(result.getText());});
    if(!active())controller.stop();else controls=controller;
   }catch{if(active())status.textContent='Barcode reader unavailable. Identify the label or enter the barcode.';}
