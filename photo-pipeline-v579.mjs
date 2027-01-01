@@ -72,7 +72,7 @@ async function pipeline(original,product,current,{manual=false,stage=()=>{},iden
  }};
  const advanced={label:'Detached label OCR / LaMa mask repair',run:async()=>{
   // Expensive reconstruction is attempted only for manual repair of ordinary solid packs.
-  if(!manual||analysis.clutter||context.pale||!context.solid||context.grouped||original.type==='image/avif')return null;
+  if(!manual||context.pale||!context.solid||context.grouped||original.type==='image/avif')return null;
   const candidate=await cpuCandidate(original,current,{manual,stage,advanced:true});
   return await accept(candidate?.blob,true)?{blob:accepted,reason:candidate.engine==='ppocr-lama-u2netp-checked'?'ppocr-lama-candidate-checked':'ppocr-candidate-checked'}:null;
  }};
