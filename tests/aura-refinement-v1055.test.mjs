@@ -25,6 +25,11 @@ test('AURA V1059+ presentation layer is loaded by the production shell',()=>{
  assert.match(html,/aura-refinement-v1055\.css\?v=105900/);
  assert.ok(worker.includes("const APP_BUILD='"+release+"';"));
  assert.ok(worker.includes('johairahs-shell-v'+release+'-'));
+ const app=read('app.js');
+ assert.match(app,/function approvalPhotoStage\(product\)[\s\S]*?return `<div class="product-display-stage studio-stage j361-showcase"/);
+ assert.doesNotMatch(app,/className='j410-product-nav'/);
+ assert.doesNotMatch(app,/className='minimal-detail-actions925'/);
+ assert.doesNotMatch(app,/className='inspection-tools878'/);
  assert.match(worker,/aura-refinement-v1055\.css\?v=105900/);
  assert.match(build,/"aura-refinement-v1055\.css"/);
 });
