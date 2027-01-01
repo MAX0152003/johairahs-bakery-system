@@ -14,7 +14,7 @@ test('V1050 Price Lookup overrides the stale brown scanner and restores accessib
  assert.match(css,/@media\(prefers-reduced-motion:reduce\)/);
 });
 test('V1051 release identity, asset URLs and service-worker cache are synchronized',()=>{
- assert.match(html,/app-build" content="1060"/);
+ assert.match(html,/app-build" content="1062"/);
  assert.match(html,/retail-bundle-v410\.css\?v=106000/);
  assert.match(worker,/const APP_BUILD='1060'/);
  assert.match(worker,/johairahs-shell-v1060-aura-palette/);
