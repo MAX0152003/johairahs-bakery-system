@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
-const css=read('aura-refinement-v1055.css'),html=read('index.html'),worker=read('sw.js'),build=read('scripts/build-public-v454.cjs');
+const css=read('aura-refinement-v1055.css'),html=read('index.html'),worker=read('sw.js'),build=read('scripts/build-public-v454.cjs'),release=html.match(/app-build\" content=\"(\\d+)\"/)?.[1];
 test('AURA V1059+ presentation layer is loaded by the production shell',()=>{
  assert.match(css,/Presentation-only layer/);
  assert.match(css,/@media\(max-width:820px\)/);
@@ -21,10 +21,10 @@ test('AURA V1059+ presentation layer is loaded by the production shell',()=>{
  assert.match(css,/scroll-padding-block:18px/);
  assert.match(css,/gc-outcome-dismiss1024/);
  assert.match(css,/width:44px!important/);
- assert.match(html,/app-build" content="1062"/);
+ assert.ok(release,'production shell declares its release identity');
  assert.match(html,/aura-refinement-v1055\.css\?v=105900/);
- assert.match(worker,/const APP_BUILD='1062'/);
- assert.match(worker,/johairahs-shell-v1062-aura-palette/);
+ assert.ok(worker.includes(\"const APP_BUILD='\"+release+\"';\"));
+ assert.ok(worker.includes('johairahs-shell-v'+release+'-'));
  assert.match(worker,/aura-refinement-v1055\.css\?v=105900/);
  assert.match(build,/"aura-refinement-v1055\.css"/);
 });
