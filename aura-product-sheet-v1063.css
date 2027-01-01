@@ -1,4 +1,4 @@
-/* V1064 — image-first product detail and viewer; remove redundant catalog chrome. */
+/* V1065 — enforce image-first product detail and viewer in markup and styles. */
 body dialog.catalog-gallery-detail1026.luxe-product980 .j410-product-nav,
 body dialog.catalog-gallery-detail1026.luxe-product980 .j361-showcase-zoom,
 body dialog.catalog-gallery-detail1026.luxe-product980 .j363-orbit-open,
@@ -58,3 +58,30 @@ body dialog.j360-photo-viewer.inspection-view878 .inspection-stage878 img {
     transition:opacity .18s ease,transform .18s ease;
   }
 }
+
+/* V1065: broaden the selectors to every approved product detail-sheet variant. */
+body dialog.product-detail-dialog .j410-product-nav,
+body dialog.product-detail-dialog .j361-showcase-zoom,
+body dialog.product-detail-dialog .j363-orbit-open,
+body dialog.product-detail-dialog .product-angles,
+body dialog.product-detail-dialog .minimal-detail-actions925,
+body dialog.product-detail-dialog .owner-photo-label,
+body dialog.product-detail-dialog .catalog-photo-compare-launch,
+body dialog.product-detail-dialog .immersive-manage750 {
+  display:none!important;
+}
+body dialog.product-detail-dialog .product-display-stage,
+body dialog.product-detail-dialog .product-display-stage::before,
+body dialog.product-detail-dialog .product-display-stage::after {
+  background:transparent!important;
+  background-image:none!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+body dialog.product-detail-dialog .product-display-stage img {
+  background:transparent!important;
+  background-image:none!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+body dialog.j360-photo-viewer .inspection-tools878 { display:none!important; }
