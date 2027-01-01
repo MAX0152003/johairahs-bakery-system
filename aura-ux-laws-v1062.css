@@ -1,0 +1,127 @@
+/* AURA V1062 — seven practical UX laws applied system-wide.
+   Presentation-only rules: preserve existing routes, labels, permissions and workflows. */
+:root[data-j450-theme]{
+  --aura-hit-min:44px;
+  --aura-control-radius:13px;
+  --aura-section-gap:clamp(18px,2.4vw,28px);
+  --aura-item-gap:10px;
+  --aura-content-max:1440px;
+}
+/* Fitts: large, close, easy-to-hit touch targets; preserve compact visual weight. */
+:root[data-j450-theme] body #app :is(button,[role=button],a.nav-link,.quick-nav-item,.bottom-nav button,.flow-dock700 button){
+  min-height:max(44px, var(--aura-hit-min));
+  touch-action:manipulation;
+}
+:root[data-j450-theme] body #app :is(input,select,textarea){
+  min-height:44px;
+  border-radius:var(--aura-control-radius);
+}
+:root[data-j450-theme] body #app :is(button,[role=button],a.nav-link,.quick-nav-item){
+  -webkit-tap-highlight-color:transparent;
+}
+:root[data-j450-theme] body #app :is(button,[role=button],a.nav-link,.quick-nav-item):focus-visible,
+:root[data-j450-theme] body #app :is(input,select,textarea):focus-visible{
+  outline:0!important;
+  box-shadow:var(--aura-focus)!important;
+}
+/* Hick: make the next action obvious and defer secondary choices to existing disclosures. */
+:root[data-j450-theme] body #app #mainContent :is(.panel,.workspace-card,.workflow-card,.module-panel) :is(.primary-action,.btn-primary,.button-primary,[data-variant=primary]){
+  font-weight:700;
+}
+:root[data-j450-theme] body #app #mainContent :is(.panel,.workspace-card,.workflow-card,.module-panel) :is(.secondary-action,.btn-secondary,.button-secondary){
+  font-weight:600;
+}
+:root[data-j450-theme] body #app :is(details>summary,[aria-expanded],.staff-estimate-line){
+  cursor:pointer;
+}
+/* Jakob: retain familiar navigation, current-page indication, and predictable controls. */
+:root[data-j450-theme] body #app :is(.sidebar,.flow-sidebar700) :is(a,button,[role=button]){
+  min-height:46px;
+  border-radius:12px;
+}
+:root[data-j450-theme] body #app :is(.sidebar,.flow-sidebar700) :is([aria-current=page],.active){
+  background:var(--aura-forest-soft);
+  color:var(--aura-forest-deep);
+  font-weight:650;
+}
+:root[data-j450-theme] body #app :is(button,a,[role=button]){
+  transition:background-color .16s ease,color .16s ease,border-color .16s ease,transform .16s ease;
+}
+@media(hover:hover){
+  :root[data-j450-theme] body #app :is(button,a,[role=button]):hover{border-color:var(--aura-forest)}
+}
+/* Miller: visually chunk long workspaces into clear groups without hiding information. */
+:root[data-j450-theme] body #app #mainContent{
+  min-width:0;
+}
+:root[data-j450-theme] body #app #mainContent :is(.panel,.workspace-card,.workflow-card,.module-panel,.content-panel){
+  min-width:0;
+}
+:root[data-j450-theme] body #app #mainContent :is(h2,h3,.section-title,.panel-title){
+  text-wrap:balance;
+}
+:root[data-j450-theme] body #app #mainContent :is(.form-grid,.settings-grid,.metric-grid,.ops-grid){
+  gap:var(--aura-item-gap);
+}
+:root[data-j450-theme] body #app :is(.sidebar,.flow-sidebar700) :is(.nav-section,.sidebar-group,.menu-group){
+  margin-block:12px;
+}
+/* Proximity: labels, values and actions stay close to the content they describe. */
+:root[data-j450-theme] body #app #mainContent :is(.form-group,.field,.form-field,.input-group){
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  min-width:0;
+}
+:root[data-j450-theme] body #app #mainContent :is(.form-group,.field,.form-field,.input-group) label{
+  margin:0;
+}
+:root[data-j450-theme] body #app #mainContent :is(.card-header,.panel-header,.section-header){
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+}
+:root[data-j450-theme] body #app #mainContent :is(.card-header,.panel-header,.section-header)+:is(.card-body,.panel-body,.section-body){
+  margin-top:12px;
+}
+:root[data-j450-theme] body #app #mainContent :is(.staff-estimate-row,.product-row,.inventory-row,.activity-row,.list-row){
+  min-width:0;
+}
+/* Von Restorff: reserve strongest contrast for one primary action and meaningful exceptions. */
+:root[data-j450-theme] body #app #mainContent :is(.btn-primary,.button-primary,.primary-action,[data-variant=primary]){
+  box-shadow:0 3px 10px rgba(35,69,53,.12);
+}
+:root[data-j450-theme] body #app #mainContent :is(.badge-danger,.status-danger,.is-danger,.status-error){
+  font-weight:700;
+}
+:root[data-j450-theme] body #app #mainContent :is(.badge-warning,.status-warning,.is-warning){
+  font-weight:650;
+}
+/* Aesthetic-usability: coherent radii, spacing, typography and restrained depth. */
+:root[data-j450-theme] body #app #mainContent :is(.panel,.workspace-card,.workspace-panel,.module-panel,.content-panel,.workflow-card,.inventory-card,.supplier-card,.team-card,.profile-card,.receipt-card){
+  border-radius:18px;
+}
+:root[data-j450-theme] body #app #mainContent :is(h1,h2,h3,.page-title,.module-title){
+  letter-spacing:-.025em;
+}
+:root[data-j450-theme] body #app #mainContent :is(.muted,.hint,.help-text,.field-hint,.subtle,.secondary-text){
+  line-height:1.45;
+}
+:root[data-j450-theme] body #app :is(.flow-dock700.bottom-nav.j361-glass-dock){
+  box-shadow:0 10px 30px rgba(31,48,37,.10);
+}
+@media(max-width:820px){
+  :root[data-j450-theme] body #app #mainContent{
+    padding-bottom:calc(104px + env(safe-area-inset-bottom,0px));
+  }
+  :root[data-j450-theme] body #app #mainContent :is(.panel,.workspace-card,.workflow-card,.module-panel){
+    margin-block:10px;
+  }
+  :root[data-j450-theme] body #app :is(.sidebar,.flow-sidebar700){
+    max-width:min(88vw,420px);
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  :root[data-j450-theme] body #app *{transition:none!important;scroll-behavior:auto!important}
+}
