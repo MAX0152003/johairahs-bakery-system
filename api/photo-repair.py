@@ -12,8 +12,8 @@ SERVICE = Path(__file__).resolve().parent.parent / "photo-service"
 sys.path.insert(0, str(SERVICE))
 os.environ["JHB_PUBLIC_HOST"] = "1"
 os.environ["JHB_MODEL_DIR"] = str(Path(tempfile.gettempdir()) / "jhb-v594-models")
-# LaMa needs a separately measured memory budget; never enable automatically here.
-os.environ["JHB_ENABLE_LAMA"] = "0"
+# The advanced route is invoked only by explicit manual repair; the worker also enforces measured memory headroom.
+os.environ["JHB_ENABLE_LAMA"] = "1"
 import vercel_light as base
 import time
 from urllib.parse import urlsplit,parse_qs

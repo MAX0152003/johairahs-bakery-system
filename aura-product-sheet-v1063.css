@@ -1,28 +1,60 @@
-/* V1063 — quiet product sheet: remove redundant controls and source-frame chrome. */
+/* V1064 — image-first product detail and viewer; remove redundant catalog chrome. */
 body dialog.catalog-gallery-detail1026.luxe-product980 .j410-product-nav,
 body dialog.catalog-gallery-detail1026.luxe-product980 .j361-showcase-zoom,
 body dialog.catalog-gallery-detail1026.luxe-product980 .j363-orbit-open,
 body dialog.catalog-gallery-detail1026.luxe-product980 .product-angles,
 body dialog.catalog-gallery-detail1026.luxe-product980 .minimal-detail-actions925,
 body dialog.catalog-gallery-detail1026.luxe-product980 .owner-photo-label,
-body dialog.catalog-gallery-detail1026.luxe-product980 .catalog-photo-compare-launch{display:none!important}
-
-/* The enlarged viewer is image-first: no zoom/reset toolbar or redundant edit affordance. */
-.catalog-photo-lightbox .catalog-lightbox-header{justify-content:flex-end!important;min-height:52px!important}
-.catalog-photo-lightbox .catalog-lightbox-header>strong,
-.catalog-photo-lightbox .catalog-lightbox-actions button:first-child{display:none!important}
-.catalog-photo-lightbox .catalog-lightbox-actions{margin-left:auto!important}
-.catalog-photo-lightbox .catalog-lightbox-surface{background:transparent!important}
-.catalog-photo-lightbox .catalog-lightbox-surface img{background:transparent!important;box-shadow:none!important}
-
-/* Keep the product image itself clean and centered; never paint a new white tile behind it. */
-body dialog.catalog-gallery-detail1026.luxe-product980 .product-display-stage,
-body dialog.catalog-gallery-detail1026.luxe-product980 .product-display-stage img{
- background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;
+body dialog.catalog-gallery-detail1026.luxe-product980 .catalog-photo-compare-launch {
+  display:none!important;
 }
-body dialog.catalog-gallery-detail1026.luxe-product980 .product-display-stage img{
- object-fit:contain!important;object-position:center!important;padding:0!important;border-radius:0!important;
+
+/* The actual enlarged viewer is j360-photo-viewer; its old lightbox selectors never matched. */
+body dialog.j360-photo-viewer.inspection-view878 .inspection-tools878 {
+  display:none!important;
 }
-@media(prefers-reduced-motion:no-preference){
- body dialog.catalog-gallery-detail1026.luxe-product980 .product-display-stage img{transition:opacity .18s ease,transform .18s ease}
+body dialog.j360-photo-viewer.inspection-view878 .inspection-stage878 {
+  background:transparent!important;
+  background-image:none!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+body dialog.j360-photo-viewer.inspection-view878 .inspection-stage878 img {
+  background:transparent!important;
+  background-image:none!important;
+  border:0!important;
+  box-shadow:none!important;
+  object-fit:contain!important;
+  object-position:center!important;
+}
+
+/* Override the older white / radial stage rules for the approved-product detail sheet. */
+:root[data-j450-theme][data-j450-theme] body dialog.catalog-gallery-detail1026.luxe-product980 .product-display-stage,
+:root[data-j450-theme][data-j450-theme] body dialog.catalog-gallery-detail1026.luxe-product980 .product-display-stage:has(img[data-qc-gate="1"]:not(.photo-cutout-applied)),
+:root[data-j450-theme][data-j450-theme] body dialog.catalog-gallery-detail1026.luxe-product980 .j361-approved-product .product-display-stage:has(img.photo-cutout-applied) {
+  background:transparent!important;
+  background-image:none!important;
+  border:0!important;
+  box-shadow:none!important;
+  border-radius:0!important;
+  isolation:auto!important;
+}
+:root[data-j450-theme][data-j450-theme] body dialog.catalog-gallery-detail1026.luxe-product980 .product-display-stage::before,
+:root[data-j450-theme][data-j450-theme] body dialog.catalog-gallery-detail1026.luxe-product980 .product-display-stage::after {
+  display:none!important;
+  content:none!important;
+}
+:root[data-j450-theme][data-j450-theme] body dialog.catalog-gallery-detail1026.luxe-product980 .product-display-stage img,
+:root[data-j450-theme][data-j450-theme] body dialog.catalog-gallery-detail1026.luxe-product980 .product-display-stage img[data-qc-gate="1"] {
+  background:transparent!important;
+  background-image:none!important;
+  border:0!important;
+  box-shadow:none!important;
+  object-fit:contain!important;
+  object-position:center!important;
+}
+@media(prefers-reduced-motion:no-preference) {
+  body dialog.catalog-gallery-detail1026.luxe-product980 .product-display-stage img {
+    transition:opacity .18s ease,transform .18s ease;
+  }
 }

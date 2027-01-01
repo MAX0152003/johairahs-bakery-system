@@ -127,6 +127,7 @@ def memory_ok():
     return False
 
 def reconstruct(rgb,mask,*,benchmark=False):
+    if not benchmark and os.environ.get("JHB_ENABLE_LAMA")!="1":raise ValueError("LaMa is disabled for this route")
     if not benchmark and not memory_ok():raise ValueError("Insufficient measured LaMa headroom")
     if mask.mean()>.04 or not mask.any():raise ValueError("Unsafe mask")
     s=session("lama")
@@ -156,7 +157,7 @@ def process(raw):
     # Reconstructed pixels never enter the returned candidate.
     used_lama=False
     retry=a.copy()
-    if memory_ok():
+    if os.environ.get("JHB_ENABLE_LAMA")=="1" and memory_ok():
         try:
             restored=reconstruct(rgb,mask);retry=segment(restored);used_lama=True
         except Exception:retry=a.copy()
