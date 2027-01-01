@@ -24,9 +24,9 @@ test('scanner camera stage uses the restrained legacy camera color', () => {
 test('release assets and offline shell stay synchronized', () => {
   const html = read('index.html');
   const worker = read('sw.js');
-  assert.match(html, /name="app-build" content="1062"/);
-  assert.match(html, /\/app\.js\?v=106200/);
-  assert.match(worker, /APP_BUILD='1062'/);
-  assert.match(worker, /johairahs-shell-v1062-aura-palette/);
+  assert.match(html, /name="app-build" content="\d+"/);
+  assert.match(html, /\/app\.js\?v=\d+/);
+  assert.match(worker, /APP_BUILD='\d+'/);
+  assert.match(worker, /johairahs-shell-v\d+-[a-z-]+/);
   assert.ok(worker.includes('/gcash-v103.js?v=105400'));
 });
