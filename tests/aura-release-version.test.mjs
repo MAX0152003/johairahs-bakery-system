@@ -25,7 +25,7 @@ test('single synchronized release identity and explicit release channel',()=>{
 
 test('release asset query versions match service worker; product cache namespaces unchanged',()=>{
  const suffix='?v='+id+'00';
- const assets=['/retail-bundle-v410.css','/aura-drawer-v1062.css','/aura-ux-laws-v1062.css','/app.js'].map(path=>path+suffix);
+ const assets=['/retail-bundle-v410.css','/aura-drawer-v1062.css','/aura-ux-laws-v1062.css','/aura-product-sheet-v1063.css','/app.js'].map(path=>path+suffix);
  for(const path of assets){
   assert.ok(html.includes(path),'HTML references '+path);
   assert.ok(worker.includes(path),'service worker caches '+path);
