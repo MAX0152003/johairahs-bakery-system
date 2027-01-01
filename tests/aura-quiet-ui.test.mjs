@@ -8,7 +8,7 @@ test('catalog right-edge overlay layer is removed',()=>{const catalogCss=read('u
 
 test('approved product detail removes the clutter and targets the real enlarged viewer',()=>{
  const sheet=read('aura-product-sheet-v1063.css');
- assert.match(app,/className='j360-photo-viewer inspection-view878'/);
+ assert.match(app,/className='j360-photo-viewer inspection-view878'/);\n assert.doesNotMatch(app,/className='j410-product-nav'/);\n assert.doesNotMatch(app,/className='minimal-detail-actions925'/);\n assert.doesNotMatch(app,/className='j361-showcase-zoom'/);
  assert.match(app,/tools\.className='inspection-tools878'/);
  for(const control of ['.j410-product-nav','.j361-showcase-zoom','.j363-orbit-open','.product-angles','.minimal-detail-actions925'])assert.ok(sheet.includes(control),'missing removal selector '+control);
  assert.ok(sheet.includes('dialog.j360-photo-viewer.inspection-view878 .inspection-tools878'));
