@@ -24,7 +24,7 @@ test('AURA V1059+ presentation layer is loaded by the production shell',()=>{
  assert.match(html,/app-build" content="1062"/);
  assert.match(html,/aura-refinement-v1055\.css\?v=105900/);
  assert.match(worker,/const APP_BUILD='1062'/);
- assert.match(worker,/johairahs-shell-v1060-aura-palette/);
+ assert.match(worker,/johairahs-shell-v1062-aura-palette/);
  assert.match(worker,/aura-refinement-v1055\.css\?v=105900/);
  assert.match(build,/"aura-refinement-v1055\.css"/);
 });
