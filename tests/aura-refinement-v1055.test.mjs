@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
-const css=read('aura-refinement-v1055.css'),html=read('index.html'),worker=read('sw.js'),build=read('scripts/build-public-v454.cjs'),release=html.match(/app-build\" content=\"(\\d+)\"/)?.[1];
+const css=read('aura-refinement-v1055.css'),html=read('index.html'),worker=read('sw.js'),build=read('scripts/build-public-v454.cjs'),release=html.match(/app-build\" content=\"(\d+)\"/)?.[1];
 test('AURA V1059+ presentation layer is loaded by the production shell',()=>{
  assert.match(css,/Presentation-only layer/);
  assert.match(css,/@media\(max-width:820px\)/);

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const css=read('aura-atelier-v1050.css');
-const html=read('index.html'),worker=read('sw.js'),manifest=JSON.parse(read('retail-style-sources-v410.json')),release=html.match(/app-build\" content=\"(\\d+)\"/)?.[1];
+const html=read('index.html'),worker=read('sw.js'),manifest=JSON.parse(read('retail-style-sources-v410.json')),release=html.match(/app-build\" content=\"(\d+)\"/)?.[1];
 test('V1050 Price Lookup overrides the stale brown scanner and restores accessible button contrast',()=>{
  assert.ok(manifest.includes('/aura-atelier-v1050.css?v=1050'));
  assert.match(css,/\.scanner-station860\{[\s\S]*?background:var\(--aura-surface-soft\)!important/);
