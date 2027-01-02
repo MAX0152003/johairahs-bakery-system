@@ -1,3 +1,6 @@
 /* V1067: Avoid retained iOS Safari backdrop-filter compositing after scanner dismissal. */
 .scan-cover{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
 .scan-cover .camera-modal{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+
+/* Scanner close-up guidance */
+.scan-cover .camera-focus-hint{margin:2px 4px 8px!important;color:var(--j27-muted,#68736b)!important;font-size:12px!important;line-height:1.4!important;text-align:center!important;}
