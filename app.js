@@ -19,7 +19,7 @@ import {packagingContext} from './catalog-subject-v574.mjs?v=57400';
 import {restoreCloudPreview,saveCloudPreview} from './photo-cloud-backup.mjs';
 import {photoDB,photoKey,photoLocalUrl,localPhotoRouteAvailable,repairDue,failedPhotoRecord,catalogSignature,canPatchCatalogProduct,readLocalPreview} from './photo-lifecycle.mjs?v=57500';
 import {computeFinancials,financialCostCoverage,catalogEvidenceAlerts,localReadiness,probeRetailHost} from './retail-evidence-v450.mjs?v=52200';
-import {installPremiumAppearance,bindPremiumAppearance,themeControls,dailyBrief,recentPages,rememberPage,openCommandCenter,detectPhotoBarcodes,exactMultiMatches,configureCameraFocus,resourceProfile,canResumeSync,priceAtMargin} from './premium-workspace-v450.mjs?v=105800';
+import {installPremiumAppearance,bindPremiumAppearance,themeControls,dailyBrief,recentPages,rememberPage,openCommandCenter,detectPhotoBarcodes,exactMultiMatches,configureCameraFocus,resourceProfile,canResumeSync,priceAtMargin} from './premium-workspace-v450.mjs?v=106800';
 import {adjacentProduct,bindSwipe,bindEdgeNavigation,bindPhotoZoom,bindRetailValidation,bindProductTouchCalloutGuard,bindSearchClear650} from './retail-interactions-v410.mjs?v=87800';
 import {stockSummary,receiptSummary,supplierSummary,bindOperationsWorkspace} from './operations-workspace-v382.mjs';
 import {trimVisualCache,canWarmMedia} from './catalog-runtime-v370.mjs?v=59800';
@@ -3658,7 +3658,7 @@ function scanCamera(event){
  const modal=document.createElement('div');modal.className='modalcover scan-cover scan-classic-v285 scan-compact-v286 scan-fill-v287 j311-scanner j330-scanner j360-camera j410-scanner premium-scanner670 flow-scanner700';modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-labelledby','scannerTitle');
  modal.innerHTML=`<div class="modal camera-modal"><div class="sectiontop"><div class="scan-title-group"><h2 id="scannerTitle">Scan product</h2></div><button type="button" class="scan-icon-control" id="closeScan" aria-label="Close scanner">${uiIcon('close')}</button></div>
   <div class="camera-stage"><video autoplay muted playsinline disablepictureinpicture aria-label="Live camera preview"></video></div>
-  <p class="camera-status" id="cameraStatus" role="status">Starting camera…</p>
+  <p class="camera-status" id="cameraStatus" role="status">Starting camera…</p><p class="camera-focus-hint">Use 1×. If the product looks blurry, move it slightly farther from the lens until the label becomes sharp.</p>
   <div class="scan-live-status"><span id="scanQualityTip" data-condition="checking"></span></div><div class="scan-preference">
   ${lookupMode?`<label class="scan-auto-option"><input id="autoIdentifyLabel" type="checkbox" checked> Auto-read labels</label>`:''}
   ${!lookupMode?`<label class="scan-auto-option"><input id="keepScanningProducts" type="checkbox" checked> Continuous scanning</label>`:''}</div>
