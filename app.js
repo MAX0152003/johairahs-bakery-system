@@ -3685,7 +3685,7 @@ function scanCamera(event){
  }
  function close(){
   if(closed)return;
-  closed=true;run++;state.scanning=false;if(closeScanner897===close)closeScanner897=null;stop();
+  closed=true;run++;state.scanning=false;if(closeScanner897===close)closeScanner897=null;modal.style.backdropFilter='none';modal.style.webkitBackdropFilter='none';modal.querySelector('video')?.pause();stop();
   document.removeEventListener('keydown',escape);window.removeEventListener('pagehide',close);
   document.removeEventListener('visibilitychange',suspendScanner);viewport?.removeEventListener('resize',updateScannerViewport);window.removeEventListener('resize',updateScannerViewport);manual.removeEventListener('focus',updateScannerViewport);manual.removeEventListener('blur',updateScannerViewport);
   modal.remove();if(opener?.isConnected)opener.focus({preventScroll:true});
