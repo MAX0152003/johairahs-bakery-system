@@ -66,8 +66,7 @@ body dialog.product-detail-dialog .j363-orbit-open,
 body dialog.product-detail-dialog .product-angles,
 body dialog.product-detail-dialog .minimal-detail-actions925,
 body dialog.product-detail-dialog .owner-photo-label,
-body dialog.product-detail-dialog .catalog-photo-compare-launch,
-body dialog.product-detail-dialog .immersive-manage750 {
+body dialog.product-detail-dialog .catalog-photo-compare-launch {
   display:none!important;
 }
 body dialog.product-detail-dialog .product-display-stage,
